@@ -472,13 +472,11 @@
     ir({ poi: p.point_of_interaction, pos_id: p.pos_id, store_id: p.store_id, md: p.metadata, coll: p.collector_id, ref: p.external_reference && /^(bar|porta)-/.test(p.external_reference) ? p.external_reference.split('-')[0] : null }, '');
     return o;
   };
-  /* Vendas aprovadas da noite na conta Mercado Pago (pelo app ou direto na maquininha), separadas por operação:
-     1) número de série da maquininha (🍸 bar / 🚪 portaria, marcado em Cardápio → Receber);
-     2) separação feita à mão no fechamento (manual[id] = 'bar'|'portaria'|'fora');
-     3) o que o app aprendeu dessas separações (algum dado que só aparece nas vendas de uma das maquininhas).
-     Venda das maquininhas sem como saber de qual é vai para "conferir" — nunca é misturada. */
-  window.__barMPNoite = async function (noite, opts) {
-    opts = opts || {}; const manual = opts.manual || {}, aprende = opts.aprende || {};
+  /* Vendas aprovadas da noite na conta Mercado Pago (pelo app ou direto na maquininha), separadas sozinhas:
+     🚪 portaria = cobrada pela aba Portaria (referência porta-) ou que o Mercado Pago diz que veio da maquininha
+     da portaria (número de série, ou o caixa/loja dela); 🍸 bar = todo o resto que passou nas maquininhas.
+     Pix na chave e vendas online (que não são de maquininha) ficam de fora. */
+  window.__barMPNoite = async function (noite) {
     const tk = localStorage.getItem('mp-token') || ''; if (!tk) return { semChave: true };
     let pap = {}; try { pap = JSON.parse(localStorage.getItem('mp-papeis') || '{}') || {}; } catch (e) {}
     const serial = (id) => String(id || '').split('__').pop().replace(/[^0-9A-Za-z]/g, '');
@@ -492,24 +490,24 @@
       if (H) { const r = await H.request({ url, method: 'GET', headers }); let d = r.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) {} } if (r.status >= 400) throw new Error('Mercado Pago respondeu ' + r.status); return d; }
       const r = await fetch(url, { headers }); if (!r.ok) throw new Error('Mercado Pago respondeu ' + r.status); return r.json();
     };
+    // caixa (pos) e loja de cada maquininha, para reconhecer as vendas feitas direto nela
+    const pos = { bar: [], portaria: [] };
+    try { const dv = await pedir('https://api.mercadopago.com/point/integration-api/devices?limit=50'); ((dv && dv.devices) || []).forEach((d) => { const pp = (pap[d.id] || {}).papel; if (pos[pp] && d.pos_id != null) pos[pp].push(String(d.pos_id)); }); } catch (e) {}
+    ['bar', 'portaria'].forEach((k) => { const o = k === 'bar' ? 'portaria' : 'bar'; pos[k] = pos[k].filter((x) => !pos[o].includes(x)); }); // caixa igual nas duas não separa
     const todos = [];
     for (let offset = 0; offset < 1000; offset += 100) {
       const u = 'https://api.mercadopago.com/v1/payments/search?sort=date_created&criteria=asc&range=date_created&begin_date=' + encodeURIComponent(ini) + '&end_date=' + encodeURIComponent(fim) + '&status=approved&limit=100&offset=' + offset;
       const d = await pedir(u); const rs = (d && d.results) || []; todos.push(...rs); if (rs.length < 100) break;
     }
-    // dados que separam as maquininhas, aprendidos das separações à mão: caminho -> valor -> {bar, portaria}
-    const discrimina = (cam, val) => { const vs = aprende[cam]; if (!vs || !vs[val]) return null; const c = vs[val]; const dono = c.bar && !c.portaria ? 'bar' : c.portaria && !c.bar ? 'portaria' : null; if (!dono) return null;
-      // só vale se esse mesmo dado tem OUTRO valor que é da outra operação (senão é igual para todas)
-      const outra = dono === 'bar' ? 'portaria' : 'bar'; return Object.entries(vs).some(([v2, c2]) => v2 !== val && c2[outra] && !c2[dono]) ? dono : null; };
-    const out = { bar: { lista: [] }, portaria: { lista: [] }, conferir: { lista: [] }, fora: 0, total: todos.length };
+    const out = { bar: { lista: [] }, portaria: { lista: [] }, fora: 0, total: todos.length, semMaq: 0 };
     todos.forEach((p) => {
       const id = String(p.id), f = folhasMP(p), txt = Object.values(f).join('|').replace(/[^0-9A-Za-z|]/g, '');
       const ehPoint = /POINT/i.test(JSON.stringify(p.point_of_interaction || '')) || /^(bar|porta)-/.test(p.external_reference || '');
-      let onde = manual[id] || (maq.bar.some((x) => x && txt.includes(x)) ? 'bar' : maq.portaria.some((x) => x && txt.includes(x)) ? 'portaria' : null);
-      if (!onde && /^porta-/.test(p.external_reference || '')) onde = 'portaria';
-      if (!onde && /^bar-/.test(p.external_reference || '')) onde = 'bar';
-      if (!onde) { const votos = Object.entries(f).map(([c, v]) => discrimina(c, v)).filter(Boolean); if (votos.length && votos.every((x) => x === votos[0])) onde = votos[0]; }
-      if (!onde) onde = ehPoint ? 'conferir' : 'fora';
+      let onde = /^porta-/.test(p.external_reference || '') ? 'portaria' : /^bar-/.test(p.external_reference || '') ? 'bar' : null;
+      if (!onde) onde = maq.portaria.some((x) => x && txt.includes(x)) ? 'portaria' : maq.bar.some((x) => x && txt.includes(x)) ? 'bar' : null;
+      if (!onde && p.pos_id != null) onde = pos.portaria.includes(String(p.pos_id)) ? 'portaria' : pos.bar.includes(String(p.pos_id)) ? 'bar' : null;
+      if (!onde && ehPoint) { onde = 'bar'; out.semMaq++; } // passou numa maquininha e não dá para saber qual: é do bar
+      if (!onde) onde = 'fora';
       if (onde === 'fora') { out.fora++; return; }
       const pix = p.payment_method_id === 'pix' || p.payment_type_id === 'bank_transfer' || p.payment_type_id === 'account_money';
       out[onde].lista.push({ id, v: Math.round((Number(p.transaction_amount) || 0) * 100) / 100, pix, hora: new Date(p.date_created || p.date_approved || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), tipo: pix ? 'Pix' : p.payment_type_id === 'debit_card' ? 'Débito' : 'Crédito', f });

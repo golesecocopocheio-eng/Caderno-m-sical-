@@ -313,8 +313,7 @@ function edit(k){const d=days[k]||{};
    if(m&&m.semChave)aviso=' · <small>Para puxar as vendas feitas direto na maquininha, coloque a chave do Mercado Pago neste celular (🍽️ Cardápio → 💳 Receber).</small>';
    else if(m&&m.erro)aviso=' · <small>⚠️ Não consegui ler as vendas da maquininha agora ('+he(m.erro)+').</small>';
    else if(m){let ja=t.mpIds||[];try{const tp=await window.parent.__barPortariaNoite(noitePor());ja=ja.concat(tp.mpIds||[])}catch(e){}
-     xb=extra(m.bar.lista,ja);xs=extra(m.point.lista,ja.concat((m.bar.lista||[]).map(x=>x.id)));
-     xb={pix:Math.round((xb.pix+xs.pix)*100)/100,cartao:Math.round((xb.cartao+xs.cartao)*100)/100,n:xb.n+xs.n}}
+     xb=extra(m.bar.lista,ja)}
    t={...t,bp:Math.round((t.bp+xb.pix)*100)/100,bc:Math.round((t.bc+xb.cartao)*100)/100};
    if(!t.n&&!xb.n){box.innerHTML='Sem vendas no Cardápio nem na maquininha do bar nesta noite: digite os valores do bar.'+aviso;return}
    const res=`dinheiro ${R(t.bd)} · pix ${R(t.bp)} · cartão ${R(t.bc)}`;
@@ -322,7 +321,7 @@ function edit(k){const d=days[k]||{};
    const cv=v=>v?v.toFixed(2).replace('.',','):'';let mud=false;
    [['bd',t.bd],['bc',t.bc],['bp',t.bp]].forEach(([f,v])=>{if(Math.abs(num(cur()[f])-v)>0.004||(!v&&cur()[f])){cur()[f]=cv(v);const e=$('#'+f);if(e)e.value=cur()[f];mud=true}});
    if(mud){persist();upd()}
-   box.innerHTML=`🔄 <b>Automático: Cardápio + maquininha do bar</b>${noitePor()!==k?' (noite de '+noitePor().split('-').reverse().slice(0,2).join('/')+')':''}: ${t.n} venda(s) no app${xb.n?' · '+xb.n+' direto na maquininha (Pix '+R(xb.pix)+' · cartão '+R(xb.cartao)+')':''}${xs.n?'<br><small>'+xs.n+' venda(s) da maquininha sem número de série contadas no bar.</small>':''}${m&&m.fora?'<br><small>'+m.fora+' pagamento(s) na conta que não são das maquininhas (Pix na chave, vendas online…) ficaram de fora.</small>':''}${aviso} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`};
+   box.innerHTML=`🔄 <b>Automático: Cardápio + maquininha do bar</b>${noitePor()!==k?' (noite de '+noitePor().split('-').reverse().slice(0,2).join('/')+')':''}: ${t.n} venda(s) no app${xb.n?' · '+xb.n+' direto na maquininha (Pix '+R(xb.pix)+' · cartão '+R(xb.cartao)+')':''}${m&&m.fora?'<br><small>'+m.fora+' pagamento(s) na conta que não são das maquininhas (Pix na chave, vendas online…) ficaram de fora.</small>':''}${aviso} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`};
  BAR.forEach(([f])=>{$('#'+f).addEventListener('input',()=>{if(cur().bAuto!==false){cur().bAuto=false;persist();barAuto()}})});
  porAuto();barAuto();{const porT=setInterval(()=>{if(!$('#porAuto')){clearInterval(porT);return}porAuto();barAuto()},30000)}
  $('#obs').oninput=e=>{cur().obs=e.target.value;persist()};

@@ -76,7 +76,7 @@
         },
         update: async (v) => { const atual = ler((await ref.once('value')).val()) || {}; await ref.update(gravar(Object.assign(atual, JSON.parse(JSON.stringify(v ?? {}))))); },
         delete: () => ref.remove(),
-        onSnapshot: (cb, err) => {
+        onSnapshot: (...args) => { if (typeof args[0] !== 'function') args.shift(); const [cb, err] = args;
           const h = (s) => cb(docSnap(id, ler(s.val())));
           ref.on('value', h, (e) => err && err(e));
           return () => ref.off('value', h);
@@ -110,7 +110,7 @@
         orderBy: (c, dir) => colRef(colPath, colId, filtros, [c, dir || 'asc'], lim),
         limit: (n) => colRef(colPath, colId, filtros, ordem, n),
         get: async () => resultado((await montar().once('value')).val()),
-        onSnapshot: (cb, err) => {
+        onSnapshot: (...args) => { if (typeof args[0] !== 'function') args.shift(); const [cb, err] = args;
           const q = montar(), h = (s) => cb(resultado(s.val()));
           q.on('value', h, (e) => err && err(e));
           return () => q.off('value', h);
@@ -334,7 +334,7 @@
         async set(v, opt) { coll(c)[id] = opt && opt.merge ? { ...(coll(c)[id] || {}), ...clone(v) } : clone(v); persist(); registrar(c, id, 'set', coll(c)[id]); },
         async update(v) { coll(c)[id] = { ...(coll(c)[id] || {}), ...clone(v) }; persist(); registrar(c, id, 'update', coll(c)[id]); },
         async delete() { const antes = (data[c] || {})[id]; delete coll(c)[id]; persist(); registrar(c, id, 'delete', antes); },
-        onSnapshot(cb) { return listen(() => docSnap(c, id), cb); },
+        onSnapshot(a, b) { return listen(() => docSnap(c, id), typeof a === 'function' ? a : b); },
       };
     }
     function query(c, filters = [], lim = Infinity, order = null) {
@@ -353,7 +353,7 @@
         orderBy: (f, dir) => query(c, filters, lim, [f, dir]),
         limit: (n) => query(c, filters, n, order),
         async get() { return run(); },
-        onSnapshot(cb) { return listen(run, cb); },
+        onSnapshot(a, b) { return listen(run, typeof a === 'function' ? a : b); },
       };
     }
     return {
@@ -466,6 +466,16 @@
   /* Vendas aprovadas da noite na conta Mercado Pago (feitas pelo app ou direto na maquininha).
      Usa a chave (Access Token) guardada neste celular. Separa por maquininha pelo número de série
      (🍸 bar / 🚪 portaria, como marcado em Cardápio → Receber). Noite = 6h do dia até 6h do dia seguinte. */
+  // folhas (caminho=valor) dos dados que podem dizer de qual maquininha veio a venda
+  const folhasMP = (p) => {
+    const o = {}, ir = (v, cam) => { if (v == null) return; if (typeof v === 'object') { if (Array.isArray(v)) return; Object.keys(v).forEach((k) => { if (!/qr|ticket|url|bank|payer|email|cpf|document|name/i.test(k)) ir(v[k], cam ? cam + '.' + k : k); }); } else if (String(v).length <= 60) o[cam] = String(v); };
+    ir({ poi: p.point_of_interaction, pos_id: p.pos_id, store_id: p.store_id, md: p.metadata, coll: p.collector_id, ref: p.external_reference && /^(bar|porta)-/.test(p.external_reference) ? p.external_reference.split('-')[0] : null }, '');
+    return o;
+  };
+  /* Vendas aprovadas da noite na conta Mercado Pago (pelo app ou direto na maquininha), separadas sozinhas:
+     🚪 portaria = cobrada pela aba Portaria (referência porta-) ou que o Mercado Pago diz que veio da maquininha
+     da portaria (número de série, ou o caixa/loja dela); 🍸 bar = todo o resto que passou nas maquininhas.
+     Pix na chave e vendas online (que não são de maquininha) ficam de fora. */
   window.__barMPNoite = async function (noite) {
     const tk = localStorage.getItem('mp-token') || ''; if (!tk) return { semChave: true };
     let pap = {}; try { pap = JSON.parse(localStorage.getItem('mp-papeis') || '{}') || {}; } catch (e) {}
@@ -480,22 +490,28 @@
       if (H) { const r = await H.request({ url, method: 'GET', headers }); let d = r.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) {} } if (r.status >= 400) throw new Error('Mercado Pago respondeu ' + r.status); return d; }
       const r = await fetch(url, { headers }); if (!r.ok) throw new Error('Mercado Pago respondeu ' + r.status); return r.json();
     };
+    // caixa (pos) e loja de cada maquininha, para reconhecer as vendas feitas direto nela
+    const pos = { bar: [], portaria: [] };
+    try { const dv = await pedir('https://api.mercadopago.com/point/integration-api/devices?limit=50'); ((dv && dv.devices) || []).forEach((d) => { const pp = (pap[d.id] || {}).papel; if (pos[pp] && d.pos_id != null) pos[pp].push(String(d.pos_id)); }); } catch (e) {}
+    ['bar', 'portaria'].forEach((k) => { const o = k === 'bar' ? 'portaria' : 'bar'; pos[k] = pos[k].filter((x) => !pos[o].includes(x)); }); // caixa igual nas duas não separa
     const todos = [];
     for (let offset = 0; offset < 1000; offset += 100) {
       const u = 'https://api.mercadopago.com/v1/payments/search?sort=date_created&criteria=asc&range=date_created&begin_date=' + encodeURIComponent(ini) + '&end_date=' + encodeURIComponent(fim) + '&status=approved&limit=100&offset=' + offset;
       const d = await pedir(u); const rs = (d && d.results) || []; todos.push(...rs); if (rs.length < 100) break;
     }
-    const out = { bar: { pix: 0, cartao: 0, n: 0, ids: [] }, portaria: { pix: 0, cartao: 0, n: 0, ids: [] }, point: { pix: 0, cartao: 0, n: 0, ids: [] }, fora: 0, total: todos.length };
+    const out = { bar: { lista: [] }, portaria: { lista: [] }, fora: 0, total: todos.length, semMaq: 0 };
     todos.forEach((p) => {
-      const txt = JSON.stringify({ poi: p.point_of_interaction || null, pos: p.pos_id || null, md: p.metadata || null, ref: p.external_reference || null }).replace(/[^0-9A-Za-z]/g, '');
+      const id = String(p.id), f = folhasMP(p), txt = Object.values(f).join('|').replace(/[^0-9A-Za-z|]/g, '');
       const ehPoint = /POINT/i.test(JSON.stringify(p.point_of_interaction || '')) || /^(bar|porta)-/.test(p.external_reference || '');
-      let onde = maq.bar.some((s) => s && txt.includes(s)) ? 'bar' : maq.portaria.some((s) => s && txt.includes(s)) ? 'portaria' : ehPoint ? 'point' : null;
-      if (!onde) { out.fora++; return; } // Pix na chave, venda online etc.: não é das maquininhas
-      const v = Math.round((Number(p.transaction_amount) || 0) * 100);
+      let onde = /^porta-/.test(p.external_reference || '') ? 'portaria' : /^bar-/.test(p.external_reference || '') ? 'bar' : null;
+      if (!onde) onde = maq.portaria.some((x) => x && txt.includes(x)) ? 'portaria' : maq.bar.some((x) => x && txt.includes(x)) ? 'bar' : null;
+      if (!onde && p.pos_id != null) onde = pos.portaria.includes(String(p.pos_id)) ? 'portaria' : pos.bar.includes(String(p.pos_id)) ? 'bar' : null;
+      if (!onde && ehPoint) { onde = 'bar'; out.semMaq++; } // passou numa maquininha e não dá para saber qual: é do bar
+      if (!onde) onde = 'fora';
+      if (onde === 'fora') { out.fora++; return; }
       const pix = p.payment_method_id === 'pix' || p.payment_type_id === 'bank_transfer' || p.payment_type_id === 'account_money';
-      out[onde][pix ? 'pix' : 'cartao'] += v; out[onde].n++; out[onde].ids.push(String(p.id)); (out[onde].lista = out[onde].lista || []).push({ id: String(p.id), v: v / 100, pix });
+      out[onde].lista.push({ id, v: Math.round((Number(p.transaction_amount) || 0) * 100) / 100, pix, hora: new Date(p.date_created || p.date_approved || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), tipo: pix ? 'Pix' : p.payment_type_id === 'debit_card' ? 'Débito' : 'Crédito', f });
     });
-    ['bar', 'portaria', 'point'].forEach((k) => { out[k].pix /= 100; out[k].cartao /= 100; });
     out.temBar = maq.bar.length > 0; out.temPortaria = maq.portaria.length > 0;
     return out;
   };

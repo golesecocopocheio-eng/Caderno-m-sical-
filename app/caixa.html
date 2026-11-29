@@ -270,7 +270,7 @@ function equipe(ym){
 function field(d,k,l){return `<div class="f"><label for="${k}">${l}</label><input id="${k}" inputmode="decimal" placeholder="0,00" value="${d[k]||''}"></div>`}
 function edit(k){const d=days[k]||{};
  app.innerHTML=`<header><button class="ic" id="back" aria-label="Voltar">‹</button><h1>${lbl(k)}</h1></header>
- <div class="card"><h2>Fundo de caixa (início)</h2>${field(d,'fundo','Dinheiro de troco')}</div>
+ <div class="card"><h2>Fundo de caixa (início)</h2>${field(d,'fundo','Dinheiro de troco')}<p class="hint" id="fundoAuto" style="margin:6px 0 0"></p></div>
  <div class="card"><h2>Caixa (bar)</h2>${BAR.map(x=>field(d,x[0],x[1])).join('')}<p class="hint" id="barAuto" style="margin:6px 0 0"></p></div>
  <div class="card"><h2>Entrada (portaria)</h2>${POR.map(x=>field(d,x[0],x[1])).join('')}<p class="hint" id="porAuto" style="margin:6px 0 0"></p></div>
  <div class="card"><h2>Gastos do dia</h2>${OUT.map(x=>`<div class="f fv"><label for="${x[0]}">${x[1]}</label><div class="vf"><input id="${x[0]}" inputmode="decimal" placeholder="0,00" value="${d[x[0]]||''}"><select id="${x[0]}_f" aria-label="Forma de pagamento: ${x[1]}">${[['Dinheiro','Dinheiro (caixa)'],['Cofre','Dinheiro (cofre)'],['Pix','Pix'],['Cartão','Cartão']].map(o=>`<option value="${o[0]}"${(d[x[0]+'_f']||'Dinheiro')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div></div>`).join('')}<div id="gsl"></div><button id="gsa" style="width:100%;margin-top:8px">➕ Lançar gasto do dia</button><p class="hint" style="margin:8px 0 0">Só "Dinheiro (caixa)" sai do caixa. "Dinheiro (cofre)" sai do cofre.</p></div>
@@ -323,6 +323,17 @@ function edit(k){const d=days[k]||{};
    if(mud){persist();upd()}
    box.innerHTML=`🔄 <b>Automático: Cardápio + maquininha do bar</b>${noitePor()!==k?' (noite de '+noitePor().split('-').reverse().slice(0,2).join('/')+')':''}: ${t.n} venda(s) no app${xb.n?' · '+xb.n+' direto na maquininha (Pix '+R(xb.pix)+' · cartão '+R(xb.cartao)+')':''}${m&&m.fora?'<br><small>'+m.fora+' pagamento(s) na conta que não são das maquininhas (Pix na chave, vendas online…) ficaram de fora.</small>':''}${aviso} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`};
  BAR.forEach(([f])=>{$('#'+f).addEventListener('input',()=>{if(cur().bAuto!==false){cur().bAuto=false;persist();barAuto()}})});
+ // 💵 troco do dia = o dinheiro que ficou no caixa na conferência do último dia lançado antes deste
+ const fundoAuto=()=>{const box=$('#fundoAuto');if(!box)return;const ant=Object.keys(days).filter(x=>x<k&&String((days[x]||{}).cont||'').trim()!=='').sort().pop();
+   if(!ant){box.textContent='';return}const v=days[ant].cont,dt=ant.split('-').reverse().slice(0,2).join('/');
+   // dia que já tinha troco digitado (antes desta função existir) não é mudado sozinho
+   const manual=cur().fundoAuto===false||(cur().fundoAuto===undefined&&String(cur().fundo||'').trim()!=='');
+   if(manual&&num(cur().fundo)===num(v)){box.innerHTML=`✅ Igual ao que ficou no caixa no dia <b>${dt}</b>.`;return}
+   if(manual){box.innerHTML=`✍️ Digitado à mão. No dia ${dt} ficou ${R(num(v))} no caixa. <button id="fundoPuxa" style="width:auto;padding:6px 10px;margin-left:4px">🔄 Usar esse valor</button>`;$('#fundoPuxa').onclick=()=>{cur().fundoAuto=true;persist();fundoAuto()};return}
+   if(num(cur().fundo)!==num(v)||!String(cur().fundo||'').trim()||cur().fundoAuto!==true){cur().fundo=String(v);cur().fundoAuto=true;$('#fundo').value=cur().fundo;persist();upd()}
+   box.innerHTML=`🔄 Veio da conferência do dia <b>${dt}</b>: ficou ${R(num(v))} no caixa.`};
+ $('#fundo').addEventListener('input',()=>{if(cur().fundoAuto!==false){cur().fundoAuto=false;persist();fundoAuto()}});
+ fundoAuto();
  porAuto();barAuto();{const porT=setInterval(()=>{if(!$('#porAuto')){clearInterval(porT);return}porAuto();barAuto()},30000)}
  $('#obs').oninput=e=>{cur().obs=e.target.value;persist()};
  OUT.forEach(x=>{$('#'+x[0]+'_f').onchange=e=>{cur()[x[0]+'_f']=e.target.value;persist();upd()}});$('#ad_f').onchange=e=>{cur().ad_f=e.target.value;persist();upd()};

@@ -451,7 +451,7 @@
     else { let local = {}; try { local = JSON.parse(localStorage.getItem('app-bar-db:portaria.html')) || {}; } catch (e) {} ents = Object.values(local.entradas || {}).filter((e) => e.noite === noite); }
     const t = { dinheiro: 0, pix: 0, cartao: 0 }; let cort = 0;
     ents.forEach((e) => { const v = Math.round((Number(e.valor) || 0) * 100); if (e.pg in t) t[e.pg] += v; else if (e.pg === 'cortesia') cort++; });
-    return { n: ents.length, pd: t.dinheiro / 100, pp: t.pix / 100, pc: t.cartao / 100, cort, mp: ents.filter((e) => e.mp).length };
+    return { n: ents.length, pd: t.dinheiro / 100, pp: t.pix / 100, pc: t.cartao / 100, cort, mp: ents.filter((e) => e.mp).length, mpIds: ents.filter((e) => e.mp).map((e) => String(e.mp)) };
   };
   // Totais das vendas do bar (aba Cardápio) de uma noite: dinheiro, pix e cartão (crédito + débito)
   window.__barVendasNoite = async function (noite) {
@@ -461,7 +461,43 @@
     else { let local = {}; try { local = JSON.parse(localStorage.getItem('app-bar-db:cardapio.html')) || {}; } catch (e) {} vs = Object.values(local.vendas || {}).filter((v) => v.noite === noite); }
     const t = { dinheiro: 0, pix: 0, cartao: 0 };
     vs.forEach((v) => { const x = Math.round((Number(v.total) || 0) * 100); if (v.pg === 'dinheiro') t.dinheiro += x; else if (v.pg === 'pix') t.pix += x; else if (v.pg === 'credito' || v.pg === 'debito') t.cartao += x; });
-    return { n: vs.length, bd: t.dinheiro / 100, bp: t.pix / 100, bc: t.cartao / 100, mp: vs.filter((v) => v.mp).length };
+    return { n: vs.length, bd: t.dinheiro / 100, bp: t.pix / 100, bc: t.cartao / 100, mp: vs.filter((v) => v.mp).length, mpIds: vs.filter((v) => v.mp).map((v) => String(v.mp)) };
+  };
+  /* Vendas aprovadas da noite na conta Mercado Pago (feitas pelo app ou direto na maquininha).
+     Usa a chave (Access Token) guardada neste celular. Separa por maquininha pelo número de série
+     (🍸 bar / 🚪 portaria, como marcado em Cardápio → Receber). Noite = 6h do dia até 6h do dia seguinte. */
+  window.__barMPNoite = async function (noite) {
+    const tk = localStorage.getItem('mp-token') || ''; if (!tk) return { semChave: true };
+    let pap = {}; try { pap = JSON.parse(localStorage.getItem('mp-papeis') || '{}') || {}; } catch (e) {}
+    const serial = (id) => String(id || '').split('__').pop().replace(/[^0-9A-Za-z]/g, '');
+    const maq = { bar: [], portaria: [] }; Object.entries(pap).forEach(([id, v]) => { if (v && maq[v.papel]) maq[v.papel].push(serial(id)); });
+    const off = (() => { const m = -new Date(noite + 'T12:00').getTimezoneOffset(); const a = Math.abs(m); return (m >= 0 ? '+' : '-') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0'); })();
+    const d1 = new Date(noite + 'T12:00'); d1.setDate(d1.getDate() + 1); const amanha = d1.getFullYear() + '-' + String(d1.getMonth() + 1).padStart(2, '0') + '-' + String(d1.getDate()).padStart(2, '0');
+    const ini = noite + 'T06:00:00.000' + off, fim = amanha + 'T05:59:59.999' + off;
+    const pedir = async (url) => {
+      const headers = { Authorization: 'Bearer ' + tk };
+      let H = null; try { H = (window.Capacitor || (window.parent && window.parent.Capacitor)).Plugins.CapacitorHttp; } catch (e) {}
+      if (H) { const r = await H.request({ url, method: 'GET', headers }); let d = r.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) {} } if (r.status >= 400) throw new Error('Mercado Pago respondeu ' + r.status); return d; }
+      const r = await fetch(url, { headers }); if (!r.ok) throw new Error('Mercado Pago respondeu ' + r.status); return r.json();
+    };
+    const todos = [];
+    for (let offset = 0; offset < 1000; offset += 100) {
+      const u = 'https://api.mercadopago.com/v1/payments/search?sort=date_created&criteria=asc&range=date_created&begin_date=' + encodeURIComponent(ini) + '&end_date=' + encodeURIComponent(fim) + '&status=approved&limit=100&offset=' + offset;
+      const d = await pedir(u); const rs = (d && d.results) || []; todos.push(...rs); if (rs.length < 100) break;
+    }
+    const out = { bar: { pix: 0, cartao: 0, n: 0, ids: [] }, portaria: { pix: 0, cartao: 0, n: 0, ids: [] }, point: { pix: 0, cartao: 0, n: 0, ids: [] }, fora: 0, total: todos.length };
+    todos.forEach((p) => {
+      const txt = JSON.stringify({ poi: p.point_of_interaction || null, pos: p.pos_id || null, md: p.metadata || null, ref: p.external_reference || null }).replace(/[^0-9A-Za-z]/g, '');
+      const ehPoint = /POINT/i.test(JSON.stringify(p.point_of_interaction || '')) || /^(bar|porta)-/.test(p.external_reference || '');
+      let onde = maq.bar.some((s) => s && txt.includes(s)) ? 'bar' : maq.portaria.some((s) => s && txt.includes(s)) ? 'portaria' : ehPoint ? 'point' : null;
+      if (!onde) { out.fora++; return; } // Pix na chave, venda online etc.: não é das maquininhas
+      const v = Math.round((Number(p.transaction_amount) || 0) * 100);
+      const pix = p.payment_method_id === 'pix' || p.payment_type_id === 'bank_transfer' || p.payment_type_id === 'account_money';
+      out[onde][pix ? 'pix' : 'cartao'] += v; out[onde].n++; out[onde].ids.push(String(p.id)); (out[onde].lista = out[onde].lista || []).push({ id: String(p.id), v: v / 100, pix });
+    });
+    ['bar', 'portaria', 'point'].forEach((k) => { out[k].pix /= 100; out[k].cartao /= 100; });
+    out.temBar = maq.bar.length > 0; out.temPortaria = maq.portaria.length > 0;
+    return out;
   };
   window.__barExportar = async function () {
     const apps = {};

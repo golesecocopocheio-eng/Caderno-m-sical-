@@ -292,24 +292,37 @@ function edit(k){const d=days[k]||{};
  // 🚪 Portaria automática: dinheiro, pix e cartão vêm da aba Portaria (atualiza a cada 30 s com a tela aberta)
  // fechando de madrugada (antes das 8h) o dia de hoje: a noite da portaria começou ontem
  const noitePor=()=>{if(k!==today()||new Date().getHours()>=8)return k;const d=new Date(k+'T12:00');d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ // 💳 vendas aprovadas da noite na conta Mercado Pago (direto na maquininha ou pelo app), guardadas por 25 s
+ let mpC={t:0,v:null};const mpNoite=async()=>{const fn=window.parent&&window.parent.__barMPNoite;if(!fn)return null;if(Date.now()-mpC.t<25000)return mpC.v;try{mpC.v=await fn(noitePor())}catch(e){mpC.v={erro:e.message||String(e)}}mpC.t=Date.now();return mpC.v};
+ // tira o que já foi lançado pelo app (para não contar duas vezes)
+ const extra=(lista,ja)=>{const o={pix:0,cartao:0,n:0};(lista||[]).forEach(x=>{if(ja.includes(x.id))return;o[x.pix?'pix':'cartao']+=x.v;o.n++});o.pix=Math.round(o.pix*100)/100;o.cartao=Math.round(o.cartao*100)/100;return o};
  const porAuto=async()=>{const fn=window.parent&&window.parent.__barPortariaNoite;const box=$('#porAuto');if(!fn||!box)return;let t;try{t=await fn(noitePor())}catch(e){return}if(!$('#porAuto'))return;
-   if(!t.n){box.innerHTML='Nenhuma entrada lançada na aba 🚪 Portaria nesta noite.';return}
+   const m=await mpNoite();const xp=m&&m.portaria?extra(m.portaria.lista,t.mpIds||[]):{pix:0,cartao:0,n:0};
+   t={...t,pp:Math.round((t.pp+xp.pix)*100)/100,pc:Math.round((t.pc+xp.cartao)*100)/100};
+   if(!t.n&&!xp.n){box.innerHTML='Nenhuma entrada lançada na aba 🚪 Portaria nesta noite.';return}
    const res=`dinheiro ${R(t.pd)} · pix ${R(t.pp)} · cartão ${R(t.pc)}`;
    if(cur().pAuto===false){box.innerHTML=`✍️ Valores digitados à mão. Na aba Portaria: ${t.n} entrada(s) · ${res}. <button id="porPuxa" style="width:auto;padding:6px 10px;margin-left:4px">🔄 Puxar da Portaria</button>`;$('#porPuxa').onclick=()=>{cur().pAuto=true;persist();porAuto()};return}
    const cv=v=>v?v.toFixed(2).replace('.',','):'';let mud=false;
    [['pd',t.pd],['pc',t.pc],['pp',t.pp]].forEach(([f,v])=>{if(Math.abs(num(cur()[f])-v)>0.004||(!v&&cur()[f])){cur()[f]=cv(v);const e=$('#'+f);if(e)e.value=cur()[f];mud=true}});
    if(mud){persist();upd()}
-   box.innerHTML=`🔄 <b>Automático da aba Portaria</b>${noitePor()!==k?' (noite de '+noitePor().split('-').reverse().slice(0,2).join('/')+')':''}: ${t.n} entrada(s)${t.cort?' · '+t.cort+' cortesia(s)':''}${t.mp?' · '+t.mp+' na maquininha':''} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`};
+   box.innerHTML=`🔄 <b>Automático da aba Portaria</b>${noitePor()!==k?' (noite de '+noitePor().split('-').reverse().slice(0,2).join('/')+')':''}: ${t.n} entrada(s)${xp.n?' · + '+xp.n+' direto na maquininha da portaria':''}${t.cort?' · '+t.cort+' cortesia(s)':''}${t.mp?' · '+t.mp+' na maquininha':''} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`};
  POR.forEach(([f])=>{$('#'+f).addEventListener('input',()=>{if(cur().pAuto!==false){cur().pAuto=false;persist();porAuto()}})});
  // 🍸 Bar automático: dinheiro, pix e cartão vêm das vendas da aba 🍽️ Cardápio (só quando houver vendas lançadas lá)
  const barAuto=async()=>{const fn=window.parent&&window.parent.__barVendasNoite;const box=$('#barAuto');if(!fn||!box)return;let t;try{t=await fn(noitePor())}catch(e){return}if(!$('#barAuto'))return;
-   if(!t.n){box.innerHTML='Sem vendas lançadas na aba 🍽️ Cardápio nesta noite: digite os valores do bar.';return}
+   const m=await mpNoite();let xb={pix:0,cartao:0,n:0},xs={n:0},aviso='';
+   if(m&&m.semChave)aviso=' · <small>Para puxar as vendas feitas direto na maquininha, coloque a chave do Mercado Pago neste celular (🍽️ Cardápio → 💳 Receber).</small>';
+   else if(m&&m.erro)aviso=' · <small>⚠️ Não consegui ler as vendas da maquininha agora ('+he(m.erro)+').</small>';
+   else if(m){let ja=t.mpIds||[];try{const tp=await window.parent.__barPortariaNoite(noitePor());ja=ja.concat(tp.mpIds||[])}catch(e){}
+     xb=extra(m.bar.lista,ja);xs=extra(m.point.lista,ja.concat((m.bar.lista||[]).map(x=>x.id)));
+     xb={pix:Math.round((xb.pix+xs.pix)*100)/100,cartao:Math.round((xb.cartao+xs.cartao)*100)/100,n:xb.n+xs.n}}
+   t={...t,bp:Math.round((t.bp+xb.pix)*100)/100,bc:Math.round((t.bc+xb.cartao)*100)/100};
+   if(!t.n&&!xb.n){box.innerHTML='Sem vendas no Cardápio nem na maquininha do bar nesta noite: digite os valores do bar.'+aviso;return}
    const res=`dinheiro ${R(t.bd)} · pix ${R(t.bp)} · cartão ${R(t.bc)}`;
    if(cur().bAuto===false){box.innerHTML=`✍️ Valores digitados à mão. No Cardápio: ${t.n} venda(s) · ${res}. <button id="barPuxa" style="width:auto;padding:6px 10px;margin-left:4px">🔄 Puxar do Cardápio</button>`;$('#barPuxa').onclick=()=>{cur().bAuto=true;persist();barAuto()};return}
    const cv=v=>v?v.toFixed(2).replace('.',','):'';let mud=false;
    [['bd',t.bd],['bc',t.bc],['bp',t.bp]].forEach(([f,v])=>{if(Math.abs(num(cur()[f])-v)>0.004||(!v&&cur()[f])){cur()[f]=cv(v);const e=$('#'+f);if(e)e.value=cur()[f];mud=true}});
    if(mud){persist();upd()}
-   box.innerHTML=`🔄 <b>Automático das vendas do Cardápio</b>${noitePor()!==k?' (noite de '+noitePor().split('-').reverse().slice(0,2).join('/')+')':''}: ${t.n} venda(s)${t.mp?' · '+t.mp+' na maquininha':''} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`};
+   box.innerHTML=`🔄 <b>Automático: Cardápio + maquininha do bar</b>${noitePor()!==k?' (noite de '+noitePor().split('-').reverse().slice(0,2).join('/')+')':''}: ${t.n} venda(s) no app${xb.n?' · '+xb.n+' direto na maquininha (Pix '+R(xb.pix)+' · cartão '+R(xb.cartao)+')':''}${xs.n?'<br><small>'+xs.n+' venda(s) da maquininha sem número de série contadas no bar.</small>':''}${m&&m.fora?'<br><small>'+m.fora+' pagamento(s) na conta que não são das maquininhas (Pix na chave, vendas online…) ficaram de fora.</small>':''}${aviso} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`};
  BAR.forEach(([f])=>{$('#'+f).addEventListener('input',()=>{if(cur().bAuto!==false){cur().bAuto=false;persist();barAuto()}})});
  porAuto();barAuto();{const porT=setInterval(()=>{if(!$('#porAuto')){clearInterval(porT);return}porAuto();barAuto()},30000)}
  $('#obs').oninput=e=>{cur().obs=e.target.value;persist()};

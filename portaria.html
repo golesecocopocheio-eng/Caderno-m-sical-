@@ -395,24 +395,44 @@ document.addEventListener("click",async ev=>{
   render();
   if(!db){clearTimeout(timer);$("#status").textContent="Modo demonstração: abra o link pelo Claude e faça login para sincronizar.";return}
   let doLink=null;try{doLink=MODO_PORTA&&!NUVEM_BAR&&JSON.parse(localStorage.getItem("bar-porta-precos")||"null")}catch(e){}
-  db.doc("config/precos").onSnapshot(s=>{const d=s.exists&&s.data();if(d)precos={turista:d.turista||0,morador:d.morador||0,clan:d.clan||0,lista:d.lista||0};window.__precosPortaria=precos;
-    if(doLink&&(doLink.turista!==precos.turista||doLink.morador!==precos.morador||(doLink.lista||0)!==precos.lista)){const v={turista:doLink.turista,morador:doLink.morador,clan:0,lista:doLink.lista||0};doLink=null;db.doc("config/precos").set(v).catch(()=>{})}
-    render()},e=>{$("#status").textContent="Erro ao ler valores"});
+  // ---------- 🔴 AO VIVO que não cai ----------
+  // Se a ligação cair (internet oscilando, app em segundo plano), religa sozinho e tenta de novo
+  // em alguns segundos. Ao voltar para o app ou a internet voltar, religa na hora.
+  let unsubCfg=null,unsubAc=null,tentativa=0,religaT=null,tudoNegado=false,ultimoAoVivo=0;
+  const aoVivo=()=>{tentativa=0;ultimoAoVivo=Date.now();clearTimeout(timer);$("#status").textContent=NUVEM_BAR?"● Ao vivo · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"📱 Salvo neste celular"};
+  const falhou=e=>{
+    // equipe com "vê tudo" ligado mas o Firebase ainda não deixa (regras não publicadas): volta a ver só o que lançou
+    if(e&&e.code==="permission-denied"&&!owner&&tudo&&!tudoNegado){tudoNegado=true;$("#status").textContent="O dono liberou a portaria toda, mas falta publicar as regras do Firebase. Mostrando só o que você lançou.";ligar();return}
+    clearTimeout(religaT);const ms=Math.min(30000,3000*Math.pow(2,tentativa++));
+    $("#status").textContent="⏳ Reconectando… (sem conexão com a nuvem)";religaT=setTimeout(ligar,ms)};
+  const vtq=()=>owner||(tudo&&!tudoNegado); // ver tudo na consulta
   const sub=()=>{
-    if(unsub)unsub();if(unsubLog)unsubLog();
-    // Equipe (não é dono): só enxerga o que ela mesma lançou; o registro e os totais são do dono.
-    // com a portaria liberada pelo dono, a equipe também vê tudo da noite
-    const daNoite=c=>{const q=db.collection(c).where("noite","==",ver);return vt()?q:q.where("u","==",me)};
+    if(unsub)unsub();if(unsubLog)unsubLog();if(unsubSai)unsubSai();unsub=unsubLog=unsubSai=null;
+    // Equipe (não é dono): só enxerga o que ela mesma lançou; com a portaria liberada pelo dono, vê tudo da noite
+    const daNoite=c=>{const q=db.collection(c).where("noite","==",ver);return vtq()?q:q.where("u","==",me)};
     unsubLog=owner?db.collection("log").where("noite","==",ver).onSnapshot(s=>{logs=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{}):null;
-    if(unsubSai)unsubSai();unsubSai=daNoite("saidas").onSnapshot(s=>{saidas=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{});
-    unsub=daNoite("entradas").onSnapshot(s=>{
-      clearTimeout(timer);$("#status").textContent=NUVEM_BAR?"● Sincronizado ao vivo":"📱 Salvo neste celular";
-      ents=s.docs.map(d=>({id:d.id,...d.data()}));render();
-    },e=>{clearTimeout(timer);$("#status").textContent="Erro ao ler entradas"});
+    unsubSai=daNoite("saidas").onSnapshot(s=>{saidas=s.docs.map(d=>({id:d.id,...d.data()}));render()},falhou);
+    // na nuvem também avisa quando está sem internet (mostrando o que já tinha) e quando voltou ao vivo
+    const opc=NUVEM_BAR?[{includeMetadataChanges:true}]:[];
+    unsub=daNoite("entradas").onSnapshot(...opc,s=>{if(s.metadata&&s.metadata.fromCache){clearTimeout(timer);$("#status").textContent="📴 Sem internet agora: mostrando o que já tinha. Os lançamentos sobem sozinhos quando voltar."}else aoVivo();ents=s.docs.map(d=>({id:d.id,...d.data()}));render()},falhou);
   };
-  sub();
-  // 👥 chave do dono: equipe vê a portaria toda
-  db.doc("config/acesso").onSnapshot(s=>{const t=!!(s.exists&&s.data().tudo);if(t!==tudo){tudo=t;if(!owner){ents=[];saidas=[];sub()}render()}},e=>{});
+  const ligar=()=>{
+    if(unsubCfg)unsubCfg();if(unsubAc)unsubAc();
+    unsubCfg=db.doc("config/precos").onSnapshot(s=>{const d=s.exists&&s.data();if(d)precos={turista:d.turista||0,morador:d.morador||0,clan:d.clan||0,lista:d.lista||0};window.__precosPortaria=precos;
+      if(doLink&&(doLink.turista!==precos.turista||doLink.morador!==precos.morador||(doLink.lista||0)!==precos.lista)){const v={turista:doLink.turista,morador:doLink.morador,clan:0,lista:doLink.lista||0};doLink=null;db.doc("config/precos").set(v).catch(()=>{})}
+      render()},falhou);
+    // 👥 chave do dono: equipe vê a portaria toda
+    unsubAc=db.doc("config/acesso").onSnapshot(s=>{const t=!!(s.exists&&s.data().tudo);if(t!==tudo){tudo=t;tudoNegado=false;if(!owner){ents=[];saidas=[];sub()}render()}},e=>{});
+    sub();
+  };
+  ligar();
+  // voltou para o app ou a internet voltou: religa na hora (e muda para a noite nova depois das 6h)
+  const acordar=()=>{const n=noiteDe(Date.now());if(n!==noite){const seguia=ver===noite;noite=n;if(seguia){ver=n;ents=[];saidas=[];logs=[]}}tentativa=0;clearTimeout(religaT);ligar();render()};
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")acordar()});
+  window.addEventListener("online",acordar);
+  try{window.parent.document.addEventListener("visibilitychange",()=>{if(window.parent.document.visibilityState==="visible")acordar()})}catch(e){}
+  // virada da noite com o app aberto direto
+  setInterval(()=>{const n=noiteDe(Date.now());if(n!==noite)acordar()},60000);
   $("#tudoChk").addEventListener("change",async ev=>{if(!owner){ev.target.checked=tudo;return}try{await db.doc("config/acesso").set({tudo:ev.target.checked,t:Date.now()});$("#status").textContent=ev.target.checked?"👥 Equipe agora vê a portaria toda":"Equipe vê só o que lançou"}catch(e){ev.target.checked=tudo;$("#status").textContent="Não consegui salvar (confira as regras do Firebase)"}});
   $("#dia").addEventListener("change",ev=>{ver=ev.target.value||noite;ents=[];logs=[];sub();render()});
 })();

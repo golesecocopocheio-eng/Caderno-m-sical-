@@ -76,7 +76,7 @@
         },
         update: async (v) => { const atual = ler((await ref.once('value')).val()) || {}; await ref.update(gravar(Object.assign(atual, JSON.parse(JSON.stringify(v ?? {}))))); },
         delete: () => ref.remove(),
-        onSnapshot: (cb, err) => {
+        onSnapshot: (...args) => { if (typeof args[0] !== 'function') args.shift(); const [cb, err] = args;
           const h = (s) => cb(docSnap(id, ler(s.val())));
           ref.on('value', h, (e) => err && err(e));
           return () => ref.off('value', h);
@@ -110,7 +110,7 @@
         orderBy: (c, dir) => colRef(colPath, colId, filtros, [c, dir || 'asc'], lim),
         limit: (n) => colRef(colPath, colId, filtros, ordem, n),
         get: async () => resultado((await montar().once('value')).val()),
-        onSnapshot: (cb, err) => {
+        onSnapshot: (...args) => { if (typeof args[0] !== 'function') args.shift(); const [cb, err] = args;
           const q = montar(), h = (s) => cb(resultado(s.val()));
           q.on('value', h, (e) => err && err(e));
           return () => q.off('value', h);
@@ -334,7 +334,7 @@
         async set(v, opt) { coll(c)[id] = opt && opt.merge ? { ...(coll(c)[id] || {}), ...clone(v) } : clone(v); persist(); registrar(c, id, 'set', coll(c)[id]); },
         async update(v) { coll(c)[id] = { ...(coll(c)[id] || {}), ...clone(v) }; persist(); registrar(c, id, 'update', coll(c)[id]); },
         async delete() { const antes = (data[c] || {})[id]; delete coll(c)[id]; persist(); registrar(c, id, 'delete', antes); },
-        onSnapshot(cb) { return listen(() => docSnap(c, id), cb); },
+        onSnapshot(a, b) { return listen(() => docSnap(c, id), typeof a === 'function' ? a : b); },
       };
     }
     function query(c, filters = [], lim = Infinity, order = null) {
@@ -353,7 +353,7 @@
         orderBy: (f, dir) => query(c, filters, lim, [f, dir]),
         limit: (n) => query(c, filters, n, order),
         async get() { return run(); },
-        onSnapshot(cb) { return listen(run, cb); },
+        onSnapshot(a, b) { return listen(run, typeof a === 'function' ? a : b); },
       };
     }
     return {

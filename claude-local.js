@@ -9,6 +9,8 @@
  * - Dentro do claude.ai este arquivo não faz nada.
  */
 (function () {
+  // 🎭 Modo demonstração (demo.js): bar de exemplo só neste celular, sem ligar na nuvem do bar de verdade
+  try { if (localStorage.getItem('bar-demo')) window.FIREBASE_CONFIG = null; } catch (e) {}
   if (typeof window.claude !== 'undefined') return;
 
   const APP = (location.pathname.split('/').pop() || 'index').replace(/\.html?$/, '');

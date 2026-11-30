@@ -185,14 +185,23 @@
       });
 
       const bar = fs.collection('bares').doc(codigo());
-      let info = null;
+      let info = null, naoExiste = false;
+      // Bar novo: só o dono do aplicativo cria. O banco só aceita se este celular já for dono
+      // de outro bar (campo "de"); os bares de que este celular é dono ficam em bar-meus.
+      const meus = () => { let l = []; try { l = JSON.parse(localStorage.getItem('bar-meus') || '[]'); } catch (e) {} for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.indexOf('bar-espaco:') === 0) l.push(k.slice(11)); } return [...new Set(l)].filter((x) => x && x !== codigo() && x !== '_sem_codigo'); };
       try {
-        const snap = await bar.get();
+        const snap = await bar.get({ source: 'server' }).catch(() => bar.get());
         if (snap.exists) info = snap.data();
-        else { info = { dono: user.uid, criado: Date.now() }; await bar.set(info); }
+        else {
+          for (const de of meus()) {
+            try { const novo = { dono: user.uid, criado: Date.now(), de }; await bar.set(novo); info = novo; break; } catch (e) {}
+          }
+          if (!info) naoExiste = true;
+        }
       } catch (e) {
         try { const snap = await bar.get(); info = snap.exists ? snap.data() : null; } catch (e2) {}
       }
+      if (naoExiste) { const mostra = () => { if (!document.body) return setTimeout(mostra, 100); telaNaoExiste(); }; mostra(); return null; }
       if (nome()) bar.collection('pessoas').doc(user.uid).set({ nome: nome(), t: Date.now() }).catch(() => {});
       // Dono: quem criou o código do bar OU quem liberou este celular com o PIN do dono
       // (bares/{codigo}/acesso/donos: { pin: hash, uids: [...] }).
@@ -206,6 +215,7 @@
       if (!donoReal) { try { const f = await bar.collection('funcoes').doc(user.uid).get(); if (f.exists) funcao = (f.data() || {}).f || ''; } catch (e) {} }
       // o gerente mexe em tudo, como o dono (só não troca PINs nem libera pessoas)
       const dono = donoReal || funcao === 'gerente';
+      if (donoReal) { try { const l = JSON.parse(localStorage.getItem('bar-meus') || '[]'); if (!l.includes(codigo())) { l.push(codigo()); localStorage.setItem('bar-meus', JSON.stringify(l)); } } catch (e) {} }
       // Uma vez por bar: sobe para a nuvem o que a Portaria e o Estoque já tinham guardado só
       // neste celular. Não apaga nada; registros com o mesmo id são substituídos. Valores e
       // configurações só sobem do celular do dono. Do celular da equipe sobem só as entradas e
@@ -378,6 +388,16 @@
       + '<button id="esperaTrocar" style="margin-top:14px;width:100%;padding:12px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;font-size:15px">Trocar de bar ou de nome</button></div>';
     document.body.appendChild(d);
     d.querySelector('#esperaPinOk').onclick = async () => { const m = d.querySelector('#esperaMsg'); m.textContent = 'Conferindo…'; try { await window.__barDono.virar(d.querySelector('#esperaPin').value); m.textContent = '✅ Liberado! Abrindo…'; setTimeout(() => location.reload(), 900); } catch (e) { m.textContent = '❌ ' + (e.message || e); } };
+    d.querySelector('#esperaTrocar').onclick = () => { localStorage.setItem('bar-codigo-anterior', codigo()); localStorage.removeItem('bar-codigo'); location.reload(); };
+  }
+  function telaNaoExiste() {
+    if (document.getElementById('barEspera')) return;
+    const d = document.createElement('div'); d.id = 'barEspera';
+    d.style.cssText = 'position:fixed;inset:0;z-index:9990;background:radial-gradient(circle at 50% 30%,#4c1d95,#1a0633 75%);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.45 system-ui,sans-serif;box-sizing:border-box';
+    const esc = (t) => String(t || '').replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+    d.innerHTML = '<div style="max-width:380px;width:100%;text-align:center"><div style="font-size:54px">🔎</div><h2 style="margin:6px 0">Esse bar não existe</h2><p style="opacity:.9">Não achei o bar <b>' + esc(codigo()) + '</b>. Confira o código com o dono. Bar novo só o dono do aplicativo cria.</p>'
+      + '<button id="esperaTrocar" style="margin-top:14px;width:100%;padding:12px;border:0;border-radius:12px;background:#facc15;color:#2e1065;font-weight:800;font-size:16px">Digitar outro código</button></div>';
+    document.body.appendChild(d);
     d.querySelector('#esperaTrocar').onclick = () => { localStorage.setItem('bar-codigo-anterior', codigo()); localStorage.removeItem('bar-codigo'); location.reload(); };
   }
   function vigiarAcesso(c) {

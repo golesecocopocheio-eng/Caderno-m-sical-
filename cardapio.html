@@ -98,6 +98,9 @@ body.venda{background:var(--bg)}
 .prod .pc .qt,.prod .pc.auto .qt{position:static;order:-1;background:var(--ac);color:#fff;min-width:24px;height:24px;font-size:12.5px;box-shadow:none;margin-right:-4px}
 .cats button.cc{color:var(--tx);background:var(--card);box-shadow:inset 0 0 0 1px var(--bd)}
 .cats button.cc.on{color:var(--bg);background:var(--tx);box-shadow:none}
+.mqr{border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.mqpara{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px}
+.mqpara.bar{background:#ede9fe;color:#5b21b6}.mqpara.portaria{background:#fef3c7;color:#92400e}
 .outras{margin-top:12px;padding-top:10px;border-top:1px dashed var(--bd)}
 .outras>b{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
 .outras .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;margin-top:6px}
@@ -648,11 +651,44 @@ function telaVendas(){
   <div class="grid3"><div><b>${R(r.pg.dinheiro)}</b><span>Dinheiro</span></div><div><b>${R(r.pg.credito+r.pg.debito)}</b><span>Cartão (créd.+déb.)</span></div><div><b>${R(r.pg.pix)}</b><span>Pix</span></div></div></div>`;
   const vias=Object.entries(r.via);
   if(vias.length)h+=`<div class="card"><h2>Por maquininha e conta</h2>${vias.map(([k,v])=>`<div class="it"><span>${esc(nomeVia(k))}</span><b>${R(v)}</b></div>`).join('')}<div class="it"><span>Crédito</span><b>${R(r.pg.credito)}</b></div><div class="it"><span>Débito</span><b>${R(r.pg.debito)}</b></div></div>`;
+  h+=`<div class="card" id="mqRel"><h2>💳 Relatório por maquininha</h2><p class="sub" style="margin:0">Carregando as vendas das maquininhas…</p></div>`;setTimeout(()=>relMaquinas(L),0);
   const top=Object.entries(r.itens).sort((a,b)=>b[1].v-a[1].v);
   if(top.length)h+=`<div class="card"><h2>Mais vendidos</h2>${top.slice(0,15).map(([n,x])=>`<div class="it"><span>${esc(n)}<small>${x.q} un</small></span><b>${R(x.v)}</b></div>`).join('')}</div>`;
   h+=`<div class="card"><h2>Vendas</h2>${L.length?L.slice(0,60).map(v=>`<div class="it"><span>${new Date(v.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${PG[v.pg]||v.pg}${v.via?' · '+esc(nomeVia(v.via)):''}<small>${(v.itens||[]).map(x=>x.q+'× '+esc(x.n)).join(', ')}${v.quem?' · '+esc(v.quem):''}</small></span><span class="row"><b>${R(v.total)}</b>${dono?`<button class="x" data-vdel="${v.id}">✕</button>`:''}</span></div>`).join(''):'<p class="sub" style="margin:0">Nenhuma venda nesta noite.</p>'}</div>`;
   if(L.length){h+=`<button class="btn" id="relBtn">📋 Copiar relatório da noite</button>`;if(dono)h+=`<button class="btn ok" id="caixaBtn">✅ Aplicar no Caixa (bar) de ${ver.split('-').reverse().join('/')}</button>`;h+=`<p class="msg" id="vMsg"></p>`}
   return h;
+}
+/* 💳 Relatório por maquininha (pelo número/ID de cada uma):
+   - Mercado Pago: todas as vendas aprovadas da noite na conta (pelo app ou direto na máquina), por maquininha;
+   - Santander e outras: o que foi cobrado pelo app escolhendo aquela maquininha.
+   🍸 Bar = todas as maquininhas menos a da portaria → fechamento do bar; 🚪 Portaria → fechamento da portaria. */
+let mqCache={k:'',t:0,v:null};
+async function relMaquinas(L){
+  const box=$('#mqRel');if(!box)return;const P=window.parent;
+  let m=null;if(P&&P.__barMPNoite&&MP.tk()){if(mqCache.k===ver&&Date.now()-mqCache.t<30000)m=mqCache.v;else{try{m=await P.__barMPNoite(ver)}catch(e){m={erro:e.message||String(e)}}mqCache={k:ver,t:Date.now(),v:m}}}
+  if(!$('#mqRel'))return;
+  const pap=mpPapeis(),idDe=p=>{const k=Object.keys(pap).find(x=>pap[x].papel===p);return k?k.split('__').pop():''},nomeDe=p=>{const k=Object.keys(pap).find(x=>pap[x].papel===p);return k&&pap[k].nome||''};
+  const soma=l=>{const o={n:0,pix:0,cartao:0};(l||[]).forEach(x=>{o.n++;o[x.pix?'pix':'cartao']+=x.v});return o};
+  const linhas=[];
+  if(m&&!m.erro&&!m.semChave){
+    const b=soma(m.bar.lista),pt=soma(m.portaria.lista);
+    linhas.push({nome:nomeDe('bar')||'Mercado Pago · bar',id:idDe('bar'),...b,para:'bar'});
+    if(pt.n||idDe('portaria'))linhas.push({nome:nomeDe('portaria')||'Mercado Pago · portaria',id:idDe('portaria'),...pt,para:'portaria'});
+  }
+  // outras maquininhas (Santander…): o que foi cobrado pelo app
+  const outras={};L.filter(v=>(v.pg==='credito'||v.pg==='debito')&&v.via&&v.via!==MP.maq()&&!/^(link|tap)-mp$/.test(v.via)).forEach(v=>{const o=(outras[v.via]=outras[v.via]||{n:0,pix:0,cartao:0});o.n++;o.cartao+=v.total});
+  Object.entries(outras).forEach(([k,o])=>linhas.push({nome:nomeVia(k),id:'',...o,para:'bar',soApp:true}));
+  const tot=x=>Math.round((x.pix+x.cartao)*100)/100;
+  let h=`<h2>💳 Relatório por maquininha</h2>`;
+  if(!MP.tk())h+=`<p class="sub">Para puxar as vendas feitas direto nas maquininhas do Mercado Pago, ligue em 💳 Receber.</p>`;
+  else if(m&&m.erro)h+=`<p class="sub">⚠️ Não consegui ler o Mercado Pago agora (${esc(m.erro)}).</p>`;
+  h+=linhas.length?linhas.map(x=>`<div class="mqr"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>💳 ${esc(x.nome)}</b><small style="display:block;color:var(--mut)">${x.id?'ID '+esc(x.id):x.soApp?'cobrado pelo app':''}</small></div><b style="font-size:18px">${R(tot(x))}</b></div>
+      <div class="row" style="gap:12px;margin-top:4px;font-size:13.5px;color:var(--mut)"><span>${x.n} venda(s)</span><span>Pix ${R(x.pix)}</span><span>Cartão ${R(x.cartao)}</span></div>
+      <div class="mqpara ${x.para}">${x.para==='portaria'?'🚪 vai para o fechamento da portaria':'🍸 vai para o fechamento do bar'}</div></div>`).join(''):'<p class="sub">Nenhuma venda nas maquininhas nesta noite.</p>';
+  const tb=linhas.filter(x=>x.para==='bar').reduce((a,x)=>a+tot(x),0),tp=linhas.filter(x=>x.para==='portaria').reduce((a,x)=>a+tot(x),0);
+  if(linhas.length)h+=`<div class="it" style="margin-top:6px"><span>🍸 Total das maquininhas do bar</span><b>${R(tb)}</b></div><div class="it"><span>🚪 Total da maquininha da portaria</span><b>${R(tp)}</b></div>`;
+  h+=`<p class="sub" style="margin:8px 0 0;font-size:12.5px">O fechamento do Caixa puxa isso sozinho: bar no Caixa (bar), portaria na Entrada (portaria). A Santander não deixa ler as vendas feitas direto nela: só entra o que for cobrado pelo app escolhendo a Santander.</p>`;
+  box.innerHTML=h;
 }
 function telaPag(){
   let h=`<div class="card"><h2>💳 Maquininhas</h2><p class="sub">Na hora de cobrar no cartão você escolhe em qual maquininha passou. Assim as vendas ficam separadas por máquina.</p>${cfg.maquinas.map((m,k)=>`<div class="it"><input data-k="mq" data-mq="${k}" value="${esc(m.n)}" ${dono?'':'readonly'}>${dono?`<button class="x" data-mqdel="${k}">✕</button>`:''}</div>`).join('')}${dono?'<button class="link" id="mqNova" style="margin-top:8px">+ Maquininha</button>':''}</div>`;

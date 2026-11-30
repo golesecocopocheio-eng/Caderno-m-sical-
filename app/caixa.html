@@ -531,6 +531,8 @@ const reparseFichas=()=>COCK.forEach(c=>{c.l=c.i.map(parseI)});reparseFichas();
 const salvarFichas=()=>{meta.fichas=COCK.map(c=>({n:c.n,i:c.i,p:c.p||''}));reparseFichas();persist()};
 window.__cxFichasPadrao=()=>{COCK.splice(0,COCK.length,...PADRAO.map(c=>({n:c.n,i:[...c.i],p:c.p})));delete meta.fichas;reparseFichas();persist();fichas()};
 window.__cxAbrirFichas=()=>fichas();
+/* 📦 baixa do estoque pela venda: o que uma receita gasta (ingrediente, quantidade e medida) */
+window.__cxConsumo=nome=>{const n=norm(String(nome||''));const c=COCK.find(x=>norm(x.n)===n);return c?{l:c.l.map(x=>({...x})),dose:DOSE(),gota:GOTA(),dash:DASH()}:null};
 /* Fichas técnicas para a aba Cardápio: nome, ingredientes (sem a quantidade) e custo */
 window.__cxFichasLista=()=>COCK.map(c=>({n:c.n,ing:c.i.map(t=>{const m=String(t).match(/^([\d.,½¼¾]+\s*(?:ml|g|kg|l|dash(?:es)?|gotas?|folhas?|fatias?|ponteiros?|peda[çc]os?|punhados?|buqu[eê]s?|colher(?:es)?(?:\s+de\s+\w+)?|unidades?|un)?)\s+(?:de\s+)?(.+)$/i);return (m?m[2]:String(t)).trim()}).filter(Boolean),custo:(()=>{try{return costOf(c).t}catch(e){return 0}})()}));
 /* relatório do dia igual ao do lançamento, com valores ainda não gravados (aba Foto) */

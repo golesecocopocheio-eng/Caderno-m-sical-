@@ -659,6 +659,7 @@ function telaCardapio(){
     let h=menuHTML();
     h+=`<div class="pgs" style="margin-bottom:8px"><button id="clienteBtn">🖥️ Mostrar ao cliente</button><button id="imgBtn">🖼️ Imagem para imprimir</button><button id="irEditar">✏️ Editar valores</button><button id="copiarCard">📋 Copiar texto</button></div>`;
     h+=`<div class="card"><h2>Nome no cardápio</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="margin:0">Nome do bar<input data-k="nb" id="nbNome" value="${esc(cfg.nome||'')}" placeholder="Bar Conect"></label><label style="margin:0">Frase de baixo<input data-k="nb" id="nbSub" value="${esc(cfg.sub||'')}" placeholder="Cardápio"></label></div>
+      <label class="row" style="gap:10px;margin:14px 0 0;align-items:flex-start"><input type="checkbox" id="baixaChk" ${cfg.semBaixa?'':'checked'} style="width:22px;height:22px;flex:none"><span><b>📦 Dar baixa no estoque pelas vendas</b><small style="display:block;color:var(--mut)">Cada venda tira do estoque o que o drink gasta pela ficha técnica (ligue o ingrediente ao item do estoque em 💲 Preços). Cerveja e itens sem receita tiram 1 unidade do item de mesmo nome.</small></span></label>
       <h2 style="margin-top:16px">🎨 Fundo do cardápio</h2><p class="sub" style="margin:0 0 4px">Escolha as cores. A mudança aparece no cardápio acima, no Mostrar ao cliente e na imagem para imprimir.</p>
       <div class="temas">${Object.entries(TEMAS).map(([k,[b,a,n]])=>`<button data-tema="${k}" class="${fundo.tema===k?'on':''}" style="--a:${a}"><i style="background:linear-gradient(160deg,${b},${misturar(b,'#000',.6)})"></i><span>${n}</span></button>`).join('')}<button data-tema="livre" class="${!TEMAS[fundo.tema]?'on':''}" style="--a:${fundo.a||'#facc15'}"><i style="background:conic-gradient(from 90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7,#ef4444)"></i><span>Cor livre</span></button></div>
       ${!TEMAS[fundo.tema]?`<div class="cores2"><label>Cor do fundo<input type="color" id="fCorB" value="${fundo.b||'#4c1d95'}"></label><label>Cor de destaque<input type="color" id="fCorA" value="${fundo.a||'#facc15'}"></label></div>`:''}
@@ -804,6 +805,27 @@ function desenharFolha(){
   h+=`<button class="btn ok" id="fConfirmar" ${pode?'':'disabled'}>✅ Confirmar venda</button></div>`;
   f.innerHTML=h;
 }
+/* 📦 Baixa do estoque pela venda: drink com ficha técnica gasta os ingredientes (ml da garrafa,
+   gotas, limão por kg…); item sem receita (cerveja, água) gasta 1 unidade do item de mesmo nome. */
+const semAc=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function consumoVenda(linhas){
+  if(cfg.semBaixa)return {};
+  const P=window.parent;let W=null,E=null;try{W=P.document.getElementById('f-caixa').contentWindow}catch(e){}try{E=P.document.getElementById('f-estoque').contentWindow}catch(e){}
+  let mt={};try{mt=JSON.parse(localStorage.getItem('caixa-bar-meta')||'{}')}catch(e){}
+  const prods=Object.values((mt.tabPrecos||{}).produtos||{}).filter(p=>p.estoque);
+  let est=[];try{est=(E&&E.__estItens&&E.__estItens())||[]}catch(e){}
+  const out={},soma=(id,q)=>{if(id&&q>0)out[id]=Math.round(((out[id]||0)+q)*1000)/1000};
+  linhas.forEach(x=>{if(x.av)return;
+    let cons=null;try{cons=W&&W.__cxConsumo?W.__cxConsumo(x.n):null}catch(e){}
+    if(cons&&cons.l&&cons.l.length){cons.l.forEach(g=>{let k=g.k;const dose=/\s*\(dose\)$/.test(k);if(dose)k=k.replace(/\s*\(dose\)$/,'');
+      const p=prods.find(z=>z.ficha===k);if(!p)return;const ml=p.pack>1?p.mlUn:p.conteudo;let un=0;
+      if(dose)un=ml&&p.tipo==='ml'?cons.dose/ml:1;
+      else if(g.u==='ml'){if(p.un==='KG'&&p.mlkg)un=g.q/p.mlkg;else if(ml&&p.tipo==='ml')un=g.q/ml}
+      else{const me=g.me||p.usoMed;if(p.tipo==='ml'&&ml&&(me==='gota'||me==='dash'))un=g.q*(me==='dash'?cons.dash:cons.gota)/ml;else if(p.un==='DZ')un=g.q/12;else un=g.q/(p.rende||1)}
+      soma(p.estoque,un*x.q)});return}
+    const n=semAc(x.n),p=prods.find(z=>semAc(z.nome)===n);if(p){soma(p.estoque,x.q);return}
+    const e=est.find(i=>semAc(i.n)===n)||est.find(i=>{const a=semAc(i.n);return a.length>3&&n.length>3&&(a.includes(n)||n.includes(a))});if(e)soma(e.id,x.q)});
+  return out}
 async function confirmarVenda(extra){
   const total=totalCarrinho();if(!total||!folha||!folha.pg)return;
   const lista=Object.entries(carrinho).map(([id,q])=>{const i=itemDe(id);return i?(i.av?{n:i.n,p:i.p,q,av:1}:{i:id,n:i.n,p:i.p,q}):null}).filter(Boolean);
@@ -812,7 +834,8 @@ async function confirmarVenda(extra){
   if(extra&&extra.mp)v.mp=extra.mp;
   if(folha.pg==='dinheiro'&&nv(folha.recebido)){v.recebido=nv(folha.recebido);v.troco=Math.round((v.recebido-total)*100)/100}
   if(comFechando){const c=comandas.find(x=>x.id===comFechando);if(c)v.comanda=c.nome}
-  try{await db.collection('vendas').add(v);if(comFechando){const id=comFechando;comFechando=null;comandas=comandas.filter(c=>c.id!==id);db.collection('comandas').doc(id).delete().catch(()=>{})}carrinho={};avulsos={};folha=null;mpCob=null;desenharFolha();ver=noiteDe(Date.now());toast('✅ Venda de '+R(v.total)+' registrada'+(v.troco?' · troco '+R(v.troco):''));draw()}
+  {const bx=consumoVenda(lista);if(Object.keys(bx).length)v.baixa=bx}
+  try{await db.collection('vendas').add(v);if(v.baixa)window.parent.__barEstoqueBaixa&&window.parent.__barEstoqueBaixa(v.noite,v.baixa,-1).catch(()=>{});if(comFechando){const id=comFechando;comFechando=null;comandas=comandas.filter(c=>c.id!==id);db.collection('comandas').doc(id).delete().catch(()=>{})}carrinho={};avulsos={};folha=null;mpCob=null;desenharFolha();ver=noiteDe(Date.now());toast('✅ Venda de '+R(v.total)+' registrada'+(v.troco?' · troco '+R(v.troco):''));draw()}
   catch(e){toast('Não consegui salvar a venda: '+(e.message||e))}
 }
 
@@ -1069,7 +1092,7 @@ document.addEventListener('click',async ev=>{
     if(d.on){const i=itens.find(x=>x.id===d.on);if(i)await db.collection('itens').doc(i.id).set({...strip(i),on:i.on===false});return}
     if(d.del){if(b.dataset.s){await db.collection('itens').doc(d.del).delete();delete carrinho[d.del]}else{b.dataset.s=1;b.textContent='Apagar?';setTimeout(()=>{b.dataset.s='';b.textContent='✕'},2500)}return}
     if(!dono)return;
-    if(d.vdel){if(b.dataset.s)await db.collection('vendas').doc(d.vdel).delete();else{b.dataset.s=1;b.textContent='Apagar?';setTimeout(()=>{b.dataset.s='';b.textContent='✕'},2500)}return}
+    if(d.vdel){if(b.dataset.s){const vv=vendas.find(x=>x.id===d.vdel);await db.collection('vendas').doc(d.vdel).delete();if(vv&&vv.baixa&&window.parent.__barEstoqueBaixa)window.parent.__barEstoqueBaixa(vv.noite,vv.baixa,1).catch(()=>{})}else{b.dataset.s=1;b.textContent='Apagar?';setTimeout(()=>{b.dataset.s='';b.textContent='✕'},2500)}return}
     if(b.id==='mqNova'){cfg.maquinas.push({id:'m'+Date.now().toString(36),n:'Nova maquininha'});await salvarCfg();return}
     if(d.mqdel!==undefined){cfg.maquinas.splice(+d.mqdel,1);await salvarCfg();return}
     if(b.id==='ctNova'){cfg.contas.push({id:'c'+Date.now().toString(36),n:'Nova conta',tipo:'',chave:'',nome:'',cidade:''});await salvarCfg();return}
@@ -1084,6 +1107,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='fOp'){const v=+t.value/100;fundo.op=v;const m=document.querySelector('.menu');if(m)m.style.setProperty('--fop',v);const l=$('#fOpV');if(l)l.textContent=t.value+'%'}
   if(t.id==='fCorB'||t.id==='fCorA'){fundo[t.id==='fCorB'?'b':'a']=t.value;const m=document.querySelector('.menu');if(m)m.setAttribute('style',estiloFundo())}});
 document.addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='baixaChk'){cfg.semBaixa=!t.checked;await salvarCfg();toast(t.checked?'📦 Vendas dão baixa no estoque':'Baixa do estoque pelas vendas desligada');return}
   if(t.id==='comServ'){mexerCom(c=>{c.serv=t.checked});return}
   if(t.id==='comServPct'){const v=Math.max(0,Math.min(30,nv(t.value)||0));mexerCom(c=>{c.servPct=v});return}
   if(t.id==='fOp'){await salvarFundo({op:+t.value/100});return}
@@ -1121,7 +1145,7 @@ document.addEventListener('toggle',e=>{if(e.target.id==='carDet')carAberto=e.tar
   db.collection('vendas').onSnapshot(s=>{vendas=s.docs.map(d=>({id:d.id,...d.data()}));draw()},()=>{});
   db.collection('comandas').onSnapshot(s=>{comandas=s.docs.map(d=>({id:d.id,...d.data()}));if(comAtiva&&!comandas.some(c=>c.id===comAtiva))comAtiva=null;draw();if(comVer)desenharComanda()},()=>{});
   db.doc('config/fundo').onSnapshot(s=>{const d=(s.exists&&s.data())||{};fundoMenu=d.img||'';fundo={tema:d.tema===undefined?'roxo':d.tema,b:d.b||'',a:d.a||'',op:d.op===undefined?.22:+d.op,bl:d.bl===undefined?true:!!d.bl};if(!document.querySelector('.rng input:active'))draw()},()=>{});
-  db.doc('config/pagamento').onSnapshot(s=>{const d=s.exists&&s.data();if(d)cfg={maquinas:d.maquinas||CFG0.maquinas,contas:d.contas||CFG0.contas,nome:d.nome||'',sub:d.sub||'',cores:d.cores||{}};draw()},()=>{});
+  db.doc('config/pagamento').onSnapshot(s=>{const d=s.exists&&s.data();if(d)cfg={maquinas:d.maquinas||CFG0.maquinas,contas:d.contas||CFG0.contas,nome:d.nome||'',sub:d.sub||'',cores:d.cores||{},semBaixa:!!d.semBaixa};draw()},()=>{});
   draw();
 })();
 </script>

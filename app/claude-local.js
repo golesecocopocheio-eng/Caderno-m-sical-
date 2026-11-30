@@ -536,6 +536,22 @@
     out.temBar = maq.bar.length > 0; out.temPortaria = maq.portaria.length > 0;
     return out;
   };
+  /* 📦 Baixa do estoque pela venda: soma no movimento da noite de cada item (um registro por item
+     por noite, tipo 'v' = vendido). sinal -1 dá baixa; +1 devolve (venda apagada). */
+  window.__barEstoqueBaixa = async function (noite, baixa, sinal) {
+    const ents = Object.entries(baixa || {}).filter(([, q]) => q); if (!ents.length) return;
+    const c = await iniciarCore().catch(() => null);
+    if (c && window.firebase && window.firebase.firestore) {
+      const inc = window.firebase.firestore.FieldValue.increment;
+      await Promise.all(ents.map(([id, q]) => c.bar.collection('estoque_mov').doc('vd_' + noite + '_' + id).set({ d: inc(Math.round(sinal * q * 1000) / 1000), i: id, k: 'v', t: Date.now(), noite }, { merge: true })));
+      return;
+    }
+    let local = {}; try { local = JSON.parse(localStorage.getItem('app-bar-db:estoque.html')) || {}; } catch (e) {}
+    local.mov = local.mov || {};
+    ents.forEach(([id, q]) => { const k = 'vd_' + noite + '_' + id, m = local.mov[k] || { d: 0, i: id, k: 'v', noite }; m.d = Math.round(((Number(m.d) || 0) + sinal * q) * 1000) / 1000; m.t = Date.now(); local.mov[k] = m; });
+    localStorage.setItem('app-bar-db:estoque.html', JSON.stringify(local));
+    try { const f = document.getElementById('f-estoque'); if (f && f.src) f.contentWindow.location.reload(); } catch (e) {}
+  };
   window.__barExportar = async function () {
     const apps = {};
     const t = Date.now();

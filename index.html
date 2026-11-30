@@ -171,16 +171,6 @@ nav button:active{background:rgba(255,255,255,.08)}
     <label for="nome">Seu nome</label>
     <input id="nome" required autocomplete="name" placeholder="ex.: Ana">
     <button type="submit">Entrar</button>
-    <button type="button" class="sec" id="loginAbrir">🔐 Já tenho login (e-mail e senha)</button>
-    <div id="loginBox" hidden style="margin-top:10px;padding:12px;border:1px solid #e3e5ee;border-radius:14px;background:#faf9ff">
-      <b>🔐 Entrar com o meu login</b>
-      <input id="loginEmail" type="email" autocomplete="email" autocapitalize="none" placeholder="seu e-mail" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dcdfe8;border-radius:12px;font-size:16px;margin-top:8px">
-      <input id="loginSenha" type="password" autocomplete="current-password" placeholder="senha" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dcdfe8;border-radius:12px;font-size:16px;margin-top:8px">
-      <button type="button" id="loginEntrar">Entrar</button>
-      <button type="button" class="sec" id="loginGoogle" hidden>Entrar com Google</button>
-      <button type="button" class="sec" id="loginEsqueci">Esqueci a senha</button>
-      <p id="loginMsg" style="margin:8px 0 0"></p>
-    </div>
     <p style="margin-top:14px">Escolha um código difícil de adivinhar: quem souber o código consegue ver e mudar os dados.</p>
   </form>
 
@@ -218,7 +208,6 @@ nav button:active{background:rgba(255,255,255,.08)}
   <div class="painel" id="f-ajustes">
     <h1>⚙️ Ajustes</h1>
     <div class="info" id="info"></div>
-    <div class="info" id="contaBox" hidden style="margin-top:10px"></div>
     <div class="info" id="donoBox" hidden style="margin-top:10px"><b>👑 Dono do bar</b><p id="donoTxt" style="margin:6px 0"></p>
       <input id="donoPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN do dono (4 a 8 números)" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dcdfe8;border-radius:12px;font-size:17px;letter-spacing:.2em">
       <button id="donoBtn" style="margin-top:8px"></button><p id="donoMsg" style="margin:6px 0 0"></p></div>
@@ -261,9 +250,9 @@ function fotoCardapioEscolhida(e){const a=[...(e.target.files||[])];if(!a.length
   const f=document.getElementById('f-cardapio');const ir=()=>{try{f.contentWindow.__cardLerFotos(a)}catch(x){setTimeout(ir,500)}};ir()}
 /* Celular da equipe (não é dono): só vê a Portaria e os Ajustes. Faturamento, Caixa, Estoque,
    Cardápio, Preços, Fechamento e Backup ficam fechados (as regras do Firebase também bloqueiam). */
-/* 👥 Funções: Gerente vê tudo; Caixa só o Cardápio (vender e comandas); Estoque só o Estoque;
-   Portaria (ou quem não tem função) só a Portaria. Ajustes sempre aparece. */
-const ABAS_FUNCAO={caixa:['cardapio','ajustes'],estoque:['estoque','ajustes'],portaria:['portaria','ajustes'],'':['portaria','ajustes']};
+/* 👥 Funções (o dono libera cada pessoa): Gerente vê tudo; Caixa só o Cardápio; Estoque só o Estoque;
+   Portaria só a Portaria. Quem não foi liberado fica na tela de espera. */
+const ABAS_FUNCAO={caixa:['cardapio','ajustes'],estoque:['estoque','ajustes'],portaria:['portaria','ajustes'],'':['ajustes']};
 let ABAS=null;window.__barFuncao='dono';
 function abrir(t){
   if(ABAS&&!ABAS.includes(t))t=ABAS[0];
@@ -298,64 +287,37 @@ async function mostrarDono(){const box=$('#donoBox');if(!box||!window.__barDono)
 /* 👥 Funções da equipe (Ajustes) */
 const FUN_INFO={gerente:['🧑‍💼','Gerente','tudo do bar, menos trocar PINs e liberar pessoas'],caixa:['🛒','Caixa','só o Cardápio: vender, comandas e mesas'],estoque:['📦','Estoque','só o Estoque: entradas, baixas e contagem'],portaria:['🚪','Portaria','só a Portaria: lançar entradas']};
 const escH=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let funEscolha='';
 async function mostrarFuncoes(e){const box=$('#funBox'),F=window.__barFuncoes;if(!box||!F||!e||!e.nuvem){if(box)box.hidden=true;return}box.hidden=false;
-  const pin='<input id="funPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (4 a 8 números)" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dcdfe8;border-radius:12px;font-size:17px;letter-spacing:.2em;margin-top:8px">';
-  if(e.donoReal){
-    box.innerHTML='<b>👥 Funções da equipe</b><p style="margin:6px 0">Crie um PIN para cada função e passe para a pessoa. No celular dela: <b>⚙️ Ajustes → Entrar numa função</b>, escolhe a função e digita o PIN. Ela só vê o que é da função dela.</p><div id="funLista">Carregando…</div>';
-    let v=null;try{v=await F.ver()}catch(x){}if(!v){$('#funLista').textContent='Não consegui carregar agora.';return}
-    let h=F.lista.map(f=>{const [ic,n,d]=FUN_INFO[f];const quem=v.pessoas.filter(p=>p.f===f);
-      return `<div style="border:1px solid #e3e5ee;border-radius:12px;padding:10px;margin-top:8px;background:#fff"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span><b>${ic} ${n}</b><br><small style="color:#667">${d}</small></span><small style="white-space:nowrap;font-weight:700;color:${v.tem[f]?'#15803d':'#b45309'}">${v.tem[f]?'✅ PIN criado':'sem PIN'}</small></div>
-      <div style="display:flex;gap:6px;margin-top:8px"><input data-funpin="${f}" type="password" inputmode="numeric" maxlength="8" placeholder="${v.tem[f]?'Novo PIN':'Criar PIN'}" style="flex:1;min-width:0;padding:10px;border:1px solid #dcdfe8;border-radius:10px;font-size:16px;letter-spacing:.15em"><button class="sec" data-funsalvar="${f}" style="margin:0;width:auto;padding:10px 14px">Salvar</button>${v.tem[f]?`<button class="sec" data-funoff="${f}" title="Apagar o PIN" style="margin:0;width:auto;padding:10px 12px">✕</button>`:''}</div>
-      ${quem.length?'<div style="margin-top:6px">'+quem.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-top:1px dashed #e3e5ee"><span>👤 ${escH(p.nome)}</span><button class="sec" data-funtirar="${p.uid}" style="margin:0;width:auto;padding:6px 10px;font-size:13px">Tirar</button></div>`).join('')+'</div>':''}</div>`}).join('');
-    h+='<p id="funMsg" style="margin:8px 0 0"></p><p style="margin:6px 0 0;font-size:13px;color:#667">Apagar o PIN não tira quem já entrou; para isso use <b>Tirar</b>. Quem não tem função continua vendo só a Portaria.</p>';
-    $('#funLista').innerHTML=h;
-    box.querySelectorAll('[data-funsalvar]').forEach(b=>b.onclick=async()=>{const f=b.dataset.funsalvar,i=box.querySelector(`[data-funpin="${f}"]`),m=$('#funMsg');m.textContent='Salvando…';
-      try{await F.criarPin(f,i.value);i.value='';m.textContent='✅ PIN de '+FUN_INFO[f][1]+' salvo. Passe esse número só para quem é dessa função.';setTimeout(()=>mostrarFuncoes(e),900)}catch(x){m.textContent='❌ '+(x.message||x)}});
-    box.querySelectorAll('[data-funoff]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Apagar?';return}try{await F.tirarPin(b.dataset.funoff)}catch(x){}mostrarFuncoes(e)});
+  if(e.dono){
+    box.innerHTML='<b>👥 Equipe</b><p style="margin:6px 0">Ninguém entra sem você liberar. Quem digita o código do bar aparece aqui; você escolhe a função. No <b>fechamento</b> (🔒 Trancar o dia no Caixa) todo mundo perde o acesso.</p><div id="funLista">Carregando…</div>';const lista=box.querySelector('#funLista');
+    let v=null;try{v=await F.ver()}catch(x){}if(!lista.isConnected)return;if(!v){lista.textContent='Não consegui carregar agora.';return}
+    const hora=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+    let h='<div style="font-weight:800;margin-top:6px">🔔 Pedindo para entrar</div>'+(v.pedidos.length?v.pedidos.map(p=>`<div style="border:2px solid #f59e0b;border-radius:12px;padding:10px;margin-top:8px;background:#fffbeb"><b>👤 ${escH(p.nome)}</b> <small style="color:#667">${hora(p.t)}</small>
+      ${v.podeLiberar?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">${F.lista.map(f=>`<button class="sec" data-lib="${p.uid}" data-f="${f}" data-n="${escH(p.nome)}" style="margin:0;padding:10px 4px;font-size:14px">${FUN_INFO[f][0]} ${FUN_INFO[f][1]}</button>`).join('')}</div>`:'<p style="margin:6px 0 0;font-size:13px">Só o dono libera.</p>'}
+      <button class="sec" data-rec="${p.uid}" style="margin:6px 0 0;padding:8px;font-size:14px;color:#b91c1c">Recusar</button></div>`).join(''):'<p style="margin:4px 0;color:#667;font-size:14px">Ninguém pedindo agora.</p>');
+    h+='<div style="font-weight:800;margin-top:12px">✅ Liberados</div>'+(v.pessoas.length?v.pessoas.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #e3e5ee;border-radius:12px;padding:8px 10px;margin-top:6px;background:#fff"><span>👤 <b>${escH(p.nome)}</b><br><small style="color:#667">${(FUN_INFO[p.f]||['',p.f,''])[0]} ${(FUN_INFO[p.f]||['',p.f,''])[1]} · ${(FUN_INFO[p.f]||['','',''])[2]}</small></span><button class="sec" data-funtirar="${p.uid}" style="margin:0;width:auto;padding:6px 10px;font-size:13px">Tirar</button></div>`).join('')
+      +'<button class="sec" id="funEncerrar" style="margin-top:8px">🚪 Encerrar o turno agora (tirar todos)</button>':'<p style="margin:4px 0;color:#667;font-size:14px">Ninguém liberado.</p>');
+    h+='<p id="funMsg" style="margin:8px 0 0"></p>';
+    lista.innerHTML=h;const m=t=>{const x=document.getElementById('funMsg');if(x)x.textContent=t};
+    box.querySelectorAll('[data-lib]').forEach(b=>b.onclick=async()=>{m('Liberando…');try{await F.liberar(b.dataset.lib,b.dataset.f,b.dataset.n);m('✅ '+b.dataset.n+' liberado(a) como '+FUN_INFO[b.dataset.f][1]+'.');mostrarFuncoes(e)}catch(x){m('❌ '+(x.message||x))}});
+    box.querySelectorAll('[data-rec]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Recusar mesmo?';return}try{await F.recusar(b.dataset.rec)}catch(x){}mostrarFuncoes(e)});
     box.querySelectorAll('[data-funtirar]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Tirar mesmo?';return}try{await F.tirar(b.dataset.funtirar)}catch(x){}mostrarFuncoes(e)});
+    const en=$('#funEncerrar');if(en)en.onclick=async()=>{if(!en.dataset.s){en.dataset.s=1;en.textContent='Tirar todo mundo? (toque de novo)';return}const n=await F.encerrar().catch(()=>0);m('✅ Turno encerrado: '+n+' pessoa(s) sem acesso.');mostrarFuncoes(e)};
     return}
-  const db0=$('#donoBox');if(db0&&box.nextElementSibling!==db0)db0.parentNode.insertBefore(box,db0); // para a equipe, a função vem primeiro
+  const db0=$('#donoBox');if(db0&&box.nextElementSibling!==db0)db0.parentNode.insertBefore(box,db0);
   const atual=e.funcao&&FUN_INFO[e.funcao];
-  box.innerHTML='<b>👥 Minha função</b><p style="margin:6px 0">'+(atual?`Você está como <b>${atual[0]} ${atual[1]}</b>: ${atual[2]}.`:'Você ainda não tem função: aqui só abre a Portaria.')+' Para entrar numa função, escolha e digite o PIN que o dono passou.</p>'
-    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+F.lista.map(f=>`<button class="sec" data-funesc="${f}" style="margin:0;padding:10px 4px;font-size:14px;${funEscolha===f?'background:#6d28d9;color:#fff':''}">${FUN_INFO[f][0]} ${FUN_INFO[f][1]}</button>`).join('')+'</div>'+pin
-    +'<button id="funEntrar" style="margin-top:8px">Entrar na função</button>'+(atual?'<button class="sec" id="funSair">Sair da função</button>':'')+'<p id="funMsg" style="margin:6px 0 0"></p>';
-  box.querySelectorAll('[data-funesc]').forEach(b=>b.onclick=()=>{funEscolha=b.dataset.funesc;box.querySelectorAll('[data-funesc]').forEach(x=>{const on=x===b;x.style.background=on?'#6d28d9':'';x.style.color=on?'#fff':''})});
-  $('#funEntrar').onclick=async()=>{const m=$('#funMsg');if(!funEscolha){m.textContent='Escolha a função primeiro.';return}m.textContent='Conferindo…';
-    try{await F.entrar(funEscolha,$('#funPin').value);m.textContent='✅ Pronto! Você agora é '+FUN_INFO[funEscolha][1]+'. Recarregando…';setTimeout(()=>location.reload(),1300)}catch(x){m.textContent='❌ '+(x.message||x)}};
+  box.innerHTML='<b>👥 Minha função</b><p style="margin:6px 0">'+(atual?`O dono liberou você como <b>${atual[0]} ${atual[1]}</b>: ${atual[2]}. O acesso acaba no fechamento do caixa.`:'Aguardando o dono liberar.')+'</p>'+(atual?'<button class="sec" id="funSair">Sair da função</button>':'');
   const sair=$('#funSair');if(sair)sair.onclick=async()=>{if(!sair.dataset.s){sair.dataset.s=1;sair.textContent='Sair mesmo? (toque de novo)';return}try{await F.sair()}catch(x){}location.reload()};
 }
-/* 🔐 Login com e-mail e senha */
-const INP='width:100%;box-sizing:border-box;padding:12px;border:1px solid #dcdfe8;border-radius:12px;font-size:16px;margin-top:8px';
-async function entrouNoLogin(r,msg){const C=r&&r.ultimo||((r&&r.bares)||[]).slice(-1)[0];
-  if(codigo()){msg('✅ Login feito. Recarregando…');setTimeout(()=>location.reload(),900);return}
-  if(!C){msg('✅ Login feito. Agora digite o código do bar e toque em Entrar.');return}
-  document.querySelectorAll('iframe').forEach(f=>f.remove());
-  if(window.__barTrocarLocal&&!window.__barTrocarLocal(C))return;
-  localStorage.setItem('bar-codigo',C);if(!nome()){const n=($('#nome').value||'').trim()||(($('#loginEmail').value||'').split('@')[0]);localStorage.setItem('bar-nome',n)}
-  msg('✅ Login feito. Abrindo o bar '+C+'…');setTimeout(()=>location.reload(),900)}
-async function mostrarConta(){const box=$('#contaBox'),K=window.__barConta;if(!box||!K)return;let e;try{e=await K.estado()}catch(x){return}
-  if(!e.nuvem||!codigo()){box.hidden=true;return}box.hidden=false;
-  if(e.logado){box.innerHTML=`<b>🔐 Login</b><p style="margin:6px 0">✅ Entrou como <b>${escH(e.email||'conta Google')}</b>. Em outro celular, é só tocar em <b>Já tenho login</b> e entrar com ele: volta tudo, sem precisar de PIN.</p><button class="sec" id="contaSair">Sair do login neste celular</button><p id="contaMsg" style="margin:6px 0 0"></p>`;
-    $('#contaSair').onclick=async()=>{const b=$('#contaSair');if(!b.dataset.s){b.dataset.s=1;b.textContent='Sair? Este celular deixa de ser dono até entrar de novo';return}try{await K.sair()}catch(x){}location.reload()};return}
-  box.innerHTML=`<b>🔐 Login (e-mail e senha)</b><p style="margin:6px 0">Crie um login para não perder o acesso: se trocar ou perder o celular, é só entrar com o e-mail e a senha em outro e volta tudo (como dono), sem precisar de PIN.</p>
-    <input id="contaEmail" type="email" autocomplete="email" autocapitalize="none" placeholder="seu e-mail" style="${INP}"><input id="contaSenha" type="password" autocomplete="new-password" placeholder="senha (6 ou mais letras/números)" style="${INP}">
-    <button id="contaCriar" style="margin-top:8px">Criar login neste celular</button>${K.google?'<button class="sec" id="contaGoogle">Usar minha conta Google</button>':''}
-    <details style="margin-top:8px"><summary style="cursor:pointer;color:#6d28d9;font-weight:700">Já tenho login</summary><p style="margin:6px 0;font-size:14px">Entrar com um login que você já criou em outro celular. Este celular passa a usar aquela conta.</p><button class="sec" id="contaEntrar">Entrar com o e-mail e a senha acima</button><button class="sec" id="contaEsqueci">Esqueci a senha</button></details>
-    <p id="contaMsg" style="margin:6px 0 0"></p>`;
-  const m=t=>{$('#contaMsg').textContent=t},em=()=>$('#contaEmail').value,se=()=>$('#contaSenha').value;
-  $('#contaCriar').onclick=async()=>{m('Criando…');try{await K.criar(em(),se());m('✅ Login criado! Guarde o e-mail e a senha.');setTimeout(()=>location.reload(),1500)}catch(x){m('❌ '+(x.message||x))}};
-  $('#contaEntrar').onclick=async()=>{m('Entrando…');try{const r=await K.entrar(em(),se());entrouNoLogin(r,m)}catch(x){m('❌ '+(x.message||x))}};
-  $('#contaEsqueci').onclick=async()=>{if(!em()){m('Digite o e-mail acima.');return}try{await K.esqueci(em());m('📧 Mandei um e-mail para trocar a senha.')}catch(x){m('❌ '+(x.message||x))}};
-  const g=$('#contaGoogle');if(g)g.onclick=async()=>{m('Abrindo o Google…');try{const r=await K.entrarGoogle();entrouNoLogin(r,m)}catch(x){m('❌ '+(x.message||x))}};
-}
-$('#loginAbrir').hidden=!nuvem;
-$('#loginAbrir').onclick=()=>{$('#loginBox').hidden=!$('#loginBox').hidden;if(window.__barConta&&window.__barConta.google)$('#loginGoogle').hidden=false};
-{const m=t=>{$('#loginMsg').textContent=t};
-  $('#loginEntrar').onclick=async()=>{if(!window.__barConta||!window.FIREBASE_CONFIG){m('A nuvem não está ligada neste app.');return}m('Entrando…');try{const r=await window.__barConta.entrar($('#loginEmail').value,$('#loginSenha').value);entrouNoLogin(r,m)}catch(x){m('❌ '+(x.message||x))}};
-  $('#loginGoogle').onclick=async()=>{m('Abrindo o Google…');try{const r=await window.__barConta.entrarGoogle();entrouNoLogin(r,m)}catch(x){m('❌ '+(x.message||x))}};
-  $('#loginEsqueci').onclick=async()=>{if(!$('#loginEmail').value){m('Digite o e-mail acima.');return}try{await window.__barConta.esqueci($('#loginEmail').value);m('📧 Mandei um e-mail para trocar a senha.')}catch(x){m('❌ '+(x.message||x))}};}
-function mostrarInfo(){setTimeout(mostrarDono,300);setTimeout(mostrarConta,350);
+/* 🔔 Dono: avisa quando alguém pede para entrar */
+let pedidosVistos=null;
+function avisoPedidos(l){const ids=l.map(p=>p.uid);const novos=pedidosVistos?l.filter(p=>!pedidosVistos.includes(p.uid)):l;pedidosVistos=ids;
+  let a=document.getElementById('pedAviso');if(!l.length){if(a)a.remove();return}
+  if(!a){a=document.createElement('button');a.id='pedAviso';a.style.cssText='all:unset;position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:45;background:#f59e0b;color:#2e1065;font:800 14px system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer';a.onclick=()=>{abrir('ajustes')};document.body.appendChild(a)}
+  a.textContent='🔔 '+l.length+(l.length>1?' pedidos':' pedido')+' para entrar';
+  if(novos.length&&navigator.vibrate)try{navigator.vibrate(200)}catch(x){}
+  if(localStorage.getItem('bar-aba')==='ajustes'&&window.__barDono)window.__barDono.estado().then(mostrarFuncoes).catch(()=>{})}
+function mostrarInfo(){setTimeout(mostrarDono,300);
   $('#info').innerHTML=nuvem&&codigo()
     ?`☁️ <b>Sincronizando entre os celulares</b><br>Bar: <b>${codigo().replace(/</g,'&lt;')}</b><br>Você: <b>${(nome()||'—').replace(/</g,'&lt;')}</b>`
     :`📱 <b>Dados salvos só neste aparelho</b><br>${nuvem?'Entre com o código do bar para sincronizar.':'Sincronização automática entre celulares: ainda falta ligar o Firebase da conta barconnect@gmail.com.'}<br>☁️ Cópia de segurança: aba <b>Backup → Salvar no Google Drive</b>.`;
@@ -402,6 +364,7 @@ async function iniciar(){
     document.getElementById('nav').style.gridTemplateColumns='repeat('+ABAS.length+',1fr)';
     document.querySelectorAll('iframe').forEach(f=>{if(!ABAS.includes(f.id.slice(2)))f.remove()});
   }
+  if(window.__barFuncoes&&window.__barFuncao==='dono')window.__barFuncoes.ouvirPedidos(avisoPedidos);
   carregarAbas();mostrarInfo();
   abrir(localStorage.getItem('bar-aba')||'caixa');
 }

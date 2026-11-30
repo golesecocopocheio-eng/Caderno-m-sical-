@@ -134,13 +134,14 @@
   // A conexão (login e dono do bar) é feita uma única vez, na tela principal do app,
   // e as abas (Caixa, Portaria, Estoque) usam essa mesma conexão. Assim o aparelho
   // tem uma só identidade, mesmo com as três abas abrindo ao mesmo tempo.
-  let core = null;
-  function iniciarCore() {
-    if (core) return core;
-    core = (async () => {
+  let core = null, base = null;
+  // Liga o Firebase (sem precisar do código do bar: o login por e-mail usa antes de entrar no bar)
+  function abrirFirebase() {
+    if (base) return base;
+    base = (async () => {
       if (typeof window.FIREBASE_CONFIG === 'undefined') await loadScript('firebase-config.js');
       const cfg = window.FIREBASE_CONFIG;
-      if (!cfg || !codigo()) return null;
+      if (!cfg) return null;
       await loadScript('vendor/firebase-app-compat.js');
       await loadScript('vendor/firebase-auth-compat.js');
       // Com databaseURL usa o Realtime Database (grátis, sem cartão); sem ele, o Firestore.
@@ -165,6 +166,17 @@
         fs.settings({ ignoreUndefinedProperties: true, merge: true });
         try { await fs.enablePersistence({ synchronizeTabs: true }); } catch (e) { /* sem cache offline neste navegador */ }
       }
+      return { app, auth, fs };
+    })();
+    return base;
+  }
+  function iniciarCore() {
+    if (core) return core;
+    core = (async () => {
+      if (!codigo()) return null;
+      const B = await abrirFirebase();
+      if (!B) return null;
+      const { auth, fs } = B;
 
       const user = await new Promise((ok) => {
         const off = auth.onAuthStateChanged((u) => {
@@ -214,6 +226,8 @@
           localStorage.setItem(MIG, String(Date.now()));
         } catch (e) { /* tenta de novo na próxima abertura */ }
       }
+      // Com login (e-mail ou Google): guarda a lista de bares da pessoa, para entrar fácil em outro celular
+      if (!user.isAnonymous) try { fs.collection('usuarios').doc(user.uid).set({ bares: window.firebase.firestore.FieldValue.arrayUnion(codigo()), ultimo: codigo(), email: user.email || '', t: Date.now() }, { merge: true }).catch(() => {}); } catch (e) {}
       return { bar, user, dono, donoReal, funcao, info, acesso };
     })();
     return core;
@@ -263,6 +277,56 @@
       catch (e) { throw new Error('PIN errado (ou o dono ainda não criou o PIN)'); }
       return { novoPin: false };
     },
+  };
+
+  /* 🔐 Login de verdade. O celular entra sozinho com uma conta "anônima"; criando login com e-mail
+     e senha, essa mesma conta ganha e-mail e senha (continua dona do bar). Em outro celular, é só
+     entrar com o e-mail e a senha: volta a ser dono, sem PIN. Google: só no site (no app instalado
+     o Google não deixa abrir a janela de login). */
+  const ERR = (e) => {
+    const c = (e && e.code) || '';
+    const m = { 'auth/email-already-in-use': 'esse e-mail já tem login. Use "Já tenho login".', 'auth/credential-already-in-use': 'essa conta já tem login. Use "Já tenho login".', 'auth/invalid-email': 'e-mail inválido', 'auth/weak-password': 'a senha precisa ter pelo menos 6 caracteres',
+      'auth/wrong-password': 'senha errada', 'auth/invalid-credential': 'e-mail ou senha errados', 'auth/invalid-login-credentials': 'e-mail ou senha errados', 'auth/user-not-found': 'não achei login com esse e-mail', 'auth/too-many-requests': 'muitas tentativas; espere alguns minutos',
+      'auth/operation-not-allowed': 'o login por e-mail ainda não foi ligado no Firebase (Authentication → Sign-in method)', 'auth/network-request-failed': 'sem internet', 'auth/popup-blocked': 'o navegador bloqueou a janela; libere pop-ups', 'auth/popup-closed-by-user': 'a janela foi fechada', 'auth/unauthorized-domain': 'este endereço não está liberado no Firebase (Authentication → Settings → Authorized domains)' };
+    return new Error(m[c] || (e && e.message) || String(e));
+  };
+  const nativo = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } };
+  async function authPronto() {
+    const B = await abrirFirebase(); if (!B) throw new Error('a nuvem não está ligada');
+    await new Promise((ok) => { const off = B.auth.onAuthStateChanged(() => { off(); ok(); }); });
+    return B;
+  }
+  async function baresDe(B) { try { const s = await B.fs.collection('usuarios').doc(B.auth.currentUser.uid).get(); return s.exists ? (s.data() || {}) : {}; } catch (e) { return {}; } }
+  window.__barConta = {
+    google: !nativo(),
+    async estado() {
+      if (!window.FIREBASE_CONFIG) return { nuvem: false };
+      try { const B = await authPronto(); const u = B.auth.currentUser; return { nuvem: true, logado: !!u && !u.isAnonymous, email: (u && (u.email || (u.providerData[0] || {}).email)) || '' }; } catch (e) { return { nuvem: false }; }
+    },
+    // cria login para a conta deste celular (continua com tudo o que já tem)
+    async criar(email, senha) {
+      const B = await authPronto(); const fb = window.firebase; email = String(email || '').trim();
+      const cred = fb.auth.EmailAuthProvider.credential(email, String(senha || ''));
+      try { if (B.auth.currentUser) await B.auth.currentUser.linkWithCredential(cred); else await B.auth.createUserWithEmailAndPassword(email, senha); } catch (e) { throw ERR(e); }
+    },
+    // entra numa conta que já tem login (outro celular). Devolve os bares dessa conta.
+    async entrar(email, senha) {
+      const B = await authPronto();
+      try { await B.auth.signInWithEmailAndPassword(String(email || '').trim(), String(senha || '')); } catch (e) { throw ERR(e); }
+      return baresDe(B);
+    },
+    async entrarGoogle() {
+      const B = await authPronto(); const fb = window.firebase; const prov = new fb.auth.GoogleAuthProvider(); const u = B.auth.currentUser;
+      try { if (u && u.isAnonymous) await u.linkWithPopup(prov); else await B.auth.signInWithPopup(prov); }
+      catch (e) {
+        // essa conta Google já tem login: entra nela
+        if (e && e.code === 'auth/credential-already-in-use' && e.credential) { try { await B.auth.signInWithCredential(e.credential); } catch (e2) { throw ERR(e2); } }
+        else throw ERR(e);
+      }
+      return baresDe(B);
+    },
+    async esqueci(email) { const B = await authPronto(); try { await B.auth.sendPasswordResetEmail(String(email || '').trim()); } catch (e) { throw ERR(e); } },
+    async sair() { const B = await authPronto(); await B.auth.signOut(); },
   };
 
   /* 👥 Funções da equipe. O dono cria um PIN para cada função (guardado embaralhado em acesso/funcoes);

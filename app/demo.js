@@ -91,7 +91,7 @@
         { n: 'Brisa de Hibisco', i: ['50 ml gin', '20 ml xarope de hibisco', '100 ml tônica'], p: '36' },
         { n: 'Noite Roxa', i: ['50 ml vodka', '30 ml xarope de amora', '20 ml suco de limão', 'espuma de gengibre'], p: '40' },
         { n: 'Negroni', i: ['30 ml gin', '30 ml campari', '30 ml vermute'], p: '36' },
-        { n: 'Caipirinha', i: ['50 ml cachaça', '1 limão taiti', '2 colheres de açúcar'], p: '28' },
+        { n: 'Caipirinha', i: ['50 ml cachaça', '25 ml limão taiti', '2 colheres de açúcar'], p: '28' },
         { n: 'Old Fashioned', i: ['60 ml whisky', '1 colher de açúcar', '3 gotas angostura bitter'], p: '40' },
       ],
       custo: { gin: { p: '89,90', v: '750' }, campari: { p: '42,00', v: '998' }, cachaça: { p: '32,00', v: '600' }, vodka: { p: '79,90', v: '1000' }, whisky: { p: '119,90', v: '1000' }, 'limão taiti': { p: '6,99', v: '400' }, 'angostura bitter': { p: '89,90', v: '200', g: '1', m: 'gota', q: '3' } },

@@ -98,6 +98,13 @@ body.venda{background:var(--bg)}
 .prod .pc .qt,.prod .pc.auto .qt{position:static;order:-1;background:var(--ac);color:#fff;min-width:24px;height:24px;font-size:12.5px;box-shadow:none;margin-right:-4px}
 .cats button.cc{color:var(--tx);background:var(--card);box-shadow:inset 0 0 0 1px var(--bd)}
 .cats button.cc.on{color:var(--bg);background:var(--tx);box-shadow:none}
+/* 📈 gestão */
+.gk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.gk div{border:1px solid var(--bd);border-radius:12px;padding:8px 10px}.gk small{display:block;color:var(--mut);font-size:12px}.gk b{font-size:17px}
+.gt{font-size:14px;margin:14px 0 4px}
+.gh{display:flex;align-items:flex-end;gap:4px;height:110px;padding-top:6px}
+.gh div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.gh span{width:100%;background:var(--ac);border-radius:6px 6px 2px 2px;min-height:4px}.gh small{font-size:10px;color:var(--mut);margin-top:3px}
 /* 🧾 comandas */
 .comb{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px}
 .cch{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:8px 12px;min-width:110px;text-align:left}
@@ -692,6 +699,7 @@ function telaVendas(){
   <div class="grid3"><div><b>${R(r.pg.dinheiro)}</b><span>Dinheiro</span></div><div><b>${R(r.pg.credito+r.pg.debito)}</b><span>Cartão (créd.+déb.)</span></div><div><b>${R(r.pg.pix)}</b><span>Pix</span></div></div></div>`;
   const vias=Object.entries(r.via);
   if(vias.length)h+=`<div class="card"><h2>Por maquininha e conta</h2>${vias.map(([k,v])=>`<div class="it"><span>${esc(nomeVia(k))}</span><b>${R(v)}</b></div>`).join('')}<div class="it"><span>Crédito</span><b>${R(r.pg.credito)}</b></div><div class="it"><span>Débito</span><b>${R(r.pg.debito)}</b></div></div>`;
+  h+=telaGestao();
   h+=`<div class="card" id="mqRel"><h2>💳 Relatório por maquininha</h2><p class="sub" style="margin:0">Carregando as vendas das maquininhas…</p></div>`;setTimeout(()=>relMaquinas(L),0);
   const top=Object.entries(r.itens).sort((a,b)=>b[1].v-a[1].v);
   if(top.length)h+=`<div class="card"><h2>Mais vendidos</h2>${top.slice(0,15).map(([n,x])=>`<div class="it"><span>${esc(n)}<small>${x.q} un</small></span><b>${R(x.v)}</b></div>`).join('')}</div>`;
@@ -704,6 +712,36 @@ function telaVendas(){
    - Santander e outras: o que foi cobrado pelo app escolhendo aquela maquininha.
    🍸 Bar = todas as maquininhas menos a da portaria → fechamento do bar; 🚪 Portaria → fechamento da portaria. */
 let mqCache={k:'',t:0,v:null};
+/* 📈 Gestão: faturamento, CMV (custo do que foi vendido), lucro, margem, ticket médio,
+   lucro por item e horário de pico — da noite ou do mês. Custo: ficha técnica do drink (Caixa)
+   ou preço de compra do item (💲 Preços). */
+let gestPer='noite';
+function custoItem(){
+  let fl=[];try{const W=window.parent.document.getElementById('f-caixa').contentWindow;fl=(W.__cxFichasLista&&W.__cxFichasLista())||[]}catch(e){}
+  let mt={};try{mt=JSON.parse(localStorage.getItem('caixa-bar-meta')||'{}')}catch(e){}
+  const prods=Object.values((mt.tabPrecos||{}).produtos||{});
+  const cache={};
+  return n=>{if(n in cache)return cache[n];const k=semAc(n);let c=null;
+    const f=fl.find(x=>semAc(x.n)===k);if(f&&f.custo)c=f.custo;
+    else{const p=prods.find(z=>semAc(z.nome)===k);if(p&&p.preco)c=p.pack>1?p.preco/p.pack:p.preco}
+    return cache[n]=c}}
+function telaGestao(){
+  const L=gestPer==='mes'?vendas.filter(v=>(v.noite||'').slice(0,7)===ver.slice(0,7)):daNoite();
+  const cu=custoItem(),it={};let fat=0,cmv=0,semCusto=0;const horas=Array(24).fill(0);
+  L.forEach(v=>{fat+=v.total||0;const h=new Date(v.t).getHours();horas[h]+=v.total||0;
+    (v.itens||[]).forEach(x=>{const o=(it[x.n]=it[x.n]||{q:0,v:0,c:0,sem:false});o.q+=x.q;o.v+=x.p*x.q;
+      if(x.av&&/^servi/i.test(x.n))return;const c=x.av?null:cu(x.n);if(c==null){o.sem=true;if(!x.av)semCusto+=x.p*x.q}else{o.c+=c*x.q;cmv+=c*x.q}})});
+  const lucro=fat-cmv,mg=fat?lucro/fat*100:0,tk=L.length?fat/L.length:0;
+  const rank=Object.entries(it).filter(([,o])=>!o.sem).map(([n,o])=>({n,...o,l:o.v-o.c,m:o.v?(o.v-o.c)/o.v*100:0})).sort((a,b)=>b.l-a.l);
+  const hs=horas.map((v,h)=>({h,v})).filter(x=>x.v>0),mx=Math.max(1,...hs.map(x=>x.v)),pico=hs.slice().sort((a,b)=>b.v-a.v)[0];
+  const ordH=hs.sort((a,b)=>((a.h+18)%24)-((b.h+18)%24)); // da tarde para a madrugada
+  const pct=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:0})+'%';
+  return `<div class="card gest"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">📈 Gestão</h2><div class="seg" style="grid-template-columns:1fr 1fr;width:180px"><button data-gper="noite" class="${gestPer==='noite'?'on':''}">Noite</button><button data-gper="mes" class="${gestPer==='mes'?'on':''}">Mês</button></div></div>
+   ${L.length?`<div class="gk"><div><small>Faturamento</small><b>${R(fat)}</b></div><div><small>Custo (CMV)</small><b>${R(cmv)}</b></div><div><small>Lucro bruto</small><b style="color:var(--ok)">${R(lucro)}</b></div><div><small>Margem</small><b>${pct(mg)}</b></div><div><small>Vendas</small><b>${L.length}</b></div><div><small>Ticket médio</small><b>${R(tk)}</b></div></div>
+   ${semCusto?`<p class="sub" style="font-size:12.5px;margin:6px 0 0">⚠️ ${R(semCusto)} vendidos em itens sem custo cadastrado (ficha técnica ou 💲 Preços): o CMV real é um pouco maior.</p>`:''}
+   ${rank.length?`<h3 class="gt">💰 Lucro por item</h3>${rank.slice(0,10).map(x=>`<div class="it"><span>${esc(x.n)}<small>${x.q} vendido(s) · custo ${R(x.c/x.q)} cada · margem ${pct(x.m)}</small></span><b>${R(x.l)}</b></div>`).join('')}`:''}
+   ${ordH.length?`<h3 class="gt">🕒 Horário de pico${pico?' · '+String(pico.h).padStart(2,'0')+'h':''}</h3><div class="gh">${ordH.map(x=>`<div><span style="height:${Math.max(4,x.v/mx*100)}%"></span><small>${String(x.h).padStart(2,'0')}h</small></div>`).join('')}</div>`:''}`
+   :'<p class="sub">Sem vendas neste período.</p>'}</div>`}
 async function relMaquinas(L){
   const box=$('#mqRel');if(!box)return;const P=window.parent;
   let m=null;if(P&&P.__barMPNoite&&MP.tk()){if(mqCache.k===ver&&Date.now()-mqCache.t<30000)m=mqCache.v;else{try{m=await P.__barMPNoite(ver)}catch(e){m={erro:e.message||String(e)}}mqCache={k:ver,t:Date.now(),v:m}}}
@@ -1017,6 +1055,7 @@ document.addEventListener('click',async ev=>{
   if(d.aba){aba=d.aba;draw();return}
   if(d.cat!==undefined&&b.closest('.cats')){cat=d.cat;draw();return}
   if(d.add){if(navigator.vibrate)navigator.vibrate(15);if(comAtiva){const it=itens.find(x=>x.id===d.add);if(it)mexerCom(c=>{c.itens=c.itens||{};const x=c.itens[d.add]||{n:it.n,p:it.p,q:0};x.q++;c.itens[d.add]=x});toast('➕ '+(it?it.n:'item')+' na '+(comandas.find(x=>x.id===comAtiva)||{}).nome);return}carrinho[d.add]=(carrinho[d.add]||0)+1;draw();return}
+  if(d.gper){gestPer=d.gper;draw();return}
   if(b.id==='comNova'){comNova=!comNova;draw();if(comNova)setTimeout(()=>{const e=$('#comNome');if(e)e.focus()},50);return}
   if(b.id==='comCriar'||d.commesa){const nome=(d.commesa||($('#comNome')||{}).value||'').trim().slice(0,30);if(!nome){toast('Digite o nome da mesa ou do cliente');return}
     const ja=comandas.find(c=>c.nome.toLowerCase()===nome.toLowerCase());if(ja){comAtiva=ja.id;comNova=false;draw();toast('Comanda '+ja.nome+' já estava aberta');return}

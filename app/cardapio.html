@@ -699,7 +699,7 @@ function telaVendas(){
   <div class="grid3"><div><b>${R(r.pg.dinheiro)}</b><span>Dinheiro</span></div><div><b>${R(r.pg.credito+r.pg.debito)}</b><span>Cartão (créd.+déb.)</span></div><div><b>${R(r.pg.pix)}</b><span>Pix</span></div></div></div>`;
   const vias=Object.entries(r.via);
   if(vias.length)h+=`<div class="card"><h2>Por maquininha e conta</h2>${vias.map(([k,v])=>`<div class="it"><span>${esc(nomeVia(k))}</span><b>${R(v)}</b></div>`).join('')}<div class="it"><span>Crédito</span><b>${R(r.pg.credito)}</b></div><div class="it"><span>Débito</span><b>${R(r.pg.debito)}</b></div></div>`;
-  h+=telaGestao();
+  if(dono)h+=telaGestao();
   h+=`<div class="card" id="mqRel"><h2>💳 Relatório por maquininha</h2><p class="sub" style="margin:0">Carregando as vendas das maquininhas…</p></div>`;setTimeout(()=>relMaquinas(L),0);
   const top=Object.entries(r.itens).sort((a,b)=>b[1].v-a[1].v);
   if(top.length)h+=`<div class="card"><h2>Mais vendidos</h2>${top.slice(0,15).map(([n,x])=>`<div class="it"><span>${esc(n)}<small>${x.q} un</small></span><b>${R(x.v)}</b></div>`).join('')}</div>`;
@@ -846,9 +846,13 @@ function desenharFolha(){
 /* 📦 Baixa do estoque pela venda: drink com ficha técnica gasta os ingredientes (ml da garrafa,
    gotas, limão por kg…); item sem receita (cerveja, água) gasta 1 unidade do item de mesmo nome. */
 const semAc=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+/* Receita de baixa de cada item do cardápio. O celular do dono/gerente (que tem o Caixa e o Estoque)
+   calcula e guarda na nuvem (config/baixa); o celular do Caixa (que só vê o Cardápio) usa essa cópia. */
+let baixaNuvem=null,baixaSalva='';
 function consumoVenda(linhas){
   if(cfg.semBaixa)return {};
   const P=window.parent;let W=null,E=null;try{W=P.document.getElementById('f-caixa').contentWindow}catch(e){}try{E=P.document.getElementById('f-estoque').contentWindow}catch(e){}
+  if(!W&&baixaNuvem){const out={};linhas.forEach(x=>{if(x.av)return;const r=baixaNuvem[semAc(x.n)];if(r)Object.entries(r).forEach(([id,q])=>{out[id]=Math.round(((out[id]||0)+q*x.q)*1000)/1000})});return out}
   let mt={};try{mt=JSON.parse(localStorage.getItem('caixa-bar-meta')||'{}')}catch(e){}
   const prods=Object.values((mt.tabPrecos||{}).produtos||{}).filter(p=>p.estoque);
   let est=[];try{est=(E&&E.__estItens&&E.__estItens())||[]}catch(e){}
@@ -864,6 +868,9 @@ function consumoVenda(linhas){
     const n=semAc(x.n),p=prods.find(z=>semAc(z.nome)===n);if(p){soma(p.estoque,x.q);return}
     const e=est.find(i=>semAc(i.n)===n)||est.find(i=>{const a=semAc(i.n);return a.length>3&&n.length>3&&(a.includes(n)||n.includes(a))});if(e)soma(e.id,x.q)});
   return out}
+function guardarBaixa(){if(!dono||!itens.length)return;let W=null;try{W=window.parent.document.getElementById('f-caixa').contentWindow}catch(e){}if(!W||!W.__cxConsumo)return;
+  const m={};[...itens].sort((a,b)=>semAc(a.n)<semAc(b.n)?-1:1).forEach(i=>{if(i.av)return;let r={};try{r=consumoVenda([{n:i.n,q:1}])}catch(e){}if(Object.keys(r).length)m[semAc(i.n)]=r});
+  const j=JSON.stringify(m);if(j===baixaSalva)return;baixaSalva=j;db.doc('config/baixa').set({m,t:Date.now()}).catch(()=>{baixaSalva=''})}
 async function confirmarVenda(extra){
   const total=totalCarrinho();if(!total||!folha||!folha.pg)return;
   const lista=Object.entries(carrinho).map(([id,q])=>{const i=itemDe(id);return i?(i.av?{n:i.n,p:i.p,q,av:1}:{i:id,n:i.n,p:i.p,q}):null}).filter(Boolean);
@@ -1178,7 +1185,8 @@ document.addEventListener('toggle',e=>{if(e.target.id==='carDet')carAberto=e.tar
 (async()=>{
   try{db=await claude.use('db');const u=await claude.use('user');if(u){dono=await u.isOwner();me=await u.id()}}catch(e){}
   if(!db){$('#app').innerHTML='<h1>🍽️ Cardápio</h1><p class="sub">Não foi possível abrir o banco de dados.</p>';return}
-  db.collection('itens').onSnapshot(s=>{itens=s.docs.map(d=>({id:d.id,...d.data()}));carregado=true;draw()},()=>{});
+  db.collection('itens').onSnapshot(s=>{itens=s.docs.map(d=>({id:d.id,...d.data()}));carregado=true;draw();clearTimeout(window.__bxT);window.__bxT=setTimeout(guardarBaixa,6000)},()=>{});
+  db.doc('config/baixa').onSnapshot(s=>{const d=s.exists&&s.data();baixaNuvem=(d&&d.m)||null;if(d&&d.m&&!baixaSalva)baixaSalva=JSON.stringify(d.m)},()=>{});
   // só as miniaturas (v:2); a foto grande baixa ao abrir. Fotos antigas grandes não são baixadas.
   db.collection('fotos').where('v','==',2).onSnapshot(s=>{fotos=s.docs.map(d=>({id:d.id,...d.data()})).filter(f=>f.mini).sort((a,b)=>b.t-a.t);draw();if(fotoVer)verFoto()},()=>{});
   db.collection('vendas').onSnapshot(s=>{vendas=s.docs.map(d=>({id:d.id,...d.data()}));draw()},()=>{});

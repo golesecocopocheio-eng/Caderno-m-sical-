@@ -188,7 +188,12 @@
       try { const a = await bar.collection('acesso').doc('donos').get(); if (a.exists) acesso = a.data() || {}; } catch (e) {}
       let liberado = false;
       try { const d = await bar.collection('donos').doc(user.uid).get(); liberado = d.exists; } catch (e) {}
-      const dono = (!!info && info.dono === user.uid) || liberado || (Array.isArray(acesso.uids) && acesso.uids.includes(user.uid));
+      const donoReal = (!!info && info.dono === user.uid) || liberado || (Array.isArray(acesso.uids) && acesso.uids.includes(user.uid));
+      // 👥 Função da pessoa (Gerente, Caixa, Estoque, Portaria), liberada com o PIN daquela função.
+      let funcao = donoReal ? 'dono' : '';
+      if (!donoReal) { try { const f = await bar.collection('funcoes').doc(user.uid).get(); if (f.exists) funcao = (f.data() || {}).f || ''; } catch (e) {} }
+      // o gerente mexe em tudo, como o dono (só não troca PINs nem libera pessoas)
+      const dono = donoReal || funcao === 'gerente';
       // Uma vez por bar: sobe para a nuvem o que a Portaria e o Estoque já tinham guardado só
       // neste celular. Não apaga nada; registros com o mesmo id são substituídos. Valores e
       // configurações só sobem do celular do dono. Do celular da equipe sobem só as entradas e
@@ -209,7 +214,7 @@
           localStorage.setItem(MIG, String(Date.now()));
         } catch (e) { /* tenta de novo na próxima abertura */ }
       }
-      return { bar, user, dono, info, acesso };
+      return { bar, user, dono, donoReal, funcao, info, acesso };
     })();
     return core;
   }
@@ -241,12 +246,12 @@
   };
   window.__barDono = {
     // temPin: true/false para o dono; null para a equipe (ela não pode ver se existe PIN).
-    async estado() { const c = await iniciarCore().catch(() => null); if (!c) return { nuvem: false, dono: true }; return { nuvem: true, dono: c.dono, temPin: c.dono ? !!(c.acesso && c.acesso.pin) : null }; },
+    async estado() { const c = await iniciarCore().catch(() => null); if (!c) return { nuvem: false, dono: true, donoReal: true, funcao: 'dono' }; return { nuvem: true, dono: c.dono, donoReal: c.donoReal, funcao: c.funcao, temPin: c.donoReal ? !!(c.acesso && c.acesso.pin) : null }; },
     async virar(pin) {
       const c = await iniciarCore(); if (!c) throw new Error('a nuvem não está ligada');
       if (!/^\d{4,8}$/.test(String(pin).trim())) throw new Error('o PIN precisa ter de 4 a 8 números');
       const h = await hashPin(pin);
-      if (c.dono) {
+      if (c.donoReal) {
         // Dono cria ou troca o PIN. Só o dono lê e grava este documento.
         const ref = c.bar.collection('acesso').doc('donos'); const s = await ref.get(); const a = s.exists ? (s.data() || {}) : {};
         const uids = [...new Set([...(a.uids || []), c.user.uid, ...(c.info && c.info.dono ? [c.info.dono] : [])])];
@@ -258,6 +263,41 @@
       catch (e) { throw new Error('PIN errado (ou o dono ainda não criou o PIN)'); }
       return { novoPin: false };
     },
+  };
+
+  /* 👥 Funções da equipe. O dono cria um PIN para cada função (guardado embaralhado em acesso/funcoes);
+     a pessoa digita o PIN da função no celular dela e o banco confere (regras do Firebase). */
+  const FUNCOES = ['gerente', 'caixa', 'estoque', 'portaria'];
+  const hashFun = async (f, pin) => hashPin(f + '|' + String(pin).trim());
+  window.__barFuncoes = {
+    lista: FUNCOES,
+    // dono: quais funções têm PIN e quem está em cada uma
+    async ver() {
+      const c = await iniciarCore(); if (!c || !c.donoReal) return null;
+      let pins = {}; try { const s = await c.bar.collection('acesso').doc('funcoes').get(); if (s.exists) pins = s.data() || {}; } catch (e) {}
+      const pessoas = [];
+      try {
+        const s = await c.bar.collection('funcoes').get();
+        for (const d of s.docs) { let n = (d.data() || {}).nome || ''; if (!n) { try { const p = await c.bar.collection('pessoas').doc(d.id).get(); n = (p.exists && p.data().nome) || ''; } catch (e) {} } pessoas.push({ uid: d.id, f: (d.data() || {}).f, nome: n || 'Sem nome', t: (d.data() || {}).t || 0 }); }
+      } catch (e) {}
+      return { tem: Object.fromEntries(FUNCOES.map((f) => [f, !!pins[f]])), pessoas };
+    },
+    async criarPin(f, pin) {
+      const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono cria os PINs');
+      if (!FUNCOES.includes(f)) throw new Error('função desconhecida');
+      if (!/^\d{4,8}$/.test(String(pin).trim())) throw new Error('o PIN precisa ter de 4 a 8 números');
+      const ref = c.bar.collection('acesso').doc('funcoes');
+      await ref.set({ [f]: await hashFun(f, pin), t: Date.now() }, { merge: true });
+    },
+    async tirarPin(f) { const c = await iniciarCore(); if (!c || !c.donoReal) return; await c.bar.collection('acesso').doc('funcoes').update({ [f]: firebase.firestore.FieldValue.delete() }); },
+    async tirar(uid) { const c = await iniciarCore(); if (!c) return; await c.bar.collection('funcoes').doc(uid).delete(); },
+    async entrar(f, pin) {
+      const c = await iniciarCore(); if (!c) throw new Error('a nuvem não está ligada');
+      if (!FUNCOES.includes(f)) throw new Error('escolha a função');
+      try { await c.bar.collection('funcoes').doc(c.user.uid).set({ f, pin: await hashFun(f, pin), nome: nome() || '', t: Date.now() }); }
+      catch (e) { throw new Error('PIN errado (ou o dono ainda não criou o PIN dessa função)'); }
+    },
+    async sair() { const c = await iniciarCore(); if (!c) return; await c.bar.collection('funcoes').doc(c.user.uid).delete(); },
   };
 
   async function iniciarNuvem() {

@@ -374,7 +374,11 @@ function report(k){const t=text(k);
  $('#sh').onclick=async()=>{try{if(navigator.share)await navigator.share({text:t});else copy(t,'Relatório copiado')}catch(e){}}}
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(m)}catch(x){toast('Não consegui copiar.')}a.remove()}}
 const SUP0=['Salude bebidas','Mercado Casa do Morro','Zumbi Atacado','Cuca Fresca','Cleiton Hortifruti','Mirra Descartável','Aluguel','Internet','Água','Luz','Contador Alex'];
-if(!meta.sup){meta.sup=SUP0.map((n,i)=>({id:'s'+i,n}));meta.fin={}}
+// bar que já tinha lançamentos antes de nov/2026 (o bar original): mantém os ajustes e listas dele;
+// bar novo começa limpo, com listas genéricas
+const LEGADO=()=>Object.keys(days).some(k=>k<'2026-11-01');
+const SUP_NOVO=['Distribuidora de bebidas','Atacado','Hortifruti','Gelo','Descartáveis','Aluguel','Internet','Água','Luz','Contador'];
+if(!meta.sup){meta.sup=(LEGADO()?SUP0:SUP_NOVO).map((n,i)=>({id:'s'+i,n}));meta.fin={}}
 const fm=(ym,id)=>{const f=meta.fin||(meta.fin={});const m=f[ym]||(f[ym]={});return m[id]||(m[id]={due:'',pays:[]})};
 const paid=x=>x.pays.reduce((a,y)=>a+num(y.v),0);
 const ymAdd=(ym,n)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5)-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
@@ -434,6 +438,8 @@ const pgLista=ym=>{const a=[];Object.keys(days).forEach(k=>{if(!k.startsWith(ym)
  Object.values(meta.pg||{}).forEach(o=>{if(o&&o.d&&o.d.startsWith(ym))a.push([o.d,o.n||'Funcionário','Funcionário · salário + comissão',num(o.v)])});
  a.sort((p,q)=>p[0]<q[0]?-1:p[0]>q[0]?1:0);const t=a.reduce((s,x)=>s+x[3],0);
  return `<div class="card"><h2>Pagamentos do mês (conferir)</h2>${a.map(x=>`<div class="r"><span>${x[0].slice(8)}/${x[0].slice(5,7)} · ${he(x[1])}<small style="display:block;color:var(--mute)">${x[2]}</small></span><b>${M(x[3])}</b></div>`).join('')||'<p class="hint" style="margin:0">Nenhum pagamento neste mês.</p>'}<div class="tot"><span>Total pago</span><span>${M(t)}</span></div></div>`};
+// ajustes de dados antigos do bar original: num bar novo não rodam
+if(!meta.novoOk){meta.novoOk=1;if(!LEGADO()){['mapOk','ou6Ok','mapDel','foMig','fo6','fo6fix'].forEach(f=>{meta[f]=1});persist()}}
 if(!meta.mapOk){meta.mapOk=1;if(!meta.sup.some(s=>/especiarias/i.test(s.n))){const id='s'+Date.now(),x=(meta.sup.push({id,n:'Map Casa de Especiarias'}),fm('2026-10',id));x.due='60';x.pays.push({d:'2026-10-06',f:'Dinheiro',v:'60'})}persist()}
 if(!meta.ou6Ok){meta.ou6Ok=1;const d6=days['2026-10-06'];if(d6&&num(d6.ou)>=60){const nv=num(d6.ou)-60;d6.ou=nv?brl(nv):''}persist()}
 if(!meta.mapDel){meta.mapDel=1;const ids=meta.sup.filter(s=>/especiarias/i.test(s.n)).map(s=>s.id);meta.sup=meta.sup.filter(s=>!ids.includes(s.id));Object.values(meta.fin||{}).forEach(m=>ids.forEach(id=>{delete m[id]}));persist()}
@@ -508,11 +514,25 @@ const norm=t=>t.toLowerCase().replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();
 const NUMF=s=>({'½':.5,'¼':.25,'¾':.75}[s]??(parseFloat(s.replace(',','.'))||0));
 const parseI=t=>{let m=t.match(/^([\d.,½¼¾]+)\s*ml\s+(.+)$/i);if(m)return{k:norm(m[2]),q:NUMF(m[1]),u:'ml'};m=t.match(/^([\d.,½¼¾]+)\s*(dash(?:es)?|gotas?|folhas?|fatias?|ponteiros?|peda[çc]os?|punhado|buqu[eê])?\s*(?:de\s+)?(.+)$/i);if(m)return{k:norm(m[3]),q:NUMF(m[1]),u:'un',me:/^dash/i.test(m[2]||'')?'dash':/^gota/i.test(m[2]||'')?'gota':''};return{k:norm(t)+' (dose)',q:1,u:'un'}};
 const COCK_PADRAO=COCK.map(c=>({n:c.n,i:[...c.i],p:c.p||''}));
+// fichas de clássicos para bar novo (as receitas autorais acima são do bar original)
+const CLASSICOS=[
+ {n:'Negroni',i:['30 ml gin','30 ml campari','30 ml vermute tinto'],p:'Mexer com gelo e servir em copo baixo com casca de laranja.'},
+ {n:'Caipirinha',i:['50 ml cachaça','1 limão taiti','2 colheres de açúcar'],p:'Macerar o limão com o açúcar, completar com gelo e cachaça.'},
+ {n:'Gin Tônica',i:['50 ml gin','150 ml tônica','1 fatia de limão siciliano'],p:'Taça com bastante gelo, gin e tônica gelada.'},
+ {n:'Old Fashioned',i:['60 ml whisky','1 colher de açúcar','3 gotas angostura bitter'],p:'Mexer com gelo e servir com casca de laranja.'},
+ {n:'Mojito',i:['50 ml rum','10 folhas de hortelã','1 limão taiti','2 colheres de açúcar','60 ml soda'],p:'Macerar a hortelã, açúcar e limão; gelo, rum e completar com soda.'},
+ {n:'Aperol Spritz',i:['60 ml aperol','90 ml espumante','30 ml soda'],p:'Taça de vinho com gelo e rodela de laranja.'},
+ {n:'Moscow Mule',i:['50 ml vodka','15 ml suco de limão','100 ml espuma de gengibre'],p:'Caneca com gelo, vodka e limão; finalizar com espuma de gengibre.'}];
+let PADRAO=COCK_PADRAO;
+if(!(Array.isArray(meta.fichas)&&meta.fichas.length)){if(LEGADO()){meta.fichas=COCK_PADRAO.map(c=>({...c,i:[...c.i]}));persist()}else{PADRAO=CLASSICOS;COCK.splice(0,COCK.length,...CLASSICOS.map(c=>({n:c.n,i:[...c.i],p:c.p})))}}
+else if(!LEGADO())PADRAO=CLASSICOS;
 if(Array.isArray(meta.fichas)&&meta.fichas.length)COCK.splice(0,COCK.length,...meta.fichas.map(c=>({n:c.n,i:[...(c.i||[])],p:c.p||''})));
 const reparseFichas=()=>COCK.forEach(c=>{c.l=c.i.map(parseI)});reparseFichas();
 const salvarFichas=()=>{meta.fichas=COCK.map(c=>({n:c.n,i:c.i,p:c.p||''}));reparseFichas();persist()};
-window.__cxFichasPadrao=()=>{COCK.splice(0,COCK.length,...COCK_PADRAO.map(c=>({n:c.n,i:[...c.i],p:c.p})));delete meta.fichas;reparseFichas();persist();fichas()};
+window.__cxFichasPadrao=()=>{COCK.splice(0,COCK.length,...PADRAO.map(c=>({n:c.n,i:[...c.i],p:c.p})));delete meta.fichas;reparseFichas();persist();fichas()};
 window.__cxAbrirFichas=()=>fichas();
+/* 📦 baixa do estoque pela venda: o que uma receita gasta (ingrediente, quantidade e medida) */
+window.__cxConsumo=nome=>{const n=norm(String(nome||''));const c=COCK.find(x=>norm(x.n)===n);return c?{l:c.l.map(x=>({...x})),dose:DOSE(),gota:GOTA(),dash:DASH()}:null};
 /* Fichas técnicas para a aba Cardápio: nome, ingredientes (sem a quantidade) e custo */
 window.__cxFichasLista=()=>COCK.map(c=>({n:c.n,ing:c.i.map(t=>{const m=String(t).match(/^([\d.,½¼¾]+\s*(?:ml|g|kg|l|dash(?:es)?|gotas?|folhas?|fatias?|ponteiros?|peda[çc]os?|punhados?|buqu[eê]s?|colher(?:es)?(?:\s+de\s+\w+)?|unidades?|un)?)\s+(?:de\s+)?(.+)$/i);return (m?m[2]:String(t)).trim()}).filter(Boolean),custo:(()=>{try{return costOf(c).t}catch(e){return 0}})()}));
 /* relatório do dia igual ao do lançamento, com valores ainda não gravados (aba Foto) */

@@ -134,13 +134,14 @@
   // A conexão (login e dono do bar) é feita uma única vez, na tela principal do app,
   // e as abas (Caixa, Portaria, Estoque) usam essa mesma conexão. Assim o aparelho
   // tem uma só identidade, mesmo com as três abas abrindo ao mesmo tempo.
-  let core = null;
-  function iniciarCore() {
-    if (core) return core;
-    core = (async () => {
+  let core = null, base = null;
+  // Liga o Firebase (sem precisar do código do bar: o login por e-mail usa antes de entrar no bar)
+  function abrirFirebase() {
+    if (base) return base;
+    base = (async () => {
       if (typeof window.FIREBASE_CONFIG === 'undefined') await loadScript('firebase-config.js');
       const cfg = window.FIREBASE_CONFIG;
-      if (!cfg || !codigo()) return null;
+      if (!cfg) return null;
       await loadScript('vendor/firebase-app-compat.js');
       await loadScript('vendor/firebase-auth-compat.js');
       // Com databaseURL usa o Realtime Database (grátis, sem cartão); sem ele, o Firestore.
@@ -165,6 +166,17 @@
         fs.settings({ ignoreUndefinedProperties: true, merge: true });
         try { await fs.enablePersistence({ synchronizeTabs: true }); } catch (e) { /* sem cache offline neste navegador */ }
       }
+      return { app, auth, fs };
+    })();
+    return base;
+  }
+  function iniciarCore() {
+    if (core) return core;
+    core = (async () => {
+      if (!codigo()) return null;
+      const B = await abrirFirebase();
+      if (!B) return null;
+      const { auth, fs } = B;
 
       const user = await new Promise((ok) => {
         const off = auth.onAuthStateChanged((u) => {
@@ -188,7 +200,12 @@
       try { const a = await bar.collection('acesso').doc('donos').get(); if (a.exists) acesso = a.data() || {}; } catch (e) {}
       let liberado = false;
       try { const d = await bar.collection('donos').doc(user.uid).get(); liberado = d.exists; } catch (e) {}
-      const dono = (!!info && info.dono === user.uid) || liberado || (Array.isArray(acesso.uids) && acesso.uids.includes(user.uid));
+      const donoReal = (!!info && info.dono === user.uid) || liberado || (Array.isArray(acesso.uids) && acesso.uids.includes(user.uid));
+      // 👥 Função da pessoa (Gerente, Caixa, Estoque, Portaria), liberada com o PIN daquela função.
+      let funcao = donoReal ? 'dono' : '';
+      if (!donoReal) { try { const f = await bar.collection('funcoes').doc(user.uid).get(); if (f.exists) funcao = (f.data() || {}).f || ''; } catch (e) {} }
+      // o gerente mexe em tudo, como o dono (só não troca PINs nem libera pessoas)
+      const dono = donoReal || funcao === 'gerente';
       // Uma vez por bar: sobe para a nuvem o que a Portaria e o Estoque já tinham guardado só
       // neste celular. Não apaga nada; registros com o mesmo id são substituídos. Valores e
       // configurações só sobem do celular do dono. Do celular da equipe sobem só as entradas e
@@ -209,11 +226,32 @@
           localStorage.setItem(MIG, String(Date.now()));
         } catch (e) { /* tenta de novo na próxima abertura */ }
       }
-      return { bar, user, dono, info, acesso };
+      // Com login (e-mail ou Google): guarda a lista de bares da pessoa, para entrar fácil em outro celular
+      if (!user.isAnonymous) try { fs.collection('usuarios').doc(user.uid).set({ bares: window.firebase.firestore.FieldValue.arrayUnion(codigo()), ultimo: codigo(), email: user.email || '', t: Date.now() }, { merge: true }).catch(() => {}); } catch (e) {}
+      return { bar, user, dono, donoReal, funcao, info, acesso };
     })();
     return core;
   }
   window.__barIniciarCore = iniciarCore;
+
+  /* 🏠 Cada bar com o seu espaço neste celular: caixa, vales, chave e maquininhas do Mercado Pago,
+     cópias locais das abas e rascunhos. Ao trocar o código do bar, o espaço do bar atual é guardado
+     (bar-espaco:<código>) e o do outro bar volta. Nada de um bar aparece no outro. */
+  const DO_BAR = (k) => /^(caixa-bar|caixa-bar-meta|caixa-bar-sync|mp-token|mp-papeis|mp-device|mp-maquina|bar-porta-precos|bar-precos-rascunho|bar-historico|bar-backup-auto)$/.test(k) || k.indexOf('app-bar-db:') === 0;
+  window.__barTrocarLocal = function (novo) {
+    const atual = localStorage.getItem('bar-codigo') || localStorage.getItem('bar-codigo-anterior') || '';
+    localStorage.removeItem('bar-codigo-anterior');
+    if (!novo || atual === novo) { if (novo) localStorage.setItem('bar-codigo', novo); return true; }
+    const chaves = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (DO_BAR(k)) chaves.push(k); }
+    const guarda = {}; chaves.forEach((k) => { guarda[k] = localStorage.getItem(k); });
+    // dados sem bar conhecido (não deveria acontecer): ficam guardados à parte, nunca vão para o outro bar
+    if (chaves.length) { try { localStorage.setItem('bar-espaco:' + (atual || '_sem_codigo'), JSON.stringify(guarda)); } catch (e) { alert('Não consegui guardar os dados deste bar no celular (sem espaço). Nada foi mudado.'); return false; } }
+    chaves.forEach((k) => localStorage.removeItem(k));
+    let volta = null; try { volta = JSON.parse(localStorage.getItem('bar-espaco:' + novo) || 'null'); } catch (e) {}
+    if (volta) { Object.entries(volta).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} }); localStorage.removeItem('bar-espaco:' + novo); }
+    localStorage.setItem('bar-codigo', novo);
+    return true;
+  };
 
   /* 👑 Dono do bar pelo PIN (Ajustes). O PIN fica guardado só como código embaralhado (hash). */
   const hashPin = async (pin) => {
@@ -222,12 +260,12 @@
   };
   window.__barDono = {
     // temPin: true/false para o dono; null para a equipe (ela não pode ver se existe PIN).
-    async estado() { const c = await iniciarCore().catch(() => null); if (!c) return { nuvem: false, dono: true }; return { nuvem: true, dono: c.dono, temPin: c.dono ? !!(c.acesso && c.acesso.pin) : null }; },
+    async estado() { const c = await iniciarCore().catch(() => null); if (!c) return { nuvem: false, dono: true, donoReal: true, funcao: 'dono' }; return { nuvem: true, dono: c.dono, donoReal: c.donoReal, funcao: c.funcao, temPin: c.donoReal ? !!(c.acesso && c.acesso.pin) : null }; },
     async virar(pin) {
       const c = await iniciarCore(); if (!c) throw new Error('a nuvem não está ligada');
       if (!/^\d{4,8}$/.test(String(pin).trim())) throw new Error('o PIN precisa ter de 4 a 8 números');
       const h = await hashPin(pin);
-      if (c.dono) {
+      if (c.donoReal) {
         // Dono cria ou troca o PIN. Só o dono lê e grava este documento.
         const ref = c.bar.collection('acesso').doc('donos'); const s = await ref.get(); const a = s.exists ? (s.data() || {}) : {};
         const uids = [...new Set([...(a.uids || []), c.user.uid, ...(c.info && c.info.dono ? [c.info.dono] : [])])];
@@ -239,6 +277,91 @@
       catch (e) { throw new Error('PIN errado (ou o dono ainda não criou o PIN)'); }
       return { novoPin: false };
     },
+  };
+
+  /* 🔐 Login de verdade. O celular entra sozinho com uma conta "anônima"; criando login com e-mail
+     e senha, essa mesma conta ganha e-mail e senha (continua dona do bar). Em outro celular, é só
+     entrar com o e-mail e a senha: volta a ser dono, sem PIN. Google: só no site (no app instalado
+     o Google não deixa abrir a janela de login). */
+  const ERR = (e) => {
+    const c = (e && e.code) || '';
+    const m = { 'auth/email-already-in-use': 'esse e-mail já tem login. Use "Já tenho login".', 'auth/credential-already-in-use': 'essa conta já tem login. Use "Já tenho login".', 'auth/invalid-email': 'e-mail inválido', 'auth/weak-password': 'a senha precisa ter pelo menos 6 caracteres',
+      'auth/wrong-password': 'senha errada', 'auth/invalid-credential': 'e-mail ou senha errados', 'auth/invalid-login-credentials': 'e-mail ou senha errados', 'auth/user-not-found': 'não achei login com esse e-mail', 'auth/too-many-requests': 'muitas tentativas; espere alguns minutos',
+      'auth/operation-not-allowed': 'o login por e-mail ainda não foi ligado no Firebase (Authentication → Sign-in method)', 'auth/network-request-failed': 'sem internet', 'auth/popup-blocked': 'o navegador bloqueou a janela; libere pop-ups', 'auth/popup-closed-by-user': 'a janela foi fechada', 'auth/unauthorized-domain': 'este endereço não está liberado no Firebase (Authentication → Settings → Authorized domains)' };
+    return new Error(m[c] || (e && e.message) || String(e));
+  };
+  const nativo = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } };
+  async function authPronto() {
+    const B = await abrirFirebase(); if (!B) throw new Error('a nuvem não está ligada');
+    await new Promise((ok) => { const off = B.auth.onAuthStateChanged(() => { off(); ok(); }); });
+    return B;
+  }
+  async function baresDe(B) { try { const s = await B.fs.collection('usuarios').doc(B.auth.currentUser.uid).get(); return s.exists ? (s.data() || {}) : {}; } catch (e) { return {}; } }
+  window.__barConta = {
+    google: !nativo(),
+    async estado() {
+      if (!window.FIREBASE_CONFIG) return { nuvem: false };
+      try { const B = await authPronto(); const u = B.auth.currentUser; return { nuvem: true, logado: !!u && !u.isAnonymous, email: (u && (u.email || (u.providerData[0] || {}).email)) || '' }; } catch (e) { return { nuvem: false }; }
+    },
+    // cria login para a conta deste celular (continua com tudo o que já tem)
+    async criar(email, senha) {
+      const B = await authPronto(); const fb = window.firebase; email = String(email || '').trim();
+      const cred = fb.auth.EmailAuthProvider.credential(email, String(senha || ''));
+      try { if (B.auth.currentUser) await B.auth.currentUser.linkWithCredential(cred); else await B.auth.createUserWithEmailAndPassword(email, senha); } catch (e) { throw ERR(e); }
+    },
+    // entra numa conta que já tem login (outro celular). Devolve os bares dessa conta.
+    async entrar(email, senha) {
+      const B = await authPronto();
+      try { await B.auth.signInWithEmailAndPassword(String(email || '').trim(), String(senha || '')); } catch (e) { throw ERR(e); }
+      return baresDe(B);
+    },
+    async entrarGoogle() {
+      const B = await authPronto(); const fb = window.firebase; const prov = new fb.auth.GoogleAuthProvider(); const u = B.auth.currentUser;
+      try { if (u && u.isAnonymous) await u.linkWithPopup(prov); else await B.auth.signInWithPopup(prov); }
+      catch (e) {
+        // essa conta Google já tem login: entra nela
+        if (e && e.code === 'auth/credential-already-in-use' && e.credential) { try { await B.auth.signInWithCredential(e.credential); } catch (e2) { throw ERR(e2); } }
+        else throw ERR(e);
+      }
+      return baresDe(B);
+    },
+    async esqueci(email) { const B = await authPronto(); try { await B.auth.sendPasswordResetEmail(String(email || '').trim()); } catch (e) { throw ERR(e); } },
+    async sair() { const B = await authPronto(); await B.auth.signOut(); },
+  };
+
+  /* 👥 Funções da equipe. O dono cria um PIN para cada função (guardado embaralhado em acesso/funcoes);
+     a pessoa digita o PIN da função no celular dela e o banco confere (regras do Firebase). */
+  const FUNCOES = ['gerente', 'caixa', 'estoque', 'portaria'];
+  const hashFun = async (f, pin) => hashPin(f + '|' + String(pin).trim());
+  window.__barFuncoes = {
+    lista: FUNCOES,
+    // dono: quais funções têm PIN e quem está em cada uma
+    async ver() {
+      const c = await iniciarCore(); if (!c || !c.donoReal) return null;
+      let pins = {}; try { const s = await c.bar.collection('acesso').doc('funcoes').get(); if (s.exists) pins = s.data() || {}; } catch (e) {}
+      const pessoas = [];
+      try {
+        const s = await c.bar.collection('funcoes').get();
+        for (const d of s.docs) { let n = (d.data() || {}).nome || ''; if (!n) { try { const p = await c.bar.collection('pessoas').doc(d.id).get(); n = (p.exists && p.data().nome) || ''; } catch (e) {} } pessoas.push({ uid: d.id, f: (d.data() || {}).f, nome: n || 'Sem nome', t: (d.data() || {}).t || 0 }); }
+      } catch (e) {}
+      return { tem: Object.fromEntries(FUNCOES.map((f) => [f, !!pins[f]])), pessoas };
+    },
+    async criarPin(f, pin) {
+      const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono cria os PINs');
+      if (!FUNCOES.includes(f)) throw new Error('função desconhecida');
+      if (!/^\d{4,8}$/.test(String(pin).trim())) throw new Error('o PIN precisa ter de 4 a 8 números');
+      const ref = c.bar.collection('acesso').doc('funcoes');
+      await ref.set({ [f]: await hashFun(f, pin), t: Date.now() }, { merge: true });
+    },
+    async tirarPin(f) { const c = await iniciarCore(); if (!c || !c.donoReal) return; await c.bar.collection('acesso').doc('funcoes').update({ [f]: firebase.firestore.FieldValue.delete() }); },
+    async tirar(uid) { const c = await iniciarCore(); if (!c) return; await c.bar.collection('funcoes').doc(uid).delete(); },
+    async entrar(f, pin) {
+      const c = await iniciarCore(); if (!c) throw new Error('a nuvem não está ligada');
+      if (!FUNCOES.includes(f)) throw new Error('escolha a função');
+      try { await c.bar.collection('funcoes').doc(c.user.uid).set({ f, pin: await hashFun(f, pin), nome: nome() || '', t: Date.now() }); }
+      catch (e) { throw new Error('PIN errado (ou o dono ainda não criou o PIN dessa função)'); }
+    },
+    async sair() { const c = await iniciarCore(); if (!c) return; await c.bar.collection('funcoes').doc(c.user.uid).delete(); },
   };
 
   async function iniciarNuvem() {
@@ -516,6 +639,22 @@
     });
     out.temBar = maq.bar.length > 0; out.temPortaria = maq.portaria.length > 0;
     return out;
+  };
+  /* 📦 Baixa do estoque pela venda: soma no movimento da noite de cada item (um registro por item
+     por noite, tipo 'v' = vendido). sinal -1 dá baixa; +1 devolve (venda apagada). */
+  window.__barEstoqueBaixa = async function (noite, baixa, sinal) {
+    const ents = Object.entries(baixa || {}).filter(([, q]) => q); if (!ents.length) return;
+    const c = await iniciarCore().catch(() => null);
+    if (c && window.firebase && window.firebase.firestore) {
+      const inc = window.firebase.firestore.FieldValue.increment;
+      await Promise.all(ents.map(([id, q]) => c.bar.collection('estoque_mov').doc('vd_' + noite + '_' + id).set({ d: inc(Math.round(sinal * q * 1000) / 1000), i: id, k: 'v', t: Date.now(), noite }, { merge: true })));
+      return;
+    }
+    let local = {}; try { local = JSON.parse(localStorage.getItem('app-bar-db:estoque.html')) || {}; } catch (e) {}
+    local.mov = local.mov || {};
+    ents.forEach(([id, q]) => { const k = 'vd_' + noite + '_' + id, m = local.mov[k] || { d: 0, i: id, k: 'v', noite }; m.d = Math.round(((Number(m.d) || 0) + sinal * q) * 1000) / 1000; m.t = Date.now(); local.mov[k] = m; });
+    localStorage.setItem('app-bar-db:estoque.html', JSON.stringify(local));
+    try { const f = document.getElementById('f-estoque'); if (f && f.src) f.contentWindow.location.reload(); } catch (e) {}
   };
   window.__barExportar = async function () {
     const apps = {};

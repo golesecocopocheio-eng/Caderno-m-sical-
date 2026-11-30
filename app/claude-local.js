@@ -215,6 +215,25 @@
   }
   window.__barIniciarCore = iniciarCore;
 
+  /* 🏠 Cada bar com o seu espaço neste celular: caixa, vales, chave e maquininhas do Mercado Pago,
+     cópias locais das abas e rascunhos. Ao trocar o código do bar, o espaço do bar atual é guardado
+     (bar-espaco:<código>) e o do outro bar volta. Nada de um bar aparece no outro. */
+  const DO_BAR = (k) => /^(caixa-bar|caixa-bar-meta|caixa-bar-sync|mp-token|mp-papeis|mp-device|mp-maquina|bar-porta-precos|bar-precos-rascunho|bar-historico|bar-backup-auto)$/.test(k) || k.indexOf('app-bar-db:') === 0;
+  window.__barTrocarLocal = function (novo) {
+    const atual = localStorage.getItem('bar-codigo') || localStorage.getItem('bar-codigo-anterior') || '';
+    localStorage.removeItem('bar-codigo-anterior');
+    if (!novo || atual === novo) { if (novo) localStorage.setItem('bar-codigo', novo); return true; }
+    const chaves = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (DO_BAR(k)) chaves.push(k); }
+    const guarda = {}; chaves.forEach((k) => { guarda[k] = localStorage.getItem(k); });
+    // dados sem bar conhecido (não deveria acontecer): ficam guardados à parte, nunca vão para o outro bar
+    if (chaves.length) { try { localStorage.setItem('bar-espaco:' + (atual || '_sem_codigo'), JSON.stringify(guarda)); } catch (e) { alert('Não consegui guardar os dados deste bar no celular (sem espaço). Nada foi mudado.'); return false; } }
+    chaves.forEach((k) => localStorage.removeItem(k));
+    let volta = null; try { volta = JSON.parse(localStorage.getItem('bar-espaco:' + novo) || 'null'); } catch (e) {}
+    if (volta) { Object.entries(volta).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} }); localStorage.removeItem('bar-espaco:' + novo); }
+    localStorage.setItem('bar-codigo', novo);
+    return true;
+  };
+
   /* 👑 Dono do bar pelo PIN (Ajustes). O PIN fica guardado só como código embaralhado (hash). */
   const hashPin = async (pin) => {
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codigo() + '|' + String(pin).trim()));

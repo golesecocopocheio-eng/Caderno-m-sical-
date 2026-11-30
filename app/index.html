@@ -332,12 +332,17 @@ $('#entrar').onsubmit=e=>{
   e.preventDefault();
   const c=$('#codigo').value.trim().toLowerCase().replace(/\s+/g,'-').replace(/\//g,'-');
   if(c.length<6)return;
+  // cada bar com o seu espaço neste celular (o do bar atual fica guardado e volta quando entrar nele de novo)
+  // para as abas abertas não gravarem nada no meio da troca
+  document.querySelectorAll('iframe').forEach(f=>f.remove());
+  if(window.__barTrocarLocal&&!window.__barTrocarLocal(c))return;
   localStorage.setItem('bar-codigo',c);
   localStorage.setItem('bar-nome',$('#nome').value.trim());
   location.reload();
 };
 $('#trocar').onclick=()=>{
   $('#codigo').value=codigo();$('#nome').value=nome();
+  if(codigo())localStorage.setItem('bar-codigo-anterior',codigo()); // para guardar o espaço deste bar ao entrar em outro
   localStorage.removeItem('bar-codigo');
   $('#nav').hidden=true;
   document.querySelectorAll('iframe,.painel').forEach(f=>f.classList.remove('on'));

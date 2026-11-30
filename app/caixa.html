@@ -254,7 +254,7 @@ function equipe(ym){
  <div class="f" id="evfw" style="display:none"><label for="evf">Pago com</label><select id="evf" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="Dinheiro">Dinheiro (caixa)</option><option value="Cofre">Dinheiro (cofre)</option><option value="Pix">Pix</option><option value="Cartão">Cartão</option><option value="Outro">Não mexe no caixa</option></select></div>
  <div class="f"><label for="eo">Observação</label><input id="eo" placeholder="opcional" style="text-align:left"></div>
  <button class="pri" id="es" style="width:100%">Salvar</button></div>
- <h2>Lançamentos do mês</h2><div class="card">${aq.map(a=>`<div class="r" style="align-items:center"><span>${dm(a.d)} · ${he(N[a.i]||'?')} · <b>Vale/adiant. ${M(num(a.v))}</b> · ${a.f==='Cofre'?'cofre':a.f==='Dinheiro'?'caixa':he(a.f||'')}${a.o?' · '+he(a.o):''}</span><button data-ad="${a.id}" ${xs} aria-label="Remover">✕</button></div>`).join('')}${rg.map(r=>`<div class="r" style="align-items:center"><span>${dm(r.d)} · ${he(N[r.f]||'?')} · <b>${r.t==='falta'?'Falta':'Vale '+M(num(r.v))}</b>${r.o?' · '+he(r.o):''}</span><button data-r="${r.id}" ${xs} aria-label="Remover">✕</button></div>`).join('')||(aq.length?'':'<p class="hint" style="margin:0">Nenhum lançamento neste mês.</p>')}</div>
+ <h2>Lançamentos do mês</h2><div class="card">${aq.map(a=>`<div class="r" style="align-items:center"><span>${dm(a.d)} · ${he(N[a.i]||'?')} · <b>Vale/adiant. ${M(num(a.v))}</b> · ${a.f==='Cofre'?'cofre':a.f==='Dinheiro'?'caixa':he(a.f||'')}${a.o?' · '+he(a.o):''}</span>${(days[a.d]||{}).lock?'<span title="Dia trancado no fechamento" style="padding:0 6px">🔒</span>':`<button data-ad="${a.id}" ${xs} aria-label="Remover">✕</button>`}</div>`).join('')}${rg.map(r=>`<div class="r" style="align-items:center"><span>${dm(r.d)} · ${he(N[r.f]||'?')} · <b>${r.t==='falta'?'Falta':'Vale '+M(num(r.v))}</b>${r.o?' · '+he(r.o):''}</span>${(days[r.d]||{}).lock?'<span title="Dia trancado no fechamento" style="padding:0 6px">🔒</span>':`<button data-r="${r.id}" ${xs} aria-label="Remover">✕</button>`}</div>`).join('')||(aq.length?'':'<p class="hint" style="margin:0">Nenhum lançamento neste mês.</p>')}</div>
  <h2>Feriados</h2><div class="card">${fs.map(f=>`<div class="r" style="align-items:center"><span>${dm(f.d)} · 🎉 ${he(f.n)}</span><button data-f="${f.d}" ${xs} aria-label="Remover">✕</button></div>`).join('')||'<p class="hint" style="margin:0">Nenhum feriado neste mês.</p>'}
  <div class="f" style="margin-top:10px"><label for="fd">Data</label><input type="date" id="fd" value="${dd}"></div><div class="f"><label for="fn">Nome</label><input id="fn" placeholder="Ex.: Tiradentes" style="text-align:left"></div><button id="fa" style="width:100%">Adicionar feriado</button></div>`;
  N.forEach((_,i)=>{$('#nm'+i).onchange=e=>{const nn=NM();nn[i]=e.target.value.trim()||'Funcionário '+(i+1);meta.nomes=nn;persist();toast('Nome salvo');equipe(ym)}});
@@ -269,7 +269,8 @@ function equipe(ym){
  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{meta.fer=meta.fer.filter(f=>f.d!==b.dataset.f);persist();equipe(ym)})}
 function field(d,k,l){return `<div class="f"><label for="${k}">${l}</label><input id="${k}" inputmode="decimal" placeholder="0,00" value="${d[k]||''}"></div>`}
 function edit(k){const d=days[k]||{};
- app.innerHTML=`<header><button class="ic" id="back" aria-label="Voltar">‹</button><h1>${lbl(k)}</h1></header>
+ app.innerHTML=`<header><button class="ic" id="back" aria-label="Voltar">‹</button><h1>${lbl(k)}</h1><button id="tranca" style="width:auto;margin-left:auto;padding:8px 12px;font-weight:700;${d.lock?'background:#b45309;color:#fff;border-color:#b45309':''}">${d.lock?'🔒 Trancado':'🔓 Trancar'}</button></header>
+ ${d.lock?`<div class="card" style="border:2px solid #b45309;padding:10px 12px"><b>🔒 Dia trancado</b><p class="hint" style="margin:4px 0 0">Os valores, os gastos e os vales deste dia estão protegidos: ninguém muda sem destrancar. Para mudar, toque em 🔒 Trancado duas vezes.</p></div>`:''}
  <div class="card"><h2>Fundo de caixa (início)</h2>${field(d,'fundo','Dinheiro de troco')}<p class="hint" id="fundoAuto" style="margin:6px 0 0"></p></div>
  <div class="card"><h2>Caixa (bar)</h2>${BAR.map(x=>field(d,x[0],x[1])).join('')}<p class="hint" id="barAuto" style="margin:6px 0 0"></p></div>
  <div class="card"><h2>Entrada (portaria)</h2>${POR.map(x=>field(d,x[0],x[1])).join('')}<p class="hint" id="porAuto" style="margin:6px 0 0"></p></div>
@@ -296,19 +297,21 @@ function edit(k){const d=days[k]||{};
  let mpC={t:0,v:null};const mpNoite=async()=>{const fn=window.parent&&window.parent.__barMPNoite;if(!fn)return null;if(Date.now()-mpC.t<25000)return mpC.v;try{mpC.v=await fn(noitePor())}catch(e){mpC.v={erro:e.message||String(e)}}mpC.t=Date.now();return mpC.v};
  // tira o que já foi lançado pelo app (para não contar duas vezes)
  const extra=(lista,ja)=>{const o={pix:0,cartao:0,n:0};(lista||[]).forEach(x=>{if(ja.includes(x.id))return;o[x.pix?'pix':'cartao']+=x.v;o.n++});o.pix=Math.round(o.pix*100)/100;o.cartao=Math.round(o.cartao*100)/100;return o};
- const porAuto=async()=>{const fn=window.parent&&window.parent.__barPortariaNoite;const box=$('#porAuto');if(!fn||!box)return;let t;try{t=await fn(noitePor())}catch(e){return}if(!$('#porAuto'))return;
+ const porAuto=async()=>{const fn=window.parent&&window.parent.__barPortariaNoite;const box=$('#porAuto');if(!fn||!box)return;if(cur().lock){box.textContent='🔒 Dia trancado: valores guardados.';return}let t;try{t=await fn(noitePor())}catch(e){return}if(!$('#porAuto'))return;
    const m=await mpNoite();const xp=m&&m.portaria?extra(m.portaria.lista,t.mpIds||[]):{pix:0,cartao:0,n:0};
    t={...t,pp:Math.round((t.pp+xp.pix)*100)/100,pc:Math.round((t.pc+xp.cartao)*100)/100};
    if(!t.n&&!xp.n){box.innerHTML='Nenhuma entrada lançada na aba 🚪 Portaria nesta noite.';return}
    const res=`dinheiro ${R(t.pd)} · pix ${R(t.pp)} · cartão ${R(t.pc)}`;
+   // dia de antes do automático existir (24/11/2026) que já tinha valores digitados não é mudado sozinho
+   if(cur().pAuto===undefined&&k<'2026-11-24'&&POR.some(([f])=>String(cur()[f]||'').trim()!==''))cur().pAuto=false;
    if(cur().pAuto===false){box.innerHTML=`✍️ Valores digitados à mão. Na aba Portaria: ${t.n} entrada(s) · ${res}. <button id="porPuxa" style="width:auto;padding:6px 10px;margin-left:4px">🔄 Puxar da Portaria</button>`;$('#porPuxa').onclick=()=>{cur().pAuto=true;persist();porAuto()};return}
    const cv=v=>v?v.toFixed(2).replace('.',','):'';let mud=false;
-   [['pd',t.pd],['pc',t.pc],['pp',t.pp]].forEach(([f,v])=>{if(Math.abs(num(cur()[f])-v)>0.004||(!v&&cur()[f])){cur()[f]=cv(v);const e=$('#'+f);if(e)e.value=cur()[f];mud=true}});
+   cur().pAuto=true;[['pd',t.pd],['pc',t.pc],['pp',t.pp]].forEach(([f,v])=>{if(Math.abs(num(cur()[f])-v)>0.004||(!v&&cur()[f])){cur()[f]=cv(v);const e=$('#'+f);if(e)e.value=cur()[f];mud=true}});
    if(mud){persist();upd()}
    box.innerHTML=`🔄 <b>Automático da aba Portaria</b>${noitePor()!==k?' (noite de '+noitePor().split('-').reverse().slice(0,2).join('/')+')':''}: ${t.n} entrada(s)${xp.n?' · + '+xp.n+' direto na maquininha da portaria':''}${t.cort?' · '+t.cort+' cortesia(s)':''}${t.mp?' · '+t.mp+' na maquininha':''} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`};
  POR.forEach(([f])=>{$('#'+f).addEventListener('input',()=>{if(cur().pAuto!==false){cur().pAuto=false;persist();porAuto()}})});
  // 🍸 Bar automático: dinheiro, pix e cartão vêm das vendas da aba 🍽️ Cardápio (só quando houver vendas lançadas lá)
- const barAuto=async()=>{const fn=window.parent&&window.parent.__barVendasNoite;const box=$('#barAuto');if(!fn||!box)return;let t;try{t=await fn(noitePor())}catch(e){return}if(!$('#barAuto'))return;
+ const barAuto=async()=>{const fn=window.parent&&window.parent.__barVendasNoite;const box=$('#barAuto');if(!fn||!box)return;if(cur().lock){box.textContent='🔒 Dia trancado: valores guardados.';return}let t;try{t=await fn(noitePor())}catch(e){return}if(!$('#barAuto'))return;
    const m=await mpNoite();let xb={pix:0,cartao:0,n:0},xs={n:0},aviso='';
    if(m&&m.semChave)aviso=' · <small>Para puxar as vendas feitas direto na maquininha, coloque a chave do Mercado Pago neste celular (🍽️ Cardápio → 💳 Receber).</small>';
    else if(m&&m.erro)aviso=' · <small>⚠️ Não consegui ler as vendas da maquininha agora ('+he(m.erro)+').</small>';
@@ -317,14 +320,15 @@ function edit(k){const d=days[k]||{};
    t={...t,bp:Math.round((t.bp+xb.pix)*100)/100,bc:Math.round((t.bc+xb.cartao)*100)/100};
    if(!t.n&&!xb.n){box.innerHTML='Sem vendas no Cardápio nem na maquininha do bar nesta noite: digite os valores do bar.'+aviso;return}
    const res=`dinheiro ${R(t.bd)} · pix ${R(t.bp)} · cartão ${R(t.bc)}`;
+   if(cur().bAuto===undefined&&k<'2026-11-24'&&BAR.some(([f])=>String(cur()[f]||'').trim()!==''))cur().bAuto=false;
    if(cur().bAuto===false){box.innerHTML=`✍️ Valores digitados à mão. No Cardápio: ${t.n} venda(s) · ${res}. <button id="barPuxa" style="width:auto;padding:6px 10px;margin-left:4px">🔄 Puxar do Cardápio</button>`;$('#barPuxa').onclick=()=>{cur().bAuto=true;persist();barAuto()};return}
    const cv=v=>v?v.toFixed(2).replace('.',','):'';let mud=false;
-   [['bd',t.bd],['bc',t.bc],['bp',t.bp]].forEach(([f,v])=>{if(Math.abs(num(cur()[f])-v)>0.004||(!v&&cur()[f])){cur()[f]=cv(v);const e=$('#'+f);if(e)e.value=cur()[f];mud=true}});
+   cur().bAuto=true;[['bd',t.bd],['bc',t.bc],['bp',t.bp]].forEach(([f,v])=>{if(Math.abs(num(cur()[f])-v)>0.004||(!v&&cur()[f])){cur()[f]=cv(v);const e=$('#'+f);if(e)e.value=cur()[f];mud=true}});
    if(mud){persist();upd()}
    box.innerHTML=`🔄 <b>Automático: Cardápio + maquininha do bar</b>${noitePor()!==k?' (noite de '+noitePor().split('-').reverse().slice(0,2).join('/')+')':''}: ${t.n} venda(s) no app${xb.n?' · '+xb.n+' direto na maquininha (Pix '+R(xb.pix)+' · cartão '+R(xb.cartao)+')':''}${m&&m.fora?'<br><small>'+m.fora+' pagamento(s) na conta que não são das maquininhas (Pix na chave, vendas online…) ficaram de fora.</small>':''}${aviso} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`};
  BAR.forEach(([f])=>{$('#'+f).addEventListener('input',()=>{if(cur().bAuto!==false){cur().bAuto=false;persist();barAuto()}})});
  // 💵 troco do dia = o dinheiro que ficou no caixa na conferência do último dia lançado antes deste
- const fundoAuto=()=>{const box=$('#fundoAuto');if(!box)return;const ant=Object.keys(days).filter(x=>x<k&&String((days[x]||{}).cont||'').trim()!=='').sort().pop();
+ const fundoAuto=()=>{const box=$('#fundoAuto');if(!box)return;if(cur().lock){box.textContent='';return}const ant=Object.keys(days).filter(x=>x<k&&String((days[x]||{}).cont||'').trim()!=='').sort().pop();
    if(!ant){box.textContent='';return}const v=days[ant].cont,dt=ant.split('-').reverse().slice(0,2).join('/');
    // dia que já tinha troco digitado (antes desta função existir) não é mudado sozinho
    const manual=cur().fundoAuto===false||(cur().fundoAuto===undefined&&String(cur().fundo||'').trim()!=='');
@@ -348,6 +352,9 @@ function edit(k){const d=days[k]||{};
  $('#aq').onclick=()=>{const x=cur();x.arq=!x.arq;if(persist()){toast(x.arq?'Dia arquivado':'Dia desarquivado');home()}};
  $('#prev').onclick=()=>{const p=Object.keys(days).filter(x=>x<k).sort().pop();if(!p)return toast('Não há dia anterior.');KEYS.forEach(f=>{if(days[p][f])cur()[f]=days[p][f]});persist();edit(k);toast('Valores de '+short(p)+' copiados. Ajuste o que mudou.')};
  $('#del').onclick=()=>twice($('#del'),()=>{delete days[k];persist();toast('Dia excluído');home()});
+ // 🔒 cadeado do dia: protege valores, gastos e vales lançados
+ $('#tranca').onclick=()=>{const x=cur();if(!x.lock){x.lock=true;x.lockT=Date.now();persist();toast('🔒 Dia trancado');edit(k);return}twice($('#tranca'),()=>{x.lock=false;persist();toast('🔓 Dia destrancado');edit(k)})};
+ if(cur().lock){app.querySelectorAll('input,select,textarea').forEach(e=>{e.disabled=true});app.querySelectorAll('button').forEach(b=>{if(!['back','tranca','rel'].includes(b.id))b.disabled=true});app.querySelectorAll('#gsl button,#gsAdd').forEach(b=>b.disabled=true)}
  upd()}
 
 const M=n=>R(n).replace(/\u00a0/g,' ');

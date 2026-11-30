@@ -220,6 +220,7 @@ nav button:active{background:rgba(255,255,255,.08)}
       <button class="sec" data-z="1.25" style="margin-top:0;font-size:20px">Muito grande</button>
     </div>
     <button class="sec" id="trocar">Trocar de bar ou de nome</button>
+    <button class="sec" id="guiaAbrir" onclick="window.__barGuiaAbrir&&window.__barGuiaAbrir()">🚀 Primeiros passos (guia)</button>
     <button class="sec" id="recarregar">Recarregar o aplicativo</button>
     <button class="sec" id="importar">📥 Importar dados de um arquivo</button>
     <input type="file" id="arquivo" accept=".json,application/json" hidden>
@@ -589,6 +590,7 @@ else if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serv
 <script src="precos.js"></script>
 <script src="ferramentas.js"></script>
 <script src="demo.js"></script>
+<script src="guia.js"></script>
 <script>(function(){const a=document.getElementById('f-ajustes');if(!a)return;const d=document.createElement('p');d.className='assinatura';d.innerHTML='desenvolvedor <b>Sanka Brunelli</b>';a.appendChild(d)})();</script>
 </body>
 </html>

@@ -1047,6 +1047,7 @@ async function digitalizar(){
   aba='vender';editar=lidos.length>0;draw();
 }
 window.__cardLerFotos=a=>lerFotos(a);
+window.__cardItens=()=>itens;
 window.__cardAoAbrir=()=>{if(!leitorNativo()){try{window.parent.__barOCRPreparar&&window.parent.__barOCRPreparar()}catch(e){}}if(carregado&&!itens.length&&!sessionStorage.getItem('card-auto')&&!(leitura&&leitura.lendo)){sessionStorage.setItem('card-auto','1');if(scannerNativo()){digitalizar();return}try{window.parent.__barFotoCardapio(true)}catch(e){}}};
 const strip=i=>{const o={...i};delete o.id;return o};
 async function salvarCfg(){try{await db.doc('config/pagamento').set(JSON.parse(JSON.stringify(cfg)))}catch(e){toast('Sem permissão para alterar')}}

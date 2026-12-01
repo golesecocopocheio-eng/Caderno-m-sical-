@@ -185,14 +185,23 @@
       });
 
       const bar = fs.collection('bares').doc(codigo());
-      let info = null;
+      let info = null, naoExiste = false;
+      // Bar novo: só o dono do aplicativo cria. O banco só aceita se este celular já for dono
+      // de outro bar (campo "de"); os bares de que este celular é dono ficam em bar-meus.
+      const meus = () => { let l = []; try { l = JSON.parse(localStorage.getItem('bar-meus') || '[]'); } catch (e) {} for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.indexOf('bar-espaco:') === 0) l.push(k.slice(11)); } return [...new Set(l)].filter((x) => x && x !== codigo() && x !== '_sem_codigo'); };
       try {
-        const snap = await bar.get();
+        const snap = await bar.get({ source: 'server' }).catch(() => bar.get());
         if (snap.exists) info = snap.data();
-        else { info = { dono: user.uid, criado: Date.now() }; await bar.set(info); }
+        else {
+          for (const de of meus()) {
+            try { const novo = { dono: user.uid, criado: Date.now(), de }; await bar.set(novo); info = novo; break; } catch (e) {}
+          }
+          if (!info) naoExiste = true;
+        }
       } catch (e) {
         try { const snap = await bar.get(); info = snap.exists ? snap.data() : null; } catch (e2) {}
       }
+      if (naoExiste) { const mostra = () => { if (!document.body) return setTimeout(mostra, 100); telaNaoExiste(); }; mostra(); return null; }
       if (nome()) bar.collection('pessoas').doc(user.uid).set({ nome: nome(), t: Date.now() }).catch(() => {});
       // Dono: quem criou o código do bar OU quem liberou este celular com o PIN do dono
       // (bares/{codigo}/acesso/donos: { pin: hash, uids: [...] }).
@@ -206,12 +215,13 @@
       if (!donoReal) { try { const f = await bar.collection('funcoes').doc(user.uid).get(); if (f.exists) funcao = (f.data() || {}).f || ''; } catch (e) {} }
       // o gerente mexe em tudo, como o dono (só não troca PINs nem libera pessoas)
       const dono = donoReal || funcao === 'gerente';
+      if (donoReal) { try { const l = JSON.parse(localStorage.getItem('bar-meus') || '[]'); if (!l.includes(codigo())) { l.push(codigo()); localStorage.setItem('bar-meus', JSON.stringify(l)); } } catch (e) {} }
       // Uma vez por bar: sobe para a nuvem o que a Portaria e o Estoque já tinham guardado só
       // neste celular. Não apaga nada; registros com o mesmo id são substituídos. Valores e
       // configurações só sobem do celular do dono. Do celular da equipe sobem só as entradas e
       // saídas da Portaria lançadas nele (marcadas como dele), porque é só isso que a equipe pode gravar.
       const MIG = 'bar-migrado:' + codigo();
-      if (!localStorage.getItem(MIG)) {
+      if (!localStorage.getItem(MIG) && (dono || funcao === 'portaria')) {
         try {
           let lote = fs.batch(); let n = 0;
           for (const app of (dono ? ['portaria', 'estoque'] : ['portaria'])) {
@@ -228,7 +238,9 @@
       }
       // Com login (e-mail ou Google): guarda a lista de bares da pessoa, para entrar fácil em outro celular
       if (!user.isAnonymous) try { fs.collection('usuarios').doc(user.uid).set({ bares: window.firebase.firestore.FieldValue.arrayUnion(codigo()), ultimo: codigo(), email: user.email || '', t: Date.now() }, { merge: true }).catch(() => {}); } catch (e) {}
-      return { bar, user, dono, donoReal, funcao, info, acesso };
+      const pronto = { bar, user, dono, donoReal, funcao, info, acesso };
+      try { vigiarAcesso(pronto); } catch (e) {}
+      return pronto;
     })();
     return core;
   }
@@ -329,40 +341,78 @@
     async sair() { const B = await authPronto(); await B.auth.signOut(); },
   };
 
-  /* 👥 Funções da equipe. O dono cria um PIN para cada função (guardado embaralhado em acesso/funcoes);
-     a pessoa digita o PIN da função no celular dela e o banco confere (regras do Firebase). */
+  /* 👥 Equipe: ninguém entra sem o dono liberar. Quem digita o código do bar manda um pedido
+     (pedidos/{uid}); o dono escolhe a função (Gerente, Caixa, Estoque, Portaria) ou recusa.
+     No fechamento (🔒 trancar o dia no Caixa) todo mundo perde o acesso. */
   const FUNCOES = ['gerente', 'caixa', 'estoque', 'portaria'];
-  const hashFun = async (f, pin) => hashPin(f + '|' + String(pin).trim());
   window.__barFuncoes = {
     lista: FUNCOES,
-    // dono: quais funções têm PIN e quem está em cada uma
     async ver() {
-      const c = await iniciarCore(); if (!c || !c.donoReal) return null;
-      let pins = {}; try { const s = await c.bar.collection('acesso').doc('funcoes').get(); if (s.exists) pins = s.data() || {}; } catch (e) {}
-      const pessoas = [];
-      try {
-        const s = await c.bar.collection('funcoes').get();
-        for (const d of s.docs) { let n = (d.data() || {}).nome || ''; if (!n) { try { const p = await c.bar.collection('pessoas').doc(d.id).get(); n = (p.exists && p.data().nome) || ''; } catch (e) {} } pessoas.push({ uid: d.id, f: (d.data() || {}).f, nome: n || 'Sem nome', t: (d.data() || {}).t || 0 }); }
-      } catch (e) {}
-      return { tem: Object.fromEntries(FUNCOES.map((f) => [f, !!pins[f]])), pessoas };
+      const c = await iniciarCore(); if (!c || !c.dono) return null;
+      const pedidos = [], pessoas = [];
+      try { const s = await c.bar.collection('pedidos').get(); s.docs.forEach((d) => pedidos.push({ uid: d.id, nome: (d.data() || {}).nome || 'Sem nome', t: (d.data() || {}).t || 0 })); } catch (e) {}
+      try { const s = await c.bar.collection('funcoes').get(); s.docs.forEach((d) => pessoas.push({ uid: d.id, f: (d.data() || {}).f, nome: (d.data() || {}).nome || 'Sem nome', t: (d.data() || {}).t || 0 })); } catch (e) {}
+      pedidos.sort((a, b) => a.t - b.t);
+      return { pedidos: pedidos.filter((p) => !pessoas.some((x) => x.uid === p.uid)), pessoas, podeLiberar: c.donoReal };
     },
-    async criarPin(f, pin) {
-      const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono cria os PINs');
+    async liberar(uid, f, nomeP) {
+      const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono libera');
       if (!FUNCOES.includes(f)) throw new Error('função desconhecida');
-      if (!/^\d{4,8}$/.test(String(pin).trim())) throw new Error('o PIN precisa ter de 4 a 8 números');
-      const ref = c.bar.collection('acesso').doc('funcoes');
-      await ref.set({ [f]: await hashFun(f, pin), t: Date.now() }, { merge: true });
+      await c.bar.collection('funcoes').doc(uid).set({ f, nome: nomeP || '', t: Date.now(), por: c.user.uid });
+      await c.bar.collection('pedidos').doc(uid).delete().catch(() => {});
     },
-    async tirarPin(f) { const c = await iniciarCore(); if (!c || !c.donoReal) return; await c.bar.collection('acesso').doc('funcoes').update({ [f]: firebase.firestore.FieldValue.delete() }); },
+    async recusar(uid) { const c = await iniciarCore(); if (!c) return; await c.bar.collection('pedidos').doc(uid).delete(); },
     async tirar(uid) { const c = await iniciarCore(); if (!c) return; await c.bar.collection('funcoes').doc(uid).delete(); },
-    async entrar(f, pin) {
-      const c = await iniciarCore(); if (!c) throw new Error('a nuvem não está ligada');
-      if (!FUNCOES.includes(f)) throw new Error('escolha a função');
-      try { await c.bar.collection('funcoes').doc(c.user.uid).set({ f, pin: await hashFun(f, pin), nome: nome() || '', t: Date.now() }); }
-      catch (e) { throw new Error('PIN errado (ou o dono ainda não criou o PIN dessa função)'); }
+    // fechamento: tira o acesso de todo mundo (menos o dono) e apaga os pedidos
+    async encerrar() {
+      const c = await iniciarCore(); if (!c || !c.dono) return 0; let n = 0;
+      for (const col of ['funcoes', 'pedidos']) {
+        try { const s = await c.bar.collection(col).get(); for (const d of s.docs) { if (d.id === c.user.uid) continue; await d.ref.delete(); if (col === 'funcoes') n++; } } catch (e) {}
+      }
+      return n;
     },
+    ouvirPedidos(cb) { iniciarCore().then((c) => { if (c && c.donoReal) c.bar.collection('pedidos').onSnapshot((s) => cb(s.docs.map((d) => ({ uid: d.id, ...(d.data() || {}) }))), () => {}); }).catch(() => {}); },
     async sair() { const c = await iniciarCore(); if (!c) return; await c.bar.collection('funcoes').doc(c.user.uid).delete(); },
   };
+
+  /* ⏳ Tela de espera: quem ainda não foi liberado pelo dono não vê nada do bar. */
+  function telaEspera(c) {
+    if (document.getElementById('barEspera')) return;
+    const d = document.createElement('div'); d.id = 'barEspera';
+    d.style.cssText = 'position:fixed;inset:0;z-index:9990;background:radial-gradient(circle at 50% 30%,#4c1d95,#1a0633 75%);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:auto';
+    const esc = (t) => String(t || '').replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+    d.innerHTML = '<div style="max-width:380px;width:100%;text-align:center"><div style="font-size:54px">⏳</div><h2 style="margin:6px 0">Aguardando o dono liberar</h2>'
+      + '<p style="opacity:.9">Olá, <b>' + esc(nome() || 'sem nome') + '</b>. Seu pedido para entrar no bar <b>' + esc(codigo()) + '</b> foi enviado. Peça para o dono liberar no celular dele (⚙️ Ajustes → 👥 Equipe). Quando ele liberar, abre sozinho.</p>'
+      + '<details style="margin-top:18px;text-align:left;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px"><summary style="cursor:pointer;font-weight:700">👑 Sou o dono</summary><p style="font-size:14px;opacity:.85;margin:6px 0">Digite o PIN do dono para liberar este celular.</p>'
+      + '<input id="esperaPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN do dono" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;font-size:17px;letter-spacing:.2em"><button id="esperaPinOk" style="width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:#facc15;color:#2e1065;font-weight:800;font-size:16px">Liberar como dono</button><p id="esperaMsg" style="margin:6px 0 0;font-size:14px"></p></details>'
+      + '<button id="esperaTrocar" style="margin-top:14px;width:100%;padding:12px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;font-size:15px">Trocar de bar ou de nome</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('#esperaPinOk').onclick = async () => { const m = d.querySelector('#esperaMsg'); m.textContent = 'Conferindo…'; try { await window.__barDono.virar(d.querySelector('#esperaPin').value); m.textContent = '✅ Liberado! Abrindo…'; setTimeout(() => location.reload(), 900); } catch (e) { m.textContent = '❌ ' + (e.message || e); } };
+    d.querySelector('#esperaTrocar').onclick = () => { localStorage.setItem('bar-codigo-anterior', codigo()); localStorage.removeItem('bar-codigo'); location.reload(); };
+  }
+  function telaNaoExiste() {
+    if (document.getElementById('barEspera')) return;
+    const d = document.createElement('div'); d.id = 'barEspera';
+    d.style.cssText = 'position:fixed;inset:0;z-index:9990;background:radial-gradient(circle at 50% 30%,#4c1d95,#1a0633 75%);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.45 system-ui,sans-serif;box-sizing:border-box';
+    const esc = (t) => String(t || '').replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+    d.innerHTML = '<div style="max-width:380px;width:100%;text-align:center"><div style="font-size:54px">🔎</div><h2 style="margin:6px 0">Esse bar não existe</h2><p style="opacity:.9">Não achei o bar <b>' + esc(codigo()) + '</b>. Confira o código com o dono. Bar novo só o dono do aplicativo cria.</p>'
+      + '<button id="esperaTrocar" style="margin-top:14px;width:100%;padding:12px;border:0;border-radius:12px;background:#facc15;color:#2e1065;font-weight:800;font-size:16px">Digitar outro código</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('#esperaTrocar').onclick = () => { localStorage.setItem('bar-codigo-anterior', codigo()); localStorage.removeItem('bar-codigo'); location.reload(); };
+  }
+  function vigiarAcesso(c) {
+    if (c.donoReal) return;
+    const pronto = () => { if (!document.body) return setTimeout(pronto, 100); if (!c.funcao) telaEspera(c); };
+    if (!c.funcao) { c.bar.collection('pedidos').doc(c.user.uid).set({ nome: nome() || '', t: Date.now() }).catch(() => {}); pronto(); }
+    // liberou, mudou a função ou tirou (fechamento): recarrega
+    let primeiro = true;
+    c.bar.collection('funcoes').doc(c.user.uid).onSnapshot((s) => {
+      if (primeiro) { primeiro = false; return; }
+      if (s.metadata && (s.metadata.hasPendingWrites || s.metadata.fromCache)) return; // só o que veio do servidor
+      const f = s.exists ? ((s.data() || {}).f || '') : '';
+      if (f !== (c.funcao || '')) location.reload();
+    }, () => {});
+  }
 
   async function iniciarNuvem() {
     let c = null;

@@ -3,7 +3,7 @@ rules_version = '2';
 // Cole este texto no Console do Firebase: Firestore Database → Regras → Publicar.
 //
 // Quem é dono: quem criou o código do bar, ou quem foi liberado com o PIN do dono.
-// A equipe (quem abre a Portaria pelo link ou QR Code) só consegue:
+// A Portaria (pessoa liberada pelo dono com a função Portaria) só consegue:
 //   - ler os valores da entrada;
 //   - lançar entradas e saídas em nome dela;
 //   - ver e desfazer as entradas e saídas que ela mesma lançou.
@@ -13,7 +13,9 @@ rules_version = '2';
 //   - Gerente: tudo, menos trocar os PINs e liberar pessoas;
 //   - Caixa: só o Cardápio (vender, comandas) e a baixa do estoque das vendas;
 //   - Estoque: só o Estoque;
-//   - Portaria: só a Portaria (igual à equipe).
+//   - Portaria: só a Portaria.
+// Ninguém entra sem o dono liberar: quem digita o código do bar manda um pedido (pedidos/{uid})
+// e o dono escolhe a função da pessoa. No fechamento (🔒 trancar o dia) todo mundo perde o acesso.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -32,6 +34,9 @@ service cloud.firestore {
     function tem(codigo, lista) { return logado() && exists(fun(codigo)) && get(fun(codigo)).data.f in lista; }
     // Dono ou gerente: mexe em tudo do bar (só o dono troca os PINs e libera pessoas)
     function chefe(codigo) { return dono(codigo) || tem(codigo, ['gerente']); }
+    // Qualquer pessoa liberada pelo dono (com função)
+    function membro(codigo) { return dono(codigo) || tem(codigo, ['gerente', 'caixa', 'estoque', 'portaria']); }
+    function porteiro(codigo) { return tem(codigo, ['portaria']); }
     function meuNovo() { return logado() && request.resource.data.u == eu(); }
     function meu() { return logado() && resource.data.u == eu(); }
     // dono ligou "👥 Equipe vê a portaria toda": todo mundo do bar lê as entradas e saídas da noite
@@ -43,11 +48,16 @@ service cloud.firestore {
 
     match /bares/{codigo} {
       // Quem sabe o código lê quem é o dono; o documento é criado uma vez e nunca alterado.
-      allow get, create: if logado();
+      allow get: if logado();
+      // Bar novo: só o dono do aplicativo cria. Quem cria precisa já ser dono de outro bar
+      // (campo "de"), e o bar novo nasce com ele como dono.
+      allow create: if logado() && request.resource.data.dono == eu()
+        && request.resource.data.de is string && request.resource.data.de != codigo
+        && dono(request.resource.data.de);
 
       // Nome de cada pessoa (aparece no histórico do dono).
       match /pessoas/{uid} {
-        allow read: if logado();
+        allow read: if membro(codigo) || (logado() && uid == eu());
         allow write: if logado() && uid == eu();
       }
 
@@ -65,47 +75,51 @@ service cloud.firestore {
           && request.resource.data.pin == get(/databases/$(database)/documents/bares/$(codigo)/acesso/donos).data.pin;
       }
 
-      // Funções: a pessoa só entra numa função se mandar o PIN certo daquela função.
-      // O dono vê quem tem função e pode tirar; a própria pessoa também pode sair.
+      // Pedidos de acesso: a pessoa pede (só o dela); o dono vê, libera ou recusa.
+      match /pedidos/{uid} {
+        allow get: if logado() && uid == eu();
+        allow create, update: if logado() && uid == eu();
+        allow read, delete: if chefe(codigo);
+        allow delete: if logado() && uid == eu();
+      }
+      // Funções: só o dono dá. No fechamento o dono (ou o gerente) tira todo mundo.
       match /funcoes/{uid} {
         allow get: if logado() && uid == eu();
-        allow read: if dono(codigo);
-        allow delete: if dono(codigo) || (logado() && uid == eu());
-        allow create, update: if logado() && uid == eu()
-          && request.resource.data.f in ['gerente', 'caixa', 'estoque', 'portaria']
-          && exists(/databases/$(database)/documents/bares/$(codigo)/acesso/funcoes)
-          && request.resource.data.pin == get(/databases/$(database)/documents/bares/$(codigo)/acesso/funcoes).data.get(request.resource.data.f, '-');
+        allow read, delete: if chefe(codigo);
+        allow delete: if logado() && uid == eu();
+        allow create, update: if dono(codigo)
+          && request.resource.data.f in ['gerente', 'caixa', 'estoque', 'portaria'];
       }
 
       // Histórico de alterações: qualquer pessoa do bar registra, só o dono lê. Nunca é editado nem apagado.
       match /historico/{registro} {
-        allow create: if logado();
+        allow create: if membro(codigo);
         allow read: if chefe(codigo);
       }
 
-      // Portaria: valores da entrada (todos leem, só o dono muda).
+      // Portaria: valores da entrada (quem foi liberado lê, só o dono muda).
       match /portaria_config/{doc} {
-        allow read: if logado();
+        allow read: if membro(codigo);
         allow write: if chefe(codigo);
       }
 
       // Portaria: entradas e saídas. A equipe só vê, lança e desfaz as próprias.
       match /portaria_entradas/{doc} {
-        allow read: if chefe(codigo) || meu() || equipeTudo(codigo);
-        allow delete: if chefe(codigo) || meu();
-        allow create: if chefe(codigo) || meuNovo();
+        allow read: if chefe(codigo) || (porteiro(codigo) && (meu() || equipeTudo(codigo)));
+        allow delete: if chefe(codigo) || (porteiro(codigo) && meu());
+        allow create: if chefe(codigo) || (porteiro(codigo) && meuNovo());
         allow update: if chefe(codigo);
       }
       match /portaria_saidas/{doc} {
-        allow read: if chefe(codigo) || meu() || equipeTudo(codigo);
-        allow delete: if chefe(codigo) || meu();
-        allow create: if chefe(codigo) || meuNovo();
+        allow read: if chefe(codigo) || (porteiro(codigo) && (meu() || equipeTudo(codigo)));
+        allow delete: if chefe(codigo) || (porteiro(codigo) && meu());
+        allow create: if chefe(codigo) || (porteiro(codigo) && meuNovo());
         allow update: if chefe(codigo);
       }
 
       // Portaria: registro de lançadas e apagadas. A equipe registra, só o dono lê.
       match /portaria_log/{doc} {
-        allow create: if chefe(codigo) || meuNovo();
+        allow create: if chefe(codigo) || (porteiro(codigo) && meuNovo());
         allow read, update, delete: if chefe(codigo);
       }
 

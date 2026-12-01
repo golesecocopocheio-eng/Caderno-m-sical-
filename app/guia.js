@@ -12,11 +12,13 @@
   const gravar = (g) => localStorage.setItem(CH(), JSON.stringify(g));
   const fr = (id) => { try { const f = document.getElementById('f-' + id); return f && f.contentWindow; } catch (e) { return null; } };
   const jl = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-  let estado = null, temFuncao = false, ultFun = 0;
+  let estado = null, temFuncao = false, ultFun = 0, logado = false;
 
   const PASSOS = [
     { id: 'pin', ic: '👑', t: 'Criar o PIN do dono', d: 'Serve para liberar outro celular seu como dono (ou este, se trocar de aparelho).', aba: 'ajustes', nuvem: true,
       ok: () => !!(estado && estado.temPin) },
+    { id: 'login', ic: '🔐', t: 'Criar o seu login', d: 'Em Ajustes, crie login com e-mail e senha: se trocar ou perder o celular, entra com ele e volta tudo.', aba: 'ajustes', opcional: true, nuvem: true,
+      ok: () => logado },
     { id: 'portaria', ic: '🚪', t: 'Valores da entrada', d: 'Na Portaria, toque em ✏️ e coloque o preço de cada tipo de entrada.', aba: 'portaria',
       ok: () => { const W = fr('portaria'); const p = W && W.__precosPortaria; return !!(p && (p.turista || p.morador || p.lista || p.clan)); } },
     { id: 'cardapio', ic: '🍽️', t: 'Montar o cardápio', d: 'Tire uma foto do cardápio (o app lê os itens e preços) ou adicione um por um.', aba: 'cardapio',
@@ -27,7 +29,7 @@
       ok: () => { const m = jl('caixa-bar-meta'); return !!(m && m.tabPrecos && Object.keys(m.tabPrecos.produtos || {}).length); } },
     { id: 'maquina', ic: '💳', t: 'Ligar a maquininha', d: 'Cardápio → 💳 Receber → Mercado Pago. Assim as vendas no cartão vão sozinhas para a máquina.', aba: 'cardapio', opcional: true,
       ok: () => !!localStorage.getItem('mp-token') },
-    { id: 'equipe', ic: '👥', t: 'Liberar a equipe', d: 'Peça para a equipe digitar o código do bar no celular dela; você libera cada pessoa em Ajustes → 👥 Equipe, com a função dela.', aba: 'ajustes', opcional: true, nuvem: true,
+    { id: 'equipe', ic: '👥', t: 'Funções da equipe', d: 'Em Ajustes, crie um PIN para Caixa, Portaria, Estoque e Gerente. Cada pessoa só vê o que é dela.', aba: 'ajustes', opcional: true, nuvem: true,
       ok: () => temFuncao },
   ];
   const nuvem = () => !!window.FIREBASE_CONFIG && !!codigo();
@@ -85,7 +87,8 @@
   }
   async function atualizarEstado() {
     if (nuvem() && window.__barDono) { try { estado = await window.__barDono.estado(); } catch (e) {} }
-    if (!temFuncao && estado && estado.donoReal && window.__barFuncoes && Date.now() - ultFun > 60000) { ultFun = Date.now(); try { const v = await window.__barFuncoes.ver(); temFuncao = !!(v && v.pessoas.length); } catch (e) {} }
+    if (!logado && window.__barConta) { try { logado = !!(await window.__barConta.estado()).logado; } catch (e) {} }
+    if (!temFuncao && estado && estado.donoReal && window.__barFuncoes && Date.now() - ultFun > 60000) { ultFun = Date.now(); try { const v = await window.__barFuncoes.ver(); temFuncao = !!(v && Object.values(v.tem).some(Boolean)); } catch (e) {} }
   }
   // reabrir pelo Ajustes
   window.__barGuiaAbrir = () => { const g = ler(); g.ativo = 1; g.fechado = 0; gravar(g); mostrarBtn(); abrirGuia(); };

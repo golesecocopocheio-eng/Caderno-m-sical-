@@ -619,6 +619,32 @@
    * do Firebase, se estiver ligado, ou do banco deste aparelho. */
   const COLECOES = { portaria: ['entradas', 'log', 'config', 'saidas'], estoque: ['items', 'mov', 'meta', 'price', 'pg', 'cont'], cardapio: ['itens', 'vendas', 'config'] };
   // Totais da portaria de uma noite (para o fechamento do Caixa puxar sozinho): dinheiro, pix, cartão
+  /* 📦 Fechamento do estoque do mês: os movimentos de antes do dia 1 do mês passado viram o
+     saldo de cada item ("Em casa") e são apagados. O estoque mostra o mesmo número, mas não
+     cresce para sempre. Só o dono/gerente, só na nuvem, e só quando passa de "minimo" registros. */
+  window.__barEstoqueConsolidar = async function (minimo) {
+    const c = await iniciarCore().catch(() => null); if (!c || !c.dono) return null;
+    const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); d.setMonth(d.getMonth() - 1); const cut = d.getTime();
+    const fs = c.bar.firestore;
+    const ms = await c.bar.collection('estoque_mov').where('t', '<=', cut).get();
+    if (ms.size < (minimo === undefined ? 300 : minimo)) return { n: 0, cut };
+    const its = await c.bar.collection('estoque_items').get();
+    const por = {}; ms.docs.forEach((x) => { const m = x.data(); (por[m.i] = por[m.i] || []).push(m); });
+    let lote = fs.batch(), n = 0; const enviar = async () => { if (n) { await lote.commit(); lote = fs.batch(); n = 0; } };
+    // 1) saldo de cada item até o corte (se a interrupção vier depois disto, os movimentos antigos já ficam ignorados)
+    for (const it of its.docs) {
+      const v = it.data() || {}, bt = Number(v.bt) || 0; if (bt >= cut) continue;
+      const add = (por[it.id] || []).filter((m) => (Number(m.t) || 0) > bt).reduce((a, m) => a + (Number(m.d) || 0), 0);
+      lote.update(it.ref, { base: Math.round(((Number(v.base) || 0) + add) * 1000) / 1000, bt: cut }); if (++n >= 400) await enviar();
+    }
+    await enviar();
+    // 2) apaga os movimentos antigos
+    for (const x of ms.docs) { lote.delete(x.ref); if (++n >= 400) await enviar(); }
+    await enviar();
+    c.bar.collection('historico').add({ app: 'estoque', col: 'mov', id: 'fechamento-' + d.toISOString().slice(0, 7), op: 'fechamento', dados: JSON.stringify({ movimentos: ms.size, ate: d.toISOString().slice(0, 10) }), quem: quem(), uid: c.user.uid, t: Date.now() }).catch(() => {});
+    return { n: ms.size, cut };
+  };
+
   window.__barPortariaNoite = async function (noite) {
     const c = await iniciarCore().catch(() => null);
     let ents = [];

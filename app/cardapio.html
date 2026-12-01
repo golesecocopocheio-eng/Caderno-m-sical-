@@ -452,7 +452,14 @@ async function mexerCom(fn){const c=comandas.find(x=>x.id===(comVer||comAtiva));
 const itemDe=id=>itens.find(x=>x.id===id)||avulsos[id];
 const totalCarrinho=()=>Object.entries(carrinho).reduce((s,[id,q])=>{const i=itemDe(id);return s+(i?i.p*q:0)},0);
 const qtdCarrinho=()=>Object.values(carrinho).reduce((a,b)=>a+b,0);
-const daNoite=()=>vendas.filter(v=>v.noite===ver).sort((a,b)=>b.t-a.t);
+/* Vendas recentes ao vivo + meses antigos buscados quando precisa */
+const VENDAS_DESDE=(()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'})();
+let vendasVivas=[];const vendasAntigas={};let buscandoMes='';
+function juntarVendas(){vendas=vendasVivas.concat(...Object.values(vendasAntigas))}
+async function garantirMes(n){const ym=(n||'').slice(0,7);if(!db||!ym||vendasAntigas[ym]||buscandoMes===ym)return;
+  if(ym+'-01'>=VENDAS_DESDE)return;buscandoMes=ym;
+  try{const s=await db.collection('vendas').where('noite','>=',ym+'-01').where('noite','<=',ym+'-31').get();vendasAntigas[ym]=s.docs.map(d=>({id:d.id,...d.data()}));juntarVendas();draw()}catch(e){}finally{buscandoMes=''}}
+const daNoite=()=>{garantirMes(ver);return vendas.filter(v=>v.noite===ver).sort((a,b)=>b.t-a.t)};
 function resumo(lista){
   const r={total:0,n:lista.length,pg:{dinheiro:0,pix:0,credito:0,debito:0},via:{},itens:{}};
   lista.forEach(v=>{r.total+=v.total;r.pg[v.pg]=(r.pg[v.pg]||0)+v.total;if(v.via){r.via[v.via]=(r.via[v.via]||0)+v.total}
@@ -726,7 +733,7 @@ function custoItem(){
     else{const p=prods.find(z=>semAc(z.nome)===k);if(p&&p.preco)c=p.pack>1?p.preco/p.pack:p.preco}
     return cache[n]=c}}
 function telaGestao(){
-  const L=gestPer==='mes'?vendas.filter(v=>(v.noite||'').slice(0,7)===ver.slice(0,7)):daNoite();
+  garantirMes(ver);const L=gestPer==='mes'?vendas.filter(v=>(v.noite||'').slice(0,7)===ver.slice(0,7)):daNoite();
   const cu=custoItem(),it={};let fat=0,cmv=0,semCusto=0;const horas=Array(24).fill(0);
   L.forEach(v=>{fat+=v.total||0;const h=new Date(v.t).getHours();horas[h]+=v.total||0;
     (v.itens||[]).forEach(x=>{const o=(it[x.n]=it[x.n]||{q:0,v:0,c:0,sem:false});o.q+=x.q;o.v+=x.p*x.q;
@@ -1139,7 +1146,7 @@ document.addEventListener('click',async ev=>{
     if(d.on){const i=itens.find(x=>x.id===d.on);if(i)await db.collection('itens').doc(i.id).set({...strip(i),on:i.on===false});return}
     if(d.del){if(b.dataset.s){await db.collection('itens').doc(d.del).delete();delete carrinho[d.del]}else{b.dataset.s=1;b.textContent='Apagar?';setTimeout(()=>{b.dataset.s='';b.textContent='✕'},2500)}return}
     if(!dono)return;
-    if(d.vdel){if(b.dataset.s){const vv=vendas.find(x=>x.id===d.vdel);await db.collection('vendas').doc(d.vdel).delete();if(vv&&vv.baixa&&window.parent.__barEstoqueBaixa)window.parent.__barEstoqueBaixa(vv.noite,vv.baixa,1).catch(()=>{})}else{b.dataset.s=1;b.textContent='Apagar?';setTimeout(()=>{b.dataset.s='';b.textContent='✕'},2500)}return}
+    if(d.vdel){if(b.dataset.s){const vv=vendas.find(x=>x.id===d.vdel);await db.collection('vendas').doc(d.vdel).delete();Object.keys(vendasAntigas).forEach(k=>{vendasAntigas[k]=vendasAntigas[k].filter(x=>x.id!==d.vdel)});juntarVendas();if(vv&&vv.baixa&&window.parent.__barEstoqueBaixa)window.parent.__barEstoqueBaixa(vv.noite,vv.baixa,1).catch(()=>{})}else{b.dataset.s=1;b.textContent='Apagar?';setTimeout(()=>{b.dataset.s='';b.textContent='✕'},2500)}return}
     if(b.id==='mqNova'){cfg.maquinas.push({id:'m'+Date.now().toString(36),n:'Nova maquininha'});await salvarCfg();return}
     if(d.mqdel!==undefined){cfg.maquinas.splice(+d.mqdel,1);await salvarCfg();return}
     if(b.id==='ctNova'){cfg.contas.push({id:'c'+Date.now().toString(36),n:'Nova conta',tipo:'',chave:'',nome:'',cidade:''});await salvarCfg();return}
@@ -1190,7 +1197,9 @@ document.addEventListener('toggle',e=>{if(e.target.id==='carDet')carAberto=e.tar
   db.doc('config/baixa').onSnapshot(s=>{const d=s.exists&&s.data();baixaNuvem=(d&&d.m)||null;if(d&&d.m&&!baixaSalva)baixaSalva=JSON.stringify(d.m)},()=>{});
   // só as miniaturas (v:2); a foto grande baixa ao abrir. Fotos antigas grandes não são baixadas.
   db.collection('fotos').where('v','==',2).onSnapshot(s=>{fotos=s.docs.map(d=>({id:d.id,...d.data()})).filter(f=>f.mini).sort((a,b)=>b.t-a.t);draw();if(fotoVer)verFoto()},()=>{});
-  db.collection('vendas').onSnapshot(s=>{vendas=s.docs.map(d=>({id:d.id,...d.data()}));draw()},()=>{});
+  // Vendas: ao vivo só do mês passado para cá (o app não fica lento com os anos de vendas).
+  // Mês mais antigo é buscado uma vez quando você escolhe uma noite dele.
+  db.collection('vendas').where('noite','>=',VENDAS_DESDE).onSnapshot(s=>{vendasVivas=s.docs.map(d=>({id:d.id,...d.data()}));juntarVendas();draw()},()=>{});
   db.collection('comandas').onSnapshot(s=>{comandas=s.docs.map(d=>({id:d.id,...d.data()}));if(comAtiva&&!comandas.some(c=>c.id===comAtiva))comAtiva=null;draw();if(comVer)desenharComanda()},()=>{});
   db.doc('config/fundo').onSnapshot(s=>{const d=(s.exists&&s.data())||{};fundoMenu=d.img||'';fundo={tema:d.tema===undefined?'roxo':d.tema,b:d.b||'',a:d.a||'',op:d.op===undefined?.22:+d.op,bl:d.bl===undefined?true:!!d.bl};if(!document.querySelector('.rng input:active'))draw()},()=>{});
   db.doc('config/pagamento').onSnapshot(s=>{const d=s.exists&&s.data();if(d)cfg={maquinas:d.maquinas||CFG0.maquinas,contas:d.contas||CFG0.contas,nome:d.nome||'',sub:d.sub||'',cores:d.cores||{},semBaixa:!!d.semBaixa};draw()},()=>{});

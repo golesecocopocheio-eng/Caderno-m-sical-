@@ -171,16 +171,6 @@ nav button:active{background:rgba(255,255,255,.08)}
     <label for="nome">Seu nome</label>
     <input id="nome" required autocomplete="name" placeholder="ex.: Ana">
     <button type="submit">Entrar</button>
-    <button type="button" class="sec" id="loginAbrir">🔐 Já tenho login (e-mail e senha)</button>
-    <div id="loginBox" hidden style="margin-top:10px;padding:12px;border:1px solid #e3e5ee;border-radius:14px;background:#faf9ff">
-      <b>🔐 Entrar com o meu login</b>
-      <input id="loginEmail" type="email" autocomplete="email" autocapitalize="none" placeholder="seu e-mail" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dcdfe8;border-radius:12px;font-size:16px;margin-top:8px">
-      <input id="loginSenha" type="password" autocomplete="current-password" placeholder="senha" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dcdfe8;border-radius:12px;font-size:16px;margin-top:8px">
-      <button type="button" id="loginEntrar">Entrar</button>
-      <button type="button" class="sec" id="loginGoogle" hidden>Entrar com Google</button>
-      <button type="button" class="sec" id="loginEsqueci">Esqueci a senha</button>
-      <p id="loginMsg" style="margin:8px 0 0"></p>
-    </div>
     <p style="margin-top:14px">Escolha um código difícil de adivinhar: quem souber o código consegue ver e mudar os dados.</p>
   </form>
 
@@ -218,7 +208,6 @@ nav button:active{background:rgba(255,255,255,.08)}
   <div class="painel" id="f-ajustes">
     <h1>⚙️ Ajustes</h1>
     <div class="info" id="info"></div>
-    <div class="info" id="contaBox" hidden style="margin-top:10px"></div>
     <div class="info" id="donoBox" hidden style="margin-top:10px"><b>👑 Dono do bar</b><p id="donoTxt" style="margin:6px 0"></p>
       <input id="donoPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN do dono (4 a 8 números)" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dcdfe8;border-radius:12px;font-size:17px;letter-spacing:.2em">
       <button id="donoBtn" style="margin-top:8px"></button><p id="donoMsg" style="margin:6px 0 0"></p></div>
@@ -325,37 +314,7 @@ async function mostrarFuncoes(e){const box=$('#funBox'),F=window.__barFuncoes;if
     try{await F.entrar(funEscolha,$('#funPin').value);m.textContent='✅ Pronto! Você agora é '+FUN_INFO[funEscolha][1]+'. Recarregando…';setTimeout(()=>location.reload(),1300)}catch(x){m.textContent='❌ '+(x.message||x)}};
   const sair=$('#funSair');if(sair)sair.onclick=async()=>{if(!sair.dataset.s){sair.dataset.s=1;sair.textContent='Sair mesmo? (toque de novo)';return}try{await F.sair()}catch(x){}location.reload()};
 }
-/* 🔐 Login com e-mail e senha */
-const INP='width:100%;box-sizing:border-box;padding:12px;border:1px solid #dcdfe8;border-radius:12px;font-size:16px;margin-top:8px';
-async function entrouNoLogin(r,msg){const C=r&&r.ultimo||((r&&r.bares)||[]).slice(-1)[0];
-  if(codigo()){msg('✅ Login feito. Recarregando…');setTimeout(()=>location.reload(),900);return}
-  if(!C){msg('✅ Login feito. Agora digite o código do bar e toque em Entrar.');return}
-  document.querySelectorAll('iframe').forEach(f=>f.remove());
-  if(window.__barTrocarLocal&&!window.__barTrocarLocal(C))return;
-  localStorage.setItem('bar-codigo',C);if(!nome()){const n=($('#nome').value||'').trim()||(($('#loginEmail').value||'').split('@')[0]);localStorage.setItem('bar-nome',n)}
-  msg('✅ Login feito. Abrindo o bar '+C+'…');setTimeout(()=>location.reload(),900)}
-async function mostrarConta(){const box=$('#contaBox'),K=window.__barConta;if(!box||!K)return;let e;try{e=await K.estado()}catch(x){return}
-  if(!e.nuvem||!codigo()){box.hidden=true;return}box.hidden=false;
-  if(e.logado){box.innerHTML=`<b>🔐 Login</b><p style="margin:6px 0">✅ Entrou como <b>${escH(e.email||'conta Google')}</b>. Em outro celular, é só tocar em <b>Já tenho login</b> e entrar com ele: volta tudo, sem precisar de PIN.</p><button class="sec" id="contaSair">Sair do login neste celular</button><p id="contaMsg" style="margin:6px 0 0"></p>`;
-    $('#contaSair').onclick=async()=>{const b=$('#contaSair');if(!b.dataset.s){b.dataset.s=1;b.textContent='Sair? Este celular deixa de ser dono até entrar de novo';return}try{await K.sair()}catch(x){}location.reload()};return}
-  box.innerHTML=`<b>🔐 Login (e-mail e senha)</b><p style="margin:6px 0">Crie um login para não perder o acesso: se trocar ou perder o celular, é só entrar com o e-mail e a senha em outro e volta tudo (como dono), sem precisar de PIN.</p>
-    <input id="contaEmail" type="email" autocomplete="email" autocapitalize="none" placeholder="seu e-mail" style="${INP}"><input id="contaSenha" type="password" autocomplete="new-password" placeholder="senha (6 ou mais letras/números)" style="${INP}">
-    <button id="contaCriar" style="margin-top:8px">Criar login neste celular</button>${K.google?'<button class="sec" id="contaGoogle">Usar minha conta Google</button>':''}
-    <details style="margin-top:8px"><summary style="cursor:pointer;color:#6d28d9;font-weight:700">Já tenho login</summary><p style="margin:6px 0;font-size:14px">Entrar com um login que você já criou em outro celular. Este celular passa a usar aquela conta.</p><button class="sec" id="contaEntrar">Entrar com o e-mail e a senha acima</button><button class="sec" id="contaEsqueci">Esqueci a senha</button></details>
-    <p id="contaMsg" style="margin:6px 0 0"></p>`;
-  const m=t=>{$('#contaMsg').textContent=t},em=()=>$('#contaEmail').value,se=()=>$('#contaSenha').value;
-  $('#contaCriar').onclick=async()=>{m('Criando…');try{await K.criar(em(),se());m('✅ Login criado! Guarde o e-mail e a senha.');setTimeout(()=>location.reload(),1500)}catch(x){m('❌ '+(x.message||x))}};
-  $('#contaEntrar').onclick=async()=>{m('Entrando…');try{const r=await K.entrar(em(),se());entrouNoLogin(r,m)}catch(x){m('❌ '+(x.message||x))}};
-  $('#contaEsqueci').onclick=async()=>{if(!em()){m('Digite o e-mail acima.');return}try{await K.esqueci(em());m('📧 Mandei um e-mail para trocar a senha.')}catch(x){m('❌ '+(x.message||x))}};
-  const g=$('#contaGoogle');if(g)g.onclick=async()=>{m('Abrindo o Google…');try{const r=await K.entrarGoogle();entrouNoLogin(r,m)}catch(x){m('❌ '+(x.message||x))}};
-}
-$('#loginAbrir').hidden=!nuvem;
-$('#loginAbrir').onclick=()=>{$('#loginBox').hidden=!$('#loginBox').hidden;if(window.__barConta&&window.__barConta.google)$('#loginGoogle').hidden=false};
-{const m=t=>{$('#loginMsg').textContent=t};
-  $('#loginEntrar').onclick=async()=>{if(!window.__barConta||!window.FIREBASE_CONFIG){m('A nuvem não está ligada neste app.');return}m('Entrando…');try{const r=await window.__barConta.entrar($('#loginEmail').value,$('#loginSenha').value);entrouNoLogin(r,m)}catch(x){m('❌ '+(x.message||x))}};
-  $('#loginGoogle').onclick=async()=>{m('Abrindo o Google…');try{const r=await window.__barConta.entrarGoogle();entrouNoLogin(r,m)}catch(x){m('❌ '+(x.message||x))}};
-  $('#loginEsqueci').onclick=async()=>{if(!$('#loginEmail').value){m('Digite o e-mail acima.');return}try{await window.__barConta.esqueci($('#loginEmail').value);m('📧 Mandei um e-mail para trocar a senha.')}catch(x){m('❌ '+(x.message||x))}};}
-function mostrarInfo(){setTimeout(mostrarDono,300);setTimeout(mostrarConta,350);
+function mostrarInfo(){setTimeout(mostrarDono,300);
   $('#info').innerHTML=nuvem&&codigo()
     ?`☁️ <b>Sincronizando entre os celulares</b><br>Bar: <b>${codigo().replace(/</g,'&lt;')}</b><br>Você: <b>${(nome()||'—').replace(/</g,'&lt;')}</b>`
     :`📱 <b>Dados salvos só neste aparelho</b><br>${nuvem?'Entre com o código do bar para sincronizar.':'Sincronização automática entre celulares: ainda falta ligar o Firebase da conta barconnect@gmail.com.'}<br>☁️ Cópia de segurança: aba <b>Backup → Salvar no Google Drive</b>.`;

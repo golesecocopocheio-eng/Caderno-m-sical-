@@ -12,13 +12,11 @@
   const gravar = (g) => localStorage.setItem(CH(), JSON.stringify(g));
   const fr = (id) => { try { const f = document.getElementById('f-' + id); return f && f.contentWindow; } catch (e) { return null; } };
   const jl = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-  let estado = null, temFuncao = false, ultFun = 0, logado = false;
+  let estado = null, temFuncao = false, ultFun = 0;
 
   const PASSOS = [
     { id: 'pin', ic: '👑', t: 'Criar o PIN do dono', d: 'Serve para liberar outro celular seu como dono (ou este, se trocar de aparelho).', aba: 'ajustes', nuvem: true,
       ok: () => !!(estado && estado.temPin) },
-    { id: 'login', ic: '🔐', t: 'Criar o seu login', d: 'Em Ajustes, crie login com e-mail e senha: se trocar ou perder o celular, entra com ele e volta tudo.', aba: 'ajustes', opcional: true, nuvem: true,
-      ok: () => logado },
     { id: 'portaria', ic: '🚪', t: 'Valores da entrada', d: 'Na Portaria, toque em ✏️ e coloque o preço de cada tipo de entrada.', aba: 'portaria',
       ok: () => { const W = fr('portaria'); const p = W && W.__precosPortaria; return !!(p && (p.turista || p.morador || p.lista || p.clan)); } },
     { id: 'cardapio', ic: '🍽️', t: 'Montar o cardápio', d: 'Tire uma foto do cardápio (o app lê os itens e preços) ou adicione um por um.', aba: 'cardapio',
@@ -87,7 +85,6 @@
   }
   async function atualizarEstado() {
     if (nuvem() && window.__barDono) { try { estado = await window.__barDono.estado(); } catch (e) {} }
-    if (!logado && window.__barConta) { try { logado = !!(await window.__barConta.estado()).logado; } catch (e) {} }
     if (!temFuncao && estado && estado.donoReal && window.__barFuncoes && Date.now() - ultFun > 60000) { ultFun = Date.now(); try { const v = await window.__barFuncoes.ver(); temFuncao = !!(v && Object.values(v.tem).some(Boolean)); } catch (e) {} }
   }
   // reabrir pelo Ajustes

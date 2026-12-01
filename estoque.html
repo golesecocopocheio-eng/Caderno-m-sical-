@@ -198,7 +198,10 @@ db.doc('meta/lista').onSnapshot(s=>{lista=((s.exists&&s.data())||{}).itens||[];r
 db.doc('meta/equipe').onSnapshot(s=>{const d=s.exists&&s.data();eqCompleto=d?d.completo!==false:true;adm=donoReal||eqCompleto;render()},er);
 db.collection('price').onSnapshot(s=>{price={};s.docs.forEach(d=>{price[d.id]=d.data()});render()},er);
 db.collection('pg').onSnapshot(s=>{pgs=s.docs.map(d=>({id:d.id,...d.data()}));render()},er);
-db.collection('cont').onSnapshot(s=>{conts=s.docs.map(d=>({id:d.id,...d.data()}));render()},er)})();
+db.collection('cont').onSnapshot(s=>{conts=s.docs.map(d=>({id:d.id,...d.data()}));render()},er);
+// uma vez por dia, no celular do dono: fecha o estoque dos meses antigos (o app não fica lento)
+setTimeout(()=>{if(!donoReal)return;const k='est-fechado:'+(localStorage.getItem('bar-codigo')||''),hj=new Date().toISOString().slice(0,10);if(localStorage.getItem(k)===hj)return;
+  const f=window.parent&&window.parent.__barEstoqueConsolidar;if(!f)return;f().then(r=>{if(!r)return;localStorage.setItem(k,hj);if(r.n)toast('📦 Estoque dos meses antigos fechado ('+r.n+' registros)')}).catch(()=>{})},8000)})();
 </script><script>
 /* Backup do estoque: copia itens, movimentações, grupos, preços e compras, e restaura a partir
    de um backup colado ou de um arquivo (inclusive o dados-do-bar.json). Só o dono restaura. */

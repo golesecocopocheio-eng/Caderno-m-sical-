@@ -48,7 +48,12 @@ service cloud.firestore {
 
     match /bares/{codigo} {
       // Quem sabe o código lê quem é o dono; o documento é criado uma vez e nunca alterado.
-      allow get, create: if logado();
+      allow get: if logado();
+      // Bar novo: só o dono do aplicativo cria. Quem cria precisa já ser dono de outro bar
+      // (campo "de"), e o bar novo nasce com ele como dono.
+      allow create: if logado() && request.resource.data.dono == eu()
+        && request.resource.data.de is string && request.resource.data.de != codigo
+        && dono(request.resource.data.de);
 
       // Nome de cada pessoa (aparece no histórico do dono).
       match /pessoas/{uid} {

@@ -353,7 +353,10 @@ function edit(k){const d=days[k]||{};
  $('#prev').onclick=()=>{const p=Object.keys(days).filter(x=>x<k).sort().pop();if(!p)return toast('Não há dia anterior.');KEYS.forEach(f=>{if(days[p][f])cur()[f]=days[p][f]});persist();edit(k);toast('Valores de '+short(p)+' copiados. Ajuste o que mudou.')};
  $('#del').onclick=()=>twice($('#del'),()=>{delete days[k];persist();toast('Dia excluído');home()});
  // 🔒 cadeado do dia: protege valores, gastos e vales lançados
- $('#tranca').onclick=()=>{const x=cur();if(!x.lock){x.lock=true;x.lockT=Date.now();persist();toast('🔒 Dia trancado');edit(k);return}twice($('#tranca'),()=>{x.lock=false;persist();toast('🔓 Dia destrancado');edit(k)})};
+ $('#tranca').onclick=()=>{const x=cur();if(!x.lock){x.lock=true;x.lockT=Date.now();persist();toast('🔒 Dia trancado');
+   // fechamento da noite: a equipe perde o acesso (o dono libera de novo na próxima noite)
+   if(k>=addD(today(),-2)){try{const F=window.parent.__barFuncoes;if(F)F.encerrar().then(n=>{if(n)toast('🔒 Dia trancado · '+n+' pessoa(s) da equipe sem acesso')}).catch(()=>{})}catch(e){}}
+   edit(k);return}twice($('#tranca'),()=>{x.lock=false;persist();toast('🔓 Dia destrancado');edit(k)})};
  if(cur().lock){app.querySelectorAll('input,select,textarea').forEach(e=>{e.disabled=true});app.querySelectorAll('button').forEach(b=>{if(!['back','tranca','rel'].includes(b.id))b.disabled=true});app.querySelectorAll('#gsl button,#gsAdd').forEach(b=>b.disabled=true)}
  upd()}
 

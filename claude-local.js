@@ -212,7 +212,8 @@
       const donoReal = (!!info && info.dono === user.uid) || liberado || (Array.isArray(acesso.uids) && acesso.uids.includes(user.uid));
       // 👥 Função da pessoa (Gerente, Caixa, Estoque, Portaria), liberada com o PIN daquela função.
       let funcao = donoReal ? 'dono' : '';
-      if (!donoReal) { try { const f = await bar.collection('funcoes').doc(user.uid).get(); if (f.exists) funcao = (f.data() || {}).f || ''; } catch (e) {} }
+      let fixo = false;
+      if (!donoReal) { try { const f = await bar.collection('funcoes').doc(user.uid).get(); if (f.exists) { funcao = (f.data() || {}).f || ''; fixo = !!(f.data() || {}).fixo; } } catch (e) {} }
       // o gerente mexe em tudo, como o dono (só não troca PINs nem libera pessoas)
       const dono = donoReal || funcao === 'gerente';
       if (donoReal) { try { const l = JSON.parse(localStorage.getItem('bar-meus') || '[]'); if (!l.includes(codigo())) { l.push(codigo()); localStorage.setItem('bar-meus', JSON.stringify(l)); } } catch (e) {} }
@@ -238,7 +239,7 @@
       }
       // Com login (e-mail ou Google): guarda a lista de bares da pessoa, para entrar fácil em outro celular
       if (!user.isAnonymous) try { fs.collection('usuarios').doc(user.uid).set({ bares: window.firebase.firestore.FieldValue.arrayUnion(codigo()), ultimo: codigo(), email: user.email || '', t: Date.now() }, { merge: true }).catch(() => {}); } catch (e) {}
-      const pronto = { bar, user, dono, donoReal, funcao, info, acesso };
+      const pronto = { bar, user, dono, donoReal, funcao, fixo, info, acesso };
       try { vigiarAcesso(pronto); } catch (e) {}
       return pronto;
     })();
@@ -272,7 +273,8 @@
   };
   window.__barDono = {
     // temPin: true/false para o dono; null para a equipe (ela não pode ver se existe PIN).
-    async estado() { const c = await iniciarCore().catch(() => null); if (!c) return { nuvem: false, dono: true, donoReal: true, funcao: 'dono' }; return { nuvem: true, dono: c.dono, donoReal: c.donoReal, funcao: c.funcao, temPin: c.donoReal ? !!(c.acesso && c.acesso.pin) : null }; },
+    async estado() { const c = await iniciarCore().catch(() => null); if (!c) return { nuvem: false, dono: true, donoReal: true, funcao: 'dono' }; if (!c.donoReal && c.funcao) { try { const f = await c.bar.collection('funcoes').doc(c.user.uid).get(); c.fixo = f.exists && !!(f.data() || {}).fixo; } catch (e) {} }
+      return { nuvem: true, dono: c.dono, donoReal: c.donoReal, funcao: c.funcao, fixo: !!c.fixo, temPin: c.donoReal ? !!(c.acesso && c.acesso.pin) : null }; },
     async virar(pin) {
       const c = await iniciarCore(); if (!c) throw new Error('a nuvem não está ligada');
       if (!/^\d{4,8}$/.test(String(pin).trim())) throw new Error('o PIN precisa ter de 4 a 8 números');
@@ -351,7 +353,7 @@
       const c = await iniciarCore(); if (!c || !c.dono) return null;
       const pedidos = [], pessoas = [];
       try { const s = await c.bar.collection('pedidos').get(); s.docs.forEach((d) => pedidos.push({ uid: d.id, nome: (d.data() || {}).nome || 'Sem nome', t: (d.data() || {}).t || 0 })); } catch (e) {}
-      try { const s = await c.bar.collection('funcoes').get(); s.docs.forEach((d) => pessoas.push({ uid: d.id, f: (d.data() || {}).f, nome: (d.data() || {}).nome || 'Sem nome', t: (d.data() || {}).t || 0 })); } catch (e) {}
+      try { const s = await c.bar.collection('funcoes').get(); s.docs.forEach((d) => pessoas.push({ uid: d.id, f: (d.data() || {}).f, nome: (d.data() || {}).nome || 'Sem nome', t: (d.data() || {}).t || 0, fixo: !!(d.data() || {}).fixo })); } catch (e) {}
       pedidos.sort((a, b) => a.t - b.t);
       return { pedidos: pedidos.filter((p) => !pessoas.some((x) => x.uid === p.uid)), pessoas, podeLiberar: c.donoReal };
     },
@@ -362,12 +364,14 @@
       await c.bar.collection('pedidos').doc(uid).delete().catch(() => {});
     },
     async recusar(uid) { const c = await iniciarCore(); if (!c) return; await c.bar.collection('pedidos').doc(uid).delete(); },
+    // 📌 fixo: não perde o acesso no fechamento
+    async fixar(uid, sim) { const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono'); await c.bar.collection('funcoes').doc(uid).update({ fixo: !!sim }); },
     async tirar(uid) { const c = await iniciarCore(); if (!c) return; await c.bar.collection('funcoes').doc(uid).delete(); },
-    // fechamento: tira o acesso de todo mundo (menos o dono) e apaga os pedidos
+    // fechamento: tira o acesso de todo mundo (menos o dono e quem é 📌 fixo) e apaga os pedidos
     async encerrar() {
       const c = await iniciarCore(); if (!c || !c.dono) return 0; let n = 0;
       for (const col of ['funcoes', 'pedidos']) {
-        try { const s = await c.bar.collection(col).get(); for (const d of s.docs) { if (d.id === c.user.uid) continue; await d.ref.delete(); if (col === 'funcoes') n++; } } catch (e) {}
+        try { const s = await c.bar.collection(col).get(); for (const d of s.docs) { if (d.id === c.user.uid) continue; if (col === 'funcoes' && (d.data() || {}).fixo) continue; await d.ref.delete(); if (col === 'funcoes') n++; } } catch (e) {}
       }
       return n;
     },
@@ -414,6 +418,16 @@
     document.body.appendChild(d);
     d.querySelector('#esperaTrocar').onclick = () => { localStorage.setItem('bar-codigo-anterior', codigo()); localStorage.removeItem('bar-codigo'); location.reload(); };
   }
+  // Recarrega limpo: fecha o Firebase e apaga a cópia local (cache) antes. Sem isso, o celular que
+  // perdeu o acesso pode ficar travado no cache depois de recarregar. Também tira do celular da
+  // equipe os dados do bar que ficaram guardados.
+  let recarregando = false;
+  async function recarregarLimpo(c) {
+    if (recarregando) return; recarregando = true;
+    try { const fs = c.bar.firestore; await fs.terminate(); await fs.clearPersistence(); } catch (e) {}
+    location.reload();
+  }
+  window.__barRecarregarLimpo = () => core ? core.then((c) => c ? recarregarLimpo(c) : location.reload()) : location.reload();
   function vigiarAcesso(c) {
     if (c.donoReal) return;
     const pronto = () => { if (!document.body) return setTimeout(pronto, 100); if (!c.funcao) telaEspera(c); };
@@ -427,7 +441,7 @@
       try {
         const s = await c.bar.collection('funcoes').doc(c.user.uid).get({ source: 'server' });
         const f = s.exists ? ((s.data() || {}).f || '') : '';
-        if (f !== (c.funcao || '')) { location.reload(); return; }
+        if (f !== (c.funcao || '')) { recarregarLimpo(c); return; }
         if (!c.funcao) { const p = await c.bar.collection('pedidos').doc(c.user.uid).get({ source: 'server' }).catch(() => null); if (p && !p.exists) await pedir(); }
         if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = '⏳ Ainda não liberado. O dono precisa liberar em ⚙️ Ajustes → 👥 Equipe.'; }
       } catch (e) { if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = '⚠️ Sem internet agora. Tente de novo.'; } }
@@ -443,7 +457,7 @@
       if (primeiro) { primeiro = false; return; }
       if (s.metadata && (s.metadata.hasPendingWrites || s.metadata.fromCache)) return; // só o que veio do servidor
       const f = s.exists ? ((s.data() || {}).f || '') : '';
-      if (f !== (c.funcao || '')) location.reload();
+      if (f !== (c.funcao || '')) recarregarLimpo(c);
     }, () => {});
   }
 

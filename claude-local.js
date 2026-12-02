@@ -371,7 +371,19 @@
       }
       return n;
     },
-    ouvirPedidos(cb) { iniciarCore().then((c) => { if (c && c.donoReal) c.bar.collection('pedidos').onSnapshot((s) => cb(s.docs.map((d) => ({ uid: d.id, ...(d.data() || {}) }))), () => {}); }).catch(() => {}); },
+    // dono: avisa dos pedidos ao vivo e também confere no servidor a cada 15 s e ao voltar para o app
+    ouvirPedidos(cb) {
+      iniciarCore().then((c) => {
+        if (!c || !c.donoReal) return;
+        let ult = '';
+        const entregar = (docs) => { const l = docs.map((d) => ({ uid: d.id, ...(d.data() || {}) })); const k = l.map((x) => x.uid).sort().join(','); if (k === ult) return; ult = k; cb(l); };
+        c.bar.collection('pedidos').onSnapshot((s) => entregar(s.docs), () => {});
+        const conferir = () => c.bar.collection('pedidos').get({ source: 'server' }).then((s) => entregar(s.docs)).catch(() => {});
+        setInterval(() => { if (!document.hidden) conferir(); }, 15000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
+        window.addEventListener('online', conferir);
+      }).catch(() => {});
+    },
     async sair() { const c = await iniciarCore(); if (!c) return; await c.bar.collection('funcoes').doc(c.user.uid).delete(); },
   };
 
@@ -385,8 +397,10 @@
       + '<p style="opacity:.9">Olá, <b>' + esc(nome() || 'sem nome') + '</b>. Seu pedido para entrar no bar <b>' + esc(codigo()) + '</b> foi enviado. Peça para o dono liberar no celular dele (⚙️ Ajustes → 👥 Equipe). Quando ele liberar, abre sozinho.</p>'
       + '<details style="margin-top:18px;text-align:left;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px"><summary style="cursor:pointer;font-weight:700">👑 Sou o dono</summary><p style="font-size:14px;opacity:.85;margin:6px 0">Digite o PIN do dono para liberar este celular.</p>'
       + '<input id="esperaPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN do dono" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;font-size:17px;letter-spacing:.2em"><button id="esperaPinOk" style="width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:#facc15;color:#2e1065;font-weight:800;font-size:16px">Liberar como dono</button><p id="esperaMsg" style="margin:6px 0 0;font-size:14px"></p></details>'
+      + '<button id="esperaConferir" style="margin-top:14px;width:100%;padding:12px;border:0;border-radius:12px;background:#facc15;color:#2e1065;font-weight:800;font-size:16px">🔄 Já fui liberado? Conferir</button><p id="esperaMsg2" style="margin:6px 0 0;font-size:14px"></p>'
       + '<button id="esperaTrocar" style="margin-top:14px;width:100%;padding:12px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;font-size:15px">Trocar de bar ou de nome</button></div>';
     document.body.appendChild(d);
+    d.querySelector('#esperaConferir').onclick = () => { const m = d.querySelector('#esperaMsg2'); m.textContent = 'Conferindo…'; if (window.__barConferirAcesso) window.__barConferirAcesso(true); };
     d.querySelector('#esperaPinOk').onclick = async () => { const m = d.querySelector('#esperaMsg'); m.textContent = 'Conferindo…'; try { await window.__barDono.virar(d.querySelector('#esperaPin').value); m.textContent = '✅ Liberado! Abrindo…'; setTimeout(() => location.reload(), 900); } catch (e) { m.textContent = '❌ ' + (e.message || e); } };
     d.querySelector('#esperaTrocar').onclick = () => { localStorage.setItem('bar-codigo-anterior', codigo()); localStorage.removeItem('bar-codigo'); location.reload(); };
   }
@@ -403,7 +417,26 @@
   function vigiarAcesso(c) {
     if (c.donoReal) return;
     const pronto = () => { if (!document.body) return setTimeout(pronto, 100); if (!c.funcao) telaEspera(c); };
-    if (!c.funcao) { c.bar.collection('pedidos').doc(c.user.uid).set({ nome: nome() || '', t: Date.now() }).catch(() => {}); pronto(); }
+    // manda o pedido (e manda de novo se não foi: internet ruim, app em segundo plano)
+    const pedir = () => c.bar.collection('pedidos').doc(c.user.uid).set({ nome: nome() || '', t: Date.now() }).then(() => true).catch(() => false);
+    if (!c.funcao) { pedir(); pronto(); }
+    // confere direto no servidor (não depende da conexão ao vivo): liberou, mudou ou tirou → recarrega
+    let conferindo = false;
+    const conferir = async (manual) => {
+      if (conferindo) return; conferindo = true;
+      try {
+        const s = await c.bar.collection('funcoes').doc(c.user.uid).get({ source: 'server' });
+        const f = s.exists ? ((s.data() || {}).f || '') : '';
+        if (f !== (c.funcao || '')) { location.reload(); return; }
+        if (!c.funcao) { const p = await c.bar.collection('pedidos').doc(c.user.uid).get({ source: 'server' }).catch(() => null); if (p && !p.exists) await pedir(); }
+        if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = '⏳ Ainda não liberado. O dono precisa liberar em ⚙️ Ajustes → 👥 Equipe.'; }
+      } catch (e) { if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = '⚠️ Sem internet agora. Tente de novo.'; } }
+      finally { conferindo = false; }
+    };
+    window.__barConferirAcesso = conferir;
+    setInterval(() => { if (!document.hidden) conferir(); }, c.funcao ? 60000 : 8000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
+    window.addEventListener('online', () => conferir());
     // liberou, mudou a função ou tirou (fechamento): recarrega
     let primeiro = true;
     c.bar.collection('funcoes').doc(c.user.uid).onSnapshot((s) => {

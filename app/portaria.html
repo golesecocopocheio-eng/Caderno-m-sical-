@@ -241,7 +241,7 @@ function render(){
   const rec=[...ents].sort((a,b)=>b.ts-a.ts).slice(0,15);
   $("#lista").innerHTML=rec.length?rec.map(e=>{
     const h=new Date(e.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-    const c=CATS.find(x=>x[0]===e.cat)[1],p=PGS.find(x=>x[0]===e.pg)[1];
+    const c=(CATS.find(x=>x[0]===e.cat)||[0,e.cat||""])[1],p=(PGS.find(x=>x[0]===e.pg)||[0,e.pg||""])[1];
     return `<div class="item"><span>${h} · ${c}${e.rua?" · 🛣️":""}${e.nome?" · <b>"+escN(e.nome)+"</b>":""} · ${p}${!owner&&e.quem?" · "+escN(e.quem):""}</span><span>${brl(e.valor)} ${owner||(me&&e.u===me)?`<button data-del="${e.id}" aria-label="Dar baixa nesta entrada">✕</button>`:""}</span></div>`}).join(""):`<div class="msg">Nenhuma entrada ainda</div>`;
   const lan=logs.filter(l=>l.tipo==="lancou"),apg=logs.filter(l=>l.tipo==="apagou");
   const sm=a=>soma(a);

@@ -29,13 +29,28 @@ service cloud.firestore {
             && eu() in get(/databases/$(database)/documents/bares/$(codigo)/acesso/donos).data.get('uids', []))
       );
     }
-    // Função da pessoa neste bar (bares/{codigo}/funcoes/{uid}: { f: 'gerente' | 'caixa' | 'estoque' | 'portaria' })
+    // 👥 Equipe. Função da pessoa neste bar: bares/{codigo}/funcoes/{uid}
+    //   { f: 'gerente' | 'caixa' | 'estoque' | 'portaria', fixo: bool, turno: número }
+    // Acesso TEMPORÁRIO vale só no expediente em que foi liberado: o 🔒 Trancar o dia aumenta o
+    // número do expediente (equipe_turno/atual.n) e, na mesma hora, o servidor deixa de aceitar
+    // quem é temporário. FIXO continua até o dono revogar.
     function fun(codigo) { return /databases/$(database)/documents/bares/$(codigo)/funcoes/$(eu()); }
-    function tem(codigo, lista) { return logado() && exists(fun(codigo)) && get(fun(codigo)).data.f in lista; }
+    function turnoN(codigo) {
+      return exists(/databases/$(database)/documents/bares/$(codigo)/equipe_turno/atual)
+        ? get(/databases/$(database)/documents/bares/$(codigo)/equipe_turno/atual).data.n : 0;
+    }
+    function ativo(codigo) {
+      return exists(fun(codigo)) && (get(fun(codigo)).data.get('fixo', false) == true
+        || get(fun(codigo)).data.get('turno', 0) == turnoN(codigo));
+    }
+    function tem(codigo, lista) { return logado() && ativo(codigo) && get(fun(codigo)).data.f in lista; }
     // Dono ou gerente: mexe em tudo do bar (só o dono troca os PINs e libera pessoas)
     function chefe(codigo) { return dono(codigo) || tem(codigo, ['gerente']); }
     // Qualquer pessoa liberada pelo dono (com função)
     function membro(codigo) { return dono(codigo) || tem(codigo, ['gerente', 'caixa', 'estoque', 'portaria']); }
+    function funcaoOk(f) { return f in ['gerente', 'caixa', 'estoque', 'portaria']; }
+    // Convite (bares/{codigo}/convites/{token}): o token aleatório é o segredo do link/QR Code.
+    function convite(codigo, token) { return /databases/$(database)/documents/bares/$(codigo)/convites/$(token); }
     function porteiro(codigo) { return tem(codigo, ['portaria']); }
     function meuNovo() { return logado() && request.resource.data.u == eu(); }
     function meu() { return logado() && resource.data.u == eu(); }
@@ -75,20 +90,66 @@ service cloud.firestore {
           && request.resource.data.pin == get(/databases/$(database)/documents/bares/$(codigo)/acesso/donos).data.pin;
       }
 
-      // Pedidos de acesso: a pessoa pede (só o dela); o dono vê, libera ou recusa.
+      // 🎟️ Convites: o dono gera (função, temporário ou fixo, validade). Quem abre o link lê o
+      // convite pelo token (ninguém lista os convites, só o dono) e reserva para o próprio
+      // celular: depois de reservado, o mesmo link não serve para outro aparelho.
+      match /convites/{token} {
+        allow get: if logado();
+        allow list, delete: if dono(codigo);
+        allow create: if dono(codigo) && token.size() >= 20
+          && funcaoOk(request.resource.data.f)
+          && request.resource.data.tipo in ['temp', 'fixo']
+          && request.resource.data.expira is int
+          && request.resource.data.get('reservado', '') == ''
+          && request.resource.data.turno == turnoN(codigo);
+        allow update: if dono(codigo)
+          || (logado()
+            && resource.data.get('reservado', '') == ''
+            && request.time.toMillis() < resource.data.expira
+            && (resource.data.tipo == 'fixo' || resource.data.turno == turnoN(codigo))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reservado', 'rt'])
+            && request.resource.data.reservado == eu());
+      }
+
+      // Pedidos de acesso: a pessoa pede (só o dela). Com convite, a função pedida é a do
+      // convite reservado para este celular. O dono vê, libera com um toque ou recusa.
       match /pedidos/{uid} {
         allow get: if logado() && uid == eu();
-        allow create, update: if logado() && uid == eu();
+        allow create, update: if logado() && uid == eu() && (
+          request.resource.data.get('convite', '') == ''
+          || (getAfter(convite(codigo, request.resource.data.convite)).data.get('reservado', '') == eu()
+            && request.resource.data.f == getAfter(convite(codigo, request.resource.data.convite)).data.f));
         allow read, delete: if chefe(codigo);
         allow delete: if logado() && uid == eu();
       }
-      // Funções: só o dono dá. No fechamento o dono (ou o gerente) tira todo mundo.
+      // Funções: só o dono dá (ou o próprio convite, se o dono o fez "entrada automática").
+      // Temporário nasce no expediente atual. No fechamento o dono (ou o gerente) tira todo mundo.
       match /funcoes/{uid} {
         allow get: if logado() && uid == eu();
         allow read, delete: if chefe(codigo);
         allow delete: if logado() && uid == eu();
         allow create, update: if dono(codigo)
-          && request.resource.data.f in ['gerente', 'caixa', 'estoque', 'portaria'];
+          && funcaoOk(request.resource.data.f)
+          && (request.resource.data.get('fixo', false) == true || request.resource.data.get('turno', 0) == turnoN(codigo));
+        allow create: if logado() && uid == eu()
+          && getAfter(convite(codigo, request.resource.data.convite)).data.get('auto', false) == true
+          && getAfter(convite(codigo, request.resource.data.convite)).data.reservado == eu()
+          && request.time.toMillis() < getAfter(convite(codigo, request.resource.data.convite)).data.expira
+          && request.resource.data.f == getAfter(convite(codigo, request.resource.data.convite)).data.f
+          && request.resource.data.get('fixo', false) == (getAfter(convite(codigo, request.resource.data.convite)).data.tipo == 'fixo')
+          && (request.resource.data.get('fixo', false) == true || request.resource.data.get('turno', 0) == turnoN(codigo));
+      }
+      // Número do expediente: o 🔒 Trancar o dia aumenta e todo acesso temporário acaba no servidor.
+      match /equipe_turno/{doc} {
+        allow read: if logado();
+        allow create, update: if chefe(codigo) && doc == 'atual' && request.resource.data.n is int
+          && request.resource.data.n > (resource == null ? 0 : resource.data.n);
+      }
+      // Histórico de acessos (pedidos, liberações, revogações, fechamentos): cada um registra o
+      // que fez em nome próprio; só o dono e o gerente leem; ninguém edita nem apaga.
+      match /acessos/{id} {
+        allow create: if logado() && request.resource.data.uid == eu();
+        allow read: if chefe(codigo);
       }
 
       // Histórico de alterações: qualquer pessoa do bar registra, só o dono lê. Nunca é editado nem apagado.
@@ -127,8 +188,8 @@ service cloud.firestore {
       // O histórico fica de fora: nem o dono edita ou apaga registros dele.
       // O gerente nunca mexe em PINs, donos, funções nem nos nomes das pessoas.
       match /{colecao}/{document=**} {
-        allow read, write: if colecao != 'historico' && (dono(codigo)
-          || (!(colecao in ['acesso', 'donos', 'funcoes', 'pessoas']) && tem(codigo, ['gerente']))
+        allow read, write: if !(colecao in ['historico', 'acessos', 'equipe_turno']) && (dono(codigo)
+          || (!(colecao in ['acesso', 'donos', 'funcoes', 'pessoas', 'convites', 'acessos', 'equipe_turno']) && tem(codigo, ['gerente']))
           || (colecao.matches('cardapio_.*') && tem(codigo, ['caixa']))
           || (colecao.matches('estoque_.*') && tem(codigo, ['estoque'])));
       }

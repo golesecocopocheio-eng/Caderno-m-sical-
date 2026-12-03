@@ -1,0 +1,35 @@
+name: Publicar regras do Firebase
+
+# Publica o firestore.rules no Firebase (projeto bar-conect) sempre que ele muda no main.
+# Precisa do segredo FIREBASE_SERVICE_ACCOUNT no GitHub (a chave JSON da conta de serviço do
+# Firebase: Configurações do projeto → Contas de serviço → Gerar nova chave privada).
+on:
+  push:
+    branches: [main]
+    paths: ['firestore.rules', 'firebase.json', '.github/workflows/regras.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: regras-firebase
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publicar as regras
+        env:
+          CHAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$CHAVE" ]; then
+            echo "::error::Falta o segredo FIREBASE_SERVICE_ACCOUNT no GitHub (Settings → Secrets and variables → Actions). As regras NÃO foram publicadas."
+            exit 1
+          fi
+          printf '%s' "$CHAVE" > "$RUNNER_TEMP/chave.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/chave.json"
+          npx --yes firebase-tools@13 deploy --only firestore:rules --project bar-conect --non-interactive
+          rm -f "$RUNNER_TEMP/chave.json"

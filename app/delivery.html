@@ -27,6 +27,9 @@ label{display:block;font-size:13px;color:var(--mut);margin-top:8px}
 .ped .acoes .go{background:var(--ac);color:var(--on)}
 .tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.tot b{display:block;font-size:20px}.tot span{font-size:12px;color:var(--mut)}
 .msg{font-size:14px;margin-top:6px;color:var(--ac)}
+/* 🖥️ Computador (tela larga): usa mais a largura da tela. No celular nada muda. */
+@media (min-width:800px){main{max-width:1040px!important;padding-left:28px!important;padding-right:28px!important}}
+@media (min-width:1400px){main{max-width:1200px!important}}
 </style>
 </head>
 <body>

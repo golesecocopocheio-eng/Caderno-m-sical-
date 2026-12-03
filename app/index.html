@@ -115,6 +115,19 @@ nav button:active{background:rgba(255,255,255,.08)}
 .in-assina b{font-weight:800;color:#facc15}
 .assinatura{text-align:center;color:#98a2b3;font-size:12px;margin:24px 0 6px;letter-spacing:.05em}
 .assinatura b{color:#7c3aed}
+/* 🖥️ Computador (tela larga): menu na lateral esquerda e telas mais largas. No celular nada muda. */
+@media (min-width:900px){
+  body{display:grid!important;grid-template-columns:220px 1fr;grid-template-rows:auto 1fr;grid-template-areas:"topo topo" "menu tela"}
+  body:has(#nav[hidden]){grid-template-columns:1fr;grid-template-areas:"topo" "tela"}
+  .marca{grid-area:topo;padding:10px 22px}.marca img{height:40px}.marca span{font-size:15px}
+  .frames{grid-area:tela;min-height:0}
+  #nav{grid-area:menu;display:flex!important;flex-direction:column;gap:4px;padding:16px 10px;border-radius:0;box-shadow:4px 0 18px rgba(15,16,24,.18);overflow:auto}
+  #nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:15px;text-align:left;cursor:pointer;position:relative}
+  #nav button span{font-size:22px;width:28px;text-align:center}
+  #nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+  .painel{max-width:860px;padding:32px 32px 40px}
+}
+@media (min-width:1500px){body{grid-template-columns:250px 1fr}.painel{max-width:980px}}
 </style>
 <script src="firebase-config.js"></script>
 <script src="claude-local.js"></script>

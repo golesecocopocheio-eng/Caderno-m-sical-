@@ -364,6 +364,8 @@
       let erro = '';
       try { const s = await c.bar.collection('pedidos').get({ source: 'server' }); s.docs.forEach((d) => pedidos.push({ uid: d.id, nome: (d.data() || {}).nome || 'Sem nome', t: (d.data() || {}).t || 0, quer: (d.data() || {}).quer || '' })); } catch (e) { erro = (e && (e.code || e.message)) || String(e); }
       try { const s = await c.bar.collection('funcoes').get(); s.docs.forEach((d) => pessoas.push({ uid: d.id, f: (d.data() || {}).f, nome: (d.data() || {}).nome || 'Sem nome', t: (d.data() || {}).t || 0, fixo: !!(d.data() || {}).fixo })); } catch (e) {}
+      // último acesso de cada liberado (cada celular grava a hora em que abriu o app)
+      await Promise.all(pessoas.map(async (p) => { try { const x = await c.bar.collection('pessoas').doc(p.uid).get(); if (x.exists) { p.ult = (x.data() || {}).t || 0; if (p.nome === 'Sem nome' && x.data().nome) p.nome = x.data().nome; } } catch (e) {} }));
       pedidos.sort((a, b) => a.t - b.t);
       return { pedidos: pedidos.filter((p) => !pessoas.some((x) => x.uid === p.uid)), pessoas, podeLiberar: c.donoReal, erro };
     },

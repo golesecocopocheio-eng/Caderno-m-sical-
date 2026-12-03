@@ -1,0 +1,53 @@
+name: Gerar app para computador (Windows)
+
+on:
+  push:
+    branches: [main, claude/caixar-portaria-app-101i7h]
+    paths: ['desktop-build/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop-build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Versão
+        shell: bash
+        run: npm pkg set version="1.0.${{ github.run_number }}"
+      - name: Instalar o Electron
+        run: npm install
+      - name: Gerar o instalador (.exe)
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - name: Publicar para download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-${{ github.run_number }}
+          name: Bar Conect (computador Windows) · versão 1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: false
+          files: |
+            desktop-build/dist/BarConect-Instalar.exe
+            desktop-build/dist/BarConect-Portatil.exe
+          body: |
+            ## 💻 Bar Conect para computador (Windows)
+            - **BarConect-Instalar.exe**: instala e cria o atalho na área de trabalho.
+            - **BarConect-Portatil.exe**: abre direto, sem instalar (bom para pen drive).
+
+            Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo**.
+
+            O app do computador abre o mesmo Bar Conect do site: está sempre atualizado e usa os mesmos dados do celular (entre com o mesmo código do bar).

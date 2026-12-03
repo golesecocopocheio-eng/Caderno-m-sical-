@@ -1,0 +1,20 @@
+{
+  "name": "bar-conect",
+  "productName": "Bar Conect",
+  "version": "1.0.0",
+  "description": "Bar Conect para computador: Caixa, Portaria e Estoque",
+  "main": "main.js",
+  "author": "Bar Conect",
+  "license": "UNLICENSED",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "com.barconect.desktop",
+    "productName": "Bar Conect",
+    "files": ["main.js", "offline.html", "icon.png"],
+    "icon": "icon.png",
+    "win": { "target": ["nsis", "portable"], "artifactName": "${productName}-${version}-${arch}-${target}.${ext}" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Bar Conect", "artifactName": "BarConect-Instalar.exe" },
+    "portable": { "artifactName": "BarConect-Portatil.exe" }
+  }
+}

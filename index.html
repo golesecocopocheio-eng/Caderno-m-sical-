@@ -436,8 +436,8 @@ async function aplicarDadosIniciais(){
 /* 🏪 Tipo de negócio: muda as abas. Casa noturna e Bar: com Portaria. Restaurante: sem Portaria.
    Lanchonete: a aba Portaria vira 🛵 Delivery. */
 const MODOS=[['casa','🪩 Casa noturna'],['bar','🍸 Bar'],['restaurante','🍽️ Restaurante'],['lanchonete','🍔 Lanchonete']];
-const modoAtual=()=>localStorage.getItem('bar-modo:'+(codigo()||'local'))||'casa';
-function aplicarModo(m){if(!MODOS.some(x=>x[0]===m))m='casa';localStorage.setItem('bar-modo:'+(codigo()||'local'),m);
+const modoAtual=()=>localStorage.getItem('bar-modo:'+(codigo()||'local'))||'casa';window.__barModoAtual=modoAtual;
+function aplicarModo(m){if(!MODOS.some(x=>x[0]===m))m='casa';localStorage.setItem('bar-modo:'+(codigo()||'local'),m);try{const fc=document.getElementById('f-cardapio');fc&&fc.contentWindow&&fc.contentWindow.__cardModo&&fc.contentWindow.__cardModo()}catch(e){}
   const b=document.querySelector('nav [data-tab=portaria]'),f=document.getElementById('f-portaria');
   if(b){const livre=!ABAS||ABAS.includes('portaria');b.hidden=!livre||m==='restaurante';b.innerHTML=m==='lanchonete'?'<span>🛵</span>Delivery':'<span>🚪</span>Portaria'}
   if(f){const pg=m==='lanchonete'?'delivery.html':'portaria.html';f.title=m==='lanchonete'?'Delivery':'Portaria do Bar';if(f.dataset.src!==pg){f.dataset.src=pg;if(f.getAttribute('src'))f.src=pg}}

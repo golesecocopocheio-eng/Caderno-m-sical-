@@ -204,6 +204,20 @@ service cloud.firestore {
           &amp;&amp; get(pLink(codigo, get(pAc(codigo)).data.token)).data.get(&#x27;revogado&#x27;, false) == false
           &amp;&amp; get(pLink(codigo, get(pAc(codigo)).data.token)).data.exp &gt; request.time.toMillis();
       }
+      // &quot;Só marcar dentro do bar&quot;: com ponto_cfg/geral.qr ligado, a marcação precisa trazer um
+      // código do QR Code da tela do bar (ponto_qr), criado pelo gestor perto da hora da marcação.
+      function pQrOk(codigo, d) {
+        return !exists(/databases/$(database)/documents/bares/$(codigo)/ponto_cfg/geral)
+          || get(/databases/$(database)/documents/bares/$(codigo)/ponto_cfg/geral).data.get(&#x27;qr&#x27;, false) != true
+          || (d.get(&#x27;qr&#x27;, &#x27;&#x27;) is string &amp;&amp; d.get(&#x27;qr&#x27;, &#x27;&#x27;).matches(&#x27;[A-Za-z0-9]{20,40}&#x27;)
+              &amp;&amp; exists(/databases/$(database)/documents/bares/$(codigo)/ponto_qr/$(d.qr))
+              &amp;&amp; get(/databases/$(database)/documents/bares/$(codigo)/ponto_qr/$(d.qr)).data.t.toMillis() &gt; d.tDisp - 360000
+              &amp;&amp; get(/databases/$(database)/documents/bares/$(codigo)/ponto_qr/$(d.qr)).data.t.toMillis() &lt; d.tDisp + 60000);
+      }
+      match /ponto_qr/{cod} {
+        allow read, delete: if chefe(codigo);
+        allow create: if chefe(codigo) &amp;&amp; cod.matches(&#x27;[A-Za-z0-9]{20,40}&#x27;) &amp;&amp; request.resource.data.t == request.time;
+      }
       match /ponto_func/{fid} {
         allow read, write: if chefe(codigo);
         allow get: if pFunc(codigo, fid);
@@ -245,6 +259,7 @@ service cloud.firestore {
           &amp;&amp; request.resource.data.t == request.time
           &amp;&amp; request.resource.data.tipo in [&#x27;entrada&#x27;, &#x27;ini_int&#x27;, &#x27;fim_int&#x27;, &#x27;saida&#x27;]
           &amp;&amp; request.resource.data.tDisp is number
+          &amp;&amp; pQrOk(codigo, request.resource.data)
           &amp;&amp; (request.resource.data.off == true
               ? (request.resource.data.tDisp &lt; request.time.toMillis() + 60000
                  &amp;&amp; request.resource.data.tDisp &gt; request.time.toMillis() - 7 * 86400000)

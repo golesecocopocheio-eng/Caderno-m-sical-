@@ -199,6 +199,20 @@ service cloud.firestore {
           && get(pLink(codigo, get(pAc(codigo)).data.token)).data.get('revogado', false) == false
           && get(pLink(codigo, get(pAc(codigo)).data.token)).data.exp > request.time.toMillis();
       }
+      // "Só marcar dentro do bar": com ponto_cfg/geral.qr ligado, a marcação precisa trazer um
+      // código do QR Code da tela do bar (ponto_qr), criado pelo gestor perto da hora da marcação.
+      function pQrOk(codigo, d) {
+        return !exists(/databases/$(database)/documents/bares/$(codigo)/ponto_cfg/geral)
+          || get(/databases/$(database)/documents/bares/$(codigo)/ponto_cfg/geral).data.get('qr', false) != true
+          || (d.get('qr', '') is string && d.get('qr', '').matches('[A-Za-z0-9]{20,40}')
+              && exists(/databases/$(database)/documents/bares/$(codigo)/ponto_qr/$(d.qr))
+              && get(/databases/$(database)/documents/bares/$(codigo)/ponto_qr/$(d.qr)).data.t.toMillis() > d.tDisp - 360000
+              && get(/databases/$(database)/documents/bares/$(codigo)/ponto_qr/$(d.qr)).data.t.toMillis() < d.tDisp + 60000);
+      }
+      match /ponto_qr/{cod} {
+        allow read, delete: if chefe(codigo);
+        allow create: if chefe(codigo) && cod.matches('[A-Za-z0-9]{20,40}') && request.resource.data.t == request.time;
+      }
       match /ponto_func/{fid} {
         allow read, write: if chefe(codigo);
         allow get: if pFunc(codigo, fid);
@@ -240,6 +254,7 @@ service cloud.firestore {
           && request.resource.data.t == request.time
           && request.resource.data.tipo in ['entrada', 'ini_int', 'fim_int', 'saida']
           && request.resource.data.tDisp is number
+          && pQrOk(codigo, request.resource.data)
           && (request.resource.data.off == true
               ? (request.resource.data.tDisp < request.time.toMillis() + 60000
                  && request.resource.data.tDisp > request.time.toMillis() - 7 * 86400000)

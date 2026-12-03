@@ -27,7 +27,7 @@
       ok: () => { const m = jl('caixa-bar-meta'); return !!(m && m.tabPrecos && Object.keys(m.tabPrecos.produtos || {}).length); } },
     { id: 'maquina', ic: '💳', t: 'Ligar a maquininha', d: 'Cardápio → 💳 Receber → Mercado Pago. Assim as vendas no cartão vão sozinhas para a máquina.', aba: 'cardapio', opcional: true,
       ok: () => !!localStorage.getItem('mp-token') },
-    { id: 'equipe', ic: '👥', t: 'Liberar a equipe', d: 'Peça para a equipe digitar o código do bar no celular dela; na aba 🔓 Equipe você manda o link ou mostra o QR Code e libera cada pessoa com um toque.', aba: 'equipe', opcional: true, nuvem: true,
+    { id: 'equipe', ic: '👥', t: 'Convidar a equipe', d: 'Na aba 🔓 Equipe, gere um convite (Portaria, Estoque, Caixa ou Gerente) e mande o link ou mostre o QR Code. Quando a pessoa abrir, você libera com um toque.', aba: 'equipe', opcional: true, nuvem: true,
       ok: () => temFuncao },
   ];
   const nuvem = () => !!window.FIREBASE_CONFIG && !!codigo();

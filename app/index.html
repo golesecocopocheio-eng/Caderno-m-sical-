@@ -359,6 +359,9 @@ function janelaPedido(){if(janelaUid||!janelaFila.length)return;const p=janelaFi
 /* 🔔 Dono: avisa quando alguém pede para entrar */
 let pedidosVistos=null;
 function avisoPedidos(l){const ids=l.map(p=>p.uid);const novos=pedidosVistos?l.filter(p=>!pedidosVistos.includes(p.uid)):l;pedidosVistos=ids;
+  // pedido que sumiu (liberado aqui ou no celular do funcionário com o PIN, ou desistiu): fecha a janela dele
+  janelaFila=janelaFila.filter(p=>ids.includes(p.uid));
+  if(janelaUid&&!ids.includes(janelaUid)){const j=document.getElementById('janelaPedido');if(j)j.remove();janelaUid='';setTimeout(janelaPedido,300);if(['ajustes','equipe'].includes(localStorage.getItem('bar-aba'))&&window.__barDono)window.__barDono.estado().then(mostrarFuncoes).catch(()=>{})}
   let a=document.getElementById('pedAviso');if(!l.length){if(a)a.remove();return}
   if(!a){a=document.createElement('button');a.id='pedAviso';a.style.cssText='all:unset;position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:45;background:#f59e0b;color:#2e1065;font:800 14px system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer';a.onclick=()=>{abrir('equipe')};document.body.appendChild(a)}
   a.textContent='🔔 '+l.length+(l.length>1?' pedidos':' pedido')+' para entrar';

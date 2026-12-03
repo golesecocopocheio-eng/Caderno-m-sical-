@@ -222,7 +222,8 @@
       // 👥 Função da pessoa (Gerente, Caixa, Estoque, Portaria), liberada com o PIN daquela função.
       let funcao = donoReal ? 'dono' : '';
       let fixo = false;
-      if (!donoReal) { try { const f = await bar.collection('funcoes').doc(user.uid).get(); if (f.exists) { funcao = (f.data() || {}).f || ''; fixo = !!(f.data() || {}).fixo; } } catch (e) {} }
+      if (!donoReal) { try { const f = await bar.collection('funcoes').doc(user.uid).get(); if (f.exists) { funcao = (f.data() || {}).f || ''; fixo = !!(f.data() || {}).fixo; } }
+        catch (e) { if (/permission/.test((e && e.code) || '')) { const l = liberadoLocal(); if (l) funcao = l; } } }
       // o gerente mexe em tudo, como o dono (só não troca PINs nem libera pessoas)
       const dono = donoReal || funcao === 'gerente';
       if (donoReal) { try { const l = JSON.parse(localStorage.getItem('bar-meus') || '[]'); if (!l.includes(codigo())) { l.push(codigo()); localStorage.setItem('bar-meus', JSON.stringify(l)); } } catch (e) {} }
@@ -306,10 +307,24 @@
       const c = await iniciarCore(); if (!c) throw new Error('sem conexão com o bar');
       if (!FUNCOES.includes(f)) throw new Error('escolha a função');
       const h = await hashPin(pin), ref = c.bar.collection('donos').doc(c.user.uid);
+      // regras antigas do Firebase (sem "funcoes"): a pessoa não consegue ler a própria função
+      let antigas = false;
+      try { await c.bar.collection('funcoes').doc(c.user.uid).get({ source: 'server' }); } catch (e) { antigas = /permission/.test((e && e.code) || ''); }
+      if (antigas && f !== 'portaria') throw new Error('Para liberar ' + f + ' precisa publicar as regras novas do Firebase. A 🚪 Portaria já dá para liberar aqui.');
       try { await ref.set({ pin: h, nome: nome() || '', t: Date.now() }); }
       catch (e) { throw new Error('PIN errado (ou o dono ainda não criou o PIN em Ajustes)'); }
+      if (antigas) {
+        // PIN conferido pelo Firebase (o celular virou dono por um instante); volta a não ser dono e
+        // libera a Portaria neste celular. Com as regras antigas a Portaria já grava para quem tem o link.
+        await ref.delete().catch(() => {});
+        localStorage.setItem('bar-libera-local:' + codigo(), JSON.stringify({ f, t: Date.now() }));
+        return;
+      }
       try { await c.bar.collection('funcoes').doc(c.user.uid).set({ f, nome: nome() || '', t: Date.now(), por: 'pin' }); }
-      catch (e) { await ref.delete().catch(() => {}); throw new Error('O Firebase recusou (' + ((e && e.code) || e) + '). As regras do Firebase precisam ser publicadas de novo.'); }
+      catch (e) {
+        await ref.delete().catch(() => {});
+        throw new Error('O Firebase recusou (' + ((e && e.code) || e) + ').');
+      }
       await ref.delete().catch(() => {});
       await c.bar.collection('pedidos').doc(c.user.uid).delete().catch(() => {});
     },
@@ -461,6 +476,12 @@
     location.reload();
   }
   window.__barRecarregarLimpo = () => core ? core.then((c) => c ? recarregarLimpo(c) : location.reload()) : location.reload();
+  // Portaria liberada pelo PIN do dono neste celular, quando as regras do Firebase ainda são as
+  // antigas (sem "funcoes"). Vale até o fim da noite (14 horas); com as regras novas não é usada.
+  function liberadoLocal() {
+    try { const l = JSON.parse(localStorage.getItem('bar-libera-local:' + codigo()) || 'null'); if (l && l.f === 'portaria' && Date.now() - l.t < 14 * 3600e3) return l.f; } catch (e) {}
+    return '';
+  }
   function vigiarAcesso(c) {
     if (c.donoReal) return;
     const pronto = () => { if (!document.body) return setTimeout(pronto, 100); if (!c.funcao) telaEspera(c); };
@@ -474,7 +495,8 @@
       return Promise.race([c.bar.collection('pedidos').doc(c.user.uid).set({ nome: nome() || '', t: Date.now(), quer }), tempo])
         .then(() => { status('✅ Pedido enviado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '. Aguardando o dono liberar.', '#86efac'); return true; })
         .catch((e) => { const cod = (e && (e.code || e.message)) || String(e);
-          status(/permission/.test(cod) ? '⚠️ O Firebase recusou o pedido (regras desatualizadas). O dono pode liberar aqui embaixo com o PIN, ou publicar as regras novas do Firebase.' : '⚠️ Não consegui mandar o pedido: ' + cod + '. Tentando de novo…', '#fca5a5'); return false; });
+          if (/permission/.test(cod)) { const dt = document.getElementById('esperaAqui'); if (dt) dt.open = true; }
+          status(/permission/.test(cod) ? '⚠️ O pedido não chega no celular do dono (regras do Firebase antigas). Dono: libere aqui embaixo com o seu PIN.' : '⚠️ Não consegui mandar o pedido: ' + cod + '. Tentando de novo…', '#fca5a5'); return false; });
     };
     if (!c.funcao) { pronto(); setTimeout(pedir, 50); }
     // confere direto no servidor (não depende da conexão ao vivo): liberou, mudou ou tirou → recarrega

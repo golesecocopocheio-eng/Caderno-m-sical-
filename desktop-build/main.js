@@ -8,7 +8,7 @@ const DOMINIO = 'golesecocopocheio-eng.github.io';
 
 function criar() {
   const w = new BrowserWindow({
-    width: 1100, height: 820, minWidth: 380, minHeight: 600,
+    width: 1280, height: 800, minWidth: 380, minHeight: 600, show: false,
     title: 'Bar Conect', icon: path.join(__dirname, 'icon.png'), backgroundColor: '#12051f',
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, spellcheck: false },
@@ -30,7 +30,12 @@ function criar() {
     if (i.control && i.key === '-') w.webContents.setZoomLevel(w.webContents.getZoomLevel() - 0.5);
     if (i.control && i.key === '0') w.webContents.setZoomLevel(0);
   });
-  w.loadURL(SITE);
+  // abre em tela cheia (maximizada), como programa de computador
+  w.once('ready-to-show', () => { w.maximize(); w.show(); });
+  // sempre a versão mais nova do site: limpa só o cache de arquivos (os dados e o login ficam)
+  session.defaultSession.clearStorageData({ storages: ['serviceworkers', 'cachestorage'] })
+    .catch(() => {}).then(() => session.defaultSession.clearCache()).catch(() => {})
+    .then(() => w.loadURL(SITE));
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();

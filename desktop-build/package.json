@@ -1,7 +1,7 @@
 {
   "name": "bar-conect",
   "productName": "Bar Conect",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Bar Conect para computador: Caixa, Portaria e Estoque",
   "main": "main.js",
   "author": "Bar Conect",

@@ -31,7 +31,9 @@
       ok: () => temFuncao },
   ];
   const nuvem = () => !!window.FIREBASE_CONFIG && !!codigo();
-  const passos = () => PASSOS.filter((p) => !p.nuvem || nuvem());
+  // sem Portaria no Restaurante e na Lanchonete (lá a aba é o Delivery)
+  const comPortaria = () => ['casa', 'bar'].includes(localStorage.getItem('bar-modo:' + (codigo() || 'local')) || 'casa');
+  const passos = () => PASSOS.filter((p) => (!p.nuvem || nuvem()) && (p.id !== 'portaria' || comPortaria()));
   const feito = (p, g) => { if ((g.feitos || {})[p.id]) return true; let ok = false; try { ok = p.ok(); } catch (e) {} if (ok) { g.feitos = g.feitos || {}; g.feitos[p.id] = 1; gravar(g); } return ok; };
 
   function css() {

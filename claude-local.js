@@ -953,6 +953,14 @@
   };
   /* 📦 Baixa do estoque pela venda: soma no movimento da noite de cada item (um registro por item
      por noite, tipo 'v' = vendido). sinal -1 dá baixa; +1 devolve (venda apagada). */
+  /* 🏪 Tipo de negócio do bar (Casa noturna, Bar, Restaurante, Lanchonete): vale para todos os celulares. */
+  window.__barModoOuvir = function (cb) {
+    iniciarCore().then((c) => { if (!c) return; c.bar.collection('portaria_config').doc('negocio').onSnapshot((s) => cb(s.exists ? ((s.data() || {}).modo || '') : ''), () => {}); }).catch(() => {});
+  };
+  window.__barModoSalvar = async function (modo) {
+    const c = await iniciarCore(); if (!c || !c.dono) throw new Error('só o dono muda o tipo de negócio');
+    await c.bar.collection('portaria_config').doc('negocio').set({ modo, t: Date.now() });
+  };
   /* 👑 Pessoas do Clã (cadastradas na Portaria): o Cardápio usa para abrir comanda pelo nome. */
   window.__barClaOuvir = function (cb) {
     let fim = null, parou = false;

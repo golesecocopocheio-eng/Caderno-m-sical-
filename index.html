@@ -178,34 +178,6 @@ nav button:active{background:rgba(255,255,255,.08)}
   <div class="painel" id="f-precos"></div>
   <div class="painel" id="f-foto"></div>
 
-  <div class="painel" id="f-backup">
-    <h1>💾 Backup</h1>
-    <p>Guarde uma cópia de tudo (Caixa, Portaria e Estoque) ou traga de volta uma cópia salva.</p>
-    <button id="bkTudo">📋 Copiar backup completo</button>
-    <button id="bkDrive" style="background:#1a73e8">☁️ Salvar no Google Drive</button>
-    <p id="bkDriveInfo" style="margin-top:6px;font-size:13px"></p>
-    <button class="sec" id="bkBaixar">⬇️ Baixar arquivo de backup</button>
-    <p id="bkInfo" style="margin-top:12px"></p>
-    <textarea id="bkSaida" rows="4" readonly hidden style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #dcdfe8;border-radius:12px;font:12px monospace"></textarea>
-    <h1 style="margin-top:26px">♻️ Restaurar</h1>
-    <p>Aceita o backup completo, o do Caixa, da Portaria ou do Estoque, o arquivo dados-do-bar.json ou o resumo da noite da Portaria. Cada parte volta para a aba certa.</p>
-    <textarea id="bkEntrada" rows="5" placeholder="Cole aqui o backup ou o resumo da noite" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #dcdfe8;border-radius:12px;font:13px system-ui"></textarea>
-    <label>ou escolha um arquivo<input type="file" id="bkArquivo" accept=".json,application/json,text/plain"></label>
-    <button id="bkRestaurar" style="background:#c2410c">Restaurar</button>
-    <p id="bkMsg2" style="margin-top:12px"></p>
-
-    <h1 style="margin-top:26px">🕘 Histórico</h1>
-    <p id="hsOnde">Tudo o que foi gravado no app, com data, hora e quem fez. Toque em "Voltar" para devolver aquele item ao que era naquele momento.</p>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px" id="hsFiltro">
-      <button class="sec" data-f="" style="margin-top:0;padding:10px 0;font-size:14px">Tudo</button>
-      <button class="sec" data-f="caixa" style="margin-top:0;padding:10px 0;font-size:14px">Caixa</button>
-      <button class="sec" data-f="portaria" style="margin-top:0;padding:10px 0;font-size:14px">Portaria</button>
-      <button class="sec" data-f="estoque" style="margin-top:0;padding:10px 0;font-size:14px">Estoque</button>
-    </div>
-    <div id="hsLista" style="margin-top:12px"></div>
-    <p id="hsMsg" style="margin-top:8px"></p>
-  </div>
-
   <div class="painel" id="f-equipe">
     <h1>🔓 Equipe</h1>
     <div class="info eqSec" id="eqConvidar"></div>
@@ -221,6 +193,8 @@ nav button:active{background:rgba(255,255,255,.08)}
       <input id="donoPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN do dono (4 a 8 números)" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dcdfe8;border-radius:12px;font-size:17px;letter-spacing:.2em">
       <button id="donoBtn" style="margin-top:8px"></button><p id="donoMsg" style="margin:6px 0 0"></p></div>
     <div class="info" id="funBox" hidden style="margin-top:10px"></div>
+    <div class="info" id="modoBox" style="margin-top:10px"><b>🏪 Tipo de negócio</b><p class="eqSub" style="margin:4px 0">Muda as abas do app para o seu tipo de casa.</p><div class="eqChips" id="modoChips"></div><p id="modoMsg" class="eqSub" style="margin:4px 0 0"></p></div>
+    <div class="info" id="atuBox" hidden style="margin-top:10px"></div>
     <p id="versao" style="margin-top:10px"></p>
     <label style="margin-top:18px">Tamanho da letra</label>
     <div id="zoom" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
@@ -231,9 +205,34 @@ nav button:active{background:rgba(255,255,255,.08)}
     <button class="sec" id="trocar">Trocar de bar ou de nome</button>
     <button class="sec" id="guiaAbrir" onclick="window.__barGuiaAbrir&&window.__barGuiaAbrir()">🚀 Primeiros passos (guia)</button>
     <button class="sec" id="recarregar">Recarregar o aplicativo</button>
-    <button class="sec" id="importar">📥 Importar dados de um arquivo</button>
     <input type="file" id="arquivo" accept=".json,application/json" hidden>
     <p id="msgImport" style="margin-top:12px"></p>
+    <details id="ajBackup" class="info" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:17px">💾 Backup, restaurar e histórico</summary>
+        <p>Guarde uma cópia de tudo (Caixa, Portaria e Estoque) ou traga de volta uma cópia salva.</p>
+    <button id="bkTudo">📋 Copiar backup completo</button>
+    <button id="bkDrive" style="background:#1a73e8">☁️ Salvar no Google Drive</button>
+    <p id="bkDriveInfo" style="margin-top:6px;font-size:13px"></p>
+    <button class="sec" id="bkBaixar">⬇️ Baixar arquivo de backup</button>
+    <p id="bkInfo" style="margin-top:12px"></p>
+    <textarea id="bkSaida" rows="4" readonly hidden style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #dcdfe8;border-radius:12px;font:12px monospace"></textarea>
+    <h3 style="margin:22px 0 4px">♻️ Restaurar</h3>
+    <p>Aceita o backup completo, o do Caixa, da Portaria ou do Estoque, o arquivo dados-do-bar.json ou o resumo da noite da Portaria. Cada parte volta para a aba certa.</p>
+    <textarea id="bkEntrada" rows="5" placeholder="Cole aqui o backup ou o resumo da noite" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #dcdfe8;border-radius:12px;font:13px system-ui"></textarea>
+    <label>ou escolha um arquivo<input type="file" id="bkArquivo" accept=".json,application/json,text/plain"></label>
+    <button id="bkRestaurar" style="background:#c2410c">Restaurar</button>
+    <p id="bkMsg2" style="margin-top:12px"></p>
+
+    <h3 style="margin:22px 0 4px">🕘 Histórico de alterações</h3>
+    <p id="hsOnde">Tudo o que foi gravado no app, com data, hora e quem fez. Toque em "Voltar" para devolver aquele item ao que era naquele momento.</p>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px" id="hsFiltro">
+      <button class="sec" data-f="" style="margin-top:0;padding:10px 0;font-size:14px">Tudo</button>
+      <button class="sec" data-f="caixa" style="margin-top:0;padding:10px 0;font-size:14px">Caixa</button>
+      <button class="sec" data-f="portaria" style="margin-top:0;padding:10px 0;font-size:14px">Portaria</button>
+      <button class="sec" data-f="estoque" style="margin-top:0;padding:10px 0;font-size:14px">Estoque</button>
+    </div>
+    <div id="hsLista" style="margin-top:12px"></div>
+    <p id="hsMsg" style="margin-top:8px"></p>
+    </details>
   </div>
 </div>
 <nav id="nav">
@@ -243,7 +242,6 @@ nav button:active{background:rgba(255,255,255,.08)}
   <button data-tab="cardapio"><span>🍽️</span>Cardápio</button>
   <button data-tab="precos"><span>💲</span>Preços</button>
   <button data-tab="foto"><span>📸</span>Foto</button>
-  <button data-tab="backup"><span>💾</span>Backup</button>
   <button data-tab="equipe" hidden><span>🔓</span>Equipe</button>
   <button data-tab="ajustes"><span>⚙️</span>Ajustes</button>
 </nav>
@@ -265,12 +263,12 @@ function fotoCardapioEscolhida(e){const a=[...(e.target.files||[])];if(!a.length
 const ABAS_FUNCAO={caixa:['cardapio','ajustes'],estoque:['estoque','ajustes'],portaria:['portaria','ajustes'],'':['ajustes']};
 let ABAS=null;window.__barFuncao='dono';
 function abrir(t){
+  if(t==='backup'){t='ajustes';setTimeout(()=>{const d=$('#ajBackup');if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}},80)}
   if(ABAS&&!ABAS.includes(t))t=ABAS[0];
   if(t==='ajustes'&&window.__barFerramentasAtualizar)setTimeout(window.__barFerramentasAtualizar,50);
   if(t==='ajustes')setTimeout(mostrarDono,60);
-  const nomes={caixa:'Caixa',portaria:'Portaria',estoque:'Estoque',cardapio:'Cardápio',precos:'Preços',foto:'Fechamento',backup:'Backup',equipe:'Equipe',ajustes:'Ajustes'};if(t==='equipe')setTimeout(mostrarEquipe,30);const ma=document.getElementById('marcaAba');if(ma)ma.textContent=nomes[t]||'';
+  const nomes={caixa:'Caixa',portaria:modoAtual()==='lanchonete'?'Delivery':'Portaria',estoque:'Estoque',cardapio:'Cardápio',precos:'Preços',foto:'Fechamento',backup:'Backup',equipe:'Equipe',ajustes:'Ajustes'};if(t==='equipe')setTimeout(mostrarEquipe,30);const ma=document.getElementById('marcaAba');if(ma)ma.textContent=nomes[t]||'';
   if(t==='precos'&&window.__barPrecosAtualizar)setTimeout(window.__barPrecosAtualizar,50);
-  if(t==='backup'&&window.__barHistorico)setTimeout(carregarHistorico,50);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   document.querySelectorAll('iframe,.painel').forEach(f=>f.classList.toggle('on',f.id==='f-'+t));
   localStorage.setItem('bar-aba',t);
@@ -435,6 +433,22 @@ async function aplicarDadosIniciais(){
   localStorage.setItem('app-bar-db:estoque.html',JSON.stringify(es));
   localStorage.setItem('bar-dados-iniciais',pac.versao);
 }
+/* 🏪 Tipo de negócio: muda as abas. Casa noturna e Bar: com Portaria. Restaurante: sem Portaria.
+   Lanchonete: a aba Portaria vira 🛵 Delivery. */
+const MODOS=[['casa','🪩 Casa noturna'],['bar','🍸 Bar'],['restaurante','🍽️ Restaurante'],['lanchonete','🍔 Lanchonete']];
+const modoAtual=()=>localStorage.getItem('bar-modo:'+(codigo()||'local'))||'casa';
+function aplicarModo(m){if(!MODOS.some(x=>x[0]===m))m='casa';localStorage.setItem('bar-modo:'+(codigo()||'local'),m);
+  const b=document.querySelector('nav [data-tab=portaria]'),f=document.getElementById('f-portaria');
+  if(b){const livre=!ABAS||ABAS.includes('portaria');b.hidden=!livre||m==='restaurante';b.innerHTML=m==='lanchonete'?'<span>🛵</span>Delivery':'<span>🚪</span>Portaria'}
+  if(f){const pg=m==='lanchonete'?'delivery.html':'portaria.html';f.title=m==='lanchonete'?'Delivery':'Portaria do Bar';if(f.dataset.src!==pg){f.dataset.src=pg;if(f.getAttribute('src'))f.src=pg}}
+  const vis=[...document.querySelectorAll('nav button')].filter(x=>!x.hidden).length;document.getElementById('nav').style.gridTemplateColumns='repeat('+vis+',1fr)';
+  if(m==='restaurante'&&localStorage.getItem('bar-aba')==='portaria'&&!$('#nav').hidden)abrir('caixa');
+  const ch=$('#modoChips');if(ch){const pode=!nuvem||!codigo()||window.__barFuncao==='dono'||window.__barFuncao==='gerente';
+    ch.innerHTML=MODOS.map(([k,n])=>`<button class="sec${k===m?' on':''}" data-modo="${k}"${pode?'':' disabled'}>${n}</button>`).join('');
+    ch.querySelectorAll('[data-modo]').forEach(x=>x.onclick=async()=>{const nm=x.dataset.modo;aplicarModo(nm);const msg=$('#modoMsg');
+      if(nuvem&&codigo()&&window.__barModoSalvar){try{await window.__barModoSalvar(nm);msg.textContent='✅ '+MODOS.find(y=>y[0]===nm)[1]+': vale para todos os celulares do bar.'}catch(e){msg.textContent='❌ '+(e.message||e)}}else msg.textContent='✅ Pronto.'});
+    if(!pode)$('#modoMsg').textContent='Só o dono muda o tipo de negócio.'}
+}
 async function iniciar(){
   $('#nav').hidden=false;
   $('#entrar').classList.remove('on');
@@ -451,6 +465,7 @@ async function iniciar(){
   if(window.__barFuncoes&&window.__barFuncao==='dono'&&nuvem&&codigo()){const eb=document.querySelector('nav [data-tab=equipe]');if(eb)eb.hidden=false;}
   {const vis=[...document.querySelectorAll('nav button')].filter(b=>!b.hidden).length;document.getElementById('nav').style.gridTemplateColumns='repeat('+vis+',1fr)'}
   if(window.__barFuncoes&&window.__barFuncao==='dono')window.__barFuncoes.ouvirPedidos(avisoPedidos);
+  aplicarModo(modoAtual());if(nuvem&&codigo()&&window.__barModoOuvir)window.__barModoOuvir(m=>{if(m&&m!==modoAtual())aplicarModo(m)});
   carregarAbas();mostrarInfo();
   abrir(localStorage.getItem('bar-aba')||'caixa');
 }
@@ -482,11 +497,12 @@ fetch('versao.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'').t
   if(!window.Capacitor||!(window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))return;
   const REPO='golesecocopocheio-eng/Caderno-m-sical-';let minha=0,ultima=0,checado=0,url='',baixando=false;
   const plug=()=>{try{return window.Capacitor.isPluginAvailable('Atualizar')?window.Capacitor.Plugins.Atualizar:null}catch(e){return null}};
-  function faixa(){let f=document.getElementById('atualizaBar');if(f)return f;f=document.createElement('div');f.id='atualizaBar';
-    f.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;background:linear-gradient(120deg,#5b21b6,#7c3aed);color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(40,10,90,.45);display:flex;gap:10px;align-items:center;font:600 14px/1.3 system-ui,sans-serif';
-    document.body.appendChild(f);return f}
+  // sem faixa por cima da tela: o aviso fica em ⚙️ Ajustes (com um pontinho no ícone de Ajustes)
+  function faixa(){const f=document.getElementById('atuBox');f.hidden=false;f.style.cssText='margin-top:10px;display:flex;gap:10px;align-items:center;background:linear-gradient(120deg,#5b21b6,#7c3aed);color:#fff;border:0;border-radius:14px;padding:12px';
+    const n=document.querySelector('nav [data-tab=ajustes] span');if(n&&!n.dataset.ponto){n.dataset.ponto=1;n.style.position='relative';n.insertAdjacentHTML('beforeend','<i style="position:absolute;top:-2px;right:-6px;width:9px;height:9px;border-radius:50%;background:#facc15"></i>')}
+    return f}
   function mostrar(){const f=faixa();f.innerHTML='<span style="font-size:24px">🔔</span><span style="flex:1">Nova versão <b>1.'+ultima+'</b><br><small style="font-weight:500;opacity:.85">Atualiza por cima, sem perder nada</small></span><button id="atuOk" style="all:unset;background:#facc15;color:#2e1065;font-weight:800;padding:10px 14px;border-radius:12px;cursor:pointer">Atualizar</button><button id="atuX" aria-label="Depois" style="all:unset;padding:6px 8px;opacity:.8;cursor:pointer">✕</button>';
-    document.getElementById('atuX').onclick=()=>{sessionStorage.setItem('atu-depois',String(ultima));f.remove()};
+    document.getElementById('atuX').onclick=()=>{sessionStorage.setItem('atu-depois',String(ultima));f.hidden=true};
     document.getElementById('atuOk').onclick=baixar}
   async function baixar(){const f=faixa(),p=plug();
     if(!p){location.href=url;return}
@@ -494,7 +510,7 @@ fetch('versao.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'').t
     let ouv=null;try{ouv=await p.addListener('progresso',e=>{const t=document.getElementById('atuTx');if(t)t.textContent='Baixando a versão 1.'+ultima+'… '+e.p+'%'})}catch(e){}
     try{const r=await p.instalar({url});
       if(r&&r.permissao===false){f.innerHTML='<span style="font-size:22px">🔓</span><span style="flex:1">Ative <b>"Permitir desta fonte"</b> para o Bar Conect e volte aqui.</span><button id="atuOk" style="all:unset;background:#facc15;color:#2e1065;font-weight:800;padding:10px 14px;border-radius:12px">Tentar de novo</button>';document.getElementById('atuOk').onclick=baixar}
-      else{f.innerHTML='<span style="font-size:22px">📲</span><span style="flex:1">Toque em <b>Atualizar</b> na tela do Android.</span><button id="atuX" style="all:unset;padding:6px 8px">✕</button>';document.getElementById('atuX').onclick=()=>f.remove()}}
+      else{f.innerHTML='<span style="font-size:22px">📲</span><span style="flex:1">Toque em <b>Atualizar</b> na tela do Android.</span><button id="atuX" style="all:unset;padding:6px 8px">✕</button>';document.getElementById('atuX').onclick=()=>f.hidden=true}}
     catch(e){f.innerHTML='<span style="font-size:22px">⚠️</span><span style="flex:1">Não consegui baixar agora. Confira a internet.</span><button id="atuOk" style="all:unset;background:#facc15;color:#2e1065;font-weight:800;padding:10px 14px;border-radius:12px">Tentar</button>';document.getElementById('atuOk').onclick=baixar}
     finally{try{ouv&&ouv.remove()}catch(e){}}}
   async function checar(){if(Date.now()-checado<10*60*1000)return;checado=Date.now();
@@ -502,11 +518,11 @@ fetch('versao.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'').t
       const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});if(!r.ok)return;
       const j=await r.json(),n=+(String(j.tag_name||'').replace(/\D/g,''))||0,a=(j.assets||[]).find(x=>/BarConect\.apk$/.test(x.name));
       // achou versão nova: já baixa sozinho e abre o instalador (o Android só pede o toque em "Atualizar")
-      if(n>minha&&a){ultima=n;url=a.browser_download_url;if(sessionStorage.getItem('atu-depois')===String(n))return;if(plug()){if(!baixando){baixando=true;sessionStorage.setItem('atu-depois',String(n));baixar().finally(()=>{baixando=false})}}else mostrar()}}catch(e){}}
+      if(n>minha&&a){ultima=n;url=a.browser_download_url;if(sessionStorage.getItem('atu-depois')===String(n))return;mostrar()}}catch(e){}}
   setTimeout(checar,2500);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checar()});
 })();
-$('#importar').onclick=()=>$('#arquivo').click();
+{const d=$('#ajBackup');if(d)d.addEventListener('toggle',()=>{if(d.open&&window.__barHistorico)carregarHistorico()})}
 $('#arquivo').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   const msg=$('#msgImport');
@@ -521,7 +537,7 @@ $('#arquivo').onchange=async e=>{
     setTimeout(()=>location.reload(),1800);
   }catch(err){msg.textContent='❌ Não consegui importar este arquivo. Confira se é o arquivo de dados do bar.'}
 };
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{abrir(b.dataset.tab);if(b.dataset.tab==='foto'&&window.__barFotoAbrir)window.__barFotoAbrir();if(b.dataset.tab==='cardapio'){try{document.getElementById('f-cardapio').contentWindow.__cardAoAbrir()}catch(e){}}});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{abrir(b.dataset.tab);if(b.dataset.tab==='cardapio'){try{document.getElementById('f-cardapio').contentWindow.__cardAoAbrir()}catch(e){}}});
 document.querySelectorAll('#zoom [data-z]').forEach(b=>b.onclick=()=>{localStorage.setItem('bar-zoom',b.dataset.z);aplicarZoomTudo()});
 
 /* ---- Histórico ---- */

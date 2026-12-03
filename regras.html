@@ -205,25 +205,46 @@ service cloud.firestore {
           &amp;&amp; get(pLink(codigo, get(pAc(codigo)).data.token)).data.exp &gt; request.time.toMillis();
       }
       // &quot;Só marcar dentro do bar&quot;: com ponto_cfg/geral.qr ligado, a marcação precisa trazer um
-      // código do QR Code da tela do bar (ponto_qr), criado pelo gestor perto da hora da marcação.
-      function pQrOk(codigo, d) {
+      // código do QR Code da tela DESTE bar (bares/{codigo}/ponto_qr — outro bar não tem o código).
+      // A validade é do servidor: o código vale 6 minutos a partir de quando o servidor o gravou
+      // (marcação online: conta pelo relógio do servidor; sem internet: pelo horário original da
+      // marcação). Cada funcionário usa cada código uma vez só: junto com a marcação é gravado
+      // ponto_qruso/{código}_{funcionário}, que não pode ser gravado de novo.
+      function pQrDoc(codigo, qr) { return /databases/$(database)/documents/bares/$(codigo)/ponto_qr/$(qr); }
+      function pQrOk(codigo, id, d) {
         return !exists(/databases/$(database)/documents/bares/$(codigo)/ponto_cfg/geral)
           || get(/databases/$(database)/documents/bares/$(codigo)/ponto_cfg/geral).data.get(&#x27;qr&#x27;, false) != true
           || (d.get(&#x27;qr&#x27;, &#x27;&#x27;) is string &amp;&amp; d.get(&#x27;qr&#x27;, &#x27;&#x27;).matches(&#x27;[A-Za-z0-9]{20,40}&#x27;)
-              &amp;&amp; exists(/databases/$(database)/documents/bares/$(codigo)/ponto_qr/$(d.qr))
-              &amp;&amp; get(/databases/$(database)/documents/bares/$(codigo)/ponto_qr/$(d.qr)).data.t.toMillis() &gt; d.tDisp - 360000
-              &amp;&amp; get(/databases/$(database)/documents/bares/$(codigo)/ponto_qr/$(d.qr)).data.t.toMillis() &lt; d.tDisp + 60000);
+              &amp;&amp; exists(pQrDoc(codigo, d.qr))
+              &amp;&amp; (d.off == true
+                  ? (get(pQrDoc(codigo, d.qr)).data.t.toMillis() &lt; d.tDisp + 60000
+                     &amp;&amp; get(pQrDoc(codigo, d.qr)).data.t.toMillis() &gt; d.tDisp - 360000)
+                  : (get(pQrDoc(codigo, d.qr)).data.t &lt; request.time
+                     &amp;&amp; get(pQrDoc(codigo, d.qr)).data.t.toMillis() &gt; request.time.toMillis() - 360000))
+              &amp;&amp; getAfter(/databases/$(database)/documents/bares/$(codigo)/ponto_qruso/$(d.qr + &#x27;_&#x27; + d.fid)).data.marca == id);
       }
       match /ponto_qr/{cod} {
         allow read, delete: if chefe(codigo);
         allow create: if chefe(codigo) &amp;&amp; cod.matches(&#x27;[A-Za-z0-9]{20,40}&#x27;) &amp;&amp; request.resource.data.t == request.time;
+      }
+      match /ponto_qruso/{uso} {
+        allow read: if chefe(codigo);
+        // só cria (nunca atualiza): o mesmo código não serve duas vezes para a mesma pessoa
+        allow create: if pFunc(codigo, request.resource.data.fid)
+          &amp;&amp; uso == request.resource.data.qr + &#x27;_&#x27; + request.resource.data.fid
+          &amp;&amp; request.resource.data.t == request.time
+          &amp;&amp; request.resource.data.marca is string
+          &amp;&amp; getAfter(/databases/$(database)/documents/bares/$(codigo)/ponto_marcas/$(request.resource.data.marca)).data.qr == request.resource.data.qr
+          &amp;&amp; getAfter(/databases/$(database)/documents/bares/$(codigo)/ponto_marcas/$(request.resource.data.marca)).data.fid == request.resource.data.fid;
       }
       match /ponto_func/{fid} {
         allow read, write: if chefe(codigo);
         allow get: if pFunc(codigo, fid);
       }
       match /ponto_cfg/{doc} {
-        allow read, write: if chefe(codigo);
+        // regras do ponto (tolerância, QR obrigatório): o gerente vê, só o dono muda
+        allow read: if chefe(codigo);
+        allow write: if dono(codigo);
         allow get: if logado() &amp;&amp; exists(pAc(codigo));
       }
       match /ponto_links/{token} {
@@ -259,7 +280,9 @@ service cloud.firestore {
           &amp;&amp; request.resource.data.t == request.time
           &amp;&amp; request.resource.data.tipo in [&#x27;entrada&#x27;, &#x27;ini_int&#x27;, &#x27;fim_int&#x27;, &#x27;saida&#x27;]
           &amp;&amp; request.resource.data.tDisp is number
-          &amp;&amp; pQrOk(codigo, request.resource.data)
+          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;fid&#x27;, &#x27;nome&#x27;, &#x27;tipo&#x27;, &#x27;uid&#x27;, &#x27;tDisp&#x27;, &#x27;off&#x27;, &#x27;ym&#x27;, &#x27;disp&#x27;, &#x27;verif&#x27;, &#x27;geo&#x27;, &#x27;cod&#x27;, &#x27;qr&#x27;, &#x27;t&#x27;])
+          &amp;&amp; request.resource.data.ym is string
+          &amp;&amp; pQrOk(codigo, id, request.resource.data)
           &amp;&amp; (request.resource.data.off == true
               ? (request.resource.data.tDisp &lt; request.time.toMillis() + 60000
                  &amp;&amp; request.resource.data.tDisp &gt; request.time.toMillis() - 7 * 86400000)

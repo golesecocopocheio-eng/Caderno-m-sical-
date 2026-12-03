@@ -184,14 +184,16 @@ service cloud.firestore {
         allow read, update, delete: if chefe(codigo);
       }
 
-      // Todo o resto (Caixa, Estoque, Cardápio, Preços, Fotos…): dono e gerente; Caixa no Cardápio; Estoque no Estoque.
+      // Todo o resto (Caixa, Estoque, Cardápio, Preços, Fotos…): dono e gerente; Caixa no Cardápio; Estoque no Estoque;
+      // Delivery (modo Lanchonete): quem é da Portaria ou do Caixa.
       // O histórico fica de fora: nem o dono edita ou apaga registros dele.
       // O gerente nunca mexe em PINs, donos, funções nem nos nomes das pessoas.
       match /{colecao}/{document=**} {
         allow read, write: if !(colecao in ['historico', 'acessos', 'equipe_turno']) && (dono(codigo)
           || (!(colecao in ['acesso', 'donos', 'funcoes', 'pessoas', 'convites', 'acessos', 'equipe_turno']) && tem(codigo, ['gerente']))
           || (colecao.matches('cardapio_.*') && tem(codigo, ['caixa']))
-          || (colecao.matches('estoque_.*') && tem(codigo, ['estoque'])));
+          || (colecao.matches('estoque_.*') && tem(codigo, ['estoque']))
+          || (colecao.matches('delivery_.*') && tem(codigo, ['portaria', 'caixa'])));
       }
       // Caixa: a baixa do estoque de cada venda (registros "vd_…")
       match /estoque_mov/{doc} {

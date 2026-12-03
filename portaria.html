@@ -253,7 +253,7 @@ function render(){
   const lan=logs.filter(l=>l.tipo==="lancou"),apg=logs.filter(l=>l.tipo==="apagou");
   const sm=a=>soma(a);
   {const nL=ents.length+apg.length,vL=Math.round((soma(ents)+sm(apg))*100)/100;$("#audit").innerHTML=`<div><b>${nL}</b><span>Lançadas · ${brl(vL)}</span></div><div><b>${apg.length}</b><span>Apagadas · ${brl(sm(apg))}</span></div><div><b>${brl(soma(ents))}</b><span>Saldo</span></div>`}
-  $("#apagadas").innerHTML=apg.sort((a,b)=>b.ts-a.ts).slice(0,10).map(l=>{const h=new Date(l.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});const c=(CATS.find(x=>x[0]===l.cat)||[0,"?"])[1];return `<div class="item"><span>🗑 ${h} · ${c}${l.nome?" · "+escN(l.nome):""}${l.quem?" · por <b>"+escN(l.quem)+"</b>":""}</span><span>${brl(l.valor)}</span></div>`}).join("");
+  $("#apagadas").innerHTML=apg.sort((a,b)=>b.ts-a.ts).slice(0,10).map(l=>{const h=new Date(l.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});const c=(CATS.find(x=>x[0]===l.cat)||[0,"?"])[1];return `<div class="item"><span>🗑 ${h} · ${c}${l.nome?" · "+escN(l.nome):""}${l.quem?" · por <b>"+escN(l.quem)+"</b>":""}${l.motivo?"<br><small>Motivo: "+escN(l.motivo)+"</small>":""}</span><span>${brl(l.valor)}</span></div>`}).join("");
   document.querySelectorAll(".dono").forEach(el=>el.hidden=!owner);
   document.querySelectorAll(".ver").forEach(el=>el.hidden=!vt());
   {const ck=$("#tudoChk");if(ck)ck.checked=tudo;}
@@ -263,6 +263,13 @@ function render(){
 }
 
 let armed=null;
+// motivo de apagar uma entrada (fica registrado junto, o dono vê)
+function pedirMotivo(txt){const m=prompt(txt+"\n\nPor que vai apagar? (obrigatório — o dono vê)");if(m==null)return null;const t=m.trim();if(t.length<3){alert("Escreva o motivo (pelo menos 3 letras).");return null}return t.slice(0,200)}
+async function apagarEntrada(e,motivo){
+  const reg={tipo:"apagou",quem:(localStorage.getItem("bar-nome")||"").trim(),cat:e.cat,pg:e.pg,valor:e.valor,noite:e.noite,ts:Date.now(),motivo,entrada:JSON.stringify(e),...(e.nome?{nome:e.nome}:{})};
+  try{await db.apagarComRegistro("entradas",e.id,"log","del_"+e.id,reg)}
+  catch(x){$("#status").textContent="❌ Não apagou: "+(/permission/i.test((x&&x.code)||String(x))?"o servidor não aceitou (só o dono ou quem lançou pode apagar, sempre com motivo).":(x.message||x));throw x}
+}
 function conf(key,msg){
   if(armed===key){armed=null;return true}
   armed=key;$("#status").textContent=msg+" Toque de novo para confirmar.";
@@ -428,15 +435,13 @@ document.addEventListener("click",async ev=>{
     }else if(t.id==="desfazer"&&t.dataset.alvo){
       const e=ents.find(x=>x.id===t.dataset.alvo);
       if(e&&conf("desf"+e.id,"Desfazer a última: "+((CATS.find(x=>x[0]===e.cat)||[0,''])[1])+(e.nome?" · "+e.nome:"")+" · "+brl(e.valor)+"?")){
-        await db.collection("entradas").doc(e.id).delete();
-        await db.collection("log").add({tipo:"apagou",quem:(localStorage.getItem("bar-nome")||"").trim(),u:me,cat:e.cat,pg:e.pg,valor:e.valor,noite:e.noite,ts:Date.now(),...(e.nome?{nome:e.nome}:{})});
+        const mo=pedirMotivo("Desfazer a última entrada ("+brl(e.valor)+")");if(mo)await apagarEntrada(e,mo).catch(()=>{});
       }
     }else if(t.dataset.del){
       const e0=ents.find(x=>x.id===t.dataset.del);
       if(e0&&conf("del"+t.dataset.del,"Dar baixa nesta entrada ("+brl(e0?e0.valor:0)+")?")){
         const e=e0;
-        await db.collection("entradas").doc(t.dataset.del).delete();
-        if(e)await db.collection("log").add({tipo:"apagou",quem:(localStorage.getItem("bar-nome")||"").trim(),u:me,cat:e.cat,pg:e.pg,valor:e.valor,noite:e.noite,ts:Date.now(),...(e.nome?{nome:e.nome}:{})});
+        const mo=pedirMotivo("Dar baixa nesta entrada ("+brl(e.valor)+")");if(mo)await apagarEntrada(e,mo).catch(()=>{});
       }
     }else if(!owner){return}else if(t.id==="editBtn"){
       $("#inputs").innerHTML=CATS.filter(c=>c[0]!=="clan").map(([k,n])=>`<label>${n}<input type="number" inputmode="decimal" min="0" step="0.5" id="p_${k}" value="${precos[k]}"></label>`).join("");
@@ -445,7 +450,7 @@ document.addEventListener("click",async ev=>{
       if(conf("zerar","Zerar todos os valores da portaria?")){await db.doc("config/precos").set({turista:0,morador:0,clan:0,lista:0});$("#editBox").hidden=true}
     }else if(t.id==="limpar"){
       if(ents.length&&conf("limpar","Apagar as "+ents.length+" entradas desta noite? Não dá para desfazer.")){
-        await Promise.all([...ents].map(async e=>{await db.collection("entradas").doc(e.id).delete();await db.collection("log").add({tipo:"apagou",quem:(localStorage.getItem("bar-nome")||"").trim(),u:me,cat:e.cat,pg:e.pg,valor:e.valor,noite:e.noite,ts:Date.now()})}));
+        const mo=pedirMotivo("Apagar as "+ents.length+" entradas desta noite");if(mo){for(const e of [...ents]){try{await apagarEntrada(e,mo)}catch(x){break}}}
       }
     }else if(t.id==="salvar"){
       const v={clan:0};CATS.filter(c=>c[0]!=="clan").forEach(([k])=>v[k]=Number($("#p_"+k).value)||0);

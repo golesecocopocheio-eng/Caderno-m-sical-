@@ -302,6 +302,9 @@ function coresFundo(){const t=TEMAS[fundo.tema];const b=t?t[0]:(fundo.b||'#4c1d9
 function estiloFundo(){const c=coresFundo();let st=`--m0:${c.m0};--m1:${c.m1};--m2:${c.m2};--m3:${c.m3};--ma:${c.a};--mp:${c.mp};--mg1:${rgba(c.a,.16)};--mg2:${rgba(c.a,.24)};--mv:${c.v};`;
   if(fundoMenu)st+=`--fundo:url('${fundoMenu}');--fop:${Math.max(.05,Math.min(.6,+fundo.op||.22))};--fbl:${fundo.bl?'6px':'0px'};`;return st}
 async function salvarFundo(extra){fundo={...fundo,...(extra||{})};try{await db.doc('config/fundo').set({img:fundoMenu,tema:fundo.tema,b:fundo.b||'',a:fundo.a||'',op:fundo.op,bl:!!fundo.bl,t:Date.now()})}catch(e){toast('Sem permissão para alterar')}}
+let cancelLog=[];
+function pedirMotivo(txt){const m=prompt(txt+'\n\nPor que? (obrigatório — fica registrado para o dono)');if(m==null)return null;const t=m.trim();if(t.length<3){alert('Escreva o motivo (pelo menos 3 letras).');return null}return t.slice(0,200)}
+const quemSou=()=>(localStorage.getItem('bar-nome')||'').trim();
 let db=null,dono=true,me='',itens=[],vendas=[],cfg=JSON.parse(JSON.stringify(CFG0)),aba='vender',cat='',carrinho={},ver=noiteDe(Date.now()),leitura=null,folha=null,carAberto=false,fotos=[],editar=false,carregado=false,fotoVer=null;
 
 /* ---------- Pix: BR Code (copia e cola) com o valor, para a chave da conta ---------- */
@@ -722,6 +725,8 @@ function telaVendas(){
   const top=Object.entries(r.itens).sort((a,b)=>b[1].v-a[1].v);
   if(top.length)h+=`<div class="card"><h2>Mais vendidos</h2>${top.slice(0,15).map(([n,x])=>`<div class="it"><span>${esc(n)}<small>${x.q} un</small></span><b>${R(x.v)}</b></div>`).join('')}</div>`;
   h+=`<div class="card"><h2>Vendas</h2>${L.length?L.slice(0,60).map(v=>`<div class="it"><span>${new Date(v.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${PG[v.pg]||v.pg}${v.via?' · '+esc(nomeVia(v.via)):''}<small>${(v.itens||[]).map(x=>x.q+'× '+esc(x.n)).join(', ')}${v.quem?' · '+esc(v.quem):''}</small></span><span class="row"><b>${R(v.total)}</b>${dono?`<button class="x" data-vdel="${v.id}">✕</button>`:''}</span></div>`).join(''):'<p class="sub" style="margin:0">Nenhuma venda nesta noite.</p>'}</div>`;
+  if(dono){const cl=cancelLog.filter(l=>l.noite===ver&&(l.tipo==='venda_cancelada'||l.tipo==='comanda_excluida')).sort((a,b)=>b.ts-a.ts);
+    h+=`<div class="card"><h2>🗑️ Cancelamentos da noite</h2>${cl.length?cl.map(l=>`<div class="it"><span>${new Date(l.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${l.tipo==='venda_cancelada'?'Venda cancelada':'Comanda excluída'+(l.nome?' ('+esc(l.nome)+')':'')}<small>Motivo: ${esc(l.motivo||'')}${l.quem?' · por '+esc(l.quem):''}</small></span><b>${l.total!=null?R(l.total):(()=>{try{const c=JSON.parse(l.comanda||'{}');return (c.itens||[]).length+' item(ns)'}catch(e){return ''}})()}</b></div>`).join(''):'<p class="sub" style="margin:0">Nenhuma venda cancelada nem comanda excluída nesta noite.</p>'}</div>`}
   if(L.length){h+=`<button class="btn" id="relBtn">📋 Copiar relatório da noite</button>`;if(dono)h+=`<button class="btn ok" id="caixaBtn">✅ Aplicar no Caixa (bar) de ${ver.split('-').reverse().join('/')}</button>`;h+=`<p class="msg" id="vMsg"></p>`}
   return h;
 }
@@ -898,7 +903,7 @@ async function confirmarVenda(extra){
   if(folha.pg==='dinheiro'&&nv(folha.recebido)){v.recebido=nv(folha.recebido);v.troco=Math.round((v.recebido-total)*100)/100}
   if(comFechando){const c=comandas.find(x=>x.id===comFechando);if(c)v.comanda=c.nome}
   {const bx=consumoVenda(lista);if(Object.keys(bx).length)v.baixa=bx}
-  try{await db.collection('vendas').add(v);if(v.baixa)window.parent.__barEstoqueBaixa&&window.parent.__barEstoqueBaixa(v.noite,v.baixa,-1).catch(()=>{});if(comFechando){const id=comFechando;comFechando=null;comandas=comandas.filter(c=>c.id!==id);db.collection('comandas').doc(id).delete().catch(()=>{})}carrinho={};avulsos={};folha=null;mpCob=null;desenharFolha();ver=noiteDe(Date.now());toast('✅ Venda de '+R(v.total)+' registrada'+(v.troco?' · troco '+R(v.troco):''));draw()}
+  try{const nv=await db.collection('vendas').add(v);if(v.baixa)window.parent.__barEstoqueBaixa&&window.parent.__barEstoqueBaixa(v.noite,v.baixa,-1).catch(()=>{});if(comFechando){const id=comFechando;comFechando=null;comandas=comandas.filter(c=>c.id!==id);db.apagarComRegistro('comandas',id,'log','c_'+id,{tipo:'comanda_paga',venda:nv.id,quem:quemSou(),noite:v.noite,ts:Date.now(),nome:v.comanda||'',total:v.total}).catch(()=>{})}carrinho={};avulsos={};folha=null;mpCob=null;desenharFolha();ver=noiteDe(Date.now());toast('✅ Venda de '+R(v.total)+' registrada'+(v.troco?' · troco '+R(v.troco):''));draw()}
   catch(e){toast('Não consegui salvar a venda: '+(e.message||e))}
 }
 
@@ -1097,7 +1102,10 @@ document.addEventListener('click',async ev=>{
   if(d.cmenos){mexerCom(c=>{if(--c.itens[d.cmenos].q<=0)delete c.itens[d.cmenos]});return}
   if(d.cavx!==undefined){mexerCom(c=>{c.av.splice(+d.cavx,1)});return}
   if(d.cpes){mexerCom(c=>{c.pessoas=Math.max(1,(Number(c.pessoas)||1)+Number(d.cpes))});return}
-  if(b.id==='comApagar'){if(!b.dataset.s){b.dataset.s=1;b.textContent='Toque de novo para excluir';setTimeout(()=>{b.dataset.s='';b.textContent='🗑️ Excluir comanda'},3000);return}const id=comVer;comVer=null;if(comAtiva===id)comAtiva=null;comandas=comandas.filter(c=>c.id!==id);desenharComanda();draw();try{await db.collection('comandas').doc(id).delete()}catch(e){}toast('Comanda excluída');return}
+  if(b.id==='comApagar'){if(!b.dataset.s){b.dataset.s=1;b.textContent='Toque de novo para excluir';setTimeout(()=>{b.dataset.s='';b.textContent='🗑️ Excluir comanda'},3000);return}const id=comVer,cm=comandas.find(c=>c.id===id);const mo=pedirMotivo('Excluir a comanda '+((cm&&cm.nome)||''));if(!mo){b.dataset.s='';b.textContent='🗑️ Excluir comanda';return}
+  try{await db.apagarComRegistro('comandas',id,'log','c_'+id,{tipo:'comanda_excluida',motivo:mo,quem:quemSou(),noite:noiteDe(Date.now()),ts:Date.now(),nome:(cm&&cm.nome)||'',comanda:JSON.stringify(cm||{})})}
+  catch(e){toast('❌ Não excluiu: '+(/permission/i.test((e&&e.code)||String(e))?'o servidor não aceitou.':(e.message||e)));return}
+  comVer=null;if(comAtiva===id)comAtiva=null;comandas=comandas.filter(c=>c.id!==id);desenharComanda();draw();toast('Comanda excluída (motivo registrado)');return}
   if(b.id==='comCobrar'){const c=comandas.find(x=>x.id===comVer);if(!c)return;carrinho={};avulsos={};
     Object.entries(c.itens||{}).forEach(([id,x])=>{if(itens.find(i=>i.id===id))carrinho[id]=x.q;else{const aid='av_'+id;avulsos[aid]={id:aid,n:x.n,p:x.p,av:1};carrinho[aid]=x.q}});
     (c.av||[]).forEach((x,k)=>{const aid='av_c'+k+Date.now().toString(36);avulsos[aid]={id:aid,n:x.n,p:x.p,av:1};carrinho[aid]=1});
@@ -1159,7 +1167,9 @@ document.addEventListener('click',async ev=>{
     if(d.on){const i=itens.find(x=>x.id===d.on);if(i)await db.collection('itens').doc(i.id).set({...strip(i),on:i.on===false});return}
     if(d.del){if(b.dataset.s){await db.collection('itens').doc(d.del).delete();delete carrinho[d.del]}else{b.dataset.s=1;b.textContent='Apagar?';setTimeout(()=>{b.dataset.s='';b.textContent='✕'},2500)}return}
     if(!dono)return;
-    if(d.vdel){if(b.dataset.s){const vv=vendas.find(x=>x.id===d.vdel);await db.collection('vendas').doc(d.vdel).delete();Object.keys(vendasAntigas).forEach(k=>{vendasAntigas[k]=vendasAntigas[k].filter(x=>x.id!==d.vdel)});juntarVendas();if(vv&&vv.baixa&&window.parent.__barEstoqueBaixa)window.parent.__barEstoqueBaixa(vv.noite,vv.baixa,1).catch(()=>{})}else{b.dataset.s=1;b.textContent='Apagar?';setTimeout(()=>{b.dataset.s='';b.textContent='✕'},2500)}return}
+    if(d.vdel){if(b.dataset.s){const vv=vendas.find(x=>x.id===d.vdel);const mo=pedirMotivo('Cancelar a venda de '+R(vv?vv.total:0));if(!mo)return;
+      try{await db.apagarComRegistro('vendas',d.vdel,'log','v_'+d.vdel,{tipo:'venda_cancelada',motivo:mo,quem:quemSou(),noite:vv?vv.noite:noiteDe(Date.now()),ts:Date.now(),total:vv?vv.total:0,valor:vv?vv.total:0,venda:JSON.stringify(vv||{})})}
+      catch(e){toast('❌ Não cancelou: '+(/permission/i.test((e&&e.code)||String(e))?'o servidor não aceitou.':(e.message||e)));return}Object.keys(vendasAntigas).forEach(k=>{vendasAntigas[k]=vendasAntigas[k].filter(x=>x.id!==d.vdel)});juntarVendas();if(vv&&vv.baixa&&window.parent.__barEstoqueBaixa)window.parent.__barEstoqueBaixa(vv.noite,vv.baixa,1).catch(()=>{})}else{b.dataset.s=1;b.textContent='Apagar?';setTimeout(()=>{b.dataset.s='';b.textContent='✕'},2500)}return}
     if(b.id==='mqNova'){cfg.maquinas.push({id:'m'+Date.now().toString(36),n:'Nova maquininha'});await salvarCfg();return}
     if(d.mqdel!==undefined){cfg.maquinas.splice(+d.mqdel,1);await salvarCfg();return}
     if(b.id==='ctNova'){cfg.contas.push({id:'c'+Date.now().toString(36),n:'Nova conta',tipo:'',chave:'',nome:'',cidade:''});await salvarCfg();return}
@@ -1213,6 +1223,7 @@ document.addEventListener('toggle',e=>{if(e.target.id==='carDet')carAberto=e.tar
   // Vendas: ao vivo só do mês passado para cá (o app não fica lento com os anos de vendas).
   // Mês mais antigo é buscado uma vez quando você escolhe uma noite dele.
   db.collection('vendas').where('noite','>=',VENDAS_DESDE).onSnapshot(s=>{vendasVivas=s.docs.map(d=>({id:d.id,...d.data()}));juntarVendas();draw()},()=>{});
+  if(dono)db.collection('log').where('noite','>=',VENDAS_DESDE).onSnapshot(s=>{cancelLog=s.docs.map(d=>({id:d.id,...d.data()}));if(aba==='vendas')draw()},()=>{});
   db.collection('comandas').onSnapshot(s=>{comandas=s.docs.map(d=>({id:d.id,...d.data()}));if(comAtiva&&!comandas.some(c=>c.id===comAtiva))comAtiva=null;draw();if(comVer)desenharComanda()},()=>{});
   db.doc('config/fundo').onSnapshot(s=>{const d=(s.exists&&s.data())||{};fundoMenu=d.img||'';fundo={tema:d.tema===undefined?'roxo':d.tema,b:d.b||'',a:d.a||'',op:d.op===undefined?.22:+d.op,bl:d.bl===undefined?true:!!d.bl};if(!document.querySelector('.rng input:active'))draw()},()=>{});
   db.doc('config/pagamento').onSnapshot(s=>{const d=s.exists&&s.data();if(d)cfg={maquinas:d.maquinas||CFG0.maquinas,contas:d.contas||CFG0.contas,nome:d.nome||'',sub:d.sub||'',cores:d.cores||{},semBaixa:!!d.semBaixa};draw()},()=>{});

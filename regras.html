@@ -170,11 +170,23 @@ service cloud.firestore {
       }
 
       // Portaria: entradas e saídas. A equipe só vê, lança e desfaz as próprias.
+      // Apagar uma entrada só junto com o registro (portaria_log/del_{id}): quem apagou, o motivo e
+      // o valor da entrada. Sem esse registro o servidor recusa (só o dono apaga sem registro).
+      function regApagou(codigo, col, idReg) { return /databases/$(database)/documents/bares/$(codigo)/$(col)/$(idReg); }
+      function apagouComMotivo(codigo, col, idReg, valor) {
+        return existsAfter(regApagou(codigo, col, idReg))
+          &amp;&amp; getAfter(regApagou(codigo, col, idReg)).data.u == eu()
+          &amp;&amp; getAfter(regApagou(codigo, col, idReg)).data.motivo is string
+          &amp;&amp; getAfter(regApagou(codigo, col, idReg)).data.motivo.size() &gt;= 3
+          &amp;&amp; getAfter(regApagou(codigo, col, idReg)).data.get(&#x27;valor&#x27;, null) == valor;
+      }
       match /portaria_entradas/{doc} {
         allow read: if chefe(codigo) || (porteiro(codigo) &amp;&amp; (meu() || equipeTudo(codigo)));
-        allow delete: if chefe(codigo) || (porteiro(codigo) &amp;&amp; meu());
+        allow delete: if dono(codigo)
+          || ((tem(codigo, [&#x27;gerente&#x27;]) || (porteiro(codigo) &amp;&amp; meu()))
+              &amp;&amp; apagouComMotivo(codigo, &#x27;portaria_log&#x27;, &#x27;del_&#x27; + doc, resource.data.get(&#x27;valor&#x27;, null)));
         allow create: if chefe(codigo) || (porteiro(codigo) &amp;&amp; meuNovo());
-        allow update: if chefe(codigo);
+        allow update: if dono(codigo);
       }
       match /portaria_saidas/{doc} {
         allow read: if chefe(codigo) || (porteiro(codigo) &amp;&amp; (meu() || equipeTudo(codigo)));
@@ -183,10 +195,40 @@ service cloud.firestore {
         allow update: if chefe(codigo);
       }
 
-      // Portaria: registro de lançadas e apagadas. A equipe registra, só o dono lê.
+      // Portaria: registro de lançadas e apagadas. A equipe registra; o dono e o gerente leem;
+      // ninguém além do dono muda ou apaga um registro.
       match /portaria_log/{doc} {
         allow create: if chefe(codigo) || (porteiro(codigo) &amp;&amp; meuNovo());
-        allow read, update, delete: if chefe(codigo);
+        allow read: if chefe(codigo);
+        allow update, delete: if dono(codigo);
+      }
+
+      // 🍽️ Vendas e comandas do Cardápio. O Caixa lança vendas e mexe nas comandas abertas, mas não
+      // apaga nem altera venda. Cancelar venda (dono/gerente) ou excluir comanda só junto com o
+      // registro em cardapio_log (quem, quando, motivo e cópia). Comanda fechada pela venda: o registro
+      // aponta para a venda, que precisa existir.
+      match /cardapio_vendas/{id} {
+        allow read, create: if chefe(codigo) || tem(codigo, [&#x27;caixa&#x27;]);
+        allow update: if dono(codigo);
+        allow delete: if dono(codigo)
+          || (tem(codigo, [&#x27;gerente&#x27;]) &amp;&amp; apagouComMotivo(codigo, &#x27;cardapio_log&#x27;, &#x27;v_&#x27; + id, resource.data.get(&#x27;total&#x27;, null)));
+      }
+      match /cardapio_comandas/{id} {
+        allow read, create, update: if chefe(codigo) || tem(codigo, [&#x27;caixa&#x27;]);
+        allow delete: if dono(codigo)
+          || ((tem(codigo, [&#x27;gerente&#x27;]) || tem(codigo, [&#x27;caixa&#x27;]))
+              &amp;&amp; existsAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id))
+              &amp;&amp; getAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id)).data.u == eu()
+              &amp;&amp; (getAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id)).data.tipo == &#x27;comanda_paga&#x27;
+                  ? existsAfter(/databases/$(database)/documents/bares/$(codigo)/cardapio_vendas/$(getAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id)).data.venda))
+                  : (getAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id)).data.tipo == &#x27;comanda_excluida&#x27;
+                     &amp;&amp; getAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id)).data.motivo is string
+                     &amp;&amp; getAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id)).data.motivo.size() &gt;= 3)));
+      }
+      match /cardapio_log/{id} {
+        allow create: if (chefe(codigo) || tem(codigo, [&#x27;caixa&#x27;])) &amp;&amp; request.resource.data.u == eu();
+        allow read: if chefe(codigo);
+        allow update, delete: if dono(codigo);
       }
 
       // ⏱️ PONTO DIGITAL
@@ -308,7 +350,7 @@ service cloud.firestore {
       // O histórico fica de fora: nem o dono edita ou apaga registros dele.
       // O gerente nunca mexe em PINs, donos, funções nem nos nomes das pessoas.
       match /{colecao}/{document=**} {
-        allow read, write: if !(colecao in [&#x27;historico&#x27;, &#x27;acessos&#x27;, &#x27;equipe_turno&#x27;]) &amp;&amp; !colecao.matches(&#x27;ponto_.*&#x27;) &amp;&amp; (dono(codigo)
+        allow read, write: if !(colecao in [&#x27;historico&#x27;, &#x27;acessos&#x27;, &#x27;equipe_turno&#x27;, &#x27;portaria_entradas&#x27;, &#x27;portaria_log&#x27;, &#x27;cardapio_vendas&#x27;, &#x27;cardapio_comandas&#x27;, &#x27;cardapio_log&#x27;]) &amp;&amp; !colecao.matches(&#x27;ponto_.*&#x27;) &amp;&amp; (dono(codigo)
           || (!(colecao in [&#x27;acesso&#x27;, &#x27;donos&#x27;, &#x27;funcoes&#x27;, &#x27;pessoas&#x27;, &#x27;convites&#x27;, &#x27;acessos&#x27;, &#x27;equipe_turno&#x27;]) &amp;&amp; tem(codigo, [&#x27;gerente&#x27;]))
           || (colecao.matches(&#x27;cardapio_.*&#x27;) &amp;&amp; tem(codigo, [&#x27;caixa&#x27;]))
           || (colecao.matches(&#x27;estoque_.*&#x27;) &amp;&amp; tem(codigo, [&#x27;estoque&#x27;]))

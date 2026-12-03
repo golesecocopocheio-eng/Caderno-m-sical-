@@ -421,6 +421,7 @@ let avulsos={},avAberto=false;
 /* 🧾 Comandas / mesas: conta aberta por mesa ou cliente, na nuvem do bar (todos os celulares veem).
    Com uma comanda escolhida, tocar nos itens lança nela. No fim: Fechar conta → cobra como uma venda. */
 let comandas=[],comAtiva=null,comVer=null,comFechando=null,comNova=false;
+let cla=[],claAb=false;try{if(window.parent.__barClaOuvir)window.parent.__barClaOuvir(l=>{cla=l;draw()})}catch(e){}
 const totalCom=c=>Math.round((Object.values(c.itens||{}).reduce((s,x)=>s+x.p*x.q,0)+(c.av||[]).reduce((s,x)=>s+x.p,0))*100)/100;
 const servCom=c=>c.serv?Math.round(totalCom(c)*(Number(c.servPct)||10))/100:0;
 const qtdCom=c=>Object.values(c.itens||{}).reduce((s,x)=>s+x.q,0)+(c.av||[]).length;
@@ -428,7 +429,8 @@ async function salvarCom(c){const o={...c};delete o.id;try{await db.collection('
 function barraComandas(){
   if(editar)return '';
   const ab=[...comandas].sort((a,b)=>(a.aberta||0)-(b.aberta||0)),at=comandas.find(c=>c.id===comAtiva);
-  let h=`<div class="comb">${ab.map(c=>`<button data-com="${c.id}" class="cch${comAtiva===c.id?' on':''}"><b>🧾 ${esc(c.nome)}</b><small>${R(totalCom(c))} · ${qtdCom(c)} item(ns)</small></button>`).join('')}<button id="comNova" class="cch nova"><b>➕ Comanda</b><small>mesa ou cliente</small></button></div>`;
+  let h=`<div class="comb">${ab.map(c=>`<button data-com="${c.id}" class="cch${comAtiva===c.id?' on':''}"><b>🧾 ${esc(c.nome)}</b><small>${R(totalCom(c))} · ${qtdCom(c)} item(ns)</small></button>`).join('')}<button id="comNova" class="cch nova"><b>➕ Comanda</b><small>mesa ou cliente</small></button><button id="comCla" class="cch nova${claAb?' on':''}" style="border-color:#a855f7"><b>👑 Clã</b><small>${cla.length} pessoa(s)</small></button></div>`;
+  if(claAb)h+=`<div class="card comnova" style="border-color:#a855f7"><b>👑 Clã</b><div class="sub" style="margin:2px 0 6px">${cla.length?'Toque no nome para abrir (ou continuar) a comanda da pessoa.':'Ninguém cadastrado ainda. O dono cadastra na aba 🚪 Portaria → 👑 Pessoas do Clã.'}</div><div class="row" style="gap:6px;flex-wrap:wrap">${cla.map(n=>{const ab=comandas.find(c=>c.nome.toLowerCase()===('👑 '+n).toLowerCase());return `<button class="btn ${ab?'ok':'sec'}" data-commesa="👑 ${esc(n)}" style="width:auto;margin:0;padding:8px 12px">${ab?'🧾 ':'👑 '}${esc(n)}</button>`}).join('')}</div></div>`;
   if(comNova)h+=`<div class="card comnova"><b>Nova comanda</b><div class="row" style="margin-top:8px"><input id="comNome" placeholder="Mesa 4, João, Balcão 2…" autocomplete="off" style="flex:1"><button class="btn ok" id="comCriar" style="width:auto;margin:0;padding:10px 14px">Abrir</button></div><div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${[1,2,3,4,5,6,7,8].map(n=>`<button class="btn sec" data-commesa="Mesa ${n}" style="width:auto;margin:0;padding:7px 10px">Mesa ${n}</button>`).join('')}</div></div>`;
   if(at)h+=`<div class="comativa"><span>🧾 Lançando na <b>${esc(at.nome)}</b> · ${R(totalCom(at))}</span><button id="comVerBtn">Ver conta</button><button id="comSair" aria-label="Parar de lançar nesta comanda">✕</button></div>`;
   return h}
@@ -1071,10 +1073,11 @@ document.addEventListener('click',async ev=>{
   if(d.cat!==undefined&&b.closest('.cats')){cat=d.cat;draw();return}
   if(d.add){if(navigator.vibrate)navigator.vibrate(15);if(comAtiva){const it=itens.find(x=>x.id===d.add);if(it)mexerCom(c=>{c.itens=c.itens||{};const x=c.itens[d.add]||{n:it.n,p:it.p,q:0};x.q++;c.itens[d.add]=x});toast('➕ '+(it?it.n:'item')+' na '+(comandas.find(x=>x.id===comAtiva)||{}).nome);return}carrinho[d.add]=(carrinho[d.add]||0)+1;draw();return}
   if(d.gper){gestPer=d.gper;draw();return}
-  if(b.id==='comNova'){comNova=!comNova;draw();if(comNova)setTimeout(()=>{const e=$('#comNome');if(e)e.focus()},50);return}
+  if(b.id==='comCla'){claAb=!claAb;comNova=false;draw();return}
+  if(b.id==='comNova'){claAb=false;comNova=!comNova;draw();if(comNova)setTimeout(()=>{const e=$('#comNome');if(e)e.focus()},50);return}
   if(b.id==='comCriar'||d.commesa){const nome=(d.commesa||($('#comNome')||{}).value||'').trim().slice(0,30);if(!nome){toast('Digite o nome da mesa ou do cliente');return}
-    const ja=comandas.find(c=>c.nome.toLowerCase()===nome.toLowerCase());if(ja){comAtiva=ja.id;comNova=false;draw();toast('Comanda '+ja.nome+' já estava aberta');return}
-    const id='c'+Date.now().toString(36);const c={id,nome,aberta:Date.now(),itens:{},av:[],quem:(localStorage.getItem('bar-nome')||'').trim()};comandas.push(c);comAtiva=id;comNova=false;draw();await salvarCom(c);toast('🧾 Comanda '+nome+' aberta: toque nos itens para lançar');return}
+    const ja=comandas.find(c=>c.nome.toLowerCase()===nome.toLowerCase());if(ja){comAtiva=ja.id;comNova=false;claAb=false;draw();toast('Comanda '+ja.nome+' já estava aberta');return}
+    const id='c'+Date.now().toString(36);const c={id,nome,aberta:Date.now(),itens:{},av:[],quem:(localStorage.getItem('bar-nome')||'').trim()};comandas.push(c);comAtiva=id;comNova=false;claAb=false;draw();await salvarCom(c);toast('🧾 Comanda '+nome+' aberta: toque nos itens para lançar');return}
   if(d.com){if(comAtiva===d.com){comVer=d.com;desenharComanda()}else{comAtiva=d.com;draw()}return}
   if(b.id==='comSair'){comAtiva=null;draw();return}
   if(b.id==='comVerBtn'){comVer=comAtiva;desenharComanda();return}

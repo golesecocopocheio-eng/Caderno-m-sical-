@@ -205,6 +205,15 @@ nav button:active{background:rgba(255,255,255,.08)}
     <p id="hsMsg" style="margin-top:8px"></p>
   </div>
 
+  <div class="painel" id="f-equipe">
+    <h1>🔓 Equipe</h1>
+    <p>Mande o link ou mostre o QR Code. Quando a pessoa abrir, aparece para você uma janela: um toque em <b>Liberar</b> e ela já entra.</p>
+    <div class="info" id="funBoxDono" style="margin-top:12px">Carregando…</div>
+    <h2 style="margin:18px 0 0;font-size:19px">📤 Chamar a equipe</h2>
+    <div id="eqShare"></div>
+    <div id="eqDono"></div>
+  </div>
+
   <div class="painel" id="f-ajustes">
     <h1>⚙️ Ajustes</h1>
     <div class="info" id="info"></div>
@@ -235,6 +244,7 @@ nav button:active{background:rgba(255,255,255,.08)}
   <button data-tab="precos"><span>💲</span>Preços</button>
   <button data-tab="foto"><span>📸</span>Foto</button>
   <button data-tab="backup"><span>💾</span>Backup</button>
+  <button data-tab="equipe" hidden><span>🔓</span>Equipe</button>
   <button data-tab="ajustes"><span>⚙️</span>Ajustes</button>
 </nav>
 <script>
@@ -258,7 +268,7 @@ function abrir(t){
   if(ABAS&&!ABAS.includes(t))t=ABAS[0];
   if(t==='ajustes'&&window.__barFerramentasAtualizar)setTimeout(window.__barFerramentasAtualizar,50);
   if(t==='ajustes')setTimeout(mostrarDono,60);
-  const nomes={caixa:'Caixa',portaria:'Portaria',estoque:'Estoque',cardapio:'Cardápio',precos:'Preços',foto:'Fechamento',backup:'Backup',ajustes:'Ajustes'};const ma=document.getElementById('marcaAba');if(ma)ma.textContent=nomes[t]||'';
+  const nomes={caixa:'Caixa',portaria:'Portaria',estoque:'Estoque',cardapio:'Cardápio',precos:'Preços',foto:'Fechamento',backup:'Backup',equipe:'Equipe',ajustes:'Ajustes'};if(t==='equipe')setTimeout(mostrarEquipe,30);const ma=document.getElementById('marcaAba');if(ma)ma.textContent=nomes[t]||'';
   if(t==='precos'&&window.__barPrecosAtualizar)setTimeout(window.__barPrecosAtualizar,50);
   if(t==='backup'&&window.__barHistorico)setTimeout(carregarHistorico,50);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
@@ -277,7 +287,9 @@ function carregarAbas(){
 async function mostrarDono(){const box=$('#donoBox');if(!box||!window.__barDono)return;
   let e;try{e=await window.__barDono.estado()}catch(x){return}mostrarFuncoes(e);if(!e.nuvem){box.hidden=true;return}box.hidden=false;
   e={...e,dono:e.donoReal!==undefined?e.donoReal:e.dono};
-  $('#donoTxt').innerHTML=e.dono?'✅ <b>Este celular é dono.</b> Pode editar valores, apagar e restaurar. '+(e.temPin?'Para liberar outro celular como dono, use o PIN do dono nele. Aqui você pode trocar o PIN.':'Crie um <b>PIN do dono</b> para poder liberar outro celular (ou este, se trocar de aparelho).')
+  // dono: o PIN fica na aba 🔓 Equipe; quem não é dono continua vendo em Ajustes
+  if(e.dono){if(box.parentNode!==$('#eqDono'))$('#eqDono').appendChild(box)}else if(box.parentNode!==$('#f-ajustes'))$('#info').after(box);
+  $('#donoTxt').innerHTML=e.dono?'✅ <b>Este celular é dono.</b> '+(e.temPin?'Com o seu PIN você também libera direto no celular do funcionário (botão <b>🔓 Dono: liberar este funcionário aqui</b> na tela dele) e libera outro celular seu como dono. Aqui você troca o PIN.':'Crie um <b>PIN do dono</b>. Com ele você libera o funcionário direto no celular dele (se a janela não aparecer para você) e libera outro celular seu como dono.')
     :'Este celular <b>não é dono</b>: aqui só abre o que é da função da pessoa (veja abaixo). Se este celular for seu, digite o <b>PIN do dono</b> para liberar tudo.';
   $('#donoBtn').textContent=e.dono?(e.temPin?'Trocar o PIN do dono':'Criar o PIN do dono'):'👑 Tornar este celular dono';
   $('#donoBtn').onclick=async()=>{const m=$('#donoMsg');m.textContent='Conferindo…';try{const r=await window.__barDono.virar($('#donoPin').value);$('#donoPin').value='';
@@ -289,20 +301,23 @@ const FUN_INFO={gerente:['🧑‍💼','Gerente','tudo do bar, menos trocar PINs
 const escH=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function mostrarFuncoes(e){const box=$('#funBox'),F=window.__barFuncoes;if(!box||!F||!e||!e.nuvem){if(box)box.hidden=true;return}box.hidden=false;
   if(e.dono){
-    box.innerHTML='<b>👥 Equipe</b><p style="margin:6px 0">Ninguém entra sem você liberar. Quem digita o código do bar aparece aqui; você escolhe a função. No <b>fechamento</b> (🔒 Trancar o dia no Caixa) todo mundo perde o acesso, menos quem você marcar como <b>📌 Fixo</b>.</p><div id="funLista">Carregando…</div>';const lista=box.querySelector('#funLista');
+    // a equipe fica na aba 🔓 Equipe; em Ajustes só um atalho
+    box.hidden=true;box.innerHTML='';
+    const caixa=$('#funBoxDono');if(!caixa)return;
+    caixa.innerHTML='<b>👥 Equipe</b><p style="margin:6px 0">Ninguém entra sem você liberar. Quem digita o código do bar aparece aqui; você escolhe a função. No <b>fechamento</b> (🔒 Trancar o dia no Caixa) todo mundo perde o acesso, menos quem você marcar como <b>📌 Fixo</b>.</p><div id="funLista">Carregando…</div>';const lista=caixa.querySelector('#funLista');
     let v=null;try{v=await F.ver()}catch(x){}if(!lista.isConnected)return;if(!v){lista.textContent='Não consegui carregar agora.';return}
     const hora=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
     let h=(v.erro?`<p style="margin:6px 0;padding:8px 10px;border-radius:10px;background:#fee2e2;color:#991b1b;font-size:14px">⚠️ Não consegui ler os pedidos: <b>${escH(v.erro)}</b>. Confira a internet e se as regras do Firebase estão publicadas.</p>`:'')+'<div style="font-weight:800;margin-top:6px">🔔 Pedindo para entrar</div>'+(v.pedidos.length?v.pedidos.map(p=>`<div style="border:2px solid #f59e0b;border-radius:12px;padding:10px;margin-top:8px;background:#fffbeb"><b>👤 ${escH(p.nome)}</b> <small style="color:#667">${hora(p.t)}</small>
       ${v.podeLiberar?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">${F.lista.map(f=>`<button class="sec" data-lib="${p.uid}" data-f="${f}" data-n="${escH(p.nome)}" style="margin:0;padding:10px 4px;font-size:14px;${p.quer===f?'background:#6d28d9;color:#fff':''}">${FUN_INFO[f][0]} ${FUN_INFO[f][1]}</button>`).join('')}</div>`:'<p style="margin:6px 0 0;font-size:13px">Só o dono libera.</p>'}
       <button class="sec" data-rec="${p.uid}" style="margin:6px 0 0;padding:8px;font-size:14px;color:#b91c1c">Recusar</button></div>`).join(''):'<p style="margin:4px 0;color:#667;font-size:14px">Ninguém pedindo agora.</p>');
-    h+='<div style="font-weight:800;margin-top:12px">✅ Liberados</div>'+(v.pessoas.length?v.pessoas.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #e3e5ee;border-radius:12px;padding:8px 10px;margin-top:6px;background:#fff"><span>👤 <b>${escH(p.nome)}</b><br><small style="color:#667">${(FUN_INFO[p.f]||['',p.f,''])[0]} ${(FUN_INFO[p.f]||['',p.f,''])[1]} · ${p.fixo?'📌 fixo: continua depois do fechamento':(FUN_INFO[p.f]||['','',''])[2]}</small></span><span style="display:flex;gap:6px;flex:none">${v.podeLiberar?`<button class="sec" data-fixo="${p.uid}" data-v="${p.fixo?0:1}" title="Fixo: não perde o acesso no fechamento" style="margin:0;width:auto;padding:6px 10px;font-size:13px;${p.fixo?'background:#6d28d9;color:#fff':''}">📌 ${p.fixo?'Fixo':'Fixar'}</button>`:''}<button class="sec" data-funtirar="${p.uid}" style="margin:0;width:auto;padding:6px 10px;font-size:13px">Tirar</button></span></div>`).join('')
+    h+='<div style="font-weight:800;margin-top:12px">✅ Liberados</div>'+(v.pessoas.length?v.pessoas.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #e3e5ee;border-radius:12px;padding:8px 10px;margin-top:6px;background:#fff"><span>👤 <b>${escH(p.nome)}</b><br><small style="color:#667">${(FUN_INFO[p.f]||['',p.f,''])[0]} ${(FUN_INFO[p.f]||['',p.f,''])[1]} · ${p.fixo?'📌 fixo: continua depois do fechamento':(FUN_INFO[p.f]||['','',''])[2]}${p.ult?'<br>📱 abriu o app '+quando(p.ult):''}</small></span><span style="display:flex;gap:6px;flex:none">${v.podeLiberar?`<button class="sec" data-fixo="${p.uid}" data-v="${p.fixo?0:1}" title="Fixo: não perde o acesso no fechamento" style="margin:0;width:auto;padding:6px 10px;font-size:13px;${p.fixo?'background:#6d28d9;color:#fff':''}">📌 ${p.fixo?'Fixo':'Fixar'}</button>`:''}<button class="sec" data-funtirar="${p.uid}" style="margin:0;width:auto;padding:6px 10px;font-size:13px">Tirar</button></span></div>`).join('')
       +'<button class="sec" id="funEncerrar" style="margin-top:8px">🚪 Encerrar o turno agora (tirar todos, menos os 📌 fixos)</button>':'<p style="margin:4px 0;color:#667;font-size:14px">Ninguém liberado.</p>');
     h+='<p id="funMsg" style="margin:8px 0 0"></p>';
     lista.innerHTML=h;const m=t=>{const x=document.getElementById('funMsg');if(x)x.textContent=t};
-    box.querySelectorAll('[data-lib]').forEach(b=>b.onclick=async()=>{m('Liberando…');try{await F.liberar(b.dataset.lib,b.dataset.f,b.dataset.n);m('✅ '+b.dataset.n+' liberado(a) como '+FUN_INFO[b.dataset.f][1]+'.');mostrarFuncoes(e)}catch(x){m('❌ '+(x.message||x))}});
-    box.querySelectorAll('[data-rec]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Recusar mesmo?';return}try{await F.recusar(b.dataset.rec)}catch(x){}mostrarFuncoes(e)});
-    box.querySelectorAll('[data-funtirar]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Tirar mesmo?';return}try{await F.tirar(b.dataset.funtirar)}catch(x){}mostrarFuncoes(e)});
-    box.querySelectorAll('[data-fixo]').forEach(b=>b.onclick=async()=>{const sim=b.dataset.v==='1';try{await F.fixar(b.dataset.fixo,sim);m(sim?'📌 Fixo: continua com acesso depois do fechamento.':'Não é mais fixo: perde o acesso no próximo fechamento.')}catch(x){m('❌ '+(x.message||x))}mostrarFuncoes(e)});
+    caixa.querySelectorAll('[data-lib]').forEach(b=>b.onclick=async()=>{m('Liberando…');try{await F.liberar(b.dataset.lib,b.dataset.f,b.dataset.n);m('✅ '+b.dataset.n+' liberado(a) como '+FUN_INFO[b.dataset.f][1]+'.');mostrarFuncoes(e)}catch(x){m('❌ '+(x.message||x))}});
+    caixa.querySelectorAll('[data-rec]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Recusar mesmo?';return}try{await F.recusar(b.dataset.rec)}catch(x){}mostrarFuncoes(e)});
+    caixa.querySelectorAll('[data-funtirar]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Tirar mesmo?';return}try{await F.tirar(b.dataset.funtirar)}catch(x){}mostrarFuncoes(e)});
+    caixa.querySelectorAll('[data-fixo]').forEach(b=>b.onclick=async()=>{const sim=b.dataset.v==='1';try{await F.fixar(b.dataset.fixo,sim);m(sim?'📌 Fixo: continua com acesso depois do fechamento.':'Não é mais fixo: perde o acesso no próximo fechamento.')}catch(x){m('❌ '+(x.message||x))}mostrarFuncoes(e)});
     const en=$('#funEncerrar');if(en)en.onclick=async()=>{if(!en.dataset.s){en.dataset.s=1;en.textContent='Tirar todo mundo? (toque de novo)';return}const n=await F.encerrar().catch(()=>0);m('✅ Turno encerrado: '+n+' pessoa(s) sem acesso.');mostrarFuncoes(e)};
     return}
   const db0=$('#donoBox');if(db0&&box.nextElementSibling!==db0)db0.parentNode.insertBefore(box,db0);
@@ -310,6 +325,22 @@ async function mostrarFuncoes(e){const box=$('#funBox'),F=window.__barFuncoes;if
   box.innerHTML='<b>👥 Minha função</b><p style="margin:6px 0">'+(atual?`O dono liberou você como <b>${atual[0]} ${atual[1]}</b>: ${atual[2]}. ${e.fixo?'📌 Você é fixo: o acesso continua depois do fechamento.':'O acesso acaba no fechamento do caixa.'}`:'Aguardando o dono liberar.')+'</p>'+(atual?'<button class="sec" id="funSair">Sair da função</button>':'');
   const sair=$('#funSair');if(sair)sair.onclick=async()=>{if(!sair.dataset.s){sair.dataset.s=1;sair.textContent='Sair mesmo? (toque de novo)';return}try{await F.sair()}catch(x){}if(window.__barRecarregarLimpo)window.__barRecarregarLimpo();else location.reload()};
 }
+const quando=t=>{const d=new Date(t),h=new Date();const hm=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===h.toDateString()?'hoje às '+hm:d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+hm};
+/* 🔓 Aba Equipe (só o dono): links e QR Codes para a equipe, pedidos e liberados */
+const SITE='https://golesecocopocheio-eng.github.io/Caderno-m-sical-/';
+const LINKS=[['portaria','🚪','Portaria','porta.html','Abre só a Portaria (lançar entradas).'],['estoque','📦','Estoque','contagem.html','Abre só o Estoque (contagem, baixas).'],['app','📱','App completo','index.html','Para Caixa e Gerente: abre o app e você escolhe a função ao liberar.']];
+let eqQR='';
+function mostrarEquipe(){const box=$('#eqShare');if(!box)return;const c=encodeURIComponent(codigo());
+  box.innerHTML=LINKS.map(([k,ic,n,pg,d])=>{const u=SITE+pg+'#bar='+c;return `<div class="info" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span><b>${ic} ${{portaria:'Link da Portaria',estoque:'Link do Estoque',app:'Link do app completo'}[k]}</b><br><small style="color:#667">${d}</small></span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button class="sec" data-eqsh="${k}" style="margin:0;padding:10px 4px;font-size:14px">📤 Mandar o link</button><button class="sec" data-eqqr="${k}" style="margin:0;padding:10px 4px;font-size:14px;${eqQR===k?'background:#6d28d9;color:#fff':''}">🔳 ${eqQR===k?'Esconder QR':'Mostrar QR'}</button></div>
+    ${eqQR===k?`<div style="text-align:center;margin-top:10px"><div id="eqQrImg" style="display:inline-block;background:#fff;padding:10px;border-radius:12px"></div><div style="font-size:12px;color:#667;word-break:break-all;margin-top:4px">${escH(u)}</div></div>`:''}<p data-eqmsg="${k}" style="margin:6px 0 0;font-size:14px"></p></div>`}).join('');
+  if(eqQR){try{const L=LINKS.find(x=>x[0]===eqQR);const q=qrcode(0,'M');q.addData(SITE+L[3]+'#bar='+c);q.make();$('#eqQrImg').innerHTML=q.createImgTag(6,0);const im=$('#eqQrImg img');im.style.width='220px';im.style.height='220px';im.style.imageRendering='pixelated'}catch(x){$('#eqQrImg').textContent='Não consegui gerar o QR Code.'}}
+  box.querySelectorAll('[data-eqqr]').forEach(b=>b.onclick=()=>{eqQR=eqQR===b.dataset.eqqr?'':b.dataset.eqqr;mostrarEquipe()});
+  box.querySelectorAll('[data-eqsh]').forEach(b=>b.onclick=async()=>{const L=LINKS.find(x=>x[0]===b.dataset.eqsh),u=SITE+L[3]+'#bar='+c,m=box.querySelector(`[data-eqmsg="${L[0]}"]`),txt='Entre no Bar Conect ('+L[2]+'): ';
+    try{if(navigator.share){await navigator.share({title:'Bar Conect',text:txt,url:u});return}}catch(x){if(x&&x.name==='AbortError')return}
+    try{window.open('https://wa.me/?text='+encodeURIComponent(txt+u),'_blank');m.textContent='Abrindo o WhatsApp…'}catch(x){}
+    try{await navigator.clipboard.writeText(u);m.textContent='✅ Link copiado. Cole no WhatsApp para mandar.'}catch(x){}});
+  mostrarDono()}
 /* 🔔 Dono: janela para confirmar quem pediu para entrar (um toque libera) */
 let janelaFila=[],janelaUid='';
 function janelaPedido(){if(janelaUid||!janelaFila.length)return;const p=janelaFila.shift();janelaUid=p.uid;
@@ -323,7 +354,7 @@ function janelaPedido(){if(janelaUid||!janelaFila.length)return;const p=janelaFi
     <div style="display:flex;gap:8px;margin-top:12px"><button id="jpNao" style="all:unset;cursor:pointer;flex:1;padding:12px;border-radius:12px;background:#fee2e2;color:#b91c1c;font-weight:700">Recusar</button><button id="jpDepois" style="all:unset;cursor:pointer;flex:1;padding:12px;border-radius:12px;background:#f1f2f6;color:#333;font-weight:700">Depois</button></div>
     <p id="jpMsg" style="margin:10px 0 0;font-size:14px"></p></div>`;
   document.body.appendChild(d);
-  const fim=()=>{d.remove();janelaUid='';setTimeout(janelaPedido,300);if(localStorage.getItem('bar-aba')==='ajustes'&&window.__barDono)window.__barDono.estado().then(mostrarFuncoes).catch(()=>{})};
+  const fim=()=>{d.remove();janelaUid='';setTimeout(janelaPedido,300);if(['ajustes','equipe'].includes(localStorage.getItem('bar-aba'))&&window.__barDono)window.__barDono.estado().then(mostrarFuncoes).catch(()=>{})};
   const liberar=async f=>{d.querySelector('#jpMsg').textContent='Liberando…';try{await F.liberar(p.uid,f,p.nome);d.querySelector('#jpMsg').textContent='✅ '+(p.nome||'Pessoa')+' liberado(a) como '+FUN_INFO[f][1]+'.';setTimeout(fim,900)}catch(x){d.querySelector('#jpMsg').textContent='❌ '+(x.message||x)}};
   d.querySelector('#jpSim').onclick=()=>liberar(sug);d.querySelectorAll('[data-jf]').forEach(b=>b.onclick=()=>liberar(b.dataset.jf));
   d.querySelector('#jpNao').onclick=async()=>{const b=d.querySelector('#jpNao');if(!b.dataset.s){b.dataset.s=1;b.textContent='Recusar mesmo?';return}try{await F.recusar(p.uid)}catch(x){}fim()};
@@ -332,12 +363,15 @@ function janelaPedido(){if(janelaUid||!janelaFila.length)return;const p=janelaFi
 /* 🔔 Dono: avisa quando alguém pede para entrar */
 let pedidosVistos=null;
 function avisoPedidos(l){const ids=l.map(p=>p.uid);const novos=pedidosVistos?l.filter(p=>!pedidosVistos.includes(p.uid)):l;pedidosVistos=ids;
+  // pedido que sumiu (liberado aqui ou no celular do funcionário com o PIN, ou desistiu): fecha a janela dele
+  janelaFila=janelaFila.filter(p=>ids.includes(p.uid));
+  if(janelaUid&&!ids.includes(janelaUid)){const j=document.getElementById('janelaPedido');if(j)j.remove();janelaUid='';setTimeout(janelaPedido,300);if(['ajustes','equipe'].includes(localStorage.getItem('bar-aba'))&&window.__barDono)window.__barDono.estado().then(mostrarFuncoes).catch(()=>{})}
   let a=document.getElementById('pedAviso');if(!l.length){if(a)a.remove();return}
-  if(!a){a=document.createElement('button');a.id='pedAviso';a.style.cssText='all:unset;position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:45;background:#f59e0b;color:#2e1065;font:800 14px system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer';a.onclick=()=>{abrir('ajustes')};document.body.appendChild(a)}
+  if(!a){a=document.createElement('button');a.id='pedAviso';a.style.cssText='all:unset;position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:45;background:#f59e0b;color:#2e1065;font:800 14px system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer';a.onclick=()=>{abrir('equipe')};document.body.appendChild(a)}
   a.textContent='🔔 '+l.length+(l.length>1?' pedidos':' pedido')+' para entrar';
   // janela de confirmação para cada pedido novo (e os que já estavam esperando quando o app abriu)
   novos.forEach(p=>{if(window.__barFuncoes&&!janelaFila.some(x=>x.uid===p.uid)&&janelaUid!==p.uid)janelaFila.push(p)});janelaPedido();
-  if(localStorage.getItem('bar-aba')==='ajustes'&&window.__barDono)window.__barDono.estado().then(mostrarFuncoes).catch(()=>{})}
+  if(['ajustes','equipe'].includes(localStorage.getItem('bar-aba'))&&window.__barDono)window.__barDono.estado().then(mostrarFuncoes).catch(()=>{})}
 function mostrarInfo(){setTimeout(mostrarDono,300);
   $('#info').innerHTML=nuvem&&codigo()
     ?`☁️ <b>Sincronizando entre os celulares</b><br>Bar: <b>${codigo().replace(/</g,'&lt;')}</b><br>Você: <b>${(nome()||'—').replace(/</g,'&lt;')}</b>`
@@ -385,6 +419,8 @@ async function iniciar(){
     document.getElementById('nav').style.gridTemplateColumns='repeat('+ABAS.length+',1fr)';
     document.querySelectorAll('iframe').forEach(f=>{if(!ABAS.includes(f.id.slice(2)))f.remove()});
   }
+  if(window.__barFuncoes&&window.__barFuncao==='dono'&&nuvem&&codigo()){const eb=document.querySelector('nav [data-tab=equipe]');if(eb)eb.hidden=false;}
+  {const vis=[...document.querySelectorAll('nav button')].filter(b=>!b.hidden).length;document.getElementById('nav').style.gridTemplateColumns='repeat('+vis+',1fr)'}
   if(window.__barFuncoes&&window.__barFuncao==='dono')window.__barFuncoes.ouvirPedidos(avisoPedidos);
   carregarAbas();mostrarInfo();
   abrir(localStorage.getItem('bar-aba')||'caixa');
@@ -602,6 +638,9 @@ $('#bkRestaurar').onclick=async()=>{
 };
 
 
+// link da equipe (index.html#bar=CODIGO): já entra no bar certo
+{const m=/[#&]bar=([^&]+)/.exec(location.hash);if(m){const c=decodeURIComponent(m[1]).trim().toLowerCase();history.replaceState(null,'',location.pathname+location.search);
+  if(c.length>=6&&c!==codigo()&&(!window.__barTrocarLocal||window.__barTrocarLocal(c))){localStorage.setItem('bar-codigo',c);location.reload()}}}
 if(nuvem&&!codigo()){
   $('#nav').hidden=true;$('#nome').value=nome();
   $('#entrar').classList.add('on');
@@ -614,6 +653,7 @@ else if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serv
 <script src="foto.js"></script>
 <script src="precos.js"></script>
 <script src="ferramentas.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script src="demo.js"></script>
 <script src="guia.js"></script>
 <script>(function(){const a=document.getElementById('f-ajustes');if(!a)return;const d=document.createElement('p');d.className='assinatura';d.innerHTML='desenvolvedor <b>Sanka Brunelli</b>';a.appendChild(d)})();</script>

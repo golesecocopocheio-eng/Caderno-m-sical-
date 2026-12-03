@@ -300,6 +300,19 @@
       catch (e) { throw new Error('PIN errado (ou o dono ainda não criou o PIN)'); }
       return { novoPin: false };
     },
+    // O dono, no celular do funcionário: digita o PIN e escolhe a função. Por um instante o celular
+    // vira dono (só assim o banco aceita dar a função), grava a função e deixa de ser dono.
+    async liberarAqui(pin, f) {
+      const c = await iniciarCore(); if (!c) throw new Error('sem conexão com o bar');
+      if (!FUNCOES.includes(f)) throw new Error('escolha a função');
+      const h = await hashPin(pin), ref = c.bar.collection('donos').doc(c.user.uid);
+      try { await ref.set({ pin: h, nome: nome() || '', t: Date.now() }); }
+      catch (e) { throw new Error('PIN errado (ou o dono ainda não criou o PIN em Ajustes)'); }
+      try { await c.bar.collection('funcoes').doc(c.user.uid).set({ f, nome: nome() || '', t: Date.now(), por: 'pin' }); }
+      catch (e) { await ref.delete().catch(() => {}); throw new Error('O Firebase recusou (' + ((e && e.code) || e) + '). As regras do Firebase precisam ser publicadas de novo.'); }
+      await ref.delete().catch(() => {});
+      await c.bar.collection('pedidos').doc(c.user.uid).delete().catch(() => {});
+    },
   };
 
   /* 🔐 Login de verdade. O celular entra sozinho com uma conta "anônima"; criando login com e-mail
@@ -413,9 +426,17 @@
       + '<p style="opacity:.9">Olá, <b>' + esc(nome() || 'sem nome') + '</b>. Para entrar no bar <b>' + esc(codigo()) + '</b>, o dono precisa liberar no celular dele. Vai aparecer uma janela para ele confirmar. Quando ele liberar, abre sozinho.</p><p id="esperaStatus" style="font-weight:700;margin:8px 0"></p>'
       + '<details style="margin-top:18px;text-align:left;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px"><summary style="cursor:pointer;font-weight:700">👑 Sou o dono</summary><p style="font-size:14px;opacity:.85;margin:6px 0">Digite o PIN do dono para liberar este celular.</p>'
       + '<input id="esperaPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN do dono" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;font-size:17px;letter-spacing:.2em"><button id="esperaPinOk" style="width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:#facc15;color:#2e1065;font-weight:800;font-size:16px">Liberar como dono</button><p id="esperaMsg" style="margin:6px 0 0;font-size:14px"></p></details>'
+      + '<details id="esperaAqui" style="margin-top:14px;text-align:left;background:rgba(250,204,21,.14);border:1px solid rgba(250,204,21,.5);border-radius:14px;padding:10px 12px"><summary style="cursor:pointer;font-weight:800">🔓 Dono: liberar este funcionário aqui</summary><p style="font-size:14px;opacity:.85;margin:6px 0">O dono escolhe a função e digita o PIN dele neste celular.</p>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + [['estoque', '📦 Estoque'], ['portaria', '🚪 Portaria'], ['caixa', '🛒 Caixa'], ['gerente', '🧑‍💼 Gerente']].map(([k, t]) => '<button data-aqf="' + k + '" style="padding:10px 4px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font-weight:700;font-size:14px">' + t + '</button>').join('') + '</div>'
+      + '<input id="esperaAquiPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN do dono" style="width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:12px;border:0;font-size:17px;letter-spacing:.2em"><button id="esperaAquiOk" style="width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:#22c55e;color:#fff;font-weight:800;font-size:16px">✅ Liberar</button><p id="esperaAquiMsg" style="margin:6px 0 0;font-size:14px"></p></details>'
       + '<button id="esperaConferir" style="margin-top:14px;width:100%;padding:12px;border:0;border-radius:12px;background:#facc15;color:#2e1065;font-weight:800;font-size:16px">🔄 Já fui liberado? Conferir</button><p id="esperaMsg2" style="margin:6px 0 0;font-size:14px"></p>'
       + '<button id="esperaTrocar" style="margin-top:14px;width:100%;padding:12px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;font-size:15px">Trocar de bar ou de nome</button></div>';
     document.body.appendChild(d);
+    { const pag = location.pathname.split('/').pop(); let fq = pag === 'porta.html' ? 'portaria' : pag === 'contagem.html' ? 'estoque' : '';
+      const marca = () => d.querySelectorAll('[data-aqf]').forEach((b) => { const on = b.dataset.aqf === fq; b.style.background = on ? '#facc15' : 'none'; b.style.color = on ? '#2e1065' : '#fff'; b.style.borderColor = on ? '#facc15' : 'rgba(255,255,255,.35)'; });
+      marca(); d.querySelectorAll('[data-aqf]').forEach((b) => b.onclick = () => { fq = b.dataset.aqf; marca(); });
+      d.querySelector('#esperaAquiOk').onclick = async () => { const m = d.querySelector('#esperaAquiMsg'); if (!fq) { m.textContent = 'Escolha a função primeiro.'; return; } m.textContent = 'Liberando…';
+        try { await window.__barDono.liberarAqui(d.querySelector('#esperaAquiPin').value, fq); m.textContent = '✅ Liberado! Abrindo…'; setTimeout(() => window.__barRecarregarLimpo(), 700); } catch (e) { m.textContent = '❌ ' + (e.message || e); } }; }
     d.querySelector('#esperaConferir').onclick = () => { const m = d.querySelector('#esperaMsg2'); m.textContent = 'Conferindo…'; if (window.__barConferirAcesso) window.__barConferirAcesso(true); };
     d.querySelector('#esperaPinOk').onclick = async () => { const m = d.querySelector('#esperaMsg'); m.textContent = 'Conferindo…'; try { await window.__barDono.virar(d.querySelector('#esperaPin').value); m.textContent = '✅ Liberado! Abrindo…'; setTimeout(() => location.reload(), 900); } catch (e) { m.textContent = '❌ ' + (e.message || e); } };
     d.querySelector('#esperaTrocar').onclick = () => { localStorage.setItem('bar-codigo-anterior', codigo()); localStorage.removeItem('bar-codigo'); location.reload(); };
@@ -452,7 +473,8 @@
       const tempo = new Promise((ok, no) => setTimeout(() => no(new Error('sem resposta do servidor (internet?)')), 15000));
       return Promise.race([c.bar.collection('pedidos').doc(c.user.uid).set({ nome: nome() || '', t: Date.now(), quer }), tempo])
         .then(() => { status('✅ Pedido enviado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '. Aguardando o dono liberar.', '#86efac'); return true; })
-        .catch((e) => { status('⚠️ Não consegui mandar o pedido: ' + ((e && (e.code || e.message)) || e) + '. Tentando de novo…', '#fca5a5'); return false; });
+        .catch((e) => { const cod = (e && (e.code || e.message)) || String(e);
+          status(/permission/.test(cod) ? '⚠️ O Firebase recusou o pedido (regras desatualizadas). O dono pode liberar aqui embaixo com o PIN, ou publicar as regras novas do Firebase.' : '⚠️ Não consegui mandar o pedido: ' + cod + '. Tentando de novo…', '#fca5a5'); return false; });
     };
     if (!c.funcao) { pronto(); setTimeout(pedir, 50); }
     // confere direto no servidor (não depende da conexão ao vivo): liberou, mudou ou tirou → recarrega
@@ -464,7 +486,7 @@
         const f = s.exists ? ((s.data() || {}).f || '') : '';
         if (f !== (c.funcao || '')) { recarregarLimpo(c); return; }
         if (!c.funcao) { const p = await c.bar.collection('pedidos').doc(c.user.uid).get({ source: 'server' }).catch(() => null); if (p && !p.exists) await pedir(); }
-        if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = '⏳ Ainda não liberado. O dono precisa liberar em ⚙️ Ajustes → 👥 Equipe.'; }
+        if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = '⏳ Ainda não liberado. O dono precisa liberar na aba 🔓 Equipe (ou aqui com o PIN dele).'; }
       } catch (e) { if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = '⚠️ Sem internet agora. Tente de novo.'; } }
       finally { conferindo = false; }
     };

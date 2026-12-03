@@ -270,6 +270,10 @@ async function iniciarFuncionario(){
   const setFila=l=>localStorage.setItem(filaK,JSON.stringify(l));
   let minhas=[];try{minhas=JSON.parse(localStorage.getItem('ponto-minhas:'+L.bar+':'+fid)||'[]')}catch(e){}
   // QR do bar: só vale o deste bar, lido há menos de 4 minutos
+  const usadosK='ponto-qrusados:'+L.bar+':'+fid;
+  const qrUsados=()=>{try{return JSON.parse(localStorage.getItem(usadosK)||'[]')}catch(e){return[]}};
+  {const q0=(()=>{try{return JSON.parse(localStorage.getItem('ponto-qrlido')||'null')}catch(e){return null}})();
+   if(q0&&qrUsados().includes(q0.cod)){localStorage.removeItem('ponto-qrlido');avisoTxt='⚠️ Você já usou este QR Code. Espere o próximo na tela do bar (muda a cada minuto).';avisoAte=Date.now()+8000}}
   function qrLido(){try{const q=JSON.parse(localStorage.getItem('ponto-qrlido')||'null');if(q&&q.bar===L.bar&&Date.now()-q.t>=0&&Date.now()-q.t<QR_VALE&&/^[A-Za-z0-9]{20,40}$/.test(q.cod))return q}catch(e){}return null}
   async function escanearQR(){
     tela(`<div class="card"><h2>📷 Escaneie o QR Code do bar</h2>
@@ -292,14 +296,15 @@ async function iniciarFuncionario(){
         }
         if(txt){
           let q=null;try{q=new URLSearchParams(new URL(txt).hash.slice(1))}catch(e){}
-          if(q&&q.get('qr')&&q.get('bar')===L.bar){localStorage.setItem('ponto-qrlido',JSON.stringify({bar:L.bar,cod:q.get('qr'),t:Date.now()}));return true}
-          $('#cmsg').textContent='Esse não é o QR Code do ponto deste bar.';$('#cmsg').className='msg er';
+          if(q&&q.get('qr')&&q.get('bar')===L.bar&&qrUsados().includes(q.get('qr'))){$('#cmsg').textContent='Você já usou este QR Code. Espere o próximo aparecer na tela do bar (ele muda a cada minuto) e escaneie de novo.';$('#cmsg').className='msg er'}
+          else if(q&&q.get('qr')&&q.get('bar')===L.bar){localStorage.setItem('ponto-qrlido',JSON.stringify({bar:L.bar,cod:q.get('qr'),t:Date.now()}));return true}
+          else{$('#cmsg').textContent=q&&q.get('qr')?'Este QR Code é do ponto de OUTRO estabelecimento. Use o QR da tela deste bar.':'Esse não é o QR Code do ponto. Aponte para o QR Code da tela do bar.';$('#cmsg').className='msg er'}
         }
         await esperar(200);
       }
       return false;
     }catch(e){
-      $('#cmsg').textContent=/Permission|NotAllowed/i.test(e.name+e.message)?'Você não liberou a câmera. Libere nas configurações do navegador, ou abra a câmera normal do celular e aponte para o QR Code do bar.':(e.message||'Erro na câmera');$('#cmsg').className='msg er';
+      $('#cmsg').textContent=/NotFound|Overconstrained/i.test(e.name)?'Não encontrei a câmera deste celular. Abra a câmera normal do celular e aponte para o QR Code do bar.':/NotReadable/i.test(e.name)?'A câmera está sendo usada por outro aplicativo. Feche o outro aplicativo e tente de novo.':/Permission|NotAllowed/i.test(e.name+e.message)?'Você não liberou a câmera. Libere nas configurações do navegador, ou abra a câmera normal do celular e aponte para o QR Code do bar.':(e.message||'Erro na câmera');$('#cmsg').className='msg er';
       await new Promise(ok=>{$('#cCanc').textContent='Voltar';$('#cCanc').onclick=ok});return false;
     }finally{if(st)st.getTracks().forEach(t=>t.stop())}
   }
@@ -418,7 +423,7 @@ async function iniciarFuncionario(){
       ${exigeQR?`<div class="chip ok" style="display:block;text-align:center;margin-top:8px;padding:6px">✅ QR do bar lido — marque agora</div>`:''}
       <p class="sub" style="text-align:center;margin:10px 0 0">Toque no que você vai registrar agora:</p>
       <div class="tipos">${ORDEM.map(k=>`<button data-tipo="${k}" class="${k===sug?'sug':''}"><i>${TIPOS[k][0]}</i>${TIPOS[k][1]}</button>`).join('')}</div>`}</div>
-      <div class="card"><h2>🧾 Minhas marcações</h2><div class="ult">${ult.slice(0,12).map(m=>`<div data-comp="${esc(m.id)}" style="cursor:pointer"><span>${TIPOS[m.tipo][0]} ${TIPOS[m.tipo][1]}${m.pend?' <span class="chip int">enviando</span>':''}${m.off?' <span class="chip mut">sem internet</span>':''}</span><b>${dBR(dia(te(m)))} ${hm(te(m))}</b></div>`).join('')||'<p class="sub">Nenhuma marcação ainda.</p>'}</div>
+      <div class="card"><h2>🧾 Minhas marcações</h2><div class="ult">${ult.slice(0,12).map(m=>`<div data-comp="${esc(m.id)}" style="cursor:pointer"><span>${TIPOS[m.tipo][0]} ${TIPOS[m.tipo][1]}${m.recusada?' <span class="chip er">NÃO registrada</span>':m.pend?' <span class="chip int">não enviada ainda</span>':' <span class="chip ok">☁️ confirmada</span>'}${m.off?' <span class="chip mut">sem internet</span>':''}</span><b>${dBR(dia(te(m)))} ${hm(te(m))}</b></div>`).join('')||'<p class="sub">Nenhuma marcação ainda.</p>'}</div>
       <p class="sub" style="margin-top:8px">Toque numa marcação para ver o comprovante.</p></div>
       <p class="sub" style="text-align:center;color:#d8ccff">Dica: adicione esta página à tela inicial do celular para abrir mais rápido.</p>`);
     const tick=()=>{const n=agora();const r=$('#rel');if(!r)return clearInterval(relogioT);r.textContent=hms(n);$('#reld').textContent=new Date(n).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})};
@@ -432,10 +437,11 @@ async function iniciarFuncionario(){
   }
   async function atualizarMinhas(){
     try{const ym=ymDe(agora());
-      const s=await col('ponto_marcas').where('fid','==',fid).where('ym','in',[ym,ymAnt(ym)]).get();
-      const srv=s.docs.map(d=>({id:d.id,...d.data()})).map(m=>({id:m.id,tipo:m.tipo,te:te(m),off:!!m.off,cod:m.cod,verif:m.verif}));
+      // só o servidor confirma: nunca usa a cópia local do celular (que tem as marcações ainda não enviadas)
+      const s=await col('ponto_marcas').where('fid','==',fid).where('ym','in',[ym,ymAnt(ym)]).get({source:'server'});
+      const srv=s.docs.filter(d=>!d.metadata.hasPendingWrites).map(d=>({id:d.id,...d.data()})).map(m=>({id:m.id,tipo:m.tipo,te:te(m),off:!!m.off,cod:m.cod,verif:m.verif}));
       const pend=fila().map(x=>({...x.d,id:x.id,te:x.d.tDisp,pend:true}));
-      const novo=srv.concat(pend.filter(p=>!srv.some(s=>s.id===p.id)));
+      const novo=srv.concat(pend.filter(p=>!srv.some(s=>s.id===p.id)),minhas.filter(m=>m.recusada&&!srv.some(s=>s.id===m.id)));
       if(JSON.stringify(novo)!==JSON.stringify(minhas)){minhas=novo;localStorage.setItem('ponto-minhas:'+L.bar+':'+fid,JSON.stringify(minhas));if($('#rel'))principal()}
     }catch(e){}
   }
@@ -478,7 +484,7 @@ async function iniciarFuncionario(){
     const id=fs?col('ponto_marcas').doc().id:token(20),tDisp=Math.round(agora());
     const d={fid,nome:func.nome,tipo,uid:cache.uid||(user&&user.uid),tDisp,off:!online,ym:ymDe(tDisp),
       disp:{id:devId,ua:navigator.userAgent.replace(/\s*\(KHTML.*$/,'').slice(0,90)},verif,geo};
-    if(qr){d.qr=qr.cod;localStorage.removeItem('ponto-qrlido')} // cada marcação pede uma leitura nova
+    if(qr){d.qr=qr.cod;localStorage.removeItem('ponto-qrlido');localStorage.setItem(usadosK,JSON.stringify(qrUsados().concat(qr.cod).slice(-50)))} // cada marcação pede uma leitura nova
     d.cod=(await sha([id,fid,tipo,tDisp].join('|'))).slice(0,10).toUpperCase();
     setFila(fila().concat({id,d,q:Date.now()}));
     minhas.push({id,tipo,te:tDisp,off:!online,cod:d.cod,pend:true,verif});localStorage.setItem('ponto-minhas:'+L.bar+':'+fid,JSON.stringify(minhas));
@@ -494,9 +500,18 @@ async function iniciarFuncionario(){
         const d={...it.d};
         // se ficou presa por mais de 4 min, vai como "sem internet" (com o horário do celular)
         if(!d.off&&Date.now()-it.q>4*60000)d.off=true;
-        try{await tm(ref.set({...d,t:FV().serverTimestamp()}),15000);ok=true}
-        catch(e){if(/permission|PERMISSION|exists/i.test((e.code||'')+e.message)){try{const g=await tm(ref.get(),8000);ok=g.exists}catch(_){}}}
+        let recusa=false;
+        try{
+          const b=fs.batch();b.set(ref,{...d,t:FV().serverTimestamp()});
+          if(d.qr)b.set(col('ponto_qruso').doc(d.qr+'_'+d.fid),{fid:d.fid,qr:d.qr,marca:it.id,t:FV().serverTimestamp()});
+          await tm(b.commit(),15000);ok=true}
+        catch(e){if(/permission/i.test((e.code||'')+e.message)){try{const g=await tm(ref.get({source:'server'}),8000);ok=g.exists;recusa=!g.exists}catch(e2){if(/permission/i.test((e2.code||'')+e2.message))recusa=true}}} // marcação que não existe também não pode ser lida: recusada
         if(ok){setFila(fila().filter(x=>x.id!==it.id));const m=minhas.find(x=>x.id===it.id);if(m){delete m.pend;m.off=d.off}}
+        else if(recusa){
+          // o servidor recusou de vez (QR vencido, já usado, de outro bar, link desativado…): não fica preso na fila
+          setFila(fila().filter(x=>x.id!==it.id));const m=minhas.find(x=>x.id===it.id);
+          if(m){delete m.pend;m.recusada=true;m.motivo=d.qr?'O servidor recusou: QR Code vencido, já usado ou que não é deste bar. Escaneie o QR da tela do bar e marque de novo.':'O servidor recusou a marcação (link desativado ou fora das regras). Fale com o gestor.'}
+        }
         else break;
       }
       localStorage.setItem('ponto-minhas:'+L.bar+':'+fid,JSON.stringify(minhas));
@@ -507,10 +522,12 @@ async function iniciarFuncionario(){
   setInterval(()=>{if(navigator.onLine)enviarFila()},30000);
   function comprovante(m,novo){
     if(!m)return principal();
-    tela(`<div class="card"><div style="text-align:center">${novo?'<div style="font-size:46px">✅</div><h2>Ponto registrado!</h2>':'<h2>🧾 Comprovante</h2>'}</div>
+    if(m.recusada)return tela(`<div class="card" style="text-align:center"><div style="font-size:46px">❌</div><h2>Ponto NÃO registrado</h2><p class="sub">${esc(m.motivo||'')}</p>
+      <p class="sub">${TIPOS[m.tipo][1]} · ${dBR(dia(te(m)))} ${hms(te(m))}</p><button class="btn" id="cpOk">Voltar</button></div>`),$('#cpOk').onclick=()=>principal();
+    tela(`<div class="card"><div style="text-align:center">${novo?(m.pend?'<div style="font-size:46px">⏳</div><h2>Marcação guardada no celular</h2><p class="sub" style="color:#b45309;font-weight:700">AINDA NÃO FOI ENVIADA ao servidor. Ela vai sozinha quando a internet voltar — não precisa marcar de novo. Confira depois em "Minhas marcações".</p>':'<div style="font-size:46px">✅</div><h2>Ponto registrado!</h2><p class="sub">Confirmado pelo servidor.</p>'):'<h2>🧾 Comprovante</h2>'}</div>
       <div class="compr"><div class="sub" style="margin:0">BAR CONECT · PONTO DIGITAL</div><b>${TIPOS[m.tipo][0]} ${TIPOS[m.tipo][1]}</b>
       <div style="font-size:30px;font-weight:800;margin:4px 0">${hms(te(m))}</div><div>${new Date(te(m)).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}</div>
-      <div class="sub" style="margin:8px 0 0">${esc(func.nome)} · código <b>${esc(m.cod||'')}</b><br>${m.pend?'⏳ Guardada no celular, será enviada quando houver internet':'☁️ Registrada no servidor'}${m.off?' · horário do celular (sem internet)':''}<br>Verificação: ${m.verif?(m.verif.m==='pin'?'PIN':'rosto')+(m.verif.ok===false?' (não confirmada — revisão do gestor)':' ✓'):'—'}</div></div>
+      <div class="sub" style="margin:8px 0 0">${esc(func.nome)} · código <b>${esc(m.cod||'')}</b><br>${m.pend?'⏳ Guardada no celular — ainda não enviada':'☁️ Registrada e confirmada pelo servidor'}${m.off?' · horário original do celular (marcada sem internet)':''}<br>Verificação: ${m.verif?(m.verif.m==='pin'?'PIN':'rosto')+(m.verif.ok===false?' (não confirmada — revisão do gestor)':' ✓'):'—'}</div></div>
       <button class="btn sec" id="cpComp">Compartilhar comprovante</button><button class="btn" id="cpOk">Voltar</button></div>`);
     $('#cpOk').onclick=()=>principal();
     $('#cpComp').onclick=()=>{const t=`🧾 Comprovante de ponto — ${func.nome}\n${TIPOS[m.tipo][1]}: ${dBR(dia(te(m)))} às ${hms(te(m))}\nCódigo: ${m.cod}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);alert('Comprovante copiado.')}};
@@ -612,19 +629,19 @@ async function iniciarDono(){
         return `<div class="pessoa"><div class="av">${esc(iniciais(x.f.nome))}</div><div class="n"><b>${esc(x.f.nome)}</b><small>${esc(x.f.cargo||'')}${x.p?' · previsto '+hm(x.p.ent):''}${tl?'<br>'+tl:''}${j&&j.aberta&&j.parcial!=null?' · '+dur(j.parcial)+' trabalhadas':''}</small></div><span class="chip ${x.st[0]}">${esc(x.st[1])}</span></div>`}).join(''):'<p class="sub">Nenhum funcionário cadastrado. Vá em 👥 Funcionários.</p>'}</div>
       ${pend.length?`<div class="card"><h2>⚠️ Pendências e avisos</h2>${pend.map(({f,j})=>`<div class="pessoa"><div class="n"><b>${esc(f.nome)} · ${dBR(j.dia)}</b><small>${[...j.pend,...(j.avisos||[])].join(' · ')}</small></div><button class="mini" data-vercad="${f.id}" data-ym="${j.dia.slice(0,7)}">Abrir</button></div>`).join('')}</div>`:''}`;
     $$('[data-vercad]').forEach(b=>b.onclick=()=>{cadF=b.dataset.vercad;cadYM=b.dataset.ym;aba='caderno';draw(true)});
-    $('#abrirQR').onclick=telaQR;
+    $('#abrirQR').onclick=()=>telaQR(true);
   }
   /* ----- 📲 QR Code do ponto: fica aberto numa tela do bar e muda a cada minuto.
      Cada código é gravado no servidor (ponto_qr) e a marcação só é aceita com um código
      criado perto da hora dela — foto antiga do QR não serve. ----- */
-  async function telaQR(){
+  async function telaQR(cheia){
     if($('#telaqr'))return;
     const el=document.createElement('div');el.className='telaqr';el.id='telaqr';
+    document.body.appendChild(el);if(cheia){try{el.requestFullscreen().catch(()=>{})}catch(e){}}
     el.innerHTML=`<div style="font-weight:800;font-size:clamp(20px,3.6vh,30px)">⏱️ PONTO DIGITAL — escaneie para marcar</div>
-      <div id="qrImg"><p class="sub">Gerando o código…</p></div><div class="rq" id="qrRel">--:--:--</div>
+      <div id="qrImg"><p class="sub">Gerando o código…</p></div><div class="rq" id="qrRel">--:--:--</div><div class="sub" id="qrProx" style="margin:0"></div>
       <div class="sub" id="qrMsg" style="max-width:640px;margin:0">Abra o seu link do ponto e toque em <b>Escanear QR Code do bar</b> (ou aponte a câmera do celular). O código muda a cada minuto.</div>
       <div class="row" style="justify-content:center"><button class="mini" id="qrTela">⛶ Tela cheia</button><button class="mini" id="qrFechar">✕ Fechar</button></div>`;
-    document.body.appendChild(el);
     if(typeof qrcode==='undefined')await loadScript('vendor/qrcode.js').catch(()=>{});
     let vivo=true,lock=null,prox=0;
     const pedirLock=async()=>{try{if(navigator.wakeLock&&document.visibilityState==='visible')lock=await navigator.wakeLock.request('screen')}catch(e){}};pedirLock();
@@ -637,14 +654,14 @@ async function iniciarDono(){
     async function novo(){
       const cod=token(24);
       try{await tm(col('ponto_qr').doc(cod).set({t:FV().serverTimestamp(),por:eu}),12000,'sem conexão')}
-      catch(e){$('#qrMsg').innerHTML='<b style="color:#b91c1c">⚠️ Sem internet nesta tela: o QR Code não está valendo. Verifique a conexão.</b>';prox=Date.now()+10000;return}
+      catch(e){$('#qrImg').innerHTML='<div style="font-size:90px">📡</div>';$('#qrMsg').innerHTML='<b style="color:#b91c1c">⚠️ '+(/permission/i.test((e.code||'')+e.message)?'O servidor não aceitou o QR Code. Publique as regras novas do Firebase (regras.html).':'Sem internet nesta tela: nenhum QR Code está valendo. Verifique a conexão — tento de novo sozinho.')+'</b>';prox=Date.now()+10000;return}
       if(!vivo)return;
       const u=SITE+'ponto.html#bar='+encodeURIComponent(codigo)+'&qr='+cod;
       try{const q=qrcode(0,'M');q.addData(u);q.make();$('#qrImg').innerHTML=q.createImgTag(8,8)}catch(e){}
       $('#qrMsg').innerHTML='Abra o seu link do ponto e toque em <b>Escanear QR Code do bar</b> (ou aponte a câmera do celular). O código muda a cada minuto.';
       prox=Date.now()+60000;
     }
-    const it=setInterval(()=>{if(!vivo)return;const r=$('#qrRel');if(r)r.textContent=hms(agora());if(Date.now()>=prox){prox=Date.now()+15000;novo()}},1000);
+    const it=setInterval(()=>{if(!vivo)return;const r=$('#qrRel');if(r)r.textContent=hms(agora());const px=$('#qrProx');if(px)px.textContent=prox>Date.now()?'novo código em '+Math.ceil((prox-Date.now())/1000)+' s':'';if(Date.now()>=prox){prox=Date.now()+15000;novo()}},1000);
   }
 
   /* ----- 📒 Caderno de ponto: por funcionário e por dia ----- */
@@ -755,8 +772,9 @@ async function iniciarDono(){
         ${l?(l.uid?'🔗 link em uso':'🔗 link enviado, ainda não aberto')+' · vale até '+new Date(l.exp).toLocaleDateString('pt-BR'):'<b style="color:var(--er)">sem link ativo</b>'} · ${b?(b.tipo==='pin'?'🔢 PIN':'🙂 rosto')+' cadastrado':'cadastro pendente'}</small></div>
         <div class="row" style="flex:none;flex-direction:column;gap:4px"><button class="mini" data-link="${f.id}">🔗 Link</button><button class="mini" data-edit="${f.id}">✏️ Editar</button></div></div>`}).join(''):'<p class="sub">Nenhum funcionário cadastrado.</p>'}</div>
       ${des.length?`<details class="card"><summary><b>Desligados (${des.length})</b></summary>${des.map(f=>`<div class="pessoa"><div class="n"><b>${esc(f.nome)}</b><small>histórico preservado</small></div><button class="mini" data-reat="${f.id}">Reativar</button></div>`).join('')}</details>`:''}
-      <div class="card"><h2>⚙️ Regras do ponto</h2><label>Tolerância de atraso e de hora extra (minutos)</label><input type="number" id="cfTol" min="0" max="30" value="${CFG.tol??10}">
-      <label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="cfQr" style="width:auto" ${CFG.qr?'checked':''}> <span>📲 <b>Só marcar dentro do bar</b>: o funcionário precisa escanear o QR Code que fica na tela do bar (muda a cada minuto)</span></label>
+      <div class="card"><h2>⚙️ Regras do ponto</h2><label>Tolerância de atraso e de hora extra (minutos)</label><input type="number" id="cfTol" min="0" max="30" value="${CFG.tol??10}" ${c.dono?'':'disabled'}>
+      ${c.dono?'':'<p class="sub" style="margin-top:8px">🔒 Só o dono muda as regras do ponto.</p>'}
+      <label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="cfQr" style="width:auto" ${CFG.qr?'checked':''} ${c.dono?'':'disabled'}> <span>📲 <b>Só marcar dentro do bar</b>: o funcionário precisa escanear o QR Code que fica na tela do bar (muda a cada minuto)</span></label>
       <button class="btn sec" id="cfQrAbrir">Abrir o QR Code na tela do bar</button>
       <p class="sub" style="margin-top:8px">🔐 Privacidade: o rosto é verificado no celular do funcionário e o dado dele fica só lá, criptografado; nenhuma foto é guardada. No servidor ficam as marcações (guardadas por no mínimo 5 anos, como pede a legislação trabalhista) e o registro do consentimento. Ao desligar um funcionário, o link é desativado e o dado do rosto é apagado do celular dele.</p></div>`;
     $('#fNovo').onclick=()=>editar(null);$('#fEq').onclick=puxarEquipe;
@@ -764,8 +782,8 @@ async function iniciarDono(){
     $$('[data-link]').forEach(b=>b.onclick=()=>janelaLink(FUN.find(f=>f.id===b.dataset.link)));
     $$('[data-reat]').forEach(b=>b.onclick=()=>col('ponto_func').doc(b.dataset.reat).update({ativo:true}));
     $('#cfTol').onchange=e=>col('ponto_cfg').doc('geral').set({tol:Math.max(0,Math.min(30,+e.target.value||0))},{merge:true});
-    $('#cfQr').onchange=e=>col('ponto_cfg').doc('geral').set({qr:e.target.checked},{merge:true}).then(()=>{if(e.target.checked&&confirm('Pronto! Agora o ponto só funciona com o QR Code do bar. Abrir o QR Code nesta tela agora?'))telaQR()});
-    $('#cfQrAbrir').onclick=telaQR;
+    $('#cfQr').onchange=e=>col('ponto_cfg').doc('geral').set({qr:e.target.checked},{merge:true}).then(()=>{if(e.target.checked&&confirm('Pronto! Agora o ponto só funciona com o QR Code do bar. Abrir o QR Code nesta tela agora?'))telaQR(true)}).catch(er=>{alert('Não salvou: '+(er.code||er.message));draw(true)});
+    $('#cfQrAbrir').onclick=()=>telaQR(true);
   }
   function editar(f,nomeSug){
     const x=f||{nome:nomeSug||'',cargo:'',dias:[2,3,4,5,6],ent:'18:00',sai:'02:00',int:60,escala:'',folgas:[],banco:false,geo:false};

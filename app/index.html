@@ -117,16 +117,25 @@ nav button:active{background:rgba(255,255,255,.08)}
 .assinatura b{color:#7c3aed}
 /* 🖥️ Computador (tela larga): menu na lateral esquerda e telas mais largas. No celular nada muda. */
 @media (min-width:900px){
-  body{display:grid!important;grid-template-columns:220px 1fr;grid-template-rows:auto 1fr;grid-template-areas:"topo topo" "menu tela"}
+  body{display:grid!important;grid-template-columns:200px 1fr;grid-template-rows:auto 1fr;grid-template-areas:"topo topo" "menu tela"}
   body:has(#nav[hidden]){grid-template-columns:1fr;grid-template-areas:"topo" "tela"}
-  .marca{grid-area:topo;padding:10px 22px}.marca img{height:40px}.marca span{font-size:15px}
+  .marca{grid-area:topo;padding:6px 18px}.marca img{height:32px}.marca span{font-size:13px;margin-left:auto}
+  #telaCheia{display:inline-flex!important}
+  .painel{zoom:.92}
   .frames{grid-area:tela;min-height:0}
-  #nav{grid-area:menu;display:flex!important;flex-direction:column;gap:4px;padding:16px 10px;border-radius:0;box-shadow:4px 0 18px rgba(15,16,24,.18);overflow:auto}
-  #nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:15px;text-align:left;cursor:pointer;position:relative}
+  #nav[hidden]{display:none!important}
+  #nav:not([hidden]){display:flex!important}
+  #nav{grid-area:menu;flex-direction:column;gap:4px;padding:16px 10px;border-radius:0;box-shadow:4px 0 18px rgba(15,16,24,.18);overflow:auto}
+  #nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 14px;font-size:14px;text-align:left;cursor:pointer;position:relative}
   #nav button span{font-size:22px;width:28px;text-align:center}
   #nav button:hover{background:rgba(255,255,255,.07);color:#fff}
   .painel{max-width:860px;padding:32px 32px 40px}
 }
+@media (min-width:900px){
+  body:has(#nav[hidden]) .frames{background:radial-gradient(1200px 700px at 50% 30%,#5b21b6 0%,#2e0a52 45%,#12051f 100%)}
+  #entrar.painel{max-width:480px;height:auto;max-height:calc(100% - 48px);top:50%;bottom:auto;transform:translateY(-50%);background:#fff;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.45);padding:36px 40px 32px}
+}
+@media (min-width:900px) and (prefers-color-scheme:dark){#entrar.painel{background:#1a1b27}}
 @media (min-width:1500px){body{grid-template-columns:250px 1fr}.painel{max-width:980px}}
 </style>
 <script src="firebase-config.js"></script>
@@ -170,12 +179,13 @@ nav button:active{background:rgba(255,255,255,.08)}
   el.addEventListener('click',sair);setTimeout(sair,6200*v)})();
 </script>
 <input type="file" id="cardCam" accept="image/*" capture="environment" hidden onchange="fotoCardapioEscolhida(event)"><input type="file" id="cardGal" accept="image/*" multiple hidden onchange="fotoCardapioEscolhida(event)">
-<header class="marca" id="marca"><img src="icons/logo-horizontal.png" alt="Bar Conect"><span id="marcaAba"></span></header>
+<header class="marca" id="marca"><img src="icons/logo-horizontal.png" alt="Bar Conect"><span id="marcaAba"></span><button id="telaCheia" type="button" title="Tela cheia (F11)" style="display:none;align-items:center;gap:6px;margin-left:14px;padding:7px 12px;border:1px solid rgba(252,211,77,.4);border-radius:10px;background:rgba(255,255,255,.06);color:#fcd34d;font:600 13px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer">⛶ Tela cheia</button></header>
 <div class="frames">
   <iframe id="f-caixa" title="Caixa bar" data-src="caixa.html"></iframe>
   <iframe id="f-portaria" title="Portaria do Bar" data-src="portaria.html"></iframe>
   <iframe id="f-estoque" title="Estoque do Bar" data-src="estoque.html"></iframe>
   <iframe id="f-cardapio" title="Cardápio e vendas" data-src="cardapio.html"></iframe>
+  <iframe id="f-ponto" title="Ponto Digital" data-src="ponto.html"></iframe>
 
   <form class="painel" id="entrar">
     <h1>🍸 Bar Conect</h1>
@@ -256,6 +266,7 @@ nav button:active{background:rgba(255,255,255,.08)}
   <button data-tab="precos"><span>💲</span>Preços</button>
   <button data-tab="foto"><span>📸</span>Foto</button>
   <button data-tab="equipe" hidden><span>🔓</span>Equipe</button>
+  <button data-tab="ponto"><span>⏱️</span>Ponto</button>
   <button data-tab="ajustes"><span>⚙️</span>Ajustes</button>
 </nav>
 <script>
@@ -280,7 +291,7 @@ function abrir(t){
   if(ABAS&&!ABAS.includes(t))t=ABAS[0];
   if(t==='ajustes'&&window.__barFerramentasAtualizar)setTimeout(window.__barFerramentasAtualizar,50);
   if(t==='ajustes')setTimeout(mostrarDono,60);
-  const nomes={caixa:'Caixa',portaria:modoAtual()==='lanchonete'?'Delivery':'Portaria',estoque:'Estoque',cardapio:'Cardápio',precos:'Preços',foto:'Fechamento',backup:'Backup',equipe:'Equipe',ajustes:'Ajustes'};if(t==='equipe')setTimeout(mostrarEquipe,30);const ma=document.getElementById('marcaAba');if(ma)ma.textContent=nomes[t]||'';
+  const nomes={caixa:'Caixa',portaria:modoAtual()==='lanchonete'?'Delivery':'Portaria',estoque:'Estoque',cardapio:'Cardápio',precos:'Preços',foto:'Fechamento',backup:'Backup',equipe:'Equipe',ponto:'Ponto',ajustes:'Ajustes'};if(t==='equipe')setTimeout(mostrarEquipe,30);const ma=document.getElementById('marcaAba');if(ma)ma.textContent=nomes[t]||'';
   if(t==='precos'&&window.__barPrecosAtualizar)setTimeout(window.__barPrecosAtualizar,50);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   document.querySelectorAll('iframe,.painel').forEach(f=>f.classList.toggle('on',f.id==='f-'+t));
@@ -715,5 +726,15 @@ else if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serv
 <script src="demo.js"></script>
 <script src="guia.js"></script>
 <script>(function(){const a=document.getElementById('f-ajustes');if(!a)return;const d=document.createElement('p');d.className='assinatura';d.innerHTML='desenvolvedor <b>Sanka Brunelli</b>';a.appendChild(d)})();</script>
+<script>
+/* ⛶ Tela cheia no computador (no app do Windows o F11 faz o mesmo) */
+(function(){const b=document.getElementById('telaCheia');if(!b)return;
+  const atual=()=>document.fullscreenElement;
+  const txt=()=>{b.textContent=atual()?'🗗 Sair da tela cheia':'⛶ Tela cheia'};
+  b.onclick=()=>{try{atual()?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+  document.addEventListener('fullscreenchange',txt);
+  document.addEventListener('keydown',e=>{if(e.key==='F11'&&document.documentElement.requestFullscreen){e.preventDefault();b.click()}});
+})();
+</script>
 </body>
 </html>

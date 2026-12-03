@@ -26,6 +26,7 @@ function criar() {
   w.webContents.on('before-input-event', (e, i) => {
     if (i.type !== 'keyDown') return;
     if (i.key === 'F5') w.webContents.reload();
+    if (i.key === 'F11') { e.preventDefault(); w.setFullScreen(!w.isFullScreen()); }
     if (i.control && (i.key === '=' || i.key === '+')) w.webContents.setZoomLevel(w.webContents.getZoomLevel() + 0.5);
     if (i.control && i.key === '-') w.webContents.setZoomLevel(w.webContents.getZoomLevel() - 0.5);
     if (i.control && i.key === '0') w.webContents.setZoomLevel(0);

@@ -66,7 +66,9 @@ button.neg{color:var(--neg)}
 @media (min-width:800px){#app{max-width:1040px!important;padding-left:28px!important;padding-right:28px!important}}
 @media (min-width:1400px){#app{max-width:1200px!important}}
 /* tela bem larga: duas colunas, como programa de computador */
-@media (min-width:900px){#app{max-width:1400px!important;column-count:2;column-gap:26px;column-fill:balance}#app>*{break-inside:avoid;-webkit-column-break-inside:avoid}#app>h2{break-after:avoid}}
+@media (min-width:760px){#app{max-width:1400px!important;column-count:2;column-gap:26px;column-fill:balance}#app>*{break-inside:avoid;-webkit-column-break-inside:avoid}#app>h2{break-after:avoid}}
+/* computador: tudo um pouco mais compacto, com cara de programa e não de celular */
+@media (min-width:760px) and (pointer:fine){html{zoom:.9}}
 </style>
 </head>
 <body>

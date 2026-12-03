@@ -58,6 +58,12 @@ label{font-size:13px;color:var(--mut);flex:1}
   </div>
 
   <div id="cats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"></div>
+  <div class="card" id="claBox" style="border:2px solid #a855f7">
+    <div class="row" style="justify-content:space-between;align-items:center"><b>👑 Pessoas do Clã</b><button class="link" id="claEditar" hidden>✏️ Cadastrar</button></div>
+    <div class="sub" id="claSub" style="margin:4px 0 8px">Toque no nome quando a pessoa chegar: lança +1 Clã (grátis) com o nome.</div>
+    <div id="claLista" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    <div id="claCad" hidden style="margin-top:10px"><div class="row"><input id="claNome" maxlength="26" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Nome da pessoa do Clã" style="flex:1;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" id="claAdd" style="width:auto;margin:0;padding:10px 14px">➕</button></div><div class="msg" id="claMsg"></div></div>
+  </div>
   <div class="card" id="casa" style="border:2px solid var(--bd)">
     <div class="grid ver" hidden style="margin-top:0"><div><b id="cEnt">0</b><span>Entraram</span></div><div><b id="cSai">0</b><span>Saíram</span></div><div><b id="cDentro" style="color:var(--ac)">0</b><span>Dentro agora</span></div></div>
     <div class="row" style="margin-top:10px"><button class="big" id="saida" style="background:#334155;color:#fff">🚶 +1 Saída<small>não mexe no dinheiro</small></button></div>
@@ -172,6 +178,7 @@ const cent=v=>Math.round((Number(String(v??0).replace(',','.'))||0)*100);
 const soma=a=>a.reduce((s,e)=>s+cent(e.valor),0)/100;
 // A noite vira só às 6h da manhã, para o movimento depois da meia-noite contar na mesma noite
 const noiteDe=t=>new Date(t-6*3600e3).toLocaleDateString("sv-SE");
+let cla=[],claCad=false;
 let db=null,precos={turista:0,morador:0,clan:0,lista:0},ents=[],pg="dinheiro",noite=noiteDe(Date.now()),ver=noiteDe(Date.now()),unsub=null,unsubLog=null,logs=[],owner=false,me='',saidas=[],unsubSai=null,tudo=false;
 const vt=()=>owner||tudo; // vê a portaria toda (dono, ou equipe quando o dono libera)
 const preco=k=>k==="clan"?0:(Number(precos[k])||0);
@@ -183,6 +190,9 @@ function render(){
   $("#pgs").innerHTML=PGS.map(([k,n])=>`<button data-pg="${k}" class="${k===pg?"on":""}" aria-pressed="${k===pg}"><i>${PGI[k]}</i>${n}</button>`).join("");
   $("#pgSel").innerHTML="Próximas entradas em <b>"+PGI[pg]+" "+(PGS.find(x=>x[0]===pg)||[0,""])[1]+"</b>";
   $("#cats").innerHTML=CATS.map(([k,n])=>`<button class="big" data-cat="${k}">+1 ${n}<small>${(pg==="cortesia"||k==="clan"||(k==="lista"&&!preco(k)))?"Grátis":brl(preco(k))}${k==="lista"?" · com nome":""}</small></button>`).join("");
+  {const dentro=new Set(ents.filter(e=>e.cat==="clan"&&e.nome).map(e=>e.nome.toLowerCase()));
+    $("#claEditar").hidden=!owner;$("#claEditar").textContent=claCad?"✅ Pronto":"✏️ Cadastrar";$("#claCad").hidden=!claCad;
+    $("#claLista").innerHTML=cla.length?cla.map(n=>{const ja=dentro.has(n.toLowerCase());return `<button data-cla="${escN(n)}" style="padding:10px 12px;border-radius:999px;border:2px solid ${ja?"#22c55e":"#a855f7"};background:${ja?"#dcfce7":"var(--bg)"};color:${ja?"#166534":"var(--tx)"};font-weight:700;font-size:15px">${ja?"✅ ":"👑 "}${escN(n)}${claCad?' <span data-clatira="'+escN(n)+'" style="color:#dc2626;margin-left:4px">✕</span>':""}</button>`}).join(""):`<span class="sub">${owner?"Nenhum nome ainda. Toque em ✏️ Cadastrar.":"O dono ainda não cadastrou as pessoas do Clã."}</span>`}
   const tot=soma(ents);
   $("#total").textContent=brl(tot)+" · "+ents.length+" pessoas";
   {const sa=saidas.length;$("#cEnt").textContent=ents.length;$("#cSai").textContent=sa;$("#cDentro").textContent=Math.max(0,ents.length-sa);
@@ -331,13 +341,20 @@ document.addEventListener("click",async ev=>{
   const t=ev.target.closest("button");if(!t)return;
   if(t.dataset.pg){pg=t.dataset.pg;render();return}
   if(t.id==="listaCancela"){$("#listaBox").hidden=true;return}
+  if(t.id==="claEditar"){claCad=!claCad;render();if(claCad)setTimeout(()=>$("#claNome").focus(),50);return}
+  if(t.id==="claAdd"||(t.dataset.cla&&claCad&&ev.target.dataset.clatira)){if(!db)return;
+    let l=[...cla];if(t.id==="claAdd"){const n=$("#claNome").value.trim().replace(/\s+/g," ").slice(0,26);if(!n){$("#claNome").focus();return}if(l.some(x=>x.toLowerCase()===n.toLowerCase())){$("#claMsg").textContent=n+" já está na lista.";return}l.push(n);$("#claNome").value="";$("#claMsg").textContent="✅ "+n+" cadastrado."}
+    else{const n=ev.target.dataset.clatira;if(!conf("clatira"+n,"Tirar "+n+" do Clã?"))return;l=l.filter(x=>x!==n)}
+    l.sort((a,b)=>a.localeCompare(b,"pt-BR"));try{await db.doc("config/cla").set({nomes:l,t:Date.now()})}catch(e){$("#claMsg").textContent="Só o dono cadastra o Clã."}return}
+  if(t.dataset.cla&&claCad)return;
   if(t.id==="qrShare"){const u=linkPortaria();try{if(navigator.share){await navigator.share({title:"Portaria do Bar",text:"Abra a portaria do bar:",url:u});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(u);$("#qrMsg").textContent="✅ Link copiado. Cole no WhatsApp para mandar."}catch(e){$("#qrMsg").textContent="Copie o link acima e mande para a pessoa."}return}
   if(t.id==="qrBtn"){const b=$("#qrBox");b.hidden=!b.hidden;if(!b.hidden){try{const qr=qrcode(0,"M");const L=linkPortaria();qr.addData(L);$("#qrLink").textContent=L;qr.make();$("#qrImg").innerHTML=qr.createImgTag(6,0);const im=$("#qrImg img");im.style.width="220px";im.style.height="220px";im.style.imageRendering="pixelated";b.dataset.ok=1}catch(e){$("#qrImg").textContent="Não foi possível gerar o QR Code."}}return}
   if(!db){$("#status").textContent="Sem conexão com o banco de dados. Abra o link pelo Claude.";return}
   try{
-    if(t.dataset.cat||t.id==="listaOk"){
+    if(t.dataset.cat||t.id==="listaOk"||t.dataset.cla){
       if(ver!==noite){$("#status").textContent="Você está vendo outra noite. Escolha a data de hoje para lançar entradas.";return}
-      const cat=t.dataset.cat||"lista";let nome="";
+      const cat=t.dataset.cla?"clan":(t.dataset.cat||"lista");let nome=t.dataset.cla||"";
+      if(t.dataset.cla&&ents.some(e=>e.cat==="clan"&&(e.nome||"").toLowerCase()===nome.toLowerCase())&&!conf("cla2"+nome,nome+" já entrou hoje. Lançar de novo?"))return;
       if(cat==="lista"){
         if(t.dataset.cat){$("#listaBox").hidden=false;$("#listaNome").value="";$("#listaNome").focus();return}
         nome=$("#listaNome").value.trim().replace(/\s+/g," ").slice(0,60);
@@ -398,7 +415,7 @@ document.addEventListener("click",async ev=>{
   // ---------- 🔴 AO VIVO que não cai ----------
   // Se a ligação cair (internet oscilando, app em segundo plano), religa sozinho e tenta de novo
   // em alguns segundos. Ao voltar para o app ou a internet voltar, religa na hora.
-  let unsubCfg=null,unsubAc=null,tentativa=0,religaT=null,tudoNegado=false,ultimoAoVivo=0;
+  let unsubCfg=null,unsubAc=null,unsubCla=null,tentativa=0,religaT=null,tudoNegado=false,ultimoAoVivo=0;
   const aoVivo=()=>{tentativa=0;ultimoAoVivo=Date.now();clearTimeout(timer);$("#status").textContent=NUVEM_BAR?"● Ao vivo · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"📱 Salvo neste celular"};
   const falhou=e=>{
     // equipe com "vê tudo" ligado mas o Firebase ainda não deixa (regras não publicadas): volta a ver só o que lançou
@@ -421,6 +438,7 @@ document.addEventListener("click",async ev=>{
     unsubCfg=db.doc("config/precos").onSnapshot(s=>{const d=s.exists&&s.data();if(d)precos={turista:d.turista||0,morador:d.morador||0,clan:d.clan||0,lista:d.lista||0};window.__precosPortaria=precos;
       if(doLink&&(doLink.turista!==precos.turista||doLink.morador!==precos.morador||(doLink.lista||0)!==precos.lista)){const v={turista:doLink.turista,morador:doLink.morador,clan:0,lista:doLink.lista||0};doLink=null;db.doc("config/precos").set(v).catch(()=>{})}
       render()},falhou);
+    if(unsubCla)unsubCla();unsubCla=db.doc("config/cla").onSnapshot(s=>{cla=(s.exists&&Array.isArray(s.data().nomes))?s.data().nomes:[];render()},e=>{});
     // 👥 chave do dono: equipe vê a portaria toda
     unsubAc=db.doc("config/acesso").onSnapshot(s=>{const t=!!(s.exists&&s.data().tudo);if(t!==tudo){tudo=t;tudoNegado=false;if(!owner){ents=[];saidas=[];sub()}render()}},e=>{});
     sub();

@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regras Bar Conect</title>
+<style>body{font-family:system-ui;background:#14101f;color:#eee;margin:0;padding:16px}button,a.b{display:block;width:100%;box-sizing:border-box;padding:16px;margin:10px 0;border:0;border-radius:12px;font-size:18px;font-weight:700;text-align:center;text-decoration:none;color:#fff;background:linear-gradient(90deg,#7b3fe4,#c13fe4)}a.b{background:#2a6df4}ol{line-height:1.7}textarea{width:100%;height:160px;background:#000;color:#9f9;font-size:11px;border-radius:8px}#ok{color:#7f7;font-weight:700;text-align:center}</style></head><body>
+<h2>Atualizar regras do Bar Conect</h2><ol><li>Toque em <b>1. COPIAR REGRAS</b>.</li><li>Toque em <b>2. ABRIR FIREBASE</b>.</li><li>Apague tudo que está lá, cole e toque em <b>Publicar</b>.</li></ol>
+<button id="c">1. COPIAR REGRAS</button><div id="ok"></div>
+<a class="b" href="https://console.firebase.google.com/project/bar-conect/firestore/rules" target="_blank">2. ABRIR FIREBASE</a>
+<textarea id="t" readonly>rules_version = &#x27;2&#x27;;
+// Regras do Firestore para o aplicativo do bar.
+// Cole este texto no Console do Firebase: Firestore Database → Regras → Publicar.
+//
+// Quem é dono: quem criou o código do bar, ou quem foi liberado com o PIN do dono.
+// A Portaria (pessoa liberada pelo dono com a função Portaria) só consegue:
+//   - ler os valores da entrada;
+//   - lançar entradas e saídas em nome dela;
+//   - ver e desfazer as entradas e saídas que ela mesma lançou.
+// Faturamento, lançamentos do dia, Caixa, Estoque, Cardápio e histórico: só o dono.
+//
+// Funções (o dono cria um PIN para cada uma em ⚙️ Ajustes; a pessoa digita o PIN no celular dela):
+//   - Gerente: tudo, menos trocar os PINs e liberar pessoas;
+//   - Caixa: só o Cardápio (vender, comandas) e a baixa do estoque das vendas;
+//   - Estoque: só o Estoque;
+//   - Portaria: só a Portaria.
+// Ninguém entra sem o dono liberar: quem digita o código do bar manda um pedido (pedidos/{uid})
+// e o dono escolhe a função da pessoa. No fechamento (🔒 trancar o dia) todo mundo perde o acesso.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function eu() { return request.auth.uid; }
+    function dono(codigo) {
+      return logado() &amp;&amp; (
+        get(/databases/$(database)/documents/bares/$(codigo)).data.dono == eu()
+        || exists(/databases/$(database)/documents/bares/$(codigo)/donos/$(eu()))
+        || (exists(/databases/$(database)/documents/bares/$(codigo)/acesso/donos)
+            &amp;&amp; eu() in get(/databases/$(database)/documents/bares/$(codigo)/acesso/donos).data.get(&#x27;uids&#x27;, []))
+      );
+    }
+    // 👥 Equipe. Função da pessoa neste bar: bares/{codigo}/funcoes/{uid}
+    //   { f: &#x27;gerente&#x27; | &#x27;caixa&#x27; | &#x27;estoque&#x27; | &#x27;portaria&#x27;, fixo: bool, turno: número }
+    // Acesso TEMPORÁRIO vale só no expediente em que foi liberado: o 🔒 Trancar o dia aumenta o
+    // número do expediente (equipe_turno/atual.n) e, na mesma hora, o servidor deixa de aceitar
+    // quem é temporário. FIXO continua até o dono revogar.
+    function fun(codigo) { return /databases/$(database)/documents/bares/$(codigo)/funcoes/$(eu()); }
+    function turnoN(codigo) {
+      return exists(/databases/$(database)/documents/bares/$(codigo)/equipe_turno/atual)
+        ? get(/databases/$(database)/documents/bares/$(codigo)/equipe_turno/atual).data.n : 0;
+    }
+    function ativo(codigo) {
+      return exists(fun(codigo)) &amp;&amp; (get(fun(codigo)).data.get(&#x27;fixo&#x27;, false) == true
+        || get(fun(codigo)).data.get(&#x27;turno&#x27;, 0) == turnoN(codigo));
+    }
+    function tem(codigo, lista) { return logado() &amp;&amp; ativo(codigo) &amp;&amp; get(fun(codigo)).data.f in lista; }
+    // Dono ou gerente: mexe em tudo do bar (só o dono troca os PINs e libera pessoas)
+    function chefe(codigo) { return dono(codigo) || tem(codigo, [&#x27;gerente&#x27;]); }
+    // Qualquer pessoa liberada pelo dono (com função)
+    function membro(codigo) { return dono(codigo) || tem(codigo, [&#x27;gerente&#x27;, &#x27;caixa&#x27;, &#x27;estoque&#x27;, &#x27;portaria&#x27;]); }
+    function funcaoOk(f) { return f in [&#x27;gerente&#x27;, &#x27;caixa&#x27;, &#x27;estoque&#x27;, &#x27;portaria&#x27;]; }
+    // Convite (bares/{codigo}/convites/{token}): o token aleatório é o segredo do link/QR Code.
+    function convite(codigo, token) { return /databases/$(database)/documents/bares/$(codigo)/convites/$(token); }
+    function porteiro(codigo) { return tem(codigo, [&#x27;portaria&#x27;]); }
+    function meuNovo() { return logado() &amp;&amp; request.resource.data.u == eu(); }
+    function meu() { return logado() &amp;&amp; resource.data.u == eu(); }
+    // dono ligou &quot;👥 Equipe vê a portaria toda&quot;: todo mundo do bar lê as entradas e saídas da noite
+    function equipeTudo(codigo) {
+      return logado()
+        &amp;&amp; exists(/databases/$(database)/documents/bares/$(codigo)/portaria_config/acesso)
+        &amp;&amp; get(/databases/$(database)/documents/bares/$(codigo)/portaria_config/acesso).data.get(&#x27;tudo&#x27;, false) == true;
+    }
+
+    match /bares/{codigo} {
+      // Quem sabe o código lê quem é o dono; o documento é criado uma vez e nunca alterado.
+      allow get: if logado();
+      // Bar novo: só o dono do aplicativo cria. Quem cria precisa já ser dono de outro bar
+      // (campo &quot;de&quot;), e o bar novo nasce com ele como dono.
+      allow create: if logado() &amp;&amp; request.resource.data.dono == eu()
+        &amp;&amp; request.resource.data.de is string &amp;&amp; request.resource.data.de != codigo
+        &amp;&amp; dono(request.resource.data.de);
+
+      // Nome de cada pessoa (aparece no histórico do dono).
+      match /pessoas/{uid} {
+        allow read: if membro(codigo) || (logado() &amp;&amp; uid == eu());
+        allow write: if logado() &amp;&amp; uid == eu();
+      }
+
+      // PIN do dono (guardado como hash): só o dono lê e troca.
+      match /acesso/{doc} {
+        allow read, write: if dono(codigo);
+      }
+
+      // Celulares liberados como dono. Um celular se libera sozinho só se mandar o PIN certo.
+      match /donos/{uid} {
+        allow get: if logado() &amp;&amp; uid == eu();
+        allow read, delete: if dono(codigo);
+        allow create: if logado() &amp;&amp; uid == eu()
+          &amp;&amp; exists(/databases/$(database)/documents/bares/$(codigo)/acesso/donos)
+          &amp;&amp; request.resource.data.pin == get(/databases/$(database)/documents/bares/$(codigo)/acesso/donos).data.pin;
+      }
+
+      // 🎟️ Convites: o dono gera (função, temporário ou fixo, validade). Quem abre o link lê o
+      // convite pelo token (ninguém lista os convites, só o dono) e reserva para o próprio
+      // celular: depois de reservado, o mesmo link não serve para outro aparelho.
+      match /convites/{token} {
+        allow get: if logado();
+        allow list, delete: if dono(codigo);
+        allow create: if dono(codigo) &amp;&amp; token.size() &gt;= 20
+          &amp;&amp; funcaoOk(request.resource.data.f)
+          &amp;&amp; request.resource.data.tipo in [&#x27;temp&#x27;, &#x27;fixo&#x27;]
+          &amp;&amp; request.resource.data.expira is int
+          &amp;&amp; request.resource.data.get(&#x27;reservado&#x27;, &#x27;&#x27;) == &#x27;&#x27;
+          &amp;&amp; request.resource.data.turno == turnoN(codigo);
+        allow update: if dono(codigo)
+          || (logado()
+            &amp;&amp; resource.data.get(&#x27;reservado&#x27;, &#x27;&#x27;) == &#x27;&#x27;
+            &amp;&amp; request.time.toMillis() &lt; resource.data.expira
+            &amp;&amp; (resource.data.tipo == &#x27;fixo&#x27; || resource.data.turno == turnoN(codigo))
+            &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([&#x27;reservado&#x27;, &#x27;rt&#x27;])
+            &amp;&amp; request.resource.data.reservado == eu());
+      }
+
+      // Pedidos de acesso: a pessoa pede (só o dela). Com convite, a função pedida é a do
+      // convite reservado para este celular. O dono vê, libera com um toque ou recusa.
+      match /pedidos/{uid} {
+        allow get: if logado() &amp;&amp; uid == eu();
+        allow create, update: if logado() &amp;&amp; uid == eu() &amp;&amp; (
+          request.resource.data.get(&#x27;convite&#x27;, &#x27;&#x27;) == &#x27;&#x27;
+          || (getAfter(convite(codigo, request.resource.data.convite)).data.get(&#x27;reservado&#x27;, &#x27;&#x27;) == eu()
+            &amp;&amp; request.resource.data.f == getAfter(convite(codigo, request.resource.data.convite)).data.f));
+        allow read, delete: if chefe(codigo);
+        allow delete: if logado() &amp;&amp; uid == eu();
+      }
+      // Funções: só o dono dá (ou o próprio convite, se o dono o fez &quot;entrada automática&quot;).
+      // Temporário nasce no expediente atual. No fechamento o dono (ou o gerente) tira todo mundo.
+      match /funcoes/{uid} {
+        allow get: if logado() &amp;&amp; uid == eu();
+        allow read, delete: if chefe(codigo);
+        allow delete: if logado() &amp;&amp; uid == eu();
+        allow create, update: if dono(codigo)
+          &amp;&amp; funcaoOk(request.resource.data.f)
+          &amp;&amp; (request.resource.data.get(&#x27;fixo&#x27;, false) == true || request.resource.data.get(&#x27;turno&#x27;, 0) == turnoN(codigo));
+        allow create: if logado() &amp;&amp; uid == eu()
+          &amp;&amp; getAfter(convite(codigo, request.resource.data.convite)).data.get(&#x27;auto&#x27;, false) == true
+          &amp;&amp; getAfter(convite(codigo, request.resource.data.convite)).data.reservado == eu()
+          &amp;&amp; request.time.toMillis() &lt; getAfter(convite(codigo, request.resource.data.convite)).data.expira
+          &amp;&amp; request.resource.data.f == getAfter(convite(codigo, request.resource.data.convite)).data.f
+          &amp;&amp; request.resource.data.get(&#x27;fixo&#x27;, false) == (getAfter(convite(codigo, request.resource.data.convite)).data.tipo == &#x27;fixo&#x27;)
+          &amp;&amp; (request.resource.data.get(&#x27;fixo&#x27;, false) == true || request.resource.data.get(&#x27;turno&#x27;, 0) == turnoN(codigo));
+      }
+      // Número do expediente: o 🔒 Trancar o dia aumenta e todo acesso temporário acaba no servidor.
+      match /equipe_turno/{doc} {
+        allow read: if logado();
+        allow create, update: if chefe(codigo) &amp;&amp; doc == &#x27;atual&#x27; &amp;&amp; request.resource.data.n is int
+          &amp;&amp; request.resource.data.n &gt; (resource == null ? 0 : resource.data.n);
+      }
+      // Histórico de acessos (pedidos, liberações, revogações, fechamentos): cada um registra o
+      // que fez em nome próprio; só o dono e o gerente leem; ninguém edita nem apaga.
+      match /acessos/{id} {
+        allow create: if logado() &amp;&amp; request.resource.data.uid == eu();
+        allow read: if chefe(codigo);
+      }
+
+      // Histórico de alterações: qualquer pessoa do bar registra, só o dono lê. Nunca é editado nem apagado.
+      match /historico/{registro} {
+        allow create: if membro(codigo);
+        allow read: if chefe(codigo);
+      }
+
+      // Portaria: valores da entrada (quem foi liberado lê, só o dono muda).
+      match /portaria_config/{doc} {
+        allow read: if membro(codigo);
+        allow write: if chefe(codigo);
+      }
+
+      // Portaria: entradas e saídas. A equipe só vê, lança e desfaz as próprias.
+      match /portaria_entradas/{doc} {
+        allow read: if chefe(codigo) || (porteiro(codigo) &amp;&amp; (meu() || equipeTudo(codigo)));
+        allow delete: if chefe(codigo) || (porteiro(codigo) &amp;&amp; meu());
+        allow create: if chefe(codigo) || (porteiro(codigo) &amp;&amp; meuNovo());
+        allow update: if chefe(codigo);
+      }
+      match /portaria_saidas/{doc} {
+        allow read: if chefe(codigo) || (porteiro(codigo) &amp;&amp; (meu() || equipeTudo(codigo)));
+        allow delete: if chefe(codigo) || (porteiro(codigo) &amp;&amp; meu());
+        allow create: if chefe(codigo) || (porteiro(codigo) &amp;&amp; meuNovo());
+        allow update: if chefe(codigo);
+      }
+
+      // Portaria: registro de lançadas e apagadas. A equipe registra, só o dono lê.
+      match /portaria_log/{doc} {
+        allow create: if chefe(codigo) || (porteiro(codigo) &amp;&amp; meuNovo());
+        allow read, update, delete: if chefe(codigo);
+      }
+
+      // Todo o resto (Caixa, Estoque, Cardápio, Preços, Fotos…): dono e gerente; Caixa no Cardápio; Estoque no Estoque;
+      // Delivery (modo Lanchonete): quem é da Portaria ou do Caixa.
+      // O histórico fica de fora: nem o dono edita ou apaga registros dele.
+      // O gerente nunca mexe em PINs, donos, funções nem nos nomes das pessoas.
+      match /{colecao}/{document=**} {
+        allow read, write: if !(colecao in [&#x27;historico&#x27;, &#x27;acessos&#x27;, &#x27;equipe_turno&#x27;]) &amp;&amp; (dono(codigo)
+          || (!(colecao in [&#x27;acesso&#x27;, &#x27;donos&#x27;, &#x27;funcoes&#x27;, &#x27;pessoas&#x27;, &#x27;convites&#x27;, &#x27;acessos&#x27;, &#x27;equipe_turno&#x27;]) &amp;&amp; tem(codigo, [&#x27;gerente&#x27;]))
+          || (colecao.matches(&#x27;cardapio_.*&#x27;) &amp;&amp; tem(codigo, [&#x27;caixa&#x27;]))
+          || (colecao.matches(&#x27;estoque_.*&#x27;) &amp;&amp; tem(codigo, [&#x27;estoque&#x27;]))
+          || (colecao.matches(&#x27;delivery_.*&#x27;) &amp;&amp; tem(codigo, [&#x27;portaria&#x27;, &#x27;caixa&#x27;])));
+      }
+      // Caixa: a baixa do estoque de cada venda (registros &quot;vd_…&quot;)
+      match /estoque_mov/{doc} {
+        allow get, create, update: if doc.matches(&#x27;vd_.*&#x27;) &amp;&amp; tem(codigo, [&#x27;caixa&#x27;]);
+      }
+    }
+
+    // Login por e-mail: a lista de bares de cada pessoa (só ela lê e escreve a dela)
+    match /usuarios/{uid} {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+    }
+
+    // Clã Speak (tradutor.html): quem sabe o código da sala lê e escreve as falas
+    // e a lista de pessoas. Ninguém pode listar as salas.
+    match /salas/{sala}/{colecao}/{doc} {
+      allow read, write: if request.auth != null &amp;&amp; colecao in [&#x27;falas&#x27;, &#x27;pessoas&#x27;];
+    }
+
+    // Clã Speak: cópia da conversa por código de 12 letras (usada pelo tradutor)
+    match /copias/{codigo} {
+      allow get: if request.auth != null &amp;&amp; codigo.size() == 12;
+      allow create, update: if request.auth != null &amp;&amp; codigo.size() == 12
+        &amp;&amp; request.resource.data.app == &#x27;claspeak&#x27; &amp;&amp; request.resource.data.dados is string;
+    }
+  }
+}
+</textarea>
+<script>c.onclick=async()=>{try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}ok.textContent='✅ Copiado! Agora toque em 2. ABRIR FIREBASE'}</script></body></html>

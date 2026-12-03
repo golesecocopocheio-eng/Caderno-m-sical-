@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2e0a52">
+<title>Ponto Digital · Bar Conect</title>
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/* ⏱️ PONTO DIGITAL — livro de ponto eletrônico do Bar Conect.
+   Duas telas no mesmo arquivo:
+   - Funcionário (abre pelo link individual ponto.html#bar=…&p=…): rosto ou PIN, relógio, 4 marcações,
+     comprovantes. Não vê nada do bar (caixa, portaria, outros funcionários).
+   - Dono/gerente (aba ⏱️ Ponto dentro do app): painel em tempo real, caderno de ponto, relatórios,
+     espelho de ponto, Excel, fechamento do mês, cadastro e jornada de cada funcionário.
+   Regras no servidor (firestore.rules → PONTO DIGITAL): horário do servidor, marcação não se edita
+   nem se apaga, correções são registros de auditoria. */
+:root{--bg:#f4f2fa;--card:#fff;--tx:#17142a;--mut:#6b6880;--bd:#e4e0f0;--ac:#6d28d9;--ac2:#4c1d95;--ok:#15803d;--av:#b45309;--er:#b91c1c;--am:#fcd34d}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0d18;--card:#1a1726;--tx:#eeeaf8;--mut:#a29fb8;--bd:#2e2a40}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+main{max-width:980px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:21px;margin:4px 0 2px}h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 6px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 10px rgba(40,20,90,.05)}
+.btn{display:block;width:100%;border:0;border-radius:13px;padding:13px 14px;font-weight:700;font-size:15px;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;margin-top:8px}
+.btn.sec{background:#ece8f8;color:#3b1680}.btn.ok{background:linear-gradient(135deg,#16a34a,#15803d)}.btn.er{background:#fde2e2;color:#991b1b}
+@media (prefers-color-scheme:dark){.btn.sec{background:#2a2540;color:#e4dcff}.btn.er{background:#3a1d22;color:#fecaca}}
+.btn:disabled{opacity:.5;cursor:default}
+.mini{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--bd);border-radius:11px;background:var(--card)}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;margin:10px 0;overflow:auto}
+.tabs button{flex:1;border:0;background:none;padding:9px 8px;border-radius:10px;font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer;color:var(--mut)}
+.tabs button.on{background:var(--ac);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px}.kpi b{display:block;font-size:24px}.kpi span{font-size:12px;color:var(--mut)}
+@media (min-width:700px){.kpis{grid-template-columns:repeat(6,1fr)}}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#ece8f8;color:#3b1680;white-space:nowrap}
+.chip.ok{background:#dcfce7;color:#166534}.chip.int{background:#fef3c7;color:#92400e}.chip.fim{background:#e0e7ff;color:#3730a3}.chip.er{background:#fee2e2;color:#991b1b}.chip.mut{background:#f1f0f5;color:#6b6880}
+.pessoa{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.pessoa:first-child{border-top:0}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#7c3aed,#db2777);flex:none}
+.pessoa .n{flex:1;min-width:0}.pessoa .n b{display:block}.pessoa .n small{color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}th{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+td.num,th.num{text-align:right}.tw{overflow:auto}
+tr.click{cursor:pointer}tr.click:hover td{background:rgba(109,40,217,.05)}
+.msg{font-size:13px;color:var(--mut);margin:8px 0}.msg.er{color:var(--er);font-weight:600}.msg.ok{color:var(--ok);font-weight:600}
+.dias{display:flex;gap:4px;flex-wrap:wrap}.dias label{margin:0;display:flex;align-items:center;gap:4px;border:1px solid var(--bd);border-radius:9px;padding:6px 8px;color:var(--tx);font-size:13px;cursor:pointer}.dias input{width:auto}
+.modal{position:fixed;inset:0;background:rgba(10,5,25,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:10px}
+.modal .card{width:100%;max-width:560px;max-height:92vh;overflow:auto;margin:0}
+@media (min-width:700px){.modal{align-items:center}}
+.qr img{width:200px;height:200px;image-rendering:pixelated;display:block;margin:8px auto}
+.aviso{background:#fff7e6;border:1px solid #fde3a7;color:#7a4b00;border-radius:12px;padding:10px 12px;font-size:13px}
+@media (prefers-color-scheme:dark){.aviso{background:#2b2210;border-color:#5b4513;color:#fcd9a0}}
+/* ===== tela do funcionário ===== */
+html:has(body.func){background:#12051f}
+body.func{min-height:100vh;background:radial-gradient(900px 600px at 50% -10%,#5b21b6 0%,#2e0a52 45%,#12051f 100%) fixed;color:#fff}
+body.func main{max-width:520px;padding-top:max(14px,env(safe-area-inset-top))}
+body.func .card{background:rgba(255,255,255,.96);color:#17142a;border:0}
+@media (prefers-color-scheme:dark){body.func .card{background:#1a1726;color:#eeeaf8}}
+.topo{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 8px}.topo img{height:34px}
+.relogio{text-align:center;margin:8px 0 4px}.relogio b{display:block;font-size:58px;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1}.relogio span{opacity:.8;font-size:14px}
+.quem{display:flex;align-items:center;gap:12px}.quem .av{width:48px;height:48px;font-size:20px}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tipos button{border:2px solid #e4e0f0;background:#faf9fe;border-radius:16px;padding:14px 8px;font-weight:800;font-size:15px;cursor:pointer;color:#2a1660}
+.tipos button i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
+.tipos button.sug{border-color:#7c3aed;background:#f1eaff;box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+@media (prefers-color-scheme:dark){.tipos button{background:#221d33;border-color:#3a3352;color:#e4dcff}.tipos button.sug{background:#33255a;border-color:#a78bfa}}
+.cam{position:relative;width:100%;max-width:340px;margin:6px auto;aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:#000}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam .oval{position:absolute;left:14%;right:14%;top:12%;bottom:16%;border:4px dashed rgba(255,255,255,.75);border-radius:50%;transition:border-color .2s}
+.cam .oval.ok{border-color:#22c55e;border-style:solid}
+.cam .dica{position:absolute;left:8px;right:8px;bottom:10px;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 4px #000;font-size:15px}
+.barra{height:8px;border-radius:9px;background:#e4e0f0;overflow:hidden;margin:6px 0}.barra i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#22c55e);width:0;transition:width .2s}
+.compr{border:2px dashed #c4b5fd;border-radius:14px;padding:12px;text-align:center}.compr b{font-size:20px}
+.ult{font-size:13px}.ult div{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #eee}
+.pin{display:flex;gap:8px;justify-content:center}.pin input{width:54px;height:58px;text-align:center;font-size:26px;font-weight:800;padding:0}
+/* ===== impressão: espelho de ponto ===== */
+#imprimir{display:none}
+@media print{body>*:not(#imprimir){display:none!important}#imprimir{display:block!important;color:#000;font-size:12px}#imprimir table{font-size:11px}#imprimir th,#imprimir td{border-bottom:1px solid #999}body{background:#fff!important}}
+/* computador */
+@media (min-width:760px) and (pointer:fine){html{zoom:.92}body:not(.func) main{max-width:1180px;padding:18px 26px 60px}}
+</style>
+</head>
+<body>
+<main id="app"><p class="sub">Carregando o Ponto Digital…</p></main>
+<div id="imprimir"></div>
+<script src="firebase-config.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SITE='https://golesecocopocheio-eng.github.io/Caderno-m-sical-/';
+const TIPOS={entrada:['🟢','Entrada'],ini_int:['☕','Início do intervalo'],fim_int:['🔁','Fim do intervalo'],saida:['🔴','Saída']};
+const ORDEM=['entrada','ini_int','fim_int','saida'];
+const DSEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const H=3600e3, MAXJ=20*H;
+const pad=n=>String(n).padStart(2,'0');
+const dia=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ymDe=t=>dia(t).slice(0,7);
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const hms=t=>{const d=new Date(t);return hm(t)+':'+pad(d.getSeconds())};
+const dBR=d=>d.split('-').reverse().join('/');
+const dur=ms=>{if(ms==null)return '—';const s=ms<0?'-':'';ms=Math.abs(Math.round(ms/60000));return s+Math.floor(ms/60)+'h'+pad(ms%60)};
+const ymAnt=ym=>{let[y,m]=ym.split('-').map(Number);m--;if(!m){m=12;y--}return y+'-'+pad(m)};
+const ymProx=ym=>{let[y,m]=ym.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+pad(m)};
+const mesNome=ym=>{const[y,m]=ym.split('-');return ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][m-1]+' de '+y};
+const iniciais=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const loadScript=src=>new Promise((ok,er)=>{if(document.querySelector('script[data-s="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.dataset.s=src;s.onload=ok;s.onerror=()=>er(new Error('não carregou '+src));document.head.appendChild(s)});
+const token=(n=32)=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(n));return [...r].map(x=>a[x%a.length]).join('')};
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const tm=(p,ms,m)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error(m||'tempo esgotado')),ms))]);
+const FV=()=>firebase.firestore.FieldValue;
+const te=m=>m.te!=null?m.te:(m.off||!m.t?m.tDisp:(m.t.toMillis?m.t.toMillis():m.tDisp));
+
+/* ---------- horário confiável: relógio do servidor ----------
+   A marcação grava o horário do servidor (as regras exigem t == request.time). Para o relógio da
+   tela, o celular mede a diferença para o servidor pelo cabeçalho Date. */
+let OFF=Number(localStorage.getItem('ponto-offset')||0);
+async function medirHora(){
+  try{const t0=Date.now(),r=await tm(fetch('versao.txt?h='+t0,{cache:'no-store'}),6000),t1=Date.now(),d=r.headers.get('date');
+    if(d){const s=Date.parse(d)+500;if(!isNaN(s)){OFF=s-(t0+t1)/2;if(Math.abs(OFF)<1500)OFF=0;localStorage.setItem('ponto-offset',String(Math.round(OFF)))}}
+    return true}catch(e){return false}
+}
+const agora=()=>Date.now()+OFF;
+
+/* ---------- cálculo da jornada ----------
+   Jornada = da ENTRADA até a SAÍDA (pode passar da meia-noite: fica no dia da entrada).
+   Marcação sem entrada antes (ou mais de 20 h depois) abre uma jornada pendente. */
+function jornadas(marcas){
+  const ms=marcas.slice().sort((a,b)=>te(a)-te(b)),J=[];let cur=null;
+  for(const m of ms){const t=te(m);
+    if(m.tipo==='entrada'){cur={ini:t,ent:m,saida:null,ints:[],marcas:[m],pend:[]};J.push(cur);continue}
+    if(!cur||(cur.saida&&m.tipo!=='saida')||t-cur.ini>MAXJ){cur={ini:t,ent:null,saida:null,ints:[],marcas:[],pend:['sem entrada']};J.push(cur)}
+    cur.marcas.push(m);
+    if(m.tipo==='ini_int')cur.ints.push({ini:t,fim:null});
+    else if(m.tipo==='fim_int'){const a=cur.ints.find(x=>x.fim==null&&x.ini!=null);if(a)a.fim=t;else cur.ints.push({ini:null,fim:t})}
+    else if(m.tipo==='saida')cur.saida=m;
+  }
+  const now=agora();
+  for(const j of J){
+    j.dia=dia(j.ini);j.intMs=0;
+    for(const i of j.ints){if(i.ini!=null&&i.fim!=null)j.intMs+=i.fim-i.ini;else if(i.ini!=null&&!j.saida&&now-j.ini<MAXJ){j.noInt=true}else j.pend.push(i.ini==null?'fim de intervalo sem início':'intervalo sem fim')}
+    j.aberta=!j.saida&&!!j.ent&&now-j.ini<MAXJ;
+    if(j.ent&&j.saida)j.trab=te(j.saida)-te(j.ent)-j.intMs;
+    else if(j.aberta){j.trab=null;j.parcial=now-te(j.ent)-j.intMs-(j.noInt?now-j.ints.find(i=>i.fim==null).ini:0)}
+    else if(j.ent&&!j.saida){j.pend.push('sem saída');j.trab=null}
+    if(j.marcas.some(m=>m.off))j.avisos=(j.avisos||[]).concat('marcação sem internet');
+    if(j.marcas.some(m=>m.verif&&m.verif.ok===false))j.avisos=(j.avisos||[]).concat('identidade não confirmada');
+  }
+  return J;
+}
+// jornada prevista do funcionário naquele dia
+function previsto(f,d){
+  const wd=new Date(d+'T12:00:00').getDay();
+  if(!(f.dias||[]).includes(wd)||(f.folgas||[]).includes(d)||!f.ent||!f.sai)return null;
+  const [eh,em]=f.ent.split(':').map(Number),[sh,sm]=f.sai.split(':').map(Number);
+  const ini=new Date(d+'T00:00:00');ini.setHours(eh,em,0,0);const fim=new Date(d+'T00:00:00');fim.setHours(sh,sm,0,0);
+  let ms=fim-ini;if(ms<=0)ms+=24*H;
+  return {ent:ini.getTime(),min:ms-(Number(f.int)||0)*60000};
+}
+// aplica os ajustes (incluir marcação esquecida / desconsiderar marcação errada) sem mexer na original
+function comAjustes(marcas,ajustes){
+  const fora=new Set(ajustes.filter(a=>a.tipo==='desconsiderar').map(a=>a.marca));
+  const inc=ajustes.filter(a=>a.tipo==='incluir').map(a=>({id:'aj_'+a.id,fid:a.fid,tipo:a.tipoMarca,te:a.quando,ajuste:a}));
+  return marcas.filter(m=>!fora.has(m.id)).concat(inc);
+}
+function resumoPeriodo(f,marcas,ajustes,d0,d1,tol){
+  tol=(tol??10)*60000;
+  const J=jornadas(comAjustes(marcas.filter(m=>m.fid===f.id),ajustes.filter(a=>a.fid===f.id))).filter(j=>j.dia>=d0&&j.dia<=d1);
+  const porDia={};J.forEach(j=>(porDia[j.dia]=porDia[j.dia]||[]).push(j));
+  const hoje=dia(agora()),criado=f.criado?dia(f.criado.toMillis?f.criado.toMillis():f.criado):'0000';
+  const linhas=[];let tot={trab:0,int:0,extra:0,atraso:0,faltas:0,pend:0,dias:0,saldo:0,prev:0};
+  for(let d=d0;d<=d1;d=dia(new Date(d+'T12:00:00').getTime()+24*H)){
+    const p=previsto(f,d),js=porDia[d]||[];
+    if(!js.length){
+      if(p&&d<hoje&&d>=criado){linhas.push({d,falta:true,p});tot.faltas++;tot.saldo-=p.min;tot.prev+=p.min}
+      else if((f.folgas||[]).includes(d))linhas.push({d,folga:true});
+      else if(d<=hoje)linhas.push({d,vazio:true,p});
+      continue}
+    let trab=0,int=0,pend=[],atraso=0;
+    js.forEach(j=>{trab+=j.trab||0;int+=j.intMs;pend=pend.concat(j.pend)});
+    const ent=js.find(j=>j.ent);if(p&&ent){const a=te(ent.ent)-p.ent;if(a>tol)atraso=a}
+    const prevMin=p?p.min:0,completo=js.every(j=>j.trab!=null);
+    let extra=0;if(completo){const dif=trab-prevMin;if(dif>tol)extra=dif;tot.saldo+=Math.abs(dif)>tol?dif:0}
+    tot.trab+=trab;tot.int+=int;tot.extra+=extra;tot.atraso+=atraso;tot.pend+=pend.length;tot.dias++;tot.prev+=prevMin;
+    linhas.push({d,js,trab,int,extra,atraso,pend,p,aberta:js.some(j=>j.aberta),avisos:js.flatMap(j=>j.avisos||[])});
+  }
+  return {linhas,tot};
+}
+
+/* ================= MODO =================
+   Link do funcionário (ponto.html#bar=…&p=…) ou aberto fora do app → tela do funcionário.
+   Dentro do app (aba ⏱️ Ponto) → painel do dono. */
+const hashP=new URLSearchParams(location.hash.slice(1));
+if(hashP.get('p')&&hashP.get('bar'))localStorage.setItem('ponto-link',JSON.stringify({bar:hashP.get('bar'),p:hashP.get('p')}));
+const dentroDoApp=window.parent!==window&&!hashP.get('p');
+if(dentroDoApp)iniciarDono();else iniciarFuncionario();
+
+/* =====================================================================
+   👷 TELA DO FUNCIONÁRIO
+   ===================================================================== */
+async function iniciarFuncionario(){
+  document.body.classList.add('func');
+  const app=$('#app');
+  const tela=h=>{app.innerHTML=`<div class="topo"><img src="icons/logo-horizontal.png" alt="Bar Conect"><span style="font-weight:700;color:var(--am);font-size:13px">⏱️ PONTO DIGITAL</span></div>`+h};
+  let L=null;try{L=JSON.parse(localStorage.getItem('ponto-link')||'null')}catch(e){}
+  if(!L){tela(`<div class="card"><h2>Abra pelo seu link</h2><p class="sub">Peça ao seu gestor o link individual do ponto e abra no seu celular.</p></div>`);return}
+  tela(`<div class="card"><p class="sub">Conectando…</p></div>`);
+  let fs,user;
+  try{
+    await loadScript('vendor/firebase-app-compat.js');await loadScript('vendor/firebase-auth-compat.js');await loadScript('vendor/firebase-firestore-compat.js');
+    const fa=firebase.apps.find(a=>a.name==='ponto')||firebase.initializeApp(window.FIREBASE_CONFIG,'ponto');
+    const auth=fa.auth();fs=fa.firestore();try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
+    const emu=localStorage.getItem('bar-fb-emulador');if(emu){const[h,p1,p2]=emu.split(':');fs.useEmulator(h,+p1);auth.useEmulator('http://'+h+':'+p2,{disableWarnings:true})}
+    user=await tm(new Promise(ok=>{const off=auth.onAuthStateChanged(u=>{if(u){off();ok(u)}else auth.signInAnonymously().catch(()=>{})})}),20000,'sem conexão');
+  }catch(e){user=null}
+  const bar=fs?fs.collection('bares').doc(L.bar):null,col=n=>bar.collection(n);
+  const cacheK='ponto-cache:'+L.bar+':'+L.p;
+  let cache={};try{cache=JSON.parse(localStorage.getItem(cacheK)||'{}')}catch(e){}
+  const salvarCache=()=>localStorage.setItem(cacheK,JSON.stringify(cache));
+  medirHora();
+  // 1) o link
+  let link=null,func=null,bioMarca=null,semNet=false,relogioT=null,enviando=false,avisoTxt='',avisoAte=0;
+  try{
+    if(!user)throw new Error('offline');
+    const s=await tm(col('ponto_links').doc(L.p).get(),12000,'offline');
+    if(!s.exists){return tela(`<div class="card"><h2>Link inválido</h2><p class="sub">Este link de ponto não existe ou foi trocado. Peça um link novo ao seu gestor.</p></div>`)}
+    link=s.data();
+    if(link.revogado){apagarBio();return tela(`<div class="card"><h2>Link desativado</h2><p class="sub">O gestor desativou este link. Peça um link novo.</p></div>`)}
+    if(link.exp<agora())return tela(`<div class="card"><h2>Link vencido</h2><p class="sub">A validade deste link acabou. Peça um link novo ao seu gestor.</p></div>`);
+    if(link.uid&&link.uid!==user.uid)return tela(`<div class="card"><h2>Link já usado em outro celular</h2><p class="sub">Cada link vale para um celular só (proteção contra uso por outra pessoa). Se você trocou de celular ou limpou o navegador, peça ao gestor um link novo.</p></div>`);
+    if(!link.uid){
+      const b=fs.batch();
+      b.update(col('ponto_links').doc(L.p),{uid:user.uid,usado:Date.now()});
+      b.set(col('ponto_acesso').doc(user.uid),{fid:link.fid,token:L.p,t:Date.now()});
+      await b.commit();link.uid=user.uid;
+    }else{
+      const a=await col('ponto_acesso').doc(user.uid).get();
+      if(!a.exists||a.data().token!==L.p)await col('ponto_acesso').doc(user.uid).set({fid:link.fid,token:L.p,t:Date.now()});
+    }
+    func={id:link.fid,...(await col('ponto_func').doc(link.fid).get()).data()};
+    const bs=await col('ponto_bio').doc(link.fid).get();bioMarca=bs.exists?bs.data():null;
+    cache={fid:link.fid,func:{id:func.id,nome:func.nome,cargo:func.cargo||'',geo:!!func.geo},bio:!!bioMarca,uid:user.uid};salvarCache();
+  }catch(e){
+    if(cache.fid){semNet=true;func=cache.func;bioMarca=cache.bio?{tipo:'?'}:null}
+    else return tela(`<div class="card"><h2>Sem conexão</h2><p class="sub">Na primeira vez é preciso internet. Conecte e abra o link de novo.</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>`);
+  }
+  const fid=func.id,bioK='ponto-bio:'+L.bar+':'+fid;
+  function apagarBio(){try{Object.keys(localStorage).filter(k=>k.startsWith('ponto-bio:'+L.bar+':')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+  // cadastro feito no aparelho? (o dado do rosto/PIN fica só aqui, criptografado)
+  let bio=null;try{bio=JSON.parse(localStorage.getItem(bioK)||'null')}catch(e){}
+  if(!semNet&&!bioMarca&&bio){apagarBio();bio=null} // o gestor pediu cadastro novo
+  const devId=localStorage.getItem('ponto-dev')||(()=>{const d=token(16);localStorage.setItem('ponto-dev',d);return d})();
+  const filaK='ponto-fila:'+L.bar+':'+fid;
+  const fila=()=>{try{return JSON.parse(localStorage.getItem(filaK)||'[]')}catch(e){return[]}};
+  const setFila=l=>localStorage.setItem(filaK,JSON.stringify(l));
+  let minhas=[];try{minhas=JSON.parse(localStorage.getItem('ponto-minhas:'+L.bar+':'+fid)||'[]')}catch(e){}
+
+  if(!bio||!bioMarca)return consentimento();
+  principal();
+
+  /* ----- consentimento (LGPD) e cadastro ----- */
+  function consentimento(){
+    tela(`<div class="card"><div class="quem"><div class="av">${esc(iniciais(func.nome))}</div><div><b style="font-size:18px">Olá, ${esc(func.nome)}!</b><div class="sub" style="margin:0">${esc(func.cargo||'Ponto digital')}</div></div></div>
+      <h2 style="margin-top:14px">Antes de começar</h2>
+      <p class="sub" style="color:inherit;opacity:.85">Para marcar o ponto, o app confirma que é você usando o <b>reconhecimento do rosto</b>, feito <b>no seu celular</b>:</p>
+      <ul class="sub" style="color:inherit;opacity:.85;padding-left:18px;margin-top:0">
+        <li><b>Nenhuma foto é guardada.</b> Do rosto fica só um código numérico, criptografado, <b>só neste celular</b>. Ele não vai para o servidor nem para o gestor.</li>
+        <li>Uso exclusivo para confirmar a sua marcação de ponto.</li>
+        <li>No servidor ficam as marcações: nome, tipo, data e hora (do servidor), aparelho e o resultado da verificação${func.geo?', e a <b>localização</b> no momento da marcação, se você permitir':''}.</li>
+        <li>Quando o gestor desliga o seu link, o código do rosto é apagado deste celular.</li>
+        <li>Se não puder ou não quiser usar o rosto, use um <b>PIN pessoal</b>.</li></ul>
+      <button class="btn" id="cRosto">🙂 Concordo, cadastrar meu rosto</button>
+      <button class="btn sec" id="cPin">🔢 Prefiro usar um PIN</button></div>`);
+    $('#cRosto').onclick=()=>cadastroRosto();$('#cPin').onclick=()=>cadastroPin();
+  }
+  async function guardarBio(tipo,dados){
+    const k=await chaveLocal(L.bar+':'+fid),iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(dados))));
+    localStorage.setItem(bioK,JSON.stringify({tipo,iv:[...iv],ct:btoa(String.fromCharCode(...ct))}));
+    await col('ponto_bio').doc(fid).set({tipo,uid:user.uid,t:FV().serverTimestamp(),consent:{v:1,quando:Date.now(),texto:'rosto/PIN só no aparelho; marcações no servidor'}});
+    bio=JSON.parse(localStorage.getItem(bioK));bioMarca={tipo};
+  }
+  async function lerBio(){const b=bio;const k=await chaveLocal(L.bar+':'+fid);const ct=Uint8Array.from(atob(b.ct),c=>c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b.iv)},k,ct)))}
+  async function cadastroRosto(){
+    const r=await telaCamera('Cadastro do rosto','cadastro');
+    if(!r)return consentimento();
+    tela(`<div class="card"><p class="sub">Salvando…</p></div>`);
+    try{await guardarBio('rosto',{d:Array.from(r.desc).map(x=>Math.round(x*1e5)/1e5)});principal('✅ Rosto cadastrado! Agora é só marcar o ponto.')}
+    catch(e){tela(`<div class="card"><h2>Não consegui salvar</h2><p class="sub">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>`)}
+  }
+  function cadastroPin(){
+    tela(`<div class="card"><h2>🔢 Crie o seu PIN</h2><p class="sub">4 a 6 números. Não use datas óbvias e não conte para ninguém.</p>
+      <label>PIN</label><input id="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+      <label>Repita o PIN</label><input id="p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+      <p class="msg er" id="pm"></p><button class="btn" id="pOk">Salvar PIN</button><button class="btn sec" id="pV">Voltar</button></div>`);
+    $('#pV').onclick=consentimento;
+    $('#pOk').onclick=async()=>{const a=$('#p1').value,b=$('#p2').value;
+      if(!/^\d{4,6}$/.test(a))return $('#pm').textContent='Use de 4 a 6 números.';if(a!==b)return $('#pm').textContent='Os dois PINs não são iguais.';
+      if(/^(\d)\1+$/.test(a)||'0123456789'.includes(a)||'9876543210'.includes(a))return $('#pm').textContent='PIN fácil demais (repetido ou em sequência).';
+      $('#pOk').disabled=true;const salt=token(16);
+      try{await guardarBio('pin',{salt,h:await pinHash(a,salt)});principal('✅ PIN criado! Agora é só marcar o ponto.')}catch(e){$('#pm').textContent=e.message;$('#pOk').disabled=false}};
+  }
+
+  /* ----- câmera + reconhecimento + prova de vida ----- */
+  async function telaCamera(titulo,modo,ref){
+    tela(`<div class="card"><h2>${esc(titulo)}</h2>
+      <div class="cam"><video id="vid" playsinline muted></video><div class="oval" id="oval"></div><div class="dica" id="dica">Abrindo a câmera…</div></div>
+      <div class="barra"><i id="bar"></i></div><p class="sub" id="cmsg" style="text-align:center">Olhe para a câmera, com o rosto dentro do círculo e boa luz.</p>
+      <button class="btn sec" id="cCanc">Cancelar</button></div>`);
+    let cancel=false;$('#cCanc').onclick=()=>{cancel=true};
+    let st=null;
+    try{
+      st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+      const v=$('#vid');v.srcObject=st;await v.play();
+      $('#dica').textContent='Carregando o reconhecimento…';
+      await carregarRosto();
+      const r=await lerRosto(v,modo,ref,()=>cancel);
+      return r;
+    }catch(e){
+      const m=/Permission|NotAllowed/i.test(e.name+e.message)?'Você não liberou a câmera. Libere nas configurações do navegador ou use o PIN.':(e.message||'Erro na câmera');
+      if(!cancel&&modo==='conferir'&&!/Permission|NotAllowed|NotFound|NotReadable/i.test(e.name+e.message))return {erro:m};
+      if(!cancel){$('#cmsg').textContent=m;$('#cmsg').className='msg er';await new Promise(ok=>{$('#cCanc').textContent='Voltar';$('#cCanc').onclick=ok})}
+      return null;
+    }finally{if(st)st.getTracks().forEach(t=>t.stop())}
+  }
+  async function lerRosto(v,modo,ref,cancelado){
+    const fr=[],fy=[],t0=Date.now();let yMin=1,yMax=0,ultimo=null;
+    const dica=t=>{$('#dica').textContent=t},barra=p=>{$('#bar').style.width=Math.min(100,p)+'%'};
+    while(!cancelado()){
+      if(Date.now()-t0>40000)throw new Error('Não consegui confirmar o rosto. Tente com mais luz, sem boné ou óculos escuros.');
+      const r=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5})).withFaceLandmarks().withFaceDescriptor();
+      if(!r){$('#oval').classList.remove('ok');dica('Posicione o rosto dentro do círculo');await esperar(120);continue}
+      $('#oval').classList.add('ok');const y=yaw(r);ultimo=r;
+      // prova de vida: o rosto precisa virar para os dois lados em relação ao "de frente" da própria pessoa
+      // (foto parada não vira). De frente = nariz no meio dos olhos.
+      if(Math.abs(y-.5)<.12&&fr.length<(modo==='cadastro'?6:3)){fr.push(r.descriptor);fy.push(y)}
+      if(fr.length>=1){yMin=Math.min(yMin,y);yMax=Math.max(yMax,y)}
+      const base=fy.length?fy.reduce((a,b)=>a+b,0)/fy.length:.5,esq=yMin<base-.065,dir=yMax>base+.065;
+      const vidaOk=esq&&dir,nec=modo==='cadastro'?6:3;
+      barra((fr.length/nec)*50+(esq?25:0)+(dir?25:0));
+      if(fr.length<nec)dica('Olhe de frente para a câmera');
+      else if(!vidaOk)dica(!esq&&!dir?'Agora vire o rosto devagar para um lado ↔':'Agora para o outro lado ↔');
+      else{
+        const desc=media(fr);
+        if(modo==='cadastro'){dica('✅ Pronto!');return {desc,vida:true}}
+        const dist=distancia(desc,ref);dica(dist<.48?'✅ Identidade confirmada':'Rosto não confere');
+        return {desc,vida:true,dist:Math.round(dist*1000)/1000,ok:dist<.48};
+      }
+      await esperar(90);
+    }
+    return null;
+  }
+
+  /* ----- tela principal ----- */
+  async function principal(aviso){
+    clearInterval(relogioT);
+    if(aviso){avisoTxt=aviso;avisoAte=Date.now()+8000}else if(Date.now()<avisoAte)aviso=avisoTxt;
+    const fl=fila();
+    const ult=minhas.slice().sort((a,b)=>te(b)-te(a));
+    const ultima=ult[0],sug=!ultima||agora()-te(ultima)>MAXJ?'entrada':{entrada:'ini_int',ini_int:'fim_int',fim_int:'saida',saida:'entrada'}[ultima.tipo];
+    tela(`${aviso?`<div class="card" style="text-align:center;font-weight:700;color:#15803d">${esc(aviso)}</div>`:''}
+      <div class="card"><div class="quem"><div class="av">${esc(iniciais(func.nome))}</div><div style="flex:1"><b style="font-size:18px">${esc(func.nome)}</b><div class="sub" style="margin:0">${esc(func.cargo||'Funcionário')}</div></div><span class="chip ${semNet||!navigator.onLine?'er':'ok'}">${semNet||!navigator.onLine?'sem internet':'online'}</span></div>
+      <div class="relogio" style="color:#2e0a52"><b id="rel">--:--:--</b><span id="reld"></span></div>
+      ${fl.length?`<div class="aviso">📤 ${fl.length} marcação(ões) guardada(s) no celular, esperando internet para enviar.</div>`:''}
+      <p class="sub" style="text-align:center;margin:10px 0 0">Toque no que você vai registrar agora:</p>
+      <div class="tipos">${ORDEM.map(k=>`<button data-tipo="${k}" class="${k===sug?'sug':''}"><i>${TIPOS[k][0]}</i>${TIPOS[k][1]}</button>`).join('')}</div></div>
+      <div class="card"><h2>🧾 Minhas marcações</h2><div class="ult">${ult.slice(0,12).map(m=>`<div data-comp="${esc(m.id)}" style="cursor:pointer"><span>${TIPOS[m.tipo][0]} ${TIPOS[m.tipo][1]}${m.pend?' <span class="chip int">enviando</span>':''}${m.off?' <span class="chip mut">sem internet</span>':''}</span><b>${dBR(dia(te(m)))} ${hm(te(m))}</b></div>`).join('')||'<p class="sub">Nenhuma marcação ainda.</p>'}</div>
+      <p class="sub" style="margin-top:8px">Toque numa marcação para ver o comprovante.</p></div>
+      <p class="sub" style="text-align:center;color:#d8ccff">Dica: adicione esta página à tela inicial do celular para abrir mais rápido.</p>`);
+    const tick=()=>{const n=agora();const r=$('#rel');if(!r)return clearInterval(relogioT);r.textContent=hms(n);$('#reld').textContent=new Date(n).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})};
+    tick();relogioT=setInterval(tick,1000);
+    $$('[data-tipo]').forEach(b=>b.onclick=()=>marcar(b.dataset.tipo));
+    $$('[data-comp]').forEach(b=>b.onclick=()=>comprovante(minhas.find(m=>m.id===b.dataset.comp)));
+    if(!semNet)atualizarMinhas();
+    enviarFila();
+  }
+  async function atualizarMinhas(){
+    try{const ym=ymDe(agora());
+      const s=await col('ponto_marcas').where('fid','==',fid).where('ym','in',[ym,ymAnt(ym)]).get();
+      const srv=s.docs.map(d=>({id:d.id,...d.data()})).map(m=>({id:m.id,tipo:m.tipo,te:te(m),off:!!m.off,cod:m.cod,verif:m.verif}));
+      const pend=fila().map(x=>({...x.d,id:x.id,te:x.d.tDisp,pend:true}));
+      const novo=srv.concat(pend.filter(p=>!srv.some(s=>s.id===p.id)));
+      if(JSON.stringify(novo)!==JSON.stringify(minhas)){minhas=novo;localStorage.setItem('ponto-minhas:'+L.bar+':'+fid,JSON.stringify(minhas));if($('#rel'))principal()}
+    }catch(e){}
+  }
+  async function marcar(tipo){
+    clearInterval(relogioT);
+    // marcação repetida sem querer (mesmo tipo há menos de 10 min): pergunta, mas deixa marcar
+    const ult=minhas.slice().sort((a,b)=>te(b)-te(a))[0];
+    if(ult&&ult.tipo===tipo&&agora()-te(ult)<10*60000&&!confirm(`Você já registrou "${TIPOS[tipo][1]}" às ${hm(te(ult))}. Registrar de novo?`))return principal();
+    // 1) confirma a identidade
+    let verif={m:bio.tipo};
+    if(bio.tipo==='rosto'){
+      const ref=(await lerBio()).d;
+      let r=null;try{r=await telaCamera('Confirme que é você','conferir',ref)}catch(e){r={erro:e.message}}
+      if(!r)return principal();
+      if(r.erro||!r.ok){
+        const msg=r.erro||'O rosto não conferiu com o cadastro.';
+        const ok=await escolha(`<h2>Não confirmei a identidade</h2><p class="sub">${esc(msg)}</p>`,[['Tentar de novo','de novo'],['Marcar assim mesmo (vai para revisão do gestor)','mesmo'],['Cancelar','']]);
+        if(ok==='de novo')return marcar(tipo);if(ok!=='mesmo')return principal();
+        verif={m:'rosto',ok:false,vida:!!r.vida,dist:r.dist??null};
+      }else verif={m:'rosto',ok:true,vida:true,dist:r.dist};
+    }else{
+      const pin=await pedirPin();if(pin==null)return principal();
+      const b=await lerBio();
+      if(await pinHash(pin,b.salt)!==b.h){alert('PIN errado.');return principal()}
+      verif={m:'pin',ok:true};
+    }
+    // 2) mostra data e hora e confirma
+    const online=navigator.onLine&&await medirHora();
+    const conf=await escolha(`<div style="text-align:center"><div style="font-size:40px">${TIPOS[tipo][0]}</div><h2>${TIPOS[tipo][1]}</h2>
+      <div class="relogio" style="color:var(--ac2)"><b id="rel2" style="font-size:44px">${hms(agora())}</b><span>${new Date(agora()).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}</span></div>
+      <p class="sub">${online?'O horário registrado é o do servidor, no momento em que você confirmar.':'⚠️ Sem internet: a marcação fica guardada no celular, com o horário do celular, e é enviada quando a internet voltar (o gestor vê o aviso).'}</p></div>`,[['✅ Confirmar marcação','ok'],['Cancelar','']],()=>{const r=$('#rel2');if(r)r.textContent=hms(agora())});
+    if(conf!=='ok')return principal();
+    // 3) localização (se o gestor ligou e a pessoa permitir)
+    let geo=null;
+    if(func.geo&&navigator.geolocation){geo=await new Promise(ok=>navigator.geolocation.getCurrentPosition(p=>ok({lat:Math.round(p.coords.latitude*1e5)/1e5,lng:Math.round(p.coords.longitude*1e5)/1e5,acc:Math.round(p.coords.accuracy)}),()=>ok(null),{timeout:8000,maximumAge:60000}))}
+    // 4) grava (ou guarda para enviar quando a internet voltar)
+    const id=fs?col('ponto_marcas').doc().id:token(20),tDisp=Math.round(agora());
+    const d={fid,nome:func.nome,tipo,uid:cache.uid||(user&&user.uid),tDisp,off:!online,ym:ymDe(tDisp),
+      disp:{id:devId,ua:navigator.userAgent.replace(/\s*\(KHTML.*$/,'').slice(0,90)},verif,geo};
+    d.cod=(await sha([id,fid,tipo,tDisp].join('|'))).slice(0,10).toUpperCase();
+    setFila(fila().concat({id,d,q:Date.now()}));
+    minhas.push({id,tipo,te:tDisp,off:!online,cod:d.cod,pend:true,verif});localStorage.setItem('ponto-minhas:'+L.bar+':'+fid,JSON.stringify(minhas));
+    tela(`<div class="card"><p class="sub" style="text-align:center">Registrando…</p></div>`);
+    await enviarFila();
+    comprovante(minhas.find(m=>m.id===id),true);
+  }
+  async function enviarFila(){
+    if(enviando||!fs||!user)return;enviando=true;
+    try{
+      for(const it of fila()){
+        const ref=col('ponto_marcas').doc(it.id);let ok=false;
+        const d={...it.d};
+        // se ficou presa por mais de 4 min, vai como "sem internet" (com o horário do celular)
+        if(!d.off&&Date.now()-it.q>4*60000)d.off=true;
+        try{await tm(ref.set({...d,t:FV().serverTimestamp()}),15000);ok=true}
+        catch(e){if(/permission|PERMISSION|exists/i.test((e.code||'')+e.message)){try{const g=await tm(ref.get(),8000);ok=g.exists}catch(_){}}}
+        if(ok){setFila(fila().filter(x=>x.id!==it.id));const m=minhas.find(x=>x.id===it.id);if(m){delete m.pend;m.off=d.off}}
+        else break;
+      }
+      localStorage.setItem('ponto-minhas:'+L.bar+':'+fid,JSON.stringify(minhas));
+    }finally{enviando=false}
+    if(!fila().length)atualizarMinhas();
+  }
+  window.addEventListener('online',()=>{semNet=false;enviarFila()});
+  setInterval(()=>{if(navigator.onLine)enviarFila()},30000);
+  function comprovante(m,novo){
+    if(!m)return principal();
+    tela(`<div class="card"><div style="text-align:center">${novo?'<div style="font-size:46px">✅</div><h2>Ponto registrado!</h2>':'<h2>🧾 Comprovante</h2>'}</div>
+      <div class="compr"><div class="sub" style="margin:0">BAR CONECT · PONTO DIGITAL</div><b>${TIPOS[m.tipo][0]} ${TIPOS[m.tipo][1]}</b>
+      <div style="font-size:30px;font-weight:800;margin:4px 0">${hms(te(m))}</div><div>${new Date(te(m)).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}</div>
+      <div class="sub" style="margin:8px 0 0">${esc(func.nome)} · código <b>${esc(m.cod||'')}</b><br>${m.pend?'⏳ Guardada no celular, será enviada quando houver internet':'☁️ Registrada no servidor'}${m.off?' · horário do celular (sem internet)':''}<br>Verificação: ${m.verif?(m.verif.m==='pin'?'PIN':'rosto')+(m.verif.ok===false?' (não confirmada — revisão do gestor)':' ✓'):'—'}</div></div>
+      <button class="btn sec" id="cpComp">Compartilhar comprovante</button><button class="btn" id="cpOk">Voltar</button></div>`);
+    $('#cpOk').onclick=()=>principal();
+    $('#cpComp').onclick=()=>{const t=`🧾 Comprovante de ponto — ${func.nome}\n${TIPOS[m.tipo][1]}: ${dBR(dia(te(m)))} às ${hms(te(m))}\nCódigo: ${m.cod}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);alert('Comprovante copiado.')}};
+  }
+  function pedirPin(){return new Promise(ok=>{
+    tela(`<div class="card"><h2>🔢 Digite o seu PIN</h2><input id="pp" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:24px;text-align:center;letter-spacing:6px"><button class="btn" id="ppOk">Continuar</button><button class="btn sec" id="ppC">Cancelar</button></div>`);
+    $('#pp').focus();$('#ppOk').onclick=()=>ok($('#pp').value);$('#ppC').onclick=()=>ok(null);$('#pp').onkeydown=e=>{if(e.key==='Enter')ok($('#pp').value)}})}
+  function escolha(html,ops,tick){return new Promise(ok=>{
+    tela(`<div class="card">${html}${ops.map(([t,v],i)=>`<button class="btn ${i?'sec':(v==='ok'?'ok':'')}" data-op="${esc(v)}">${esc(t)}</button>`).join('')}</div>`);
+    let it=tick?setInterval(tick,500):null;$$('[data-op]').forEach(b=>b.onclick=()=>{clearInterval(it);ok(b.dataset.op)})})}
+}
+
+/* ----- utilidades do rosto ----- */
+let rostoOk=false;
+async function carregarRosto(){if(rostoOk)return;await loadScript('vendor/faceapi/face-api.js');const u='vendor/faceapi/model';
+  await faceapi.nets.tinyFaceDetector.loadFromUri(u);await faceapi.nets.faceLandmark68Net.loadFromUri(u);await faceapi.nets.faceRecognitionNet.loadFromUri(u);rostoOk=true}
+// para que lado o rosto está virado: 0,5 = de frente (nariz entre os olhos)
+function yaw(r){const p=r.landmarks.positions,L=p[36],R=p[45],N=p[30];return (N.x-L.x)/((R.x-L.x)||1)}
+function media(l){const n=l[0].length,m=new Float32Array(n);l.forEach(d=>{for(let i=0;i<n;i++)m[i]+=d[i]/l.length});return m}
+function distancia(a,b){let s=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];s+=d*d}return Math.sqrt(s)}
+const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+async function pinHash(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+// chave AES do aparelho: criada aqui, não sai do celular (guardada no IndexedDB, não exportável)
+function idb(){return new Promise((ok,er)=>{const r=indexedDB.open('ponto-bar',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})}
+async function chaveLocal(nome){const d=await idb();
+  const g=await new Promise(ok=>{const q=d.transaction('k').objectStore('k').get(nome);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)});if(g)return g;
+  const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  await new Promise(ok=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(k,nome);t.oncomplete=ok;t.onerror=ok});return k}
+
+/* =====================================================================
+   👔 PAINEL DO DONO / GERENTE (aba ⏱️ Ponto dentro do app)
+   ===================================================================== */
+async function iniciarDono(){
+  const app=$('#app');
+  let c=null;
+  try{await loadScript('claude-local.js');c=await window.__barIniciarCore()}catch(e){}
+  if(!c){app.innerHTML='<div class="card"><h2>⏱️ Ponto Digital</h2><p class="sub">Precisa de internet e de entrar no bar para usar o ponto.</p></div>';return}
+  if(!c.dono&&c.funcao!=='gerente'){app.innerHTML='<div class="card"><h2>⏱️ Ponto Digital</h2><p class="sub">Só o dono e o gerente acessam o painel do ponto.</p></div>';return}
+  const codigo=(localStorage.getItem('bar-codigo')||'').trim(),col=n=>c.bar.collection(n),eu=c.user.uid;
+  const meuNome=(()=>{try{return localStorage.getItem('bar-nome')||''}catch(e){return ''}})()||'Gestor';
+  let FUN=[],LINKS=[],BIO={},CFG={tol:10},MARC=[],AJ=[],FECH={},aba=localStorage.getItem('ponto-aba')||'agora';
+  let cadF=localStorage.getItem('ponto-cad-f')||'',cadYM=ymDe(agora()),relTipo='mes',relData=dia(agora());
+  medirHora();
+  const vivos=()=>FUN.filter(f=>f.ativo!==false).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+  // tempo real
+  col('ponto_func').onSnapshot(s=>{FUN=s.docs.map(d=>({id:d.id,...d.data()}));draw()},erro);
+  col('ponto_links').onSnapshot(s=>{LINKS=s.docs.map(d=>({id:d.id,...d.data()}));draw()},erro);
+  col('ponto_bio').onSnapshot(s=>{BIO={};s.docs.forEach(d=>BIO[d.id]=d.data());draw()},erro);
+  col('ponto_cfg').doc('geral').onSnapshot(s=>{CFG={tol:10,...(s.exists?s.data():{})};draw()},()=>{});
+  col('ponto_fech').onSnapshot(s=>{FECH={};s.docs.forEach(d=>FECH[d.id]=d.data());draw()},()=>{});
+  let ouvindo=[];
+  function ouvirMeses(lista){
+    ouvindo.forEach(o=>o());ouvindo=[];
+    ouvindo.push(col('ponto_marcas').where('ym','in',lista).onSnapshot({includeMetadataChanges:false},s=>{MARC=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));draw()},erro));
+    ouvindo.push(col('ponto_ajustes').where('ym','in',lista).onSnapshot(s=>{AJ=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));draw()},erro));
+  }
+  let meses=[];
+  function precisa(lista){lista=[...new Set(lista)].sort();if(lista.join()!==meses.join()){meses=lista;ouvirMeses(lista)}}
+  function erro(e){const m=$('#erroP');if(m)m.textContent='Erro: '+(e.code||e.message);console.warn(e)}
+  setInterval(()=>{if(aba==='agora')draw()},30000);
+
+  function draw(forcar){
+    const hojeYM=ymDe(agora());
+    const need=[hojeYM,ymAnt(hojeYM)];
+    if(aba==='caderno'){need.push(cadYM,ymProx(cadYM))}
+    if(aba==='rel'){const ym=relData.slice(0,7);need.push(ym,ymProx(ym),ymAnt(ym))}
+    precisa(need.filter(x=>x<=ymProx(hojeYM)));
+    const ativo=document.activeElement;if(!forcar&&ativo&&ativo.closest&&ativo.closest('#app')&&/INPUT|SELECT|TEXTAREA/.test(ativo.tagName))return;
+    app.innerHTML=`<h1>⏱️ Ponto Digital</h1><p class="sub">Livro de ponto eletrônico · horário do servidor · ${vivos().length} funcionário(s)</p>
+      <div class="tabs">${[['agora','📊 Agora'],['caderno','📒 Caderno'],['rel','📑 Relatórios'],['func','👥 Funcionários']].map(([k,t])=>`<button data-aba="${k}" class="${aba===k?'on':''}">${t}</button>`).join('')}</div>
+      <p class="msg er" id="erroP"></p><div id="corpo"></div>`;
+    $$('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;localStorage.setItem('ponto-aba',aba);draw(true)});
+    ({agora:telaAgora,caderno:telaCaderno,rel:telaRel,func:telaFunc})[aba]();
+  }
+
+  /* ----- 📊 Agora: situação da equipe em tempo real ----- */
+  function situacao(f){
+    const J=jornadas(comAjustes(MARC.filter(m=>m.fid===f.id),AJ.filter(a=>a.fid===f.id)));
+    const ultima=J[J.length-1],hoje=dia(agora()),p=previsto(f,hoje);
+    if(ultima&&ultima.aberta){return {j:ultima,st:ultima.noInt?['int','Em intervalo']:['ok','Trabalhando'],p}}
+    const deHoje=J.filter(j=>j.dia===hoje);
+    if(deHoje.length){const j=deHoje[deHoje.length-1];return {j,st:j.saida?['fim','Encerrou']:['er','Pendente'],p}}
+    if(ultima&&ultima.saida&&agora()-te(ultima.saida)<10*H)return {j:ultima,st:['fim','Encerrou'],p};
+    if(p){const atras=agora()>p.ent+(CFG.tol||10)*60000;return {st:atras?['er','Atrasado — sem entrada']:['mut','Ainda não entrou'],p,sem:true}}
+    return {st:['mut','Folga / fora da escala'],p:null,folga:true};
+  }
+  function telaAgora(){
+    const L=vivos().map(f=>({f,...situacao(f)}));
+    const n=k=>L.filter(x=>x.st[1]===k).length;
+    const pend=[];vivos().forEach(f=>{const J=jornadas(comAjustes(MARC.filter(m=>m.fid===f.id),AJ.filter(a=>a.fid===f.id)));J.filter(j=>j.pend.length||(j.avisos||[]).length).slice(-5).forEach(j=>pend.push({f,j}))});
+    $('#corpo').innerHTML=`<div class="kpis">
+      <div class="kpi"><b>${L.length}</b><span>Cadastrados</span></div><div class="kpi"><b style="color:var(--ok)">${n('Trabalhando')}</b><span>Trabalhando</span></div>
+      <div class="kpi"><b style="color:var(--av)">${n('Em intervalo')}</b><span>Em intervalo</span></div><div class="kpi"><b style="color:#3730a3">${n('Encerrou')}</b><span>Encerraram</span></div>
+      <div class="kpi"><b style="color:var(--er)">${L.filter(x=>x.sem).length}</b><span>Sem entrada hoje</span></div><div class="kpi"><b>${pend.length}</b><span>Pendências</span></div></div>
+      <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Equipe agora</h2><span class="sub" style="flex:none;margin:0">🔴 ao vivo · ${hm(agora())}</span></div>
+      ${L.length?L.map(x=>{const j=x.j,tl=j?j.marcas.slice().sort((a,b)=>te(a)-te(b)).map(m=>TIPOS[m.tipo][0]+' '+hm(te(m))).join(' · '):'';
+        return `<div class="pessoa"><div class="av">${esc(iniciais(x.f.nome))}</div><div class="n"><b>${esc(x.f.nome)}</b><small>${esc(x.f.cargo||'')}${x.p?' · previsto '+hm(x.p.ent):''}${tl?'<br>'+tl:''}${j&&j.aberta&&j.parcial!=null?' · '+dur(j.parcial)+' trabalhadas':''}</small></div><span class="chip ${x.st[0]}">${esc(x.st[1])}</span></div>`}).join(''):'<p class="sub">Nenhum funcionário cadastrado. Vá em 👥 Funcionários.</p>'}</div>
+      ${pend.length?`<div class="card"><h2>⚠️ Pendências e avisos</h2>${pend.map(({f,j})=>`<div class="pessoa"><div class="n"><b>${esc(f.nome)} · ${dBR(j.dia)}</b><small>${[...j.pend,...(j.avisos||[])].join(' · ')}</small></div><button class="mini" data-vercad="${f.id}" data-ym="${j.dia.slice(0,7)}">Abrir</button></div>`).join('')}</div>`:''}`;
+    $$('[data-vercad]').forEach(b=>b.onclick=()=>{cadF=b.dataset.vercad;cadYM=b.dataset.ym;aba='caderno';draw(true)});
+  }
+
+  /* ----- 📒 Caderno de ponto: por funcionário e por dia ----- */
+  function telaCaderno(){
+    const F=vivos().concat(FUN.filter(f=>f.ativo===false));if(!cadF||!F.some(f=>f.id===cadF))cadF=F[0]?F[0].id:'';
+    const f=F.find(x=>x.id===cadF);
+    $('#corpo').innerHTML=`<div class="card"><div class="row"><div><label>Funcionário</label><select id="cF">${F.map(x=>`<option value="${x.id}" ${x.id===cadF?'selected':''}>${esc(x.nome)}${x.ativo===false?' (desligado)':''}</option>`).join('')}</select></div>
+      <div><label>Mês</label><input type="month" id="cM" value="${cadYM}"></div></div></div><div id="cad"></div>`;
+    $('#cF').onchange=e=>{cadF=e.target.value;localStorage.setItem('ponto-cad-f',cadF);draw(true)};$('#cM').onchange=e=>{if(e.target.value){cadYM=e.target.value;draw(true)}};
+    if(!f){$('#cad').innerHTML='<p class="sub">Cadastre funcionários em 👥 Funcionários.</p>';return}
+    const fim=dia(new Date(+cadYM.slice(0,4),+cadYM.slice(5),0).getTime());
+    const R=resumoPeriodo(f,MARC,AJ,cadYM+'-01',fim,CFG.tol),T=R.tot,fech=FECH[cadYM];
+    const cel=(j,t)=>{const m=j?j.marcas.filter(x=>x.tipo===t).sort((a,b)=>te(a)-te(b)):[];return m.map(x=>`<span title="${x.ajuste?'ajuste: '+esc(x.ajuste.just):''}" style="${x.ajuste?'color:var(--av);font-weight:700':''}">${hm(te(x))}${x.off?'*':''}${x.verif&&x.verif.ok===false?'?':''}</span>`).join('<br>')||'—'};
+    $('#cad').innerHTML=`<div class="card"><div class="row" style="align-items:flex-start"><div><h2 style="margin:0">FUNCIONÁRIO: ${esc(f.nome.toUpperCase())}</h2><p class="sub" style="margin:2px 0 0">${esc(f.cargo||'')} · ${esc(mesNome(cadYM))} · jornada ${esc(f.ent||'--')}–${esc(f.sai||'--')}, intervalo ${f.int||0} min, ${(f.dias||[]).map(d=>DSEM[d]).join(' ')||'sem dias definidos'}</p></div>
+      <div style="flex:none" class="row"><button class="mini" id="cEsp">🖨️ Espelho (PDF)</button><button class="mini" id="cXls">📊 Excel</button></div></div>
+      ${fech?`<p class="msg ok">🔒 Mês fechado em ${new Date(fech.t.toMillis?fech.t.toMillis():fech.t).toLocaleString('pt-BR')} por ${esc(fech.porNome||'')}. Correções novas ficam bloqueadas.</p>`:''}
+      <div class="kpis" style="margin-top:8px"><div class="kpi"><b>${dur(T.trab)}</b><span>Trabalhadas</span></div><div class="kpi"><b>${dur(T.extra)}</b><span>Horas extras</span></div><div class="kpi"><b>${dur(T.atraso)}</b><span>Atrasos</span></div>
+      <div class="kpi"><b>${T.faltas}</b><span>Faltas</span></div><div class="kpi"><b>${T.pend}</b><span>Pendências</span></div><div class="kpi"><b>${f.banco?dur(T.saldo):'—'}</b><span>${f.banco?'Banco de horas':'Sem banco de horas'}</span></div></div></div>
+      <div class="card tw"><table><thead><tr><th>Dia</th><th>Entrada</th><th>Início int.</th><th>Fim int.</th><th>Saída</th><th class="num">Trabalhado</th><th class="num">Intervalo</th><th class="num">Extra</th><th class="num">Atraso</th><th>Situação</th></tr></thead><tbody>
+      ${R.linhas.map(l=>{const wd=DSEM[new Date(l.d+'T12:00:00').getDay()];
+        if(!l.js)return `<tr class="click" data-dia="${l.d}"><td>${dBR(l.d).slice(0,5)} ${wd}</td><td colspan="8" class="sub" style="margin:0">${l.falta?'<b style="color:var(--er)">Falta</b> (previsto '+hm(l.p.ent)+')':l.folga?'Folga':l.p?'—':'Fora da escala'}</td><td></td></tr>`;
+        const j=l.js[0],sit=l.aberta?'<span class="chip ok">em andamento</span>':l.pend.length?`<span class="chip er">${esc(l.pend.join(', '))}</span>`:(l.avisos.length?`<span class="chip int">${esc([...new Set(l.avisos)].join(', '))}</span>`:'<span class="chip ok">ok</span>');
+        return `<tr class="click" data-dia="${l.d}"><td>${dBR(l.d).slice(0,5)} ${wd}</td><td>${cel(j,'entrada')}</td><td>${cel(j,'ini_int')}</td><td>${cel(j,'fim_int')}</td><td>${l.js.map(x=>cel(x,'saida')).join('<br>')}</td><td class="num"><b>${l.aberta?'…':dur(l.trab)}</b></td><td class="num">${dur(l.int)}</td><td class="num">${l.extra?dur(l.extra):'—'}</td><td class="num">${l.atraso?dur(l.atraso):'—'}</td><td>${sit}</td></tr>`}).join('')}
+      </tbody></table><p class="sub" style="margin-top:8px">* sem internet (horário do celular) · ? identidade não confirmada · <span style="color:var(--av);font-weight:700">laranja</span> = incluída por ajuste. Toque num dia para ver as marcações e fazer correções.</p></div>`;
+    $$('[data-dia]').forEach(r=>r.onclick=()=>detalheDia(f,r.dataset.dia));
+    $('#cEsp').onclick=()=>espelho(f,cadYM);$('#cXls').onclick=()=>excelFunc(f,cadYM);
+  }
+  function detalheDia(f,d){
+    const ms=MARC.filter(m=>m.fid===f.id&&(dia(te(m))===d||(dia(te(m))===dia(new Date(d+'T12:00:00').getTime()+24*H)&&new Date(te(m)).getHours()<12))).sort((a,b)=>te(a)-te(b));
+    const aj=AJ.filter(a=>a.fid===f.id&&(a.quando?dia(a.quando)===d:ms.some(m=>m.id===a.marca)));
+    const fechado=!!FECH[d.slice(0,7)];
+    modal(`<h2>${esc(f.nome)} · ${dBR(d)}</h2>
+      <h3>Marcações originais</h3>${ms.length?ms.map(m=>{const fora=AJ.some(a=>a.tipo==='desconsiderar'&&a.marca===m.id);return `<div class="pessoa"><div class="n"><b style="${fora?'text-decoration:line-through;opacity:.6':''}">${TIPOS[m.tipo][0]} ${TIPOS[m.tipo][1]} · ${dBR(dia(te(m)))} ${hms(te(m))}</b>
+        <small>${m.off?'⚠️ sem internet (horário do celular) · ':'☁️ horário do servidor · '}verificação: ${m.verif?(m.verif.m==='pin'?'PIN':'rosto')+(m.verif.ok===false?' NÃO confirmada':' ok')+(m.verif.dist!=null?' ('+m.verif.dist+')':''):'—'}${m.geo?` · <a href="https://maps.google.com/?q=${m.geo.lat},${m.geo.lng}" target="_blank">📍 local</a>`:''} · cód. ${esc(m.cod||'')}<br>aparelho: ${esc((m.disp&&m.disp.id||'').slice(0,6))} ${esc(m.disp&&m.disp.ua||'')}</small></div>
+        ${!fora&&!fechado?`<button class="mini" data-desc="${m.id}">Desconsiderar</button>`:''}</div>`}).join(''):'<p class="sub">Nenhuma marcação neste dia.</p>'}
+      ${aj.length?`<h3>Ajustes (auditoria)</h3>${aj.map(a=>`<div class="sub" style="margin:4px 0">✏️ ${a.tipo==='incluir'?'Incluiu '+TIPOS[a.tipoMarca][1]+' às '+hm(a.quando):'Desconsiderou uma marcação'} — "${esc(a.just)}" — ${esc(a.porNome||'')} em ${a.t?new Date(a.t.toMillis?a.t.toMillis():a.t).toLocaleString('pt-BR'):''}</div>`).join('')}`:''}
+      ${fechado?'<p class="msg">🔒 Mês fechado: não aceita novas correções.</p>':`<h3>Incluir marcação esquecida</h3><div class="row"><div><label>Tipo</label><select id="ajT">${ORDEM.map(k=>`<option value="${k}">${TIPOS[k][1]}</option>`).join('')}</select></div><div><label>Data e hora</label><input type="datetime-local" id="ajQ" value="${d}T${f.ent||'18:00'}"></div></div>
+      <label>Justificativa (obrigatória)</label><input id="ajJ" placeholder="ex.: esqueceu de marcar a saída, confirmado com o funcionário">
+      <p class="msg er" id="ajM"></p><button class="btn" id="ajOk">Incluir marcação (fica registrado quem fez)</button>`}
+      <p class="sub" style="margin-top:10px">As marcações originais nunca são apagadas nem alteradas. Cada correção vira um registro de auditoria com justificativa, data e responsável.</p>`);
+    const just=()=>{const j=($('#ajJ')||{}).value||'';if(j.trim().length<5){$('#ajM').textContent='Escreva a justificativa (mín. 5 letras).';return null}return j.trim()};
+    $$('[data-desc]').forEach(b=>b.onclick=async()=>{const j=prompt('Justificativa para desconsiderar esta marcação (obrigatória):');if(!j||j.trim().length<5)return alert('Precisa de uma justificativa.');
+      const m=ms.find(x=>x.id===b.dataset.desc);await salvarAjuste({fid:f.id,tipo:'desconsiderar',marca:m.id,ym:m.ym||ymDe(te(m)),just:j.trim()});fechar();});
+    const ok=$('#ajOk');if(ok)ok.onclick=async()=>{const j=just();if(!j)return;const q=new Date($('#ajQ').value).getTime();if(!q)return $('#ajM').textContent='Data e hora inválidas.';
+      await salvarAjuste({fid:f.id,tipo:'incluir',tipoMarca:$('#ajT').value,quando:q,ym:ymDe(q),just:j});fechar()};
+  }
+  async function salvarAjuste(a){try{await col('ponto_ajustes').add({...a,por:eu,porNome:meuNome,t:FV().serverTimestamp()})}catch(e){alert('Não salvou: '+(e.code||e.message))}}
+
+  /* ----- 📑 Relatórios, espelho, Excel e fechamento ----- */
+  function periodo(){
+    if(relTipo==='dia')return [relData,relData,'Dia '+dBR(relData)];
+    if(relTipo==='semana'){const d=new Date(relData+'T12:00:00'),wd=(d.getDay()+6)%7,i=dia(d.getTime()-wd*24*H),f=dia(d.getTime()+(6-wd)*24*H);return [i,f,'Semana '+dBR(i)+' a '+dBR(f)]}
+    const ym=relData.slice(0,7);return [ym+'-01',dia(new Date(+ym.slice(0,4),+ym.slice(5),0).getTime()),mesNome(ym)];
+  }
+  function telaRel(){
+    const [d0,d1,nome]=periodo(),ym=relData.slice(0,7);
+    const lin=vivos().map(f=>({f,...resumoPeriodo(f,MARC,AJ,d0,d1,CFG.tol)}));
+    const fechados=Object.keys(FECH).sort().reverse();
+    $('#corpo').innerHTML=`<div class="card"><div class="row"><div><label>Período</label><select id="rT">${[['dia','Diário'],['semana','Semanal'],['mes','Mensal']].map(([k,t])=>`<option value="${k}" ${relTipo===k?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div><label>${relTipo==='mes'?'Mês':'Data'}</label>${relTipo==='mes'?`<input type="month" id="rD" value="${ym}">`:`<input type="date" id="rD" value="${relData}">`}</div></div></div>
+      <div class="card tw"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(nome)}</h2><button class="mini" style="flex:none" id="rX">📊 Exportar Excel</button></div>
+      <table style="margin-top:8px"><thead><tr><th>Funcionário</th><th class="num">Dias</th><th class="num">Trabalhado</th><th class="num">Previsto</th><th class="num">Extras</th><th class="num">Atrasos</th><th class="num">Faltas</th><th class="num">Pendências</th><th></th></tr></thead><tbody>
+      ${lin.map(x=>`<tr><td><b>${esc(x.f.nome)}</b></td><td class="num">${x.tot.dias}</td><td class="num">${dur(x.tot.trab)}</td><td class="num">${dur(x.tot.prev)}</td><td class="num">${dur(x.tot.extra)}</td><td class="num">${dur(x.tot.atraso)}</td><td class="num">${x.tot.faltas}</td><td class="num">${x.tot.pend}</td><td><button class="mini" data-esp="${x.f.id}">🖨️ Espelho</button></td></tr>`).join('')||'<tr><td colspan="9" class="sub">Nenhum funcionário.</td></tr>'}</tbody></table></div>
+      <div class="card"><h2>🔒 Fechamento do mês</h2><p class="sub">Guarda o resumo do mês (horas, extras, atrasos, faltas) e bloqueia correções novas naquele mês. As marcações originais e os ajustes ficam preservados.</p>
+      <div class="row"><div><label>Mês</label><input type="month" id="fM" value="${ymAnt(ymDe(agora()))}"></div><div style="flex:none;padding-top:22px"><button class="btn" id="fOk" style="margin:0;width:auto">Fechar o mês</button></div></div>
+      ${fechados.length?`<h3>Meses fechados</h3>${fechados.map(k=>`<div class="sub">🔒 ${esc(mesNome(k))} — ${esc(FECH[k].porNome||'')} em ${FECH[k].t?new Date(FECH[k].t.toMillis?FECH[k].t.toMillis():FECH[k].t).toLocaleString('pt-BR'):''}</div>`).join('')}`:''}</div>
+      <div class="card"><h2>✏️ Auditoria de correções</h2>${AJ.length?AJ.slice().sort((a,b)=>(b.t&&b.t.toMillis?b.t.toMillis():0)-(a.t&&a.t.toMillis?a.t.toMillis():0)).slice(0,40).map(a=>{const f=FUN.find(x=>x.id===a.fid);return `<div class="sub" style="margin:4px 0">${esc(f?f.nome:'?')}: ${a.tipo==='incluir'?'incluiu '+TIPOS[a.tipoMarca][1]+' '+dBR(dia(a.quando))+' '+hm(a.quando):'desconsiderou marcação'} — "${esc(a.just)}" — ${esc(a.porNome||'')}${a.t&&a.t.toMillis?' em '+new Date(a.t.toMillis()).toLocaleString('pt-BR'):''}</div>`}).join(''):'<p class="sub">Nenhuma correção nos meses carregados.</p>'}</div>`;
+    $('#rT').onchange=e=>{relTipo=e.target.value;draw(true)};$('#rD').onchange=e=>{const v=e.target.value;if(v){relData=v.length===7?v+'-01':v;draw(true)}};
+    $$('[data-esp]').forEach(b=>b.onclick=()=>espelho(FUN.find(f=>f.id===b.dataset.esp),ym));
+    $('#rX').onclick=()=>csv(`ponto-${d0}-a-${d1}.csv`,[['Funcionário','Cargo','Dias trabalhados','Horas trabalhadas','Horas previstas','Horas extras','Atrasos','Faltas','Pendências'],...lin.map(x=>[x.f.nome,x.f.cargo||'',x.tot.dias,dur(x.tot.trab),dur(x.tot.prev),dur(x.tot.extra),dur(x.tot.atraso),x.tot.faltas,x.tot.pend])]);
+    $('#fOk').onclick=async()=>{const k=$('#fM').value;if(!k)return;if(FECH[k])return alert('Esse mês já está fechado.');
+      if(k>=ymDe(agora()))return alert('Só dá para fechar um mês que já terminou.');
+      if(!confirm(`Fechar ${mesNome(k)}? Depois disso, correções nesse mês ficam bloqueadas.`))return;
+      precisa([...meses,k,ymProx(k)]);await esperar(1500);
+      const fim=dia(new Date(+k.slice(0,4),+k.slice(5),0).getTime()),res={};
+      vivos().forEach(f=>{const t=resumoPeriodo(f,MARC,AJ,k+'-01',fim,CFG.tol).tot;res[f.id]={nome:f.nome,trab:t.trab,prev:t.prev,extra:t.extra,atraso:t.atraso,faltas:t.faltas,pend:t.pend,saldo:t.saldo}});
+      try{await col('ponto_fech').doc(k).set({ym:k,resumo:res,por:eu,porNome:meuNome,t:FV().serverTimestamp()});alert('Mês fechado.')}catch(e){alert('Não fechou: '+(e.code||e.message))}};
+  }
+  function espelho(f,ym){
+    if(!f)return;precisa([...meses,ym,ymProx(ym)]);
+    const fim=dia(new Date(+ym.slice(0,4),+ym.slice(5),0).getTime()),R=resumoPeriodo(f,MARC,AJ,ym+'-01',fim,CFG.tol);
+    const hs=(j,t)=>j?j.marcas.filter(x=>x.tipo===t).map(x=>hm(te(x))+(x.ajuste?'ᴬ':'')+(x.off?'*':'')).join(' '):'';
+    $('#imprimir').innerHTML=`<h2 style="margin:0">ESPELHO DE PONTO — ${esc(mesNome(ym).toUpperCase())}</h2>
+      <p>Estabelecimento: <b>${esc(codigo)}</b> · Funcionário: <b>${esc(f.nome)}</b> · Cargo: ${esc(f.cargo||'—')}<br>Jornada: ${esc(f.ent||'--')} às ${esc(f.sai||'--')}, intervalo ${f.int||0} min, dias: ${(f.dias||[]).map(d=>DSEM[d]).join(', ')} · Escala: ${esc(f.escala||'—')}</p>
+      <table><thead><tr><th>Dia</th><th>Entrada</th><th>Início int.</th><th>Fim int.</th><th>Saída</th><th>Trabalhado</th><th>Extra</th><th>Atraso</th><th>Obs.</th></tr></thead><tbody>
+      ${R.linhas.map(l=>`<tr><td>${dBR(l.d)} ${DSEM[new Date(l.d+'T12:00:00').getDay()]}</td>${l.js?`<td>${hs(l.js[0],'entrada')}</td><td>${hs(l.js[0],'ini_int')}</td><td>${hs(l.js[0],'fim_int')}</td><td>${l.js.map(j=>hs(j,'saida')).join(' ')}</td><td>${l.aberta?'em andamento':dur(l.trab)}</td><td>${l.extra?dur(l.extra):''}</td><td>${l.atraso?dur(l.atraso):''}</td><td>${esc(l.pend.join(', '))}</td>`:`<td colspan="8">${l.falta?'FALTA':l.folga?'Folga':l.p?'':'—'}</td>`}</tr>`).join('')}</tbody></table>
+      <p>Total trabalhado: <b>${dur(R.tot.trab)}</b> · Previsto: ${dur(R.tot.prev)} · Extras: <b>${dur(R.tot.extra)}</b> · Atrasos: ${dur(R.tot.atraso)} · Faltas: ${R.tot.faltas}${f.banco?' · Banco de horas: '+dur(R.tot.saldo):''}</p>
+      <p style="font-size:10px">ᴬ incluída por ajuste do gestor (com justificativa registrada) · * marcada sem internet (horário do celular). Horários registrados pelo servidor no momento da marcação.${FECH[ym]?' Mês fechado.':''}</p>
+      <br><br><table style="border:0"><tr><td style="border:0;width:50%">_______________________________<br>${esc(f.nome)}</td><td style="border:0">_______________________________<br>Responsável</td></tr></table>`;
+    setTimeout(()=>window.print(),200);
+  }
+  function excelFunc(f,ym){const fim=dia(new Date(+ym.slice(0,4),+ym.slice(5),0).getTime()),R=resumoPeriodo(f,MARC,AJ,ym+'-01',fim,CFG.tol);
+    const hs=(j,t)=>j?j.marcas.filter(x=>x.tipo===t).map(x=>hm(te(x))).join(' '):'';
+    csv(`ponto-${f.nome.replace(/\W+/g,'-')}-${ym}.csv`,[['Dia','Entrada','Início intervalo','Fim intervalo','Saída','Trabalhado','Intervalo','Extra','Atraso','Situação'],
+      ...R.linhas.map(l=>l.js?[dBR(l.d),hs(l.js[0],'entrada'),hs(l.js[0],'ini_int'),hs(l.js[0],'fim_int'),l.js.map(j=>hs(j,'saida')).join(' '),l.aberta?'':dur(l.trab),dur(l.int),l.extra?dur(l.extra):'',l.atraso?dur(l.atraso):'',l.pend.join(', ')]:[dBR(l.d),'','','','','','','','',l.falta?'Falta':l.folga?'Folga':'']),
+      [],['Total',,,,,dur(R.tot.trab),dur(R.tot.int),dur(R.tot.extra),dur(R.tot.atraso),'Faltas: '+R.tot.faltas]])}
+  function csv(nome,linhas){const t='﻿'+linhas.map(l=>l.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+
+  /* ----- 👥 Funcionários: cadastro, jornada e link ----- */
+  function linkAtivo(f){return LINKS.filter(l=>l.fid===f.id&&!l.revogado&&l.exp>agora()).sort((a,b)=>(b.criado||0)-(a.criado||0))[0]}
+  function urlLink(l){return SITE+'ponto.html#bar='+encodeURIComponent(codigo)+'&p='+l.id}
+  function telaFunc(){
+    const F=vivos(),des=FUN.filter(f=>f.ativo===false);
+    $('#corpo').innerHTML=`<div class="card"><div class="row"><button class="btn" id="fNovo" style="margin:0">➕ Cadastrar funcionário</button><button class="btn sec" id="fEq" style="margin:0">👥 Puxar da equipe do bar</button></div>
+      <p class="sub" style="margin-top:8px">Cada funcionário recebe um <b>link individual</b> (WhatsApp ou QR Code). O link fica preso ao primeiro celular que abrir e só marca o ponto dele — não abre Caixa, Portaria nem nada do bar.</p></div>
+      <div class="card">${F.length?F.map(f=>{const l=linkAtivo(f),b=BIO[f.id];return `<div class="pessoa"><div class="av">${esc(iniciais(f.nome))}</div><div class="n"><b>${esc(f.nome)}</b><small>${esc(f.cargo||'')} · ${esc(f.ent||'--')}–${esc(f.sai||'--')} · ${(f.dias||[]).map(d=>DSEM[d]).join(' ')||'sem dias'}<br>
+        ${l?(l.uid?'🔗 link em uso':'🔗 link enviado, ainda não aberto')+' · vale até '+new Date(l.exp).toLocaleDateString('pt-BR'):'<b style="color:var(--er)">sem link ativo</b>'} · ${b?(b.tipo==='pin'?'🔢 PIN':'🙂 rosto')+' cadastrado':'cadastro pendente'}</small></div>
+        <div class="row" style="flex:none;flex-direction:column;gap:4px"><button class="mini" data-link="${f.id}">🔗 Link</button><button class="mini" data-edit="${f.id}">✏️ Editar</button></div></div>`}).join(''):'<p class="sub">Nenhum funcionário cadastrado.</p>'}</div>
+      ${des.length?`<details class="card"><summary><b>Desligados (${des.length})</b></summary>${des.map(f=>`<div class="pessoa"><div class="n"><b>${esc(f.nome)}</b><small>histórico preservado</small></div><button class="mini" data-reat="${f.id}">Reativar</button></div>`).join('')}</details>`:''}
+      <div class="card"><h2>⚙️ Regras do ponto</h2><label>Tolerância de atraso e de hora extra (minutos)</label><input type="number" id="cfTol" min="0" max="30" value="${CFG.tol??10}">
+      <p class="sub" style="margin-top:8px">🔐 Privacidade: o rosto é verificado no celular do funcionário e o dado dele fica só lá, criptografado; nenhuma foto é guardada. No servidor ficam as marcações (guardadas por no mínimo 5 anos, como pede a legislação trabalhista) e o registro do consentimento. Ao desligar um funcionário, o link é desativado e o dado do rosto é apagado do celular dele.</p></div>`;
+    $('#fNovo').onclick=()=>editar(null);$('#fEq').onclick=puxarEquipe;
+    $$('[data-edit]').forEach(b=>b.onclick=()=>editar(FUN.find(f=>f.id===b.dataset.edit)));
+    $$('[data-link]').forEach(b=>b.onclick=()=>janelaLink(FUN.find(f=>f.id===b.dataset.link)));
+    $$('[data-reat]').forEach(b=>b.onclick=()=>col('ponto_func').doc(b.dataset.reat).update({ativo:true}));
+    $('#cfTol').onchange=e=>col('ponto_cfg').doc('geral').set({tol:Math.max(0,Math.min(30,+e.target.value||0))},{merge:true});
+  }
+  function editar(f,nomeSug){
+    const x=f||{nome:nomeSug||'',cargo:'',dias:[2,3,4,5,6],ent:'18:00',sai:'02:00',int:60,escala:'',folgas:[],banco:false,geo:false};
+    modal(`<h2>${f?'Editar':'Cadastrar'} funcionário</h2>
+      <div class="row"><div><label>Nome</label><input id="eN" value="${esc(x.nome)}"></div><div><label>Cargo</label><input id="eC" value="${esc(x.cargo||'')}" placeholder="ex.: garçom, barman, segurança"></div></div>
+      <label>Dias de trabalho</label><div class="dias">${DSEM.map((d,i)=>`<label><input type="checkbox" value="${i}" ${(x.dias||[]).includes(i)?'checked':''}>${d}</label>`).join('')}</div>
+      <div class="row"><div><label>Entrada prevista</label><input type="time" id="eE" value="${esc(x.ent||'')}"></div><div><label>Saída prevista</label><input type="time" id="eS" value="${esc(x.sai||'')}"></div><div><label>Intervalo (min)</label><input type="number" id="eI" min="0" value="${x.int??60}"></div></div>
+      <p class="sub" style="margin:4px 0 0">Saída menor que a entrada = termina no dia seguinte (ex.: 18:00 às 02:00).</p>
+      <div class="row"><div><label>Escala</label><input id="eEs" value="${esc(x.escala||'')}" placeholder="ex.: 5x2, 6x1, 12x36"></div><div><label>Folgas (datas, separadas por vírgula)</label><input id="eF" value="${esc((x.folgas||[]).map(dBR).join(', '))}" placeholder="25/12/2026, 01/01/2027"></div></div>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="eB" style="width:auto" ${x.banco?'checked':''}> Banco de horas</label>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="eG" style="width:auto" ${x.geo?'checked':''}> Pedir a localização na marcação (o funcionário é avisado e pode recusar)</label>
+      <p class="msg er" id="eM"></p><button class="btn" id="eOk">Salvar</button>
+      ${f?`<button class="btn sec" id="eBio">🙂 Pedir novo cadastro de rosto/PIN</button><button class="btn er" id="eDes">Desligar funcionário (mantém o histórico)</button>`:''}`);
+    $('#eOk').onclick=async()=>{
+      const nome=$('#eN').value.trim();if(nome.length<2)return $('#eM').textContent='Escreva o nome.';
+      const folgas=$('#eF').value.split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?m[3]+'-'+pad(m[2])+'-'+pad(m[1]):null}).filter(Boolean);
+      const d={nome,cargo:$('#eC').value.trim(),dias:$$('.dias input:checked').map(i=>+i.value),ent:$('#eE').value,sai:$('#eS').value,int:Math.max(0,+$('#eI').value||0),escala:$('#eEs').value.trim(),folgas,banco:$('#eB').checked,geo:$('#eG').checked,ativo:true};
+      try{if(f)await col('ponto_func').doc(f.id).update(d);else{const r=await col('ponto_func').add({...d,criado:FV().serverTimestamp(),por:eu});fechar();return janelaLink({id:r.id,...d})}fechar()}catch(e){$('#eM').textContent='Não salvou: '+(e.code||e.message)}};
+    if(f){
+      $('#eBio').onclick=async()=>{if(!confirm('Apagar o cadastro de rosto/PIN? Na próxima vez o funcionário cadastra de novo.'))return;await col('ponto_bio').doc(f.id).delete().catch(()=>{});fechar()};
+      $('#eDes').onclick=async()=>{if(!confirm(`Desligar ${f.nome}? O link para de funcionar e o histórico fica guardado.`))return;
+        const b=c.bar.firestore.batch();b.update(col('ponto_func').doc(f.id),{ativo:false,desligado:Date.now()});
+        LINKS.filter(l=>l.fid===f.id&&!l.revogado).forEach(l=>b.update(col('ponto_links').doc(l.id),{revogado:true,revogadoEm:Date.now()}));
+        b.delete(col('ponto_bio').doc(f.id));await b.commit();fechar()};
+    }
+  }
+  function puxarEquipe(){
+    const nomes=new Set();
+    try{(JSON.parse(localStorage.getItem('caixa-bar-meta')||'{}').nomes||[]).forEach(n=>{if(n&&!/^Funcion[aá]rio \d+$/.test(n))nomes.add(n.trim())})}catch(e){}
+    const F=window.__barFuncoes;
+    const seguir=()=>{const ja=new Set(FUN.map(f=>f.nome.toLowerCase()));const l=[...nomes].filter(n=>n&&!ja.has(n.toLowerCase()));
+      modal(`<h2>👥 Equipe do bar</h2><p class="sub">Nomes da Equipe do Caixa e de quem tem acesso ao app. Toque para cadastrar no ponto (sem cadastro duplicado).</p>${l.length?l.map(n=>`<button class="btn sec" data-pn="${esc(n)}">${esc(n)}</button>`).join(''):'<p class="sub">Todos os nomes da equipe já estão no ponto.</p>'}`);
+      $$('[data-pn]').forEach(b=>b.onclick=()=>{fechar();editar(null,b.dataset.pn)})};
+    if(F&&F.ver)F.ver().then(v=>{(v&&v.pessoas||[]).forEach(p=>{if(p.nome)nomes.add(String(p.nome).trim())});seguir()}).catch(seguir);else seguir();
+  }
+  async function janelaLink(f){
+    let l=linkAtivo(f);
+    const mostrar=()=>{const u=urlLink(l);
+      modal(`<h2>🔗 Link do ponto · ${esc(f.nome)}</h2><p class="sub">Mande pelo WhatsApp ou mostre o QR Code. O link vale para <b>um celular só</b> e até ${new Date(l.exp).toLocaleDateString('pt-BR')}.${l.uid?' <b>Já está em uso</b> no celular do funcionário.':''}</p>
+        <div class="qr" id="lQr"></div><input readonly value="${esc(u)}" onclick="this.select()" style="font-size:12px">
+        <button class="btn ok" id="lWa">📲 Enviar pelo WhatsApp</button><button class="btn sec" id="lCp">📋 Copiar link</button>
+        <h3>Trocar o link</h3><div class="row"><div><label>Validade do novo link</label><select id="lV"><option value="30">30 dias</option><option value="90">90 dias</option><option value="365" selected>1 ano</option><option value="3650">Sem prazo</option></select></div></div>
+        <button class="btn sec" id="lNovo">🔄 Gerar link novo (o atual para de funcionar)</button><button class="btn er" id="lRev">⛔ Desativar o link</button>`);
+      try{const q=qrcode(0,'M');q.addData(u);q.make();$('#lQr').innerHTML=q.createImgTag(6,0)}catch(e){}
+      $('#lWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(`Olá, ${f.nome}! Este é o seu link do PONTO DIGITAL do bar. Abra no SEU celular (vale só para um aparelho):\n${u}`),'_blank');
+      $('#lCp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(u);$('#lCp').textContent='✅ Copiado'};
+      $('#lNovo').onclick=()=>gerar(+$('#lV').value);
+      $('#lRev').onclick=async()=>{if(!confirm('Desativar o link? O funcionário não consegue mais marcar até receber outro.'))return;await col('ponto_links').doc(l.id).update({revogado:true,revogadoEm:Date.now()});fechar()};
+    };
+    async function gerar(dias){
+      const b=c.bar.firestore.batch();
+      LINKS.filter(x=>x.fid===f.id&&!x.revogado).forEach(x=>b.update(col('ponto_links').doc(x.id),{revogado:true,revogadoEm:Date.now()}));
+      const id=token(32),nl={fid:f.id,nome:f.nome,exp:Date.now()+dias*24*H,uid:'',revogado:false,criado:Date.now(),por:eu};
+      b.set(col('ponto_links').doc(id),nl);b.delete(col('ponto_bio').doc(f.id));
+      try{await b.commit();l={id,...nl};mostrar()}catch(e){alert('Não gerou: '+(e.code||e.message))}
+    }
+    if(typeof qrcode==='undefined')await loadScript('vendor/qrcode.js').catch(()=>{});
+    if(l)mostrar();else gerar(365);
+  }
+  function modal(h){fechar();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="card"><div style="text-align:right"><button class="mini" id="mX">✕ Fechar</button></div>${h}</div>`;document.body.appendChild(m);$('#mX').onclick=fechar;m.onclick=e=>{if(e.target===m)fechar()}}
+  function fechar(){const m=$('#modal');if(m)m.remove()}
+  draw();
+}
+</script>
+</body>
+</html>

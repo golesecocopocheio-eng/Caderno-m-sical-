@@ -184,12 +184,88 @@ service cloud.firestore {
         allow read, update, delete: if chefe(codigo);
       }
 
+      // ⏱️ PONTO DIGITAL
+      // O dono (ou o gerente) cadastra o funcionário e gera um link individual (ponto_links/{token}).
+      // O primeiro celular que abre o link fica preso a ele (uid); outro aparelho não consegue usar.
+      // O funcionário só marca o próprio ponto, com o horário do servidor (request.time), e só lê o
+      // próprio cadastro e as próprias marcações. Ninguém edita nem apaga marcação: correção é um
+      // registro novo em ponto_ajustes, com justificativa, data e quem fez. Fechamento do mês também
+      // não muda depois de gravado.
+      function pAc(codigo) { return /databases/$(database)/documents/bares/$(codigo)/ponto_acesso/$(eu()); }
+      function pLink(codigo, token) { return /databases/$(database)/documents/bares/$(codigo)/ponto_links/$(token); }
+      function pFunc(codigo, fid) {
+        return logado() && exists(pAc(codigo)) && get(pAc(codigo)).data.fid == fid
+          && get(pLink(codigo, get(pAc(codigo)).data.token)).data.get('uid', '') == eu()
+          && get(pLink(codigo, get(pAc(codigo)).data.token)).data.get('revogado', false) == false
+          && get(pLink(codigo, get(pAc(codigo)).data.token)).data.exp > request.time.toMillis();
+      }
+      match /ponto_func/{fid} {
+        allow read, write: if chefe(codigo);
+        allow get: if pFunc(codigo, fid);
+      }
+      match /ponto_cfg/{doc} {
+        allow read, write: if chefe(codigo);
+        allow get: if logado() && exists(pAc(codigo));
+      }
+      match /ponto_links/{token} {
+        allow read, create, delete: if chefe(codigo);
+        allow update: if chefe(codigo) && request.resource.data.uid == resource.data.get('uid', '')
+          && request.resource.data.fid == resource.data.fid;
+        allow get: if logado() && token.size() >= 24;
+        // o celular do funcionário "pega" o link uma vez (só grava o próprio uid)
+        allow update: if logado() && token.size() >= 24 && resource.data.get('uid', '') == ''
+          && resource.data.get('revogado', false) == false && resource.data.exp > request.time.toMillis()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'usado'])
+          && request.resource.data.uid == eu();
+      }
+      match /ponto_acesso/{uid} {
+        allow get: if logado() && uid == eu();
+        allow read, delete: if chefe(codigo);
+        allow create, update: if logado() && uid == eu() && request.resource.data.token is string
+          && getAfter(pLink(codigo, request.resource.data.token)).data.get('uid', '') == eu()
+          && getAfter(pLink(codigo, request.resource.data.token)).data.fid == request.resource.data.fid;
+      }
+      // Só a marca de que o cadastro (rosto ou PIN) foi feito e o consentimento. O dado do rosto fica
+      // só no celular do funcionário, criptografado. O dono apaga para pedir um cadastro novo.
+      match /ponto_bio/{fid} {
+        allow read, delete: if chefe(codigo);
+        allow get: if pFunc(codigo, fid);
+        allow create, update: if pFunc(codigo, fid) && request.resource.data.uid == eu()
+          && request.resource.data.t == request.time;
+      }
+      match /ponto_marcas/{id} {
+        allow read: if chefe(codigo);
+        allow read: if logado() && pFunc(codigo, resource.data.fid);
+        allow create: if pFunc(codigo, request.resource.data.fid) && request.resource.data.uid == eu()
+          && request.resource.data.t == request.time
+          && request.resource.data.tipo in ['entrada', 'ini_int', 'fim_int', 'saida']
+          && request.resource.data.tDisp is number
+          && (request.resource.data.off == true
+              ? (request.resource.data.tDisp < request.time.toMillis() + 60000
+                 && request.resource.data.tDisp > request.time.toMillis() - 7 * 86400000)
+              : (request.resource.data.off == false
+                 && request.resource.data.tDisp > request.time.toMillis() - 300000
+                 && request.resource.data.tDisp < request.time.toMillis() + 300000));
+      }
+      match /ponto_ajustes/{id} {
+        allow read: if chefe(codigo);
+        allow create: if chefe(codigo) && request.resource.data.por == eu()
+          && request.resource.data.t == request.time
+          && request.resource.data.just is string && request.resource.data.just.size() >= 5
+          && request.resource.data.ym is string
+          && !exists(/databases/$(database)/documents/bares/$(codigo)/ponto_fech/$(request.resource.data.ym));
+      }
+      match /ponto_fech/{ym} {
+        allow read: if chefe(codigo);
+        allow create: if chefe(codigo) && request.resource.data.t == request.time;
+      }
+
       // Todo o resto (Caixa, Estoque, Cardápio, Preços, Fotos…): dono e gerente; Caixa no Cardápio; Estoque no Estoque;
       // Delivery (modo Lanchonete): quem é da Portaria ou do Caixa.
       // O histórico fica de fora: nem o dono edita ou apaga registros dele.
       // O gerente nunca mexe em PINs, donos, funções nem nos nomes das pessoas.
       match /{colecao}/{document=**} {
-        allow read, write: if !(colecao in ['historico', 'acessos', 'equipe_turno']) && (dono(codigo)
+        allow read, write: if !(colecao in ['historico', 'acessos', 'equipe_turno']) && !colecao.matches('ponto_.*') && (dono(codigo)
           || (!(colecao in ['acesso', 'donos', 'funcoes', 'pessoas', 'convites', 'acessos', 'equipe_turno']) && tem(codigo, ['gerente']))
           || (colecao.matches('cardapio_.*') && tem(codigo, ['caixa']))
           || (colecao.matches('estoque_.*') && tem(codigo, ['estoque']))

@@ -185,6 +185,7 @@ nav button:active{background:rgba(255,255,255,.08)}
   <iframe id="f-portaria" title="Portaria do Bar" data-src="portaria.html"></iframe>
   <iframe id="f-estoque" title="Estoque do Bar" data-src="estoque.html"></iframe>
   <iframe id="f-cardapio" title="Cardápio e vendas" data-src="cardapio.html"></iframe>
+  <iframe id="f-ponto" title="Ponto Digital" data-src="ponto.html"></iframe>
 
   <form class="painel" id="entrar">
     <h1>🍸 Bar Conect</h1>
@@ -265,6 +266,7 @@ nav button:active{background:rgba(255,255,255,.08)}
   <button data-tab="precos"><span>💲</span>Preços</button>
   <button data-tab="foto"><span>📸</span>Foto</button>
   <button data-tab="equipe" hidden><span>🔓</span>Equipe</button>
+  <button data-tab="ponto"><span>⏱️</span>Ponto</button>
   <button data-tab="ajustes"><span>⚙️</span>Ajustes</button>
 </nav>
 <script>
@@ -289,7 +291,7 @@ function abrir(t){
   if(ABAS&&!ABAS.includes(t))t=ABAS[0];
   if(t==='ajustes'&&window.__barFerramentasAtualizar)setTimeout(window.__barFerramentasAtualizar,50);
   if(t==='ajustes')setTimeout(mostrarDono,60);
-  const nomes={caixa:'Caixa',portaria:modoAtual()==='lanchonete'?'Delivery':'Portaria',estoque:'Estoque',cardapio:'Cardápio',precos:'Preços',foto:'Fechamento',backup:'Backup',equipe:'Equipe',ajustes:'Ajustes'};if(t==='equipe')setTimeout(mostrarEquipe,30);const ma=document.getElementById('marcaAba');if(ma)ma.textContent=nomes[t]||'';
+  const nomes={caixa:'Caixa',portaria:modoAtual()==='lanchonete'?'Delivery':'Portaria',estoque:'Estoque',cardapio:'Cardápio',precos:'Preços',foto:'Fechamento',backup:'Backup',equipe:'Equipe',ponto:'Ponto',ajustes:'Ajustes'};if(t==='equipe')setTimeout(mostrarEquipe,30);const ma=document.getElementById('marcaAba');if(ma)ma.textContent=nomes[t]||'';
   if(t==='precos'&&window.__barPrecosAtualizar)setTimeout(window.__barPrecosAtualizar,50);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   document.querySelectorAll('iframe,.painel').forEach(f=>f.classList.toggle('on',f.id==='f-'+t));

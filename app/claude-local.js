@@ -14,6 +14,11 @@
   if (typeof window.claude !== 'undefined') return;
 
   const APP = (location.pathname.split('/').pop() || 'index').replace(/\.html?$/, '');
+  // 🎟️ Convite da equipe no link (#bar=CODIGO&c=TOKEN): guarda antes de a página limpar o endereço
+  try {
+    const mb = /[#&]bar=([^&]+)/.exec(location.hash), mc = /[#&]c=([A-Za-z0-9]{20,64})/.exec(location.hash);
+    if (mb && mc) localStorage.setItem('bar-convite', JSON.stringify({ bar: decodeURIComponent(mb[1]).trim().toLowerCase(), token: mc[1], t: Date.now() }));
+  } catch (e) {}
   const codigo = () => (localStorage.getItem('bar-codigo') || '').trim();
   const nome = () => (localStorage.getItem('bar-nome') || '').trim();
 
@@ -221,8 +226,10 @@
       const donoReal = (!!info && info.dono === user.uid) || liberado || (Array.isArray(acesso.uids) && acesso.uids.includes(user.uid));
       // 👥 Função da pessoa (Gerente, Caixa, Estoque, Portaria), liberada com o PIN daquela função.
       let funcao = donoReal ? 'dono' : '';
-      let fixo = false;
-      if (!donoReal) { try { const f = await bar.collection('funcoes').doc(user.uid).get(); if (f.exists) { funcao = (f.data() || {}).f || ''; fixo = !!(f.data() || {}).fixo; } }
+      let fixo = false, turno = 0;
+      // número do expediente: o 🔒 Trancar o dia aumenta e o acesso temporário acaba (também no servidor)
+      try { const t = await bar.collection('equipe_turno').doc('atual').get(); if (t.exists) turno = (t.data() || {}).n || 0; } catch (e) {}
+      if (!donoReal) { try { const f = await bar.collection('funcoes').doc(user.uid).get(); if (f.exists) { const d = f.data() || {}; if (d.fixo || (d.turno || 0) === turno) { funcao = d.f || ''; fixo = !!d.fixo; } } }
         catch (e) { if (/permission/.test((e && e.code) || '')) { const l = liberadoLocal(); if (l) funcao = l; } } }
       // o gerente mexe em tudo, como o dono (só não troca PINs nem libera pessoas)
       const dono = donoReal || funcao === 'gerente';
@@ -249,7 +256,7 @@
       }
       // Com login (e-mail ou Google): guarda a lista de bares da pessoa, para entrar fácil em outro celular
       if (!user.isAnonymous) try { fs.collection('usuarios').doc(user.uid).set({ bares: window.firebase.firestore.FieldValue.arrayUnion(codigo()), ultimo: codigo(), email: user.email || '', t: Date.now() }, { merge: true }).catch(() => {}); } catch (e) {}
-      const pronto = { bar, user, dono, donoReal, funcao, fixo, info, acesso };
+      const pronto = { bar, user, dono, donoReal, funcao, fixo, turno, info, acesso };
       try { vigiarAcesso(pronto); } catch (e) {}
       return pronto;
     })();
@@ -294,6 +301,8 @@
         const ref = c.bar.collection('acesso').doc('donos'); const s = await ref.get(); const a = s.exists ? (s.data() || {}) : {};
         const uids = [...new Set([...(a.uids || []), c.user.uid, ...(c.info && c.info.dono ? [c.info.dono] : [])])];
         await ref.set({ pin: h, uids, t: Date.now() });
+        c.acesso = { ...(c.acesso || {}), pin: h, uids };
+        registrar(c, 'trocou-pin', {});
         return { novoPin: !a.pin || a.pin !== h };
       }
       // Equipe: o banco só aceita se o PIN for igual ao do dono (conferido nas regras do Firebase).
@@ -384,36 +393,107 @@
      (pedidos/{uid}); o dono escolhe a função (Gerente, Caixa, Estoque, Portaria) ou recusa.
      No fechamento (🔒 trancar o dia no Caixa) todo mundo perde o acesso. */
   const FUNCOES = ['gerente', 'caixa', 'estoque', 'portaria'];
+  const PAGINA = { portaria: 'porta.html', estoque: 'contagem.html', caixa: 'index.html', gerente: 'index.html' };
+  const SITE = 'https://golesecocopocheio-eng.github.io/Caderno-m-sical-/';
+  const tokenNovo = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', b = new Uint8Array(28); crypto.getRandomValues(b); return Array.from(b, (x) => A[x % A.length]).join(''); };
+  const turnoAgora = async (c) => { try { const t = await c.bar.collection('equipe_turno').doc('atual').get({ source: 'server' }); return t.exists ? ((t.data() || {}).n || 0) : 0; } catch (e) { return c.turno || 0; } };
+  // histórico de acessos: cada um registra o que fez, em nome próprio
+  const registrar = (c, tipo, extra) => c.bar.collection('acessos').add({ uid: c.user.uid, quem: nome() || '', tipo, t: Date.now(), ...(extra || {}) }).catch(() => {});
   window.__barFuncoes = {
     lista: FUNCOES,
     async ver() {
       const c = await iniciarCore(); if (!c || !c.dono) return null;
       const pedidos = [], pessoas = [];
       let erro = '';
-      try { const s = await c.bar.collection('pedidos').get({ source: 'server' }); s.docs.forEach((d) => pedidos.push({ uid: d.id, nome: (d.data() || {}).nome || 'Sem nome', t: (d.data() || {}).t || 0, quer: (d.data() || {}).quer || '' })); } catch (e) { erro = (e && (e.code || e.message)) || String(e); }
-      try { const s = await c.bar.collection('funcoes').get(); s.docs.forEach((d) => pessoas.push({ uid: d.id, f: (d.data() || {}).f, nome: (d.data() || {}).nome || 'Sem nome', t: (d.data() || {}).t || 0, fixo: !!(d.data() || {}).fixo })); } catch (e) {}
+      const turno = await turnoAgora(c);
+      try { const s = await c.bar.collection('pedidos').get({ source: 'server' }); s.docs.forEach((d) => { const x = d.data() || {}; pedidos.push({ uid: d.id, nome: x.nome || 'Sem nome', t: x.t || 0, quer: x.quer || '', f: x.f || '', convite: x.convite || '', tipo: x.tipo || '' }); }); } catch (e) { erro = (e && (e.code || e.message)) || String(e); }
+      try { const s = await c.bar.collection('funcoes').get(); s.docs.forEach((d) => { const x = d.data() || {}; const ok = !!x.fixo || (x.turno || 0) === turno; if (ok) pessoas.push({ uid: d.id, f: x.f, nome: x.nome || 'Sem nome', t: x.t || 0, fixo: !!x.fixo }); }); } catch (e) {}
       // último acesso de cada liberado (cada celular grava a hora em que abriu o app)
       await Promise.all(pessoas.map(async (p) => { try { const x = await c.bar.collection('pessoas').doc(p.uid).get(); if (x.exists) { p.ult = (x.data() || {}).t || 0; if (p.nome === 'Sem nome' && x.data().nome) p.nome = x.data().nome; } } catch (e) {} }));
       pedidos.sort((a, b) => a.t - b.t);
-      return { pedidos: pedidos.filter((p) => !pessoas.some((x) => x.uid === p.uid)), pessoas, podeLiberar: c.donoReal, erro };
+      return { pedidos: pedidos.filter((p) => !pessoas.some((x) => x.uid === p.uid)), pessoas, podeLiberar: c.donoReal, erro, turno };
     },
-    async liberar(uid, f, nomeP) {
+    // 🎟️ convite individual: função, temporário/fixo, validade e (opcional) entrada automática
+    async criarConvite(o) {
+      const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono convida');
+      if (!FUNCOES.includes(o.f)) throw new Error('escolha a função');
+      const token = tokenNovo(), horas = Math.min(Math.max(Number(o.horas) || 12, 1), 24 * 30);
+      const cv = { f: o.f, tipo: o.tipo === 'fixo' ? 'fixo' : 'temp', auto: !!o.auto, criado: Date.now(), expira: Date.now() + horas * 3600e3, por: c.user.uid, turno: await turnoAgora(c), reservado: '' };
+      if (o.nome) cv.nome = String(o.nome).slice(0, 30);
+      await c.bar.collection('convites').doc(token).set(cv);
+      registrar(c, 'convite', { f: cv.f, tipoAcesso: cv.tipo, auto: cv.auto, para: cv.nome || '' });
+      return { token, ...cv, link: SITE + PAGINA[o.f] + '#bar=' + encodeURIComponent(codigo()) + '&c=' + token };
+    },
+    linkConvite(token, f) { return SITE + PAGINA[f] + '#bar=' + encodeURIComponent(codigo()) + '&c=' + token; },
+    async convites() {
+      const c = await iniciarCore(); if (!c || !c.donoReal) return [];
+      const turno = await turnoAgora(c);
+      try { const s = await c.bar.collection('convites').get(); return s.docs.map((d) => ({ token: d.id, ...(d.data() || {}) })).filter((x) => !x.usado && Date.now() < x.expira && (x.tipo === 'fixo' || x.turno === turno)).sort((a, b) => b.criado - a.criado); } catch (e) { return []; }
+    },
+    async cancelarConvite(token) { const c = await iniciarCore(); if (!c || !c.donoReal) return; await c.bar.collection('convites').doc(token).delete(); registrar(c, 'cancelou-convite', {}); },
+    // ✅ liberar com um toque: a função e o tipo (temporário/fixo) vêm do convite
+    async liberar(uid, f, nomeP, fixoP) {
       const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono libera');
+      let ped = {}; try { const p = await c.bar.collection('pedidos').doc(uid).get(); if (p.exists) ped = p.data() || {}; } catch (e) {}
+      if (ped.convite && ped.f) f = ped.f; // convite de Portaria só libera Portaria
       if (!FUNCOES.includes(f)) throw new Error('função desconhecida');
-      await c.bar.collection('funcoes').doc(uid).set({ f, nome: nomeP || '', t: Date.now(), por: c.user.uid });
+      const fixo = fixoP !== undefined ? !!fixoP : ped.tipo === 'fixo';
+      const d = { f, nome: nomeP || ped.nome || '', t: Date.now(), por: c.user.uid, fixo, turno: await turnoAgora(c) };
+      if (ped.convite) d.convite = ped.convite;
+      await c.bar.collection('funcoes').doc(uid).set(d);
+      if (ped.convite) c.bar.collection('convites').doc(ped.convite).update({ usado: uid, ut: Date.now() }).catch(() => {});
       await c.bar.collection('pedidos').doc(uid).delete().catch(() => {});
+      registrar(c, 'liberou', { alvo: uid, nome: d.nome, f, fixo });
     },
-    async recusar(uid) { const c = await iniciarCore(); if (!c) return; await c.bar.collection('pedidos').doc(uid).delete(); },
-    // 📌 fixo: não perde o acesso no fechamento
-    async fixar(uid, sim) { const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono'); await c.bar.collection('funcoes').doc(uid).update({ fixo: !!sim }); },
-    async tirar(uid) { const c = await iniciarCore(); if (!c) return; await c.bar.collection('funcoes').doc(uid).delete(); },
-    // fechamento: tira o acesso de todo mundo (menos o dono e quem é 📌 fixo) e apaga os pedidos
+    async recusar(uid) {
+      const c = await iniciarCore(); if (!c) return;
+      let ped = {}; try { const p = await c.bar.collection('pedidos').doc(uid).get(); if (p.exists) ped = p.data() || {}; } catch (e) {}
+      await c.bar.collection('pedidos').doc(uid).delete();
+      if (ped.convite) c.bar.collection('convites').doc(ped.convite).delete().catch(() => {}); // o link recusado não serve mais
+      registrar(c, 'recusou', { alvo: uid, nome: ped.nome || '' });
+    },
+    // 📌 fixo: não perde o acesso no fechamento; voltar a temporário vale para o expediente atual
+    async fixar(uid, sim) { const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono'); await c.bar.collection('funcoes').doc(uid).update({ fixo: !!sim, turno: await turnoAgora(c) }); registrar(c, sim ? 'fixou' : 'temporario', { alvo: uid }); },
+    async mudarFuncao(uid, f) { const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono'); if (!FUNCOES.includes(f)) throw new Error('função desconhecida'); await c.bar.collection('funcoes').doc(uid).update({ f, turno: await turnoAgora(c) }); registrar(c, 'mudou-funcao', { alvo: uid, f }); },
+    async tirar(uid) { const c = await iniciarCore(); if (!c) return; await c.bar.collection('funcoes').doc(uid).delete(); registrar(c, 'revogou', { alvo: uid }); },
+    // 🔒 fechamento: novo expediente no servidor (acesso temporário acaba na hora), apaga os
+    // temporários, os pedidos e os convites temporários. Quem é 📌 fixo continua.
     async encerrar() {
       const c = await iniciarCore(); if (!c || !c.dono) return 0; let n = 0;
-      for (const col of ['funcoes', 'pedidos']) {
-        try { const s = await c.bar.collection(col).get(); for (const d of s.docs) { if (d.id === c.user.uid) continue; if (col === 'funcoes' && (d.data() || {}).fixo) continue; await d.ref.delete(); if (col === 'funcoes') n++; } } catch (e) {}
-      }
+      const atual = await turnoAgora(c), novo = Math.max(Date.now(), atual + 1);
+      try { await c.bar.collection('equipe_turno').doc('atual').set({ n: novo, t: Date.now(), por: c.user.uid }); c.turno = novo; } catch (e) {}
+      try { const s = await c.bar.collection('funcoes').get(); for (const d of s.docs) { if (d.id === c.user.uid) continue; if ((d.data() || {}).fixo) continue; await d.ref.delete(); n++; } } catch (e) {}
+      try { const s = await c.bar.collection('pedidos').get(); for (const d of s.docs) await d.ref.delete(); } catch (e) {}
+      if (c.donoReal) { try { const s = await c.bar.collection('convites').get(); for (const d of s.docs) { const x = d.data() || {}; if (x.tipo !== 'fixo' || x.usado || Date.now() > x.expira) await d.ref.delete(); } } catch (e) {} }
+      registrar(c, 'encerrou', { temporarios: n });
       return n;
+    },
+    // 👑 dono: celulares com acesso de dono, revogar e "renovar credenciais"
+    async donos() {
+      const c = await iniciarCore(); if (!c || !c.donoReal) return [];
+      const l = []; try { const s = await c.bar.collection('donos').get(); s.docs.forEach((d) => l.push({ uid: d.id, nome: (d.data() || {}).nome || '', t: (d.data() || {}).t || 0 })); } catch (e) {}
+      const uids = (c.acesso && c.acesso.uids) || []; uids.forEach((u) => { if (!l.some((x) => x.uid === u)) l.push({ uid: u, nome: '', t: 0 }); });
+      if (c.info && c.info.dono && !l.some((x) => x.uid === c.info.dono)) l.push({ uid: c.info.dono, nome: '', t: 0, criador: true });
+      l.forEach((x) => { x.este = x.uid === c.user.uid; x.criador = x.criador || (c.info && c.info.dono === x.uid); });
+      return l;
+    },
+    async revogarDono(uid) {
+      const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono');
+      if (c.info && c.info.dono === uid) throw new Error('o celular que criou o bar não pode ser tirado');
+      await c.bar.collection('donos').doc(uid).delete().catch(() => {});
+      const ref = c.bar.collection('acesso').doc('donos'); const s = await ref.get(); if (s.exists) { const a = s.data() || {}; await ref.update({ uids: (a.uids || []).filter((u) => u !== uid) }); }
+      registrar(c, 'revogou-dono', { alvo: uid });
+    },
+    async renovarDonos() {
+      const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono'); let n = 0;
+      try { const s = await c.bar.collection('donos').get(); for (const d of s.docs) { if (d.id === c.user.uid || (c.info && c.info.dono === d.id)) continue; await d.ref.delete(); n++; } } catch (e) {}
+      const ref = c.bar.collection('acesso').doc('donos'); const s = await ref.get(); if (s.exists) await ref.update({ uids: [...new Set([c.user.uid, ...(c.info && c.info.dono ? [c.info.dono] : [])])] });
+      registrar(c, 'renovou-donos', { tirados: n });
+      return n;
+    },
+    async historico(lim) {
+      const c = await iniciarCore(); if (!c || !c.dono) return [];
+      try { const s = await c.bar.collection('acessos').orderBy('t', 'desc').limit(lim || 40).get(); return s.docs.map((d) => d.data() || {}); } catch (e) { return []; }
     },
     // dono: avisa dos pedidos ao vivo e também confere no servidor a cada 15 s e ao voltar para o app
     ouvirPedidos(cb) {
@@ -428,30 +508,29 @@
         window.addEventListener('online', conferir);
       }).catch(() => {});
     },
-    async sair() { const c = await iniciarCore(); if (!c) return; await c.bar.collection('funcoes').doc(c.user.uid).delete(); },
+    async sair() { const c = await iniciarCore(); if (!c) return; await c.bar.collection('funcoes').doc(c.user.uid).delete(); registrar(c, 'saiu', {}); },
   };
 
-  /* ⏳ Tela de espera: quem ainda não foi liberado pelo dono não vê nada do bar. */
+  /* ⏳ Tela de espera: quem ainda não foi liberado pelo dono não vê nada do bar.
+     O funcionário não digita PIN nenhum: abre o convite, o dono libera com um toque e abre sozinho. */
+  const FUN_NOME = { gerente: '🧑‍💼 Gerente (app completo)', caixa: '🛒 Caixa e Cardápio', estoque: '📦 Estoque', portaria: '🚪 Portaria' };
   function telaEspera(c) {
     if (document.getElementById('barEspera')) return;
     const d = document.createElement('div'); d.id = 'barEspera';
     d.style.cssText = 'position:fixed;inset:0;z-index:9990;background:radial-gradient(circle at 50% 30%,#4c1d95,#1a0633 75%);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:auto';
     const esc = (t) => String(t || '').replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
     d.innerHTML = '<div style="max-width:380px;width:100%;text-align:center"><div style="font-size:54px">⏳</div><h2 style="margin:6px 0">Aguardando o dono liberar</h2>'
-      + '<p style="opacity:.9">Olá, <b>' + esc(nome() || 'sem nome') + '</b>. Para entrar no bar <b>' + esc(codigo()) + '</b>, o dono precisa liberar no celular dele. Vai aparecer uma janela para ele confirmar. Quando ele liberar, abre sozinho.</p><p id="esperaStatus" style="font-weight:700;margin:8px 0"></p>'
-      + '<details style="margin-top:18px;text-align:left;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px"><summary style="cursor:pointer;font-weight:700">👑 Sou o dono</summary><p style="font-size:14px;opacity:.85;margin:6px 0">Digite o PIN do dono para liberar este celular.</p>'
-      + '<input id="esperaPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN do dono" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;font-size:17px;letter-spacing:.2em"><button id="esperaPinOk" style="width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:#facc15;color:#2e1065;font-weight:800;font-size:16px">Liberar como dono</button><p id="esperaMsg" style="margin:6px 0 0;font-size:14px"></p></details>'
-      + '<details id="esperaAqui" style="margin-top:14px;text-align:left;background:rgba(250,204,21,.14);border:1px solid rgba(250,204,21,.5);border-radius:14px;padding:10px 12px"><summary style="cursor:pointer;font-weight:800">🔓 Dono: liberar este funcionário aqui</summary><p style="font-size:14px;opacity:.85;margin:6px 0">O dono escolhe a função e digita o PIN dele neste celular.</p>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + [['estoque', '📦 Estoque'], ['portaria', '🚪 Portaria'], ['caixa', '🛒 Caixa'], ['gerente', '🧑‍💼 Gerente']].map(([k, t]) => '<button data-aqf="' + k + '" style="padding:10px 4px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font-weight:700;font-size:14px">' + t + '</button>').join('') + '</div>'
-      + '<input id="esperaAquiPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN do dono" style="width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:12px;border:0;font-size:17px;letter-spacing:.2em"><button id="esperaAquiOk" style="width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:#22c55e;color:#fff;font-weight:800;font-size:16px">✅ Liberar</button><p id="esperaAquiMsg" style="margin:6px 0 0;font-size:14px"></p></details>'
-      + '<button id="esperaConferir" style="margin-top:14px;width:100%;padding:12px;border:0;border-radius:12px;background:#facc15;color:#2e1065;font-weight:800;font-size:16px">🔄 Já fui liberado? Conferir</button><p id="esperaMsg2" style="margin:6px 0 0;font-size:14px"></p>'
-      + '<button id="esperaTrocar" style="margin-top:14px;width:100%;padding:12px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;font-size:15px">Trocar de bar ou de nome</button></div>';
+      + '<p style="opacity:.9">Olá, <b>' + esc(nome() || 'sem nome') + '</b>. O dono do bar <b>' + esc(codigo()) + '</b> recebe o seu pedido no celular dele. Quando ele tocar em <b>Liberar</b>, abre sozinho aqui.</p>'
+      + '<p id="esperaConv" style="margin:6px 0;font-size:15px"></p><p id="esperaStatus" style="font-weight:700;margin:8px 0"></p>'
+      + '<button id="esperaConferir" style="margin-top:10px;width:100%;padding:12px;border:0;border-radius:12px;background:#facc15;color:#2e1065;font-weight:800;font-size:16px">🔄 Já fui liberado? Conferir</button><p id="esperaMsg2" style="margin:6px 0 0;font-size:14px"></p>'
+      + '<button id="esperaTrocar" style="margin-top:14px;width:100%;padding:12px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;font-size:15px">Trocar de bar ou de nome</button>'
+      // só para o dono recuperar o acesso num celular novo (não é a entrada da equipe)
+      + '<details id="esperaDono" style="margin-top:22px;text-align:left;font-size:14px;opacity:.8"><summary style="cursor:pointer">Sou o dono deste bar (celular novo)</summary><p style="margin:6px 0">Só para o dono: digite o PIN do dono para usar este celular como dono.</p>'
+      + '<input id="esperaPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN do dono" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;font-size:17px;letter-spacing:.2em"><button id="esperaPinOk" style="width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:#facc15;color:#2e1065;font-weight:800;font-size:16px">Entrar como dono</button><p id="esperaMsg" style="margin:6px 0 0"></p>'
+      + '<div id="esperaAntigas" hidden style="margin-top:12px;border-top:1px solid rgba(255,255,255,.25);padding-top:10px"><p style="margin:0 0 6px">⚠️ As regras do Firebase deste bar ainda são as antigas, então o pedido não chega ao dono. Provisório: o dono libera a <b>🚪 Portaria</b> aqui com o PIN dele.</p><input id="esperaAquiPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN do dono" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;font-size:17px;letter-spacing:.2em"><button id="esperaAquiOk" style="width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:#22c55e;color:#fff;font-weight:800;font-size:16px">Liberar a Portaria</button><p id="esperaAquiMsg" style="margin:6px 0 0"></p></div></details></div>';
     document.body.appendChild(d);
-    { const pag = location.pathname.split('/').pop(); let fq = pag === 'porta.html' ? 'portaria' : pag === 'contagem.html' ? 'estoque' : '';
-      const marca = () => d.querySelectorAll('[data-aqf]').forEach((b) => { const on = b.dataset.aqf === fq; b.style.background = on ? '#facc15' : 'none'; b.style.color = on ? '#2e1065' : '#fff'; b.style.borderColor = on ? '#facc15' : 'rgba(255,255,255,.35)'; });
-      marca(); d.querySelectorAll('[data-aqf]').forEach((b) => b.onclick = () => { fq = b.dataset.aqf; marca(); });
-      d.querySelector('#esperaAquiOk').onclick = async () => { const m = d.querySelector('#esperaAquiMsg'); if (!fq) { m.textContent = 'Escolha a função primeiro.'; return; } m.textContent = 'Liberando…';
-        try { await window.__barDono.liberarAqui(d.querySelector('#esperaAquiPin').value, fq); m.textContent = '✅ Liberado! Abrindo…'; setTimeout(() => window.__barRecarregarLimpo(), 700); } catch (e) { m.textContent = '❌ ' + (e.message || e); } }; }
+    d.querySelector('#esperaAquiOk').onclick = async () => { const m = d.querySelector('#esperaAquiMsg'); m.textContent = 'Liberando…';
+      try { await window.__barDono.liberarAqui(d.querySelector('#esperaAquiPin').value, 'portaria'); m.textContent = '✅ Liberado! Abrindo…'; setTimeout(() => window.__barRecarregarLimpo(), 700); } catch (e) { m.textContent = '❌ ' + (e.message || e); } };
     d.querySelector('#esperaConferir').onclick = () => { const m = d.querySelector('#esperaMsg2'); m.textContent = 'Conferindo…'; if (window.__barConferirAcesso) window.__barConferirAcesso(true); };
     d.querySelector('#esperaPinOk').onclick = async () => { const m = d.querySelector('#esperaMsg'); m.textContent = 'Conferindo…'; try { await window.__barDono.virar(d.querySelector('#esperaPin').value); m.textContent = '✅ Liberado! Abrindo…'; setTimeout(() => location.reload(), 900); } catch (e) { m.textContent = '❌ ' + (e.message || e); } };
     d.querySelector('#esperaTrocar').onclick = () => { localStorage.setItem('bar-codigo-anterior', codigo()); localStorage.removeItem('bar-codigo'); location.reload(); };
@@ -482,33 +561,74 @@
     try { const l = JSON.parse(localStorage.getItem('bar-libera-local:' + codigo()) || 'null'); if (l && l.f === 'portaria' && Date.now() - l.t < 14 * 3600e3) return l.f; } catch (e) {}
     return '';
   }
+  // convite guardado do link, se for deste bar e de menos de 30 dias
+  function conviteGuardado() {
+    try { const v = JSON.parse(localStorage.getItem('bar-convite') || 'null'); if (v && v.bar === codigo() && Date.now() - (v.t || 0) < 30 * 864e5) return v.token; } catch (e) {}
+    return '';
+  }
   function vigiarAcesso(c) {
     if (c.donoReal) return;
     const pronto = () => { if (!document.body) return setTimeout(pronto, 100); if (!c.funcao) telaEspera(c); };
-    // manda o pedido (e manda de novo se não foi: internet ruim, app em segundo plano)
     const pag = location.pathname.split('/').pop();
     const quer = pag === 'porta.html' ? 'portaria' : pag === 'contagem.html' ? 'estoque' : '';
     const status = (t, cor) => { const el = document.getElementById('esperaStatus'); if (el) { el.textContent = t; el.style.color = cor || ''; } };
-    const pedir = () => {
+    const hora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    let parado = false; // convite inválido: não fica mandando de novo
+    // manda o pedido (e manda de novo se não foi: internet ruim, app em segundo plano)
+    const pedir = async () => {
+      if (parado) return false;
       status('📨 Mandando o pedido para o dono…');
-      const tempo = new Promise((ok, no) => setTimeout(() => no(new Error('sem resposta do servidor (internet?)')), 15000));
-      return Promise.race([c.bar.collection('pedidos').doc(c.user.uid).set({ nome: nome() || '', t: Date.now(), quer }), tempo])
-        .then(() => { status('✅ Pedido enviado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '. Aguardando o dono liberar.', '#86efac'); return true; })
-        .catch((e) => { const cod = (e && (e.code || e.message)) || String(e);
-          if (/permission/.test(cod)) { const dt = document.getElementById('esperaAqui'); if (dt) dt.open = true; }
-          status(/permission/.test(cod) ? '⚠️ O pedido não chega no celular do dono (regras do Firebase antigas). Dono: libere aqui embaixo com o seu PIN.' : '⚠️ Não consegui mandar o pedido: ' + cod + '. Tentando de novo…', '#fca5a5'); return false; });
+      const tempo = (ms) => new Promise((ok, no) => setTimeout(() => no(new Error('sem resposta do servidor (internet?)')), ms));
+      try {
+        const token = conviteGuardado();
+        if (token) {
+          // 🎟️ convite: confere no servidor, reserva para este celular e pede a função do convite
+          const ref = c.bar.collection('convites').doc(token);
+          const s = await Promise.race([ref.get({ source: 'server' }), tempo(15000)]);
+          const cv = s.exists ? (s.data() || {}) : null;
+          const ruim = (t) => { parado = true; localStorage.removeItem('bar-convite'); status('❌ ' + t + ' Peça um convite novo ao dono.', '#fca5a5'); return false; };
+          if (!cv) return ruim('Este convite não vale mais (foi cancelado, recusado ou o expediente acabou).');
+          if (cv.usado && cv.usado !== c.user.uid) return ruim('Este convite já foi usado.');
+          if (cv.reservado && cv.reservado !== c.user.uid) return ruim('Este convite já foi usado em outro celular.');
+          if (Date.now() > cv.expira) return ruim('Este convite venceu.');
+          if (cv.tipo !== 'fixo' && cv.turno !== c.turno) return ruim('Este convite era do expediente anterior.');
+          const el = document.getElementById('esperaConv'); if (el) el.innerHTML = '🎟️ Convite: <b>' + (FUN_NOME[cv.f] || cv.f) + '</b> · ' + (cv.tipo === 'fixo' ? '📌 fixo' : '⏱️ temporário (até o fechamento)');
+          const lote = c.bar.firestore.batch();
+          if (!cv.reservado) lote.update(ref, { reservado: c.user.uid, rt: Date.now() });
+          if (!cv.auto) lote.set(c.bar.collection('pedidos').doc(c.user.uid), { nome: nome() || '', t: Date.now(), quer: cv.f, f: cv.f, convite: token, tipo: cv.tipo });
+          else lote.set(c.bar.collection('funcoes').doc(c.user.uid), { f: cv.f, nome: nome() || '', t: Date.now(), por: 'convite', convite: token, fixo: cv.tipo === 'fixo', turno: cv.turno });
+          await Promise.race([lote.commit(), tempo(15000)]);
+          registrar(c, cv.auto ? 'entrou' : 'pedido', { nome: nome() || '', f: cv.f, convite: true });
+          if (cv.auto) { status('✅ Convite com entrada automática. Abrindo…', '#86efac'); setTimeout(() => recarregarLimpo(c), 600); return true; }
+        } else {
+          await Promise.race([c.bar.collection('pedidos').doc(c.user.uid).set({ nome: nome() || '', t: Date.now(), quer }), tempo(15000)]);
+          registrar(c, 'pedido', { nome: nome() || '', f: quer });
+        }
+        status('✅ Pedido enviado às ' + hora() + '. Aguardando o dono liberar.', '#86efac'); return true;
+      } catch (e) {
+        const cod = (e && (e.code || e.message)) || String(e);
+        if (/permission/.test(cod)) { const a = document.getElementById('esperaAntigas'); if (a) a.hidden = false; status('⚠️ O pedido não chegou ao dono: o Firebase recusou (' + cod + '). Avise o dono.', '#fca5a5'); }
+        else status('⚠️ Não consegui mandar o pedido: ' + cod + '. Tentando de novo…', '#fca5a5');
+        return false;
+      }
     };
-    if (!c.funcao) { pronto(); setTimeout(pedir, 50); }
-    // confere direto no servidor (não depende da conexão ao vivo): liberou, mudou ou tirou → recarrega
+    if (!c.funcao) { pronto(); setTimeout(pedir, 50); } else localStorage.removeItem('bar-convite');
+    // confere direto no servidor (não depende da conexão ao vivo): liberou, mudou, tirou ou o
+    // expediente acabou (acesso temporário) → recarrega
+    const valeAgora = async () => {
+      const s = await c.bar.collection('funcoes').doc(c.user.uid).get({ source: 'server' });
+      let t = c.turno || 0; try { const x = await c.bar.collection('equipe_turno').doc('atual').get({ source: 'server' }); t = x.exists ? ((x.data() || {}).n || 0) : 0; } catch (e) {}
+      if (!s.exists) return '';
+      const d = s.data() || {}; return d.fixo || (d.turno || 0) === t ? (d.f || '') : '';
+    };
     let conferindo = false;
     const conferir = async (manual) => {
       if (conferindo) return; conferindo = true;
       try {
-        const s = await c.bar.collection('funcoes').doc(c.user.uid).get({ source: 'server' });
-        const f = s.exists ? ((s.data() || {}).f || '') : '';
+        const f = await valeAgora();
         if (f !== (c.funcao || '')) { recarregarLimpo(c); return; }
         if (!c.funcao) { const p = await c.bar.collection('pedidos').doc(c.user.uid).get({ source: 'server' }).catch(() => null); if (p && !p.exists) await pedir(); }
-        if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = '⏳ Ainda não liberado. O dono libera na janela que aparece para ele (ou aqui com o PIN dele).'; }
+        if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = parado ? '' : '⏳ Ainda não liberado. O dono libera na janela que aparece no celular dele.'; }
       } catch (e) { if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = '⚠️ Sem internet agora. Tente de novo.'; } }
       finally { conferindo = false; }
     };
@@ -516,14 +636,17 @@
     setInterval(() => { if (!document.hidden) conferir(); }, c.funcao ? 60000 : 8000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
     window.addEventListener('online', () => conferir());
-    // liberou, mudou a função ou tirou (fechamento): recarrega
+    // liberou, mudou a função, revogou ou trancou o dia: recarrega na hora
     let primeiro = true;
     c.bar.collection('funcoes').doc(c.user.uid).onSnapshot((s) => {
       if (primeiro) { primeiro = false; return; }
       if (s.metadata && (s.metadata.hasPendingWrites || s.metadata.fromCache)) return; // só o que veio do servidor
-      const f = s.exists ? ((s.data() || {}).f || '') : '';
-      if (f !== (c.funcao || '')) recarregarLimpo(c);
+      conferir();
     }, () => {});
+    if (c.funcao && !c.fixo) {
+      let p2 = true;
+      c.bar.collection('equipe_turno').doc('atual').onSnapshot((s) => { if (p2) { p2 = false; return; } if (s.metadata && s.metadata.fromCache) return; if (((s.data() || {}).n || 0) !== c.turno) recarregarLimpo(c); }, () => {});
+    }
   }
 
   async function iniciarNuvem() {
@@ -830,6 +953,14 @@
   };
   /* 📦 Baixa do estoque pela venda: soma no movimento da noite de cada item (um registro por item
      por noite, tipo 'v' = vendido). sinal -1 dá baixa; +1 devolve (venda apagada). */
+  /* 🏪 Tipo de negócio do bar (Casa noturna, Bar, Restaurante, Lanchonete): vale para todos os celulares. */
+  window.__barModoOuvir = function (cb) {
+    iniciarCore().then((c) => { if (!c) return; c.bar.collection('portaria_config').doc('negocio').onSnapshot((s) => cb(s.exists ? ((s.data() || {}).modo || '') : ''), () => {}); }).catch(() => {});
+  };
+  window.__barModoSalvar = async function (modo) {
+    const c = await iniciarCore(); if (!c || !c.dono) throw new Error('só o dono muda o tipo de negócio');
+    await c.bar.collection('portaria_config').doc('negocio').set({ modo, t: Date.now() });
+  };
   /* 👑 Pessoas do Clã (cadastradas na Portaria): o Cardápio usa para abrir comanda pelo nome. */
   window.__barClaOuvir = function (cb) {
     let fim = null, parou = false;

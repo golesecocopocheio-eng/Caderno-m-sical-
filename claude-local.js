@@ -486,7 +486,7 @@
         const f = s.exists ? ((s.data() || {}).f || '') : '';
         if (f !== (c.funcao || '')) { recarregarLimpo(c); return; }
         if (!c.funcao) { const p = await c.bar.collection('pedidos').doc(c.user.uid).get({ source: 'server' }).catch(() => null); if (p && !p.exists) await pedir(); }
-        if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = '⏳ Ainda não liberado. O dono precisa liberar na aba 🔓 Equipe (ou aqui com o PIN dele).'; }
+        if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = '⏳ Ainda não liberado. O dono libera na janela que aparece para ele (ou aqui com o PIN dele).'; }
       } catch (e) { if (manual) { const m = document.getElementById('esperaMsg2'); if (m) m.textContent = '⚠️ Sem internet agora. Tente de novo.'; } }
       finally { conferindo = false; }
     };

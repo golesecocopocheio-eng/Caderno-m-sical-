@@ -207,9 +207,11 @@ nav button:active{background:rgba(255,255,255,.08)}
 
   <div class="painel" id="f-equipe">
     <h1>🔓 Equipe</h1>
-    <p>Mande o link (ou mostre o QR Code) para a pessoa. Quando ela abrir, aparece aqui e no seu celular uma janela para você liberar com um toque.</p>
-    <div id="eqShare"></div>
+    <p>Mande o link ou mostre o QR Code. Quando a pessoa abrir, aparece para você uma janela: um toque em <b>Liberar</b> e ela já entra.</p>
     <div class="info" id="funBoxDono" style="margin-top:12px">Carregando…</div>
+    <h2 style="margin:18px 0 0;font-size:19px">📤 Chamar a equipe</h2>
+    <div id="eqShare"></div>
+    <div id="eqDono"></div>
   </div>
 
   <div class="painel" id="f-ajustes">
@@ -285,7 +287,9 @@ function carregarAbas(){
 async function mostrarDono(){const box=$('#donoBox');if(!box||!window.__barDono)return;
   let e;try{e=await window.__barDono.estado()}catch(x){return}mostrarFuncoes(e);if(!e.nuvem){box.hidden=true;return}box.hidden=false;
   e={...e,dono:e.donoReal!==undefined?e.donoReal:e.dono};
-  $('#donoTxt').innerHTML=e.dono?'✅ <b>Este celular é dono.</b> Pode editar valores, apagar e restaurar. '+(e.temPin?'Para liberar outro celular como dono, use o PIN do dono nele. Aqui você pode trocar o PIN.':'Crie um <b>PIN do dono</b> para poder liberar outro celular (ou este, se trocar de aparelho).')
+  // dono: o PIN fica na aba 🔓 Equipe; quem não é dono continua vendo em Ajustes
+  if(e.dono){if(box.parentNode!==$('#eqDono'))$('#eqDono').appendChild(box)}else if(box.parentNode!==$('#f-ajustes'))$('#info').after(box);
+  $('#donoTxt').innerHTML=e.dono?'✅ <b>Este celular é dono.</b> '+(e.temPin?'Com o seu PIN você também libera direto no celular do funcionário (botão <b>🔓 Dono: liberar este funcionário aqui</b> na tela dele) e libera outro celular seu como dono. Aqui você troca o PIN.':'Crie um <b>PIN do dono</b>. Com ele você libera o funcionário direto no celular dele (se a janela não aparecer para você) e libera outro celular seu como dono.')
     :'Este celular <b>não é dono</b>: aqui só abre o que é da função da pessoa (veja abaixo). Se este celular for seu, digite o <b>PIN do dono</b> para liberar tudo.';
   $('#donoBtn').textContent=e.dono?(e.temPin?'Trocar o PIN do dono':'Criar o PIN do dono'):'👑 Tornar este celular dono';
   $('#donoBtn').onclick=async()=>{const m=$('#donoMsg');m.textContent='Conferindo…';try{const r=await window.__barDono.virar($('#donoPin').value);$('#donoPin').value='';
@@ -298,7 +302,7 @@ const escH=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 async function mostrarFuncoes(e){const box=$('#funBox'),F=window.__barFuncoes;if(!box||!F||!e||!e.nuvem){if(box)box.hidden=true;return}box.hidden=false;
   if(e.dono){
     // a equipe fica na aba 🔓 Equipe; em Ajustes só um atalho
-    box.innerHTML='<b>👥 Equipe</b><p style="margin:6px 0">Liberar pessoas, compartilhar o link e ver quem está liberado agora fica na aba <b>🔓 Equipe</b>.</p><button class="sec" onclick="abrir(\'equipe\')" style="margin-top:4px">🔓 Abrir a aba Equipe</button>';
+    box.hidden=true;box.innerHTML='';
     const caixa=$('#funBoxDono');if(!caixa)return;
     caixa.innerHTML='<b>👥 Equipe</b><p style="margin:6px 0">Ninguém entra sem você liberar. Quem digita o código do bar aparece aqui; você escolhe a função. No <b>fechamento</b> (🔒 Trancar o dia no Caixa) todo mundo perde o acesso, menos quem você marcar como <b>📌 Fixo</b>.</p><div id="funLista">Carregando…</div>';const lista=caixa.querySelector('#funLista');
     let v=null;try{v=await F.ver()}catch(x){}if(!lista.isConnected)return;if(!v){lista.textContent='Não consegui carregar agora.';return}
@@ -336,7 +340,7 @@ function mostrarEquipe(){const box=$('#eqShare');if(!box)return;const c=encodeUR
     try{if(navigator.share){await navigator.share({title:'Bar Conect',text:txt,url:u});return}}catch(x){if(x&&x.name==='AbortError')return}
     try{window.open('https://wa.me/?text='+encodeURIComponent(txt+u),'_blank');m.textContent='Abrindo o WhatsApp…'}catch(x){}
     try{await navigator.clipboard.writeText(u);m.textContent='✅ Link copiado. Cole no WhatsApp para mandar.'}catch(x){}});
-  if(window.__barDono)window.__barDono.estado().then(mostrarFuncoes).catch(()=>{})}
+  mostrarDono()}
 /* 🔔 Dono: janela para confirmar quem pediu para entrar (um toque libera) */
 let janelaFila=[],janelaUid='';
 function janelaPedido(){if(janelaUid||!janelaFila.length)return;const p=janelaFila.shift();janelaUid=p.uid;

@@ -321,7 +321,7 @@ window.__pixCodigo=pixCodigo;
      Doses, Sem álcool…) ou letra bem maior ("§" vindo do scanner), e que não tenha preço logo
      abaixo (aí é nome de item, ex.: "Gin Tônica" / "32").
    - Nome × descrição: a descrição (ingredientes, com vírgula/minúscula) fica no item. */
-const CATKW=/\b(drinks?|drinques?|autora(?:l|is)|cl[aá]ssic[oa]s?|coquet[eé]is|caipirinhas?|caipis|cervejas?|chopps?|petiscos?|por[cç][oõ]es|lanches?|entradas?|pratos?|sobremesas?|sem\s+[aá]lcool|n[aã]o\s+alco[oó]lic[oa]s?|bebidas?|doses?|destilados?|vinhos?|espumantes?|whiske?ys?|whiskies|shots?|combos?|cozinha|refrigerantes?|sucos?|softs?|batidas?|cacha[çc]as?|baldes?|garrafas?|happy\s+hour|promo[cç][oõ]es|especiais|da\s+casa|tradicionais|cl[aá]ssicos)\b/i;
+const CATKW=/\b(drinks?|drinques?|autora(?:l|is)|cl[aá]ssic[oa]s?|coquet[eé]is|caipirinhas?|caipis|cervejas?|chopps?|petiscos?|por[cç][oõ]es|lanches?|entradas?|pratos?|sobremesas?|sem\s+[aá]lcool|n[aã]o\s+alco[oó]lic[oa]s?|bebidas?|doses?|destilados?|vinhos?|espumantes?|whiske?ys?|whiskies|shots?|combos?|cozinha|refrigerantes?|sucos?|softs?|batidas?|cacha[çc]as?|baldes?|garrafas?|happy\s+hour|promo[cç][oõ]es|especiais|da\s+casa|tradicionais|cl[aá]ssicos|hamb[uú]rgu?eres|burgers?|sandu[ií]ches|sanduba|beirutes?|hot\s*dogs?|cachorros?[-\s]quentes?|dogs|pizzas?|esfihas?|esfirras?|salgados?|past[eé]is|pastelaria|tapiocas?|crepes?|omeletes?|wraps?|baguetes?|massas|risotos?|grelhados?|carnes|peixes|frutos\s+do\s+mar|frangos?|aves|parmegianas?|feijoadas?|executivos?|pratos?\s+(?:executivos?|feitos?|do\s+dia|principais|quentes|individuais)|prato\s+feito|refei[cç][oõ]es|marmitex|marmitas?|a\s+la\s+carte|[àa]\s+la\s+minuta|guarni[cç][oõ]es|acompanhamentos?|saladas?|sopas?|caldos?|infantil|kids|menu\s+kids|adicionais|extras|molhos?|doces?|a[cç]a[ií]s?|sorvetes?|milk\s*shakes?|vitaminas?|caf[eé]s?|cafeteria|lanchonete|comidas?|petiscaria|espetinhos?|churrasco|japon[eê]s|sushis?|temakis?|combinados?|por[cç][aã]o)\b/i;
 const MINUSC=new Set(['de','da','do','das','dos','e','com','ao','à','a','o','na','no','em','para']);
 const titulo=t=>{const l=t.replace(/[^A-Za-zÀ-ú]/g,'');if(!l||l!==l.toUpperCase())return t.charAt(0).toUpperCase()+t.slice(1);return t.toLowerCase().split(' ').map((w,k)=>k&&MINUSC.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ')};
 function lerCardapio(txt,semPreco){
@@ -352,7 +352,7 @@ function lerCardapio(txt,semPreco){
   // itens antes do primeiro título: se o cardápio tem "Clássicos", os de cima são os autorais
   // (ex.: Clandestino — Momosuke, Cabra da Peste, Lei Seca… e depois "Drinks Clássicos")
   const grupos=[...out,...sobra].map(x=>x.c).filter(c=>c!==SEM);
-  const semTitulo=grupos.some(c=>/cl[aá]ssic/i.test(c))?'Drinks Autorais':grupos.some(c=>/drink|coquet/i.test(c))?'Drinks':'Cardápio';
+  const md=modoNegocio(),semTitulo=grupos.some(c=>/cl[aá]ssic/i.test(c))?'Drinks Autorais':grupos.some(c=>/drink|coquet/i.test(c))?'Drinks':md==='lanchonete'?'Lanches':md==='restaurante'?'Pratos':'Cardápio';
   [...out,...sobra].forEach(x=>{if(x.c===SEM)x.c=semTitulo});
   const m=new Map();out.forEach(x=>m.set(x.n.toLowerCase(),x));
   if(semPreco||!m.size){if(semPreco)sobra.forEach(x=>{if(!m.has(x.n.toLowerCase())&&x.n.split(' ').some(w=>w.length>=3))m.set(x.n.toLowerCase(),{...x,o:ordem++})})}
@@ -363,13 +363,17 @@ window.__lerCardapio=lerCardapio;
 /* ---------- cálculo ---------- */
 const ativos=()=>itens.filter(i=>i.on!==false);
 // Drinks Autorais primeiro, Clássicos logo abaixo; depois os outros grupos na ordem do cardápio
-const rankCat=c=>/autora/i.test(c)?0:/cl[aá]ssic/i.test(c)?1:2;
+/* Tipo de negócio (Ajustes): no restaurante e na lanchonete a comida vem primeiro e as bebidas no fim */
+function modoNegocio(){try{return (window.parent&&window.parent.__barModoAtual&&window.parent.__barModoAtual())||'casa'}catch(e){return 'casa'}}
+const ehComida=()=>/^(restaurante|lanchonete)$/.test(modoNegocio());
+const BEBIDA=/drink|coquet|autora|cl[aá]ssic|caipi|cerveja|chopp|bebida|refri|suco|[aá]gua|soft|sem\s*[aá]lcool|vinho|espumante|dose|shot|destilad|whisk|batida|cacha[çc]a|balde|garrafa/i;
+const rankCat=c=>ehComida()?(BEBIDA.test(c)?(/sobremesa|doce/i.test(c)?3:4):/sobremesa|doce|a[cç]a[ií]|sorvete/i.test(c)?3:2):/autora/i.test(c)?0:/cl[aá]ssic/i.test(c)?1:2;
 const categorias=()=>{const m=new Map();itens.forEach(i=>{const k=i.c||'Outros',o=i.o??1e9;if(!m.has(k)||o<m.get(k))m.set(k,o)});return [...m.entries()].sort((a,b)=>rankCat(a[0])-rankCat(b[0])||a[1]-b[1]||a[0].localeCompare(b[0],'pt')).map(x=>x[0])};
 // Autorais e Clássicos com o mesmo destaque (mesma faixa e mesmos cartões)
 const classeCat=c=>rankCat(c)<=1?' dest':'';
 const PALETA=['#7c3aed','#d97706','#0891b2','#db2777','#16a34a','#dc2626','#2563eb','#9333ea','#0d9488','#ea580c'];
 const corCat=c=>{const m=(cfg.cores||{})[c];if(m)return m;const k=categorias().indexOf(c);if(/autora/i.test(c))return '#7c3aed';if(/cl[aá]ssic/i.test(c))return '#d97706';if(/cerveja|chopp/i.test(c))return '#ca8a04';if(/petisco|por[cç]|cozinha|lanche/i.test(c))return '#ea580c';if(/sem\s*[aá]lcool|suco|refri|[aá]gua|soft/i.test(c))return '#0891b2';if(/vinho|espumante/i.test(c))return '#9f1239';if(/dose|shot|destilad|whisk|gin/i.test(c))return '#0f766e';return PALETA[(k<0?0:k)%PALETA.length]};
-const iconeCat=c=>/autora/i.test(c)?'🍸':/cl[aá]ssic/i.test(c)?'🥃':/caipi/i.test(c)?'🍋':/cerveja|chopp/i.test(c)?'🍺':/petisco|por[cç]|cozinha|lanche/i.test(c)?'🍟':/sem\s*[aá]lcool|suco|refri|soft/i.test(c)?'🥤':/[aá]gua/i.test(c)?'💧':/vinho/i.test(c)?'🍷':/espumante/i.test(c)?'🥂':/dose|shot|destilad|whisk/i.test(c)?'🥃':/drink|coquet/i.test(c)?'🍹':/sobremesa/i.test(c)?'🍨':'✨';
+const iconeCat=c=>/autora/i.test(c)?'🍸':/cl[aá]ssic/i.test(c)?'🥃':/caipi/i.test(c)?'🍋':/cerveja|chopp/i.test(c)?'🍺':/petisco|por[cç]|cozinha|lanche/i.test(c)?'🍟':/sem\s*[aá]lcool|suco|refri|soft/i.test(c)?'🥤':/[aá]gua/i.test(c)?'💧':/vinho/i.test(c)?'🍷':/espumante/i.test(c)?'🥂':/dose|shot|destilad|whisk/i.test(c)?'🥃':/drink|coquet/i.test(c)?'🍹':/sobremesa|doce|sorvete/i.test(c)?'🍨':/a[cç]a[ií]/i.test(c)?'🫐':/hamb|burger|x-|sandu|beirute|lanche/i.test(c)?'🍔':/hot\s*dog|cachorro|dog/i.test(c)?'🌭':/pizza/i.test(c)?'🍕':/esfi|salgad|past[eé]|coxinha/i.test(c)?'🥟':/massa|risot/i.test(c)?'🍝':/salada/i.test(c)?'🥗':/sopa|caldo/i.test(c)?'🍲':/peixe|frutos|sushi|temaki|japon|combinad/i.test(c)?'🍣':/carne|grelhad|churrasc|espeti|frango|aves|parmeg/i.test(c)?'🍖':/prato|executiv|refei|marmit|feijoad|minuta|carte|pf\b/i.test(c)?'🍽️':/acompanh|guarni|adiciona|extra|molho/i.test(c)?'➕':/caf[eé]|milk|vitamina/i.test(c)?'☕':/infantil|kids/i.test(c)?'🧒':/tapioca|crepe|omelete|wrap/i.test(c)?'🌯':'✨';
 const EMOJIS=['🍸','🍹','🥃','🍋','🍊','🍓','🍍','🥥','🌿','🔥','🍺','🍷','🥂','🍾','🧉','🥤','💧','🍟','🍕','🌮','🍨','⭐','💜','🌶️'];
 // drinks autorais: cada um com ícone e cor próprios, pelo nome e pelos ingredientes
 const ehAutoral=i=>/autora/i.test(i.c||'')||!!i.ficha;
@@ -386,7 +390,7 @@ const fotoOuIcone=i=>i.f?`<img src="${i.f}" alt="" loading="lazy">`:iconeItem(i)
 /* 🔎 fotos da internet: Wikimedia Commons (fotos livres, com o autor guardado para o crédito) */
 const ehDrinkCat=c=>/autora|cl[aá]ssic|drink|coquet|caipi/i.test(c||'');
 function buscaPara(i){const c=i.c||'',n=i.n.replace(/\(.*?\)/g,'').trim();
-  if(ehDrinkCat(c))return n+' cocktail';if(/cerve|chopp|beer/i.test(c))return n+' beer';if(/refri|sem [aá]lcool|soft|suco|[aá]gua/i.test(c+' '+n))return n+' drink';if(/dose|destil|whisk|vodka|gin|rum|licor/i.test(c))return n+' bottle';return n}
+  if(ehDrinkCat(c))return n+' cocktail';if(/cerve|chopp|beer/i.test(c))return n+' beer';if(/refri|sem [aá]lcool|soft|suco|[aá]gua/i.test(c+' '+n))return n+' drink';if(/dose|destil|whisk|vodka|gin|rum|licor/i.test(c))return n+' bottle';if(/hamb|burger|lanche|sandu|x-/i.test(c+' '+n))return n+' sandwich';if(/pizza/i.test(c))return n+' pizza';if(/prato|executiv|refei|carne|peixe|frango|massa|grelhad|por[cç]|petisco/i.test(c))return n+' food';return n}
 const semTags=h=>String(h||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
 async function buscarFotos(q,n=12){
   const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit='+n+'&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=480';
@@ -601,7 +605,7 @@ function desenharCarrinho(){
 }
 function fotoCard(){const lendo=leitura&&leitura.lendo;return `<div class="card"><h2>📷 Digitalizar o cardápio pela foto</h2><p class="sub">Aponte para o cardápio impresso (bem reto e com luz). O app <b>escaneia</b> nomes, preços e categorias e <b>monta o cardápio de venda</b> na hora. Os valores você ajusta depois em <b>🛒 Vender → ✏️ Editar</b>.</p>
     <div class="row"><button class="foto" data-foto="cam" style="flex:1;margin:0;border:0;font-size:16px" ${lendo?'disabled':''}>📷 Escanear cardápio</button><button class="foto" data-foto="gal" style="flex:1;margin:0;border:0;font-size:16px;background:#4c1d95;color:#fff" ${lendo?'disabled':''}>🖼️ Galeria</button><input type="file" id="fotoGal" accept="image/*" multiple hidden></div>
-    <button class="btn sec" id="fichasBtn" style="margin-top:8px">🍸 Puxar os drinks da Ficha técnica</button>
+    ${ehComida()?'':'<button class="btn sec" id="fichasBtn" style="margin-top:8px">🍸 Puxar os drinks da Ficha técnica</button>'}
     <p class="msg" id="fotoMsg" style="${leitura&&leitura.msg?'font-weight:600;color:var(--tx)':''}">${leitura&&leitura.msg?esc(leitura.msg):''}</p>${leitura&&leitura.texto&&!lendo?`<details><summary class="link" style="cursor:pointer">Ver o texto que o app leu da foto</summary><pre style="white-space:pre-wrap;font-size:12px;background:var(--bg);padding:8px;border-radius:8px;max-height:40vh;overflow:auto">${esc(leitura.texto)}</pre></details>`:''}</div>`}
 const aviso=()=>leitura&&leitura.msg?`<div class="card" style="border-color:var(--ac)"><p class="msg" id="fotoMsg2" style="margin:0;font-weight:600;color:var(--tx)">${esc(leitura.msg)}</p>${leitura.texto?`<details style="margin-top:8px"><summary class="link" style="cursor:pointer">Ver o texto que o app leu da foto</summary><pre style="white-space:pre-wrap;font-size:12px;background:var(--bg);padding:8px;border-radius:8px;max-height:40vh;overflow:auto">${esc(leitura.texto)}</pre></details>`:''}</div>`:'';
 const nomeBar=()=>(cfg.nome||'').trim()||'Bar Conect';
@@ -1057,6 +1061,7 @@ async function digitalizar(){
 }
 window.__cardLerFotos=a=>lerFotos(a);
 window.__cardItens=()=>itens;
+window.__cardModo=()=>{try{draw()}catch(e){}};
 window.__cardAoAbrir=()=>{if(!leitorNativo()){try{window.parent.__barOCRPreparar&&window.parent.__barOCRPreparar()}catch(e){}}if(carregado&&!itens.length&&!sessionStorage.getItem('card-auto')&&!(leitura&&leitura.lendo)){sessionStorage.setItem('card-auto','1');if(scannerNativo()){digitalizar();return}try{window.parent.__barFotoCardapio(true)}catch(e){}}};
 const strip=i=>{const o={...i};delete o.id;return o};
 async function salvarCfg(){try{await db.doc('config/pagamento').set(JSON.parse(JSON.stringify(cfg)))}catch(e){toast('Sem permissão para alterar')}}

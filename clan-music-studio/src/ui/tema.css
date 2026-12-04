@@ -101,3 +101,18 @@ button[aria-pressed=true]{background:var(--ouro);color:#111;border-color:var(--o
 .clipe .ph{position:absolute;top:0;bottom:0;left:0;width:2px;background:#fff;box-shadow:0 0 6px #fff}
 input[type=range]{accent-color:var(--ouro);padding:0;border:0;background:transparent;min-height:36px}
 .item[data-f]{background:linear-gradient(90deg,rgba(255,255,255,.05),transparent 40%),var(--card)}
+
+/* mesa de mixagem: canais lado a lado com fader vertical */
+#tr.mesa{flex-direction:row;overflow-x:auto;gap:8px;align-items:stretch;padding-bottom:8px}
+#tr.mesa .item[data-f]{flex:0 0 116px;width:116px;min-height:0;padding:8px 8px 10px;gap:6px;border-left:1px solid var(--line)!important;border-top:6px solid var(--cor);background:linear-gradient(180deg,color-mix(in srgb,var(--cor) 16%,var(--card)),var(--card) 40%)}
+#tr.mesa .item[data-f]>div:first-child{flex-wrap:wrap;gap:4px!important}
+#tr.mesa .item[data-f]>div:first-child .t{flex:1 0 100%}
+#tr.mesa .item[data-f]>div:first-child .t b{font-size:13px;white-space:normal;word-break:break-word}
+#tr.mesa .item[data-f]>div:first-child button{min-width:0!important;flex:1;margin:0!important;min-height:40px}
+#tr.mesa .clipe,#tr.mesa [data-fxb],#tr.mesa [data-fxp],#tr.mesa .item[data-f]>div:last-child{display:none!important}
+#tr.mesa label.linha{flex-direction:column;align-items:center;gap:4px;flex-wrap:nowrap}
+#tr.mesa label.linha span{font-size:12px;color:var(--mute)}
+#tr.mesa input[data-v]{writing-mode:vertical-lr;direction:rtl;height:170px;width:40px;min-height:0}
+#tr.mesa input[data-p]{width:100%;min-width:0}
+#tr.mesa input[data-v]{flex:none!important;min-width:0!important;appearance:slider-vertical;-webkit-appearance:slider-vertical}
+#tr.mesa input[data-p]{flex:none!important;min-width:0!important}

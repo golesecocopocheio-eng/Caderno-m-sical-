@@ -1,12 +1,14 @@
 import { $, esc, aviso } from './util.js';
 import { Gravador, erroAmigavel } from '../audio/gravador.js';
-import { decodificar, picos, paraWav, mmss } from '../audio/wav.js';
+import { decodificar, picos, paraWav, mmss, contexto } from '../audio/wav.js';
 import { iniciarLegenda, legendaDisponivel } from '../audio/legenda.js';
+import { iniciarMetronomo, COMPASSOS } from '../audio/metronomo.js';
 import { adicionarAoFim } from '../compor/versoes.js';
 import { listar, obter, salvar, novoProjeto, obterMidia, adicionarFaixa, removerFaixa, salvarPedaco, pedacosPendentes, apagarRascunho } from '../dados/banco.js';
 
 const MODOS = [['voz', 'Cantar'], ['cantarolar', 'Cantarolar'], ['violao', 'Violão'], ['instrumento', 'Instrumento']];
 const NOME = { voz: 'Voz', cantarolar: 'Cantarolar', violao: 'Violão', instrumento: 'Instrumento' };
+let metro = null, contando = false;
 let rec = null, fila = Promise.resolve(), modo = 'voz', rid = null, barras = [], ultimo = 0, leg = null, legPid = null;
 async function fechaLegenda() { if (!leg) return []; const l = leg.parar(); leg = null; const pid = legPid; if (l.length && pid) { const q = await obter(pid); if (q) { q.ouvido = (q.ouvido ? q.ouvido.replace(/\s+$/, '') + '\n' : '') + l.join('\n'); await salvar(q); } } return l; }
 
@@ -40,6 +42,9 @@ export async function telaGravar(id) {
   <div class="medidor" aria-hidden="true"><i id="nv"></i></div><p class="peq mute" id="alerta" style="min-height:20px;text-align:center"></p>
   ${legendaDisponivel() ? `<label class="linha" style="justify-content:center"><input type="checkbox" id="leg-on" checked style="width:24px;min-height:24px"> <span>Escrever a letra enquanto eu canto</span></label>` : ''}
   <div id="leg" class="card" aria-live="polite" hidden style="margin:8px 0"></div>
+  <div class="card" style="margin:8px 0"><div class="duas"><label class="campo"><span>Andamento (BPM)</span><input type="number" id="mt-b" min="40" max="220" value="${p.bpm || 100}"></label><label class="campo"><span>Compasso</span><select id="mt-c">${Object.keys(COMPASSOS).map((k) => `<option ${k === (p.compasso || '4/4') ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div>
+  <label class="campo"><span>Contagem antes de gravar</span><select id="mt-n"><option value="0">Sem contagem</option><option value="1">1 compasso</option><option value="2" selected>2 compassos</option></select></label>
+  <label class="linha"><input type="checkbox" id="mt-t" style="width:24px;min-height:24px"> <span>Manter o metrônomo durante a gravação (use fones)</span></label></div>
   <div class="gcontrole"><button id="pau" disabled>Pausar</button><button id="rec" class="grande" aria-label="Gravar"><span></span></button><button id="imp">Importar áudio</button></div>
   <p class="mute peq" id="msg" style="text-align:center">Toque no botão vermelho para gravar.</p>
   <input type="file" id="impf" accept="audio/*" multiple hidden>
@@ -78,7 +83,7 @@ export function ligarGravar(ctx, p) {
   const ligaLegenda = () => { const on = $('#leg-on'); if (!on || !on.checked || !['voz', 'cantarolar'].includes(modo) || leg) return; const box = $('#leg'); legPid = p.id; box.hidden = false; box.textContent = 'Ouvindo…'; leg = iniciarLegenda({ aoTexto: (ls, parc) => { box.textContent = [...ls.slice(-3), parc].filter(Boolean).join('\n') || 'Ouvindo…'; }, aoErro: (m) => { box.textContent = m; } }); };
   const mostraTexto = (ls) => { const box = $('#leg'); if (!box) return; box.hidden = false; box.innerHTML = `<b>Letra ouvida (${ls.length} linha${ls.length > 1 ? 's' : ''})</b><pre style="white-space:pre-wrap;font:inherit;margin:6px 0">${esc(ls.join('\n'))}</pre><button id="leg-add" class="ouro">Levar para a letra</button><p class="mute peq">Já ficou guardado no rascunho do projeto. Se levar para a letra, dá para desfazer em Compositor › Versões.</p>`; $('#leg-add').onclick = async () => { await adicionarAoFim(p.id, ls.join('\n'), 'Letra ouvida ao gravar'); $('#leg-add').disabled = true; aviso('Levado para a letra. Dá para desfazer em Versões.'); }; };
   const terminar = async (aviso2) => {
-    if (!rec) return; const g = rec, r = rid; rec = null; estado('parado');
+    if (!rec) return; const g = rec, r = rid; rec = null; estado('parado'); if (metro) { metro.parar(); metro = null; }
     const textoLeg = await fechaLegenda(); const cru = await g.parar(); await fila;
     if (textoLeg.length) mostraTexto(textoLeg);
     if (cru.blob.size < 200) { await apagarRascunho(r); msg.textContent = 'Não gravou nada. Tente de novo.'; return; }
@@ -87,6 +92,7 @@ export function ligarGravar(ctx, p) {
     await apagarRascunho(r); msg.textContent = (aviso2 || 'Gravação salva.') + ' ' + mmss(dur); aviso('Gravação salva em "' + f.nome + '".'); tempo.textContent = '0:00'; listarFaixas(p, ctx);
   };
   rb.onclick = async () => {
+    if (contando) { contando = false; if (metro) { metro.parar(); metro = null; } rec = null; estado('parado'); msg.textContent = 'Contagem cancelada.'; return; }
     if (rec) return terminar();
     try {
       barras = []; rid = 'r' + Date.now().toString(36); const inst = modo;
@@ -95,6 +101,16 @@ export function ligarGravar(ctx, p) {
         pedaco: (b, n) => { fila = fila.then(() => salvarPedaco(rid, n, b, { projetoId: p.id, inst, mime: b.type, em: Date.now() })).catch(() => {}); },
         erro: (m) => { aviso(m); terminar('Gravação interrompida, mas guardada.'); },
       });
+      const nC = +$('#mt-n').value, manter = $('#mt-t').checked, bpmV = Math.max(40, Math.min(220, +$('#mt-b').value || 100)), comp = $('#mt-c').value;
+      if (bpmV !== p.bpm || comp !== p.compasso) { const q = await obter(p.id); if (q) { q.bpm = bpmV; q.compasso = comp; await salvar(q); p.bpm = bpmV; p.compasso = comp; } }
+      if (nC > 0 || manter) {
+        const ac = contexto(); if (ac.state === 'suspended') await ac.resume(); msg.textContent = nC > 0 ? 'Contagem…' : 'Gravando…';
+        contando = nC > 0; const iniciaGrav = async () => { contando = false; if (!rec) return; try { await rec.iniciar(); estado('gravando'); msg.textContent = 'Gravando… cada trecho é salvo na hora.'; ligaLegenda(); } catch (e) { rec = null; estado('parado'); msg.textContent = erroAmigavel(e); aviso(erroAmigavel(e)); } };
+        if (metro) metro.parar();
+        metro = iniciarMetronomo({ ac, bpm: bpmV, comp, contagem: nC, continuar: manter, aoBatida: (i, f, cont) => { if (cont) msg.textContent = 'Contagem… ' + (i + 1); }, aoFimContagem: iniciaGrav });
+        if (nC === 0) await iniciaGrav();
+        return;
+      }
       await rec.iniciar(); estado('gravando'); msg.textContent = 'Gravando… cada trecho é salvo na hora.'; ligaLegenda();
     } catch (e) { rec = null; estado('parado'); msg.textContent = erroAmigavel(e); aviso(erroAmigavel(e)); }
   };

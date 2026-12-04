@@ -4,7 +4,7 @@ import * as T from '../teoria/teoria.js';
 import * as V from './visual.js';
 import * as X from '../teoria/exercicios.js';
 
-const ABAS = [['campo', 'Campo harmônico'], ['cad', 'Cadências'], ['tend', 'Tendências'], ['acorde', 'Acorde'], ['escalas', 'Escalas'], ['ritmos', 'Ritmos'], ['escola', 'Escola'], ['gloss', 'Glossário']];
+const ABAS = [['campo', 'Campo harmônico'], ['cad', 'Cadências'], ['tend', 'Tendências'], ['acorde', 'Acorde'], ['escalas', 'Escalas'], ['ritmos', 'Ritmos'], ['escola', 'Escola'], ['fav', 'Favoritas'], ['gloss', 'Glossário']];
 const S = { tom: 'C', modo: 'maior', aba: 'campo', raiz: 'C', escala: 'maior', qual: '', ritmo: 'onedrop' };
 let parar = null, EX = null;
 const RAIZES = ['C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
@@ -28,7 +28,7 @@ function tocar(seq) { // seq: lista de listas de notas
   }
 }
 const chip = (nome, extra = '') => `<span class="chip ok" style="font-size:15px;padding:4px 10px">${esc(b(nome))}</span>${extra}`;
-const seqBtn = (nomes, rotulo = 'Ouvir') => `<button data-seq="${esc(nomes.join('|'))}" style="min-height:44px">▶ ${rotulo}</button> <button data-cp="${esc(nomes.join('  '))}" style="min-height:44px" aria-label="Copiar a cifra">Copiar cifra</button>`;
+const seqBtn = (nomes, rotulo = 'Ouvir') => `<button data-seq="${esc(nomes.join('|'))}" style="min-height:44px">▶ ${rotulo}</button> <button data-fav="${esc(nomes.join('|'))}" style="min-height:44px" aria-label="Salvar nas favoritas">★ Salvar</button> <button data-cp="${esc(nomes.join('  '))}" style="min-height:44px" aria-label="Copiar a cifra">Copiar cifra</button>`;
 
 function abaCampo(c, t) {
   const rel = T.relativa(S.tom, S.modo), v = T.vizinhos(S.tom, S.modo);
@@ -68,6 +68,10 @@ function abaRitmos() {
   const r = V.RITMOS.find((x) => x.id === S.ritmo) || V.RITMOS[0];
   return `<p class="mute">Grade de 1 compasso em 16 passos (4 tempos, cada tempo dividido em 4). Toque para ouvir.</p><label class="campo"><span>Ritmo</span><select id="rt">${V.RITMOS.map((x) => `<option value="${x.id}" ${x.id === r.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label><div class="card">${V.grade(r)}<p class="peq">${esc(r.txt)}</p><p class="mute peq">Andamento de referência: ${r.bpm} BPM.</p><button id="rt-p" style="min-height:44px">▶ Ouvir 4 compassos</button></div>`;
 }
+const CHF = 'clan-fav-prog';
+const lerFav = () => { try { return JSON.parse(localStorage.getItem(CHF)) || []; } catch (e) { return []; } };
+const gravaFav = (l) => { try { localStorage.setItem(CHF, JSON.stringify(l)); } catch (e) { aviso('Não deu para salvar neste aparelho.'); } };
+function abaFav() { const l = lerFav(); return l.length ? `<p class="mute">Suas progressões salvas (guardadas neste aparelho).</p><div class="lista">${l.map((f, i) => `<div class="card"><b>${esc(f.ac.map(b).join(' – '))}</b><p class="mute peq">${esc(b(f.tom))} ${f.modo === 'menor' ? 'menor' : 'maior'}</p><div><button data-seq="${esc(f.ac.join('|'))}" style="min-height:44px">▶ Ouvir</button> <button data-cp="${esc(f.ac.join('  '))}" style="min-height:44px">Copiar cifra</button> <button data-fav-del="${i}" style="min-height:44px">Apagar</button></div></div>`).join('')}</div>` : '<div class="vazio"><p><b>Nenhuma favorita ainda.</b></p><p>Nas abas Cadências e Tendências, toque em ★ Salvar numa progressão.</p></div>'; }
 function abaGloss() { return `<p class="mute">Termos usados no app, em português simples.</p><div class="lista">${V.GLOSSARIO.map(([t, d]) => `<div class="card"><b>${esc(t)}</b><p class="peq">${esc(d)}</p></div>`).join('')}</div>`; }
 // ---- Escola: exercícios com pontuação e níveis
 function abaEscola() {
@@ -93,16 +97,18 @@ function ligaEscola() {
   const sm = document.querySelector('[data-ex-som]'); if (sm) { sm.onclick = () => tocar(EX.q.som); }
 }
 function desenha() {
-  const mod = ['escalas', 'ritmos', 'escola', 'gloss'].includes(S.aba) ? '' : `<div class="duas" style="margin-bottom:10px"><label class="campo"><span>Tom</span><select id="tm">${(S.modo === 'maior' ? T.TONICAS : T.TONICAS_MENOR).map((x) => `<option value="${x}" ${x === S.tom ? 'selected' : ''}>${esc(b(x))}</option>`).join('')}</select></label><label class="campo"><span>Modo</span><select id="md"><option value="maior" ${S.modo === 'maior' ? 'selected' : ''}>Maior</option><option value="menor" ${S.modo === 'menor' ? 'selected' : ''}>Menor</option></select></label></div>`;
+  const mod = ['escalas', 'ritmos', 'escola', 'gloss', 'fav'].includes(S.aba) ? '' : `<div class="duas" style="margin-bottom:10px"><label class="campo"><span>Tom</span><select id="tm">${(S.modo === 'maior' ? T.TONICAS : T.TONICAS_MENOR).map((x) => `<option value="${x}" ${x === S.tom ? 'selected' : ''}>${esc(b(x))}</option>`).join('')}</select></label><label class="campo"><span>Modo</span><select id="md"><option value="maior" ${S.modo === 'maior' ? 'selected' : ''}>Maior</option><option value="menor" ${S.modo === 'menor' ? 'selected' : ''}>Menor</option></select></label></div>`;
   const tomSel = S.aba === 'escalas' ? `<label class="campo"><span>Tônica</span><select id="tm">${RAIZES.map((x) => `<option value="${x}" ${x === S.tom ? 'selected' : ''}>${esc(b(x))}</option>`).join('')}</select></label>` : '';
   const c = T.campo(S.tom, S.modo);
-  $('#es').innerHTML = `<div class="duas" role="tablist" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px">${ABAS.map(([k, n]) => `<button role="tab" data-ab="${k}" aria-pressed="${S.aba === k}" style="min-height:44px">${n}</button>`).join('')}</div>${mod}${tomSel}<div id="corpo">${({ campo: () => abaCampo(c), cad: abaCad, tend: abaTend, acorde: abaAcorde, escalas: abaEscalas, ritmos: abaRitmos, escola: abaEscola, gloss: abaGloss }[S.aba])()}</div>`;
+  $('#es').innerHTML = `<div class="duas" role="tablist" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px">${ABAS.map(([k, n]) => `<button role="tab" data-ab="${k}" aria-pressed="${S.aba === k}" style="min-height:44px">${n}</button>`).join('')}</div>${mod}${tomSel}<div id="corpo">${({ campo: () => abaCampo(c), cad: abaCad, tend: abaTend, acorde: abaAcorde, escalas: abaEscalas, ritmos: abaRitmos, escola: abaEscola, fav: abaFav, gloss: abaGloss }[S.aba])()}</div>`;
   document.querySelectorAll('[data-ab]').forEach((x) => (x.onclick = () => { S.aba = x.dataset.ab; if (S.aba === 'acorde') S.raiz = RAIZES.includes(S.tom) ? S.tom : S.raiz; desenha(); }));
   const tm = $('#tm'); if (tm) tm.onchange = () => { S.tom = tm.value; if (S.aba === 'acorde') S.raiz = S.tom; desenha(); };
   const md = $('#md'); if (md) md.onchange = () => { S.modo = md.value; S.tom = S.modo === 'maior' ? (T.TONICAS.includes(S.tom) ? S.tom : T.TONICAS.find((x) => T.lerNome(x).pc === T.lerNome(S.tom).pc) || 'C') : (T.TONICAS_MENOR.find((x) => T.lerNome(x).pc === T.lerNome(S.tom).pc) || 'A'); desenha(); };
   const rz = $('#rz'); if (rz) rz.onchange = () => { S.raiz = rz.value; desenha(); };
   document.querySelectorAll('[data-ct]').forEach((x) => (x.onclick = () => { const [m, n] = x.dataset.ct.split(':'); S.modo = m === 'M' ? 'maior' : 'menor'; S.tom = n; desenha(); }));
   document.querySelectorAll('[data-q]').forEach((x) => (x.onclick = () => { S.qual = x.dataset.q; desenha(); }));
+  document.querySelectorAll('[data-fav]').forEach((x) => (x.onclick = () => { const ac = x.dataset.fav.split('|'), l = lerFav(); if (l.some((f) => f.ac.join('|') === ac.join('|') && f.tom === S.tom)) return aviso('Já está nas favoritas.'); l.push({ ac, tom: S.tom, modo: S.modo }); gravaFav(l); aviso('Salva nas favoritas.'); }));
+  document.querySelectorAll('[data-fav-del]').forEach((x) => (x.onclick = () => { const l = lerFav(); l.splice(+x.dataset.favDel, 1); gravaFav(l); desenha(); }));
   const rt = $('#rt'); if (rt) rt.onchange = () => { S.ritmo = rt.value; desenha(); };
   const rp = $('#rt-p'); if (rp) rp.onclick = () => { const ac = contexto(); if (ac.state === 'suspended') ac.resume(); if (parar) parar(); parar = V.tocarRitmo(ac, V.RITMOS.find((x) => x.id === S.ritmo)); };
   if (S.aba === 'escola') ligaEscola();

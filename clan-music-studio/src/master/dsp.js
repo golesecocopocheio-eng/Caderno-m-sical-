@@ -44,6 +44,13 @@ export function limitar(canais, sr, tetoDb = -1, relMs = 120, olhaMs = 5) {
   const pre = new Float64Array(n + 1); for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + gr[i];
   return canais.map((c) => { const y = new Float32Array(n); for (let i = 0; i < n; i++) { const a = Math.max(0, i - L), m = (pre[i + 1] - pre[a]) / (i + 1 - a); y[i] = Math.max(-teto, Math.min(teto, c[i] * m)); } return y; });
 }
+// gate: silencia (até -50 dB) os trechos abaixo do limiar, com entrada e saída suaves
+export function gate(canais, sr, limDb = -50, holdMs = 90, relMs = 160) {
+  const n = canais[0].length, B = Math.max(1, Math.round(sr * 0.01)), nb = Math.floor(n / B), lim = Math.pow(10, limDb / 20), hold = Math.round(holdMs / 10), g = new Float32Array(nb); let seg = 0;
+  for (let b = 0; b < nb; b++) { let s = 0; for (const c of canais) for (let i = b * B; i < (b + 1) * B; i++) s += c[i] * c[i]; const rms = Math.sqrt(s / (B * canais.length)); if (rms > lim) seg = hold; g[b] = seg > 0 ? 1 : 0.003; if (seg > 0 && rms <= lim) seg--; }
+  const ka = 1 - Math.exp(-1 / (0.005 * sr)), kr = 1 - Math.exp(-1 / (relMs / 1000 * sr)); let ga = 1;
+  return canais.map((c) => { const y = new Float32Array(n); ga = 1; for (let i = 0; i < n; i++) { const t = g[Math.min(nb - 1, Math.floor(i / B))]; ga += (t - ga) * (t > ga ? ka : kr); y[i] = c[i] * ga; } return y; });
+}
 export function fade(canais, sr, entra = 0, sai = 0) {
   return canais.map((c) => { const y = c.slice(), a = Math.round(entra * sr), z = Math.round(sai * sr), n = y.length; for (let i = 0; i < Math.min(a, n); i++) y[i] *= i / a; for (let i = 0; i < Math.min(z, n); i++) y[n - 1 - i] *= i / z; return y; });
 }

@@ -1,7 +1,7 @@
 import { $, esc, aviso, debounce } from './util.js';
 import { listar, obter, salvar } from '../dados/banco.js';
 import { contexto, mmss } from '../audio/wav.js';
-import { carregar, montar, atualizar, duracao, exportar } from '../audio/mix.js';
+import { carregar, montar, atualizar, duracao, exportar, nivelDe } from '../audio/mix.js';
 import { entregar } from '../dados/entregar.js';
 import { paraMp3 } from '../audio/mp3.js';
 import { picosOnda } from '../master/dsp.js';
@@ -9,7 +9,7 @@ import { FX_PADRAO } from '../audio/efeitos.js';
 
 let E = null; // estado do estúdio aberto
 export function sair() { if (E) { parar(); E = null; } }
-function parar() { if (!E) return; if (E.m) { E.m.fim(); E.m = null; } cancelAnimationFrame(E.raf); E.tocando = false; const b = $('#pl'); if (b) b.textContent = '▶ Tocar'; }
+function parar() { document.querySelectorAll('.vu b,.vu2 b,.vuh b').forEach((el) => { el.style.transform = el.parentNode.classList.contains('vuh') ? 'scaleX(0)' : 'scaleY(0)'; }); if (!E) return; if (E.m) { E.m.fim(); E.m = null; } cancelAnimationFrame(E.raf); E.tocando = false; const b = $('#pl'); if (b) b.textContent = '▶ Tocar'; }
 
 export async function telaEscolher() {
   const l = (await listar()).filter((p) => (p.faixas || []).length);
@@ -33,7 +33,7 @@ export async function ligarEstudio(ctx, p) {
   E = { p, fx, mestre: 1, pos: 0, tocando: false, m: null, t0: 0, raf: 0 };
   const grava = debounce(async () => { const q = await obter(p.id); if (!q) return; q.faixas = q.faixas.map((f) => { const x = E && E.fx.find((y) => y.f.id === f.id); return x ? { ...f, vol: x.f.vol, pan: x.f.pan || 0, mute: !!x.f.mute, solo: !!x.f.solo, off: x.f.off || 0, fx: x.f.fx || undefined } : f; }); await salvar(q); }, 400);
   const total = () => Math.max(1, duracao(E.fx));
-  box.innerHTML = `<div class="card"><div class="transp"><button id="pa" aria-label="Voltar ao início">⏮</button><button class="ouro" id="pl" style="min-width:104px">▶ Tocar</button><button id="stp" aria-label="Parar">⏹</button><button id="rcb" class="rec-mini" aria-label="Gravar uma nova faixa neste projeto">●</button><b id="tp" style="margin-left:auto">0:00 / ${mmss(total())}</b></div><div class="linha" style="margin-top:8px"><span class="chip ok">${E.p.bpm || 100} BPM</span><span class="chip">${esc(E.p.compasso || '4/4')}</span><span class="chip">${esc(E.p.tom || '')}${E.p.modo === 'm' ? 'm' : ''}</span></div></div>
+  box.innerHTML = `<div class="card"><div class="transp"><button id="pa" aria-label="Voltar ao início">⏮</button><button class="ouro" id="pl" style="min-width:104px">▶ Tocar</button><button id="stp" aria-label="Parar">⏹</button><button id="rcb" class="rec-mini" aria-label="Gravar uma nova faixa neste projeto">●</button><b id="tp" style="margin-left:auto">0:00 / ${mmss(total())}</b></div><div class="linha" style="margin-top:8px"><span class="chip ok">${E.p.bpm || 100} BPM</span><span class="chip">${esc(E.p.compasso || '4/4')}</span><span class="chip">${esc(E.p.tom || '')}${E.p.modo === 'm' ? 'm' : ''}</span></div><div class="vuh" aria-label="Nível geral"><b></b></div></div>
   <input type="range" id="sk" min="0" max="1000" value="0" aria-label="Posição" style="width:100%;margin:10px 0">
   <label class="linha"><span>Volume geral</span><input type="range" id="mv" min="0" max="150" value="100" aria-label="Volume geral"></label>
   <div id="lanes" aria-label="Linha do tempo das faixas"></div>
@@ -41,7 +41,7 @@ export async function ligarEstudio(ctx, p) {
     <div class="clipe"><canvas data-w></canvas><i class="ph"></i></div>
     <button data-fxb aria-expanded="false" style="min-height:44px">Efeitos${x.f.fx && (x.f.fx.g || x.f.fx.m || x.f.fx.a || x.f.fx.comp || x.f.fx.rev || x.f.fx.del) ? ' ●' : ''}</button>
     <div data-fxp hidden class="card" style="gap:6px"><canvas data-eq style="width:100%;height:110px;border-radius:8px;background:#0a0f14"></canvas>${[['g', 'Graves', -12, 12, 0.5], ['m', 'Médios', -12, 12, 0.5], ['a', 'Agudos', -12, 12, 0.5], ['comp', 'Compressor', 0, 3, 1], ['rev', 'Reverb', 0, 1, 0.05], ['del', 'Delay (eco)', 0, 1, 0.05]].map(([k, n, mi, ma, st]) => `<label class="linha"><span>${n}</span><input type="range" data-fx="${k}" min="${mi}" max="${ma}" step="${st}" value="${(x.f.fx && x.f.fx[k]) || 0}" aria-label="${n}"></label>`).join('')}<button data-fxz style="min-height:40px">Zerar efeitos desta faixa</button></div>
-    <label class="linha"><span>Volume</span><input type="range" data-v min="0" max="150" value="${Math.round((x.f.vol == null ? 1 : x.f.vol) * 100)}" aria-label="Volume da faixa"></label>
+    <label class="linha"><span>Volume</span><div class="faixav"><input type="range" data-v min="0" max="150" value="${Math.round((x.f.vol == null ? 1 : x.f.vol) * 100)}" aria-label="Volume da faixa"><i class="vu2"><b></b></i></div></label>
     <label class="linha"><span>Lado</span><input type="range" data-p min="-100" max="100" value="${Math.round((x.f.pan || 0) * 100)}" aria-label="Esquerda e direita"></label>
     <div style="display:flex;gap:8px;align-items:center"><span class="mute peq">Começa em</span><button data-o="-100" aria-label="Adiantar 0,1 segundo">−0,1</button><b data-ov style="min-width:70px;text-align:center">${fmtOff(x.f.off || 0)}</b><button data-o="100" aria-label="Atrasar 0,1 segundo">+0,1</button></div></div>`).join('')}</div>
   <h2>Fechar a mixagem</h2><label class="linha"><input type="checkbox" id="nm" checked style="width:24px;min-height:24px"> <span>Normalizar o volume final</span></label>
@@ -63,7 +63,9 @@ export async function ligarEstudio(ctx, p) {
   $('#vis-m').onclick = () => modoVis(true); $('#vis-l').onclick = () => modoVis(false);
   if (ctx.q && ctx.q.foco === 'exportar') setTimeout(() => { const e = $('#ex'); if (e) e.scrollIntoView({ block: 'center' }); }, 60);
   const tempo = () => { if (!E) return 0; if (!E.tocando) return E.pos; return Math.min(total(), E.pos + (contexto().currentTime - E.t0)); };
-  const pinta = () => { if (!E) return; const t = tempo(); $('#tp').textContent = mmss(t) + ' / ' + mmss(total()); $('#sk').value = Math.round(t / total() * 1000); document.querySelectorAll('.ph').forEach((e) => { e.style.left = (t / total() * 100) + '%'; }); if (E.tocando) { if (t >= total()) { E.pos = 0; parar(); $('#tp').textContent = '0:00 / ' + mmss(total()); $('#sk').value = 0; return; } E.raf = requestAnimationFrame(pinta); } };
+  const seg = {}; const poe = (el, v, id) => { const q = Math.max(v, (seg[id] || 0) - 0.04); seg[id] = q; el.style.transform = el.parentNode.classList.contains('vuh') ? `scaleX(${q})` : `scaleY(${q})`; };
+  const medidores = () => { const mm = E.m; E.fx.forEach((x) => { const n = mm && E.tocando ? mm.nos.get(x.f.id) : null, v = n ? nivelDe(n.an) : 0; document.querySelectorAll(`.lane[data-lane="${x.f.id}"] .vu b, #tr .item[data-f="${x.f.id}"] .vu2 b`).forEach((el, k) => poe(el, v, x.f.id + k)); }); const mv = mm && E.tocando ? nivelDe(mm.anM) : 0; document.querySelectorAll('.vuh b').forEach((el) => poe(el, mv, 'mestre')); };
+  const pinta = () => { if (!E) return; const t = tempo(); $('#tp').textContent = mmss(t) + ' / ' + mmss(total()); $('#sk').value = Math.round(t / total() * 1000); document.querySelectorAll('.ph').forEach((e) => { e.style.left = (t / total() * 100) + '%'; }); medidores(); if (E.tocando) { if (t >= total()) { E.pos = 0; parar(); $('#tp').textContent = '0:00 / ' + mmss(total()); $('#sk').value = 0; return; } E.raf = requestAnimationFrame(pinta); } };
   const tocar = async (de) => { const ac = contexto(); if (ac.state === 'suspended') await ac.resume(); if (E.m) E.m.fim(); E.m = montar(ac, E.fx, E.mestre, de, E.p.bpm || 100); E.pos = de; E.t0 = E.m.t0; E.tocando = true; $('#pl').textContent = '⏸ Pausar'; cancelAnimationFrame(E.raf); pinta(); };
   $('#pl').onclick = async () => { if (E.tocando) { E.pos = tempo(); parar(); } else await tocar(E.pos >= total() ? 0 : E.pos); };
   $('#stp').onclick = () => { const t = E.tocando; if (t) parar(); E.pos = 0; $('#sk').value = 0; $('#tp').textContent = '0:00 / ' + mmss(total()); pinta(); };
@@ -83,7 +85,7 @@ export async function ligarEstudio(ctx, p) {
       c.strokeStyle = 'rgba(255,255,255,.10)'; c.lineWidth = 1; for (let t = 0; t < T; t += bs) { const xx = Math.round((t / T) * w) + .5; c.beginPath(); c.moveTo(xx, 0); c.lineTo(xx, h); c.stroke(); }
       ln.classList.toggle('mudo', !!x.f.mute); });
   };
-  const montarLanes = () => { const box = $('#lanes'); box.innerHTML = '<div class="regua2"></div>' + E.fx.map((x) => `<div class="lane" data-lane="${esc(x.f.id)}" style="--cor:${corFaixa(x.f)}"><canvas></canvas><span class="nm">${esc(String(x.f.name || x.f.nome || 'Faixa').replace(/\s*\(.*$/, ''))}</span></div>`).join('') + '<i class="ph"></i>'; desenharLanes(); };
+  const montarLanes = () => { const box = $('#lanes'); box.innerHTML = '<div class="regua2"></div>' + E.fx.map((x) => `<div class="lane" data-lane="${esc(x.f.id)}" style="--cor:${corFaixa(x.f)}"><canvas></canvas><i class="vu"><b></b></i><span class="nm">${esc(String(x.f.name || x.f.nome || 'Faixa').replace(/\s*\(.*$/, ''))}</span></div>`).join('') + '<i class="ph"></i>'; desenharLanes(); };
   const escolher = (id) => { document.querySelectorAll('.lane').forEach((l) => l.classList.toggle('on', l.dataset.lane === id)); document.querySelectorAll('#tr .item[data-f]').forEach((it) => it.classList.toggle('sel', it.dataset.f === id)); };
   montarLanes(); escolher(E.fx[0].f.id);
   $('#lanes').onclick = async (ev) => { const ln = ev.target.closest('.lane'); if (!ln) return; escolher(ln.dataset.lane); const r = ln.getBoundingClientRect(), t = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * total(), tc = E.tocando; if (tc) parar(); E.pos = t; $('#tp').textContent = mmss(t) + ' / ' + mmss(total()); pinta(); if (tc) await tocar(t); };

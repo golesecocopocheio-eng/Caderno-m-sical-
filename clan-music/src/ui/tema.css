@@ -143,3 +143,29 @@ main.tela #voltar{display:none}
 .transp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .transp button{min-height:48px;min-width:48px;padding:0 12px}
 .rec-mini{background:var(--rec)!important;color:#fff;border-color:transparent!important}
+
+/* medidores de nível ao vivo */
+.vu,.vu2{display:block;width:7px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden;position:relative}
+.vu{position:absolute;right:5px;top:6px;bottom:6px;z-index:3}
+.vu b,.vu2 b{position:absolute;inset:0;transform-origin:bottom;transform:scaleY(0);background:linear-gradient(0deg,#2DE26A 0%,#2DE26A 62%,#F5D142 82%,#FF4D5A 100%)}
+.faixav{display:flex;flex:1;gap:10px;align-items:center}.faixav input{flex:1}
+.vu2{display:none}
+#tr.mesa .vu2{display:block;height:170px;width:10px;flex:none}
+#tr.mesa .faixav{flex:none;justify-content:center}
+.vuh{height:8px;border-radius:5px;background:#0a0f14;border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.vuh b{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#2DE26A 0%,#2DE26A 62%,#F5D142 82%,#FF4D5A 100%)}
+
+/* estrutura da música: blocos e compassos */
+.escala{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.escala button{min-height:56px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-color:var(--cor);border-width:2px;background:color-mix(in srgb,var(--cor) 14%,var(--card))}
+.escala small{font-size:10px;color:var(--mute)}
+.rolagem{overflow-x:auto;padding-bottom:8px;border-radius:12px;background:#0d141b;border:1px solid var(--line)}
+.linhaE{display:flex}
+.cel{flex:0 0 58px;width:58px;min-height:44px;padding:0;border-radius:0;border:0;border-right:1px solid #05090d}
+.cel.num{min-height:22px;display:grid;place-items:center;font:400 11px "JBMono",monospace;color:var(--mute);background:#111A22}
+.blk{flex:0 0 auto;min-height:44px;border-radius:0;border:0;border-right:2px solid #05090d;background:var(--cor);color:#071018;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 4px;overflow:hidden}
+.blk small{font-weight:600;font-size:10px;opacity:.8}.blk.on{box-shadow:inset 0 0 0 3px #fff}
+.cel.ac{min-height:60px;background:color-mix(in srgb,var(--cor) 22%,#0d141b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.cel.ac b{font-size:16px}.cel.ac small{font-size:10px;color:var(--mute)}
+.cel.ac.on{box-shadow:inset 0 0 0 3px #fff;background:color-mix(in srgb,var(--cor) 45%,#0d141b)}
+.cel.ac.tocando{background:var(--cor);color:#071018}.cel.ac.tocando small{color:#071018}

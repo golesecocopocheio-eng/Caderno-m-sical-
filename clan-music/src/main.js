@@ -11,6 +11,7 @@ import * as sp from './ui/separar.js';
 import * as ac from './ui/acertar.js';
 import * as et from './ui/estudar.js';
 import * as ms from './ui/master.js';
+import * as mt from './ui/metronomo.js';
 import * as nv from './ui/novidades.js';
 import { ligarVazio } from './ui/comeco.js';
 
@@ -41,6 +42,7 @@ async function desenhar() {
     else if (nome === 'separar') { aba = 'inicio'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await sp.telaSeparar(rota[1]); } else html = await sp.telaEscolher(); }
     else if (nome === 'acertar') { aba = 'inicio'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await ac.telaAcertar(rota[1]); } else html = await ac.telaEscolher(); }
     else if (nome === 'masterizar') { aba = 'inicio'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await ms.telaMaster(rota[1]); } else html = await ms.telaEscolher(); }
+    else if (nome === 'metronomo') { aba = 'inicio'; html = await mt.tela(); }
     else if (nome === 'estudar') { aba = 'inicio'; html = await et.tela(); }
     else if (nome === 'novidades') { aba = 'inicio'; html = await nv.tela(); }
     else if (nome === 'ajustes') html = await ajustes();
@@ -57,6 +59,7 @@ async function desenhar() {
   else if (nome === 'separar') { if (rota[1] && ctx.p) sp.ligarSeparar(ctx, ctx.p); else if (!rota[1]) sp.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }
   else if (nome === 'acertar') { if (rota[1] && ctx.p) ac.ligarAcertar(ctx, ctx.p); else if (!rota[1]) ac.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }
   else if (nome === 'masterizar') { if (rota[1] && ctx.p) ms.ligarMaster(ctx, ctx.p); else if (!rota[1]) ms.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }
+  else if (nome === 'metronomo') mt.ligar(ctx);
   else if (nome === 'estudar') et.ligar(ctx);
   else if (nome === 'novidades') nv.ligar(ctx);
   else if (nome === 'teste-audio') dg.ligar(ctx);

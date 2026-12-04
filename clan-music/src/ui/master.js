@@ -3,9 +3,11 @@ import { listar, obter, obterMidia, adicionarFaixa } from '../dados/banco.js';
 import { decodificar, contexto, paraWav, mmss } from '../audio/wav.js';
 import { carregar, audivel } from '../audio/mix.js';
 import { entregar } from '../dados/entregar.js';
-import { medidas, ganhar, limitar, fade, espectro, picosOnda, PRESETS, BANDAS_EQ } from '../master/dsp.js';
+import { medidas, ganhar, limitar, fade, gate, espectro, picosOnda, PRESETS, BANDAS_EQ } from '../master/dsp.js';
 import { onda, espectro as desEsp, COR } from './graficos.js';
 import { abrirMotor } from './acertar.js';
+import { criarFx, temFx } from '../audio/efeitos.js';
+import { paraMp3 } from '../audio/mp3.js';
 
 const SR = 44100, MAXSEG = 480; let ocupado = false, tocador = null;
 export async function telaEscolher() {
@@ -25,8 +27,8 @@ async function renderFonte(p, fonte) {
   if (fonte === 'mix') {
     const fx = await carregar(p), ok = audivel(fx).bind(null), uso = fx.filter(ok); if (!uso.length) throw new Error('Nenhuma faixa audível (veja solo e mudo no Estúdio).');
     const dur = uso.reduce((m, x) => Math.max(m, (x.f.off || 0) / 1000 + x.buf.duration), 0); if (dur > MAXSEG) throw new Error('A música passa de ' + MAXSEG / 60 + ' minutos (limite do celular).');
-    const oc = new OfflineAudioContext(2, Math.ceil((dur + 0.2) * SR), SR);
-    for (const x of uso) { const s = oc.createBufferSource(), g = oc.createGain(), pn = oc.createStereoPanner(); s.buffer = x.buf; g.gain.value = x.f.vol == null ? 1 : x.f.vol; pn.pan.value = x.f.pan || 0; s.connect(g); g.connect(pn); pn.connect(oc.destination); s.start(Math.max(0, (x.f.off || 0) / 1000)); }
+    const oc = new OfflineAudioContext(2, Math.ceil((dur + (uso.some((x) => temFx(x.f.fx)) ? 2.5 : 0.2)) * SR), SR);
+    for (const x of uso) { const s = oc.createBufferSource(), g = oc.createGain(), pn = oc.createStereoPanner(); s.buffer = x.buf; g.gain.value = x.f.vol == null ? 1 : x.f.vol; pn.pan.value = x.f.pan || 0; const fxn = criarFx(oc, p.bpm || 100); fxn.set(x.f.fx || {}); s.connect(g); g.connect(fxn.in); fxn.out.connect(pn); pn.connect(oc.destination); s.start(Math.max(0, (x.f.off || 0) / 1000)); }
     const r = await oc.startRendering(); return [r.getChannelData(0).slice(), r.getChannelData(1).slice()];
   }
   const f = (p.faixas || []).find((x) => x.id === fonte), m = f && await obterMidia(f.midiaId); if (!m || !m.blob) throw new Error('Áudio não encontrado.');
@@ -57,6 +59,7 @@ export async function ligarMaster(ctx, p) {
   <label class="linha"><span>Começa a comprimir em <b id="v-thr"></b> dB</span><input type="range" id="thr" min="-40" max="-4" step="1" aria-label="Limiar"></label>
   <label class="linha"><span>Força (razão) <b id="v-rat"></b>:1</span><input type="range" id="rat" min="1.5" max="10" step="0.5" aria-label="Razão"></label>
   <label class="linha"><span>Chiado</span><select id="chi"><option value="0">Não mexer</option><option value="0.35">Leve</option><option value="0.6">Médio</option><option value="0.85">Forte</option></select></label>
+  <label class="linha"><span>Gate (silenciar o que for mais baixo que <b id="v-gate"></b> dB)</span><input type="range" id="gate" min="-70" max="-25" step="1" value="-70" aria-label="Gate"></label>
   <label class="linha"><span>Volume final: <b id="v-alvo"></b> LUFS</span><input type="range" id="alvo" min="-23" max="-9" step="0.5" aria-label="Volume final"></label>
   <label class="linha"><span>Teto de pico: <b id="v-teto"></b> dB</span><input type="range" id="teto" min="-3" max="-0.1" step="0.1" aria-label="Teto"></label>
   <label class="linha"><span>Entrada suave (fade in) <b id="v-fin"></b> s</span><input type="range" id="fin" min="0" max="10" step="0.5" value="0" aria-label="Fade in"></label>
@@ -67,14 +70,15 @@ export async function ligarMaster(ctx, p) {
     preset = k; const v = PRESETS[k]; $('#hpf').value = v.hpf; for (const b of BANDAS_EQ) $('#eq-' + b.id).value = v.eq[b.id] || 0; $('#cp-on').checked = !!v.comp; $('#thr').value = v.comp ? v.comp.thr : -18; $('#rat').value = v.comp ? v.comp.ratio : 2.5; $('#alvo').value = v.alvo; $('#teto').value = v.teto; $('#chi').value = String(v.chiado);
     document.querySelectorAll('[data-pr]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pr === k))); rot();
   };
-  const rot = () => { $('#v-hpf').textContent = +$('#hpf').value || 'desligado'; for (const b of BANDAS_EQ) $('#v-' + b.id).textContent = (+$('#eq-' + b.id).value > 0 ? '+' : '') + $('#eq-' + b.id).value; $('#v-thr').textContent = $('#thr').value; $('#v-rat').textContent = $('#rat').value; $('#v-alvo').textContent = $('#alvo').value; $('#v-teto').textContent = $('#teto').value; $('#v-fin').textContent = $('#fin').value; $('#v-fou').textContent = $('#fou').value; };
+  const rot = () => { $('#v-hpf').textContent = +$('#hpf').value || 'desligado'; for (const b of BANDAS_EQ) $('#v-' + b.id).textContent = (+$('#eq-' + b.id).value > 0 ? '+' : '') + $('#eq-' + b.id).value; $('#v-thr').textContent = $('#thr').value; $('#v-gate').textContent = +$('#gate').value <= -70 ? 'desligado' : $('#gate').value; $('#v-rat').textContent = $('#rat').value; $('#v-alvo').textContent = $('#alvo').value; $('#v-teto').textContent = $('#teto').value; $('#v-fin').textContent = $('#fin').value; $('#v-fou').textContent = $('#fou').value; };
   document.querySelectorAll('[data-pr]').forEach((b) => (b.onclick = () => set(b.dataset.pr))); document.querySelectorAll('#ct input').forEach((i) => (i.oninput = rot)); set('equilibrada');
   $('#go').onclick = async () => {
     if (ocupado) return; ocupado = true; parar(); $('#go').disabled = true; $('#pr2').hidden = false; $('#res').innerHTML = ''; const pg = $('#pg'), pt = $('#pt'), m = abrirMotor();
-    const o = { hpf: +$('#hpf').value, eq: Object.fromEntries(BANDAS_EQ.map((b) => [b.id, +$('#eq-' + b.id).value])), comp: $('#cp-on').checked ? { thr: +$('#thr').value, ratio: +$('#rat').value, att: PRESETS[preset].comp ? PRESETS[preset].comp.att : 0.02, rel: PRESETS[preset].comp ? PRESETS[preset].comp.rel : 0.25 } : null, alvo: +$('#alvo').value, teto: +$('#teto').value, chiado: +$('#chi').value, fin: +$('#fin').value, fou: +$('#fou').value };
+    const o = { hpf: +$('#hpf').value, eq: Object.fromEntries(BANDAS_EQ.map((b) => [b.id, +$('#eq-' + b.id).value])), comp: $('#cp-on').checked ? { thr: +$('#thr').value, ratio: +$('#rat').value, att: PRESETS[preset].comp ? PRESETS[preset].comp.att : 0.02, rel: PRESETS[preset].comp ? PRESETS[preset].comp.rel : 0.25 } : null, alvo: +$('#alvo').value, teto: +$('#teto').value, chiado: +$('#chi').value, gate: +$('#gate').value, fin: +$('#fin').value, fou: +$('#fou').value };
     try {
       pt.textContent = 'Lendo o áudio…'; pg.value = 0.05; const a = await renderFonte(p, $('#fo').value), antes = { ...medidas(a, SR), esp: espectro(a, SR), onda: picosOnda(a, 160) };
       let x = a; if (o.chiado > 0) { pt.textContent = 'Tirando o chiado…'; pg.value = 0.2; const r = []; for (const c of x) { const q = await m.faixa([c.slice()], SR, { chiado: o.chiado, nivel: false, alinhar: false }, () => {}); r.push(q.canais[0]); } x = r; }
+      if (o.gate > -70) { pt.textContent = 'Aplicando o gate…'; x = gate(x, SR, o.gate); }
       pt.textContent = 'Equalizando e comprimindo…'; pg.value = 0.45; x = await cadeia(x, o);
       pt.textContent = 'Ajustando o volume final…'; pg.value = 0.7; if (o.fin || o.fou) x = fade(x, SR, o.fin, o.fou);
       for (let k = 0; k < 3; k++) { const md = medidas(x, SR); const g = Math.pow(10, Math.max(-24, Math.min(k ? 4 : 24, o.alvo - md.lufs)) / 20); x = limitar(ganhar(x, g), SR, o.teto); if (Math.abs(medidas(x, SR).lufs - o.alvo) < 0.4) break; }
@@ -88,12 +92,13 @@ export async function ligarMaster(ctx, p) {
     <p class="mute peq" style="margin-top:8px">Forma de onda antes</p><canvas id="c1" style="width:100%"></canvas><p class="mute peq">Forma de onda depois</p><canvas id="c2" style="width:100%"></canvas>
     <p class="mute peq">Espectro (graves à esquerda, agudos à direita). Cinza: antes. Dourado: depois.</p><canvas id="c3" style="width:100%"></canvas>
     <h2>Ouvir</h2><div class="duas"><button id="pa">▶ Antes</button><button id="pb" class="ouro">▶ Depois</button></div><label class="linha"><input type="checkbox" id="eq1" checked style="width:24px;min-height:24px"> <span>Comparar no mesmo volume (para ouvir só a diferença de som)</span></label><input type="range" id="sk" min="0" max="1000" value="0" aria-label="Posição" style="width:100%"><p class="mute peq" id="tp">0:00</p>
-    <div class="duas" style="margin-top:8px"><button id="sv" class="ouro">Salvar como faixa nova</button><button id="dl">Baixar WAV</button></div><p class="mute peq" id="sm">As faixas originais não mudam.</p>`;
+    <div class="duas" style="margin-top:8px"><button id="sv" class="ouro">Salvar como faixa nova</button><button id="dl">Baixar WAV</button></div><div class="linha" style="margin-top:8px"><select id="kb" aria-label="Qualidade do MP3"><option value="128">MP3 128 kbps</option><option value="192" selected>MP3 192 kbps</option><option value="320">MP3 320 kbps</option></select><button id="d3" style="flex:1">Baixar MP3</button></div><p class="mute peq" id="sm">As faixas originais não mudam.</p>`;
     onda($('#c1'), a.onda, COR.mute); onda($('#c2'), d.onda, COR.ouro); desEsp($('#c3'), [{ db: a.esp, cor: COR.mute }, { db: d.esp, cor: COR.ouro }]);
     const bufA = paraBuf(A, SR), bufB = paraBuf(B, SR), difdb = d.lufs - a.lufs; tocador = { bufA, bufB, dif: difdb, pos: 0, qual: null, src: null, g: null, t0: 0 };
     $('#pa').onclick = () => tocar('A'); $('#pb').onclick = () => tocar('B'); $('#sk').oninput = (e) => { const t = tocador; const posNova = (e.target.value / 1000) * bufB.duration; const q = t.qual; t.pos = posNova; if (q) tocar(q, true); else $('#tp').textContent = mmss(posNova); };
     const nm = (nome || 'musica').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '-');
     $('#dl').onclick = async () => { const blob = paraWav(bufB); const via = await entregar(blob, nm + '-masterizada.wav', nome); if (via === 'cancelado') aviso('Cancelado.'); else aviso(via === 'baixar' ? 'WAV baixado.' : 'WAV pronto para compartilhar.'); };
+    $('#d3').onclick = async () => { const b = $('#d3'); b.disabled = true; try { b.textContent = 'Codificando…'; const blob = await paraMp3(bufB, +$('#kb').value, (v) => { b.textContent = 'Codificando… ' + Math.round(v * 100) + '%'; }), via = await entregar(blob, nm + '-masterizada.mp3', nome); if (via === 'cancelado') aviso('Cancelado.'); else aviso(via === 'baixar' ? 'MP3 baixado.' : 'MP3 pronto para compartilhar.'); } catch (e) { aviso(e.message || 'Não consegui gerar o MP3.'); } b.disabled = false; b.textContent = 'Baixar MP3'; };
     $('#sv').onclick = async () => { $('#sv').disabled = true; await adicionarFaixa(p.id, paraWav(bufB), { nome: nome + ' (masterizada)', inst: 'mix', tipo: 'masterizada', dur: bufB.duration, vol: 1, mute: $('#fo').value === 'mix' ? true : false }); $('#sm').textContent = $('#fo').value === 'mix' ? 'Salva como faixa "(masterizada)", já silenciada no Estúdio para não somar com as outras. Para ouvir só ela, use o solo.' : 'Salva como faixa "(masterizada)" no projeto.'; aviso('Faixa masterizada salva.'); };
   }
 }

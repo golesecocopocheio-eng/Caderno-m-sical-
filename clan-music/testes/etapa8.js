@@ -24,7 +24,7 @@ function wav() { const sr = 22050, n = sr * 6, b = Buffer.alloc(44 + n * 4); b.w
   // áreas abrem direto com a música
   await pg.goto('http://localhost:8158/#/inicio'); await pg.waitForSelector('.area');
   await pg.click('[data-area=letras]'); await pg.waitForSelector('[data-cp]'); await pg.click('[data-cp]'); await pg.waitForSelector('[data-ab=rimas][aria-pressed=true]'); ok(true, 'Letras e sugestões abre na aba Rimas');
-  await pg.goto('http://localhost:8158/#/inicio'); await pg.click('[data-area=arranjo]'); await pg.click('[data-cp]'); await pg.waitForSelector('[data-ab=estrutura][aria-pressed=true]'); ok(true, 'Arranjador abre na aba Estrutura');
+  await pg.goto('http://localhost:8158/#/inicio'); await pg.click('[data-area=arranjo]'); await pg.click('[data-es]'); await pg.waitForSelector('#es-p'); ok(true, 'Estrutura e compassos abre a estrutura da música');
   // separar
   await pg.goto('http://localhost:8158/#/inicio'); await pg.click('[data-area=separar]'); await pg.waitForSelector('[data-sp]'); await pg.click('[data-sp]'); await pg.waitForSelector('#go');
   await pg.goto('http://localhost:8158/#/projeto/' + id); await pg.click('#gnp'); await pg.waitForSelector('#imp'); const [fc] = await Promise.all([pg.waitForEvent('filechooser'), pg.click('#imp')]); await fc.setFiles(wav()); await pg.waitForFunction(() => /st8/i.test(document.body.innerText), null, { timeout: 30000 });

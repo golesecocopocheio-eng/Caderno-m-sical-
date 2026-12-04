@@ -22,7 +22,7 @@ export const AREAS = [
   { id: 'estudar', sec: 4, n: 'Harmonia', d: 'Círculo das quintas, campo harmônico, acordes no violão e teclado', st: 'ok', falta: '', etapa: 9, rota: '/estudar' },
   { id: 'compor', sec: 5, n: 'Compositor', d: 'Letra, refrão, ponte e versões', st: 'parcial', falta: 'Segue regras, não é uma IA que escreve como gente.', etapa: 7, rota: '/compor' },
   { id: 'letras', sec: 5, n: 'Rimas e sugestões', d: 'Rimas e caminhos para o verso', st: 'ok', falta: '', etapa: 7, rota: '/compor?aba=rimas' },
-  { id: 'arranjo', sec: 5, n: 'Arranjador e progressões', d: 'Estrutura da música e acordes por estilo', st: 'parcial', falta: 'Falta gerar progressões de 4, 8 e 16 compassos.', etapa: 6, rota: '/compor?aba=estrutura' },
+  { id: 'arranjo', sec: 5, n: 'Estrutura e compassos', d: 'Blocos (intro, verso, refrão) com o acorde de cada compasso na escala do tom', st: 'parcial', falta: 'Falta gerar progressões por estilo musical e salvar versões.', etapa: 6, rota: '/estrutura' },
   { id: 'escola', sec: 6, n: 'Escola de música', d: 'Exercícios, ouvido, pontuação e níveis', st: 'ok', falta: '', etapa: 9, rota: '/estudar?aba=escola' },
   { id: 'banda', sec: 7, n: 'Minha Banda IA', d: 'Baixo, bateria, guitarra, violão e teclado nos seus acordes', st: 'parcial', falta: 'Instrumentos sintetizados (soam eletrônicos) e regras, não IA de verdade.', etapa: 6, rota: '/banda' },
   { id: 'masterizar', sec: 8, n: 'Masterizar', d: 'Equalizador, compressor, chiado, volume final, limitador', st: 'parcial', falta: 'Falta salvar várias versões.', etapa: 9, rota: '/masterizar' },
@@ -72,7 +72,8 @@ export async function inicio() {
   <button class="cardcirc" data-vai="/estudar?aba=campo"><span style="width:132px;flex:0 0 132px">${circulo('C', 'maior')}</span><span class="t"><b>Harmonia ao toque</b><span class="mute peq">Escolha um tom e veja a escala, o campo harmônico, os acordes no violão e no teclado, e ouça cada um.</span></span></button>
   <h2>Seu estúdio</h2><p class="mute peq">Cada módulo segue o plano do estúdio. "Pronto" funciona completo; "Parcial" funciona e diz o que falta.</p>
   ${SECOES.map(([n, t]) => `<h3 class="sec" style="color:${COR_SEC[n]}"><span class="chip">${n}</span> ${esc(t)}</h3><div class="grade">${AREAS.filter((a) => a.sec === n).map(area).join('')}</div>`).join('')}
-  <button id="novid" style="width:100%;margin-top:16px">O que mudou em relação ao Clan Music antigo</button></main>`;
+  <button data-vai="/referencias" style="width:100%;margin-top:16px">Cadastro das fotos de referência</button>
+  <button id="novid" style="width:100%;margin-top:10px">O que mudou em relação ao Clan Music antigo</button></main>`;
 }
 
 export async function biblioteca() {
@@ -98,6 +99,7 @@ export async function projeto(id) {
   <div class="duas" style="margin-top:8px"><button id="esp">Abrir no estúdio</button><button id="bdp">Minha banda</button></div>
   <button id="acp" style="width:100%;margin-top:8px">Acertar faixas (chiado, volume e tempo)</button>
   <button id="msp" style="width:100%;margin-top:8px">Masterizar (equalizador, compressor, volume final)</button>
+  <button id="estp" style="width:100%;margin-top:8px">Estrutura (blocos e compassos)</button>
   <button id="cpp" style="width:100%;margin-top:8px">Compositor</button>
   ${(p.faixas || []).length ? `<h2>Faixas (${p.faixas.length})</h2><div class="lista">${p.faixas.map((f) => `<div class="item"><span class="t"><b>${esc(f.name || f.nome || 'Faixa')}</b><small>${esc(f.inst || f.tipo || '')}</small><audio data-m="${esc(f.midiaId || '')}" controls preload="none" style="width:100%;margin-top:6px"></audio></span></div>`).join('')}</div>` : ''}
   <label class="campo"><span>Notas</span><textarea id="no" rows="4" placeholder="Ideias, acordes, referências">${esc(p.notas)}</textarea></label>
@@ -145,6 +147,7 @@ export function ligar(tela, ctx) {
     const p = ctx.p; const st = $('#st');
     const gravar = debounce(async () => { p.titulo = $('#ti').value.trim() || 'Sem título'; p.bpm = Math.max(40, Math.min(220, +$('#bp').value || 90)); p.tom = $('#to').value; p.modo = $('#mo').value; p.artista = $('#ar').value.trim(); p.letra = $('#le').value; p.cifra = $('#ci').value; if ($('#ou')) p.ouvido = $('#ou').value; p.notas = $('#no').value; await salvar(p); st.textContent = 'Salvo.'; }, 600);
     ['#ti', '#bp', '#to', '#mo', '#ar', '#le', '#ci', '#ou', '#no'].filter((x) => $(x)).forEach((s) => { const e = $(s); e.oninput = e.onchange = () => { st.textContent = 'Salvando…'; gravar(); }; });
+    $('#estp').onclick = () => { gravar.agora(); setTimeout(() => ir('/estrutura/' + p.id), 80); };
     $('#cpp').onclick = () => { gravar.agora(); setTimeout(() => ir('/compor/' + p.id), 80); };
     $('#msp').onclick = () => { gravar.agora(); setTimeout(() => ir('/masterizar/' + p.id), 80); };
     $('#acp').onclick = () => { gravar.agora(); setTimeout(() => ir('/acertar/' + p.id), 80); };

@@ -19,15 +19,17 @@ export function montar(ac, faixas, mestre, de = 0, bpm = 100) {
   const mg = ac.createGain(); mg.gain.value = mestre; mg.connect(ac.destination);
   const lim = ac.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.1;
   mg.disconnect(); mg.connect(lim); lim.connect(ac.destination);
+  const vivo = typeof ac.startRendering !== 'function'; let anM = null; if (vivo) { anM = ac.createAnalyser(); anM.fftSize = 512; lim.connect(anM); }
   const ok = audivel(faixas), nos = new Map(), t0 = ac.currentTime + 0.05;
   faixas.forEach((x) => {
     const s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : null;
     s.buffer = x.buf; g.gain.value = ok(x) ? (x.f.vol == null ? 1 : x.f.vol) : 0; const fxn = criarFx(ac, bpm); fxn.set(x.f.fx || {}); s.connect(g); g.connect(fxn.in); if (p) { p.pan.value = x.f.pan || 0; fxn.out.connect(p); p.connect(mg); } else fxn.out.connect(mg);
     const off = (x.f.off || 0) / 1000, ini = off - de;
     if (ini >= 0) s.start(t0 + ini); else if (-ini < x.buf.duration) s.start(t0, -ini);
-    nos.set(x.f.id, { g, p, s, fxn });
+    let an = null; if (vivo) { an = ac.createAnalyser(); an.fftSize = 512; (p || fxn.out).connect(an); }
+    nos.set(x.f.id, { g, p, s, fxn, an });
   });
-  return { nos, mg, t0, fim: () => nos.forEach((n) => { try { n.s.stop(); } catch (e) {} try { n.s.disconnect(); } catch (e) {} }) };
+  return { nos, mg, t0, anM, fim: () => nos.forEach((n) => { try { n.s.stop(); } catch (e) {} try { n.s.disconnect(); } catch (e) {} }) };
 }
 export function atualizar(m, faixas) {
   const ok = audivel(faixas);
@@ -42,3 +44,7 @@ export async function exportar(faixas, mestre, normalizar, bpm = 100, comoBuffer
   if (normalizar && pico > 0.001) { const k = 0.89 / pico; for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= k; } pico = 0.89; }
   return { blob: comoBuffer ? null : paraWav(buf), buf, pico, dur: buf.duration };
 }
+
+// Nível de um analisador, de 0 a 1 (−60 dB a 0 dB), pelo pico das últimas amostras.
+const bufNivel = new Float32Array(512);
+export function nivelDe(an) { if (!an) return 0; an.getFloatTimeDomainData(bufNivel); let p = 0; for (let i = 0; i < bufNivel.length; i++) { const v = Math.abs(bufNivel[i]); if (v > p) p = v; } const db = 20 * Math.log10(Math.max(p, 1e-6)); return Math.max(0, Math.min(1, (db + 60) / 60)); }

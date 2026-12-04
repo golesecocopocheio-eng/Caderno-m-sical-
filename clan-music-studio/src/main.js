@@ -12,6 +12,8 @@ import * as ac from './ui/acertar.js';
 import * as et from './ui/estudar.js';
 import * as ms from './ui/master.js';
 import * as mt from './ui/metronomo.js';
+import * as ec from './ui/estrutura.js';
+import * as rf from './ui/referencias.js';
 import * as nv from './ui/novidades.js';
 import { ligarVazio } from './ui/comeco.js';
 
@@ -30,7 +32,7 @@ if (window.Capacitor) document.documentElement.style.setProperty('--satmin', '30
 
 let passos = 0;
 async function desenhar() {
-  await sairGravacao(); es.sair();
+  await sairGravacao(); es.sair(); ec.sair();
   const [cam, qs] = (location.hash || '#/inicio').slice(1).split('?'); ctx.q = Object.fromEntries(new URLSearchParams(qs || ''));
   const rota = cam.split('/').filter(Boolean);
   const nome = rota[0] || 'inicio';
@@ -47,6 +49,8 @@ async function desenhar() {
     else if (nome === 'separar') { aba = 'inicio'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await sp.telaSeparar(rota[1]); } else html = await sp.telaEscolher(); }
     else if (nome === 'acertar') { aba = 'inicio'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await ac.telaAcertar(rota[1]); } else html = await ac.telaEscolher(); }
     else if (nome === 'masterizar') { aba = 'inicio'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await ms.telaMaster(rota[1]); } else html = await ms.telaEscolher(); }
+    else if (nome === 'estrutura') { aba = 'inicio'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await ec.telaEstrutura(rota[1]); } else html = await ec.telaEscolher(); }
+    else if (nome === 'referencias') { aba = 'inicio'; html = await rf.tela(); }
     else if (nome === 'metronomo') { aba = 'inicio'; html = await mt.tela(); }
     else if (nome === 'estudar') { aba = 'estudar'; html = await et.tela(); }
     else if (nome === 'novidades') { aba = 'inicio'; html = await nv.tela(); }
@@ -56,7 +60,7 @@ async function desenhar() {
     html = '<main class="tela"><div class="vazio"><p><b>Não consegui abrir os dados deste aparelho.</b></p><p>Feche e abra o app. Se continuar, avise.</p></div></main>';
   }
   if (['estudar'].includes(nome)) aba = 'estudar'; else if (['estudio', 'masterizar', 'acertar'].includes(nome)) aba = 'estudio'; else if (nome === 'ajustes' || nome === 'teste-audio') aba = 'ajustes'; else if (nome === 'projeto') aba = 'biblioteca';
-  const TIT = { inicio: 'Clan Music Studio', biblioteca: 'Projetos', projeto: 'Música', gravar: 'Gravar', analise: 'BPM, notas e acordes', estudio: 'Estúdio e mixagem', banda: 'Minha banda', compor: 'Compositor', separar: 'Separar instrumentos', acertar: 'Acertar faixas', masterizar: 'Masterizar', metronomo: 'Metrônomo', estudar: 'Teoria e harmonia', novidades: 'Novidades', ajustes: 'Ajustes', 'teste-audio': 'Testar o áudio' };
+  const TIT = { inicio: 'Clan Music Studio', biblioteca: 'Projetos', projeto: 'Música', gravar: 'Gravar', analise: 'BPM, notas e acordes', estudio: 'Estúdio e mixagem', banda: 'Minha banda', compor: 'Compositor', separar: 'Separar instrumentos', acertar: 'Acertar faixas', masterizar: 'Masterizar', metronomo: 'Metrônomo', estudar: 'Teoria e harmonia', estrutura: 'Estrutura da música', referencias: 'Fotos de referência', novidades: 'Novidades', ajustes: 'Ajustes', 'teste-audio': 'Testar o áudio' };
   const esq = nome === 'inicio' || !nome ? `<span class="marca">${IC.marca}</span>` : '<button id="voltar" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>';
   const barra = `<header class="appbar"><div>${esq}<b class="tit">${TIT[nome] || 'Clan Music Studio'}</b><button data-nav="ajustes" aria-label="Ajustes">${IC.aj}</button></div></header>`;
   const itens = [['inicio', 'Início', IC.inicio], ['estudar', 'Teoria', IC.teo], ['gravar', 'Gravar', IC.rec], ['estudio', 'Mix', IC.mix], ['biblioteca', 'Projetos', IC.lib]];
@@ -71,6 +75,8 @@ async function desenhar() {
   else if (nome === 'separar') { if (rota[1] && ctx.p) sp.ligarSeparar(ctx, ctx.p); else if (!rota[1]) sp.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }
   else if (nome === 'acertar') { if (rota[1] && ctx.p) ac.ligarAcertar(ctx, ctx.p); else if (!rota[1]) ac.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }
   else if (nome === 'masterizar') { if (rota[1] && ctx.p) ms.ligarMaster(ctx, ctx.p); else if (!rota[1]) ms.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }
+  else if (nome === 'estrutura') { if (rota[1] && ctx.p) ec.ligarEstrutura(ctx, ctx.p); else if (!rota[1]) ec.ligarEscolher(ctx); }
+  else if (nome === 'referencias') rf.ligar(ctx);
   else if (nome === 'metronomo') mt.ligar(ctx);
   else if (nome === 'estudar') et.ligar(ctx);
   else if (nome === 'novidades') nv.ligar(ctx);

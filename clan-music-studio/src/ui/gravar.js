@@ -1,5 +1,6 @@
 import { $, esc, aviso } from './util.js';
 import { Gravador, erroAmigavel } from '../audio/gravador.js';
+import { temNativo, GravadorNativo, descartar, sobras, lerArquivo } from '../audio/nativo.js';
 import { decodificar, picos, paraWav, mmss, contexto } from '../audio/wav.js';
 import { iniciarLegenda, legendaDisponivel } from '../audio/legenda.js';
 import { iniciarMetronomo, COMPASSOS } from '../audio/metronomo.js';
@@ -43,7 +44,7 @@ export async function telaGravar(id) {
   ${legendaDisponivel() ? `<label class="linha" style="justify-content:center"><input type="checkbox" id="leg-on" checked style="width:24px;min-height:24px"> <span>Escrever a letra enquanto eu canto</span></label>` : ''}
   <div id="leg" class="card" aria-live="polite" hidden style="margin:8px 0"></div>
   <div class="card" style="margin:8px 0"><div class="duas"><label class="campo"><span>Andamento (BPM)</span><input type="number" id="mt-b" min="40" max="220" value="${p.bpm || 100}"></label><label class="campo"><span>Compasso</span><select id="mt-c">${Object.keys(COMPASSOS).map((k) => `<option ${k === (p.compasso || '4/4') ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div>
-  <label class="campo"><span>Contagem antes de gravar</span><select id="mt-n"><option value="0">Sem contagem</option><option value="1">1 compasso</option><option value="2" selected>2 compassos</option></select></label>
+  <label class="campo"><span>Contagem antes de gravar</span><select id="mt-n"><option value="0" selected>Sem contagem</option><option value="1">1 compasso</option><option value="2">2 compassos</option></select></label>
   <label class="linha"><input type="checkbox" id="mt-t" style="width:24px;min-height:24px"> <span>Manter o metrônomo durante a gravação (use fones)</span></label></div>
   <div class="gcontrole"><button id="pau" disabled>Pausar</button><button id="rec" class="grande" aria-label="Gravar"><span></span></button><button id="imp">Importar áudio</button></div>
   <p class="mute peq" id="msg" style="text-align:center">Toque no botão vermelho para gravar.</p>
@@ -89,14 +90,15 @@ export function ligarGravar(ctx, p) {
     if (cru.blob.size < 200) { await apagarRascunho(r); msg.textContent = 'Não gravou nada. Tente de novo.'; return; }
     msg.textContent = 'Salvando…'; const { blob, dur } = await finalizar(cru.blob, cru.dur);
     const f = await adicionarFaixa(p.id, blob, { nome: await proximoNome(p.id, modo), inst: modo, tipo: 'gravacao', dur });
-    await apagarRascunho(r); msg.textContent = (aviso2 || 'Gravação salva.') + ' ' + mmss(dur); aviso('Gravação salva em "' + f.nome + '".'); tempo.textContent = '0:00'; listarFaixas(p, ctx);
+    await apagarRascunho(r); if (g.arquivo) await descartar(g.arquivo); msg.textContent = (aviso2 || 'Gravação salva.') + ' ' + mmss(dur); aviso('Gravação salva em "' + f.nome + '".'); tempo.textContent = '0:00'; listarFaixas(p, ctx);
   };
   rb.onclick = async () => {
     if (contando) { contando = false; if (metro) { metro.parar(); metro = null; } rec = null; estado('parado'); msg.textContent = 'Contagem cancelada.'; return; }
     if (rec) return terminar();
     try {
       barras = []; rid = 'r' + Date.now().toString(36); const inst = modo;
-      rec = new Gravador({
+      rec = new (temNativo() ? GravadorNativo : Gravador)({
+        pausa: (m) => { estado('pausado'); fechaLegenda(); msg.textContent = 'Gravação pausada: ' + m + '. Toque em Continuar para seguir.'; aviso('Gravação pausada.'); },
         nivel: ({ pico, rms, seg, estado: e }) => { tempo.textContent = mmss(seg); $('#nv').style.width = Math.min(100, Math.round(rms * 400)) + '%'; const a = $('#alerta'); a.textContent = pico > .98 ? 'Muito alto: afaste um pouco do microfone.' : (e === 'gravando' && rms < .004 && seg > 3 ? 'Quase sem som: aproxime do microfone.' : ''); const t = performance.now(); if (t - ultimo > 50 && e === 'gravando') { ultimo = t; barras.push(Math.min(1, rms * 5)); } desenharOnda(); },
         pedaco: (b, n) => { fila = fila.then(() => salvarPedaco(rid, n, b, { projetoId: p.id, inst, mime: b.type, em: Date.now() })).catch(() => {}); },
         erro: (m) => { aviso(m); terminar('Gravação interrompida, mas guardada.'); },
@@ -126,13 +128,16 @@ export function ligarGravar(ctx, p) {
 }
 
 // Sair da tela ou fechar o app no meio da gravação: salva o que já foi gravado.
-export async function sair() { if (rec) { const g = rec, r = rid; rec = null; try { const cru = await g.parar(); await fila; const { blob, dur } = await finalizar(cru.blob, cru.dur); const pend = (await pedacosPendentes()).find((x) => x.rid === r); if (pend && blob.size > 200) { await adicionarFaixa(pend.projetoId, blob, { nome: 'Gravação ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), inst: pend.inst || 'voz', tipo: 'gravacao', dur }); await apagarRascunho(r); aviso('Gravação salva.'); } } catch (e) {} } }
+export async function sair() { if (rec) { const g = rec, r = rid; rec = null; if (g instanceof GravadorNativo) { try { await g.parar({ ler: false }); } catch (e) {} return; } try { const cru = await g.parar(); await fila; const { blob, dur } = await finalizar(cru.blob, cru.dur); const pend = (await pedacosPendentes()).find((x) => x.rid === r); if (pend && blob.size > 200) { await adicionarFaixa(pend.projetoId, blob, { nome: 'Gravação ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), inst: pend.inst || 'voz', tipo: 'gravacao', dur }); await apagarRascunho(r); aviso('Gravação salva.'); } } catch (e) {} } }
 
 // ---------- recuperar gravação interrompida ----------
 export async function pendentes(box, ctx) {
-  if (!box) return; const l = (await pedacosPendentes()).filter((x) => !(rec && x.rid === rid));
-  if (!l.length) { box.innerHTML = ''; return; }
-  box.innerHTML = l.map((x) => `<div class="item" style="flex-direction:column;align-items:stretch;border-color:var(--ouro);margin-bottom:10px"><b>Gravação interrompida (${mmss(x.pedacos.length)})</b><small class="mute">O app foi fechado no meio. Dá para recuperar o que foi gravado.</small><div class="linha"><button class="ouro" data-rec="${x.rid}">Recuperar</button><button class="perigo" data-desc="${x.rid}">Descartar</button></div></div>`).join('');
+  if (!box) return; const l = (await pedacosPendentes()).filter((x) => !(rec && x.rid === rid)); const nat = (await sobras()).filter((x) => x.bytes > 2000);
+  if (!l.length && !nat.length) { box.innerHTML = ''; return; }
+  const natHtml = nat.map((x) => `<div class="item" style="flex-direction:column;align-items:stretch;border-color:var(--ouro);margin-bottom:10px"><b>Gravação guardada no aparelho (${mmss(Math.max(0, (x.bytes - 44) / 2 / 48000))})</b><small class="mute">O app foi fechado no meio ou a gravação não chegou a ser salva. Dá para recuperar.</small><div class="duas" style="margin-top:8px"><button class="ouro" data-nrec="${esc(x.arquivo)}">Recuperar</button><button class="perigo" data-ndesc="${esc(x.arquivo)}">Descartar</button></div></div>`).join('');
+  box.innerHTML = natHtml + l.map((x) => `<div class="item" style="flex-direction:column;align-items:stretch;border-color:var(--ouro);margin-bottom:10px"><b>Gravação interrompida (${mmss(x.pedacos.length)})</b><small class="mute">O app foi fechado no meio. Dá para recuperar o que foi gravado.</small><div class="linha"><button class="ouro" data-rec="${x.rid}">Recuperar</button><button class="perigo" data-desc="${x.rid}">Descartar</button></div></div>`).join('');
+  box.querySelectorAll('[data-nrec]').forEach((b) => (b.onclick = async () => { b.disabled = true; try { const blob = await lerArquivo(b.dataset.nrec); const np = novoProjeto('Gravação recuperada'); await salvar(np); const fin = await finalizar(blob, 0); await adicionarFaixa(np.id, fin.blob, { nome: 'Gravação recuperada', inst: 'voz', tipo: 'gravacao', dur: fin.dur }); await descartar(b.dataset.nrec); aviso('Gravação recuperada.'); ctx.ir('/projeto/' + np.id); } catch (e) { b.disabled = false; aviso('Não consegui recuperar. O arquivo continua guardado.'); } }));
+  box.querySelectorAll('[data-ndesc]').forEach((b) => (b.onclick = async () => { if (!confirm('Descartar essa gravação? Isso não dá para desfazer.')) return; await descartar(b.dataset.ndesc); pendentes(box, ctx); }));
   box.querySelectorAll('[data-rec]').forEach((b) => (b.onclick = async () => {
     const x = l.find((y) => y.rid === b.dataset.rec); const blob = new Blob(x.pedacos.map((q) => q.blob), { type: x.mime || x.pedacos[0].blob.type });
     let pid = x.projetoId; if (!(await obter(pid))) { const np = novoProjeto('Gravação recuperada'); await salvar(np); pid = np.id; }

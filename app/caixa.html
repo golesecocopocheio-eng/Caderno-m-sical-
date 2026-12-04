@@ -531,21 +531,21 @@ const COCK=[
 {n:'Virgulino Lampião',i:['60 ml Cachaça','1 limão taiti','1 punhado de capim santo','40 ml açúcar mascavo','Completar com soda','Finalizar com chá de hibisco','3 gotas de pimenta tabasco']},
 {n:'Corisco',i:['60 ml Cachaça','½ limão taiti','4 pedaços de abacaxi','1 punhado de capim santo','30 ml syrup sugar','Completar com soda','Chá de hibisco / pimenta tabasco']}];
 function fichas(){const it=(c,k)=>{const o=costOf(c);return `<button class="item fic" data-c="${k}"><span><b>${he(c.n)}</b><small>${c.i.length} ingrediente${c.i.length===1?'':'s'}${o.mi?` · <span class="neg">faltam ${o.mi} preço${o.mi===1?'':'s'}</span>`:''}</small></span><span class="ficv"><b>${M(o.t)}</b><small>custo</small></span></button>`};
- const au=COCK.map((c,k)=>[c,k]).filter(([c])=>!ehClassicoN(c.n)),cl=COCK.map((c,k)=>[c,k]).filter(([c])=>ehClassicoN(c.n));
- const L=(au.length?`<h2 style="margin-top:6px">✨ Autorais e da casa · ${au.length}</h2>${au.map(([c,k])=>it(c,k)).join('')}`:'')+(cl.length?`<h2 style="margin-top:16px">🥃 Clássicos · ${cl.length}</h2>${cl.map(([c,k])=>it(c,k)).join('')}`:'');
+ const au=COCK.map((c,k)=>[c,k]).filter(([c])=>!ehCl(c)),cl=COCK.map((c,k)=>[c,k]).filter(([c])=>ehCl(c));
+ const L=(au.length?`<h2 style="margin-top:6px">✨ Autorais e da casa · ${au.length}</h2>${au.map(([c,k])=>it(c,k)).join('')}`:'')+(cl.length?`<h2 style="margin-top:16px">🥃 Clássicos · ${cl.length}</h2>${cl.map(([c,k])=>it(c,k)).join('')}`:'')+`<div class="row" style="margin-top:12px"><button data-novag="a">➕ Autoral</button><button data-novag="c">➕ Clássico</button></div>`;
  app.innerHTML=`<header><button class="ic" id="back" aria-label="Voltar">‹</button><h1>Ficha técnica</h1></header>
  <button class="pri" id="nova" style="width:100%;padding:14px">➕ Nova ficha técnica</button>
  <div class="row" style="margin:10px 0 14px"><button id="cu">💰 Preços dos ingredientes</button><button id="nfF">📷 Foto da nota</button></div>
  <button id="insF" style="width:100%;margin:-4px 0 14px;padding:13px;font-weight:700;background:#f5f3ff;color:#5b21b6;border-color:#ddd6fe">🍋 Insumos (limão, açúcar, ervas, especiarias…)</button><i hidden data-tela="fichas"></i>
  <p class="hint" style="margin:0 0 4px">${COCK.length} receita${COCK.length===1?'':'s'}</p>${L||'<p class="hint">Nenhuma ficha ainda. Toque em Nova ficha técnica.</p>'}`;
- $('#back').onclick=home;$('#cu').onclick=custo;$('#insF').onclick=insumos;$('#nova').onclick=()=>fichaEditar(-1);
+ $('#back').onclick=home;$('#cu').onclick=custo;$('#insF').onclick=insumos;$('#nova').onclick=()=>fichaEditar(-1);document.querySelectorAll('[data-novag]').forEach(b=>b.onclick=()=>fichaEditar(-1,b.dataset.novag==='c'));
  $('#nfF').onclick=()=>{try{window.parent.__barAbrirNota()}catch(e){toast('Abra pelo app Bar Conect')}};
  document.querySelectorAll('.fic').forEach(b=>b.onclick=()=>ficha(+b.dataset.c))}
 function custoIng(x){return precoIng(x)}
 function ficha(k){const c=COCK[k];if(!c)return fichas();const o=costOf(c);
  const linhas=c.i.map((t,n)=>{const x=c.l[n],v=custoIng(x),m=t.match(/^([\d.,½¼¾]+\s*(?:ml|dash|gotas?|folhas?|fatias?|ponteiros?|peda[çc]os?|punhado|buqu[eê])?)\s+(?:de\s+)?(.+)$/i);
   return `<div class="ing"><span class="q">${m?he(m[1]):baseDose(x.k)?'1 dose':'—'}</span><span class="n">${he(m?m[2]:t)}</span><span class="v ${v===null?'neg':''}">${v===null?'sem preço':M(v)}</span></div>`}).join('');
- app.innerHTML=`<header><button class="ic" id="back" aria-label="Voltar">‹</button><h1>${he(c.n)}</h1></header><i hidden data-tela="ficha:${k}"></i>
+ app.innerHTML=`<header><button class="ic" id="back" aria-label="Voltar">‹</button><h1>${he(c.n)}</h1></header><i hidden data-tela="ficha:${k}"></i><p class="hint" style="margin:-4px 0 10px;font-weight:700">${ehCl(c)?'🥃 Clássico':'✨ Autoral / da casa'}</p>
  <div class="card fhero"><div><small>Custo da receita</small><b>${M(o.t)}</b></div><div><small>Ingredientes</small><b>${c.i.length}</b></div></div>
  ${o.mi?`<p class="hint" style="margin:-4px 0 10px">⚠️ ${o.mi} ingrediente${o.mi===1?'':'s'} sem preço: tire foto da nota ou preencha em Preços dos ingredientes.</p>`:''}
  <div class="card"><h2>Ingredientes</h2>${linhas||'<p class="hint">Sem ingredientes.</p>'}</div>
@@ -554,10 +554,11 @@ function ficha(k){const c=COCK[k];if(!c)return fichas();const o=costOf(c);
  <div class="row" style="margin-top:8px"><button id="pv">‹ Anterior</button><button id="nx">Próxima ›</button></div>`;
  $('#back').onclick=fichas;$('#ed').onclick=()=>fichaEditar(k);
  $('#del').onclick=()=>twice($('#del'),()=>{COCK.splice(k,1);salvarFichas();toast('Ficha apagada');fichas()});
- $('#pv').onclick=()=>ficha((k+COCK.length-1)%COCK.length);$('#nx').onclick=()=>ficha((k+1)%COCK.length)}
-function fichaEditar(k){const c=k>=0?COCK[k]:{n:'',i:[],p:''};
+ const gr=COCK.map((x,j)=>j).filter(j=>ehCl(COCK[j])===ehCl(c)),pg=gr.indexOf(k);$('#pv').onclick=()=>ficha(gr[(pg+gr.length-1)%gr.length]);$('#nx').onclick=()=>ficha(gr[(pg+1)%gr.length])}
+function fichaEditar(k,clNovo){const c=k>=0?COCK[k]:{n:'',i:[],p:'',...(clNovo?{cl:1}:{})};
  app.innerHTML=`<header><button class="ic" id="back" aria-label="Voltar">‹</button><h1>${k>=0?'Editar ficha':'Nova ficha técnica'}</h1></header>
  <div class="card"><h2>Nome do drink</h2><input id="fn_" value="${he(c.n)}" placeholder="ex.: Negroni da casa"></div>
+ <div class="card"><h2>Grupo</h2><div class="row"><label style="flex:1"><input type="radio" name="fg_" id="fgA" ${ehCl(c)?'':'checked'}> ✨ Autoral / da casa</label><label style="flex:1"><input type="radio" name="fg_" id="fgC" ${ehCl(c)?'checked':''}> 🥃 Clássico</label></div></div>
  <div class="card"><h2>Ingredientes</h2><p class="hint" style="margin:0 0 8px">Um por linha, com a quantidade na frente: <b>40 ml Gin</b> · <b>½ limão taiti</b> · <b>2 dash Angostura bitter</b> · <b>Completar com tônica</b></p>
  <textarea id="fi_" rows="8" placeholder="40 ml Gin&#10;20 ml Campari&#10;½ limão taiti">${he(c.i.join('\n'))}</textarea><div id="fprev" class="hint" style="margin-top:8px"></div></div>
  <div class="card"><h2>Modo de preparo</h2><textarea id="fp_" rows="4" placeholder="ex.: Bater na coqueteleira com gelo e coar na taça.">${he(c.p||'')}</textarea></div>
@@ -568,7 +569,7 @@ function fichaEditar(k){const c=k>=0?COCK[k]:{n:'',i:[],p:''};
  const volta=()=>k>=0?ficha(k):fichas();$('#back').onclick=volta;$('#can').onclick=volta;
  $('#sv').onclick=()=>{const n=$('#fn_').value.trim(),it=$('#fi_').value.split('\n').map(t=>t.trim()).filter(Boolean),pr=$('#fp_').value.trim();
   if(!n){toast('Dê um nome para a ficha');return}if(!it.length){toast('Coloque pelo menos um ingrediente');return}
-  const nova={n,i:it,p:pr};let pos=k;if(k>=0)COCK[k]=nova;else{COCK.push(nova);pos=COCK.length-1}
+  const nova={n,i:it,p:pr,...($('#fgC').checked?{cl:1}:{})};let pos=k;if(k>=0)COCK[k]=nova;else{COCK.push(nova);pos=COCK.length-1}
   salvarFichas();toast('Ficha salva');ficha(pos)}}
 const norm=t=>t.toLowerCase().replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();
 const NUMF=s=>({'½':.5,'¼':.25,'¾':.75}[s]??(parseFloat(s.replace(',','.'))||0));
@@ -592,21 +593,21 @@ const CLASSICOS=[
  {n:'Cuba Libre',i:['50 ml rum','120 ml refrigerante de cola','1 fatia de limão taiti'],p:'Copo alto com gelo, rum e cola; espremer o limão.'},
  {n:'Espresso Martini',i:['40 ml vodka','30 ml café espresso','20 ml licor de café','10 ml xarope de açúcar'],p:'Bater forte com gelo e coar na taça; 3 grãos de café por cima.'},
  {n:'Bloody Mary',i:['50 ml vodka','120 ml suco de tomate','10 ml suco de limão','3 dash molho inglês','2 gotas molho de pimenta'],p:'Montar no copo alto com gelo, mexer; sal, pimenta e talo de salsão.'}];
-const ehClassicoN=n=>CLASSICOS.some(c=>norm(c.n)===norm(n));
-let PADRAO=[...COCK_PADRAO,...CLASSICOS.filter(c=>!COCK_PADRAO.some(x=>norm(x.n)===norm(c.n)))];
-if(!(Array.isArray(meta.fichas)&&meta.fichas.length)){if(LEGADO()){meta.fichas=COCK_PADRAO.map(c=>({...c,i:[...c.i]}));persist()}else{PADRAO=CLASSICOS;COCK.splice(0,COCK.length,...CLASSICOS.map(c=>({n:c.n,i:[...c.i],p:c.p})))}}
-else if(!LEGADO())PADRAO=CLASSICOS;
-if(Array.isArray(meta.fichas)&&meta.fichas.length)COCK.splice(0,COCK.length,...meta.fichas.map(c=>({n:c.n,i:[...(c.i||[])],p:c.p||''})));
+const ehCl=c=>!!(c&&c.cl);
+let PADRAO=[...COCK_PADRAO,...CLASSICOS.filter(c=>!COCK_PADRAO.some(x=>norm(x.n)===norm(c.n))).map(c=>({...c,cl:1}))];
+if(!(Array.isArray(meta.fichas)&&meta.fichas.length)){if(LEGADO()){meta.fichas=COCK_PADRAO.map(c=>({...c,i:[...c.i]}));persist()}else{PADRAO=CLASSICOS.map(c=>({...c,cl:1}));COCK.splice(0,COCK.length,...CLASSICOS.map(c=>({n:c.n,i:[...c.i],p:c.p,cl:1})))}}
+else if(!LEGADO())PADRAO=CLASSICOS.map(c=>({...c,cl:1}));
+if(Array.isArray(meta.fichas)&&meta.fichas.length)COCK.splice(0,COCK.length,...meta.fichas.map(c=>({n:c.n,i:[...(c.i||[])],p:c.p||'',...(c.cl?{cl:1}:{})})));
 /* 🥃 clássicos também na ficha técnica: entram uma vez só, ao lado das autorais (as fichas que já existem ficam como estão) */
-if(!meta.classicosOk){const add=CLASSICOS.filter(c=>!COCK.some(x=>norm(x.n)===norm(c.n)));COCK.push(...add.map(c=>({n:c.n,i:[...c.i],p:c.p})));meta.classicosOk=1;meta.fichas=COCK.map(c=>({n:c.n,i:c.i,p:c.p||''}));persist()}
+if(!meta.classicosOk){const add=CLASSICOS.filter(c=>!COCK.some(x=>norm(x.n)===norm(c.n)));COCK.push(...add.map(c=>({n:c.n,i:[...c.i],p:c.p,cl:1})));meta.classicosOk=1;meta.fichas=COCK.map(c=>({n:c.n,i:c.i,p:c.p||'',...(c.cl?{cl:1}:{})}));persist()}
 const reparseFichas=()=>COCK.forEach(c=>{c.l=c.i.map(parseI)});reparseFichas();
-const salvarFichas=()=>{meta.fichas=COCK.map(c=>({n:c.n,i:c.i,p:c.p||''}));reparseFichas();persist()};
-window.__cxFichasPadrao=()=>{COCK.splice(0,COCK.length,...PADRAO.map(c=>({n:c.n,i:[...c.i],p:c.p})));delete meta.fichas;reparseFichas();persist();fichas()};
+const salvarFichas=()=>{meta.fichas=COCK.map(c=>({n:c.n,i:c.i,p:c.p||'',...(c.cl?{cl:1}:{})}));reparseFichas();persist()};
+window.__cxFichasPadrao=()=>{COCK.splice(0,COCK.length,...PADRAO.map(c=>({n:c.n,i:[...c.i],p:c.p,...(c.cl?{cl:1}:{})})));salvarFichas();fichas()};
 window.__cxAbrirFichas=()=>fichas();
 /* 📦 baixa do estoque pela venda: o que uma receita gasta (ingrediente, quantidade e medida) */
 window.__cxConsumo=nome=>{const n=norm(String(nome||''));const c=COCK.find(x=>norm(x.n)===n);return c?{l:c.l.map(x=>({...x})),dose:DOSE(),gota:GOTA(),dash:DASH()}:null};
 /* Fichas técnicas para a aba Cardápio: nome, ingredientes (sem a quantidade) e custo */
-window.__cxFichasLista=()=>COCK.map(c=>({n:c.n,cl:ehClassicoN(c.n),ing:c.i.map(t=>{const m=String(t).match(/^([\d.,½¼¾]+\s*(?:ml|g|kg|l|dash(?:es)?|gotas?|folhas?|fatias?|ponteiros?|peda[çc]os?|punhados?|buqu[eê]s?|colher(?:es)?(?:\s+de\s+\w+)?|unidades?|un)?)\s+(?:de\s+)?(.+)$/i);return (m?m[2]:String(t)).trim()}).filter(Boolean),custo:(()=>{try{return costOf(c).t}catch(e){return 0}})()}));
+window.__cxFichasLista=()=>COCK.map(c=>({n:c.n,cl:ehCl(c),ing:c.i.map(t=>{const m=String(t).match(/^([\d.,½¼¾]+\s*(?:ml|g|kg|l|dash(?:es)?|gotas?|folhas?|fatias?|ponteiros?|peda[çc]os?|punhados?|buqu[eê]s?|colher(?:es)?(?:\s+de\s+\w+)?|unidades?|un)?)\s+(?:de\s+)?(.+)$/i);return (m?m[2]:String(t)).trim()}).filter(Boolean),custo:(()=>{try{return costOf(c).t}catch(e){return 0}})()}));
 /* relatório do dia igual ao do lançamento, com valores ainda não gravados (aba Foto) */
 window.__cxRelatorio=(k,extra)=>{const tinha=Object.prototype.hasOwnProperty.call(days,k),old=days[k];days[k]=Object.assign({},old||{},extra||{});try{return text(k)}finally{if(tinha)days[k]=old;else delete days[k]}};
 window.__cxIngredientes=()=>{const o={};COCK.forEach(c=>c.l.forEach(x=>{if(!o[x.k]||x.u==='ml')o[x.k]=x.u}));return o};

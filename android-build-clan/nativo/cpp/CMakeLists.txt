@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(motoraudio)
+find_package(oboe REQUIRED CONFIG)
+add_library(motoraudio SHARED gravador.cpp)
+target_link_libraries(motoraudio oboe::oboe log)

@@ -12,6 +12,7 @@ async function checar() {
   a.mic = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? 'disponível' : 'indisponível';
   a.gravador = typeof MediaRecorder === 'undefined' ? 'indisponível' : ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg'].filter((t) => MediaRecorder.isTypeSupported(t)).join(', ') || 'sem formato';
   const P = (window.Capacitor && window.Capacitor.Plugins) || {}; a.compartilhar = P.Share && P.Filesystem ? 'nativo' : navigator.canShare ? 'do navegador' : 'só baixar arquivo';
+  try { const M = P.MotorAudio; if (M && window.Capacitor.isNativePlatform()) { const i = await M.info(); a.motor = 'nativo (Oboe, WAV/PCM)'; a.modelo = i.modelo + ' · Android API ' + i.android; a.baixaLatencia = i.baixaLatencia ? 'o aparelho declara baixa latência' : 'o aparelho NÃO declara baixa latência'; a.audioPro = i.pro ? 'sim' : 'não'; a.taxaNativa = i.taxaSaida + ' Hz, rajada de ' + i.quadrosPorBuffer + ' quadros (~' + Math.round(i.quadrosPorBuffer / i.taxaSaida * 1000 * 10) / 10 + ' ms por buffer)'; a.microfonePermissao = i.microfone; } else a.motor = 'navegador (MediaRecorder, comprimido)'; } catch (e) { a.motor = 'erro ao consultar: ' + e.message; }
   a.worker = typeof Worker !== 'undefined' ? 'sim' : 'não'; a.offline = 'serviceWorker' in navigator ? 'sim' : 'não'; return a;
 }
 const NOMES = { bipe: 'Bipe pelo Web Audio', musica: 'Faixa tocando no player', gravar: 'Gravar e ouvir de volta', enviar: 'Exportar / compartilhar arquivo' };

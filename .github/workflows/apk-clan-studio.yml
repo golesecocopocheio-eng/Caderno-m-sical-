@@ -46,6 +46,29 @@ jobs:
       - name: Criar o projeto Android
         run: npx cap add android
 
+      - name: Instalar o motor de áudio nativo (Oboe, C++)
+        run: |
+          PKG=android/app/src/main/java/br/bar/clanmusicstudio
+          mkdir -p "$PKG" android/app/src/main/cpp
+          cp nativo/java/*.java "$PKG/"
+          cp nativo/cpp/* android/app/src/main/cpp/
+          python3 - <<'PY'
+          p = 'android/app/build.gradle'
+          s = open(p).read()
+          assert 'android {' in s and 'dependencies {' in s
+          s = s.replace('android {', """android {
+              buildFeatures { prefab true }
+              externalNativeBuild { cmake { path "src/main/cpp/CMakeLists.txt" } }
+          """, 1)
+          s = s.replace('defaultConfig {', """defaultConfig {
+                  externalNativeBuild { cmake { cppFlags "-std=c++17"; arguments "-DANDROID_STL=c++_shared" } }
+                  ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+          """, 1)
+          s = s.replace('dependencies {', "dependencies {\n    implementation 'com.google.oboe:oboe:1.9.0'", 1)
+          open(p, 'w').write(s)
+          PY
+          ls android/app/src/main/java/br/bar/clanmusicstudio
+
       - name: Permitir o microfone (gravação e letra)
         run: |
           M=android/app/src/main/AndroidManifest.xml

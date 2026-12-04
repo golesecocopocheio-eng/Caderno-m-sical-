@@ -9,6 +9,7 @@ import * as dg from './ui/diagnostico.js';
 import * as cp from './ui/compor.js';
 import * as sp from './ui/separar.js';
 import * as ac from './ui/acertar.js';
+import * as et from './ui/estudar.js';
 import * as nv from './ui/novidades.js';
 import { ligarVazio } from './ui/comeco.js';
 
@@ -38,6 +39,7 @@ async function desenhar() {
     else if (nome === 'compor') { aba = 'inicio'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await cp.telaCompor(rota[1]); } else html = await cp.telaEscolher(); }
     else if (nome === 'separar') { aba = 'inicio'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await sp.telaSeparar(rota[1]); } else html = await sp.telaEscolher(); }
     else if (nome === 'acertar') { aba = 'inicio'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await ac.telaAcertar(rota[1]); } else html = await ac.telaEscolher(); }
+    else if (nome === 'estudar') { aba = 'inicio'; html = await et.tela(); }
     else if (nome === 'novidades') { aba = 'inicio'; html = await nv.tela(); }
     else if (nome === 'ajustes') html = await ajustes();
     else { html = await inicio(); aba = 'inicio'; }
@@ -52,6 +54,7 @@ async function desenhar() {
   else if (nome === 'banda') { if (rota[1] && ctx.p) bd.ligarBanda(ctx, ctx.p); else if (!rota[1]) bd.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }
   else if (nome === 'separar') { if (rota[1] && ctx.p) sp.ligarSeparar(ctx, ctx.p); else if (!rota[1]) sp.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }
   else if (nome === 'acertar') { if (rota[1] && ctx.p) ac.ligarAcertar(ctx, ctx.p); else if (!rota[1]) ac.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }
+  else if (nome === 'estudar') et.ligar(ctx);
   else if (nome === 'novidades') nv.ligar(ctx);
   else if (nome === 'teste-audio') dg.ligar(ctx);
   else if (nome === 'compor') { if (rota[1] && ctx.p) cp.ligarCompor(ctx, ctx.p); else if (!rota[1]) cp.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }

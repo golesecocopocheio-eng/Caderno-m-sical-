@@ -16,7 +16,7 @@ function wav() { const sr = 22050, n = sr * 6, b = Buffer.alloc(44 + n * 4); b.w
   const pg = await ctx.newPage(); pg.on('pageerror', (e) => erros.push(e.message));
   await pg.goto('http://localhost:8158/'); await pg.waitForSelector('#ex-criar');
   ok(/Comece por aqui/.test(await pg.textContent('main')), 'início vazio mostra "Comece por aqui"');
-  ok((await pg.locator('.area').count()) === 11, '11 áreas no início');
+  ok((await pg.locator('.area').count()) === 12, '12 áreas no início');
   await pg.click('#ex-criar'); await pg.waitForURL(/#\/projeto\//, { timeout: 120000 }); const id = pg.url().split('/').pop();
   ok(/Estrada de Domingo/.test(await pg.inputValue('#ti')), 'exemplo criado com título');
   ok(/\[Refrão\]/.test(await pg.inputValue('#le')) && (await pg.inputValue('#ci')).includes('Am'), 'exemplo tem letra e cifra');

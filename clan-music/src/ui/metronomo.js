@@ -19,13 +19,13 @@ export async function tela() {
 }
 export function ligar(ctx) {
   parar(); const bp = $('#bp'), pts = $('#pts');
-  const desenhaPts = () => { const n = COMPASSOS[$('#cp').value].n; pts.innerHTML = Array.from({ length: n }, (_, i) => `<span data-pt="${i}" style="width:22px;height:22px;border-radius:50%;background:#2a2619;display:inline-block"></span>`).join(''); };
+  const desenhaPts = () => { const n = COMPASSOS[$('#cp').value].n; pts.innerHTML = Array.from({ length: n }, (_, i) => `<span data-pt="${i}" style="width:22px;height:22px;border-radius:50%;background:#223241;display:inline-block"></span>`).join(''); };
   const sync = () => { $('#mb').textContent = bp.value; if (M) M.bpm(+bp.value); };
   bp.oninput = sync; $('#mm').onclick = () => { bp.value = Math.max(40, +bp.value - 1); sync(); }; $('#mp').onclick = () => { bp.value = Math.min(220, +bp.value + 1); sync(); };
   $('#tap').onclick = () => { const v = toque(taps); if (v) { bp.value = Math.max(40, Math.min(220, v)); sync(); } };
   $('#cp').onchange = () => { const on = !!M; parar(); desenhaPts(); $('#mgo').textContent = '▶ Ligar o metrônomo'; if (on) liga(); }; desenhaPts();
-  const liga = () => { const ac = contexto(); if (ac.state === 'suspended') ac.resume(); M = iniciarMetronomo({ ac, bpm: +bp.value, comp: $('#cp').value, aoBatida: (i, forte) => { document.querySelectorAll('[data-pt]').forEach((e) => (e.style.background = +e.dataset.pt === i ? (forte ? '#F5C242' : '#9F7AEA') : '#2a2619')); } }); $('#mgo').textContent = '⏸ Parar'; };
-  $('#mgo').onclick = () => { if (M) { parar(); $('#mgo').textContent = '▶ Ligar o metrônomo'; document.querySelectorAll('[data-pt]').forEach((e) => (e.style.background = '#2a2619')); } else liga(); };
+  const liga = () => { const ac = contexto(); if (ac.state === 'suspended') ac.resume(); M = iniciarMetronomo({ ac, bpm: +bp.value, comp: $('#cp').value, aoBatida: (i, forte) => { document.querySelectorAll('[data-pt]').forEach((e) => (e.style.background = +e.dataset.pt === i ? (forte ? '#2DE2C4' : '#8C9BFF') : '#223241')); } }); $('#mgo').textContent = '⏸ Parar'; };
+  $('#mgo').onclick = () => { if (M) { parar(); $('#mgo').textContent = '▶ Ligar o metrônomo'; document.querySelectorAll('[data-pt]').forEach((e) => (e.style.background = '#223241')); } else liga(); };
   const sel = $('#mp-p'); if (sel) {
     $('#mu').onclick = async () => { const p = await obter(sel.value); if (!p) return; bp.value = Math.max(40, Math.min(220, p.bpm || 100)); $('#cp').value = p.compasso && COMPASSOS[p.compasso] ? p.compasso : '4/4'; sync(); desenhaPts(); };
     $('#ms').onclick = async () => { const p = await obter(sel.value); if (!p) return; p.bpm = +bp.value; p.compasso = $('#cp').value; await salvar(p); aviso('Andamento salvo em "' + p.titulo + '".'); };

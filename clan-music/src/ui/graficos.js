@@ -1,6 +1,6 @@
 // Gráficos simples em canvas (sem bibliotecas): forma de onda e espectro.
 import { BANDAS } from '../master/dsp.js';
-const COR = { ouro: '#F5C242', roxo: '#9F7AEA', mute: '#A39C8A', linha: '#2A2619', tinta: '#F6F1E4' };
+const COR = { ouro: '#2DE2C4', roxo: '#8C9BFF', mute: '#8DA2B3', linha: '#223241', tinta: '#E9F1F7' };
 function prep(cv, alt) { const d = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 340; cv.width = Math.round(w * d); cv.height = Math.round(alt * d); cv.style.height = alt + 'px'; const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, alt); return { c, w, h: alt }; }
 export function onda(cv, picos, cor = COR.ouro, alt = 70) {
   const { c, w, h } = prep(cv, alt), n = picos.length; let m = 0; for (const v of picos) m = Math.max(m, v); const k = (h / 2 - 2) / Math.max(m, 0.05);

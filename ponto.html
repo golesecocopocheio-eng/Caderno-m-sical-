@@ -49,10 +49,12 @@ td.num,th.num{text-align:right}.tw{overflow:auto}
 tr.click{cursor:pointer}tr.click:hover td{background:rgba(109,40,217,.05)}
 .msg{font-size:13px;color:var(--mut);margin:8px 0}.msg.er{color:var(--er);font-weight:600}.msg.ok{color:var(--ok);font-weight:600}
 .dias{display:flex;gap:4px;flex-wrap:wrap}.dias label{margin:0;display:flex;align-items:center;gap:4px;border:1px solid var(--bd);border-radius:9px;padding:6px 8px;color:var(--tx);font-size:13px;cursor:pointer}.dias input{width:auto}
-.modal{position:fixed;inset:0;background:rgba(10,5,25,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:10px}
+.modal{position:fixed;inset:0;background:rgba(10,5,25,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:10px}
 .modal .card{width:100%;max-width:560px;max-height:92vh;overflow:auto;margin:0}
 @media (min-width:700px){.modal{align-items:center}}
 .qr img{width:200px;height:200px;image-rendering:pixelated;display:block;margin:8px auto}
+.passos{display:grid;gap:8px;margin-top:10px}.passos>div{display:grid;grid-template-columns:34px 1fr;column-gap:8px;align-items:start}.passos i{grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800}.passos span{font-size:13px;color:var(--mut)}
+.trilha{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:4px}.trilha .on{color:#15803d;font-weight:700}
 .qrpede{text-align:center;border:2px dashed #7c3aed;border-radius:16px;padding:14px;margin-top:10px}
 .telaqr{position:fixed;inset:0;z-index:80;background:#fff;color:#1a0b3a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center}
 .telaqr #qrImg img{width:min(52vh,82vw);height:auto;image-rendering:pixelated}
@@ -226,8 +228,13 @@ async function iniciarFuncionario(){
     const auth=fa.auth();fs=fa.firestore();try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
     const emu=localStorage.getItem('bar-fb-emulador');if(emu){const[h,p1,p2]=emu.split(':');fs.useEmulator(h,+p1);auth.useEmulator('http://'+h+':'+p2,{disableWarnings:true})}
     user=await tm(new Promise(ok=>{const off=auth.onAuthStateChanged(u=>{if(u){off();ok(u)}else auth.signInAnonymously().catch(()=>{})})}),20000,'sem conexão');
-  }catch(e){user=null}
+  }catch(e){user=null;window.__pontoErro=(e&&(e.code||e.message))||'sem conexão'}
   const bar=fs?fs.collection('bares').doc(L.bar):null,col=n=>bar.collection(n);
+  const ehIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  // navegador dentro de outro app (Instagram, Facebook…): guarda os dados separado do Chrome/Safari
+  const dentroDeApp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|; wv\)|MicroMessenger|TikTok/i.test(navigator.userAgent);
+  const linkTxt=SITE+'ponto.html#bar='+encodeURIComponent(L.bar)+'&p='+L.p;
+  const copiar=t=>{try{navigator.clipboard.writeText(t)}catch(e){}const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()};
   const cacheK='ponto-cache:'+L.bar+':'+L.p;
   let cache={};try{cache=JSON.parse(localStorage.getItem(cacheK)||'{}')}catch(e){}
   const salvarCache=()=>localStorage.setItem(cacheK,JSON.stringify(cache));
@@ -236,13 +243,30 @@ async function iniciarFuncionario(){
   let link=null,func=null,bioMarca=null,semNet=false,relogioT=null,enviando=false,avisoTxt='',avisoAte=0,exigeQR=!!cache.qr;
   try{
     if(!user)throw new Error('offline');
-    const s=await tm(col('ponto_links').doc(L.p).get(),12000,'offline');
+    const s=await tm(col('ponto_links').doc(L.p).get(),15000,'offline');
     if(!s.exists){return tela(`<div class="card"><h2>Link inválido</h2><p class="sub">Este link de ponto não existe ou foi trocado. Peça um link novo ao seu gestor.</p></div>`)}
     link=s.data();
     if(link.revogado){apagarBio();return tela(`<div class="card"><h2>Link desativado</h2><p class="sub">O gestor desativou este link. Peça um link novo.</p></div>`)}
     if(link.exp<agora())return tela(`<div class="card"><h2>Link vencido</h2><p class="sub">A validade deste link acabou. Peça um link novo ao seu gestor.</p></div>`);
-    if(link.uid&&link.uid!==user.uid)return tela(`<div class="card"><h2>Link já usado em outro celular</h2><p class="sub">Cada link vale para um celular só (proteção contra uso por outra pessoa). Se você trocou de celular ou limpou o navegador, peça ao gestor um link novo.</p></div>`);
+    if(link.uid&&link.uid!==user.uid)return tela(`<div class="card"><h2>🔒 Este link já foi aberto em outro lugar</h2>
+      <p class="sub">Cada link fica preso ao <b>primeiro celular e navegador</b> que abriu. Isso acontece quando:</p>
+      <ul class="sub" style="padding-left:18px;margin:6px 0"><li>o link foi aberto por outra pessoa (por exemplo, o gestor testando no celular dele);</li><li>você abriu antes em <b>outro navegador</b> (Chrome × Samsung Internet × Instagram…)${ehIOS?' ou pelo ícone da tela inicial':''};</li><li>você trocou de celular ou limpou os dados do navegador.</li></ul>
+      <div class="aviso"><b>Como resolver:</b> peça ao gestor para abrir <b>⏱️ Ponto → 👥 Funcionários</b> e tocar em <b>🔄 Liberar outro celular</b> no seu nome. Ele te manda um link novo — abra no navegador que você vai usar sempre${ehIOS?' (Safari)':' (Chrome)'}.</div></div>`);
     if(!link.uid){
+      // ainda não foi usado: confere se é o celular certo antes de prender o link a este aparelho
+      const doBar=(()=>{try{return localStorage.getItem('bar-codigo')===L.bar||JSON.parse(localStorage.getItem('bar-meus')||'[]').includes(L.bar)}catch(e){return false}})();
+      if(doBar||dentroDeApp){
+        const r=await new Promise(ok=>{tela(`<div class="card"><h2>${doBar?'⚠️ Este link é do funcionário':'🌐 Abra no navegador'}</h2>
+          ${doBar?`<p class="sub">Este celular já entra no <b>app do bar</b> (gestor ou equipe). O link de ponto de <b>${esc(link.nome||'funcionário')}</b> fica preso ao <b>primeiro celular que abrir</b>.</p><p class="sub">Se você é o gestor e só queria conferir, <b>não continue</b>: mande o link para o funcionário abrir no celular dele.</p>`
+            :`<p class="sub">Você abriu dentro de outro aplicativo. Para o ponto funcionar sempre, abra no ${ehIOS?'<b>Safari</b>':'<b>Chrome</b>'}: toque nos <b>3 pontinhos</b> (⋮ ou …) e escolha <b>Abrir no navegador</b> — ou copie o link e cole no navegador.</p>`}
+          ${doBar?'':`<button class="btn" id="aCp">📋 Copiar o link</button>`}
+          <button class="btn sec" id="aSim">${doBar?`Sou ${esc(link.nome||'o funcionário')}, continuar neste celular`:'Continuar aqui mesmo assim'}</button>
+          ${doBar?`<button class="btn" id="aNao">Não sou eu — sair</button>`:''}</div>`);
+          if($('#aCp'))$('#aCp').onclick=()=>{copiar(linkTxt);$('#aCp').textContent='✅ Copiado — cole no navegador'};
+          $('#aSim').onclick=()=>ok(true);if($('#aNao'))$('#aNao').onclick=()=>ok(false)});
+        if(!r){localStorage.removeItem('ponto-link');return tela(`<div class="card"><h2>Tudo certo</h2><p class="sub">Nada foi ligado a este celular. Mande o link para o funcionário pelo WhatsApp.</p></div>`)}
+        tela(`<div class="card"><p class="sub">Conectando…</p></div>`);
+      }
       const b=fs.batch();
       b.update(col('ponto_links').doc(L.p),{uid:user.uid,usado:Date.now()});
       b.set(col('ponto_acesso').doc(user.uid),{fid:link.fid,token:L.p,t:Date.now()});
@@ -257,7 +281,8 @@ async function iniciarFuncionario(){
     cache={fid:link.fid,func:{id:func.id,nome:func.nome,cargo:func.cargo||'',geo:!!func.geo},bio:!!bioMarca,uid:user.uid,qr:exigeQR};salvarCache();
   }catch(e){
     if(cache.fid){semNet=true;func=cache.func;bioMarca=cache.bio?{tipo:'?'}:null}
-    else return tela(`<div class="card"><h2>Sem conexão</h2><p class="sub">Na primeira vez é preciso internet. Conecte e abra o link de novo.</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>`);
+    else{const cod=(e&&(e.code||e.message))||window.__pontoErro||'';
+      return tela(`<div class="card"><h2>${/permission/i.test(cod)?'Não consegui liberar este link':'Sem conexão'}</h2><p class="sub">${/permission/i.test(cod)?'O servidor recusou. Peça ao gestor um link novo (⏱️ Ponto → 👥 Funcionários → 🔗 Link → Gerar link novo).':'Na primeira vez é preciso internet. Confira o Wi-Fi ou os dados móveis e tente de novo.'}</p><button class="btn" onclick="location.reload()">Tentar de novo</button><p class="sub" style="font-size:11px;margin-top:10px">Detalhe para o gestor: ${esc(String(cod).slice(0,80))}</p></div>`)}
   }
   const fid=func.id,bioK='ponto-bio:'+L.bar+':'+fid;
   function apagarBio(){try{Object.keys(localStorage).filter(k=>k.startsWith('ponto-bio:'+L.bar+':')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
@@ -425,7 +450,7 @@ async function iniciarFuncionario(){
       <div class="tipos">${ORDEM.map(k=>`<button data-tipo="${k}" class="${k===sug?'sug':''}"><i>${TIPOS[k][0]}</i>${TIPOS[k][1]}</button>`).join('')}</div>`}</div>
       <div class="card"><h2>🧾 Minhas marcações</h2><div class="ult">${ult.slice(0,12).map(m=>`<div data-comp="${esc(m.id)}" style="cursor:pointer"><span>${TIPOS[m.tipo][0]} ${TIPOS[m.tipo][1]}${m.recusada?' <span class="chip er">NÃO registrada</span>':m.pend?' <span class="chip int">não enviada ainda</span>':' <span class="chip ok">☁️ confirmada</span>'}${m.off?' <span class="chip mut">sem internet</span>':''}</span><b>${dBR(dia(te(m)))} ${hm(te(m))}</b></div>`).join('')||'<p class="sub">Nenhuma marcação ainda.</p>'}</div>
       <p class="sub" style="margin-top:8px">Toque numa marcação para ver o comprovante.</p></div>
-      <p class="sub" style="text-align:center;color:#d8ccff">Dica: adicione esta página à tela inicial do celular para abrir mais rápido.</p>`);
+      <p class="sub" style="text-align:center;color:#d8ccff">${ehIOS?'Dica: abra sempre pelo <b>Safari</b> (salve nos Favoritos). Não use o ícone da tela inicial: no iPhone ele guarda os dados separado e o link para de funcionar.':'Dica: no Chrome, toque em ⋮ → <b>Adicionar à tela inicial</b> para abrir mais rápido.'}</p>`);
     const tick=()=>{const n=agora();const r=$('#rel');if(!r)return clearInterval(relogioT);r.textContent=hms(n);$('#reld').textContent=new Date(n).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})};
     tick();relogioT=setInterval(tick,1000);
     $$('[data-tipo]').forEach(b=>b.onclick=()=>marcar(b.dataset.tipo));
@@ -623,7 +648,7 @@ async function iniciarDono(){
       <div class="kpi"><b>${L.length}</b><span>Cadastrados</span></div><div class="kpi"><b style="color:var(--ok)">${n('Trabalhando')}</b><span>Trabalhando</span></div>
       <div class="kpi"><b style="color:var(--av)">${n('Em intervalo')}</b><span>Em intervalo</span></div><div class="kpi"><b style="color:#3730a3">${n('Encerrou')}</b><span>Encerraram</span></div>
       <div class="kpi"><b style="color:var(--er)">${L.filter(x=>x.sem).length}</b><span>Sem entrada hoje</span></div><div class="kpi"><b>${pend.length}</b><span>Pendências</span></div></div>
-      <div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b>📲 QR Code do ponto ${CFG.qr?'<span class="chip ok">obrigatório</span>':'<span class="chip mut">desligado</span>'}</b><div class="sub" style="margin:2px 0 0">${CFG.qr?'Os funcionários só marcam o ponto escaneando o QR Code na tela do bar.':'Ligue em 👥 Funcionários → Regras para o ponto só funcionar dentro do bar.'}</div></div><button class="btn" id="abrirQR" style="margin:0;flex:none;width:auto">Abrir QR na tela do bar</button></div></div>
+      <div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b>📲 QR Code do bar ${CFG.qr?'<span class="chip ok">ligado · obrigatório</span>':'<span class="chip mut">opcional · não exigido</span>'}</b><div class="sub" style="margin:2px 0 0">${CFG.qr?'Os funcionários só marcam o ponto escaneando o QR Code na tela do bar.':'O ponto já funciona sem isto. Se quiser que só marquem <b>dentro do bar</b>, ligue em 👥 Funcionários → Regras do ponto.'}</div></div><button class="btn" id="abrirQR" style="margin:0;flex:none;width:auto">Abrir QR na tela do bar</button></div></div>
       <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Equipe agora</h2><span class="sub" style="flex:none;margin:0">🔴 ao vivo · ${hm(agora())}</span></div>
       ${L.length?L.map(x=>{const j=x.j,tl=j?j.marcas.slice().sort((a,b)=>te(a)-te(b)).map(m=>TIPOS[m.tipo][0]+' '+hm(te(m))).join(' · '):'';
         return `<div class="pessoa"><div class="av">${esc(iniciais(x.f.nome))}</div><div class="n"><b>${esc(x.f.nome)}</b><small>${esc(x.f.cargo||'')}${x.p?' · previsto '+hm(x.p.ent):''}${tl?'<br>'+tl:''}${j&&j.aberta&&j.parcial!=null?' · '+dur(j.parcial)+' trabalhadas':''}</small></div><span class="chip ${x.st[0]}">${esc(x.st[1])}</span></div>`}).join(''):'<p class="sub">Nenhum funcionário cadastrado. Vá em 👥 Funcionários.</p>'}</div>
@@ -767,11 +792,18 @@ async function iniciarDono(){
   function telaFunc(){
     const F=vivos(),des=FUN.filter(f=>f.ativo===false);
     $('#corpo').innerHTML=`<div class="card"><div class="row"><button class="btn" id="fNovo" style="margin:0">➕ Cadastrar funcionário</button><button class="btn sec" id="fEq" style="margin:0">👥 Puxar da equipe do bar</button></div>
-      <p class="sub" style="margin-top:8px">Cada funcionário recebe um <b>link individual</b> (WhatsApp ou QR Code). O link fica preso ao primeiro celular que abrir e só marca o ponto dele — não abre Caixa, Portaria nem nada do bar.</p></div>
-      <div class="card">${F.length?F.map(f=>{const l=linkAtivo(f),b=BIO[f.id];return `<div class="pessoa"><div class="av">${esc(iniciais(f.nome))}</div><div class="n"><b>${esc(f.nome)}</b><small>${esc(f.cargo||'')} · ${esc(f.ent||'--')}–${esc(f.sai||'--')} · ${(f.dias||[]).map(d=>DSEM[d]).join(' ')||'sem dias'}<br>
-        ${l?(l.uid?'🔗 link em uso':'🔗 link enviado, ainda não aberto')+' · vale até '+new Date(l.exp).toLocaleDateString('pt-BR'):'<b style="color:var(--er)">sem link ativo</b>'} · ${b?(b.tipo==='pin'?'🔢 PIN':'🙂 rosto')+' cadastrado':'cadastro pendente'}</small></div>
-        <div class="row" style="flex:none;flex-direction:column;gap:4px"><button class="mini" data-link="${f.id}">🔗 Link</button><button class="mini" data-edit="${f.id}">✏️ Editar</button></div></div>`}).join(''):'<p class="sub">Nenhum funcionário cadastrado.</p>'}</div>
-      ${des.length?`<details class="card"><summary><b>Desligados (${des.length})</b></summary>${des.map(f=>`<div class="pessoa"><div class="n"><b>${esc(f.nome)}</b><small>histórico preservado</small></div><button class="mini" data-reat="${f.id}">Reativar</button></div>`).join('')}</details>`:''}
+      <details class="card" style="margin:10px 0 0;box-shadow:none" ${F.some(f=>linkAtivo(f)&&linkAtivo(f).uid&&BIO[f.id])?'':'open'}><summary><b>📘 Como funciona (3 passos)</b></summary>
+        <div class="passos"><div><i>1</i><b>Cadastre</b><span>Toque em ➕ Cadastrar e salve o nome e o horário.</span></div>
+        <div><i>2</i><b>Envie o link</b><span>📲 WhatsApp ou QR Code. <b>Não abra o link no seu celular</b> — ele fica preso ao primeiro celular que abrir.</span></div>
+        <div><i>3</i><b>Funcionário abre no celular dele</b><span>Aceita o termo, cadastra o rosto (ou PIN) e já marca o ponto. Aqui aparece ✅ Pronto.</span></div></div>
+        <p class="sub" style="margin:8px 0 0">Deu <b>"link já aberto em outro lugar"</b>? Toque em <b>🔄 Liberar outro celular</b> no nome dele e mande o link novo. O <b>QR Code do bar</b> é opcional: só liga se quiser que marquem dentro do bar.</p></details></div>
+      <div class="card">${F.length?F.map(f=>{const l=linkAtivo(f),b=BIO[f.id],et=!l?0:!l.uid?1:!b?2:3;
+        const st=[['er','⚪ Sem link — toque em 🔗 Enviar link'],['int','📨 Link criado — esperando o funcionário abrir no celular dele'],['int','📱 Aberto no celular — falta cadastrar o rosto/PIN'],['ok','✅ Pronto — já marca o ponto']][et];
+        return `<div class="pessoa" style="flex-wrap:wrap"><div class="av">${esc(iniciais(f.nome))}</div><div class="n"><b>${esc(f.nome)}</b><small>${esc(f.cargo||'')} · ${esc(f.ent||'--')}–${esc(f.sai||'--')} · ${(f.dias||[]).map(d=>DSEM[d]).join(' ')||'sem dias'}</small>
+        <div class="trilha">${['Link','Aberto','Rosto/PIN','Pronto'].map((t,i)=>`<span class="${i<=et&&l?'on':''}">${i<=et&&l?'●':'○'} ${t}</span>`).join('')}</div>
+        <span class="chip ${st[0]}" style="display:inline-block;margin-top:4px;white-space:normal">${st[1]}</span>${l?`<small> · link vale até ${new Date(l.exp).toLocaleDateString('pt-BR')}</small>`:''}</div>
+        <div class="row" style="flex:none;flex-direction:column;gap:4px">${et>=2?`<button class="mini" data-lib="${f.id}">🔄 Liberar outro celular</button>`:`<button class="mini" data-link="${f.id}" style="background:#16a34a;color:#fff;border-color:#16a34a">🔗 Enviar link</button>`}${et>=2?`<button class="mini" data-link="${f.id}">🔗 Ver link</button>`:''}<button class="mini" data-edit="${f.id}">✏️ Editar</button></div></div>`}).join(''):'<p class="sub">Nenhum funcionário cadastrado. Toque em ➕ Cadastrar funcionário.</p>'}</div>
+      ${des.length?`<details class="card"><summary><b>⛔ Desligados (${des.length})</b> <span class="sub">— saíram do bar; o link não funciona. Toque em Reativar para voltar (gera link novo).</span></summary>${des.map(f=>`<div class="pessoa"><div class="n"><b>${esc(f.nome)}</b><small>histórico preservado</small></div><button class="mini" data-reat="${f.id}">Reativar</button></div>`).join('')}</details>`:''}
       <div class="card"><h2>⚙️ Regras do ponto</h2><label>Tolerância de atraso e de hora extra (minutos)</label><input type="number" id="cfTol" min="0" max="30" value="${CFG.tol??10}" ${c.dono?'':'disabled'}>
       ${c.dono?'':'<p class="sub" style="margin-top:8px">🔒 Só o dono muda as regras do ponto.</p>'}
       <label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="cfQr" style="width:auto" ${CFG.qr?'checked':''} ${c.dono?'':'disabled'}> <span>📲 <b>Só marcar dentro do bar</b>: o funcionário precisa escanear o QR Code que fica na tela do bar (muda a cada minuto)</span></label>
@@ -780,7 +812,8 @@ async function iniciarDono(){
     $('#fNovo').onclick=()=>editar(null);$('#fEq').onclick=puxarEquipe;
     $$('[data-edit]').forEach(b=>b.onclick=()=>editar(FUN.find(f=>f.id===b.dataset.edit)));
     $$('[data-link]').forEach(b=>b.onclick=()=>janelaLink(FUN.find(f=>f.id===b.dataset.link)));
-    $$('[data-reat]').forEach(b=>b.onclick=()=>col('ponto_func').doc(b.dataset.reat).update({ativo:true}));
+    $$('[data-lib]').forEach(b=>b.onclick=()=>{const f=FUN.find(x=>x.id===b.dataset.lib);if(confirm(`Liberar ${f.nome} para outro celular?\n\nO link atual para de funcionar e é criado um link novo para mandar a ele. O histórico de marcações continua igual; no celular novo ele cadastra o rosto (ou PIN) de novo.`))janelaLink(f,true)});
+    $$('[data-reat]').forEach(b=>b.onclick=async()=>{const f=FUN.find(x=>x.id===b.dataset.reat);await col('ponto_func').doc(f.id).update({ativo:true});janelaLink({...f,ativo:true},true)});
     $('#cfTol').onchange=e=>col('ponto_cfg').doc('geral').set({tol:Math.max(0,Math.min(30,+e.target.value||0))},{merge:true});
     $('#cfQr').onchange=e=>col('ponto_cfg').doc('geral').set({qr:e.target.checked},{merge:true}).then(()=>{if(e.target.checked&&confirm('Pronto! Agora o ponto só funciona com o QR Code do bar. Abrir o QR Code nesta tela agora?'))telaQR(true)}).catch(er=>{alert('Não salvou: '+(er.code||er.message));draw(true)});
     $('#cfQrAbrir').onclick=()=>telaQR(true);
@@ -796,7 +829,7 @@ async function iniciarDono(){
       <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="eB" style="width:auto" ${x.banco?'checked':''}> Banco de horas</label>
       <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="eG" style="width:auto" ${x.geo?'checked':''}> Pedir a localização na marcação (o funcionário é avisado e pode recusar)</label>
       <p class="msg er" id="eM"></p><button class="btn" id="eOk">Salvar</button>
-      ${f?`<button class="btn sec" id="eBio">🙂 Pedir novo cadastro de rosto/PIN</button><button class="btn er" id="eDes">Desligar funcionário (mantém o histórico)</button>`:''}`);
+      ${f?`<button class="btn sec" id="eBio">🙂 Pedir novo cadastro de rosto/PIN</button><details style="margin-top:10px"><summary class="sub" style="cursor:pointer">Mais opções</summary><button class="btn er" id="eDes">⛔ Desligar funcionário (saiu do bar — o link para de funcionar)</button></details>`:''}`);
     $('#eOk').onclick=async()=>{
       const nome=$('#eN').value.trim();if(nome.length<2)return $('#eM').textContent='Escreva o nome.';
       const folgas=$('#eF').value.split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?m[3]+'-'+pad(m[2])+'-'+pad(m[1]):null}).filter(Boolean);
@@ -804,7 +837,7 @@ async function iniciarDono(){
       try{if(f)await col('ponto_func').doc(f.id).update(d);else{const r=await col('ponto_func').add({...d,criado:FV().serverTimestamp(),por:eu});fechar();return janelaLink({id:r.id,...d})}fechar()}catch(e){$('#eM').textContent='Não salvou: '+(e.code||e.message)}};
     if(f){
       $('#eBio').onclick=async()=>{if(!confirm('Apagar o cadastro de rosto/PIN? Na próxima vez o funcionário cadastra de novo.'))return;await col('ponto_bio').doc(f.id).delete().catch(()=>{});fechar()};
-      $('#eDes').onclick=async()=>{if(!confirm(`Desligar ${f.nome}? O link para de funcionar e o histórico fica guardado.`))return;
+      $('#eDes').onclick=async()=>{if(!confirm(`DESLIGAR ${f.nome}?\n\nUse só se ele SAIU do bar. O link para de funcionar e ele vai para "Desligados" (o histórico fica guardado).`))return;
         const b=c.bar.firestore.batch();b.update(col('ponto_func').doc(f.id),{ativo:false,desligado:Date.now()});
         LINKS.filter(l=>l.fid===f.id&&!l.revogado).forEach(l=>b.update(col('ponto_links').doc(l.id),{revogado:true,revogadoEm:Date.now()}));
         b.delete(col('ponto_bio').doc(f.id));await b.commit();fechar()};
@@ -819,17 +852,19 @@ async function iniciarDono(){
       $$('[data-pn]').forEach(b=>b.onclick=()=>{fechar();editar(null,b.dataset.pn)})};
     if(F&&F.ver)F.ver().then(v=>{(v&&v.pessoas||[]).forEach(p=>{if(p.nome)nomes.add(String(p.nome).trim())});seguir()}).catch(seguir);else seguir();
   }
-  async function janelaLink(f){
-    let l=linkAtivo(f);
+  async function janelaLink(f,novo){
+    let l=novo?null:linkAtivo(f);
     const mostrar=()=>{const u=urlLink(l);
-      modal(`<h2>🔗 Link do ponto · ${esc(f.nome)}</h2><p class="sub">Mande pelo WhatsApp ou mostre o QR Code. O link vale para <b>um celular só</b> e até ${new Date(l.exp).toLocaleDateString('pt-BR')}.${l.uid?' <b>Já está em uso</b> no celular do funcionário.':''}</p>
+      modal(`<h2>🔗 Link do ponto · ${esc(f.nome)}</h2><p class="sub">Mande pelo WhatsApp ou mostre o QR Code para ele escanear <b>com o celular dele</b>. Vale até ${new Date(l.exp).toLocaleDateString('pt-BR')}.${l.uid?' <b>Já está em uso</b> no celular do funcionário.':''}</p>
+        <div class="aviso" style="margin:6px 0">⚠️ <b>Não abra este link no seu celular</b>: ele fica preso ao <b>primeiro</b> celular que abrir.</div>
         <div class="qr" id="lQr"></div><input readonly value="${esc(u)}" onclick="this.select()" style="font-size:12px">
         <button class="btn ok" id="lWa">📲 Enviar pelo WhatsApp</button><button class="btn sec" id="lCp">📋 Copiar link</button>
         <h3>Trocar o link</h3><div class="row"><div><label>Validade do novo link</label><select id="lV"><option value="30">30 dias</option><option value="90">90 dias</option><option value="365" selected>1 ano</option><option value="3650">Sem prazo</option></select></div></div>
         <button class="btn sec" id="lNovo">🔄 Gerar link novo (o atual para de funcionar)</button><button class="btn er" id="lRev">⛔ Desativar o link</button>`);
       try{const q=qrcode(0,'M');q.addData(u);q.make();$('#lQr').innerHTML=q.createImgTag(6,0)}catch(e){}
-      $('#lWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(`Olá, ${f.nome}! Este é o seu link do PONTO DIGITAL do bar. Abra no SEU celular (vale só para um aparelho):\n${u}`),'_blank');
-      $('#lCp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(u);$('#lCp').textContent='✅ Copiado'};
+      const msg=`Olá, ${f.nome}! Este é o seu link do PONTO DIGITAL do bar.\n1) Abra no SEU celular, no ${'Chrome (Android) ou Safari (iPhone)'}.\n2) Aceite o termo e cadastre o seu rosto.\n3) Pronto: marque entrada, intervalo e saída por ele.\nO link vale só para um celular, não repasse.\n${u}`;
+      $('#lWa').onclick=()=>{const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(msg);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+      $('#lCp').onclick=()=>{try{navigator.clipboard.writeText(msg)}catch(e){}const t=document.createElement('textarea');t.value=msg;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove();$('#lCp').textContent='✅ Copiado — cole no WhatsApp do funcionário'};
       $('#lNovo').onclick=()=>gerar(+$('#lV').value);
       $('#lRev').onclick=async()=>{if(!confirm('Desativar o link? O funcionário não consegue mais marcar até receber outro.'))return;await col('ponto_links').doc(l.id).update({revogado:true,revogadoEm:Date.now()});fechar()};
     };
@@ -841,9 +876,11 @@ async function iniciarDono(){
       try{await b.commit();l={id,...nl};mostrar()}catch(e){alert('Não gerou: '+(e.code||e.message))}
     }
     if(typeof qrcode==='undefined')await loadScript('vendor/qrcode.js').catch(()=>{});
-    if(l)mostrar();else gerar(365);
+    if(l)mostrar();else gerar(novo?(+((LINKS.find(x=>x.fid===f.id)||{}).dias)||365):365);
   }
-  function modal(h){fechar();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="card"><div style="text-align:right"><button class="mini" id="mX">✕ Fechar</button></div>${h}</div>`;document.body.appendChild(m);$('#mX').onclick=fechar;m.onclick=e=>{if(e.target===m)fechar()}}
+  function modal(h){fechar();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="card"><div style="text-align:right;position:sticky;top:-14px;z-index:2;background:inherit;padding-top:4px"><button class="mini" id="mX">✕ Fechar</button></div>${h}</div>`;document.body.appendChild(m);$('#mX').onclick=fechar;m.onclick=e=>{if(e.target===m)fechar()};
+    // cabe na tela mesmo com o zoom do app: a altura máxima é medida no próprio espaço da janela
+    const aj=()=>{const cd=m.firstElementChild;if(cd)cd.style.maxHeight=Math.max(200,m.clientHeight-24)+'px'};aj();addEventListener('resize',aj)}
   function fechar(){const m=$('#modal');if(m)m.remove()}
   draw();
 }

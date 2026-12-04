@@ -9,7 +9,7 @@ let ocupado = false;
 const elegivel = (f) => DE_ORIGEM.includes(f.tipo) || !f.tipo;
 
 // Um "motor" que roda fora da tela (Worker) e, se o aparelho não deixar, na própria página.
-function abrirMotor() {
+export function abrirMotor() {
   let w = null, dentro = criarProcessador(), pend = null;
   try { w = new Worker(new URL('../acertar/worker.js', import.meta.url), { type: 'module' }); w.onmessage = (e) => { const d = e.data; if (pend) { if (d.tipo === 'prog') pend.prog(d.t, d.v); else if (d.tipo === 'fim' || d.tipo === 'ref-ok') { const p = pend; pend = null; p.ok(d.r); } else { const p = pend; pend = null; p.erro(new Error(d.m)); } } }; w.onerror = () => { const p = pend; pend = null; w = null; if (p) p.erro(new Error('worker')); }; } catch (e) { w = null; }
   const chama = (msg, prog) => new Promise((ok, erro) => { pend = { ok, erro, prog }; w.postMessage(msg, msg.canais.map((c) => c.buffer)); });

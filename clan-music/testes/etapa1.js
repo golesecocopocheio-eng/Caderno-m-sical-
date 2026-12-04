@@ -7,7 +7,7 @@ let mal = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); i
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true }); const pg = await ctx.newPage(); const erros = []; pg.on('pageerror', (e) => erros.push(e.message));
   await pg.goto('http://localhost:8150/'); await pg.waitForSelector('#novo');
-  ok((await pg.locator('.area').count()) === 12, '12 áreas do estúdio na tela inicial');
+  ok((await pg.locator('.area').count()) === 14, '14 áreas do estúdio na tela inicial');
   await pg.evaluate(() => document.querySelector('[data-area=separar]').click()); await pg.waitForSelector('h1'); ok(/Separar instrumentos/.test(await pg.textContent('h1')), 'área Separar abre a própria tela'); await pg.goto('http://localhost:8150/#/inicio'); await pg.waitForSelector('#novo');
   await pg.click('#novo'); await pg.waitForSelector('#ti');
   await pg.fill('#ti', 'Minha primeira'); await pg.fill('#bp', '110'); await pg.selectOption('#to', 'G'); await pg.fill('#le', 'Quando o sol nasce\nEu canto'); await pg.waitForFunction(() => /Salvo/.test(document.querySelector('#st').textContent));

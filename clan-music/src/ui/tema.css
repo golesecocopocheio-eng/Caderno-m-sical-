@@ -59,3 +59,5 @@ button.grande span{display:block;width:60px;height:60px;border-radius:50%;backgr
 /* estúdio */
 .linha input[type=range]{flex:1;min-width:120px}
 button[aria-pressed=true]{background:var(--ouro);color:#111;border-color:var(--ouro)}
+
+.sec{display:flex;align-items:center;gap:8px;font-size:16px;margin:18px 0 8px}

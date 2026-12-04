@@ -1026,11 +1026,11 @@ async function puxarFichas(){
   const base=itens.reduce((m,i)=>Math.max(m,(i.o??0)+1),0),salvos=[];let novos=0,atual=0;
   lista.forEach((f,k)=>{const nome=String(f.n||'').trim();if(!nome)return;const d=(f.ing||[]).join(', ').toLowerCase();
     const ja=itens.find(i=>i.n.toLowerCase()===nome.toLowerCase());
-    if(ja){atual++;const up={};if(d&&!ja.d)up.d=d;if(!ja.c||/^(card[aá]pio|outros)$/i.test(ja.c))up.c='Drinks Autorais';if(Object.keys(up).length)salvos.push(db.collection('itens').doc(ja.id).set({...strip(ja),...up}).catch(()=>{}));return}
-    const it={n:nome,c:'Drinks Autorais',p:0,on:true,t:Date.now(),o:base+k,ficha:true};if(d)it.d=d;if(f.custo)it.custo=Math.round(f.custo*100)/100;
+    if(ja){atual++;const up={};if(d&&!ja.d)up.d=d;if(!ja.c||/^(card[aá]pio|outros)$/i.test(ja.c))up.c=f.cl?'Drinks Clássicos':'Drinks Autorais';if(Object.keys(up).length)salvos.push(db.collection('itens').doc(ja.id).set({...strip(ja),...up}).catch(()=>{}));return}
+    const it={n:nome,c:f.cl?'Drinks Clássicos':'Drinks Autorais',p:0,on:true,t:Date.now(),o:base+k,ficha:true};if(d)it.d=d;if(f.custo)it.custo=Math.round(f.custo*100)/100;
     salvos.push(db.collection('itens').add(it).catch(()=>{}));novos++});
   await Promise.race([Promise.all(salvos),new Promise(r=>setTimeout(r,3000))]);
-  leitura={lendo:false,msg:`🍸 Ficha técnica: ${lista.length} drinks. ${novos} novos em Drinks Autorais${atual?', '+atual+' já estavam (mantive o preço)':''}.${novos?' Preencha o preço dos novos (estão com R$ 0,00) e toque em ✅ Pronto.':''}`};
+  leitura={lendo:false,msg:`🍸 Ficha técnica: ${lista.length} drinks. ${novos} novos no cardápio${atual?', '+atual+' já estavam (mantive o preço)':''}.${novos?' Preencha o preço dos novos (estão com R$ 0,00) e toque em ✅ Pronto.':''}`};
   aba='vender';editar=true;draw();
 }
 let substituir=false; // 🔄 Atualizar pela foto: o cardápio novo substitui o antigo

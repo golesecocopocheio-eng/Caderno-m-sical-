@@ -67,14 +67,14 @@ export function envelope(x, sr, hz) {
   return { e: f, hz: sr / hop };
 }
 // Atraso L (em passos) que melhor casa ref[j] com w[j-L+base]. lo..hi = atrasos testados
-function melhorAtraso(ref, M, w, base, lo, hi) {
+function melhorAtraso(ref, M, w, base, lo, hi, pen = 0) {
   let er = 0; for (let j = 0; j < M; j++) er += ref[j] * ref[j]; er = Math.sqrt(er) + 1e-9;
   const pre = new Float64Array(w.length + 1); for (let i = 0; i < w.length; i++) pre[i + 1] = pre[i] + w[i] * w[i];
   let best = -1, bl = 0;
   for (let L = lo; L <= hi; L++) {
     const j0 = Math.max(0, L - base), j1 = Math.min(M, w.length + L - base); if (j1 - j0 < M * 0.3) continue;
     let c = 0; for (let j = j0; j < j1; j++) c += ref[j] * w[j - L + base];
-    const ew = Math.sqrt(pre[j1 - L + base] - pre[j0 - L + base]) + 1e-9, s = (c / (er * ew)) * Math.sqrt((j1 - j0) / M);
+    const ew = Math.sqrt(pre[j1 - L + base] - pre[j0 - L + base]) + 1e-9, s = (c / (er * ew)) * Math.sqrt((j1 - j0) / M) * (1 - pen * Math.abs(L) / Math.max(1, Math.abs(lo), Math.abs(hi)));
     if (s > best) { best = s; bl = L; }
   }
   return { L: bl, score: best };
@@ -84,7 +84,7 @@ const interp = (e, p) => { if (p < 0 || p >= e.length - 1) return 0; const i = M
 export function acharAjuste(ref, env, { maxSeg = 8, andamento = true } = {}) {
   const hz = ref.hz, M = Math.min(ref.e.length, Math.round(60 * hz)), lag = Math.round(maxSeg * hz), r = ref.e.subarray(0, M);
   if (M < hz * 4 || env.e.length < hz * 4) return { ok: false, motivo: 'trecho curto demais' };
-  const tenta = (s) => { const len = M + 2 * lag, w = new Float32Array(len); for (let k = 0; k < len; k++) w[k] = interp(env.e, (k - lag) / s); const m = melhorAtraso(r, M, w, lag, -lag, lag); return { s, L: m.L, score: m.score, adj: m.score * (1 - 0.6 * Math.abs(s - 1)) }; };
+  const tenta = (s) => { const len = M + 2 * lag, w = new Float32Array(len); for (let k = 0; k < len; k++) w[k] = interp(env.e, (k - lag) / s); const m = melhorAtraso(r, M, w, lag, -lag, lag, 0.12); return { s, L: m.L, score: m.score, adj: m.score * (1 - 0.6 * Math.abs(s - 1)) }; };
   const um = tenta(1); let melhor = um;
   if (andamento) for (let s = 0.84; s <= 1.19; s += 0.004) { if (Math.abs(s - 1) < 0.003) continue; const t = tenta(s); if (t.adj > melhor.adj) melhor = t; }
   const usa = melhor !== um && melhor.score >= um.score * 1.15 && melhor.score > 0.12 && Math.abs(melhor.s - 1) > 0.006 ? melhor : um;
@@ -122,6 +122,21 @@ export function deslocar(canais, sr, seg) {
   return canais.map((c) => { if (k > 0) { const o = new Float32Array(c.length + k); o.set(c, k); return o; } return c.slice(Math.min(c.length, -k)); });
 }
 
+// ---------- 5. Ajuste fino: corrige trechos em que a faixa foi ficando adiantada/atrasada (violão "um pouquinho fora")
+export function corrigirDeriva(canais, sr, refF, { janSeg = 8, passoSeg = 4, maxMs = 150 } = {}) {
+  const env = envelope(mono(canais), sr, refF.hz), hz = refF.hz, W = Math.round(janSeg * hz), P = Math.round(passoSeg * hz), lagMax = Math.round(maxMs / 1000 * hz), n = Math.min(env.e.length, refF.e.length);
+  const cs = [], ls = [];
+  for (let a = 0; a + W <= n; a += P) { const seg = refF.e.subarray(a, a + W), m = melhorAtraso(seg, W, env.e, a, -lagMax, lagMax); cs.push((a + W / 2) / hz); ls.push(m.score > 0.15 ? m.L / hz : null); }
+  if (cs.length < 2) return { canais, max: 0, trechos: 0 };
+  let ult = 0; for (let i = 0; i < ls.length; i++) { if (ls[i] == null) ls[i] = ult; else ult = ls[i]; }
+  const md = ls.map((v, i) => { const t = [ls[Math.max(0, i - 1)], v, ls[Math.min(ls.length - 1, i + 1)]].sort((p, q) => p - q); return t[1]; });
+  for (let i = 1; i < md.length; i++) { const lim = 0.03 * passoSeg; md[i] = Math.max(md[i - 1] - lim, Math.min(md[i - 1] + lim, md[i])); }
+  const max = Math.max(...md.map(Math.abs)); if (max < 0.015) return { canais, max, trechos: 0 };
+  const lagEm = (t) => { if (t <= cs[0]) return md[0]; if (t >= cs[cs.length - 1]) return md[md.length - 1]; let k = 0; while (cs[k + 1] < t) k++; const f = (t - cs[k]) / (cs[k + 1] - cs[k]); return md[k] * (1 - f) + md[k + 1] * f; };
+  const out = canais.map((c) => { const y = new Float32Array(c.length); for (let i = 0; i < c.length; i++) { const p = i - lagEm(i / sr) * sr, k = Math.floor(p), f = p - k; y[i] = k >= 0 && k + 1 < c.length ? c[k] * (1 - f) + c[k + 1] * f : 0; } return y; });
+  return { canais: out, max, trechos: md.filter((v) => Math.abs(v) > 0.015).length };
+}
+
 // ---------- tudo junto
 export function criarProcessador() {
   let ref = null;
@@ -135,9 +150,12 @@ export function criarProcessador() {
         prog('Procurando o tempo…', 0.3); const env = envelope(mono(cs), sr, 50), a = acharAjuste(ref, env, { andamento: !!op.andamento });
         if (!a.ok) aviso.push('Não achei batidas em comum com a referência: não mexi no tempo desta faixa.');
         else {
+          if (a.score < 0.3) aviso.push('Alinhamento incerto (confiança ' + Math.round(a.score * 100) + '%): ritmos muito diferentes entre os instrumentos atrapalham. Confira no Estúdio e ajuste com os botões −0,1/+0,1 se precisar.');
           let s = a.s; if (op.andamento && Math.abs(s - 1) > 0.006) { prog('Igualando o andamento…', 0.4); cs = esticar(cs, s, sr, (v) => prog('Igualando o andamento…', 0.4 + v * 0.35)); rel.push('andamento ' + (s < 1 ? 'acelerado ' : 'desacelerado ') + (Math.abs(1 / s - 1) * 100).toFixed(1).replace('.', ',') + '%'); } else s = 1;
           prog('Alinhando…', 0.78); const f2 = envelope(mono(cs), sr, 200), rf = refinarAtraso(ref.f, f2, a.atraso, 0.08), seg = rf.score > 0.05 ? rf.atraso : a.atraso;
-          cs = deslocar(cs, sr, seg); rel.push(Math.abs(seg) < 0.005 ? 'já estava no tempo' : seg > 0 ? 'atrasada ' + seg.toFixed(2).replace('.', ',') + ' s' : 'adiantada ' + (-seg).toFixed(2).replace('.', ',') + ' s');
+          cs = deslocar(cs, sr, seg);
+          if (op.fino) { prog('Ajuste fino…', 0.82); const d = corrigirDeriva(cs, sr, ref.f); if (d.trechos) { cs = d.canais; rel.push('ajuste fino em ' + d.trechos + ' trecho(s), até ' + Math.round(d.max * 1000) + ' ms'); } else rel.push('ajuste fino: já estava firme'); }
+          rel.push(Math.abs(seg) < 0.005 ? 'já estava no tempo' : seg > 0 ? 'atrasada ' + seg.toFixed(2).replace('.', ',') + ' s' : 'adiantada ' + (-seg).toFixed(2).replace('.', ',') + ' s');
         }
       }
       let antes = null, depois = null;

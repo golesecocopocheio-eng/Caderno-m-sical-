@@ -2,6 +2,7 @@ import { $, esc, aviso } from './util.js';
 import { listar, obter, obterMidia, adicionarFaixa, removerFaixa } from '../dados/banco.js';
 import { decodificar, paraWav, mmss } from '../audio/wav.js';
 import { criarProcessador } from '../acertar/dsp.js';
+import { criarExemploAcertar } from './comeco.js';
 
 const MAXSEG = 480, DE_ORIGEM = ['gravacao', 'arquivo', 'corte'];
 let ocupado = false;
@@ -39,11 +40,13 @@ export async function telaEscolher() {
   const l = await listar(), com = l.filter((p) => (p.faixas || []).some(elegivel)), n = com.reduce((s, p) => s + p.faixas.filter(elegivel).length, 0);
   return `<main class="tela"><h1>Acertar faixas</h1><p class="mute">Tira o chiado, deixa todas no mesmo volume e põe as faixas no mesmo tempo. Cada resultado vira uma faixa nova; as suas gravações ficam como estão.</p>
   ${n ? `<div class="card" style="margin:12px 0"><b>Todas as músicas de uma vez</b><p class="mute peq">Passa em ${n} faixa(s) de ${com.length} música(s): tira o chiado e iguala o volume. O tempo você acerta dentro de cada música, porque precisa escolher a faixa de referência.</p><button class="ouro" id="tdo">Acertar todas as músicas</button><div id="tdr"></div></div>` : ''}
-  ${com.length ? `<h2>Acertar dentro de uma música</h2><div class="lista">${com.map((p) => `<button class="item" data-ac="${p.id}"><span class="t"><b>${esc(p.titulo)}</b><small>${p.faixas.filter(elegivel).length} gravação(ões)</small></span></button>`).join('')}</div>` : '<div class="vazio"><p><b>Nenhuma gravação ainda.</b></p><p>Grave ou importe os áudios primeiro.</p><button class="ouro" id="irg">Gravar ou importar</button></div>'}</main>`;
+  ${com.length ? `<h2>Acertar dentro de uma música</h2><div class="lista">${com.map((p) => `<button class="item" data-ac="${p.id}"><span class="t"><b>${esc(p.titulo)}</b><small>${p.faixas.filter(elegivel).length} gravação(ões)</small></span></button>`).join('')}</div>` : '<div class="vazio"><p><b>Nenhuma gravação ainda.</b></p><p>Grave ou importe os áudios primeiro.</p><button class="ouro" id="irg">Gravar ou importar</button></div>'}
+  <h2>Quer ver funcionando?</h2><p class="mute peq">Cria uma música com baixo, violão e teclado propositalmente desencontrados (volumes, chiado, tempo). Depois é só acertar.</p><button id="acex" style="width:100%">Criar música de exemplo para acertar</button></main>`;
 }
 export function ligarEscolher(ctx) {
   document.querySelectorAll('[data-ac]').forEach((b) => (b.onclick = () => ctx.ir('/acertar/' + b.dataset.ac)));
   const g = $('#irg'); if (g) g.onclick = () => ctx.ir('/gravar');
+  const ex = $('#acex'); if (ex) ex.onclick = async () => { ex.disabled = true; ex.textContent = 'Montando o exemplo…'; try { const p = await criarExemploAcertar(); ctx.ir('/acertar/' + p.id); } catch (e) { aviso('Não consegui montar o exemplo.'); ex.disabled = false; ex.textContent = 'Tentar de novo'; } };
   const t = $('#tdo'); if (!t) return;
   t.onclick = async () => {
     if (ocupado) return; ocupado = true; t.disabled = true; const box = $('#tdr'); box.innerHTML = '<progress id="tp" max="1" value="0" style="width:100%;margin-top:8px"></progress><p class="mute peq" id="tt">Começando…</p><div id="tl"></div>';
@@ -81,14 +84,15 @@ export async function ligarAcertar(ctx, p) {
   <label class="linha"><input type="checkbox" id="o-n" checked style="width:24px;min-height:24px"> <span>Igualar o volume (compensador)</span></label>
   <label class="linha"><input type="checkbox" id="o-t" checked style="width:24px;min-height:24px"> <span>Colocar no mesmo tempo (acertar o atraso)</span></label>
   <label class="linha"><input type="checkbox" id="o-a" checked style="width:24px;min-height:24px"> <span>Igualar o andamento (acelera ou desacelera sem mudar o tom)</span></label>
+  <label class="linha"><input type="checkbox" id="o-f" checked style="width:24px;min-height:24px"> <span>Ajuste fino (corrige os trechos em que a faixa ficou um pouco fora do tempo)</span></label>
   <button class="ouro cta" id="go" style="margin-top:12px">Acertar as faixas</button>
   <div id="pr" hidden style="margin-top:10px"><progress id="pg" max="1" value="0" style="width:100%"></progress><p class="mute peq" id="pt">Preparando…</p></div>
   <p class="mute peq">Não é mágica: o tempo se acerta pelos ataques (as batidas do violão) e funciona melhor com ritmo marcado e andamento constante. Se a pessoa tocou sem seguir um tempo fixo, o app avisa e não força. Chiado em "Forte" pode deixar o som um pouco "aguado". Suas gravações originais não são alteradas. Pode levar alguns minutos.</p><div id="res"></div>`;
   $('#o-c').onchange = () => { $('#fo').hidden = !$('#o-c').checked; };
-  $('#o-t').onchange = () => { $('#o-a').disabled = !$('#o-t').checked; if (!$('#o-t').checked) $('#o-a').checked = false; };
+  $('#o-t').onchange = () => { const t = $('#o-t').checked; $('#o-a').disabled = !t; $('#o-f').disabled = !t; if (!t) { $('#o-a').checked = false; $('#o-f').checked = false; } };
   $('#go').onclick = async () => {
     if (ocupado) return; const sel = fx.filter((f) => $(`[data-f="${f.id}"]`).checked); if (!sel.length) return aviso('Marque pelo menos uma faixa.');
-    const op = { chiado: $('#o-c').checked ? +$('#o-cf').value : 0, nivel: $('#o-n').checked, alinhar: $('#o-t').checked && sel.length > 1, andamento: $('#o-a').checked && $('#o-t').checked };
+    const op = { chiado: $('#o-c').checked ? +$('#o-cf').value : 0, nivel: $('#o-n').checked, alinhar: $('#o-t').checked && sel.length > 1, andamento: $('#o-a').checked && $('#o-t').checked, fino: $('#o-f').checked && $('#o-t').checked };
     if (!op.chiado && !op.nivel && !op.alinhar) return aviso('Escolha o que fazer.');
     let rid = $('input[name=rf]:checked').value; if (!sel.some((f) => f.id === rid)) rid = sel[0].id;
     ocupado = true; $('#go').disabled = true; $('#pr').hidden = false; $('#res').innerHTML = ''; const pg = $('#pg'), pt = $('#pt'), m = abrirMotor(), linhas = [], avisos = [];

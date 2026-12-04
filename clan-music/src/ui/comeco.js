@@ -45,3 +45,23 @@ export function ligarVazio(ctx) {
   $('#ex-criar').onclick = async function () { this.disabled = true; this.textContent = 'Montando o exemplo…'; try { const p = await criarExemplo(); ctx.ir('/projeto/' + p.id); } catch (e) { aviso('Não consegui montar o exemplo.'); this.disabled = false; this.textContent = 'Tentar de novo'; } };
   $('#ex-novo').onclick = async () => { const p = await salvar(novoProjeto()); ctx.ir('/projeto/' + p.id); };
 }
+
+// Exemplo para testar o "Acertar faixas": baixo, violão e teclado gravados "errado" de propósito
+// (volumes diferentes, chiado, começos diferentes e o violão um pouco mais lento).
+export async function criarExemploAcertar(aoProgresso = () => {}) {
+  const p = novoProjeto('Exemplo — Acertar faixas');
+  Object.assign(p, { bpm: 80, tom: 'A', modo: 'm', exemplo: true, cifra: 'Am  F  C  G', letra: '', notas: 'Três faixas de propósito fora do tempo, com chiado e volumes diferentes. Abra "Acertar faixas" e toque em Acertar.' });
+  await salvar(p);
+  const ac = lerAcordes('Am F C G'), sec = [{ nome: 'Verso', compassos: 8, energia: 1 }];
+  const regras = [['baixo', 80, 0, 0.5, -52], ['violao', 76.5, 0.4, 0.18, -40], ['teclado', 80, 0.15, 0.9, -46]];
+  let k = 0;
+  for (const [inst, bpm, atraso, ganho, ruidoDb] of regras) {
+    const r = await gerar({ prog: ac.barras, secoes: sec.map((s) => ({ ...s, barras: null })), estilo: 'reggae', bpm, instr: { bateria: false, baixo: inst === 'baixo', violao: inst === 'violao', guitarra: false, teclado: inst === 'teclado' } }, (t, v) => aoProgresso(t, (k + v) / 3));
+    const b = r.faixas[inst].buf, sr = b.sampleRate, n = b.length, pad = Math.round(atraso * sr), x = new Float32Array(n + pad), nz = Math.pow(10, ruidoDb / 20); let s = 12345 + k;
+    let pico = 0; const d = b.getChannelData(0); for (let i = 0; i < n; i++) pico = Math.max(pico, Math.abs(d[i]));
+    for (let i = 0; i < x.length; i++) { s = (s * 1664525 + 1013904223) >>> 0; x[i] = (i >= pad && i - pad < n ? (d[i - pad] / (pico || 1)) * ganho : 0) + ((s / 4294967296) * 2 - 1) * nz; }
+    const o = new OfflineAudioContext(1, x.length, sr).createBuffer(1, x.length, sr); o.getChannelData(0).set(x);
+    await adicionarFaixa(p.id, paraWav(o), { nome: { baixo: 'Baixo', violao: 'Violão', teclado: 'Teclado' }[inst] + ' (exemplo)', inst, tipo: 'arquivo', dur: o.duration, vol: 1 }); k++;
+  }
+  return p;
+}

@@ -14,6 +14,7 @@ export const AREAS = [
   { id: 'letras', n: 'Letras e sugestões', d: 'Rimas e caminhos', etapa: 7, rota: '/compor?aba=rimas' },
   { id: 'banda', n: 'Minha Banda IA', d: 'Baixo, bateria, guitarra, violão e teclado', etapa: 6, rota: '/banda' },
   { id: 'arranjo', n: 'Arranjador', d: 'Estrutura da música', etapa: 6, rota: '/compor?aba=estrutura' },
+  { id: 'estudar', n: 'Estudar harmonia', d: 'Campo harmônico, cadências e escalas', etapa: 9, rota: '/estudar' },
   { id: 'acertar', n: 'Acertar faixas', d: 'Tirar chiado, igualar volume e tempo', etapa: 9, rota: '/acertar' },
   { id: 'estudio', n: 'Estúdio', d: 'Várias pistas juntas', etapa: 5, rota: '/estudio' },
   { id: 'separar', n: 'Separar instrumentos', d: 'Voz e acompanhamento', etapa: 8, rota: '/separar' },

@@ -132,3 +132,14 @@ input[type=range]{accent-color:var(--ouro);padding:0;border:0;background:transpa
 #tr:not(.mesa) .item[data-f].sel{display:flex}
 #tr:not(.mesa) .clipe{display:none}
 #tp{font:400 20px "JBMono",monospace;color:#5CFF7A;background:#061a0d;border:1px solid #12381f;border-radius:8px;padding:4px 10px}
+
+/* barra de cima: voltar, título da tela e ajustes */
+.appbar>div{justify-content:space-between;gap:6px;padding:0 8px}
+.appbar .tit{flex:1;text-align:center;font:700 14px/1.2 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .marca{width:44px;display:grid;place-items:center}
+.appbar #voltar{color:var(--ink)}
+.appbar #voltar svg{width:28px;height:28px}
+main.tela #voltar{display:none}
+.transp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.transp button{min-height:48px;min-width:48px;padding:0 12px}
+.rec-mini{background:var(--rec)!important;color:#fff;border-color:transparent!important}

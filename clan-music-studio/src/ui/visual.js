@@ -56,6 +56,52 @@ export function diagramasDoAcorde(raiz, qual) {
   if (a) { const c = a.map((x) => (x == null ? null : x + fa)); if (!(fa === 0 && ABERTOS[nome])) out.push(diagrama(nome, c, fa ? `Pestana na casa ${fa} (forma de Lá)` : 'Forma de Lá')); }
   return out;
 }
+
+// ---------- tela de acorde no estilo dos apps de violão: nome e graus, diagrama grande, gráfico dos graus, outras posições e braço
+const MIDI_CORDAS = [40, 45, 50, 55, 59, 64];
+const GRAU_NOME = ['R', '♭2', '2', '3m', '3', '4', '♭5', '5', '♭6', '6', '7m', '7'];
+export function formasDoAcorde(raiz, qual) {
+  const pc = lerNome(raiz).pc, nome = raiz + qual, out = [], fe = trasteDe(pc, 4), fa = trasteDe(pc, 9), e = FORMA_E[qual], a = FORMA_A[qual];
+  if (ABERTOS[nome]) out.push({ casas: ABERTOS[nome], rot: 'Aberto' });
+  if (e && !(fe === 0 && ABERTOS[nome])) out.push({ casas: e.map((x) => (x == null ? null : x + fe)), rot: fe ? 'Pestana ' + fe + ' (forma de Mi)' : 'Forma de Mi' });
+  if (a && !(fa === 0 && ABERTOS[nome])) out.push({ casas: a.map((x) => (x == null ? null : x + fa)), rot: fa ? 'Pestana ' + fa + ' (forma de Lá)' : 'Forma de Lá' });
+  return out;
+}
+function diagGrande(casas, mapa, rpc, mini = false) {
+  const fr = casas.filter((x) => x != null && x > 0), ini = fr.length && Math.max(...fr) > 4 ? Math.min(...fr) : 1, k = mini ? 0.42 : 1, SX = 30 * k, SY = 46 * k, X0 = 44 * k, Y0 = 48 * k, R = 12 * k, W = X0 + SX * 5 + 24 * k, H = Y0 + SY * 4 + 14 * k;
+  let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block" role="img" aria-label="Diagrama do acorde">`;
+  const min = fr.length ? Math.min(...fr) : 0, mesmos = casas.map((f, c) => (f === min && min > 0 ? c : -1)).filter((c) => c >= 0);
+  for (let c = 0; c < 6; c++) s += `<line x1="${X0 + c * SX}" y1="${Y0}" x2="${X0 + c * SX}" y2="${Y0 + SY * 4}" stroke="#2b3138" stroke-width="${mini ? 1 : 1.6}"/>`;
+  for (let r = 0; r <= 4; r++) s += `<line x1="${X0}" y1="${Y0 + r * SY}" x2="${X0 + SX * 5}" y2="${Y0 + r * SY}" stroke="#2b3138" stroke-width="${r === 0 && ini === 1 ? (mini ? 3 : 7) : mini ? 1 : 1.6}"/>`;
+  if (mesmos.length >= 3 && min > 0) { const cy = Y0 + (min - ini + 0.5) * SY; s += `<rect x="${X0 + mesmos[0] * SX - R}" y="${cy - R}" width="${(mesmos[mesmos.length - 1] - mesmos[0]) * SX + 2 * R}" height="${2 * R}" rx="${R}" fill="#d5dadf"/>`; }
+  if (!mini) for (let r = 0; r < 4; r++) s += `<text x="${X0 - 26}" y="${Y0 + (r + 0.5) * SY + 8}" text-anchor="middle" font-size="22" fill="#8b949e">${ini + r}</text>`;
+  casas.forEach((f, c) => { const x = X0 + c * SX; if (f == null) { s += `<text x="${x}" y="${Y0 - 10 * k - 4}" text-anchor="middle" font-size="${mini ? 8 : 15}" fill="#4a525a">×</text>`; return; }
+    const pc = (CORDAS[c] + f) % 12, nm = mapa.get(pc) || '', raizN = pc === rpc;
+    if (f === 0) { s += `<circle cx="${x}" cy="${Y0 - 14 * k}" r="${R * 0.5}" fill="none" stroke="#4a525a" stroke-width="${mini ? 1 : 1.6}"/>`; return; }
+    const cy = Y0 + (f - ini + 0.5) * SY; s += `<circle cx="${x}" cy="${cy}" r="${R}" fill="${raizN ? '#4BA3D8' : '#fff'}" stroke="${raizN ? '#4BA3D8' : '#4a525a'}" stroke-width="${mini ? 1 : 2}"/>${mini ? '' : `<text x="${x}" y="${cy + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${raizN ? '#fff' : '#4a525a'}">${esc(bonito(nm))}</text>`}`; });
+  return s + '</svg>';
+}
+function rodaMini(notas, raiz) {
+  const ord = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F'], pcs = new Set(notas.map((n) => lerNome(n).pc)), rpc = lerNome(raiz).pc, cx = 50, cy = 50, R = 46, r0 = 16; let s = '<svg viewBox="0 0 100 100" style="width:92px;flex:0 0 92px" aria-hidden="true">';
+  ord.forEach((n, i) => { const pc = lerNome(n).pc, a0 = (i * 30 - 15 - 90) * Math.PI / 180, a1 = (i * 30 + 15 - 90) * Math.PI / 180, am = (i * 30 - 90) * Math.PI / 180, p = (r, a) => `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`, on = pcs.has(pc), rz = pc === rpc;
+    s += `<path d="M${p(R, a0)} A${R},${R} 0 0 1 ${p(R, a1)} L${p(r0, a1)} A${r0},${r0} 0 0 0 ${p(r0, a0)} Z" fill="${rz ? '#4BA3D8' : on ? '#9ccbe8' : '#1b2733'}" stroke="#0A0F14"/><text x="${cx + 32 * Math.cos(am)}" y="${cy + 32 * Math.sin(am) + 3}" text-anchor="middle" font-size="9" font-weight="700" fill="${on ? '#06131c' : '#5d7387'}">${esc(bonito(n))}</text>`; });
+  return s + '</svg>';
+}
+export function acordePainel(raiz, qual, notas, idx = 0, titulo = '') {
+  const formas = formasDoAcorde(raiz, qual); if (!formas.length) return `<div class="card"><b>${esc(titulo)}</b><p class="mute peq">Não tenho um desenho de braço para este acorde ainda. Veja as notas abaixo.</p></div>`;
+  const i = ((idx % formas.length) + formas.length) % formas.length, f = formas[i], rpc = lerNome(raiz).pc, mapa = new Map(notas.map((n) => [lerNome(n).pc, n]));
+  const soam = f.casas.map((x, c) => (x == null ? null : { pc: (CORDAS[c] + x) % 12, midi: MIDI_CORDAS[c] + x })).filter(Boolean), cont = {}; soam.forEach((q) => { const g = GRAU_NOME[(q.pc - rpc + 12) % 12]; cont[g] = (cont[g] || 0) + 1; });
+  const graus = notas.map((n) => GRAU_NOME[(lerNome(n).pc - rpc + 12) % 12]), mx = Math.max(3, ...Object.values(cont)), BW = 34, BH = 90;
+  const barras = `<svg viewBox="0 0 ${graus.length * 46 + 30} ${BH + 26}" style="width:100%;display:block">${[0, 1, 2, 3, 4, 5, 6].filter((t) => t <= mx + 1).map((t) => `<line x1="22" y1="${BH - (t / (mx + 1)) * BH + 4}" x2="${graus.length * 46 + 26}" y2="${BH - (t / (mx + 1)) * BH + 4}" stroke="#c4cad0"/><text x="14" y="${BH - (t / (mx + 1)) * BH + 8}" text-anchor="end" font-size="9" fill="#6b747d">${t}</text>`).join('')}${graus.map((g, k) => { const h = ((cont[g] || 0) / (mx + 1)) * BH; return `<rect x="${30 + k * 46}" y="${BH - h + 4}" width="${BW}" height="${h}" fill="#fff" stroke="#4a525a"/><text x="${30 + k * 46 + BW / 2}" y="${BH + 18}" text-anchor="middle" font-size="12" fill="#4a525a">${esc(g)}</text>`; }).join('')}</svg>`;
+  const lista = soam.map((q) => esc(bonito(mapa.get(q.pc) || '')) + (Math.floor(q.midi / 12) - 1)).join('  ');
+  const tira = formas.map((x, k) => `<button data-vz="${k}" aria-label="Posição ${k + 1}: ${esc(x.rot)}" style="flex:0 0 76px;min-height:0;padding:6px 4px;background:#eef1f4;border:${k === i ? '2px solid #4BA3D8' : '1px solid #c4cad0'};border-radius:10px">${diagGrande(x.casas, mapa, rpc, true)}<div style="font-size:10px;color:#4a525a;margin-top:2px">${k + 1}</div></button>`).join('');
+  return `<div class="card" style="padding:12px;gap:10px">
+    <div class="linha" style="flex-wrap:nowrap;gap:12px">${rodaMini(notas, raiz)}<div style="flex:1;text-align:center"><div style="font:700 34px var(--disp)">${esc(titulo)}</div><div class="linha" style="justify-content:center;gap:16px;margin-top:4px">${notas.map((n, k) => `<div style="text-align:center"><b style="font-size:20px">${esc(bonito(n))}</b><div class="mute peq" style="border-top:1px solid var(--line)">${esc(graus[k])}</div></div>`).join('')}</div></div></div>
+    <div class="duas" style="grid-template-columns:1.25fr 1fr;align-items:start"><div style="background:#eef1f4;border-radius:12px;padding:8px">${diagGrande(f.casas, mapa, rpc)}<div style="text-align:center;font-size:12px;color:#4a525a">${esc(f.rot)}</div></div>
+    <div style="background:#eef1f4;border-radius:12px;padding:8px;color:#4a525a">${barras}<div style="font-size:12px;margin-top:6px;letter-spacing:.02em">${lista}</div></div></div>
+    <div class="linha" style="justify-content:space-between"><button data-vzp="-1" aria-label="Posição anterior" style="min-width:56px">‹</button><b>${i + 1}/${formas.length}</b><button data-vzp="1" aria-label="Próxima posição" style="min-width:56px">›</button></div>
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">${tira}</div></div>`;
+}
 // ---------- círculo das quintas (clicável)
 const cirCor = (i, ext, ativo, dim) => `hsl(${(i * 30 + 350) % 360} ${ativo ? 90 : 62}% ${ativo ? (ext ? 58 : 62) : dim ? (ext ? 46 : 50) : (ext ? 34 : 30)}%)`;
 export function circulo(tom, modo) {

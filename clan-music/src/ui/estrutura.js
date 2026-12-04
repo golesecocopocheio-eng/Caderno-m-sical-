@@ -4,9 +4,9 @@ import { listar, obter, salvar } from '../dados/banco.js';
 import { contexto } from '../audio/wav.js';
 import * as T from '../teoria/teoria.js';
 
-const TIPOS = [['Intro', '#8DA2B3'], ['Verso', '#4DC3FF'], ['Pré-refrão', '#7BE35A'], ['Refrão', '#FF7AC6'], ['Ponte', '#FFB84D'], ['Solo', '#C58CFF'], ['Final', '#FF6B6B']];
+const TIPOS = [['Intro', '#5B6578'], ['Verso', '#4DC3FF'], ['Pré-refrão', '#7BE35A'], ['Refrão', '#FF7AC6'], ['Ponte', '#FFB84D'], ['Solo', '#C58CFF'], ['Final', '#FF6B6B']];
 const COR = Object.fromEntries(TIPOS), FN = { Tônica: '#4DC3FF', Subdominante: '#7BE35A', Dominante: '#FF6B6B' };
-const corFn = (f) => FN[String(f).split(' ')[0]] || '#8DA2B3';
+const corFn = (f) => FN[String(f).split(' ')[0]] || '#5B6578';
 const b = T.bonito, LARG = 58;
 let P = null, C = null, SEL = { bl: 0, ci: 0 }, tocando = null;
 const modoDe = (p) => (p.modo === 'm' ? 'menor' : 'maior');
@@ -35,8 +35,8 @@ export function ligarEstrutura(ctx, p) {
   const desenha = () => {
     const E = P.estrutura, bpm = P.bpm || 100, comp = P.compasso || '4/4', total = E.reduce((s, x) => s + x.acordes.length, 0), bl = E[SEL.bl] || E[0];
     let n = 0; const numeros = E.map((x) => x.acordes.map(() => `<div class="cel num">${++n}</div>`).join('')).join('');
-    const blocos = E.map((x, i) => `<button class="blk ${i === SEL.bl ? 'on' : ''}" data-bl="${i}" style="width:${x.acordes.length * LARG}px;--cor:${COR[x.tipo] || '#8DA2B3'}">${esc(x.tipo)}<small>${x.acordes.length} comp.</small></button>`).join('');
-    const cels = E.map((x, i) => x.acordes.map((a, k) => `<button class="cel ac ${i === SEL.bl && k === SEL.ci ? 'on' : ''}" data-ci="${i}:${k}" style="--cor:${COR[x.tipo] || '#8DA2B3'}"><b>${esc(b(a))}</b><small>${esc(romDe(a))}</small></button>`).join('')).join('');
+    const blocos = E.map((x, i) => `<button class="blk ${i === SEL.bl ? 'on' : ''}" data-bl="${i}" style="width:${x.acordes.length * LARG}px;--cor:${COR[x.tipo] || '#5B6578'}">${esc(x.tipo)}<small>${x.acordes.length} comp.</small></button>`).join('');
+    const cels = E.map((x, i) => x.acordes.map((a, k) => `<button class="cel ac ${i === SEL.bl && k === SEL.ci ? 'on' : ''}" data-ci="${i}:${k}" style="--cor:${COR[x.tipo] || '#5B6578'}"><b>${esc(b(a))}</b><small>${esc(romDe(a))}</small></button>`).join('')).join('');
     $('#est2').innerHTML = `<div class="card" style="gap:8px"><div class="linha"><span class="chip ok">${esc(P.tom)}${P.modo === 'm' ? 'm' : ''} ${P.modo === 'm' ? 'menor' : 'maior'}</span><span class="chip">${bpm} BPM</span><span class="chip">${esc(comp)}</span><span class="chip">${total} compassos</span></div>
       <div class="linha"><button class="ouro" id="es-p" style="flex:1">${tocando ? '■ Parar' : '▶ Ouvir a música'}</button></div></div>
     <h2>Escala de ${esc(b(P.tom))}${P.modo === 'm' ? 'm' : ''}: toque num acorde para colocar no compasso escolhido</h2>

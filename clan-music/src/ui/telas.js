@@ -30,7 +30,7 @@ export const AREAS = [
   { id: 'biblioteca', sec: 9, n: 'Biblioteca', d: 'Seus projetos, cópia de segurança, importar do app antigo', st: 'ok', falta: '', etapa: 1, rota: '/biblioteca' },
 ];
 
-const COR_SEC = { 1: '#FF6B6B', 2: '#FFB84D', 3: '#4DC3FF', 4: '#C58CFF', 5: '#7BE35A', 6: '#FF7AC6', 7: '#8C9BFF', 8: '#2DE2C4', 9: '#8DA2B3' };
+const COR_SEC = { 1: '#FF6B6B', 2: '#FFB84D', 3: '#4DC3FF', 4: '#C58CFF', 5: '#7BE35A', 6: '#FF7AC6', 7: '#8C9BFF', 8: '#5B3DF5', 9: '#5B6578' };
 const COR_INST = { bateria: '#FF7AC6', baixo: '#7BE35A', teclado: '#C58CFF', guitarra: '#4DC3FF', voz: '#FF6B6B', cantarolar: '#FF6B6B', violao: '#FFB84D', instrumento: '#4DC3FF', acertada: '#7BE35A', arquivo: '#C58CFF', banda: '#FF7AC6', separada: '#8C9BFF' };
 const ICO = {
   gravar: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -54,7 +54,7 @@ function linhaDoTempo(p) {
   const fx = (p && p.faixas) || [], mx = Math.max(10, ...fx.map((f) => f.dur || 0));
   const regua = `<div class="regua"><span>0:00</span><span>${mmss(mx / 2)}</span><span>${mmss(mx)}</span></div>`;
   if (!fx.length) return regua + ['Voz', 'Violão', 'Baixo'].map((n) => `<div class="pista vazia" style="--cor:var(--mute)"><span>${n}</span><i></i></div>`).join('') + '<p class="stat-vazio peq">Nenhuma faixa gravada ainda. Toque no botão vermelho para gravar a primeira.</p>';
-  return regua + fx.slice(0, 6).map((f) => `<div class="pista" style="--cor:${COR_INST[f.inst] || COR_INST[String(f.nome || f.name || '').split(/[ (]/)[0].toLowerCase()] || COR_INST[f.tipo] || '#8DA2B3'}"><span>${esc(String(f.nome || f.name || f.inst || 'Faixa').replace(/\s*\(.*$/, ''))}</span><i style="width:${Math.max(4, Math.round(((f.dur || mx * 0.3) / mx) * 100))}%"></i></div>`).join('') + (fx.length > 6 ? `<p class="mute peq">+ ${fx.length - 6} faixa(s)</p>` : '');
+  return regua + fx.slice(0, 6).map((f) => `<div class="pista" style="--cor:${COR_INST[f.inst] || COR_INST[String(f.nome || f.name || '').split(/[ (]/)[0].toLowerCase()] || COR_INST[f.tipo] || '#5B6578'}"><span>${esc(String(f.nome || f.name || f.inst || 'Faixa').replace(/\s*\(.*$/, ''))}</span><i style="width:${Math.max(4, Math.round(((f.dur || mx * 0.3) / mx) * 100))}%"></i></div>`).join('') + (fx.length > 6 ? `<p class="mute peq">+ ${fx.length - 6} faixa(s)</p>` : '');
 }
 
 export async function inicio() {
@@ -70,9 +70,8 @@ export async function inicio() {
   return `<main class="tela">${console_}
   <h2>Círculo das quintas</h2>
   <button class="cardcirc" data-vai="/estudar?aba=campo"><span style="width:132px;flex:0 0 132px">${circulo('C', 'maior')}</span><span class="t"><b>Harmonia ao toque</b><span class="mute peq">Escolha um tom e veja a escala, o campo harmônico, os acordes no violão e no teclado, e ouça cada um.</span></span></button>
-  <h2>Seu estúdio</h2><p class="mute peq">Cada módulo segue o plano do estúdio. "Pronto" funciona completo; "Parcial" funciona e diz o que falta.</p>
-  ${SECOES.map(([n, t]) => `<h3 class="sec" style="color:${COR_SEC[n]}"><span class="chip">${n}</span> ${esc(t)}</h3><div class="grade">${AREAS.filter((a) => a.sec === n).map(area).join('')}</div>`).join('')}
-  <button data-vai="/referencias" style="width:100%;margin-top:16px">Cadastro das fotos de referência</button>
+  <h2>Tudo o que o estúdio faz</h2>
+  <div class="grade tiles">${AREAS.map(area).join('')}</div>
   <button id="novid" style="width:100%;margin-top:10px">O que mudou em relação ao Clan Music antigo</button></main>`;
 }
 

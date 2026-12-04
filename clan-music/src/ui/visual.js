@@ -1,6 +1,6 @@
 // Desenhos em SVG para estudar: teclado, braço do violão, diagramas de acorde, círculo das quintas.
 import { lerNome, TONICAS, TONICAS_MENOR, bonito } from '../teoria/teoria.js';
-const OURO = '#2DE2C4', ROXO = '#8C9BFF', LIN = '#2C4155', BR = '#E9F1F7', PR = '#04251F', MU = '#8DA2B3';
+const OURO = '#5B3DF5', ROXO = '#8C9BFF', LIN = '#B7C0D4', BR = '#121826', PR = '#FFFFFF', MU = '#5B6578';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // notas: nomes (ex.: ['C','E','G']), raiz: nome da fundamental
@@ -26,10 +26,10 @@ export function bracoExplorar(mapa, rpc, graus = false, trastes = 12) { // mapa:
   const ML = 30, W = 52, SP = 30, TOP = 16, w = ML + trastes * W + 14, h = TOP + SP * 5 + 44; let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Braço do violão com as notas escolhidas" style="width:100%;min-width:680px;display:block">`;
   s += `<rect x="${ML}" y="${TOP - 10}" width="${trastes * W}" height="${SP * 5 + 20}" fill="#5a3a22" rx="4"/>`;
   for (const f of [3, 5, 7, 9, 12]) if (f <= trastes) { const x = ML + (f - 0.5) * W; s += f === 12 ? `<circle cx="${x}" cy="${TOP + SP * 1.5}" r="5" fill="#d9c7a8" opacity=".7"/><circle cx="${x}" cy="${TOP + SP * 3.5}" r="5" fill="#d9c7a8" opacity=".7"/>` : `<circle cx="${x}" cy="${TOP + SP * 2.5}" r="5" fill="#d9c7a8" opacity=".7"/>`; }
-  for (let f = 0; f <= trastes; f++) s += `<line x1="${ML + f * W}" y1="${TOP - 10}" x2="${ML + f * W}" y2="${TOP + SP * 5 + 10}" stroke="${f === 0 ? '#E9F1F7' : '#cfc7b8'}" stroke-width="${f === 0 ? 5 : 2}"/>`;
+  for (let f = 0; f <= trastes; f++) s += `<line x1="${ML + f * W}" y1="${TOP - 10}" x2="${ML + f * W}" y2="${TOP + SP * 5 + 10}" stroke="${f === 0 ? '#121826' : '#cfc7b8'}" stroke-width="${f === 0 ? 5 : 2}"/>`;
   for (let c = 0; c < 6; c++) s += `<line x1="${ML}" y1="${TOP + SP * (5 - c)}" x2="${ML + trastes * W}" y2="${TOP + SP * (5 - c)}" stroke="#e8dcc4" stroke-width="${1 + c * 0.25}" opacity=".85"/>`;
   CORDAS.forEach((base, c) => { for (let f = 0; f <= trastes; f++) { const pc = (base + f) % 12; if (!mapa.has(pc)) continue; const x = f === 0 ? ML - 14 : ML + (f - 0.5) * W, y = TOP + SP * (5 - c), rot = graus ? GRAUS12[(pc - rpc + 12) % 12] : bonito(mapa.get(pc));
-    s += `<circle cx="${x}" cy="${y}" r="12.5" fill="hsl(${(pc * 30 + 350) % 360} 85% 55%)" stroke="${pc === rpc ? '#fff' : '#0A0F14'}" stroke-width="${pc === rpc ? 2.5 : 1}"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#071018">${esc(rot)}</text>`; } });
+    s += `<circle cx="${x}" cy="${y}" r="12.5" fill="hsl(${(pc * 30 + 350) % 360} 85% 55%)" stroke="${pc === rpc ? '#fff' : '#F3F5FA'}" stroke-width="${pc === rpc ? 2.5 : 1}"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#071018">${esc(rot)}</text>`; } });
   for (let f = 1; f <= trastes; f++) s += `<text x="${ML + (f - 0.5) * W}" y="${h - 8}" text-anchor="middle" font-size="12" fill="${MU}">${f}</text>`;
   return `<div style="overflow-x:auto;border-radius:12px">${s}</svg></div>`;
 }
@@ -84,7 +84,7 @@ function diagGrande(casas, mapa, rpc, mini = false) {
 function rodaMini(notas, raiz) {
   const ord = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F'], pcs = new Set(notas.map((n) => lerNome(n).pc)), rpc = lerNome(raiz).pc, cx = 50, cy = 50, R = 46, r0 = 16; let s = '<svg viewBox="0 0 100 100" style="width:92px;flex:0 0 92px" aria-hidden="true">';
   ord.forEach((n, i) => { const pc = lerNome(n).pc, a0 = (i * 30 - 15 - 90) * Math.PI / 180, a1 = (i * 30 + 15 - 90) * Math.PI / 180, am = (i * 30 - 90) * Math.PI / 180, p = (r, a) => `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`, on = pcs.has(pc), rz = pc === rpc;
-    s += `<path d="M${p(R, a0)} A${R},${R} 0 0 1 ${p(R, a1)} L${p(r0, a1)} A${r0},${r0} 0 0 0 ${p(r0, a0)} Z" fill="${rz ? '#4BA3D8' : on ? '#9ccbe8' : '#1b2733'}" stroke="#0A0F14"/><text x="${cx + 32 * Math.cos(am)}" y="${cy + 32 * Math.sin(am) + 3}" text-anchor="middle" font-size="9" font-weight="700" fill="${on ? '#06131c' : '#5d7387'}">${esc(bonito(n))}</text>`; });
+    s += `<path d="M${p(R, a0)} A${R},${R} 0 0 1 ${p(R, a1)} L${p(r0, a1)} A${r0},${r0} 0 0 0 ${p(r0, a0)} Z" fill="${rz ? '#4BA3D8' : on ? '#9ccbe8' : '#1b2733'}" stroke="#F3F5FA"/><text x="${cx + 32 * Math.cos(am)}" y="${cy + 32 * Math.sin(am) + 3}" text-anchor="middle" font-size="9" font-weight="700" fill="${on ? '#06131c' : '#5d7387'}">${esc(bonito(n))}</text>`; });
   return s + '</svg>';
 }
 export function acordePainel(raiz, qual, notas, idx = 0, titulo = '') {
@@ -109,7 +109,7 @@ export function circulo(tom, modo) {
   const atual = modo === 'maior' ? maiores.findIndex((n) => lerNome(n).pc === lerNome(tom).pc) : menores.findIndex((n) => lerNome(n).pc === lerNome(tom).pc), vizinho = (i) => i === atual || i === (atual + 1) % 12 || i === (atual + 11) % 12;
   let s = `<svg viewBox="0 0 260 260" role="img" aria-label="Círculo das quintas" style="width:100%;max-width:300px;display:block;margin:auto">`;
   const fatia = (i, r0, r1, rotulo, ativo, dim, dado) => { const a0 = (i * 30 - 15 - 90) * Math.PI / 180, a1 = (i * 30 + 15 - 90) * Math.PI / 180, p = (r, a) => `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`, am = (i * 30 - 90) * Math.PI / 180, rm = (r0 + r1) / 2;
-    return `<g data-ct="${dado}" style="cursor:pointer"><path d="M${p(r1, a0)} A${r1},${r1} 0 0 1 ${p(r1, a1)} L${p(r0, a1)} A${r0},${r0} 0 0 0 ${p(r0, a0)} Z" fill="${cirCor(i, r0 > 60, ativo, dim)}" stroke="#0A0F14" stroke-width="1.5"/><text x="${cx + rm * Math.cos(am)}" y="${cy + rm * Math.sin(am) + 4}" text-anchor="middle" font-size="${r0 > 60 ? 13 : 11}" font-weight="800" fill="${ativo ? '#071018' : '#fff'}">${esc(bonito(rotulo))}</text></g>`; };
+    return `<g data-ct="${dado}" style="cursor:pointer"><path d="M${p(r1, a0)} A${r1},${r1} 0 0 1 ${p(r1, a1)} L${p(r0, a1)} A${r0},${r0} 0 0 0 ${p(r0, a0)} Z" fill="${cirCor(i, r0 > 60, ativo, dim)}" stroke="#F3F5FA" stroke-width="1.5"/><text x="${cx + rm * Math.cos(am)}" y="${cy + rm * Math.sin(am) + 4}" text-anchor="middle" font-size="${r0 > 60 ? 13 : 11}" font-weight="800" fill="${ativo ? '#071018' : '#fff'}">${esc(bonito(rotulo))}</text></g>`; };
   maiores.forEach((n, i) => (s += fatia(i, R2 + 2, R1, n, modo === 'maior' && i === atual, vizinho(i) && modo === 'maior', 'M:' + n)));
   menores.forEach((n, i) => (s += fatia(i, R3, R2, n + 'm', modo === 'menor' && i === atual, vizinho(i) && modo === 'menor', 'm:' + n)));
   return s + `<text x="130" y="127" text-anchor="middle" font-size="9" fill="${MU}">toque num tom</text><text x="130" y="139" text-anchor="middle" font-size="9" fill="${MU}">(vizinhos = parentes)</text></svg>`;
@@ -124,9 +124,9 @@ export const RITMOS = [
   { id: 'afro', nome: 'Afrobeat (simplificado)', bpm: 110, txt: 'Chimbal/ride em colcheias, bumbo sincopado e caixa no 2 e 4. O afrobeat real tem muitas camadas de percussão e guitarra em ostinato.', k: [0, 6, 10], s: [4, 12], h: [0, 2, 4, 6, 8, 10, 12, 14] },
 ];
 export function grade(r) {
-  const lin = [['Chimbal', r.h, '#8C9BFF'], ['Caixa', r.s, '#2DE2C4'], ['Bumbo', r.k, '#FF4D5A']];
+  const lin = [['Chimbal', r.h, '#8C9BFF'], ['Caixa', r.s, '#5B3DF5'], ['Bumbo', r.k, '#FF4D5A']];
   let s = `<svg viewBox="0 0 330 ${lin.length * 24 + 16}" role="img" aria-label="Grade do ritmo ${esc(r.nome)}" style="width:100%">`;
-  lin.forEach(([nome, st, cor], li) => { for (let i = 0; i < 16; i++) { const x = 52 + i * 17, y = 4 + li * 24, on = st.includes(i); s += `<rect x="${x}" y="${y}" width="15" height="20" rx="3" fill="${on ? cor : (i % 4 === 0 ? '#223241' : '#17232E')}"/>`; } s += `<text x="0" y="${li * 24 + 18}" font-size="10" fill="${MU}">${nome}</text>`; });
+  lin.forEach(([nome, st, cor], li) => { for (let i = 0; i < 16; i++) { const x = 52 + i * 17, y = 4 + li * 24, on = st.includes(i); s += `<rect x="${x}" y="${y}" width="15" height="20" rx="3" fill="${on ? cor : (i % 4 === 0 ? '#DDE3EE' : '#EAEEF7')}"/>`; } s += `<text x="0" y="${li * 24 + 18}" font-size="10" fill="${MU}">${nome}</text>`; });
   for (let b = 0; b < 4; b++) s += `<text x="${52 + b * 68 + 6}" y="${lin.length * 24 + 12}" font-size="9" fill="${MU}">${b + 1}</text>`;
   return s + '</svg>';
 }

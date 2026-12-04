@@ -14,6 +14,7 @@ export const AREAS = [
   { id: 'letras', n: 'Letras e sugestões', d: 'Rimas e caminhos', etapa: 7, rota: '/compor?aba=rimas' },
   { id: 'banda', n: 'Minha Banda IA', d: 'Baixo, bateria, guitarra, violão e teclado', etapa: 6, rota: '/banda' },
   { id: 'arranjo', n: 'Arranjador', d: 'Estrutura da música', etapa: 6, rota: '/compor?aba=estrutura' },
+  { id: 'acertar', n: 'Acertar faixas', d: 'Tirar chiado, igualar volume e tempo', etapa: 9, rota: '/acertar' },
   { id: 'estudio', n: 'Estúdio', d: 'Várias pistas juntas', etapa: 5, rota: '/estudio' },
   { id: 'separar', n: 'Separar instrumentos', d: 'Voz e acompanhamento', etapa: 8, rota: '/separar' },
   { id: 'mix', n: 'Mixagem e exportar', d: 'Fechar e compartilhar', etapa: 5, rota: '/estudio?foco=exportar' },
@@ -55,6 +56,7 @@ export async function projeto(id) {
   ${p.ouvido ? `<label class="campo"><span>Rascunho (o que foi ouvido ao gravar)</span><textarea id="ou" rows="4">${esc(p.ouvido)}</textarea></label>` : ''}
   <div class="duas" style="margin-top:6px"><button class="ouro" id="gnp">Gravar</button><button id="anp">Analisar</button></div>
   <div class="duas" style="margin-top:8px"><button id="esp">Abrir no estúdio</button><button id="bdp">Minha banda</button></div>
+  <button id="acp" style="width:100%;margin-top:8px">Acertar faixas (chiado, volume e tempo)</button>
   <button id="cpp" style="width:100%;margin-top:8px">Compositor</button>
   ${(p.faixas || []).length ? `<h2>Faixas (${p.faixas.length})</h2><div class="lista">${p.faixas.map((f) => `<div class="item"><span class="t"><b>${esc(f.name || f.nome || 'Faixa')}</b><small>${esc(f.inst || f.tipo || '')}</small><audio data-m="${esc(f.midiaId || '')}" controls preload="none" style="width:100%;margin-top:6px"></audio></span></div>`).join('')}</div>` : ''}
   <label class="campo"><span>Notas</span><textarea id="no" rows="4" placeholder="Ideias, acordes, referências">${esc(p.notas)}</textarea></label>
@@ -101,6 +103,7 @@ export function ligar(tela, ctx) {
     const gravar = debounce(async () => { p.titulo = $('#ti').value.trim() || 'Sem título'; p.bpm = Math.max(40, Math.min(220, +$('#bp').value || 90)); p.tom = $('#to').value; p.modo = $('#mo').value; p.artista = $('#ar').value.trim(); p.letra = $('#le').value; p.cifra = $('#ci').value; if ($('#ou')) p.ouvido = $('#ou').value; p.notas = $('#no').value; await salvar(p); st.textContent = 'Salvo.'; }, 600);
     ['#ti', '#bp', '#to', '#mo', '#ar', '#le', '#ci', '#ou', '#no'].filter((x) => $(x)).forEach((s) => { const e = $(s); e.oninput = e.onchange = () => { st.textContent = 'Salvando…'; gravar(); }; });
     $('#cpp').onclick = () => { gravar.agora(); setTimeout(() => ir('/compor/' + p.id), 80); };
+    $('#acp').onclick = () => { gravar.agora(); setTimeout(() => ir('/acertar/' + p.id), 80); };
     $('#bdp').onclick = () => { gravar.agora(); setTimeout(() => ir('/banda/' + p.id), 80); };
     $('#esp').onclick = () => { gravar.agora(); setTimeout(() => ir('/estudio/' + p.id), 80); };
     $('#anp').onclick = () => { gravar.agora(); setTimeout(() => ir('/analise/' + p.id), 80); };

@@ -4,6 +4,7 @@ const LINHAS = [
   ['Minha Banda IA', 'Não tinha.', 'Bateria, baixo, violão, guitarra e teclado tocam os seus acordes em 7 estilos (reggae roots, afrobeat, samba, MPB, pop, balada, rock). Cada instrumento vira uma faixa.'],
   ['Compositor', 'Não tinha.', 'Cria e continua letras, sugere rimas, refrão, ponte, intro e final, propõe acordes e organiza a estrutura. Guarda a letra original e todas as versões, com desfazer.'],
   ['Estúdio', 'Mixer simples.', 'Várias faixas juntas com volume, lado, solo, mudo, ajuste de tempo de cada uma e exportação em WAV.'],
+  ['Acertar faixas', 'Não tinha.', 'Tira o chiado, iguala o volume de todas as faixas (compensador) e coloca no mesmo tempo e andamento, por exemplo 3 violões gravados separados. Também dá para tirar o chiado e igualar o volume de todas as músicas de uma vez.'],
   ['Separar instrumentos', 'Não tinha.', 'Tira a voz do meio, isola graves, agudos, batida e harmonia. Sem internet.'],
   ['Funcionar sem internet', 'Dependia de internet para algumas coisas.', 'Tudo roda no próprio celular. Só a letra ao vivo pode pedir internet, porque usa o reconhecimento de voz do Android.'],
   ['Segurança dos dados', 'Dados no app antigo.', 'Copia suas músicas do app antigo sem mexer nele, cópia de segurança que só junta (nunca apaga) e proteção contra limpeza do celular.'],

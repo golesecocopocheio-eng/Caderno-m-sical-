@@ -33,7 +33,7 @@ export async function ligarEstudio(ctx, p) {
   E = { p, fx, mestre: 1, pos: 0, tocando: false, m: null, t0: 0, raf: 0 };
   const grava = debounce(async () => { const q = await obter(p.id); if (!q) return; q.faixas = q.faixas.map((f) => { const x = E && E.fx.find((y) => y.f.id === f.id); return x ? { ...f, vol: x.f.vol, pan: x.f.pan || 0, mute: !!x.f.mute, solo: !!x.f.solo, off: x.f.off || 0, fx: x.f.fx || undefined } : f; }); await salvar(q); }, 400);
   const total = () => Math.max(1, duracao(E.fx));
-  box.innerHTML = `<div class="card" style="flex-direction:row;align-items:center;gap:10px"><button class="ouro" id="pl" style="min-width:120px">▶ Tocar</button><button id="pa" aria-label="Voltar ao início">⏮</button><b id="tp" style="margin-left:auto">0:00 / ${mmss(total())}</b></div>
+  box.innerHTML = `<div class="card"><div class="transp"><button id="pa" aria-label="Voltar ao início">⏮</button><button class="ouro" id="pl" style="min-width:104px">▶ Tocar</button><button id="stp" aria-label="Parar">⏹</button><button id="rcb" class="rec-mini" aria-label="Gravar uma nova faixa neste projeto">●</button><b id="tp" style="margin-left:auto">0:00 / ${mmss(total())}</b></div><div class="linha" style="margin-top:8px"><span class="chip ok">${E.p.bpm || 100} BPM</span><span class="chip">${esc(E.p.compasso || '4/4')}</span><span class="chip">${esc(E.p.tom || '')}${E.p.modo === 'm' ? 'm' : ''}</span></div></div>
   <input type="range" id="sk" min="0" max="1000" value="0" aria-label="Posição" style="width:100%;margin:10px 0">
   <label class="linha"><span>Volume geral</span><input type="range" id="mv" min="0" max="150" value="100" aria-label="Volume geral"></label>
   <div id="lanes" aria-label="Linha do tempo das faixas"></div>
@@ -66,6 +66,8 @@ export async function ligarEstudio(ctx, p) {
   const pinta = () => { if (!E) return; const t = tempo(); $('#tp').textContent = mmss(t) + ' / ' + mmss(total()); $('#sk').value = Math.round(t / total() * 1000); document.querySelectorAll('.ph').forEach((e) => { e.style.left = (t / total() * 100) + '%'; }); if (E.tocando) { if (t >= total()) { E.pos = 0; parar(); $('#tp').textContent = '0:00 / ' + mmss(total()); $('#sk').value = 0; return; } E.raf = requestAnimationFrame(pinta); } };
   const tocar = async (de) => { const ac = contexto(); if (ac.state === 'suspended') await ac.resume(); if (E.m) E.m.fim(); E.m = montar(ac, E.fx, E.mestre, de, E.p.bpm || 100); E.pos = de; E.t0 = E.m.t0; E.tocando = true; $('#pl').textContent = '⏸ Pausar'; cancelAnimationFrame(E.raf); pinta(); };
   $('#pl').onclick = async () => { if (E.tocando) { E.pos = tempo(); parar(); } else await tocar(E.pos >= total() ? 0 : E.pos); };
+  $('#stp').onclick = () => { const t = E.tocando; if (t) parar(); E.pos = 0; $('#sk').value = 0; $('#tp').textContent = '0:00 / ' + mmss(total()); pinta(); };
+  $('#rcb').onclick = () => { if (E.tocando) { E.pos = tempo(); parar(); } ctx.ir('/gravar/' + p.id); };
   $('#pa').onclick = async () => { const t = E.tocando; parar(); E.pos = 0; $('#sk').value = 0; $('#tp').textContent = '0:00 / ' + mmss(total()); if (t) await tocar(0); };
   $('#sk').oninput = async () => { const t = +$('#sk').value / 1000 * total(), tc = E.tocando; if (tc) parar(); E.pos = t; $('#tp').textContent = mmss(t) + ' / ' + mmss(total()); if (tc) await tocar(t); };
   // ---- linha do tempo: faixas empilhadas com clipes de onda coloridos, régua em compassos e uma só linha de reprodução

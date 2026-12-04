@@ -28,6 +28,7 @@ const IC = {
 const ctx = { ir: (r) => { location.hash = '#' + r; }, p: null, instalar: null };
 if (window.Capacitor) document.documentElement.style.setProperty('--satmin', '30px');
 
+let passos = 0;
 async function desenhar() {
   await sairGravacao(); es.sair();
   const [cam, qs] = (location.hash || '#/inicio').slice(1).split('?'); ctx.q = Object.fromEntries(new URLSearchParams(qs || ''));
@@ -55,10 +56,14 @@ async function desenhar() {
     html = '<main class="tela"><div class="vazio"><p><b>Não consegui abrir os dados deste aparelho.</b></p><p>Feche e abra o app. Se continuar, avise.</p></div></main>';
   }
   if (['estudar'].includes(nome)) aba = 'estudar'; else if (['estudio', 'masterizar', 'acertar'].includes(nome)) aba = 'estudio'; else if (nome === 'ajustes' || nome === 'teste-audio') aba = 'ajustes'; else if (nome === 'projeto') aba = 'biblioteca';
-  const barra = `<header class="appbar"><div><div class="marca">${IC.marca}Clan Music Studio</div><button data-nav="ajustes" aria-label="Ajustes">${IC.aj}</button></div></header>`;
+  const TIT = { inicio: 'Clan Music Studio', biblioteca: 'Projetos', projeto: 'Música', gravar: 'Gravar', analise: 'BPM, notas e acordes', estudio: 'Estúdio e mixagem', banda: 'Minha banda', compor: 'Compositor', separar: 'Separar instrumentos', acertar: 'Acertar faixas', masterizar: 'Masterizar', metronomo: 'Metrônomo', estudar: 'Teoria e harmonia', novidades: 'Novidades', ajustes: 'Ajustes', 'teste-audio': 'Testar o áudio' };
+  const esq = nome === 'inicio' || !nome ? `<span class="marca">${IC.marca}</span>` : '<button id="voltar" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>';
+  const barra = `<header class="appbar"><div>${esq}<b class="tit">${TIT[nome] || 'Clan Music Studio'}</b><button data-nav="ajustes" aria-label="Ajustes">${IC.aj}</button></div></header>`;
   const itens = [['inicio', 'Início', IC.inicio], ['estudar', 'Teoria', IC.teo], ['gravar', 'Gravar', IC.rec], ['estudio', 'Mix', IC.mix], ['biblioteca', 'Projetos', IC.lib]];
   $('#app').innerHTML = barra + html + `<nav class="baixo" aria-label="Navegação">${itens.map(([id, t, i]) => `<button data-nav="${id}" class="${id === 'gravar' ? 'nrec ' : ''}${aba === id ? 'on' : ''}" ${aba === id ? 'aria-current="page"' : ''} ${id === 'gravar' ? 'aria-label="Gravar"' : ''}>${i}${id === 'gravar' ? '' : t}</button>`).join('')}</nav>`;
   document.querySelectorAll('[data-nav]').forEach((b) => (b.onclick = () => ctx.ir('/' + b.dataset.nav)));
+  const vb0 = $('#voltar'); if (vb0 && vb0.closest('.appbar')) vb0.onclick = () => { if (passos > 0) history.back(); else ctx.ir('/inicio'); };
+  passos++;
   if (nome === 'gravar') { if (rota[1] && ctx.p) ligarGravar(ctx, ctx.p); else if (!rota[1]) ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/gravar'); } }
   else if (nome === 'analise') { if (rota[1] && ctx.p) an.ligarAnalise(ctx, ctx.p); else if (!rota[1]) an.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }
   else if (nome === 'estudio') { if (rota[1] && ctx.p) es.ligarEstudio(ctx, ctx.p); else if (!rota[1]) es.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }

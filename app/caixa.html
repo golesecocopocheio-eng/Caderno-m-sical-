@@ -530,12 +530,14 @@ const COCK=[
 {n:'Maria Bonita',i:['60 ml Cachaça','1 limão taiti','2 ponteiros de manjericão','3 fatias de gengibre','30 ml syrup sugar','Completar com soda','30 ml chá de hibisco (em cima)']},
 {n:'Virgulino Lampião',i:['60 ml Cachaça','1 limão taiti','1 punhado de capim santo','40 ml açúcar mascavo','Completar com soda','Finalizar com chá de hibisco','3 gotas de pimenta tabasco']},
 {n:'Corisco',i:['60 ml Cachaça','½ limão taiti','4 pedaços de abacaxi','1 punhado de capim santo','30 ml syrup sugar','Completar com soda','Chá de hibisco / pimenta tabasco']}];
-function fichas(){const L=COCK.map((c,k)=>{const o=costOf(c);return `<button class="item fic" data-c="${k}"><span><b>${he(c.n)}</b><small>${c.i.length} ingrediente${c.i.length===1?'':'s'}${o.mi?` · <span class="neg">faltam ${o.mi} preço${o.mi===1?'':'s'}</span>`:''}</small></span><span class="ficv"><b>${M(o.t)}</b><small>custo</small></span></button>`}).join('');
+function fichas(){const it=(c,k)=>{const o=costOf(c);return `<button class="item fic" data-c="${k}"><span><b>${he(c.n)}</b><small>${c.i.length} ingrediente${c.i.length===1?'':'s'}${o.mi?` · <span class="neg">faltam ${o.mi} preço${o.mi===1?'':'s'}</span>`:''}</small></span><span class="ficv"><b>${M(o.t)}</b><small>custo</small></span></button>`};
+ const au=COCK.map((c,k)=>[c,k]).filter(([c])=>!ehClassicoN(c.n)),cl=COCK.map((c,k)=>[c,k]).filter(([c])=>ehClassicoN(c.n));
+ const L=(au.length?`<h2 style="margin-top:6px">✨ Autorais e da casa · ${au.length}</h2>${au.map(([c,k])=>it(c,k)).join('')}`:'')+(cl.length?`<h2 style="margin-top:16px">🥃 Clássicos · ${cl.length}</h2>${cl.map(([c,k])=>it(c,k)).join('')}`:'');
  app.innerHTML=`<header><button class="ic" id="back" aria-label="Voltar">‹</button><h1>Ficha técnica</h1></header>
  <button class="pri" id="nova" style="width:100%;padding:14px">➕ Nova ficha técnica</button>
  <div class="row" style="margin:10px 0 14px"><button id="cu">💰 Preços dos ingredientes</button><button id="nfF">📷 Foto da nota</button></div>
  <button id="insF" style="width:100%;margin:-4px 0 14px;padding:13px;font-weight:700;background:#f5f3ff;color:#5b21b6;border-color:#ddd6fe">🍋 Insumos (limão, açúcar, ervas, especiarias…)</button><i hidden data-tela="fichas"></i>
- <h2>${COCK.length} receita${COCK.length===1?'':'s'}</h2>${L||'<p class="hint">Nenhuma ficha ainda. Toque em Nova ficha técnica.</p>'}`;
+ <p class="hint" style="margin:0 0 4px">${COCK.length} receita${COCK.length===1?'':'s'}</p>${L||'<p class="hint">Nenhuma ficha ainda. Toque em Nova ficha técnica.</p>'}`;
  $('#back').onclick=home;$('#cu').onclick=custo;$('#insF').onclick=insumos;$('#nova').onclick=()=>fichaEditar(-1);
  $('#nfF').onclick=()=>{try{window.parent.__barAbrirNota()}catch(e){toast('Abra pelo app Bar Conect')}};
  document.querySelectorAll('.fic').forEach(b=>b.onclick=()=>ficha(+b.dataset.c))}
@@ -580,11 +582,23 @@ const CLASSICOS=[
  {n:'Old Fashioned',i:['60 ml whisky','1 colher de açúcar','3 gotas angostura bitter'],p:'Mexer com gelo e servir com casca de laranja.'},
  {n:'Mojito',i:['50 ml rum','10 folhas de hortelã','1 limão taiti','2 colheres de açúcar','60 ml soda'],p:'Macerar a hortelã, açúcar e limão; gelo, rum e completar com soda.'},
  {n:'Aperol Spritz',i:['60 ml aperol','90 ml espumante','30 ml soda'],p:'Taça de vinho com gelo e rodela de laranja.'},
- {n:'Moscow Mule',i:['50 ml vodka','15 ml suco de limão','100 ml espuma de gengibre'],p:'Caneca com gelo, vodka e limão; finalizar com espuma de gengibre.'}];
-let PADRAO=COCK_PADRAO;
+ {n:'Moscow Mule',i:['50 ml vodka','15 ml suco de limão','100 ml espuma de gengibre'],p:'Caneca com gelo, vodka e limão; finalizar com espuma de gengibre.'},
+ {n:'Caipiroska',i:['50 ml vodka','1 limão taiti','2 colheres de açúcar'],p:'Macerar o limão com o açúcar, completar com gelo e vodka.'},
+ {n:'Margarita',i:['50 ml tequila','25 ml licor de laranja','25 ml suco de limão'],p:'Bater com gelo e coar na taça com borda de sal.'},
+ {n:'Cosmopolitan',i:['40 ml vodka','15 ml licor de laranja','30 ml suco de cranberry','15 ml suco de limão'],p:'Bater com gelo e coar na taça de martini gelada.'},
+ {n:'Daiquiri',i:['50 ml rum','25 ml suco de limão','15 ml xarope de açúcar'],p:'Bater com gelo e coar na taça gelada.'},
+ {n:'Whisky Sour',i:['50 ml whisky','25 ml suco de limão','20 ml xarope de açúcar','1 clara de ovo'],p:'Bater sem gelo, depois com gelo; coar no copo baixo com gelo.'},
+ {n:'Dry Martini',i:['60 ml gin','10 ml vermute seco','1 azeitona'],p:'Mexer com gelo e coar na taça gelada; decorar com azeitona.'},
+ {n:'Cuba Libre',i:['50 ml rum','120 ml refrigerante de cola','1 fatia de limão taiti'],p:'Copo alto com gelo, rum e cola; espremer o limão.'},
+ {n:'Espresso Martini',i:['40 ml vodka','30 ml café espresso','20 ml licor de café','10 ml xarope de açúcar'],p:'Bater forte com gelo e coar na taça; 3 grãos de café por cima.'},
+ {n:'Bloody Mary',i:['50 ml vodka','120 ml suco de tomate','10 ml suco de limão','3 dash molho inglês','2 gotas molho de pimenta'],p:'Montar no copo alto com gelo, mexer; sal, pimenta e talo de salsão.'}];
+const ehClassicoN=n=>CLASSICOS.some(c=>norm(c.n)===norm(n));
+let PADRAO=[...COCK_PADRAO,...CLASSICOS.filter(c=>!COCK_PADRAO.some(x=>norm(x.n)===norm(c.n)))];
 if(!(Array.isArray(meta.fichas)&&meta.fichas.length)){if(LEGADO()){meta.fichas=COCK_PADRAO.map(c=>({...c,i:[...c.i]}));persist()}else{PADRAO=CLASSICOS;COCK.splice(0,COCK.length,...CLASSICOS.map(c=>({n:c.n,i:[...c.i],p:c.p})))}}
 else if(!LEGADO())PADRAO=CLASSICOS;
 if(Array.isArray(meta.fichas)&&meta.fichas.length)COCK.splice(0,COCK.length,...meta.fichas.map(c=>({n:c.n,i:[...(c.i||[])],p:c.p||''})));
+/* 🥃 clássicos também na ficha técnica: entram uma vez só, ao lado das autorais (as fichas que já existem ficam como estão) */
+if(!meta.classicosOk){const add=CLASSICOS.filter(c=>!COCK.some(x=>norm(x.n)===norm(c.n)));COCK.push(...add.map(c=>({n:c.n,i:[...c.i],p:c.p})));meta.classicosOk=1;meta.fichas=COCK.map(c=>({n:c.n,i:c.i,p:c.p||''}));persist()}
 const reparseFichas=()=>COCK.forEach(c=>{c.l=c.i.map(parseI)});reparseFichas();
 const salvarFichas=()=>{meta.fichas=COCK.map(c=>({n:c.n,i:c.i,p:c.p||''}));reparseFichas();persist()};
 window.__cxFichasPadrao=()=>{COCK.splice(0,COCK.length,...PADRAO.map(c=>({n:c.n,i:[...c.i],p:c.p})));delete meta.fichas;reparseFichas();persist();fichas()};
@@ -592,7 +606,7 @@ window.__cxAbrirFichas=()=>fichas();
 /* 📦 baixa do estoque pela venda: o que uma receita gasta (ingrediente, quantidade e medida) */
 window.__cxConsumo=nome=>{const n=norm(String(nome||''));const c=COCK.find(x=>norm(x.n)===n);return c?{l:c.l.map(x=>({...x})),dose:DOSE(),gota:GOTA(),dash:DASH()}:null};
 /* Fichas técnicas para a aba Cardápio: nome, ingredientes (sem a quantidade) e custo */
-window.__cxFichasLista=()=>COCK.map(c=>({n:c.n,ing:c.i.map(t=>{const m=String(t).match(/^([\d.,½¼¾]+\s*(?:ml|g|kg|l|dash(?:es)?|gotas?|folhas?|fatias?|ponteiros?|peda[çc]os?|punhados?|buqu[eê]s?|colher(?:es)?(?:\s+de\s+\w+)?|unidades?|un)?)\s+(?:de\s+)?(.+)$/i);return (m?m[2]:String(t)).trim()}).filter(Boolean),custo:(()=>{try{return costOf(c).t}catch(e){return 0}})()}));
+window.__cxFichasLista=()=>COCK.map(c=>({n:c.n,cl:ehClassicoN(c.n),ing:c.i.map(t=>{const m=String(t).match(/^([\d.,½¼¾]+\s*(?:ml|g|kg|l|dash(?:es)?|gotas?|folhas?|fatias?|ponteiros?|peda[çc]os?|punhados?|buqu[eê]s?|colher(?:es)?(?:\s+de\s+\w+)?|unidades?|un)?)\s+(?:de\s+)?(.+)$/i);return (m?m[2]:String(t)).trim()}).filter(Boolean),custo:(()=>{try{return costOf(c).t}catch(e){return 0}})()}));
 /* relatório do dia igual ao do lançamento, com valores ainda não gravados (aba Foto) */
 window.__cxRelatorio=(k,extra)=>{const tinha=Object.prototype.hasOwnProperty.call(days,k),old=days[k];days[k]=Object.assign({},old||{},extra||{});try{return text(k)}finally{if(tinha)days[k]=old;else delete days[k]}};
 window.__cxIngredientes=()=>{const o={};COCK.forEach(c=>c.l.forEach(x=>{if(!o[x.k]||x.u==='ml')o[x.k]=x.u}));return o};

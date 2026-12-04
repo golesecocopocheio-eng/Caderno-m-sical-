@@ -1,4 +1,5 @@
 import { criarExemplo } from './comeco.js';
+import { circulo } from './visual.js';
 import { $, esc, aviso, quando, debounce } from './util.js';
 import { listar, obter, salvar, apagar, novoProjeto, obterMidia } from '../dados/banco.js';
 import { exportar, importarArquivo } from '../dados/backup.js';
@@ -13,7 +14,7 @@ export const SECOES = [
 // st: 'ok' = funciona completo para o que promete; 'parcial' = funciona, mas falta algo (veja "falta")
 export const AREAS = [
   { id: 'gravar', sec: 1, n: 'Gravar', d: 'Voz, violão, cantarolar e importar áudio', st: 'ok', falta: '', etapa: 3, rota: '/gravar' },
-  { id: 'estudio', sec: 1, n: 'Estúdio', d: 'Várias faixas: volume, lado, solo, mudo, tempo', st: 'parcial', falta: 'Falta copiar e mover trechos, zoom na onda e efeitos por faixa.', etapa: 5, rota: '/estudio' },
+  { id: 'estudio', sec: 1, n: 'Estúdio', d: 'Várias faixas: volume, lado, solo, mudo, tempo', st: 'parcial', falta: 'Falta copiar e mover trechos e zoom na onda.', etapa: 5, rota: '/estudio' },
   { id: 'separar', sec: 1, n: 'Separar instrumentos', d: 'Tirar a voz, isolar graves, batida e harmonia', st: 'ok', falta: '', etapa: 8, rota: '/separar' },
   { id: 'acertar', sec: 2, n: 'Acertar faixas', d: 'Chiado, volume, andamento, atraso e ajuste fino', st: 'parcial', falta: 'Falta quantizar por batida e corrigir só um trecho escolhido.', etapa: 9, rota: '/acertar' },
   { id: 'analise', sec: 3, n: 'BPM, notas e acordes', d: 'Descobrir andamento, tom, acordes e melodia', st: 'parcial', falta: 'A análise acha o andamento; o compasso (3/4, 6/8…) quem escolhe é você.', etapa: 4, rota: '/analise' },
@@ -21,26 +22,57 @@ export const AREAS = [
   { id: 'estudar', sec: 4, n: 'Harmonia', d: 'Círculo das quintas, campo harmônico, acordes no violão e teclado', st: 'ok', falta: '', etapa: 9, rota: '/estudar' },
   { id: 'compor', sec: 5, n: 'Compositor', d: 'Letra, refrão, ponte e versões', st: 'parcial', falta: 'Segue regras, não é uma IA que escreve como gente.', etapa: 7, rota: '/compor' },
   { id: 'letras', sec: 5, n: 'Rimas e sugestões', d: 'Rimas e caminhos para o verso', st: 'ok', falta: '', etapa: 7, rota: '/compor?aba=rimas' },
-  { id: 'arranjo', sec: 5, n: 'Arranjador e progressões', d: 'Estrutura da música e acordes por estilo', st: 'parcial', falta: 'Falta salvar progressões favoritas.', etapa: 6, rota: '/compor?aba=estrutura' },
+  { id: 'arranjo', sec: 5, n: 'Arranjador e progressões', d: 'Estrutura da música e acordes por estilo', st: 'parcial', falta: 'Falta gerar progressões de 4, 8 e 16 compassos.', etapa: 6, rota: '/compor?aba=estrutura' },
   { id: 'escola', sec: 6, n: 'Escola de música', d: 'Exercícios, ouvido, pontuação e níveis', st: 'ok', falta: '', etapa: 9, rota: '/estudar?aba=escola' },
   { id: 'banda', sec: 7, n: 'Minha Banda IA', d: 'Baixo, bateria, guitarra, violão e teclado nos seus acordes', st: 'parcial', falta: 'Instrumentos sintetizados (soam eletrônicos) e regras, não IA de verdade.', etapa: 6, rota: '/banda' },
-  { id: 'masterizar', sec: 8, n: 'Masterizar', d: 'Equalizador, compressor, chiado, volume final, limitador', st: 'parcial', falta: 'Falta reverb, delay, gate e MP3.', etapa: 9, rota: '/masterizar' },
-  { id: 'mix', sec: 8, n: 'Mixagem e exportar', d: 'Fechar a mix e compartilhar em WAV', st: 'parcial', falta: 'Só WAV (sem MP3) e sem salvar várias versões da mix.', etapa: 5, rota: '/estudio?foco=exportar' },
+  { id: 'masterizar', sec: 8, n: 'Masterizar', d: 'Equalizador, compressor, chiado, volume final, limitador', st: 'parcial', falta: 'Falta salvar várias versões.', etapa: 9, rota: '/masterizar' },
+  { id: 'mix', sec: 8, n: 'Mixagem e exportar', d: 'Fechar a mix e compartilhar em WAV ou MP3', st: 'parcial', falta: 'WAV e MP3; falta salvar várias versões da mix.', etapa: 5, rota: '/estudio?foco=exportar' },
   { id: 'biblioteca', sec: 9, n: 'Biblioteca', d: 'Seus projetos, cópia de segurança, importar do app antigo', st: 'ok', falta: '', etapa: 1, rota: '/biblioteca' },
 ];
 
+const COR_SEC = { 1: '#FF6B6B', 2: '#FFB84D', 3: '#4DC3FF', 4: '#C58CFF', 5: '#7BE35A', 6: '#FF7AC6', 7: '#8C9BFF', 8: '#2DE2C4', 9: '#8DA2B3' };
+const COR_INST = { bateria: '#FF7AC6', baixo: '#7BE35A', teclado: '#C58CFF', guitarra: '#4DC3FF', voz: '#FF6B6B', cantarolar: '#FF6B6B', violao: '#FFB84D', instrumento: '#4DC3FF', acertada: '#7BE35A', arquivo: '#C58CFF', banda: '#FF7AC6', separada: '#8C9BFF' };
+const ICO = {
+  gravar: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  estudio: '<path d="M3 7h18M3 12h18M3 17h18"/><path d="M8 5v4M15 10v4M11 15v4"/>',
+  separar: '<path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="15" r="3"/>',
+  acertar: '<path d="M3 12h3l2-6 4 12 3-9 2 3h4"/>',
+  analise: '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5M11 8v6M8 11h6"/>',
+  metronomo: '<path d="M8 21l2-17h4l2 17zM12 17l5-9"/>',
+  estudar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M20 15l-5-3M4 15l5-3"/>',
+  compor: '<path d="M4 20l1-4L17 4l3 3L8 19zM14 7l3 3"/>',
+  letras: '<path d="M5 5h14M5 10h14M5 15h9"/><path d="M17 17l2 2 3-4"/>',
+  arranjo: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',
+  escola: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>',
+  banda: '<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M2 20a6 6 0 0 1 12 0M14 20a4 4 0 0 1 8 0"/>',
+  masterizar: '<path d="M5 20V10M12 20V4M19 20v-7"/><circle cx="5" cy="8" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="11" r="2"/>',
+  mix: '<rect x="4" y="3" width="4" height="18" rx="2"/><rect x="10" y="3" width="4" height="18" rx="2"/><rect x="16" y="3" width="4" height="18" rx="2"/><path d="M4 14h4M10 8h4M16 16h4"/>',
+  biblioteca: '<path d="M4 5h4v14H4zM10 5h4v14h-4zM16 6l4 1-3 13-4-1z"/>',
+};
+const mmss = (s) => { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function linhaDoTempo(p) {
+  const fx = (p && p.faixas) || [], mx = Math.max(10, ...fx.map((f) => f.dur || 0));
+  const regua = `<div class="regua"><span>0:00</span><span>${mmss(mx / 2)}</span><span>${mmss(mx)}</span></div>`;
+  if (!fx.length) return regua + ['Voz', 'Violão', 'Baixo'].map((n) => `<div class="pista vazia" style="--cor:var(--mute)"><span>${n}</span><i></i></div>`).join('') + '<p class="stat-vazio peq">Nenhuma faixa gravada ainda. Toque no botão vermelho para gravar a primeira.</p>';
+  return regua + fx.slice(0, 6).map((f) => `<div class="pista" style="--cor:${COR_INST[f.inst] || COR_INST[String(f.nome || f.name || '').split(/[ (]/)[0].toLowerCase()] || COR_INST[f.tipo] || '#8DA2B3'}"><span>${esc(String(f.nome || f.name || f.inst || 'Faixa').replace(/\s*\(.*$/, ''))}</span><i style="width:${Math.max(4, Math.round(((f.dur || mx * 0.3) / mx) * 100))}%"></i></div>`).join('') + (fx.length > 6 ? `<p class="mute peq">+ ${fx.length - 6} faixa(s)</p>` : '');
+}
+
 export async function inicio() {
-  const l = await listar(), rec = l.slice(0, 3);
-  const comece = l.length ? `<h2 style="margin-top:4px">Continuar de onde parou</h2><div class="lista">${rec.map((p) => `<button class="item" data-abrir="${p.id}"><span class="tom">${esc(p.tom)}${p.modo === 'm' ? 'm' : ''}</span><span class="t"><b>${esc(p.titulo)}</b><small>${p.bpm} BPM · ${(p.faixas || []).length} faixa(s) · ${quando(p.atualizado)}</small></span></button>`).join('')}</div>`
-    : `<div class="card" style="margin-top:4px"><b>Comece por aqui</b><p class="mute">O estúdio está vazio porque você ainda não tem músicas aqui. Escolha um caminho:</p>
-    <div class="lista"><button class="ouro" id="ex-criar">Ver uma música de exemplo pronta</button><button id="vai-ajustes">Trazer minhas músicas do Clan Music antigo</button><button id="cantar2">Cantar uma ideia agora</button></div></div>`;
-  return `<header class="topo"><div class="tela"><div class="marca"><i></i>Clan Music Studio</div>
-    <p class="mute">Seu estúdio no celular, sem internet. ${l.length ? `${l.length} projeto${l.length > 1 ? 's' : ''} salvo${l.length > 1 ? 's' : ''} aqui.` : ''}</p>
-    <button class="ouro cta" id="cantar">CANTAR UMA IDEIA</button>
-    <button id="novo" style="width:100%;margin-top:10px">Novo projeto em branco</button></div></header>
-  <main class="tela">${comece}<h2>Seu estúdio</h2><p class="mute peq">As áreas seguem o plano do estúdio. "Pronto" funciona completo; "Parcial" funciona, mas diz o que ainda falta.</p>
-  ${SECOES.map(([n, t]) => `<h3 class="sec"><span class="chip ok">${n}</span> ${esc(t)}</h3><div class="grade">${AREAS.filter((a) => a.sec === n).map((a) => `<button class="area" data-area="${a.id}"><span class="chip ${a.st === 'ok' ? 'ok' : ''}">${a.st === 'ok' ? 'Pronto' : 'Parcial'}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small>${a.falta ? `<small style="color:var(--perigo)">${esc(a.falta)}</small>` : ''}</button>`).join('')}</div>`).join('')}
-  <button id="novid" style="width:100%;margin-top:14px">O que mudou em relação ao Clan Music antigo</button></main>`;
+  const l = await listar(), p = l[0];
+  const painel = p ? `<div class="painel"><div><small>Andamento</small><b>${p.bpm}</b></div><div><small>Compasso</small><b>${esc(p.compasso || '4/4')}</b></div><div><small>Tom</small><b>${esc(p.tom)}${p.modo === 'm' ? 'm' : ''}</b></div></div>` : '';
+  const console_ = p
+    ? `<section class="console" aria-label="Projeto atual"><div class="tit"><div><small class="mute">Projeto atual</small><b>${esc(p.titulo)}</b></div><button data-abrir="${p.id}" style="min-height:40px">Abrir</button></div>${painel}${linhaDoTempo(p)}
+      <button class="cta rec-b" id="cantar">Gravar uma ideia</button><div class="duas" style="margin-top:10px"><button data-abrir-est="${p.id}">Abrir no estúdio</button><button id="novo">Novo projeto</button></div></section>`
+    : `<section class="console" aria-label="Começar"><div class="tit"><div><small class="mute">Estúdio vazio</small><b>Comece por aqui</b></div></div>${linhaDoTempo(null)}
+      <button class="cta rec-b" id="cantar">Gravar uma ideia</button><div class="duas" style="margin-top:10px"><button id="ex-criar">Ver exemplo</button><button id="novo">Novo projeto</button></div>
+      <div class="linha" style="margin-top:10px"><button id="vai-ajustes" style="flex:1">Trazer minhas músicas do Clan Music antigo</button></div></section>`;
+  const area = (a) => `<button class="area" data-area="${a.id}" style="--cor:${COR_SEC[a.sec]}"><span class="ic"><svg viewBox="0 0 24 24">${ICO[a.id] || ''}</svg></span><span class="pt ${a.st === 'ok' ? 'ok' : ''}">${a.st === 'ok' ? 'Pronto' : 'Parcial'}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small>${a.st === 'ok' ? '' : `<small style="color:#E8B64A">${esc(a.falta)}</small>`}</button>`;
+  return `<main class="tela">${console_}
+  <h2>Círculo das quintas</h2>
+  <button class="cardcirc" data-vai="/estudar?aba=campo"><span style="width:132px;flex:0 0 132px">${circulo('C', 'maior')}</span><span class="t"><b>Harmonia ao toque</b><span class="mute peq">Escolha um tom e veja a escala, o campo harmônico, os acordes no violão e no teclado, e ouça cada um.</span></span></button>
+  <h2>Seu estúdio</h2><p class="mute peq">Cada módulo segue o plano do estúdio. "Pronto" funciona completo; "Parcial" funciona e diz o que falta.</p>
+  ${SECOES.map(([n, t]) => `<h3 class="sec" style="color:${COR_SEC[n]}"><span class="chip">${n}</span> ${esc(t)}</h3><div class="grade">${AREAS.filter((a) => a.sec === n).map(area).join('')}</div>`).join('')}
+  <button id="novid" style="width:100%;margin-top:16px">O que mudou em relação ao Clan Music antigo</button></main>`;
 }
 
 export async function biblioteca() {
@@ -93,6 +125,8 @@ export async function ajustes() {
 
 export function ligar(tela, ctx) {
   const ir = ctx.ir;
+  document.querySelectorAll('[data-vai]').forEach((b) => (b.onclick = () => ir(b.dataset.vai)));
+  document.querySelectorAll('[data-abrir-est]').forEach((b) => (b.onclick = () => ir('/estudio/' + b.dataset.abrirEst)));
   const cantar = $('#cantar'); if (cantar) cantar.onclick = () => ir('/gravar');
   const c2 = $('#cantar2'); if (c2) c2.onclick = () => ir('/gravar');
   const va = $('#vai-ajustes'); if (va) va.onclick = () => ir('/ajustes');

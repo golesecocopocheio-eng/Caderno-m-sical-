@@ -56,7 +56,7 @@ function desenharOnda() {
   if (c.width !== Math.round(r.width * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
   const g = c.getContext('2d'), w = c.width, h = c.height; g.clearRect(0, 0, w, h);
   const larg = 3 * dpr, gap = 2 * dpr, n = Math.floor(w / (larg + gap)), v = barras.slice(-n);
-  g.fillStyle = '#F5C242'; v.forEach((a, i) => { const bh = Math.max(2 * dpr, a * h * .95); g.globalAlpha = .45 + .55 * (i / v.length); g.fillRect(w - (v.length - i) * (larg + gap), (h - bh) / 2, larg, bh); }); g.globalAlpha = 1;
+  g.fillStyle = '#2DE2C4'; v.forEach((a, i) => { const bh = Math.max(2 * dpr, a * h * .95); g.globalAlpha = .45 + .55 * (i / v.length); g.fillRect(w - (v.length - i) * (larg + gap), (h - bh) / 2, larg, bh); }); g.globalAlpha = 1;
 }
 
 async function listarFaixas(p, ctx) {
@@ -156,7 +156,7 @@ async function cortar(p, f, depois) {
   document.body.appendChild(sh);
   const cv = $('#cv', sh), au = new Audio(URL.createObjectURL(m.blob)); let a = 0, z = d;
   const pintar = () => { const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); const g = cv.getContext('2d'), w = cv.width, h = cv.height, bw = w / pk.length;
-    pk.forEach((v, i) => { const t = (i / pk.length) * d, dentro = t >= a && t <= z; g.fillStyle = dentro ? '#F5C242' : '#4a4636'; const bh = Math.max(2, v * h * .95); g.fillRect(i * bw, (h - bh) / 2, Math.max(1, bw - 1), bh); }); };
+    pk.forEach((v, i) => { const t = (i / pk.length) * d, dentro = t >= a && t <= z; g.fillStyle = dentro ? '#2DE2C4' : '#2C4155'; const bh = Math.max(2, v * h * .95); g.fillRect(i * bw, (h - bh) / 2, Math.max(1, bw - 1), bh); }); };
   const mover = () => { a = Math.min(+$('#c0', sh).value, +$('#c1', sh).value - .05); z = Math.max(+$('#c1', sh).value, a + .05); $('#l0', sh).textContent = a.toFixed(1) + 's'; $('#l1', sh).textContent = z.toFixed(1) + 's'; pintar(); };
   $('#c0', sh).oninput = $('#c1', sh).oninput = mover; setTimeout(mover, 0);
   $('#ouv', sh).onclick = () => { au.pause(); au.currentTime = a; au.play(); const t = setInterval(() => { if (au.paused || au.currentTime >= z) { au.pause(); clearInterval(t); } }, 40); };

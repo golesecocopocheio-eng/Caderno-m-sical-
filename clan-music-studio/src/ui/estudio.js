@@ -4,6 +4,7 @@ import { contexto, mmss } from '../audio/wav.js';
 import { carregar, montar, atualizar, duracao, exportar } from '../audio/mix.js';
 import { entregar } from '../dados/entregar.js';
 import { paraMp3 } from '../audio/mp3.js';
+import { picosOnda } from '../master/dsp.js';
 import { FX_PADRAO } from '../audio/efeitos.js';
 
 let E = null; // estado do estúdio aberto
@@ -15,6 +16,8 @@ export async function telaEscolher() {
   return `<main class="tela"><h1>Estúdio</h1><p class="mute">Ouça todas as faixas juntas, ajuste volume e posição de cada uma e feche a mixagem.</p>
   ${l.length ? `<div class="lista" style="margin-top:12px">${l.map((p) => `<button class="item" data-es="${p.id}"><span class="t"><b>${esc(p.titulo)}</b><small>${p.faixas.length} faixa(s)</small></span></button>`).join('')}</div>` : '<div class="vazio"><p><b>Nenhum projeto com faixas.</b></p><p>Grave uma ideia ou importe um áudio primeiro.</p></div>'}</main>`;
 }
+const CORES = { voz: '#FF6B6B', cantarolar: '#FF6B6B', violao: '#FFB84D', guitarra: '#4DC3FF', instrumento: '#4DC3FF', baixo: '#7BE35A', teclado: '#C58CFF', bateria: '#FF7AC6', percussao: '#FF7AC6' };
+const corFaixa = (f) => CORES[f.inst] || CORES[String(f.nome || f.name || '').split(/[ (]/)[0].toLowerCase()] || '#8DA2B3';
 export async function telaEstudio(id) {
   const p = await obter(id);
   if (!p) return '<main class="tela"><div class="vazio"><p><b>Não achei esse projeto.</b></p><button id="voltar">Voltar</button></div></main>';
@@ -33,7 +36,8 @@ export async function ligarEstudio(ctx, p) {
   box.innerHTML = `<div class="card" style="flex-direction:row;align-items:center;gap:10px"><button class="ouro" id="pl" style="min-width:120px">▶ Tocar</button><button id="pa" aria-label="Voltar ao início">⏮</button><b id="tp" style="margin-left:auto">0:00 / ${mmss(total())}</b></div>
   <input type="range" id="sk" min="0" max="1000" value="0" aria-label="Posição" style="width:100%;margin:10px 0">
   <label class="linha"><span>Volume geral</span><input type="range" id="mv" min="0" max="150" value="100" aria-label="Volume geral"></label>
-  <h2>Faixas (${fx.length})</h2><div class="lista" id="tr">${fx.map((x) => `<div class="item" style="flex-direction:column;align-items:stretch;gap:8px" data-f="${x.f.id}"><div style="display:flex;gap:8px;align-items:center"><span class="t"><b>${esc(x.f.name || x.f.nome || 'Faixa')}</b><small>${esc(x.f.inst || '')} · ${mmss(x.buf.duration)}</small></span><button data-m aria-pressed="${!!x.f.mute}" style="margin-left:auto;min-width:48px" aria-label="Silenciar">M</button><button data-s aria-pressed="${!!x.f.solo}" style="min-width:48px" aria-label="Solo">S</button></div>
+  <h2>Faixas (${fx.length})</h2><div class="lista" id="tr">${fx.map((x) => `<div class="item" style="flex-direction:column;align-items:stretch;gap:8px;border-left:5px solid ${corFaixa(x.f)}" data-f="${x.f.id}"><div style="display:flex;gap:8px;align-items:center"><span class="t"><b>${esc(x.f.name || x.f.nome || 'Faixa')}</b><small>${esc(x.f.inst || '')} · ${mmss(x.buf.duration)}</small></span><button data-m aria-pressed="${!!x.f.mute}" style="margin-left:auto;min-width:48px" aria-label="Silenciar">M</button><button data-s aria-pressed="${!!x.f.solo}" style="min-width:48px" aria-label="Solo">S</button></div>
+    <div class="clipe"><canvas data-w></canvas><i class="ph"></i></div>
     <button data-fxb aria-expanded="false" style="min-height:44px">Efeitos${x.f.fx && (x.f.fx.g || x.f.fx.m || x.f.fx.a || x.f.fx.comp || x.f.fx.rev || x.f.fx.del) ? ' ●' : ''}</button>
     <div data-fxp hidden class="card" style="gap:6px">${[['g', 'Graves', -12, 12, 0.5], ['m', 'Médios', -12, 12, 0.5], ['a', 'Agudos', -12, 12, 0.5], ['comp', 'Compressor', 0, 3, 1], ['rev', 'Reverb', 0, 1, 0.05], ['del', 'Delay (eco)', 0, 1, 0.05]].map(([k, n, mi, ma, st]) => `<label class="linha"><span>${n}</span><input type="range" data-fx="${k}" min="${mi}" max="${ma}" step="${st}" value="${(x.f.fx && x.f.fx[k]) || 0}" aria-label="${n}"></label>`).join('')}<button data-fxz style="min-height:40px">Zerar efeitos desta faixa</button></div>
     <label class="linha"><span>Volume</span><input type="range" data-v min="0" max="150" value="${Math.round((x.f.vol == null ? 1 : x.f.vol) * 100)}" aria-label="Volume da faixa"></label>
@@ -42,9 +46,13 @@ export async function ligarEstudio(ctx, p) {
   <h2>Fechar a mixagem</h2><label class="linha"><input type="checkbox" id="nm" checked style="width:24px;min-height:24px"> <span>Normalizar o volume final</span></label>
   <button class="ouro cta" id="ex" style="margin-top:10px">Exportar mixagem (WAV)</button>
   <div class="linha" style="margin-top:8px"><select id="kb" aria-label="Qualidade do MP3"><option value="128">MP3 128 kbps</option><option value="192" selected>MP3 192 kbps</option><option value="320">MP3 320 kbps</option></select><button id="ex3" style="flex:1">Exportar MP3</button></div><p class="mute peq" id="exm">O arquivo sai em WAV, sem perda de qualidade. As faixas originais não são alteradas.</p>`;
+  const desenharClipes = () => { const T = total(); document.querySelectorAll('[data-f]').forEach((it) => { const x = E.fx.find((y) => y.f.id === it.dataset.f), cv = it.querySelector('canvas[data-w]'); if (!x || !cv) return; const cor = corFaixa(x.f), d = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 320, h = 64; cv.width = Math.round(w * d); cv.height = h * d; const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.04)'; c.fillRect(0, 0, w, h);
+    const x0 = Math.max(0, ((x.f.off || 0) / 1000 / T) * w), wc = Math.max(4, (x.buf.duration / T) * w); c.fillStyle = cor; c.beginPath(); c.roundRect ? c.roundRect(x0, 3, Math.min(wc, w - x0), h - 6, 6) : c.rect(x0, 3, Math.min(wc, w - x0), h - 6); c.fill();
+    const n = Math.max(8, Math.floor(Math.min(wc, w - x0))), pk = picosOnda([x.buf.getChannelData(0)], n); let m = 0.02; for (const v of pk) m = Math.max(m, v); c.fillStyle = 'rgba(5,12,18,.62)'; for (let i = 0; i < n; i++) { const a = Math.max(1, (pk[i] / m) * (h / 2 - 8)); c.fillRect(x0 + i, h / 2 - a, 1, a * 2); } }); };
+  desenharClipes(); window.addEventListener('resize', desenharClipes);
   if (ctx.q && ctx.q.foco === 'exportar') setTimeout(() => { const e = $('#ex'); if (e) e.scrollIntoView({ block: 'center' }); }, 60);
   const tempo = () => { if (!E) return 0; if (!E.tocando) return E.pos; return Math.min(total(), E.pos + (contexto().currentTime - E.t0)); };
-  const pinta = () => { if (!E) return; const t = tempo(); $('#tp').textContent = mmss(t) + ' / ' + mmss(total()); $('#sk').value = Math.round(t / total() * 1000); if (E.tocando) { if (t >= total()) { E.pos = 0; parar(); $('#tp').textContent = '0:00 / ' + mmss(total()); $('#sk').value = 0; return; } E.raf = requestAnimationFrame(pinta); } };
+  const pinta = () => { if (!E) return; const t = tempo(); $('#tp').textContent = mmss(t) + ' / ' + mmss(total()); $('#sk').value = Math.round(t / total() * 1000); document.querySelectorAll('.ph').forEach((e) => { e.style.left = (t / total() * 100) + '%'; }); if (E.tocando) { if (t >= total()) { E.pos = 0; parar(); $('#tp').textContent = '0:00 / ' + mmss(total()); $('#sk').value = 0; return; } E.raf = requestAnimationFrame(pinta); } };
   const tocar = async (de) => { const ac = contexto(); if (ac.state === 'suspended') await ac.resume(); if (E.m) E.m.fim(); E.m = montar(ac, E.fx, E.mestre, de, E.p.bpm || 100); E.pos = de; E.t0 = E.m.t0; E.tocando = true; $('#pl').textContent = '⏸ Pausar'; cancelAnimationFrame(E.raf); pinta(); };
   $('#pl').onclick = async () => { if (E.tocando) { E.pos = tempo(); parar(); } else await tocar(E.pos >= total() ? 0 : E.pos); };
   $('#pa').onclick = async () => { const t = E.tocando; parar(); E.pos = 0; $('#sk').value = 0; $('#tp').textContent = '0:00 / ' + mmss(total()); if (t) await tocar(0); };

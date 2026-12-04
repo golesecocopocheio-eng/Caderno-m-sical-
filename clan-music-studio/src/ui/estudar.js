@@ -1,9 +1,12 @@
 import { $, esc, aviso } from './util.js';
 import { contexto } from '../audio/wav.js';
 import * as T from '../teoria/teoria.js';
+import * as V from './visual.js';
+import * as X from '../teoria/exercicios.js';
 
-const ABAS = [['campo', 'Campo harmônico'], ['cad', 'Cadências'], ['tend', 'Tendências'], ['acorde', 'Acorde'], ['escalas', 'Escalas']];
-const S = { tom: 'C', modo: 'maior', aba: 'campo', raiz: 'C', escala: 'maior' };
+const ABAS = [['campo', 'Campo harmônico'], ['cad', 'Cadências'], ['tend', 'Tendências'], ['acorde', 'Acorde'], ['escalas', 'Escalas'], ['ritmos', 'Ritmos'], ['escola', 'Escola'], ['gloss', 'Glossário']];
+const S = { tom: 'C', modo: 'maior', aba: 'campo', raiz: 'C', escala: 'maior', qual: '', ritmo: 'onedrop' };
+let parar = null, EX = null;
 const RAIZES = ['C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 const b = T.bonito;
 
@@ -29,8 +32,8 @@ const seqBtn = (nomes, rotulo = 'Ouvir') => `<button data-seq="${esc(nomes.join(
 
 function abaCampo(c, t) {
   const rel = T.relativa(S.tom, S.modo), v = T.vizinhos(S.tom, S.modo);
-  return `<div class="card"><b>${esc(b(S.tom))} ${S.modo === 'maior' ? 'maior' : 'menor'}</b><p class="mute peq">Relativo: ${esc(b(rel))}. Dominante (uma quinta acima): ${esc(b(v.dominante))}. Subdominante (uma quinta abaixo): ${esc(b(v.subdominante))}.</p>
-  <p class="peq">Notas da escala: ${T.escala(S.tom, S.modo === 'maior' ? 'maior' : 'menor').map((x) => esc(b(x.n))).join(' · ')}</p></div>
+  return `<div class="card">${V.circulo(S.tom, S.modo)}</div><div class="card" style="margin-top:8px"><b>${esc(b(S.tom))} ${S.modo === 'maior' ? 'maior' : 'menor'}</b><p class="mute peq">Relativo: ${esc(b(rel))}. Dominante (uma quinta acima): ${esc(b(v.dominante))}. Subdominante (uma quinta abaixo): ${esc(b(v.subdominante))}.</p>
+  <p class="peq">Notas da escala: ${T.escala(S.tom, S.modo === 'maior' ? 'maior' : 'menor').map((x) => esc(b(x.n))).join(' · ')}</p>${V.piano(T.escala(S.tom, S.modo === 'maior' ? 'maior' : 'menor').map((x) => x.n), S.tom)}<p class="mute peq">Dourado = tônica. Roxo = outras notas da escala.</p></div>
   <h2>Os 7 acordes do tom</h2><div class="lista">${c.map((a) => `<div class="item" style="flex-direction:column;align-items:stretch;gap:4px"><div style="display:flex;gap:10px;align-items:center"><span class="tom">${esc(a.rom)}</span><span class="t"><b>${esc(b(a.nome))}</b> <small>com sétima: ${esc(b(a.nome7))}</small></span><button data-seq="${esc(a.nome)}" style="margin-left:auto;min-width:60px;min-height:44px">▶</button></div><small class="mute">${esc(a.fn)}: ${esc(T.explicaFuncao(a.fn))}. Notas: ${a.notas.map((n) => esc(b(n))).join(' ')}</small></div>`).join('')}</div>
   <div style="margin-top:10px">${seqBtn(c.map((a) => a.nome), 'Ouvir o campo todo')}</div>
   ${S.modo === 'menor' ? '<p class="mute peq">Este é o menor natural. Na menor harmônica, o V vira maior com sétima (ex.: E7 em Lá menor), que resolve melhor no i.</p>' : ''}
@@ -49,6 +52,7 @@ function abaTend() {
 function abaAcorde() {
   const v = T.variantes(S.raiz), q = S.modo === 'menor' ? 'menor' : 'maior', inv = T.inversoes(S.raiz, 'maior'), onde = T.ondeAparece(S.raiz, 'maior'), ondem = T.ondeAparece(S.raiz, 'menor');
   return `<label class="campo"><span>Acorde (fundamental)</span><select id="rz">${RAIZES.map((r) => `<option ${r === S.raiz ? 'selected' : ''} value="${r}">${esc(b(r))}</option>`).join('')}</select></label>
+  <h2>Como tocar</h2><div class="chips" role="group" aria-label="Tipo de acorde">${[['', 'Maior'], ['m', 'Menor'], ['7', '7'], ['m7', 'm7'], ['maj7', 'maj7']].map(([q, n]) => `<button data-q="${q}" class="${S.qual === q ? 'on' : ''}">${n}</button>`).join('')}</div>${(() => { const vq = v.find((x) => x.cifra === S.raiz + S.qual); return `<div class="card"><b>${esc(b(S.raiz + S.qual))}</b> <span class="mute peq">${vq ? vq.notas.map((n) => esc(b(n))).join(' ') : ''}</span>${vq ? V.piano(vq.notas, S.raiz) : ''}<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px">${V.diagramasDoAcorde(S.raiz, S.qual).map((d) => `<div style="flex:1;min-width:100px;max-width:130px">${d}</div>`).join('')}</div><div style="margin-top:8px"><button data-seq="${esc(S.raiz + S.qual)}" style="min-height:44px">▶ Ouvir ${esc(b(S.raiz + S.qual))}</button></div></div>`; })()}
   <h2>Onde ${esc(b(S.raiz))} aparece</h2><div class="card"><p class="peq"><b>${esc(b(S.raiz))} (maior)</b> é diatônico em: ${onde.map((o) => `${esc(b(o.tom))} (${esc(o.rom)})`).join(', ') || '—'}.</p><p class="peq"><b>${esc(b(S.raiz))}m (menor)</b> é diatônico em: ${ondem.map((o) => `${esc(b(o.tom))} (${esc(o.rom)})`).join(', ') || '—'}.</p></div>
   <h2>Variantes</h2><div class="lista">${v.map((x) => `<div class="item" style="flex-direction:column;align-items:stretch;gap:2px"><div style="display:flex;gap:10px;align-items:center"><span class="t"><b>${esc(b(x.cifra))}</b> <small>${esc(x.nome)}</small></span><button data-seq="${esc(x.cifra)}" style="margin-left:auto;min-width:60px;min-height:44px">▶</button></div><small class="mute">Notas: ${x.notas.map((n) => esc(b(n))).join(' ')}</small><small class="mute">${esc(x.uso)}</small></div>`).join('')}</div>
   <h2>Inversões (baixo diferente)</h2><div class="lista">${inv.map((x) => `<div class="card"><b>${esc(b(x[0]))}</b> <span class="mute peq">${esc(x[1])}</span><p class="mute peq">${esc(x[2])}</p></div>`).join('')}</div>`;
@@ -56,21 +60,54 @@ function abaAcorde() {
 function abaEscalas() {
   const k = Object.keys(T.ESCALAS), e = T.escala(S.tom, S.escala);
   return `<label class="campo"><span>Escala ou modo</span><select id="es-t">${k.map((x) => `<option value="${x}" ${x === S.escala ? 'selected' : ''}>${esc(T.ESCALAS[x].nome)}</option>`).join('')}</select></label>
-  <div class="card"><b>${esc(b(S.tom))} — ${esc(T.ESCALAS[S.escala].nome)}</b><p style="font-size:20px;margin:6px 0">${e.map((x) => esc(b(x.n))).join(' · ')}</p><p class="mute peq">${esc(T.ESCALAS[S.escala].dica)}</p><div><button data-seq="${esc(e.map((x) => x.n).join('|'))}" data-linha="1" style="min-height:44px">▶ Ouvir a escala</button></div></div>
+  <div class="card"><b>${esc(b(S.tom))} — ${esc(T.ESCALAS[S.escala].nome)}</b><p style="font-size:20px;margin:6px 0">${e.map((x) => esc(b(x.n))).join(' · ')}</p><p class="mute peq">${esc(T.ESCALAS[S.escala].dica)}</p>${V.piano(e.map((x) => x.n), S.tom)}<p class="mute peq">Braço do violão (rolagem para o lado):</p>${V.braco(e.map((x) => x.n), S.tom)}<div><button data-seq="${esc(e.map((x) => x.n).join('|'))}" data-linha="1" style="min-height:44px">▶ Ouvir a escala</button></div></div>
   <h2>Para melodia</h2><div class="card"><p class="peq">• Sobre acordes <b>maiores</b>, use a escala maior ou a pentatônica maior do mesmo tom.</p><p class="peq">• Sobre acordes <b>menores</b>, a pentatônica menor funciona quase sempre.</p><p class="peq">• Notas do acorde (fundamental, terça, quinta) nas sílabas fortes dão firmeza; notas de passagem nas fracas dão movimento.</p><p class="peq">• Terminar a frase na fundamental dá repouso; na quinta ou na terça, suspense.</p><p class="peq">• Saltos grandes pedem volta por grau conjunto (passo a passo).</p></div>
   <h2>Intervalos (a distância entre duas notas)</h2><div class="card"><p class="peq">2ª menor (1 semitom) tensa · 2ª maior (2) passo · 3ª menor (3) triste · 3ª maior (4) alegre · 4ª justa (5) aberta · trítono (6) instável · 5ª justa (7) firme · 6ª menor (8) · 6ª maior (9) doce · 7ª menor (10) bluesy · 7ª maior (11) tensa · oitava (12).</p></div>`;
 }
+function abaRitmos() {
+  const r = V.RITMOS.find((x) => x.id === S.ritmo) || V.RITMOS[0];
+  return `<p class="mute">Grade de 1 compasso em 16 passos (4 tempos, cada tempo dividido em 4). Toque para ouvir.</p><label class="campo"><span>Ritmo</span><select id="rt">${V.RITMOS.map((x) => `<option value="${x.id}" ${x.id === r.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label><div class="card">${V.grade(r)}<p class="peq">${esc(r.txt)}</p><p class="mute peq">Andamento de referência: ${r.bpm} BPM.</p><button id="rt-p" style="min-height:44px">▶ Ouvir 4 compassos</button></div>`;
+}
+function abaGloss() { return `<p class="mute">Termos usados no app, em português simples.</p><div class="lista">${V.GLOSSARIO.map(([t, d]) => `<div class="card"><b>${esc(t)}</b><p class="peq">${esc(d)}</p></div>`).join('')}</div>`; }
+// ---- Escola: exercícios com pontuação e níveis
+function abaEscola() {
+  const st = X.carregar(), nv = X.nivelDe(st.pontos), dif = X.maisDificil(st);
+  if (EX && EX.q) return pergunta(st, nv);
+  if (EX && EX.fim) return `<div class="card"><b>Fim da sessão</b><p>Você acertou <b>${EX.certas} de ${EX.n}</b> (${Math.round((EX.certas / EX.n) * 100)}%).</p><p class="mute peq">${EX.certas === EX.n ? 'Perfeito! Suba de nível praticando mais.' : 'Os erros voltam nas próximas sessões do mesmo tipo.'}</p><button class="ouro" data-ex="${EX.tipo}">Repetir ${esc(X.TIPOS.find((x) => x.id === EX.tipo).nome)}</button> <button data-ex="menu">Voltar ao menu</button></div>`;
+  const pc = st.total ? Math.round((st.acertos / st.total) * 100) : 0;
+  return `<div class="card"><b>Nível ${nv} de 4</b> <span class="mute peq">${st.pontos} pontos · ${st.acertos}/${st.total} acertos (${pc}%)</span><progress max="150" value="${st.pontos % 150}" style="width:100%"></progress><p class="mute peq">Cada acerto vale 10 pontos. A cada 150 pontos sobe o nível: o nível 1 usa só tons fáceis, o 4 usa todos os acordes e intervalos.</p></div>
+  ${dif ? `<div class="card" style="margin-top:8px"><b>Treinar o que você mais erra</b><p class="peq">${esc(X.TIPOS.find((x) => x.id === dif).nome)} (${Math.round((st.tipos[dif].a / st.tipos[dif].t) * 100)}% de acertos)</p><button class="ouro" data-ex="${dif}">Treinar agora</button></div>` : ''}
+  <h2>Módulos (10 perguntas cada)</h2><div class="lista">${X.TIPOS.map((t) => { const q = st.tipos[t.id]; return `<button class="item" data-ex="${t.id}"><span class="t"><b>${esc(t.nome)}</b><small>${esc(t.desc)}${q ? ` · ${q.a}/${q.t} acertos` : ''}</small></span></button>`; }).join('')}</div><p class="mute peq">O histórico fica guardado neste aparelho.</p>`;
+}
+function pergunta(st, nv) {
+  const q = EX.q; return `<p class="mute peq">Pergunta ${EX.i + 1} de ${EX.n} · acertos: ${EX.certas}</p><div class="card"><b style="font-size:18px">${esc(q.pergunta)}</b>${q.som ? `<div style="margin-top:8px"><button data-ex-som="1" style="min-height:48px">▶ ${esc(q.tocarLabel || 'Ouvir')}</button></div>` : ''}</div><div class="lista" style="margin-top:8px">${q.opcoes.map((o, i) => `<button class="item" data-op="${i}" ${EX.resp != null ? 'disabled' : ''} style="${EX.resp != null ? (o.ok ? 'border-color:#4ade80' : i === EX.resp ? 'border-color:var(--perigo)' : '') : ''}"><span class="t"><b>${esc(o.txt)}</b></span></button>`).join('')}</div>${EX.resp != null ? `<div class="card" style="margin-top:8px"><b>${q.opcoes[EX.resp].ok ? 'Certo!' : 'Não foi dessa vez.'}</b><p class="peq">${esc(q.explica)}</p><button class="ouro" data-ex="prox">${EX.i + 1 >= EX.n ? 'Ver resultado' : 'Próxima'}</button></div>` : ''}<button data-ex="menu" style="margin-top:10px">Sair da sessão</button>`;
+}
+function ligaEscola() {
+  document.querySelectorAll('[data-ex]').forEach((x) => (x.onclick = () => {
+    const k = x.dataset.ex; const st = X.carregar(), nv = X.nivelDe(st.pontos);
+    if (k === 'menu') { EX = null; return desenha(); }
+    if (k === 'prox') { EX.i++; EX.resp = null; if (EX.i >= EX.n) { const f = { fim: true, tipo: EX.tipo, certas: EX.certas, n: EX.n }; st.historico.push({ t: Date.now(), tipo: EX.tipo, a: EX.certas, n: EX.n }); st.historico = st.historico.slice(-60); X.salvar(st); EX = f; } else EX.q = X.gerar(EX.tipo, nv); return desenha(); }
+    EX = { tipo: k, i: 0, n: 10, certas: 0, resp: null, q: X.gerar(k, nv) }; desenha();
+  }));
+  document.querySelectorAll('[data-op]').forEach((x) => (x.onclick = () => { if (EX.resp != null) return; const i = +x.dataset.op, ok = EX.q.opcoes[i].ok, st = X.carregar(); EX.resp = i; if (ok) EX.certas++; X.registrar(st, EX.tipo, ok); X.salvar(st); desenha(); }));
+  const sm = document.querySelector('[data-ex-som]'); if (sm) { sm.onclick = () => tocar(EX.q.som); }
+}
 function desenha() {
-  const mod = S.aba === 'escalas' ? '' : `<div class="duas" style="margin-bottom:10px"><label class="campo"><span>Tom</span><select id="tm">${(S.modo === 'maior' ? T.TONICAS : T.TONICAS_MENOR).map((x) => `<option value="${x}" ${x === S.tom ? 'selected' : ''}>${esc(b(x))}</option>`).join('')}</select></label><label class="campo"><span>Modo</span><select id="md"><option value="maior" ${S.modo === 'maior' ? 'selected' : ''}>Maior</option><option value="menor" ${S.modo === 'menor' ? 'selected' : ''}>Menor</option></select></label></div>`;
+  const mod = ['escalas', 'ritmos', 'escola', 'gloss'].includes(S.aba) ? '' : `<div class="duas" style="margin-bottom:10px"><label class="campo"><span>Tom</span><select id="tm">${(S.modo === 'maior' ? T.TONICAS : T.TONICAS_MENOR).map((x) => `<option value="${x}" ${x === S.tom ? 'selected' : ''}>${esc(b(x))}</option>`).join('')}</select></label><label class="campo"><span>Modo</span><select id="md"><option value="maior" ${S.modo === 'maior' ? 'selected' : ''}>Maior</option><option value="menor" ${S.modo === 'menor' ? 'selected' : ''}>Menor</option></select></label></div>`;
   const tomSel = S.aba === 'escalas' ? `<label class="campo"><span>Tônica</span><select id="tm">${RAIZES.map((x) => `<option value="${x}" ${x === S.tom ? 'selected' : ''}>${esc(b(x))}</option>`).join('')}</select></label>` : '';
   const c = T.campo(S.tom, S.modo);
-  $('#es').innerHTML = `<div class="duas" role="tablist" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px">${ABAS.map(([k, n]) => `<button role="tab" data-ab="${k}" aria-pressed="${S.aba === k}" style="min-height:44px">${n}</button>`).join('')}</div>${mod}${tomSel}<div id="corpo">${({ campo: () => abaCampo(c), cad: abaCad, tend: abaTend, acorde: abaAcorde, escalas: abaEscalas }[S.aba])()}</div>`;
+  $('#es').innerHTML = `<div class="duas" role="tablist" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px">${ABAS.map(([k, n]) => `<button role="tab" data-ab="${k}" aria-pressed="${S.aba === k}" style="min-height:44px">${n}</button>`).join('')}</div>${mod}${tomSel}<div id="corpo">${({ campo: () => abaCampo(c), cad: abaCad, tend: abaTend, acorde: abaAcorde, escalas: abaEscalas, ritmos: abaRitmos, escola: abaEscola, gloss: abaGloss }[S.aba])()}</div>`;
   document.querySelectorAll('[data-ab]').forEach((x) => (x.onclick = () => { S.aba = x.dataset.ab; if (S.aba === 'acorde') S.raiz = RAIZES.includes(S.tom) ? S.tom : S.raiz; desenha(); }));
   const tm = $('#tm'); if (tm) tm.onchange = () => { S.tom = tm.value; if (S.aba === 'acorde') S.raiz = S.tom; desenha(); };
   const md = $('#md'); if (md) md.onchange = () => { S.modo = md.value; S.tom = S.modo === 'maior' ? (T.TONICAS.includes(S.tom) ? S.tom : T.TONICAS.find((x) => T.lerNome(x).pc === T.lerNome(S.tom).pc) || 'C') : (T.TONICAS_MENOR.find((x) => T.lerNome(x).pc === T.lerNome(S.tom).pc) || 'A'); desenha(); };
   const rz = $('#rz'); if (rz) rz.onchange = () => { S.raiz = rz.value; desenha(); };
+  document.querySelectorAll('[data-ct]').forEach((x) => (x.onclick = () => { const [m, n] = x.dataset.ct.split(':'); S.modo = m === 'M' ? 'maior' : 'menor'; S.tom = n; desenha(); }));
+  document.querySelectorAll('[data-q]').forEach((x) => (x.onclick = () => { S.qual = x.dataset.q; desenha(); }));
+  const rt = $('#rt'); if (rt) rt.onchange = () => { S.ritmo = rt.value; desenha(); };
+  const rp = $('#rt-p'); if (rp) rp.onclick = () => { const ac = contexto(); if (ac.state === 'suspended') ac.resume(); if (parar) parar(); parar = V.tocarRitmo(ac, V.RITMOS.find((x) => x.id === S.ritmo)); };
+  if (S.aba === 'escola') ligaEscola();
   const et = $('#es-t'); if (et) et.onchange = () => { S.escala = et.value; desenha(); };
   document.querySelectorAll('[data-seq]').forEach((x) => (x.onclick = () => { const ns = x.dataset.seq.split('|'); if (x.dataset.linha) tocar(ns.map((n) => [n])); else tocar(ns.map(notasDe).filter((l) => l.length)); }));
   document.querySelectorAll('[data-cp]').forEach((x) => (x.onclick = async () => { try { await navigator.clipboard.writeText(x.dataset.cp); aviso('Cifra copiada. Cole no campo de cifra do projeto.'); } catch (e) { aviso('Não deu para copiar: ' + x.dataset.cp); } }));
 }
-export function ligar(ctx) { S.aba = 'campo'; desenha(); }
+export function ligar(ctx) { S.aba = ABAS.some((a) => a[0] === (ctx.q && ctx.q.aba)) ? ctx.q.aba : 'campo'; EX = null; desenha(); }

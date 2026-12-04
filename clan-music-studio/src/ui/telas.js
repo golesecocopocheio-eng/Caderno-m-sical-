@@ -7,19 +7,25 @@ import { lerCmbk, bancoAntigoExiste, lerBancoAntigo, separar, importar } from '.
 const NOTAS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
 // As 10 áreas do plano. "etapa" diz quando cada uma chega; só o que está pronto abre.
+export const SECOES = [
+  [1, 'Estúdio multipista'], [2, 'Correção de tempo'], [3, 'BPM e compasso'], [4, 'Harmonia e círculo das quintas'], [5, 'Composição e progressões'], [6, 'Escola de música'], [7, 'Produtor musical'], [8, 'Mixagem e masterização'], [9, 'Projetos'],
+];
+// st: 'ok' = funciona completo para o que promete; 'parcial' = funciona, mas falta algo (veja "falta")
 export const AREAS = [
-  { id: 'gravar', n: 'Gravar voz', d: 'Cantar e cantarolar', etapa: 3, rota: '/gravar' },
-  { id: 'compor', n: 'Compositor', d: 'Ideias e versões da letra', etapa: 7, rota: '/compor' },
-  { id: 'analise', n: 'Notas, acordes e BPM', d: 'Descobrir o que você tocou', etapa: 4, rota: '/analise' },
-  { id: 'letras', n: 'Letras e sugestões', d: 'Rimas e caminhos', etapa: 7, rota: '/compor?aba=rimas' },
-  { id: 'banda', n: 'Minha Banda IA', d: 'Baixo, bateria, guitarra, violão e teclado', etapa: 6, rota: '/banda' },
-  { id: 'arranjo', n: 'Arranjador', d: 'Estrutura da música', etapa: 6, rota: '/compor?aba=estrutura' },
-  { id: 'estudar', n: 'Estudar harmonia', d: 'Campo harmônico, cadências e escalas', etapa: 9, rota: '/estudar' },
-  { id: 'acertar', n: 'Acertar faixas', d: 'Tirar chiado, igualar volume e tempo', etapa: 9, rota: '/acertar' },
-  { id: 'estudio', n: 'Estúdio', d: 'Várias pistas juntas', etapa: 5, rota: '/estudio' },
-  { id: 'separar', n: 'Separar instrumentos', d: 'Voz e acompanhamento', etapa: 8, rota: '/separar' },
-  { id: 'mix', n: 'Mixagem e exportar', d: 'Fechar e compartilhar', etapa: 5, rota: '/estudio?foco=exportar' },
-  { id: 'biblioteca', n: 'Biblioteca', d: 'Seus projetos', etapa: 1, rota: '/biblioteca' },
+  { id: 'gravar', sec: 1, n: 'Gravar', d: 'Voz, violão, cantarolar e importar áudio', st: 'ok', falta: '', etapa: 3, rota: '/gravar' },
+  { id: 'estudio', sec: 1, n: 'Estúdio', d: 'Várias faixas: volume, lado, solo, mudo, tempo', st: 'parcial', falta: 'Falta copiar e mover trechos, zoom na onda e efeitos por faixa.', etapa: 5, rota: '/estudio' },
+  { id: 'separar', sec: 1, n: 'Separar instrumentos', d: 'Tirar a voz, isolar graves, batida e harmonia', st: 'ok', falta: '', etapa: 8, rota: '/separar' },
+  { id: 'acertar', sec: 2, n: 'Acertar faixas', d: 'Chiado, volume, andamento, atraso e ajuste fino', st: 'parcial', falta: 'Falta quantizar por batida e corrigir só um trecho escolhido.', etapa: 9, rota: '/acertar' },
+  { id: 'analise', sec: 3, n: 'BPM, notas e acordes', d: 'Descobrir andamento, tom, acordes e melodia', st: 'parcial', falta: 'Falta metrônomo e compassos 3/4 e 6/8.', etapa: 4, rota: '/analise' },
+  { id: 'estudar', sec: 4, n: 'Harmonia', d: 'Círculo das quintas, campo harmônico, acordes no violão e teclado', st: 'ok', falta: '', etapa: 9, rota: '/estudar' },
+  { id: 'compor', sec: 5, n: 'Compositor', d: 'Letra, refrão, ponte e versões', st: 'parcial', falta: 'Segue regras, não é uma IA que escreve como gente.', etapa: 7, rota: '/compor' },
+  { id: 'letras', sec: 5, n: 'Rimas e sugestões', d: 'Rimas e caminhos para o verso', st: 'ok', falta: '', etapa: 7, rota: '/compor?aba=rimas' },
+  { id: 'arranjo', sec: 5, n: 'Arranjador e progressões', d: 'Estrutura da música e acordes por estilo', st: 'parcial', falta: 'Falta salvar progressões favoritas.', etapa: 6, rota: '/compor?aba=estrutura' },
+  { id: 'escola', sec: 6, n: 'Escola de música', d: 'Exercícios, ouvido, pontuação e níveis', st: 'ok', falta: '', etapa: 9, rota: '/estudar?aba=escola' },
+  { id: 'banda', sec: 7, n: 'Minha Banda IA', d: 'Baixo, bateria, guitarra, violão e teclado nos seus acordes', st: 'parcial', falta: 'Instrumentos sintetizados (soam eletrônicos) e regras, não IA de verdade.', etapa: 6, rota: '/banda' },
+  { id: 'masterizar', sec: 8, n: 'Masterizar', d: 'Equalizador, compressor, chiado, volume final, limitador', st: 'parcial', falta: 'Falta reverb, delay, gate e MP3.', etapa: 9, rota: '/masterizar' },
+  { id: 'mix', sec: 8, n: 'Mixagem e exportar', d: 'Fechar a mix e compartilhar em WAV', st: 'parcial', falta: 'Só WAV (sem MP3) e sem salvar várias versões da mix.', etapa: 5, rota: '/estudio?foco=exportar' },
+  { id: 'biblioteca', sec: 9, n: 'Biblioteca', d: 'Seus projetos, cópia de segurança, importar do app antigo', st: 'ok', falta: '', etapa: 1, rota: '/biblioteca' },
 ];
 
 export async function inicio() {
@@ -31,9 +37,9 @@ export async function inicio() {
     <p class="mute">Seu estúdio no celular, sem internet. ${l.length ? `${l.length} projeto${l.length > 1 ? 's' : ''} salvo${l.length > 1 ? 's' : ''} aqui.` : ''}</p>
     <button class="ouro cta" id="cantar">CANTAR UMA IDEIA</button>
     <button id="novo" style="width:100%;margin-top:10px">Novo projeto em branco</button></div></header>
-  <main class="tela">${comece}<h2>O que dá para fazer</h2><p class="mute peq">Toque numa área, escolha a música e ela abre.</p><div class="grade">
-  ${AREAS.map((a, i) => `<button class="area" data-area="${a.id}"><span class="chip ok">${i + 1}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small></button>`).join('')}
-  </div><button id="novid" style="width:100%;margin-top:14px">O que mudou em relação ao Clan Music antigo</button></main>`;
+  <main class="tela">${comece}<h2>Seu estúdio</h2><p class="mute peq">As áreas seguem o plano do estúdio. "Pronto" funciona completo; "Parcial" funciona, mas diz o que ainda falta.</p>
+  ${SECOES.map(([n, t]) => `<h3 class="sec"><span class="chip ok">${n}</span> ${esc(t)}</h3><div class="grade">${AREAS.filter((a) => a.sec === n).map((a) => `<button class="area" data-area="${a.id}"><span class="chip ${a.st === 'ok' ? 'ok' : ''}">${a.st === 'ok' ? 'Pronto' : 'Parcial'}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small>${a.falta ? `<small style="color:var(--perigo)">${esc(a.falta)}</small>` : ''}</button>`).join('')}</div>`).join('')}
+  <button id="novid" style="width:100%;margin-top:14px">O que mudou em relação ao Clan Music antigo</button></main>`;
 }
 
 export async function biblioteca() {
@@ -58,6 +64,7 @@ export async function projeto(id) {
   <div class="duas" style="margin-top:6px"><button class="ouro" id="gnp">Gravar</button><button id="anp">Analisar</button></div>
   <div class="duas" style="margin-top:8px"><button id="esp">Abrir no estúdio</button><button id="bdp">Minha banda</button></div>
   <button id="acp" style="width:100%;margin-top:8px">Acertar faixas (chiado, volume e tempo)</button>
+  <button id="msp" style="width:100%;margin-top:8px">Masterizar (equalizador, compressor, volume final)</button>
   <button id="cpp" style="width:100%;margin-top:8px">Compositor</button>
   ${(p.faixas || []).length ? `<h2>Faixas (${p.faixas.length})</h2><div class="lista">${p.faixas.map((f) => `<div class="item"><span class="t"><b>${esc(f.name || f.nome || 'Faixa')}</b><small>${esc(f.inst || f.tipo || '')}</small><audio data-m="${esc(f.midiaId || '')}" controls preload="none" style="width:100%;margin-top:6px"></audio></span></div>`).join('')}</div>` : ''}
   <label class="campo"><span>Notas</span><textarea id="no" rows="4" placeholder="Ideias, acordes, referências">${esc(p.notas)}</textarea></label>
@@ -104,6 +111,7 @@ export function ligar(tela, ctx) {
     const gravar = debounce(async () => { p.titulo = $('#ti').value.trim() || 'Sem título'; p.bpm = Math.max(40, Math.min(220, +$('#bp').value || 90)); p.tom = $('#to').value; p.modo = $('#mo').value; p.artista = $('#ar').value.trim(); p.letra = $('#le').value; p.cifra = $('#ci').value; if ($('#ou')) p.ouvido = $('#ou').value; p.notas = $('#no').value; await salvar(p); st.textContent = 'Salvo.'; }, 600);
     ['#ti', '#bp', '#to', '#mo', '#ar', '#le', '#ci', '#ou', '#no'].filter((x) => $(x)).forEach((s) => { const e = $(s); e.oninput = e.onchange = () => { st.textContent = 'Salvando…'; gravar(); }; });
     $('#cpp').onclick = () => { gravar.agora(); setTimeout(() => ir('/compor/' + p.id), 80); };
+    $('#msp').onclick = () => { gravar.agora(); setTimeout(() => ir('/masterizar/' + p.id), 80); };
     $('#acp').onclick = () => { gravar.agora(); setTimeout(() => ir('/acertar/' + p.id), 80); };
     $('#bdp').onclick = () => { gravar.agora(); setTimeout(() => ir('/banda/' + p.id), 80); };
     $('#esp').onclick = () => { gravar.agora(); setTimeout(() => ir('/estudio/' + p.id), 80); };

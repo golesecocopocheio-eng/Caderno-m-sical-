@@ -4,8 +4,8 @@ import * as T from '../teoria/teoria.js';
 import * as V from './visual.js';
 import * as X from '../teoria/exercicios.js';
 
-const ABAS = [['campo', 'Campo harmônico'], ['cad', 'Cadências'], ['tend', 'Tendências'], ['acorde', 'Acorde'], ['escalas', 'Escalas'], ['ritmos', 'Ritmos'], ['escola', 'Escola'], ['fav', 'Favoritas'], ['gloss', 'Glossário']];
-const S = { tom: 'C', modo: 'maior', aba: 'campo', raiz: 'C', escala: 'maior', qual: '', ritmo: 'onedrop' };
+const ABAS = [['campo', 'Campo harmônico'], ['cad', 'Cadências'], ['tend', 'Tendências'], ['acorde', 'Acorde'], ['escalas', 'Escalas'], ['braco', 'Braço'], ['ritmos', 'Ritmos'], ['escola', 'Escola'], ['fav', 'Favoritas'], ['gloss', 'Glossário']];
+const S = { braRaiz: 'C', braModo: 'escala', braEsc: 'maior', braAc: '', braGraus: false, tom: 'C', modo: 'maior', aba: 'campo', raiz: 'C', escala: 'maior', qual: '', ritmo: 'onedrop' };
 let parar = null, EX = null;
 const RAIZES = ['C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 const b = T.bonito;
@@ -64,6 +64,21 @@ function abaEscalas() {
   <h2>Para melodia</h2><div class="card"><p class="peq">• Sobre acordes <b>maiores</b>, use a escala maior ou a pentatônica maior do mesmo tom.</p><p class="peq">• Sobre acordes <b>menores</b>, a pentatônica menor funciona quase sempre.</p><p class="peq">• Notas do acorde (fundamental, terça, quinta) nas sílabas fortes dão firmeza; notas de passagem nas fracas dão movimento.</p><p class="peq">• Terminar a frase na fundamental dá repouso; na quinta ou na terça, suspense.</p><p class="peq">• Saltos grandes pedem volta por grau conjunto (passo a passo).</p></div>
   <h2>Intervalos (a distância entre duas notas)</h2><div class="card"><p class="peq">2ª menor (1 semitom) tensa · 2ª maior (2) passo · 3ª menor (3) triste · 3ª maior (4) alegre · 4ª justa (5) aberta · trítono (6) instável · 5ª justa (7) firme · 6ª menor (8) · 6ª maior (9) doce · 7ª menor (10) bluesy · 7ª maior (11) tensa · oitava (12).</p></div>`;
 }
+function abaBraco() {
+  const r = S.braRaiz, rpc = T.lerNome(r).pc, vars = T.variantes(r), mapa = new Map(), NOM = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  if (S.braModo === 'natural') ['C', 'D', 'E', 'F', 'G', 'A', 'B'].forEach((n) => mapa.set(T.lerNome(n).pc, n));
+  else if (S.braModo === 'escala') T.escala(r, S.braEsc).forEach((x) => mapa.set(T.lerNome(x.n).pc, x.n));
+  else if (S.braModo === 'acorde') { const v = vars.find((x) => x.nome === S.braAc) || vars[0]; v.notas.forEach((n) => mapa.set(T.lerNome(n).pc, n)); }
+  else NOM.forEach((n, i) => mapa.set(i, i === rpc ? r : n));
+  const sel = (id, ops, atual) => `<select id="${id}">${ops.map(([k, n]) => `<option value="${esc(k)}" ${k === atual ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  const lista = S.braModo === 'escala' ? `<label class="campo"><span>Escala</span>${sel('br-e', Object.entries(T.ESCALAS).map(([k, x]) => [k, x.nome]), S.braEsc)}</label>` : S.braModo === 'acorde' ? `<label class="campo"><span>Acorde</span>${sel('br-a', vars.map((x) => [x.nome, x.nome + ' (' + x.cifra + ')']), (vars.find((x) => x.nome === S.braAc) || vars[0]).nome)}</label>` : '';
+  const nomes = [...mapa.values()];
+  return `<p class="mute">Escolha a nota-raiz e o que mostrar. Cada nota tem a sua cor; a raiz tem borda branca. Deslize para os lados para ver o braço todo.</p>
+  <div class="duas"><label class="campo"><span>Nota-raiz</span>${sel('br-r', RAIZES.map((x) => [x, b(x)]), S.braRaiz)}</label><label class="campo"><span>Mostrar</span>${sel('br-m', [['natural', 'Notas naturais'], ['escala', 'Escala'], ['acorde', 'Acorde'], ['int', 'Intervalos da raiz']], S.braModo)}</label></div>${lista}
+  <div class="chips" style="margin:6px 0"><button data-brg="0" class="${S.braGraus ? '' : 'on'}">Nomes das notas</button><button data-brg="1" class="${S.braGraus ? 'on' : ''}">Graus</button></div>
+  ${V.bracoExplorar(mapa, rpc, S.braGraus)}
+  ${S.braModo === 'acorde' || S.braModo === 'escala' ? `<div class="linha" style="margin-top:10px">${seqBtn(nomes, 'Ouvir as notas')}</div>` : ''}`;
+}
 function abaRitmos() {
   const r = V.RITMOS.find((x) => x.id === S.ritmo) || V.RITMOS[0];
   return `<p class="mute">Grade de 1 compasso em 16 passos (4 tempos, cada tempo dividido em 4). Toque para ouvir.</p><label class="campo"><span>Ritmo</span><select id="rt">${V.RITMOS.map((x) => `<option value="${x.id}" ${x.id === r.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label><div class="card">${V.grade(r)}<p class="peq">${esc(r.txt)}</p><p class="mute peq">Andamento de referência: ${r.bpm} BPM.</p><button id="rt-p" style="min-height:44px">▶ Ouvir 4 compassos</button></div>`;
@@ -97,13 +112,15 @@ function ligaEscola() {
   const sm = document.querySelector('[data-ex-som]'); if (sm) { sm.onclick = () => tocar(EX.q.som); }
 }
 function desenha() {
-  const mod = ['escalas', 'ritmos', 'escola', 'gloss', 'fav'].includes(S.aba) ? '' : `<div class="duas" style="margin-bottom:10px"><label class="campo"><span>Tom</span><select id="tm">${(S.modo === 'maior' ? T.TONICAS : T.TONICAS_MENOR).map((x) => `<option value="${x}" ${x === S.tom ? 'selected' : ''}>${esc(b(x))}</option>`).join('')}</select></label><label class="campo"><span>Modo</span><select id="md"><option value="maior" ${S.modo === 'maior' ? 'selected' : ''}>Maior</option><option value="menor" ${S.modo === 'menor' ? 'selected' : ''}>Menor</option></select></label></div>`;
+  const mod = ['escalas', 'braco', 'ritmos', 'escola', 'gloss', 'fav'].includes(S.aba) ? '' : `<div class="duas" style="margin-bottom:10px"><label class="campo"><span>Tom</span><select id="tm">${(S.modo === 'maior' ? T.TONICAS : T.TONICAS_MENOR).map((x) => `<option value="${x}" ${x === S.tom ? 'selected' : ''}>${esc(b(x))}</option>`).join('')}</select></label><label class="campo"><span>Modo</span><select id="md"><option value="maior" ${S.modo === 'maior' ? 'selected' : ''}>Maior</option><option value="menor" ${S.modo === 'menor' ? 'selected' : ''}>Menor</option></select></label></div>`;
   const tomSel = S.aba === 'escalas' ? `<label class="campo"><span>Tônica</span><select id="tm">${RAIZES.map((x) => `<option value="${x}" ${x === S.tom ? 'selected' : ''}>${esc(b(x))}</option>`).join('')}</select></label>` : '';
   const c = T.campo(S.tom, S.modo);
-  $('#es').innerHTML = `<div class="duas" role="tablist" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px">${ABAS.map(([k, n]) => `<button role="tab" data-ab="${k}" aria-pressed="${S.aba === k}" style="min-height:44px">${n}</button>`).join('')}</div>${mod}${tomSel}<div id="corpo">${({ campo: () => abaCampo(c), cad: abaCad, tend: abaTend, acorde: abaAcorde, escalas: abaEscalas, ritmos: abaRitmos, escola: abaEscola, fav: abaFav, gloss: abaGloss }[S.aba])()}</div>`;
+  $('#es').innerHTML = `<div class="duas" role="tablist" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px">${ABAS.map(([k, n]) => `<button role="tab" data-ab="${k}" aria-pressed="${S.aba === k}" style="min-height:44px">${n}</button>`).join('')}</div>${mod}${tomSel}<div id="corpo">${({ campo: () => abaCampo(c), cad: abaCad, tend: abaTend, acorde: abaAcorde, escalas: abaEscalas, braco: abaBraco, ritmos: abaRitmos, escola: abaEscola, fav: abaFav, gloss: abaGloss }[S.aba])()}</div>`;
   document.querySelectorAll('[data-ab]').forEach((x) => (x.onclick = () => { S.aba = x.dataset.ab; if (S.aba === 'acorde') S.raiz = RAIZES.includes(S.tom) ? S.tom : S.raiz; desenha(); }));
   const tm = $('#tm'); if (tm) tm.onchange = () => { S.tom = tm.value; if (S.aba === 'acorde') S.raiz = S.tom; desenha(); };
   const md = $('#md'); if (md) md.onchange = () => { S.modo = md.value; S.tom = S.modo === 'maior' ? (T.TONICAS.includes(S.tom) ? S.tom : T.TONICAS.find((x) => T.lerNome(x).pc === T.lerNome(S.tom).pc) || 'C') : (T.TONICAS_MENOR.find((x) => T.lerNome(x).pc === T.lerNome(S.tom).pc) || 'A'); desenha(); };
+  const bm = (id, k) => { const el = $(id); if (el) el.onchange = () => { S[k] = el.value; desenha(); }; }; bm('#br-r', 'braRaiz'); bm('#br-m', 'braModo'); bm('#br-e', 'braEsc'); bm('#br-a', 'braAc');
+  document.querySelectorAll('[data-brg]').forEach((x) => (x.onclick = () => { S.braGraus = x.dataset.brg === '1'; desenha(); }));
   const rz = $('#rz'); if (rz) rz.onchange = () => { S.raiz = rz.value; desenha(); };
   document.querySelectorAll('[data-ct]').forEach((x) => (x.onclick = () => { const [m, n] = x.dataset.ct.split(':'); S.modo = m === 'M' ? 'maior' : 'menor'; S.tom = n; desenha(); }));
   document.querySelectorAll('[data-q]').forEach((x) => (x.onclick = () => { S.qual = x.dataset.q; desenha(); }));

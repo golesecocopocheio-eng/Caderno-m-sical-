@@ -20,6 +20,19 @@ export function braco(notas, raiz, trastes = 15) {
   CORDAS.forEach((base, c) => { for (let f = 0; f <= trastes; f++) { const pc = (base + f) % 12; if (!pcs.has(pc)) continue; const x = f === 0 ? ML - 8 : ML + (f - 0.5) * W, y = 6 + SP * (5 - c), nome = notas.find((q) => lerNome(q).pc === pc); s += `<circle cx="${x}" cy="${y}" r="6.8" fill="hsl(${(pc * 30 + 350) % 360} 85% 55%)" stroke="${pc === rpc ? '#fff' : 'none'}" stroke-width="1.6"/><text x="${x}" y="${y + 3}" text-anchor="middle" font-size="7.5" font-weight="700" fill="${PR}">${esc(bonito(nome))}</text>`; } });
   return `<div style="overflow-x:auto">${s}</svg></div>`;
 }
+// braço inteiro (0 a 12) com notas coloridas, para explorar escalas, acordes e intervalos
+const GRAUS12 = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
+export function bracoExplorar(mapa, rpc, graus = false, trastes = 12) { // mapa: Map(pc -> nome da nota)
+  const ML = 30, W = 52, SP = 30, TOP = 16, w = ML + trastes * W + 14, h = TOP + SP * 5 + 44; let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Braço do violão com as notas escolhidas" style="width:100%;min-width:680px;display:block">`;
+  s += `<rect x="${ML}" y="${TOP - 10}" width="${trastes * W}" height="${SP * 5 + 20}" fill="#5a3a22" rx="4"/>`;
+  for (const f of [3, 5, 7, 9, 12]) if (f <= trastes) { const x = ML + (f - 0.5) * W; s += f === 12 ? `<circle cx="${x}" cy="${TOP + SP * 1.5}" r="5" fill="#d9c7a8" opacity=".7"/><circle cx="${x}" cy="${TOP + SP * 3.5}" r="5" fill="#d9c7a8" opacity=".7"/>` : `<circle cx="${x}" cy="${TOP + SP * 2.5}" r="5" fill="#d9c7a8" opacity=".7"/>`; }
+  for (let f = 0; f <= trastes; f++) s += `<line x1="${ML + f * W}" y1="${TOP - 10}" x2="${ML + f * W}" y2="${TOP + SP * 5 + 10}" stroke="${f === 0 ? '#E9F1F7' : '#cfc7b8'}" stroke-width="${f === 0 ? 5 : 2}"/>`;
+  for (let c = 0; c < 6; c++) s += `<line x1="${ML}" y1="${TOP + SP * (5 - c)}" x2="${ML + trastes * W}" y2="${TOP + SP * (5 - c)}" stroke="#e8dcc4" stroke-width="${1 + c * 0.25}" opacity=".85"/>`;
+  CORDAS.forEach((base, c) => { for (let f = 0; f <= trastes; f++) { const pc = (base + f) % 12; if (!mapa.has(pc)) continue; const x = f === 0 ? ML - 14 : ML + (f - 0.5) * W, y = TOP + SP * (5 - c), rot = graus ? GRAUS12[(pc - rpc + 12) % 12] : bonito(mapa.get(pc));
+    s += `<circle cx="${x}" cy="${y}" r="12.5" fill="hsl(${(pc * 30 + 350) % 360} 85% 55%)" stroke="${pc === rpc ? '#fff' : '#0A0F14'}" stroke-width="${pc === rpc ? 2.5 : 1}"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#071018">${esc(rot)}</text>`; } });
+  for (let f = 1; f <= trastes; f++) s += `<text x="${ML + (f - 0.5) * W}" y="${h - 8}" text-anchor="middle" font-size="12" fill="${MU}">${f}</text>`;
+  return `<div style="overflow-x:auto;border-radius:12px">${s}</svg></div>`;
+}
 // ---------- diagramas de acorde (cordas da 6ª para a 1ª; null = não toca, 0 = solta)
 const FORMA_E = { '': [0, 2, 2, 1, 0, 0], m: [0, 2, 2, 0, 0, 0], 7: [0, 2, 0, 1, 0, 0], m7: [0, 2, 0, 0, 0, 0], maj7: [0, 2, 1, 1, 0, 0] };
 const FORMA_A = { '': [null, 0, 2, 2, 2, 0], m: [null, 0, 2, 2, 1, 0], 7: [null, 0, 2, 0, 2, 0], m7: [null, 0, 2, 0, 1, 0], maj7: [null, 0, 2, 1, 2, 0] };

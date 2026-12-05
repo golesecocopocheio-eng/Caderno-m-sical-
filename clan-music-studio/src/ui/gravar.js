@@ -45,6 +45,7 @@ export async function telaGravar(id) {
   <div id="leg" class="card" aria-live="polite" hidden style="margin:8px 0"></div>
   <div class="card" style="margin:8px 0"><div class="duas"><label class="campo"><span>Andamento (BPM)</span><input type="number" id="mt-b" min="40" max="220" value="${p.bpm || 100}"></label><label class="campo"><span>Compasso</span><select id="mt-c">${Object.keys(COMPASSOS).map((k) => `<option ${k === (p.compasso || '4/4') ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div>
   <label class="campo"><span>Contagem antes de gravar</span><select id="mt-n"><option value="0" selected>Sem contagem</option><option value="1">1 compasso</option><option value="2">2 compassos</option></select></label>
+  <label class="campo"><span>Atraso do aparelho (ms): se a gravação sai atrasada em relação ao metrônomo, aumente (comece com 80)</span><input id="mt-l" type="number" inputmode="numeric" min="0" max="400" value="${latMs()}"></label>
   <label class="linha"><input type="checkbox" id="mt-t" style="width:24px;min-height:24px"> <span>Manter o metrônomo durante a gravação (use fones)</span></label></div>
   <div class="gcontrole"><button id="pau" disabled>Pausar</button><button id="rec" class="grande" aria-label="Gravar"><span></span></button><button id="imp">Importar áudio</button></div>
   <p class="mute peq" id="msg" style="text-align:center">Toque no botão vermelho para gravar.</p>
@@ -71,8 +72,9 @@ async function listarFaixas(p, ctx) {
 }
 
 // O MediaRecorder entrega um arquivo sem duração certa (a barra do player fica quebrada). Convertemos para WAV: duração exata e abre em qualquer lugar.
-async function finalizar(blob, durFallback) {
-  try { const b = await decodificar(blob); return { blob: paraWav(b), dur: b.duration }; } catch (e) { return { blob, dur: durFallback }; }
+const LAT = 'clan-lat-ms', latMs = () => { try { return Math.max(0, Math.min(400, +localStorage.getItem(LAT) || 0)); } catch (e) { return 0; } };
+async function finalizar(blob, durFallback, cortarMs = 0) {
+  try { const b = await decodificar(blob), t0 = Math.min(cortarMs / 1000, Math.max(0, b.duration - 0.2)); return { blob: paraWav(b, t0), dur: b.duration - t0 }; } catch (e) { return { blob, dur: durFallback }; }
 }
 const proximoNome = async (pid, inst) => { const p = await obter(pid); return NOME[inst] + ' ' + (((p.faixas || []).filter((f) => f.inst === inst).length) + 1); };
 
@@ -88,7 +90,7 @@ export function ligarGravar(ctx, p) {
     const textoLeg = await fechaLegenda(); const cru = await g.parar(); await fila;
     if (textoLeg.length) mostraTexto(textoLeg);
     if (cru.blob.size < 200) { await apagarRascunho(r); msg.textContent = 'Não gravou nada. Tente de novo.'; return; }
-    msg.textContent = 'Salvando…'; const { blob, dur } = await finalizar(cru.blob, cru.dur);
+    msg.textContent = 'Salvando…'; const { blob, dur } = await finalizar(cru.blob, cru.dur, g.comMetro ? latMs() : 0);
     const f = await adicionarFaixa(p.id, blob, { nome: await proximoNome(p.id, modo), inst: modo, tipo: 'gravacao', dur });
     await apagarRascunho(r); if (g.arquivo) await descartar(g.arquivo); msg.textContent = (aviso2 || 'Gravação salva.') + ' ' + mmss(dur); aviso('Gravação salva em "' + f.nome + '".'); tempo.textContent = '0:00'; listarFaixas(p, ctx);
   };
@@ -103,7 +105,7 @@ export function ligarGravar(ctx, p) {
         pedaco: (b, n) => { fila = fila.then(() => salvarPedaco(rid, n, b, { projetoId: p.id, inst, mime: b.type, em: Date.now() })).catch(() => {}); },
         erro: (m) => { aviso(m); terminar('Gravação interrompida, mas guardada.'); },
       });
-      const nC = +$('#mt-n').value, manter = $('#mt-t').checked, bpmV = Math.max(40, Math.min(220, +$('#mt-b').value || 100)), comp = $('#mt-c').value;
+      const nC = +$('#mt-n').value, manter = $('#mt-t').checked; rec.comMetro = nC > 0 || manter; try { localStorage.setItem(LAT, String(Math.max(0, Math.min(400, +$('#mt-l').value || 0)))); } catch (e) {} const  bpmV = Math.max(40, Math.min(220, +$('#mt-b').value || 100)), comp = $('#mt-c').value;
       if (bpmV !== p.bpm || comp !== p.compasso) { const q = await obter(p.id); if (q) { q.bpm = bpmV; q.compasso = comp; await salvar(q); p.bpm = bpmV; p.compasso = comp; } }
       if (nC > 0 || manter) {
         const ac = contexto(); if (ac.state === 'suspended') await ac.resume(); msg.textContent = nC > 0 ? 'Contagem…' : 'Gravando…';
@@ -128,7 +130,7 @@ export function ligarGravar(ctx, p) {
 }
 
 // Sair da tela ou fechar o app no meio da gravação: salva o que já foi gravado.
-export async function sair() { if (rec) { const g = rec, r = rid; rec = null; if (g instanceof GravadorNativo) { try { await g.parar({ ler: false }); } catch (e) {} return; } try { const cru = await g.parar(); await fila; const { blob, dur } = await finalizar(cru.blob, cru.dur); const pend = (await pedacosPendentes()).find((x) => x.rid === r); if (pend && blob.size > 200) { await adicionarFaixa(pend.projetoId, blob, { nome: 'Gravação ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), inst: pend.inst || 'voz', tipo: 'gravacao', dur }); await apagarRascunho(r); aviso('Gravação salva.'); } } catch (e) {} } }
+export async function sair() { if (rec) { const g = rec, r = rid; rec = null; if (g instanceof GravadorNativo) { try { await g.parar({ ler: false }); } catch (e) {} return; } try { const cru = await g.parar(); await fila; const { blob, dur } = await finalizar(cru.blob, cru.dur, g.comMetro ? latMs() : 0); const pend = (await pedacosPendentes()).find((x) => x.rid === r); if (pend && blob.size > 200) { await adicionarFaixa(pend.projetoId, blob, { nome: 'Gravação ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), inst: pend.inst || 'voz', tipo: 'gravacao', dur }); await apagarRascunho(r); aviso('Gravação salva.'); } } catch (e) {} } }
 
 // ---------- recuperar gravação interrompida ----------
 export async function pendentes(box, ctx) {

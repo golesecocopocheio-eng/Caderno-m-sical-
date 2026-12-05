@@ -1,6 +1,6 @@
 // Aba Editar: escolhe um trecho na onda e gera uma NOVA faixa (a original nunca é alterada).
 import { $, esc, aviso } from './util.js';
-import { listar, obter, adicionarFaixa } from '../dados/banco.js';
+import { listar, obter, adicionarFaixa, removerFaixa } from '../dados/banco.js';
 import { carregar } from '../audio/mix.js';
 import { contexto, paraWav, mmss } from '../audio/wav.js';
 
@@ -35,6 +35,7 @@ export async function ligarEditar(ctx, p) {
   <div class="linha" style="justify-content:space-between;margin:6px 0"><span class="mute peq" id="ed-i">Arraste na onda para escolher um trecho.</span></div>
   <label class="linha"><span class="mute peq" style="min-width:48px">Zoom</span><input id="ed-z" type="range" min="1" max="12" step="0.5" value="1"></label>
   <div class="linha" style="margin:10px 0"><button id="ed-ou" style="flex:1">▶ Ouvir trecho</button><button id="ed-pa" style="flex:1">■ Parar</button></div>
+  <button class="perigo" id="ed-ap" style="width:100%">Apagar esta faixa</button>
   <h2>Fazer uma nova faixa</h2><p class="mute peq">A faixa original fica como está. O resultado entra como faixa nova.</p>
   <div class="edgrade"><button data-op="copiar">Copiar trecho</button><button data-op="remover">Remover trecho</button><button data-op="dividir">Dividir no início</button><button data-op="fadein">Fade de entrada</button><button data-op="fadeout">Fade de saída</button><button data-op="duplicar">Duplicar faixa</button><button data-op="normalizar">Normalizar volume</button><button data-op="inverter">Tocar ao contrário</button></div>`;
   const cv = $('#ed-c'), cur = () => E.fx[E.sel], dur = () => cur().buf.duration;
@@ -59,6 +60,7 @@ export async function ligarEditar(ctx, p) {
   const parar = () => { if (E.src) { try { E.src.stop(); } catch (e) {} E.src = null; } };
   $('#ed-pa').onclick = parar;
   $('#ed-ou').onclick = () => { parar(); const ac = contexto(); if (ac.state === 'suspended') ac.resume(); const s = ac.createBufferSource(); s.buffer = cur().buf; s.connect(ac.destination); const a = E.z > E.a ? E.a : 0; s.start(0, a, E.z > E.a ? E.z - E.a : undefined); E.src = s; };
+  $('#ed-ap').onclick = async () => { const f = cur().f; if (!confirm('Apagar a faixa "' + (f.nome || 'Faixa') + '"? Isso não dá para desfazer.')) return; parar(); await removerFaixa(p.id, f.id); aviso('Faixa apagada.'); ctx.refazer(); };
   const faixaNova = async (buf, rotulo) => { const f = cur().f; await adicionarFaixa(p.id, paraWav(buf), { nome: (f.nome || 'Faixa') + ' — ' + rotulo, inst: f.inst, tipo: 'edicao', vol: f.vol ?? 1, off: f.off || 0 }); aviso('Faixa nova criada: ' + rotulo + '. A original ficou como estava.'); };
   const OPS = {
     copiar: (b, a, z) => (z > a ? [copiaBuf(b, [[a, z]]), 'trecho copiado'] : null),
@@ -73,7 +75,7 @@ export async function ligarEditar(ctx, p) {
   document.querySelectorAll('[data-op]').forEach((b) => (b.onclick = async () => {
     const a = Math.min(E.a, E.z), z = Math.max(E.a, E.z), r = OPS[b.dataset.op](cur().buf, a, z);
     if (!r) { aviso(b.dataset.op === 'dividir' ? 'Toque na onda no ponto onde quer dividir.' : 'Arraste na onda para escolher um trecho primeiro.'); return; }
-    b.disabled = true; try { for (const [buf, rot] of Array.isArray(r[0]) ? r : [r]) await faixaNova(buf, rot); } catch (e) { aviso('Não consegui criar a faixa. Tente de novo.'); } b.disabled = false;
+    if (b.disabled) return; b.disabled = true; try { for (const [buf, rot] of Array.isArray(r[0]) ? r : [r]) await faixaNova(buf, rot); } catch (e) { aviso('Não consegui criar a faixa. Tente de novo.'); } b.disabled = false;
   }));
   desenha(); addEventListener('resize', desenha);
 }

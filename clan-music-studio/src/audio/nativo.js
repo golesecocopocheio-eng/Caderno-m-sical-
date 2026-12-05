@@ -15,9 +15,7 @@ export class GravadorNativo {
   constructor(cb) { this.cb = cb; this.estado = 'parado'; this.t = 0; this.info = null; this.ouv = []; }
   async iniciar() {
     const P = plugin(); this.P = P;
-    this.ouv.push(await P.addListener('nivel', (n) => { this.t = n.seg; this.cb.nivel && this.cb.nivel({ pico: n.pico, rms: n.rms, seg: n.seg, estado: this.estado }); }));
-    this.ouv.push(await P.addListener('interrompido', (o) => { this.estado = 'pausado'; this.cb.pausa && this.cb.pausa(o.motivo); }));
-    this.ouv.push(await P.addListener('erro', (o) => { this.cb.erro && this.cb.erro(o.motivo); }));
+    this.ouv = await Promise.all([P.addListener('nivel', (n) => { this.t = n.seg; this.cb.nivel && this.cb.nivel({ pico: n.pico, rms: n.rms, seg: n.seg, estado: this.estado }); }), P.addListener('interrompido', (o) => { this.estado = 'pausado'; this.cb.pausa && this.cb.pausa(o.motivo); }), P.addListener('erro', (o) => { this.cb.erro && this.cb.erro(o.motivo); })]);
     try { this.info = await P.iniciar({}); } catch (e) { this.limpar(); const x = new Error(e.message || 'x'); x.name = e.code === 'NotAllowedError' || /permiss/i.test(e.message || '') ? 'NotAllowedError' : 'NotReadableError'; throw x; }
     this.estado = 'gravando';
   }

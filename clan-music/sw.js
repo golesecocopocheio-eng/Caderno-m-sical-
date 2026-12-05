@@ -1,5 +1,5 @@
 // Funciona offline: usa a rede quando há internet e a cópia salva quando não há.
-const VERSAO = 'clan-studio-v23';
+const VERSAO = 'clan-studio-v24';
 const ARQUIVOS = [
   './', './index.html', './manifest.webmanifest', './icon.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',

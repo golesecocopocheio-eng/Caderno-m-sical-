@@ -50,6 +50,9 @@ service cloud.firestore {
     function membro(codigo) { return dono(codigo) || tem(codigo, ['gerente', 'caixa', 'estoque', 'portaria']); }
     function funcaoOk(f) { return f in ['gerente', 'caixa', 'estoque', 'portaria']; }
     // Convite (bares/{codigo}/convites/{token}): o token aleatório é o segredo do link/QR Code.
+    // 🔢 PIN do dono: palpite registrado e espera entre tentativas (n = tentativas já feitas)
+    function pinTent(codigo, uid) { return /databases/$(database)/documents/bares/$(codigo)/pin_tent/$(uid); }
+    function pinEspera(n) { return n < 5 ? 2000 : (n < 10 ? 60000 : 1800000); }
     function convite(codigo, token) { return /databases/$(database)/documents/bares/$(codigo)/convites/$(token); }
     function porteiro(codigo) { return tem(codigo, ['portaria']); }
     function meuNovo() { return logado() && request.resource.data.u == eu(); }
@@ -87,7 +90,42 @@ service cloud.firestore {
         allow read, delete: if dono(codigo);
         allow create: if logado() && uid == eu()
           && exists(/databases/$(database)/documents/bares/$(codigo)/acesso/donos)
-          && request.resource.data.pin == get(/databases/$(database)/documents/bares/$(codigo)/acesso/donos).data.pin;
+          && request.resource.data.pin == get(/databases/$(database)/documents/bares/$(codigo)/acesso/donos).data.pin
+          // 🔢 limite de tentativas: o palpite precisa ter sido registrado antes (pin_tent), há menos de 2 minutos
+          && exists(pinTent(codigo, eu()))
+          && get(pinTent(codigo, eu())).data.pin == request.resource.data.pin
+          && get(pinTent(codigo, eu())).data.t.toMillis() > request.time.toMillis() - 120000;
+      }
+
+      // 🔢 Limite de tentativas do PIN do dono (vale para o bar inteiro, qualquer celular).
+      // Cada tentativa registra antes o palpite (pin_tent/{uid}, que só o próprio celular lê) e
+      // avança o contador (pin_trava/atual). Até 5 tentativas seguidas: 2 s entre elas; da 6ª à 10ª:
+      // 1 minuto; depois: 30 minutos. Uma hora sem tentativas recomeça a conta. Acertar o PIN zera.
+      // O dono vê o contador e pode zerar.
+      match /pin_trava/{doc} {
+        allow get: if logado();
+        allow read, write: if dono(codigo);
+        allow create: if logado() && doc == 'atual'
+          && request.resource.data.keys().hasOnly(['t', 'n'])
+          && request.resource.data.t == request.time && request.resource.data.n == 1
+          && getAfter(pinTent(codigo, eu())).data.t == request.time;
+        allow update: if logado() && doc == 'atual'
+          && request.resource.data.keys().hasOnly(['t', 'n'])
+          && request.resource.data.t == request.time
+          && ((request.resource.data.n == 0 && existsAfter(/databases/$(database)/documents/bares/$(codigo)/donos/$(eu())))
+            || (request.time.toMillis() >= resource.data.t.toMillis() + pinEspera(resource.data.n)
+              && (request.resource.data.n == resource.data.n + 1
+                || (request.resource.data.n == 1 && request.time.toMillis() > resource.data.t.toMillis() + 3600000))
+              && getAfter(pinTent(codigo, eu())).data.t == request.time));
+      }
+      match /pin_tent/{uid} {
+        allow get: if logado() && uid == eu();
+        allow read, delete: if dono(codigo);
+        allow create, update: if logado() && uid == eu()
+          && request.resource.data.keys().hasOnly(['pin', 't'])
+          && request.resource.data.pin is string && request.resource.data.pin.size() == 64
+          && request.resource.data.t == request.time
+          && getAfter(/databases/$(database)/documents/bares/$(codigo)/pin_trava/atual).data.t == request.time;
       }
 
       // 🎟️ Convites: o dono gera (função, temporário ou fixo, validade). Quem abre o link lê o
@@ -359,7 +397,7 @@ service cloud.firestore {
       // O histórico fica de fora: nem o dono edita ou apaga registros dele.
       // O gerente nunca mexe em PINs, donos, funções nem nos nomes das pessoas.
       match /{colecao}/{document=**} {
-        allow read, write: if !(colecao in ['historico', 'acessos', 'equipe_turno', 'portaria_entradas', 'portaria_log', 'cardapio_vendas', 'cardapio_comandas', 'cardapio_log']) && !colecao.matches('ponto_.*') && (dono(codigo)
+        allow read, write: if !(colecao in ['historico', 'acessos', 'equipe_turno', 'portaria_entradas', 'portaria_log', 'cardapio_vendas', 'cardapio_comandas', 'cardapio_log', 'pin_trava', 'pin_tent']) && !colecao.matches('ponto_.*') && (dono(codigo)
           || (!(colecao in ['acesso', 'donos', 'funcoes', 'pessoas', 'convites', 'acessos', 'equipe_turno']) && tem(codigo, ['gerente']))
           || (colecao.matches('cardapio_.*') && tem(codigo, ['caixa']))
           || (colecao.matches('estoque_.*') && tem(codigo, ['estoque']))

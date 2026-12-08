@@ -55,6 +55,9 @@ service cloud.firestore {
     function membro(codigo) { return dono(codigo) || tem(codigo, [&#x27;gerente&#x27;, &#x27;caixa&#x27;, &#x27;estoque&#x27;, &#x27;portaria&#x27;]); }
     function funcaoOk(f) { return f in [&#x27;gerente&#x27;, &#x27;caixa&#x27;, &#x27;estoque&#x27;, &#x27;portaria&#x27;]; }
     // Convite (bares/{codigo}/convites/{token}): o token aleatório é o segredo do link/QR Code.
+    // 🔢 PIN do dono: palpite registrado e espera entre tentativas (n = tentativas já feitas)
+    function pinTent(codigo, uid) { return /databases/$(database)/documents/bares/$(codigo)/pin_tent/$(uid); }
+    function pinEspera(n) { return n &lt; 5 ? 2000 : (n &lt; 10 ? 60000 : 1800000); }
     function convite(codigo, token) { return /databases/$(database)/documents/bares/$(codigo)/convites/$(token); }
     function porteiro(codigo) { return tem(codigo, [&#x27;portaria&#x27;]); }
     function meuNovo() { return logado() &amp;&amp; request.resource.data.u == eu(); }
@@ -92,7 +95,42 @@ service cloud.firestore {
         allow read, delete: if dono(codigo);
         allow create: if logado() &amp;&amp; uid == eu()
           &amp;&amp; exists(/databases/$(database)/documents/bares/$(codigo)/acesso/donos)
-          &amp;&amp; request.resource.data.pin == get(/databases/$(database)/documents/bares/$(codigo)/acesso/donos).data.pin;
+          &amp;&amp; request.resource.data.pin == get(/databases/$(database)/documents/bares/$(codigo)/acesso/donos).data.pin
+          // 🔢 limite de tentativas: o palpite precisa ter sido registrado antes (pin_tent), há menos de 2 minutos
+          &amp;&amp; exists(pinTent(codigo, eu()))
+          &amp;&amp; get(pinTent(codigo, eu())).data.pin == request.resource.data.pin
+          &amp;&amp; get(pinTent(codigo, eu())).data.t.toMillis() &gt; request.time.toMillis() - 120000;
+      }
+
+      // 🔢 Limite de tentativas do PIN do dono (vale para o bar inteiro, qualquer celular).
+      // Cada tentativa registra antes o palpite (pin_tent/{uid}, que só o próprio celular lê) e
+      // avança o contador (pin_trava/atual). Até 5 tentativas seguidas: 2 s entre elas; da 6ª à 10ª:
+      // 1 minuto; depois: 30 minutos. Uma hora sem tentativas recomeça a conta. Acertar o PIN zera.
+      // O dono vê o contador e pode zerar.
+      match /pin_trava/{doc} {
+        allow get: if logado();
+        allow read, write: if dono(codigo);
+        allow create: if logado() &amp;&amp; doc == &#x27;atual&#x27;
+          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;t&#x27;, &#x27;n&#x27;])
+          &amp;&amp; request.resource.data.t == request.time &amp;&amp; request.resource.data.n == 1
+          &amp;&amp; getAfter(pinTent(codigo, eu())).data.t == request.time;
+        allow update: if logado() &amp;&amp; doc == &#x27;atual&#x27;
+          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;t&#x27;, &#x27;n&#x27;])
+          &amp;&amp; request.resource.data.t == request.time
+          &amp;&amp; ((request.resource.data.n == 0 &amp;&amp; existsAfter(/databases/$(database)/documents/bares/$(codigo)/donos/$(eu())))
+            || (request.time.toMillis() &gt;= resource.data.t.toMillis() + pinEspera(resource.data.n)
+              &amp;&amp; (request.resource.data.n == resource.data.n + 1
+                || (request.resource.data.n == 1 &amp;&amp; request.time.toMillis() &gt; resource.data.t.toMillis() + 3600000))
+              &amp;&amp; getAfter(pinTent(codigo, eu())).data.t == request.time));
+      }
+      match /pin_tent/{uid} {
+        allow get: if logado() &amp;&amp; uid == eu();
+        allow read, delete: if dono(codigo);
+        allow create, update: if logado() &amp;&amp; uid == eu()
+          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;pin&#x27;, &#x27;t&#x27;])
+          &amp;&amp; request.resource.data.pin is string &amp;&amp; request.resource.data.pin.size() == 64
+          &amp;&amp; request.resource.data.t == request.time
+          &amp;&amp; getAfter(/databases/$(database)/documents/bares/$(codigo)/pin_trava/atual).data.t == request.time;
       }
 
       // 🎟️ Convites: o dono gera (função, temporário ou fixo, validade). Quem abre o link lê o
@@ -364,7 +402,7 @@ service cloud.firestore {
       // O histórico fica de fora: nem o dono edita ou apaga registros dele.
       // O gerente nunca mexe em PINs, donos, funções nem nos nomes das pessoas.
       match /{colecao}/{document=**} {
-        allow read, write: if !(colecao in [&#x27;historico&#x27;, &#x27;acessos&#x27;, &#x27;equipe_turno&#x27;, &#x27;portaria_entradas&#x27;, &#x27;portaria_log&#x27;, &#x27;cardapio_vendas&#x27;, &#x27;cardapio_comandas&#x27;, &#x27;cardapio_log&#x27;]) &amp;&amp; !colecao.matches(&#x27;ponto_.*&#x27;) &amp;&amp; (dono(codigo)
+        allow read, write: if !(colecao in [&#x27;historico&#x27;, &#x27;acessos&#x27;, &#x27;equipe_turno&#x27;, &#x27;portaria_entradas&#x27;, &#x27;portaria_log&#x27;, &#x27;cardapio_vendas&#x27;, &#x27;cardapio_comandas&#x27;, &#x27;cardapio_log&#x27;, &#x27;pin_trava&#x27;, &#x27;pin_tent&#x27;]) &amp;&amp; !colecao.matches(&#x27;ponto_.*&#x27;) &amp;&amp; (dono(codigo)
           || (!(colecao in [&#x27;acesso&#x27;, &#x27;donos&#x27;, &#x27;funcoes&#x27;, &#x27;pessoas&#x27;, &#x27;convites&#x27;, &#x27;acessos&#x27;, &#x27;equipe_turno&#x27;]) &amp;&amp; tem(codigo, [&#x27;gerente&#x27;]))
           || (colecao.matches(&#x27;cardapio_.*&#x27;) &amp;&amp; tem(codigo, [&#x27;caixa&#x27;]))
           || (colecao.matches(&#x27;estoque_.*&#x27;) &amp;&amp; tem(codigo, [&#x27;estoque&#x27;]))

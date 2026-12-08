@@ -691,6 +691,17 @@
     const db = {
       collection: (n) => col(n),
       doc: (path) => { const [n, id] = path.split('/'); return col(n).doc(id); },
+      // Apaga um registro e grava, na MESMA operação, quem apagou, quando e por quê.
+      // O servidor só aceita apagar venda, comanda ou entrada da portaria junto com esse registro.
+      apagarComRegistro: async (colApagar, id, colReg, idReg, reg) => {
+        const r = bar.collection(APP + '_' + colApagar).doc(id);
+        let antes = null; try { const s = await r.get(); antes = s.exists ? s.data() : null; } catch (e) {}
+        const b = bar.firestore.batch();
+        b.delete(r);
+        b.set(bar.collection(APP + '_' + colReg).doc(idReg), copiar({ ...reg, u: user.uid }));
+        await b.commit();
+        hist(r, 'delete', antes);
+      },
     };
     const usuario = {
       isOwner: async () => dono,
@@ -774,6 +785,7 @@
         });
       },
       doc(path) { const [c, id] = path.split('/'); return docRef(c, id); },
+      async apagarComRegistro(colApagar, id, colReg, idReg, reg) { await docRef(colApagar, id).delete(); await docRef(colReg, idReg).set({ ...reg, u: 'este-aparelho' }); },
     };
   }
   let local = null;

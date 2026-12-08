@@ -68,8 +68,21 @@ label{font-size:13px;color:var(--mut);flex:1}
   <div class="card" id="claBox" style="border:2px solid #a855f7">
     <div class="row" style="justify-content:space-between;align-items:center"><b>👑 Pessoas do Clã</b><button class="link" id="claEditar" hidden>✏️ Cadastrar</button></div>
     <div class="sub" id="claSub" style="margin:4px 0 8px">Toque no nome quando a pessoa chegar: lança +1 Clã (grátis) com o nome.</div>
-    <div id="claLista" style="display:flex;flex-wrap:wrap;gap:8px"></div>
-    <div id="claCad" hidden style="margin-top:10px"><div class="row"><input id="claNome" maxlength="26" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Nome da pessoa do Clã" style="flex:1;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" id="claAdd" style="width:auto;margin:0;padding:10px 14px">➕</button></div><div class="msg" id="claMsg"></div></div>
+    <style>
+    .claTop{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 8px}.claTop input{flex-basis:100%!important}.claTop input{flex:1;min-width:0;padding:11px 12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+    .claConta{font-size:13px;font-weight:700;color:#7e22ce;white-space:nowrap}
+    .claGrade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media (min-width:640px){.claGrade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .claP{display:flex;align-items:center;gap:7px;width:100%;min-height:58px;padding:8px 8px;border-radius:14px;border:2px solid #a855f7;background:var(--bg);color:var(--tx);text-align:left;font-weight:700;font-size:15px;line-height:1.2;cursor:pointer}
+    .claP i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#a855f7,#7e22ce)}
+    .claP span{flex:1;min-width:0;overflow-wrap:break-word}
+    .claP.ja{border-color:#22c55e;background:#dcfce7;color:#166534}.claP.ja i{background:#22c55e}
+    .claSec{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#6b7280);margin:12px 0 6px}
+    .claEd{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--bd)}.claEd:first-child{border-top:0}.claEd b{flex:1;min-width:0;overflow-wrap:anywhere}
+    .claEd button{flex:none;border:1px solid #fecaca;background:#fff1f2;color:#b91c1c;border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px;cursor:pointer}
+    </style>
+    <div id="claCad" hidden style="margin:0 0 10px"><div class="row"><input id="claNome" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Nome da pessoa do Clã" style="flex:1;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" id="claAdd" style="width:auto;margin:0;padding:10px 14px">➕</button></div><div class="msg" id="claMsg"></div></div>
+    <div class="claTop" id="claTop" hidden><input id="claBusca" type="search" placeholder="🔎 Procurar nome" autocomplete="off"><span class="claConta" id="claConta"></span></div>
+    <div id="claLista"></div>
   </div>
   <div class="card" id="ruaBox" style="border:2px solid #f59e0b">
     <div class="row" style="justify-content:space-between;align-items:center"><b>🛣️ Vendas na rua</b><button class="link" id="ruaNova" hidden>➕ Vender</button></div>
@@ -199,6 +212,10 @@ const cent=v=>Math.round((Number(String(v??0).replace(',','.'))||0)*100);
 const soma=a=>a.reduce((s,e)=>s+cent(e.valor),0)/100;
 // A noite vira só às 6h da manhã, para o movimento depois da meia-noite contar na mesma noite
 const noiteDe=t=>new Date(t-6*3600e3).toLocaleDateString("sv-SE");
+const semAcN=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function filtraCla(){const i=document.getElementById("claBusca");const q=i&&!document.getElementById("claTop").hidden?semAcN(i.value.trim()):"";document.querySelectorAll("#claLista [data-busca]").forEach(b=>{b.style.display=!q||b.dataset.busca.includes(q)?"":"none"})}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="claBusca")filtraCla()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="claNome"){e.preventDefault();const b=document.getElementById("claAdd");if(b)b.click()}});
 let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro";
 let db=null,precos={turista:0,morador:0,clan:0,lista:0},ents=[],pg="dinheiro",noite=noiteDe(Date.now()),ver=noiteDe(Date.now()),unsub=null,unsubLog=null,logs=[],owner=false,me='',saidas=[],unsubSai=null,tudo=false;
 const vt=()=>owner||tudo; // vê a portaria toda (dono, ou equipe quando o dono libera)
@@ -213,7 +230,16 @@ function render(){
   $("#cats").innerHTML=CATS.map(([k,n])=>`<button class="big" data-cat="${k}">+1 ${n}<small>${(pg==="cortesia"||k==="clan"||(k==="lista"&&!preco(k)))?"Grátis":brl(preco(k))}${k==="lista"?" · com nome":""}</small></button>`).join("");
   {const dentro=new Set(ents.filter(e=>e.cat==="clan"&&e.nome).map(e=>e.nome.toLowerCase()));
     $("#claEditar").hidden=!owner;$("#claEditar").textContent=claCad?"✅ Pronto":"✏️ Cadastrar";$("#claCad").hidden=!claCad;
-    $("#claLista").innerHTML=cla.length?cla.map(n=>{const ja=dentro.has(n.toLowerCase());return `<button data-cla="${escN(n)}" style="padding:10px 12px;border-radius:999px;border:2px solid ${ja?"#22c55e":"#a855f7"};background:${ja?"#dcfce7":"var(--bg)"};color:${ja?"#166534":"var(--tx)"};font-weight:700;font-size:15px">${ja?"✅ ":"👑 "}${escN(n)}${claCad?' <span data-clatira="'+escN(n)+'" style="color:#dc2626;margin-left:4px">✕</span>':""}</button>`}).join(""):`<span class="sub">${owner?"Nenhum nome ainda. Toque em ✏️ Cadastrar.":"O dono ainda não cadastrou as pessoas do Clã."}</span>`}
+    const ini=n=>n.split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+    const tile=(n,ja)=>`<button class="claP${ja?" ja":""}" data-cla="${escN(n)}" data-busca="${escN(semAcN(n))}"><i>${ja?"✓":escN(ini(n))}</i><span>${escN(n)}</span></button>`;
+    const ord=[...cla].sort((a,b)=>a.localeCompare(b,"pt-BR")),fora=ord.filter(n=>!dentro.has(n.toLowerCase())),ja=ord.filter(n=>dentro.has(n.toLowerCase()));
+    $("#claTop").hidden=claCad||cla.length<7;$("#claConta").textContent=cla.length?ja.length+" de "+cla.length+" já entraram":"";
+    $("#claSub").textContent=claCad?"Escreva o nome e toque em ➕. Para tirar alguém, toque em ✕ Tirar.":"Toque no nome quando a pessoa chegar: lança +1 Clã (grátis) com o nome.";
+    $("#claLista").innerHTML=!cla.length?`<span class="sub">${owner?"Nenhum nome ainda. Toque em ✏️ Cadastrar.":"O dono ainda não cadastrou as pessoas do Clã."}</span>`
+      :claCad?`<div>${ord.map(n=>`<div class="claEd"><b>👑 ${escN(n)}</b>${dentro.has(n.toLowerCase())?'<small class="sub">entrou hoje</small>':""}<button data-clatira="${escN(n)}">✕ Tirar</button></div>`).join("")}</div>`
+      :(fora.length?`<div class="claGrade">${fora.map(n=>tile(n,false)).join("")}</div>`:`<p class="sub" style="margin:0">🎉 Todo o Clã já entrou.</p>`)
+       +(ja.length?`<div class="claSec">✅ Já entraram (${ja.length})</div><div class="claGrade">${ja.map(n=>tile(n,true)).join("")}</div>`:"");
+    filtraCla()}
   {// 🛣️ vendas na rua: vendida antes, entra na noite quando a pessoa chega e a portaria confirma
     const conf_=v=>v.ok||ents.some(e=>e.rua===v.id);const pend=rua.filter(v=>!conf_(v)),hoje=ents.filter(e=>e.rua);
     $("#ruaNova").hidden=!owner;$("#ruaForm").hidden=!ruaForm;
@@ -253,7 +279,7 @@ function render(){
   const lan=logs.filter(l=>l.tipo==="lancou"),apg=logs.filter(l=>l.tipo==="apagou");
   const sm=a=>soma(a);
   {const nL=ents.length+apg.length,vL=Math.round((soma(ents)+sm(apg))*100)/100;$("#audit").innerHTML=`<div><b>${nL}</b><span>Lançadas · ${brl(vL)}</span></div><div><b>${apg.length}</b><span>Apagadas · ${brl(sm(apg))}</span></div><div><b>${brl(soma(ents))}</b><span>Saldo</span></div>`}
-  $("#apagadas").innerHTML=apg.sort((a,b)=>b.ts-a.ts).slice(0,10).map(l=>{const h=new Date(l.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});const c=(CATS.find(x=>x[0]===l.cat)||[0,"?"])[1];return `<div class="item"><span>🗑 ${h} · ${c}${l.nome?" · "+escN(l.nome):""}${l.quem?" · por <b>"+escN(l.quem)+"</b>":""}</span><span>${brl(l.valor)}</span></div>`}).join("");
+  $("#apagadas").innerHTML=apg.sort((a,b)=>b.ts-a.ts).slice(0,10).map(l=>{const h=new Date(l.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});const c=(CATS.find(x=>x[0]===l.cat)||[0,"?"])[1];return `<div class="item"><span>🗑 ${h} · ${c}${l.nome?" · "+escN(l.nome):""}${l.quem?" · por <b>"+escN(l.quem)+"</b>":""}${l.motivo?"<br><small>Motivo: "+escN(l.motivo)+"</small>":""}</span><span>${brl(l.valor)}</span></div>`}).join("");
   document.querySelectorAll(".dono").forEach(el=>el.hidden=!owner);
   document.querySelectorAll(".ver").forEach(el=>el.hidden=!vt());
   {const ck=$("#tudoChk");if(ck)ck.checked=tudo;}
@@ -263,6 +289,13 @@ function render(){
 }
 
 let armed=null;
+// motivo de apagar uma entrada (fica registrado junto, o dono vê)
+function pedirMotivo(txt){const m=prompt(txt+"\n\nPor que vai apagar? (obrigatório — o dono vê)");if(m==null)return null;const t=m.trim();if(t.length<3){alert("Escreva o motivo (pelo menos 3 letras).");return null}return t.slice(0,200)}
+async function apagarEntrada(e,motivo){
+  const reg={tipo:"apagou",quem:(localStorage.getItem("bar-nome")||"").trim(),cat:e.cat,pg:e.pg,valor:e.valor,noite:e.noite,ts:Date.now(),motivo,entrada:JSON.stringify(e),...(e.nome?{nome:e.nome}:{})};
+  try{await db.apagarComRegistro("entradas",e.id,"log","del_"+e.id,reg)}
+  catch(x){$("#status").textContent="❌ Não apagou: "+(/permission/i.test((x&&x.code)||String(x))?"o servidor não aceitou (só o dono ou quem lançou pode apagar, sempre com motivo).":(x.message||x));throw x}
+}
 function conf(key,msg){
   if(armed===key){armed=null;return true}
   armed=key;$("#status").textContent=msg+" Toque de novo para confirmar.";
@@ -385,9 +418,9 @@ document.addEventListener("click",async ev=>{
     try{await db.doc("config/rua").set({vendas:[...rua,nv],t:Date.now()});ruaForm=false;render();$("#status").textContent="🛣️ Venda na rua salva: "+n+" · "+brl(v)}catch(e){$("#ruaMsg").textContent="Só o dono cadastra vendas na rua."}return}
   if(t.dataset.ruadel){const v=rua.find(x=>x.id===t.dataset.ruadel);if(!v||!conf("ruadel"+v.id,"Apagar a venda na rua de "+v.nome+"?"))return;try{await db.doc("config/rua").set({vendas:rua.filter(x=>x.id!==v.id),t:Date.now()})}catch(e){}return}
   if(t.id==="claEditar"){claCad=!claCad;render();if(claCad)setTimeout(()=>$("#claNome").focus(),50);return}
-  if(t.id==="claAdd"||(t.dataset.cla&&claCad&&ev.target.dataset.clatira)){if(!db)return;
-    let l=[...cla];if(t.id==="claAdd"){const n=$("#claNome").value.trim().replace(/\s+/g," ").slice(0,26);if(!n){$("#claNome").focus();return}if(l.some(x=>x.toLowerCase()===n.toLowerCase())){$("#claMsg").textContent=n+" já está na lista.";return}l.push(n);$("#claNome").value="";$("#claMsg").textContent="✅ "+n+" cadastrado."}
-    else{const n=ev.target.dataset.clatira;if(!conf("clatira"+n,"Tirar "+n+" do Clã?"))return;l=l.filter(x=>x!==n)}
+  if(t.id==="claAdd"||t.dataset.clatira){if(!db)return;
+    let l=[...cla];if(t.id==="claAdd"){const n=$("#claNome").value.trim().replace(/\s+/g," ").slice(0,40);if(!n){$("#claNome").focus();return}if(l.some(x=>x.toLowerCase()===n.toLowerCase())){$("#claMsg").textContent=n+" já está na lista.";return}l.push(n);$("#claNome").value="";$("#claMsg").textContent="✅ "+n+" cadastrado."}
+    else{const n=t.dataset.clatira;if(!conf("clatira"+n,"Tirar "+n+" do Clã?"))return;l=l.filter(x=>x!==n)}
     l.sort((a,b)=>a.localeCompare(b,"pt-BR"));try{await db.doc("config/cla").set({nomes:l,t:Date.now()})}catch(e){$("#claMsg").textContent="Só o dono cadastra o Clã."}return}
   if(t.dataset.cla&&claCad)return;
   if(t.id==="qrShare"){const u=linkPortaria();try{if(navigator.share){await navigator.share({title:"Portaria do Bar",text:"Abra a portaria do bar:",url:u});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(u);$("#qrMsg").textContent="✅ Link copiado. Cole no WhatsApp para mandar."}catch(e){$("#qrMsg").textContent="Copie o link acima e mande para a pessoa."}return}
@@ -428,15 +461,13 @@ document.addEventListener("click",async ev=>{
     }else if(t.id==="desfazer"&&t.dataset.alvo){
       const e=ents.find(x=>x.id===t.dataset.alvo);
       if(e&&conf("desf"+e.id,"Desfazer a última: "+((CATS.find(x=>x[0]===e.cat)||[0,''])[1])+(e.nome?" · "+e.nome:"")+" · "+brl(e.valor)+"?")){
-        await db.collection("entradas").doc(e.id).delete();
-        await db.collection("log").add({tipo:"apagou",quem:(localStorage.getItem("bar-nome")||"").trim(),u:me,cat:e.cat,pg:e.pg,valor:e.valor,noite:e.noite,ts:Date.now(),...(e.nome?{nome:e.nome}:{})});
+        const mo=pedirMotivo("Desfazer a última entrada ("+brl(e.valor)+")");if(mo)await apagarEntrada(e,mo).catch(()=>{});
       }
     }else if(t.dataset.del){
       const e0=ents.find(x=>x.id===t.dataset.del);
       if(e0&&conf("del"+t.dataset.del,"Dar baixa nesta entrada ("+brl(e0?e0.valor:0)+")?")){
         const e=e0;
-        await db.collection("entradas").doc(t.dataset.del).delete();
-        if(e)await db.collection("log").add({tipo:"apagou",quem:(localStorage.getItem("bar-nome")||"").trim(),u:me,cat:e.cat,pg:e.pg,valor:e.valor,noite:e.noite,ts:Date.now(),...(e.nome?{nome:e.nome}:{})});
+        const mo=pedirMotivo("Dar baixa nesta entrada ("+brl(e.valor)+")");if(mo)await apagarEntrada(e,mo).catch(()=>{});
       }
     }else if(!owner){return}else if(t.id==="editBtn"){
       $("#inputs").innerHTML=CATS.filter(c=>c[0]!=="clan").map(([k,n])=>`<label>${n}<input type="number" inputmode="decimal" min="0" step="0.5" id="p_${k}" value="${precos[k]}"></label>`).join("");
@@ -445,7 +476,7 @@ document.addEventListener("click",async ev=>{
       if(conf("zerar","Zerar todos os valores da portaria?")){await db.doc("config/precos").set({turista:0,morador:0,clan:0,lista:0});$("#editBox").hidden=true}
     }else if(t.id==="limpar"){
       if(ents.length&&conf("limpar","Apagar as "+ents.length+" entradas desta noite? Não dá para desfazer.")){
-        await Promise.all([...ents].map(async e=>{await db.collection("entradas").doc(e.id).delete();await db.collection("log").add({tipo:"apagou",quem:(localStorage.getItem("bar-nome")||"").trim(),u:me,cat:e.cat,pg:e.pg,valor:e.valor,noite:e.noite,ts:Date.now()})}));
+        const mo=pedirMotivo("Apagar as "+ents.length+" entradas desta noite");if(mo){for(const e of [...ents]){try{await apagarEntrada(e,mo)}catch(x){break}}}
       }
     }else if(t.id==="salvar"){
       const v={clan:0};CATS.filter(c=>c[0]!=="clan").forEach(([k])=>v[k]=Number($("#p_"+k).value)||0);

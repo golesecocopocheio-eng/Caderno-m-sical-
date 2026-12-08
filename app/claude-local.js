@@ -288,6 +288,50 @@
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codigo() + '|' + String(pin).trim()));
     return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
   };
+  /* 🔢 Limite de tentativas do PIN do dono (conferido também nas regras do Firebase).
+     1º registra o palpite e avança o contador do bar; 2º tenta virar dono com o mesmo palpite.
+     Acertou: o contador zera junto. Errou: a próxima tentativa espera (2 s, 1 min ou 30 min). */
+  const PIN_ESPERA = (n) => (n < 5 ? 2000 : (n < 10 ? 60000 : 1800000));
+  const minutos = (ms) => { const m = Math.ceil(ms / 60000); return m <= 1 ? '1 minuto' : m + ' minutos'; };
+  const msgEspera = (ms) => 'Muitas tentativas erradas do PIN neste bar. Tente de novo daqui a ' + minutos(ms) + '. (Se você é o dono e tem outro celular de dono, dá para liberar antes em 🔓 Equipe.)';
+  async function lerTrava(c) {
+    try { const s = await c.bar.collection('pin_trava').doc('atual').get({ source: 'server' }); if (s.exists) { const d = s.data() || {}; return { n: d.n || 0, t: d.t && d.t.toMillis ? d.t.toMillis() : 0 }; } return { n: 0, t: 0 }; }
+    catch (e) { return null; }
+  }
+  async function tentarPinDono(c, h, extra) {
+    const fsx = c.bar.firestore, FV = window.firebase.firestore.FieldValue;
+    const trava = c.bar.collection('pin_trava').doc('atual'), tent = c.bar.collection('pin_tent').doc(c.user.uid);
+    const dRef = c.bar.collection('donos').doc(c.user.uid), dados = { pin: h, nome: nome() || '', t: Date.now() };
+    const tr = await lerTrava(c);
+    let n = 0, registrou = false;
+    if (tr) {
+      const passou = Date.now() - tr.t, falta = tr.t ? PIN_ESPERA(tr.n) - passou : 0;
+      if (falta > 0 && tr.n >= 5) throw new Error(msgEspera(falta));
+      if (falta > 0) await new Promise((ok) => setTimeout(ok, falta + 300));
+      n = !tr.t ? 1 : (passou > 3600000 + 120000 ? 1 : tr.n + 1);
+      try {
+        const b = fsx.batch();
+        b.set(tent, { pin: h, t: FV.serverTimestamp() });
+        b.set(trava, { t: FV.serverTimestamp(), n });
+        await b.commit(); registrou = true;
+      } catch (e) {
+        // regras antigas do Firebase (sem o limite) recusam o contador: segue como antes
+        if (!/permission/.test((e && e.code) || '')) throw e;
+        // contador já existe: são as regras novas, e o Firebase pediu para esperar (relógio do celular adiantado?)
+        if (tr.t) { const tr2 = await lerTrava(c) || tr; throw new Error(tr2.n >= 5 ? msgEspera(Math.max(PIN_ESPERA(tr2.n) - (Date.now() - tr2.t), 60000)) : 'Espere alguns segundos e tente de novo.'); }
+      }
+    }
+    try {
+      if (registrou) { const b = fsx.batch(); b.set(dRef, dados); b.set(trava, { t: FV.serverTimestamp(), n: 0 }); await b.commit(); }
+      else await dRef.set(dados);
+    } catch (e) {
+      let m = 'PIN errado' + (extra || '');
+      if (registrou && n >= 10) m += '. Foram ' + n + ' tentativas erradas: a próxima só daqui a 30 minutos.';
+      else if (registrou && n >= 5) m += '. Agora só dá para tentar de novo daqui a 1 minuto.';
+      else if (registrou && n === 4) m += '. Mais uma errada e passa a ter que esperar entre as tentativas.';
+      throw new Error(m);
+    }
+  }
   window.__barDono = {
     // temPin: true/false para o dono; null para a equipe (ela não pode ver se existe PIN).
     async estado() { const c = await iniciarCore().catch(() => null); if (!c) return { nuvem: false, dono: true, donoReal: true, funcao: 'dono' }; if (!c.donoReal && c.funcao) { try { const f = await c.bar.collection('funcoes').doc(c.user.uid).get(); c.fixo = f.exists && !!(f.data() || {}).fixo; } catch (e) {} }
@@ -306,8 +350,7 @@
         return { novoPin: !a.pin || a.pin !== h };
       }
       // Equipe: o banco só aceita se o PIN for igual ao do dono (conferido nas regras do Firebase).
-      try { await c.bar.collection('donos').doc(c.user.uid).set({ pin: h, nome: nome() || '', t: Date.now() }); }
-      catch (e) { throw new Error('PIN errado (ou o dono ainda não criou o PIN)'); }
+      await tentarPinDono(c, h, ' (ou o dono ainda não criou o PIN)');
       return { novoPin: false };
     },
     // O dono, no celular do funcionário: digita o PIN e escolhe a função. Por um instante o celular
@@ -320,8 +363,7 @@
       let antigas = false;
       try { await c.bar.collection('funcoes').doc(c.user.uid).get({ source: 'server' }); } catch (e) { antigas = /permission/.test((e && e.code) || ''); }
       if (antigas && f !== 'portaria') throw new Error('Para liberar ' + f + ' precisa publicar as regras novas do Firebase. A 🚪 Portaria já dá para liberar aqui.');
-      try { await ref.set({ pin: h, nome: nome() || '', t: Date.now() }); }
-      catch (e) { throw new Error('PIN errado (ou o dono ainda não criou o PIN em Ajustes)'); }
+      await tentarPinDono(c, h, ' (ou o dono ainda não criou o PIN em Ajustes)');
       if (antigas) {
         // PIN conferido pelo Firebase (o celular virou dono por um instante); volta a não ser dono e
         // libera a Portaria neste celular. Com as regras antigas a Portaria já grava para quem tem o link.
@@ -476,6 +518,13 @@
       if (c.info && c.info.dono && !l.some((x) => x.uid === c.info.dono)) l.push({ uid: c.info.dono, nome: '', t: 0, criador: true });
       l.forEach((x) => { x.este = x.uid === c.user.uid; x.criador = x.criador || (c.info && c.info.dono === x.uid); });
       return l;
+    },
+    // 🔢 tentativas erradas do PIN do dono (contador do bar) e zerar
+    async pinTentativas() { const c = await iniciarCore(); if (!c || !c.donoReal) return null; return lerTrava(c); },
+    async zerarPin() {
+      const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono');
+      await c.bar.collection('pin_trava').doc('atual').set({ t: window.firebase.firestore.FieldValue.serverTimestamp(), n: 0 });
+      registrar(c, 'zerou-pin', {});
     },
     async revogarDono(uid) {
       const c = await iniciarCore(); if (!c || !c.donoReal) throw new Error('só o dono');

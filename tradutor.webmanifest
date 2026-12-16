@@ -1,33 +1,27 @@
 {
   "id": "./tradutor.html",
-  "name": "Clã Speak",
-  "short_name": "Clã Speak",
+  "name": "CLAN SPEAK",
+  "short_name": "CLAN SPEAK",
   "description": "Tradução de voz em tempo real entre celulares ou frente a frente",
   "start_url": "./tradutor.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f766e",
-  "theme_color": "#0f766e",
+  "background_color": "#F3F6F6",
+  "theme_color": "#0B3A40",
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "icons/clan-speak-192.png",
+      "src": "icons/tradutor-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/clan-speak-512.png",
+      "src": "icons/tradutor-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "icons/clan-speak-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }

@@ -896,7 +896,9 @@
     document.querySelectorAll('.tela,#f2f').forEach((t) => t.classList.toggle('on', t.id === id));
     const abas = $('#abas');
     abas.hidden = id === 'salaTela' || id === 'f2f';
-    abas.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.aba === id));
+    // Telas dentro de uma aba (Aprender → Saber/Estudar/Karaokê/Conversar; Ajustes → Backup) acendem a aba-mãe
+    const mae = { saber: 'aprender', estudo: 'aprender', musica: 'aprender', conversa: 'aprender', nuvem: 'ajustes' }[id] || id;
+    abas.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.aba === mae));
     if (ganchosAba[id]) ganchosAba[id]();
   };
 
@@ -1099,7 +1101,7 @@
   // no navegador usa o próprio endereço. Quem abre o link entra direto na sala (ou abre o app, se tiver).
   const SITE = 'https://golesecocopocheio-eng.github.io/Caderno-m-sical-/tradutor.html';
   const linkSala = () => (NATIVO || !/^https?:$/.test(location.protocol) ? SITE : location.origin + location.pathname) + '?sala=' + $('#salaCod').textContent;
-  const textoConvite = () => 'Vem conversar comigo no Clã Speak (tradução de voz ao vivo)! Toque no link para entrar na sala' + (conexao && conexao.aprovacao === false ? '' : ' (eu aprovo a sua entrada)') + ':\n' + linkSala() + '\nCódigo da sala: ' + $('#salaCod').textContent;
+  const textoConvite = () => 'Vem conversar comigo no CLAN SPEAK (tradução de voz ao vivo)! Toque no link para entrar na sala' + (conexao && conexao.aprovacao === false ? '' : ' (eu aprovo a sua entrada)') + ':\n' + linkSala() + '\nCódigo da sala: ' + $('#salaCod').textContent;
   $('#btConvidar').onclick = () => {
     const box = $('#convite'); box.hidden = !box.hidden;
     if (box.hidden) return;
@@ -1116,8 +1118,8 @@
   const copiar = (txt, bt, nome) => (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => avisoBotao(bt, 'Copiado ✓')).catch(() => prompt(nome + ':', txt));
   $('#btCompart').onclick = () => {
     const Sh = plugin('Share');
-    if (Sh) return Sh.share({ title: 'Clã Speak', text: textoConvite(), dialogTitle: 'Compartilhar convite' }).catch(() => {});
-    if (navigator.share) return navigator.share({ title: 'Clã Speak', text: textoConvite() }).catch(() => {});
+    if (Sh) return Sh.share({ title: 'CLAN SPEAK', text: textoConvite(), dialogTitle: 'Compartilhar convite' }).catch(() => {});
+    if (navigator.share) return navigator.share({ title: 'CLAN SPEAK', text: textoConvite() }).catch(() => {});
     copiar(textoConvite(), $('#btCompart'), 'Convite');
   };
   $('#btCopiar').onclick = () => copiar(linkSala(), $('#btCopiar'), 'Link da sala');
@@ -1191,7 +1193,8 @@
     abrirConvite: (u) => abrirConvite(salaDoLink(u)),
     nuvem: () => (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey ? preparaNuvem(window.FIREBASE_CONFIG) : Promise.reject(new Error('sem-config'))), plugin, nativo: NATIVO,
     gatoInicio, motor, testarExecutivo: (t) => traduzirExecutivo(t, 'pt-BR', 'en-US'), traduzir, traduzirVarias, falar, melhorVoz, ronrom, miauVoz: (o) => { if (sons || o.forcar) try { miauSintetico(o); } catch (e) {} }, ctxAudio, musiquinha, reggae, notasDe, plop, bandeira, mostrarTela, ganchosAba, definirFone, arrumar,
-    vozCtl, pararVoz,
+    vozCtl, pararVoz, definirAutoF2f: (v) => definirAuto(v),
+    historicoF2f: { lista: () => historico, apagar: () => { historico.length = 0; sessionStorage.removeItem('trad-f2f-hist'); } },
     get fone() { return fone; },
     get velVoz() { return velVoz; }, set velVoz(v) { velVoz = v; localStorage.setItem('trad-vel', v); },
     get sons() { return sons; }, set sons(v) { sons = v; localStorage.setItem('trad-sons', v ? '1' : '0'); },

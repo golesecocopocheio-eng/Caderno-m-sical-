@@ -1435,6 +1435,11 @@ details summary{color:#0F8F86!important}
 @keyframes abCarrega{to{transform:scaleX(1)}}
 .abAutor{color:rgba(220,240,238,.6)!important;font-size:12px!important;letter-spacing:.22em!important;text-transform:uppercase}
 .abAutor b{color:#F6D27A!important;font-weight:600;letter-spacing:.12em}
+
+/* Auto: mostra quando o microfone está pronto de verdade (evita cortar o começo da fala) */
+#f2fVez.on::after{content:" · aguarde";opacity:.75;font-weight:500}
+.micPronto #f2fVez.on::after{content:" · fale agora";opacity:1;font-weight:700}
+html:not(.micPronto) #f2f .mic.on{filter:saturate(.5) brightness(.9)}
 </style>
 </head>
 <body>

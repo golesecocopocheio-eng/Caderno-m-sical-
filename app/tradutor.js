@@ -174,7 +174,7 @@
           if (t && !this.acabou) { this.ultimo = t; this._emitir(t, false); if (this.parou) this._fim(); } // depois do "stopped", é o resultado final
         }));
         // "stopped" chega um instante antes do resultado final: espera no máximo 600 ms por ele
-        this.handles.push(await P.addListener('listeningState', (d) => { if (d.status === 'stopped') { this.parou = true; setTimeout(() => this._fim(), 600); } }));
+        this.handles.push(await P.addListener('listeningState', (d) => { if (d.status === 'started') { this.onstart && this.onstart(); } if (d.status === 'stopped') { this.parou = true; setTimeout(() => this._fim(), 600); } }));
         const inicio = Date.now();
         // Silêncio ou erro não geram aviso no plugin: confere se ainda está ouvindo
         this.vigia = setInterval(() => {
@@ -410,11 +410,12 @@
         for (let i = e.resultIndex; i < e.results.length; i++) {
           const t = e.results[i][0].transcript;
           if (e.results[i].isFinal) {
-            if (t.trim() && vozCtl.aceitar(t.trim())) { teveFinal = true; vozCtl.definir('PROCESSANDO'); this.cb.final(t.trim()); }
+            if (t.trim()) { if (this._juntar()) { this._guardar(t.trim()); teveFinal = true; } else if (vozCtl.aceitar(t.trim())) { teveFinal = true; vozCtl.definir('PROCESSANDO'); this.cb.final(t.trim()); } }
           } else parcial += t;
         }
         if (teveFinal) clearTimeout(this._estavel);
-        if (parcial.trim() || !teveFinal) {
+        if (parcial.trim() && this._pend) { clearTimeout(this._pendTm); parcial = this._pend + ' ' + parcial.trim(); } // a pessoa continuou: junta com o pedaço anterior
+        if ((parcial.trim() || !teveFinal) && !(this._pend && !parcial.trim())) {
           if (parcial.trim()) { vozCtl.definir('ESCUTANDO'); vozCtl.marcar('inicio'); }
           this.cb && this.cb.parcial(parcial.trim());
           // Frase estável: se o texto parou de mudar, fecha a frase sem esperar o silêncio longo do aparelho
@@ -437,16 +438,34 @@
         if (this.ativo && !this.pausado) setTimeout(() => this._abrir(), NATIVO ? 250 : 60);
         else if (!this.ativo) { this.cb && this.cb.fim && this.cb.fim(); }
       };
+      document.documentElement.classList.remove('micPronto');
+      r.onstart = () => { if (this.rec === r) { document.documentElement.classList.add('micPronto'); vozCtl.anotar('pronto para ouvir'); } };
       this.rec = r;
       vozCtl.anotar('microfone aberto (' + this.lingua + ')');
       vozCtl.marcar('reabre');
       if (vozCtl.estado === 'AGUARDANDO' || vozCtl.estado === 'RETOMANDO') vozCtl.definir('ESCUTANDO');
       try { r.start(); } catch (e) { this.rec = null; vozCtl.anotar('falha ao abrir o microfone'); if (this.ativo) setTimeout(() => this._abrir(), 400); }
     },
+    // No APK o Android encerra a escuta na menor pausa. Em vez de entregar o pedaço na hora,
+    // espera JUNTAR ms com o microfone reaberto: se a pessoa continuar, as partes viram uma frase só.
+    _juntar() { return NATIVO && this.cb && this.cb.cedo; },
+    _guardar(t) {
+      clearTimeout(this._pendTm);
+      this._pend = this._pend ? this._pend + ' ' + t : t;
+      vozCtl.anotar('pedaço guardado, esperando continuar: ' + t);
+      this._pendTm = setTimeout(() => this._entregar(), 1000);
+    },
+    _entregar() {
+      clearTimeout(this._pendTm);
+      const t = this._pend; this._pend = '';
+      if (!t || !this.ativo) return;
+      if (vozCtl.aceitar(t)) { vozCtl.definir('PROCESSANDO'); this.cb.final(t); }
+    },
     _fecharCedo(r, texto) {
       if (this.rec !== r || !this.ativo || vozCtl.surdo()) return;
       this.rec = null; // os resultados que ainda chegarem deste reconhecimento são ignorados
       try { r.abort(); } catch (e) {}
+      if (this._pend && texto.startsWith(this._pend)) { this._pend = ''; clearTimeout(this._pendTm); }
       vozCtl.anotar('frase fechada cedo: ' + texto);
       if (vozCtl.aceitar(texto)) { vozCtl.definir('PROCESSANDO'); this.cb.final(texto); }
       if (this.ativo && !this.pausado) setTimeout(() => this._abrir(), NATIVO ? 350 : 60);
@@ -465,7 +484,7 @@
       setTimeout(() => { if (!this.segurando && this.pausado && (!falando.n || fone)) this.pausar(false); }, vozCtl.surdo() ? vozCtl.MARGEM : 0);
     },
     parar() {
-      clearTimeout(this._estavel);
+      clearTimeout(this._estavel); clearTimeout(this._pendTm); this._pend = '';
       const cb = this.cb;
       this.ativo = false; this.pausado = false; this.segurando = false;
       if (this.rec) { const r = this.rec; this.rec = null; try { r.stop(); } catch (e) {} }

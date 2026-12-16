@@ -312,9 +312,11 @@
   }
   // Quanto tempo o texto precisa ficar parado para a frase ser fechada (Ajustes → Resposta)
   const tempoCedo = () => {
-    const t = NATIVO ? { rapida: 1100, equilibrada: 1600, paciente: 2400 } : { rapida: 600, equilibrada: 900, paciente: 1400 };
+    const t = NATIVO ? { rapida: 1300, equilibrada: 2000, paciente: 2800 } : { rapida: 600, equilibrada: 900, paciente: 1400 };
     return t[localStorage.getItem('trad-resposta') || 'equilibrada'] || t.equilibrada;
   };
+  // APK: quanto esperar a pessoa continuar depois que o Android corta na pausa
+  const tempoJuntar = () => ({ rapida: 900, equilibrada: 1500, paciente: 2200 })[localStorage.getItem('trad-resposta') || 'equilibrada'] || 1500;
   // APK: lista de vozes do Android (para escolher feminina/masculina)
   let vozesNativas = null;
   async function vozNativa(lingua) {
@@ -453,7 +455,7 @@
       clearTimeout(this._pendTm);
       this._pend = this._pend ? this._pend + ' ' + t : t;
       vozCtl.anotar('pedaço guardado, esperando continuar: ' + t);
-      this._pendTm = setTimeout(() => this._entregar(), 1000);
+      this._pendTm = setTimeout(() => this._entregar(), tempoJuntar());
     },
     _entregar() {
       clearTimeout(this._pendTm);

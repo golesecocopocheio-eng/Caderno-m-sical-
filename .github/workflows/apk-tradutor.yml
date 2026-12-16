@@ -46,7 +46,7 @@ jobs:
         run: npx cap add android
 
       - name: Gerar ícones e tela de abertura
-        run: npx capacitor-assets generate --android --iconBackgroundColor '#3B0F7A' --splashBackgroundColor '#1E0A45' --splashBackgroundColorDark '#1E0A45'
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#0F766E' --splashBackgroundColor '#0B3A40' --splashBackgroundColorDark '#0B3A40'
 
       - name: Fundo roxo no Android (sem tela branca entre o splash e o app)
         run: |
@@ -56,7 +56,7 @@ jobs:
           cor = v / 'colors.xml'
           t = cor.read_text() if cor.exists() else '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'
           if 'claFundo' not in t:
-              t = t.replace('</resources>', '    <color name="claFundo">#1E0A45</color>\n</resources>')
+              t = t.replace('</resources>', '    <color name="claFundo">#0B3A40</color>\n</resources>')
           cor.write_text(t)
           st = v / 'styles.xml'
           x = st.read_text()

@@ -99,9 +99,9 @@
     try {
       if (!Sh && navigator.canShare && navigator.share) {
         const f = new File([pacote], nome, { type: 'application/json' });
-        if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Backup do Clã Speak' }); return; }
+        if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Backup do CLAN SPEAK' }); return; }
       }
-      if (Sh) { await Sh.share({ title: 'Backup do Clã Speak', text: pacote, dialogTitle: 'Guardar backup (Drive, e-mail, WhatsApp)' }); return; }
+      if (Sh) { await Sh.share({ title: 'Backup do CLAN SPEAK', text: pacote, dialogTitle: 'Guardar backup (Drive, e-mail, WhatsApp)' }); return; }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([pacote], { type: 'application/json' })); a.download = nome;
       document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -150,7 +150,7 @@
       pendente = null; confirmar(p.dados, p.t, null, 'arquivo');
       $('#bkArquivoBt').onclick = () => confirmar(p.dados, p.t, null, 'arquivo');
       $('#bkArquivoBt').textContent = 'Confirmar restauração do arquivo';
-    } catch (e) { rest.textContent = 'Esse arquivo não é um backup do Clã Speak.'; }
+    } catch (e) { rest.textContent = 'Esse arquivo não é um backup do CLAN SPEAK.'; }
   };
 
   // Ao abrir a aba Backup, atualiza a tela e faz o backup se algo mudou

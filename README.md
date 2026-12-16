@@ -119,6 +119,12 @@ como app próprio ("Clã Speak"). Arquivos: `app/tradutor.html`, `app/tradutor.j
   **Americano / Britânico** e **volume**. No frente a frente: **Inverter** os idiomas, **Repetir** a última tradução (vira
   **Parar** enquanto a voz fala), **Histórico** da conversa (original + tradução, ouvir de novo, copiar, apagar; fica só no
   aparelho e some ao fechar) e texto **provisório em itálico** até a frase ser confirmada. Teste automático: 12 verificações.
+- **CLAN SPEAK 2.0 · Fase 1 (redesign):** nome CLAN SPEAK; céu azul com estrelas, cartões claros, azul elétrico e
+  turquesa, lua dourada. Navegação em 5 abas: **Início** (saudação, Frente a frente em destaque, atalhos Sala remota,
+  Fone tradutor, Texto, Histórico e Clan AI, idiomas recentes), **Histórico** (conversas do Frente a frente com pesquisa,
+  ouvir, copiar e apagar), **Clan AI** (motor de tradução, setor e registro), **Aprender** (Saber, Estudar, Karaokê e
+  Conversar, com barra para trocar entre eles) e **Ajustes** por categoria (Idiomas, Áudio, Inteligência, Sistema:
+  internet, backup, tela, dados, privacidade, diagnóstico e ajuda). Código em `app/tradutor-clan.js`.
 - 24 idiomas (português, inglês, espanhol, francês, italiano, alemão, japonês, chinês, árabe…).
 - **APK Android próprio ("Clã Speak", logo redondo da lua amarela em roxo-escuro):** o workflow `.github/workflows/apk-tradutor.yml` gera o
   `ClaSpeak.apk` (pasta `android-tradutor/`) e publica na página **Releases** do GitHub, com a etiqueta

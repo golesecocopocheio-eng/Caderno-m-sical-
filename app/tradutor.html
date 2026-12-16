@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<style>html,body{background:#1E0A45}</style>
+<style>html,body{background:#1D4290}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Clã Speak</title>
+<title>CLAN SPEAK</title>
 <meta name="theme-color" content="#2A1452">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="tradutor.webmanifest">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="icon" href="icons/tradutor-192.png">
 <link rel="apple-touch-icon" href="icons/tradutor-512.png">
-<meta property="og:title" content="Clã Speak"><meta property="og:description" content="Tradução de voz em tempo real"><meta property="og:image" content="icons/capa/capa-horizontal.png">
+<meta property="og:title" content="CLAN SPEAK"><meta property="og:description" content="Tradução de voz em tempo real"><meta property="og:image" content="icons/capa/capa-horizontal.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--c:#facc15;--c2:#eab308;--bg:#0b0b0b;--card:#181818;--card2:#222;--borda:#333;--tx:#f5f5f4;--mu:#a8a29e;--eu:#3a3205}
@@ -1140,6 +1140,198 @@ header{padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:14px}
 #abertura{animation:abSome .01s 6s forwards}
 @keyframes abSome{to{visibility:hidden;opacity:0}}
 #abertura.sai,#abertura[style*="hidden"]{pointer-events:none}
+
+/* =====================================================================
+   CLAN SPEAK 2.0 — identidade: azul-marinho + céu de estrelas, azul elétrico, turquesa, lua dourada
+   ===================================================================== */
+:root{--bg:#070D1C;--card:rgba(17,25,43,.86);--card2:rgba(26,36,60,.94);--borda:rgba(120,160,255,.16);--borda2:rgba(120,160,255,.3);
+  --tx:#EAF1FF;--mu:#94A4C4;--c:#2F6BFF;--c2:#22D3C5;--eu:#13284F;--ok:#22D3C5;--erro:#F87171;--ouro:#FBBF24;--azul:#2F6BFF;--turq:#22D3C5}
+html{background:#070D1C}
+body{background:linear-gradient(180deg,rgba(5,10,24,.88),rgba(7,14,32,.92) 55%,rgba(6,12,28,.95)),radial-gradient(60% 40% at 80% 0%,rgba(47,107,255,.25),transparent 70%),radial-gradient(50% 35% at 0% 100%,rgba(34,211,197,.14),transparent 70%),url(icons/ceu.webp) center/cover no-repeat fixed,#070D1C!important;color:var(--tx)}
+body::before{background:linear-gradient(180deg,rgba(5,10,24,.88),rgba(7,14,32,.92) 55%,rgba(6,12,28,.95)),radial-gradient(60% 40% at 80% 0%,rgba(47,107,255,.25),transparent 70%),radial-gradient(50% 35% at 0% 100%,rgba(34,211,197,.14),transparent 70%),url(icons/ceu.webp) center/cover no-repeat!important}
+header{background:rgba(6,12,26,.78)!important;border-bottom:1px solid var(--borda)!important}
+header h1,.marca,#inicio .marca,header .xp,header .xp span{color:#fff}
+.nomeApp{letter-spacing:.12em;font-weight:800;font-size:18px}
+.marca .am,.nomeApp .am{background:linear-gradient(90deg,#5EEAD4,#22D3C5 45%,#60A5FA)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;margin-left:0}
+.marca img{box-shadow:0 0 0 2px rgba(251,191,36,.55),0 0 18px rgba(47,107,255,.6)!important}
+.card,.hero,.status,.salaMembros .membro,.diagLista div{background:var(--card)!important;border:1px solid var(--borda)!important;color:var(--tx);box-shadow:0 10px 30px rgba(0,0,0,.25)!important}
+.card b,.card label,.heroTit{color:var(--tx)}
+label,.mu,.heroSub{color:var(--mu)!important}
+select,input,textarea,.lista .item,.opcoes button,.sbVocab button{background:rgba(8,15,32,.9)!important;color:var(--tx)!important;border:1px solid var(--borda)!important}
+select option{background:#0E1830;color:#EAF1FF}
+input::placeholder,textarea::placeholder{color:#62749A!important}
+select:focus,input:focus,textarea:focus{border-color:var(--turq)!important;box-shadow:0 0 0 3px rgba(34,211,197,.18)!important;outline:none}
+button{background:linear-gradient(135deg,#2F6BFF,#1FB5C9)!important;color:#fff!important;border:0!important;min-height:44px;border-radius:12px;font-weight:600;box-shadow:0 6px 18px rgba(47,107,255,.28)}
+button.sec,.botoes button.sec{background:rgba(255,255,255,.06)!important;color:var(--tx)!important;border:1px solid var(--borda)!important;box-shadow:none}
+button .ic{color:currentColor}
+button:disabled{opacity:.5}
+.aviso,#avisoSala{background:rgba(248,113,113,.1)!important;border:1px solid rgba(248,113,113,.35)!important;color:#FCA5A5!important}
+input[type=checkbox]{background:rgba(255,255,255,.14)!important;border:1px solid var(--borda)!important}
+input[type=checkbox]:checked{background:linear-gradient(90deg,#2F6BFF,#22D3C5)!important}
+input[type=range]{accent-color:#22D3C5;background:transparent!important;border:0!important}
+details summary{color:var(--turq)}
+/* hero das outras telas: escuro com o brilho da cor da tela */
+.hero{background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--hc) 30%,transparent),transparent 55%),var(--card)!important}
+.heroSobre{color:var(--turq)!important;filter:none}
+.heroSobre::before{background:var(--turq)!important;box-shadow:0 0 0 3px rgba(34,211,197,.25)!important}
+/* navegação inferior */
+.abas{background:rgba(6,12,26,.92)!important;border-top:1px solid var(--borda)!important;box-shadow:0 -10px 30px rgba(0,0,0,.35)!important}
+.abas button{background:transparent!important;color:#8FA2C7!important;box-shadow:none!important;min-height:58px!important;font-size:11.5px!important}
+.abas button b .ic,.abas button .ic{color:#8FA2C7!important}
+.abas button.on{color:#fff!important}
+.abas button.on b{background:linear-gradient(135deg,#2F6BFF,#22D3C5)!important;box-shadow:0 6px 16px rgba(34,211,197,.35)!important}
+.abas button.on b .ic{color:#fff!important}
+/* céu: planetas em azul, turquesa e um toque dourado, discretos */
+.planeta{opacity:.6}
+.planeta.p1{background:radial-gradient(circle at 32% 30%,#DBEAFE,#3B82F6 55%,#1E3A8A)!important;box-shadow:inset -14px -10px 24px rgba(10,20,60,.5),0 10px 40px rgba(47,107,255,.3)!important}
+.planeta.p1 b{border-color:rgba(251,191,36,.7)!important;border-top-color:transparent!important}
+.planeta.p2{background:radial-gradient(circle at 32% 30%,#CCFBF1,#2DD4BF 55%,#0F766E)!important;box-shadow:0 8px 26px rgba(34,211,197,.3)!important}
+.planeta.p3{background:radial-gradient(circle at 32% 30%,#E0E7FF,#6366F1 55%,#312E81)!important}
+.planeta.p4{background:radial-gradient(circle at 32% 30%,#BFDBFE,#1D4ED8 55%,#0B1E5B)!important}
+.planeta.p4 b{border-color:rgba(34,211,197,.6)!important;border-bottom-color:transparent!important}
+.planeta.p5{background:radial-gradient(circle at 32% 30%,#CFFAFE,#06B6D4 55%,#155E75)!important}
+.planeta.p6{background:radial-gradient(circle at 32% 30%,#FEF3C7,#FBBF24 55%,#B45309)!important}
+.cometa{background:linear-gradient(90deg,transparent,#5EEAD4,#fff)!important}
+.cometa.c2{background:linear-gradient(90deg,transparent,#93C5FD,#fff)!important}
+/* ---------- Início ---------- */
+.ola{display:flex;flex-direction:column;gap:2px;margin:4px 2px 14px}
+.ola b{font-size:24px;letter-spacing:-.02em;color:#fff}
+.f2fGrande{width:100%;display:flex!important;align-items:center;gap:14px;text-align:left;padding:20px 18px!important;min-height:112px;border-radius:22px!important;
+  background:radial-gradient(120% 120% at 100% 0%,rgba(34,211,197,.35),transparent 55%),linear-gradient(135deg,#1A3A8F 0%,#2F6BFF 55%,#1FB5C9 100%)!important;box-shadow:0 16px 40px rgba(47,107,255,.4)!important;margin-bottom:14px}
+.f2fGrande .f2fTx{flex:1;display:flex;flex-direction:column;gap:4px}
+.f2fGrande .f2fTx b{font-size:21px;font-weight:800;color:#fff}
+.f2fGrande .f2fTx small{font-size:13px;font-weight:500;color:rgba(255,255,255,.85);line-height:1.35}
+.f2fGrande .f2fIr{font-size:34px;font-weight:300;color:rgba(255,255,255,.9)}
+.f2fIco{display:flex;align-items:center;gap:4px;width:56px;height:56px;justify-content:center;border-radius:18px;background:rgba(255,255,255,.16);flex:none}
+.f2fIco i{width:4px;border-radius:3px;background:#fff;animation:f2fOnda 1.2s ease-in-out infinite}
+.f2fIco i:nth-child(1){height:12px;animation-delay:-.3s}.f2fIco i:nth-child(2){height:24px;animation-delay:-.6s}.f2fIco i:nth-child(3){height:32px}.f2fIco i:nth-child(4){height:20px;animation-delay:-.45s}.f2fIco i:nth-child(5){height:12px;animation-delay:-.15s}
+@keyframes f2fOnda{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+.atalhos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.atalhos button{flex-direction:column!important;display:flex!important;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:10px 6px!important;border-radius:18px!important;background:var(--card)!important;border:1px solid var(--borda)!important;color:var(--tx)!important;box-shadow:none!important;font-size:12.5px;font-weight:600}
+.atalhos button b{display:flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:12px;background:rgba(47,107,255,.16);color:#7DD3FC}
+.atalhos button b .ic{width:22px;height:22px;color:#7DD3FC}
+.atalhos button em{font-style:normal;font-size:10.5px;color:var(--mu);font-weight:500}
+.atalhos button.ligado{border-color:rgba(34,211,197,.55)!important;background:rgba(34,211,197,.1)!important}
+.atalhos button.ligado em{color:var(--turq)}
+.recentes{margin:0 2px 14px}
+.recentes>span{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+#recentesLista{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+#recentesLista button{flex:none;min-height:38px;padding:0 14px!important;border-radius:999px!important;background:rgba(255,255,255,.06)!important;border:1px solid var(--borda)!important;box-shadow:none!important;font-weight:600;font-size:13px}
+.pisca{animation:pisca 1.2s ease}
+@keyframes pisca{0%{box-shadow:0 0 0 0 rgba(34,211,197,.6)}100%{box-shadow:0 0 0 14px rgba(34,211,197,0)}}
+/* ---------- Ajustes: categorias ---------- */
+h2.cat{margin:18px 4px 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--turq)}
+.ponto{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.ponto.ok{background:#22D3C5;box-shadow:0 0 0 3px rgba(34,211,197,.25)}.ponto.off{background:#F87171}
+#cardAjuda details{border-top:1px solid var(--borda);padding:10px 0}
+#cardAjuda summary{cursor:pointer;font-weight:600}
+/* ---------- Aprender ---------- */
+.aprGrade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.aprGrade button{display:flex!important;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:140px;padding:16px!important;border-radius:20px!important;background:var(--card)!important;border:1px solid var(--borda)!important;box-shadow:none!important;color:var(--tx)!important}
+.aprGrade button b{display:flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:14px;background:linear-gradient(135deg,rgba(47,107,255,.3),rgba(34,211,197,.25))}
+.aprGrade button b .ic{width:24px;height:24px;color:#fff}
+.aprGrade button span{font-size:16px;font-weight:700}
+.aprGrade button small{font-size:12px;color:var(--mu);font-weight:500;line-height:1.35}
+.subnav{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;background:rgba(6,12,26,.6);border-bottom:1px solid var(--borda);scrollbar-width:none}
+.subnav button{flex:none;min-height:34px;padding:0 14px!important;border-radius:999px!important;background:rgba(255,255,255,.05)!important;border:1px solid var(--borda)!important;box-shadow:none!important;font-size:13px}
+.subnav button.on{background:linear-gradient(135deg,#2F6BFF,#22D3C5)!important;border-color:transparent!important}
+/* ---------- Histórico ---------- */
+#histBusca{width:100%;margin-bottom:12px;height:48px;border-radius:14px!important}
+.histDia{margin:14px 4px 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--turq)}
+.vazio{text-align:center;padding:30px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.turno{background:var(--card)!important;border:1px solid var(--borda)!important;border-left:3px solid #2F6BFF!important}
+.turno.b{border-left-color:#22D3C5!important}
+.turno .trad{color:#fff}
+.f2fHistorico .card{background:#0E1830!important}
+/* ---------- Frente a frente ---------- */
+.pista{background:linear-gradient(90deg,rgba(6,12,28,.92),rgba(16,34,80,.85) 50%,rgba(6,12,28,.92))!important}
+.meio button{background:rgba(255,255,255,.08)!important;color:#E0EAFF!important;border:1px solid rgba(147,197,253,.22)!important;box-shadow:none!important}
+.meio button .ic{color:#7DD3FC!important}
+.meio button.ligado,#f2fAuto.ligado{background:linear-gradient(135deg,#2F6BFF,#22D3C5)!important;color:#fff!important}
+.meio button.ligado .ic,#f2fAuto.ligado .ic{color:#fff!important}
+#f2fSair{background:rgba(248,113,113,.14)!important;color:#FCA5A5!important;border-color:rgba(248,113,113,.3)!important}
+#f2fSair .ic{color:#FCA5A5!important}
+#f2f .lado .texto{background:rgba(10,20,44,.35)!important;border:1px solid rgba(125,211,252,.28)!important}
+#f2f .lado.cima .texto{border-color:rgba(34,211,197,.3)!important}
+#f2f .mic,#salaTela .barra .mic{background:linear-gradient(135deg,#2F6BFF,#22D3C5)!important}
+#f2f .mic.on,#salaTela .mic.on{background:linear-gradient(135deg,#EF4444,#F97316)!important}
+#f2f .vez{background:linear-gradient(135deg,#2F6BFF,#22D3C5)!important}
+/* ---------- Sala ---------- */
+#salaTela header{background:rgba(6,12,26,.85)!important}
+#salaTela #btConvidar,.btConvite{background:linear-gradient(135deg,#2F6BFF,#22D3C5)!important}
+.linha .msg,.cvM .bal{background:var(--card2)!important;border:1px solid var(--borda)!important;color:var(--tx)!important}
+.linha.eu .msg,.cvM.eu .bal{background:linear-gradient(135deg,rgba(47,107,255,.35),rgba(34,211,197,.25))!important}
+.emojis button{background:rgba(255,255,255,.08)!important;border:1px solid var(--borda)!important}
+#salaTela .barra,#cvBarra,.cvSug{background:rgba(6,12,26,.75)!important}
+.convCod{background:rgba(34,211,197,.1)!important}.convCod b{color:#5EEAD4!important}
+/* ---------- Abertura ---------- */
+#abertura{background:radial-gradient(ellipse 80% 60% at 50% 42%,#123A8C 0%,#0A1A42 48%,#040814 100%)!important}
+.abNeb{background:radial-gradient(40% 30% at 30% 30%,rgba(34,211,197,.25),transparent 70%),radial-gradient(35% 30% at 75% 65%,rgba(47,107,255,.3),transparent 70%),radial-gradient(30% 25% at 60% 20%,rgba(251,191,36,.12),transparent 70%)!important}
+.abNome{letter-spacing:.14em!important;font-weight:800!important}
+.abNome span{font-weight:800!important;background:linear-gradient(90deg,#5EEAD4,#22D3C5 45%,#60A5FA)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.vozEstado{background:rgba(6,12,28,.88)!important;border-color:rgba(125,211,252,.3)!important}
+@media (max-width:360px){.atalhos{grid-template-columns:repeat(2,1fr)}.f2fGrande .f2fTx b{font-size:18px}}
+
+.temas button,.sbChips button,.cvCenas button{background:var(--card)!important;border:1px solid var(--borda)!important;color:var(--tx)!important;box-shadow:none!important}
+.temas button:active,.sbChips button:active,.cvCenas button:active{border-color:var(--turq)!important}
+.pp1{background:radial-gradient(circle at 32% 30%,#DBEAFE,#3B82F6 55%,#1E3A8A)!important;box-shadow:0 0 18px rgba(47,107,255,.5)!important}
+.pp2{background:radial-gradient(circle at 32% 30%,#CCFBF1,#2DD4BF 55%,#0F766E)!important}
+.pp3{background:radial-gradient(circle at 32% 30%,#E0E7FF,#818CF8 55%,#3730A3)!important}
+.cad.c2{background:linear-gradient(90deg,transparent,rgba(94,234,212,.3),#5EEAD4)!important}
+.cad.c2::after{background:#CCFBF1!important;box-shadow:0 0 8px 2px #22D3C5!important}
+
+/* ===== CLAN SPEAK 2.0 — tom mais claro: céu azul com estrelas, cartões claros ===== */
+:root{--bg:#2F63C4;--card:rgba(255,255,255,.93);--card2:#F2F6FF;--borda:rgba(30,64,140,.14);--borda2:rgba(30,64,140,.26);--tx:#0F1E3D;--mu:#4B5D80}
+html{background:#2F63C4}
+body{background:linear-gradient(180deg,rgba(29,66,150,.62),rgba(37,99,200,.48) 50%,rgba(20,150,170,.45)),radial-gradient(60% 40% at 80% 0%,rgba(255,255,255,.18),transparent 70%),url(icons/ceu.webp) center/cover no-repeat fixed,#2F63C4!important}
+body::before{background:linear-gradient(180deg,rgba(29,66,150,.62),rgba(37,99,200,.48) 50%,rgba(20,150,170,.45)),radial-gradient(60% 40% at 80% 0%,rgba(255,255,255,.18),transparent 70%),url(icons/ceu.webp) center/cover no-repeat!important}
+header,#salaTela header{background:linear-gradient(90deg,rgba(18,44,110,.85),rgba(28,78,170,.8))!important;border-bottom:1px solid rgba(255,255,255,.18)!important}
+.abas{background:rgba(255,255,255,.95)!important;border-top:1px solid var(--borda)!important;box-shadow:0 -8px 24px rgba(15,30,61,.15)!important}
+.abas button{color:#4B5D80!important}.abas button b .ic,.abas button .ic{color:#2F6BFF!important}
+.abas button.on{color:#0F1E3D!important}
+.card,.hero,.status,.salaMembros .membro,.diagLista div,.turno{box-shadow:0 8px 24px rgba(15,30,61,.12)!important}
+select,input,textarea,.lista .item,.opcoes button,.sbVocab button{background:#F4F7FD!important;color:#0F1E3D!important;border:1px solid rgba(30,64,140,.18)!important}
+select option{background:#fff;color:#0F1E3D}
+input::placeholder,textarea::placeholder{color:#8A9AB8!important}
+button.sec,.botoes button.sec{background:#EEF3FF!important;color:#1D3B7A!important;border:1px solid rgba(30,64,140,.16)!important}
+input[type=checkbox]{background:#D7E0F2!important}
+details summary{color:#1D6FB8}
+h2.cat{color:#fff;text-shadow:0 1px 6px rgba(15,30,61,.35)}
+.ola b{color:#fff;text-shadow:0 2px 10px rgba(15,30,61,.3)}
+.ola .mu{color:rgba(255,255,255,.85)!important}
+.recentes>span{color:rgba(255,255,255,.9)!important}
+#recentesLista button{background:rgba(255,255,255,.92)!important;color:#1D3B7A!important}
+.atalhos button{background:rgba(255,255,255,.93)!important;color:#0F1E3D!important}
+.atalhos button b{background:linear-gradient(135deg,rgba(47,107,255,.14),rgba(34,211,197,.18))}
+.atalhos button b .ic{color:#2F6BFF}
+.atalhos button.ligado{background:#E6FBF8!important;border-color:#22D3C5!important}
+.atalhos button.ligado em{color:#0F9488}
+.aprGrade button{background:rgba(255,255,255,.93)!important;color:#0F1E3D!important}
+.aprGrade button b .ic{color:#fff}
+.subnav{background:rgba(255,255,255,.18)}
+.subnav button{background:rgba(255,255,255,.85)!important;color:#1D3B7A!important}
+.subnav button.on{color:#fff!important}
+.temas button,.sbChips button,.cvCenas button{background:rgba(255,255,255,.93)!important;color:#0F1E3D!important}
+.turno .trad{color:#0F1E3D}
+.histDia{color:#fff;text-shadow:0 1px 6px rgba(15,30,61,.35)}
+.hero{background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--hc) 18%,transparent),transparent 55%),rgba(255,255,255,.93)!important}
+.heroSobre{color:#0F9488!important}
+.aviso,#avisoSala{background:#FEF2F2!important;color:#B91C1C!important;border-color:#FECACA!important}
+.linha .msg,.cvM .bal{background:#fff!important;color:#0F1E3D!important}
+.linha.eu .msg,.cvM.eu .bal{background:linear-gradient(135deg,#DCE8FF,#D6F7F3)!important}
+.emojis button{background:rgba(255,255,255,.9)!important}
+#salaTela .barra,#cvBarra,.cvSug{background:rgba(255,255,255,.3)!important}
+.convCod b{color:#0F766E!important}
+.f2fHistorico .card{background:#fff!important}
+.planeta{opacity:.75}
+/* frente a frente: céu azul, faixa do meio azul-marinho, texto branco com sombra */
+.pista{background:linear-gradient(90deg,rgba(18,44,110,.9),rgba(37,99,200,.85) 50%,rgba(18,44,110,.9))!important}
+#f2f .lado .texto{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.4)!important}
+#f2f .ctl select{background:rgba(255,255,255,.9)!important;color:#0F1E3D!important}
+
+.vazio{background:rgba(255,255,255,.93);border-radius:20px;border:1px solid var(--borda);box-shadow:0 8px 24px rgba(15,30,61,.12)}
+#historico .box>p.mu{color:rgba(255,255,255,.9)!important}
+#f2f .lado .texto{background:rgba(12,36,96,.38)!important;border:1px solid rgba(255,255,255,.35)!important}
 </style>
 </head>
 <body>
@@ -1149,7 +1341,7 @@ header{padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:14px}
   <i class="abCad k1"></i><i class="abCad k2"></i><i class="abCad k3"></i>
   <div class="abCentro">
     <img class="abLogo" src="icons/claspeak-marca.svg" alt="">
-    <div class="abNome">Clã <span>Speak</span></div>
+    <div class="abNome">CLAN <span>SPEAK</span></div>
     <div class="abFrase">Tradução de voz em tempo real</div>
   </div>
   <div class="abAutor">by <b>Sanka Brunelli</b></div>
@@ -1163,28 +1355,35 @@ a.addEventListener('click',sair);setTimeout(sair,3600);})();
 
 <!-- Tela inicial -->
 <section id="inicio" class="tela on">
-  <header><h1 class="marca"><img src="icons/tradutor-gato.png" alt="">Clã <span class="am">Speak</span></h1></header>
+  <header><h1 class="marca"><img src="icons/tradutor-gato.png" alt=""><span class="nomeApp">CLAN <span class="am">SPEAK</span></span></h1></header>
   <div class="rolavel"><div class="box">
+    <div class="ola"><b id="olaTx">Olá</b><span class="mu">O que vamos traduzir hoje?</span></div>
+    <button class="f2fGrande" id="abrirF2f">
+      <span class="f2fIco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="f2fTx"><b>Frente a frente</b><small>Um celular na mesa: cada pessoa fala no seu idioma e ouve a tradução.</small></span>
+      <span class="f2fIr" aria-hidden="true">›</span>
+    </button>
+    <div class="atalhos">
+      <button data-ir="sala"><b>🌐</b><span>Sala remota</span></button>
+      <button data-ir="fone" id="atalhoFone"><b>🎧</b><span>Fone tradutor</span><em id="atalhoFoneEst">Desligado</em></button>
+      <button data-ir="texto"><b>✍️</b><span>Texto</span></button>
+      <button data-ir="historico"><b>🕘</b><span>Histórico</span></button>
+      <button data-ir="clanai"><b>✨</b><span>Clan AI</span></button>
+    </div>
+    <div class="recentes" id="recentes" hidden><span class="mu">Idiomas recentes</span><div id="recentesLista"></div></div>
     <div class="status" id="gatoInicio" role="status" aria-live="polite"></div>
-    <div class="card">
+    <div class="card" id="cardSala">
+      <b>🌐 Sala remota</b>
+      <p class="mu">Cada pessoa no próprio celular, de qualquer lugar. Você fala no seu idioma e os outros leem e ouvem no deles.</p>
       <label for="nome">Seu nome</label>
       <input id="nome" placeholder="Ex.: Maria" maxlength="30">
       <label for="lingua">Seu idioma (você fala e lê nele)</label>
       <select id="lingua"></select>
-      <div class="chave"><span>🎧 <b>Estou de fone de ouvido</b><br><span class="mu">O microfone continua ouvindo enquanto a tradução toca, sem pausas.</span></span><input type="checkbox" id="fone"></div>
-    </div>
-    <div class="card">
-      <b>🌐 Sala remota</b>
-      <p class="mu">Cada pessoa usa o próprio celular, de qualquer lugar. Você fala no seu idioma e os outros leem (e ouvem) no idioma deles, na hora.</p>
+      <div class="chave" hidden><span>Estou de fone de ouvido</span><input type="checkbox" id="fone"></div>
       <label for="sala">Código da sala</label>
-      <div class="row"><input id="sala" placeholder="Ex.: K7P2QX" maxlength="12" style="text-transform:uppercase"><button class="sec" id="novaSala" style="flex:none">Nova</button></div>
+      <div class="row"><input id="sala" placeholder="Vazio = sala nova" maxlength="12" style="text-transform:uppercase"><button class="sec" id="novaSala" style="flex:none">Nova</button></div>
       <button id="entrar" style="width:100%;margin-top:12px">Entrar na sala</button>
       <div id="semNuvem" class="aviso" hidden>A nuvem não está configurada (firebase-config.js). A sala só funciona entre abas deste aparelho.</div>
-    </div>
-    <div class="card">
-      <b>🗣️ Frente a frente</b>
-      <p class="mu">Um celular só, na mesa entre duas pessoas: a tela se divide e cada lado fala e lê no seu idioma.</p>
-      <button id="abrirF2f" style="width:100%">Abrir modo frente a frente</button>
     </div>
     <div class="card" id="cardTexto">
       <b>✍️ Traduzir texto</b>
@@ -1348,32 +1547,17 @@ a.addEventListener('click',sair);setTimeout(sair,3600);})();
   <header><h1 class="marca"><img src="icons/tradutor-gato.png" alt="">Ajustes</h1></header>
   <div class="rolavel"><div class="box">
     <div class="status" id="gatoAjustes" role="status" aria-live="polite"></div>
-    <div class="card" id="cardDiag">
-      <b>Diagnóstico de voz</b>
-      <p class="mu">Tempos medidos de verdade nas últimas frases do frente a frente: fala (do início até a frase fechar), tradução e até a voz começar.</p>
-      <div id="diagResumo" class="mu">Ainda não há medidas. Use o frente a frente e volte aqui.</div>
-      <div id="diagLista" class="diagLista"></div>
-      <details class="diagEv"><summary>Últimos eventos do microfone</summary><div id="diagEventos"></div></details>
-      <button class="sec" id="diagLimpar" style="width:100%;margin-top:8px">Limpar medidas</button>
+    <h2 class="cat">Idiomas</h2>
+    <div class="card" id="cardIdiomas">
+      <label for="ajLinguaPrinc">Idioma principal (o seu)</label>
+      <select id="ajLinguaPrinc"></select>
+      <label for="ajLinguaSec">Idioma secundário (da outra pessoa no Frente a frente)</label>
+      <select id="ajLinguaSec"></select>
+      <p class="mu">Idiomas adicionais: os que você usar aparecem em "Idiomas recentes" no Início, para trocar com um toque.</p>
+      <button class="sec" id="ajLimparRecentes">Limpar idiomas recentes</button>
     </div>
-    <div class="card" id="cardMotor">
-      <b>Motor de tradução</b>
-      <p class="mu">O motor Padrão usa o Google Tradutor (rápido e gratuito). O Executivo usa o Claude da Anthropic: precisão terminológica por setor, registro formal/técnico e saída limpa. Prévias ao vivo continuam no motor Padrão.</p>
-      <label for="ajMotor">Motor</label>
-      <select id="ajMotor"><option value="padrao">Padrão — Google Tradutor</option><option value="executivo">Executivo — Claude (Anthropic)</option></select>
-      <div id="ajExecutivo">
-        <label for="ajChave">Chave da API da Anthropic</label>
-        <div class="row"><input id="ajChave" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><button class="sec" id="ajVerChave" style="flex:none">Mostrar</button></div>
-        <p class="mu">A chave fica guardada só neste aparelho e é enviada apenas para a API da Anthropic. O uso é cobrado na sua conta da Anthropic.</p>
-        <div class="row">
-          <div><label for="ajSetor">Setor</label><select id="ajSetor"><option>Geral</option><option>Jurídico</option><option>Médico e saúde</option><option>Financeiro e contábil</option><option>Tecnologia da informação</option><option>Engenharia</option><option>Comercial e negócios</option><option>Marketing</option><option>Acadêmico e científico</option><option>Governo e diplomacia</option></select></div>
-          <div><label for="ajRegistro">Registro</label><select id="ajRegistro"><option>Formal</option><option>Técnico</option><option>Neutro</option></select></div>
-        </div>
-        <button class="sec" id="ajTestarMotor" style="margin-top:10px">Testar conexão</button>
-        <p class="mu" id="ajMotorStatus"></p>
-      </div>
-    </div>
-    <div class="card">
+    <h2 class="cat">Áudio</h2>
+    <div class="card" id="cardMic">
       <b>🎤 Microfone</b>
       <div class="chave"><span>Segurar para falar<br><span class="mu">Fale enquanto segura o 🎤 e solte para enviar. Capta melhor em lugar barulhento.</span></span><input type="checkbox" id="ajSegurar"></div>
       <label for="ajResposta">Rapidez para fechar a frase</label>
@@ -1399,6 +1583,23 @@ a.addEventListener('click',sair);setTimeout(sair,3600);})();
       <div class="chave"><span>Sons de interface</span><input type="checkbox" id="ajSons"></div>
       <button class="sec" id="ajTestar" style="margin-top:10px">▶ Testar a voz</button>
     </div>
+    <h2 class="cat">Inteligência</h2>
+    <div class="card">
+      <b>✨ Clan AI</b>
+      <p class="mu">Motor de tradução, setor, registro e (em breve) vocabulário pessoal e contexto da conversa.</p>
+      <button class="sec" id="ajAbrirClan" style="width:100%">Abrir Clan AI</button>
+    </div>
+    <h2 class="cat">Sistema</h2>
+    <div class="card" id="cardInternet">
+      <b>📶 Internet</b>
+      <p class="mu" id="ajRede">Verificando…</p>
+      <p class="mu">A tradução e a voz precisam de internet. Sem conexão, o app mostra o aviso e tenta de novo sozinho.</p>
+    </div>
+    <div class="card">
+      <b>☁️ Backup</b>
+      <p class="mu">Favoritos, histórico, pontos e ajustes salvos na nuvem, com código para recuperar em outro celular.</p>
+      <button class="sec" id="ajAbrirBackup" style="width:100%">Abrir backup</button>
+    </div>
     <div class="card">
       <b>👀 Tela</b>
       <div class="chave"><span>Letras grandes</span><input type="checkbox" id="ajGrande"></div>
@@ -1420,7 +1621,75 @@ a.addEventListener('click',sair);setTimeout(sair,3600);})();
       <p class="mu" id="ajCacheTx"></p>
       <button class="sec" id="ajLimpar">Apagar traduções guardadas</button>
     </div>
-    <p class="mu" style="text-align:center">Clã Speak 🐾</p>
+    <div class="card" id="cardPrivacidade">
+      <b>🔒 Privacidade</b>
+      <p class="mu">O microfone só liga quando você toca nele. As frases vão para o tradutor (Google ou, no modo Executivo, a Anthropic) e, na sala, para o Firebase do app, onde valem só as falas das últimas 24 h. O histórico do Frente a frente fica só neste aparelho e some ao fechar o app. A chave da API nunca sai do aparelho, exceto para a Anthropic.</p>
+    </div>
+    <div class="card" id="cardDiag">
+      <b>Diagnóstico de voz</b>
+      <p class="mu">Tempos medidos de verdade nas últimas frases do frente a frente: fala (do início até a frase fechar), tradução e até a voz começar.</p>
+      <div id="diagResumo" class="mu">Ainda não há medidas. Use o frente a frente e volte aqui.</div>
+      <div id="diagLista" class="diagLista"></div>
+      <details class="diagEv"><summary>Últimos eventos do microfone</summary><div id="diagEventos"></div></details>
+      <button class="sec" id="diagLimpar" style="width:100%;margin-top:8px">Limpar medidas</button>
+    </div>
+    <div class="card" id="cardAjuda">
+      <b>❓ Ajuda</b>
+      <details><summary>O microfone não ouve ou para sozinho</summary><p class="mu">Permita o microfone nas configurações do Android e confira se o app Google está atualizado (ele faz o reconhecimento de voz). Em lugar barulhento, ligue "Segurar para falar".</p></details>
+      <details><summary>A tradução corta a frase no meio</summary><p class="mu">Em Áudio → Microfone, escolha "Paciente" em "Rapidez para fechar a frase".</p></details>
+      <details><summary>A sala não conecta entre celulares</summary><p class="mu">Os dois precisam de internet. Abra o convite pelo link ou digite o mesmo código. O indicador ao lado do código mostra Conectado / Reconectando / Sem internet.</p></details>
+      <details><summary>O app traduz a própria voz</summary><p class="mu">Use fone de ouvido (e ligue "Fone tradutor") ou abaixe o volume. Em Diagnóstico de voz → Últimos eventos dá para ver o que aconteceu.</p></details>
+    </div>
+    <p class="mu" style="text-align:center">CLAN SPEAK</p>
+  </div></div>
+</section>
+
+<!-- Histórico -->
+<section id="historico" class="tela">
+  <header><h1 class="marca"><img src="icons/tradutor-gato.png" alt="">Histórico</h1></header>
+  <div class="rolavel"><div class="box">
+    <input id="histBusca" type="search" placeholder="Pesquisar nas conversas…">
+    <div id="histTela" class="histLista"></div>
+    <div class="row" style="margin-top:10px"><button class="sec" id="histCopiar">Copiar tudo</button><button class="sec" id="histApagar">Apagar histórico</button></div>
+    <p class="mu" style="font-size:12px">Fica só neste aparelho e some quando o app é fechado. (Na próxima fase: guardar entre aberturas, se você quiser.)</p>
+  </div></div>
+</section>
+
+<!-- Clan AI -->
+<section id="clanai" class="tela">
+  <header><h1 class="marca"><img src="icons/tradutor-gato.png" alt="">Clan AI</h1></header>
+  <div class="rolavel"><div class="box">
+    <div class="card clanTopo"><b>Inteligência de tradução</b><p class="mu">Escolha o motor, o setor e o registro. O modo Executivo usa o Claude da Anthropic com a sua chave para traduções com precisão de termos e contexto.</p></div>
+    <div class="card" id="cardMotor">
+      <b>Motor de tradução</b>
+      <p class="mu">O motor Padrão usa o Google Tradutor (rápido e gratuito). O Executivo usa o Claude da Anthropic: precisão terminológica por setor, registro formal/técnico e saída limpa. Prévias ao vivo continuam no motor Padrão.</p>
+      <label for="ajMotor">Motor</label>
+      <select id="ajMotor"><option value="padrao">Padrão — Google Tradutor</option><option value="executivo">Executivo — Claude (Anthropic)</option></select>
+      <div id="ajExecutivo">
+        <label for="ajChave">Chave da API da Anthropic</label>
+        <div class="row"><input id="ajChave" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><button class="sec" id="ajVerChave" style="flex:none">Mostrar</button></div>
+        <p class="mu">A chave fica guardada só neste aparelho e é enviada apenas para a API da Anthropic. O uso é cobrado na sua conta da Anthropic.</p>
+        <div class="row">
+          <div><label for="ajSetor">Setor</label><select id="ajSetor"><option>Geral</option><option>Jurídico</option><option>Médico e saúde</option><option>Financeiro e contábil</option><option>Tecnologia da informação</option><option>Engenharia</option><option>Comercial e negócios</option><option>Marketing</option><option>Acadêmico e científico</option><option>Governo e diplomacia</option></select></div>
+          <div><label for="ajRegistro">Registro</label><select id="ajRegistro"><option>Formal</option><option>Técnico</option><option>Neutro</option></select></div>
+        </div>
+        <button class="sec" id="ajTestarMotor" style="margin-top:10px">Testar conexão</button>
+        <p class="mu" id="ajMotorStatus"></p>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- Aprender -->
+<section id="aprender" class="tela">
+  <header><h1 class="marca"><img src="icons/tradutor-gato.png" alt="">Aprender</h1></header>
+  <div class="rolavel"><div class="box">
+    <div class="aprGrade">
+      <button data-ir="saber"><b>🎓</b><span>Saber</span><small>Pergunte sobre qualquer assunto e estude lendo</small></button>
+      <button data-ir="estudo"><b>📚</b><span>Estudar</span><small>Frases por tema, pronúncia e quiz</small></button>
+      <button data-ir="musica"><b>🎤</b><span>Karaokê</span><small>Treine o idioma cantando</small></button>
+      <button data-ir="conversa"><b>💬</b><span>Conversar</span><small>Pratique situações reais</small></button>
+    </div>
   </div></div>
 </section>
 
@@ -1461,7 +1730,7 @@ a.addEventListener('click',sair);setTimeout(sair,3600);})();
   <div id="convite" class="box" hidden>
     <div class="card" id="qrBox">
       <b class="convTit">Convide para a sala</b>
-      <p class="mu">Quem tocar no link entra direto na sala — pelo app Clã Speak ou pelo navegador, sem instalar nada.</p>
+      <p class="mu">Quem tocar no link entra direto na sala — pelo app CLAN SPEAK ou pelo navegador, sem instalar nada.</p>
       <button id="btCompart" class="btConvite">Compartilhar convite</button>
       <div class="convCod"><span>Código</span><b id="qrCodigo"></b></div>
       <div id="qrImg"></div>
@@ -1507,7 +1776,7 @@ a.addEventListener('click',sair);setTimeout(sair,3600);})();
   </div>
 </section>
 
-<div id="barraApp" class="barraApp" hidden><span>Tem o app Clã Speak?</span><a id="abrirNoApp" href="#">Abrir no app</a><button id="fecharBarraApp" aria-label="Fechar">✖</button></div>
+<div id="barraApp" class="barraApp" hidden><span>Tem o app CLAN SPEAK?</span><a id="abrirNoApp" href="#">Abrir no app</a><button id="fecharBarraApp" aria-label="Fechar">✖</button></div>
 <div id="vozEstado" class="vozEstado" hidden role="status" aria-live="polite"><i></i><span></span></div>
 <div id="f2fHistorico" class="f2fHistorico" hidden>
   <div class="card">
@@ -1518,12 +1787,10 @@ a.addEventListener('click',sair);setTimeout(sair,3600);})();
   </div>
 </div>
 <nav class="abas" id="abas">
-  <button class="on" data-aba="inicio"><b>🌐</b>Traduzir</button>
-  <button data-aba="saber"><b>🎓</b>Saber</button>
-  <button data-aba="estudo"><b>📚</b>Estudar</button>
-  <button data-aba="musica"><b>🎤</b>Karaokê</button>
-  <button data-aba="conversa"><b>💬</b>Conversar</button>
-  <button data-aba="nuvem"><b>☁️</b>Backup</button>
+  <button class="on" data-aba="inicio"><b>🏠</b>Início</button>
+  <button data-aba="historico"><b>🕘</b>Histórico</button>
+  <button data-aba="clanai"><b>✨</b>Clan AI</button>
+  <button data-aba="aprender"><b>🎓</b>Aprender</button>
   <button data-aba="ajustes"><b>⚙️</b>Ajustes</button>
 </nav>
 
@@ -1543,5 +1810,6 @@ window.addEventListener('error',function(e){mostrar((e.message||'')+(e.filename?
 <script src="tradutor-ui.js"></script>
 <script src="tradutor-arte.js"></script>
 <script src="tradutor-backup.js"></script>
+<script src="tradutor-clan.js"></script>
 </body>
 </html>

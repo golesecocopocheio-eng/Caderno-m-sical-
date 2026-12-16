@@ -45,10 +45,13 @@
     aviso: '<path d="M12 3 2 21h20zM12 10v5M12 18h.01"/>',
     trocar: '<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
     repetir: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>',
+    casa: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    ia: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
     nuvem: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/>'
   };
   // emoji → ícone (os que não estão aqui são só removidos da interface)
   const MAPA = {
+    '🏠': 'casa', '✨': 'ia', '🕘': 'tempo',
     '🔀': 'trocar', '⏹': 'parar',
     '☁️': 'nuvem', '☁': 'nuvem',
     '🎤': 'mic', '🎙️': 'mic', '🔊': 'som', '🔉': 'som', '🔇': 'mudo', '🎧': 'fone', '🔄': 'auto', '🔁': 'repetir',

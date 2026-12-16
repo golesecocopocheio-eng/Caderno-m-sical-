@@ -97,7 +97,7 @@
     return d;
   }
 
-  const ALVOS = { inicio: '#gatoInicio', saber: '#gatoSaber', estudo: '#gatoEstudo', musica: '#gatoKara', conversa: '#gatoConv', nuvem: '#gatoNuvem', ajustes: '#gatoAjustes' };
+  const ALVOS = { saber: '#gatoSaber', estudo: '#gatoEstudo', musica: '#gatoKara', conversa: '#gatoConv', nuvem: '#gatoNuvem', ajustes: '#gatoAjustes' };
   Object.keys(ALVOS).forEach((aba) => {
     const st = document.querySelector(ALVOS[aba]);
     if (st && st.parentNode) st.parentNode.insertBefore(criarHero(aba), st);

@@ -154,7 +154,7 @@
   $('#ajVoz').onchange = (e) => { C.vozLigada = e.target.checked; $('#btVoz').textContent = e.target.checked ? '🔊' : '🔇'; };
   $('#ajSons').onchange = (e) => { C.sons = e.target.checked; if (e.target.checked) { C.miau(); gAj.dancar(1500, true); } gAj.dizer(e.target.checked ? 'Miau! Sons ligados 🔊' : 'Shhh… sons desligados 🤫'); };
   $('#ajGrande').onchange = (e) => { document.body.classList.toggle('grande', e.target.checked); localStorage.setItem('trad-grande', e.target.checked ? '1' : '0'); };
-  $('#ajTestar').onclick = async () => { const t = await C.traduzir('Olá! Eu sou o gatinho do Clã Speak.', 'pt-BR', C.minhaLingua()); C.falar(t, C.minhaLingua(), { sempre: true }); };
+  $('#ajTestar').onclick = async () => { const t = await C.traduzir('Olá! Esta é a voz do CLAN SPEAK.', 'pt-BR', C.minhaLingua()); C.falar(t, C.minhaLingua(), { sempre: true }); };
   $('#ajLimpar').onclick = () => { if (confirm('Apagar as traduções guardadas? (o app fica um pouco mais lento até guardar de novo)')) { C.limparCache(); mostrarAjustes(); gAj.dizer('Pronto, limpei! 🧹'); } };
   // Motor de tradução (Padrão / Executivo)
   function mostrarMotor() {

@@ -1,4 +1,4 @@
-name: Gerar APK do Clã Speak (tradutor)
+name: Gerar APK do CLAN SPEAK (tradutor)
 
 on:
   push:
@@ -38,7 +38,7 @@ jobs:
         run: |
           rm -rf www && mkdir -p www/icons www/vendor
           cp ../app/tradutor.html www/index.html
-          cp ../app/tradutor.js ../app/tradutor-estudo.js ../app/tradutor-extra.js ../app/tradutor-musica.js ../app/tradutor-conversa.js ../app/tradutor-saber.js ../app/tradutor-ui.js ../app/tradutor-arte.js ../app/tradutor-backup.js ../app/tradutor.webmanifest ../app/firebase-config.js www/
+          cp ../app/tradutor.js ../app/tradutor-estudo.js ../app/tradutor-extra.js ../app/tradutor-musica.js ../app/tradutor-conversa.js ../app/tradutor-saber.js ../app/tradutor-ui.js ../app/tradutor-arte.js ../app/tradutor-backup.js ../app/tradutor-clan.js ../app/tradutor.webmanifest ../app/firebase-config.js www/
           cp ../app/icons/tradutor-gato.png ../app/icons/gato-corpo.png ../app/icons/gato-danca.webp ../app/icons/gato-rosto.png ../app/icons/gato-rosto-danca.webp ../app/icons/tradutor-192.png ../app/icons/tradutor-512.png ../app/icons/claspeak-marca.svg ../app/icons/ceu.webp www/icons/
           cp ../app/vendor/qrcode.js ../app/vendor/anthropic-sdk.js ../app/vendor/firebase-app-compat.js ../app/vendor/firebase-auth-compat.js ../app/vendor/firebase-firestore-compat.js www/vendor/
 
@@ -114,12 +114,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: tradutor-apk-${{ github.run_number }}
-          name: Clã Speak (Android) · versão 1.${{ github.run_number }}
+          name: CLAN SPEAK (Android) · versão 1.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           make_latest: false
           files: ClaSpeak.apk
           body: |
-            ## Clã Speak · versão 1.${{ github.run_number }}
+            ## CLAN SPEAK · versão 1.${{ github.run_number }}
             Tradução de voz em tempo real, entre celulares (sala) ou frente a frente.
 
             ### 📥 Como instalar

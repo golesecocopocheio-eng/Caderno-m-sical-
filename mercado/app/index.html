@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d2e">
+  <title>Mercado Connect</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header id="topo">
+    <div class="marca"><img src="icon.svg" alt=""><span>Mercado Connect</span></div>
+    <button id="btn-usuario" class="usuario" hidden></button>
+  </header>
+  <main id="conteudo" aria-live="polite"></main>
+  <nav id="abas" hidden>
+    <button data-aba="painel"><span class="ic">📊</span>Painel</button>
+    <button data-aba="caixa"><span class="ic">🛒</span>Caixa</button>
+    <button data-aba="estoque"><span class="ic">📦</span>Estoque</button>
+    <button data-aba="entrada"><span class="ic">🚚</span>Entrada</button>
+    <button data-aba="mais"><span class="ic">☰</span>Mais</button>
+  </nav>
+  <div id="avisos"></div>
+  <script src="db.js"></script>
+  <script src="nucleo.js"></script>
+  <script src="ia.js"></script>
+  <script src="telas.js"></script>
+</body>
+</html>

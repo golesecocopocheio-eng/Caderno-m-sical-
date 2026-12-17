@@ -1,0 +1,100 @@
+name: Gerar APK Mercado Connect
+
+on:
+  push:
+    branches: [claude/mercado-connect]
+    paths: ['mercado/**', '.github/workflows/mercado-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mercado-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mercado/android-build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar o Capacitor
+        run: npm install
+
+      - name: Copiar o aplicativo (mercado/app)
+        run: |
+          rm -rf www && cp -r ../app www
+          echo "1.${{ github.run_number }}" > www/versao.txt
+
+      - name: Criar o projeto Android
+        run: npx cap add android
+
+      - name: Gerar ícones e tela de abertura
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#0b3d2e' --splashBackgroundColor '#0b3d2e' --splashBackgroundColorDark '#0b3d2e'
+
+      - name: Ajustes do Android
+        run: python3 ajustar-android.py
+
+      - name: Sincronizar plugins
+        run: npx cap sync android
+
+      - name: Definir a versão do app
+        run: |
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+
+      - name: Usar sempre a mesma chave de assinatura (atualiza sem desinstalar e sem perder dados)
+        run: mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore
+
+      - name: Gerar o APK
+        run: cd android && ./gradlew assembleDebug --no-daemon
+
+      - name: Renomear
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk ../MercadoConnect.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MercadoConnect-apk
+          path: mercado/MercadoConnect.apk
+
+      - name: Publicar para download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mercado-apk-${{ github.run_number }}
+          name: Mercado Connect (Android) · versão 1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: false
+          files: mercado/MercadoConnect.apk
+          body: |
+            ## 🛒 Mercado Connect · versão 1.${{ github.run_number }}
+            Gestão de mercados e supermercados para Android.
+
+            ### 📥 Como instalar
+            1. No celular, toque em **MercadoConnect.apk** aqui embaixo (abra no Chrome).
+            2. Toque na notificação do download e em **Instalar** / **Atualizar**.
+            3. Se o Android pedir, permita **instalar apps desconhecidos**.
+
+            Instala **por cima** da versão anterior e **mantém todos os dados**.
+
+            ### ✨ O que tem nesta versão
+            - 📊 **Painel**: faturamento, estoque, baixos, esgotados, validade, perdas, reposição, gráfico de 7 dias
+            - 🛒 **Caixa**: leitor de código de barras, balança, dinheiro/Pix/débito/crédito, troco, cancelamento e devolução
+            - 📦 **Estoque**: produtos com EAN, foto, custo, preço, margem, lotes e validade; prateleira e depósito
+            - 🚚 **Entrada**: conferência com fotos, faltantes, sobras e avarias; só entra no estoque com aprovação
+            - 🧮 **Inventário**: contagem à mão, por código ou por foto com IA, sempre com aprovação do gerente
+            - 💰 **Financeiro**: faturamento, custo, lucro bruto e líquido estimado, perdas, despesas, contas a pagar
+            - 👥 **Equipe**: 8 perfis com permissões e histórico de tudo o que cada um fez

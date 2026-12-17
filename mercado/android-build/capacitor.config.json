@@ -1,0 +1,14 @@
+{
+  "appId": "br.com.mercadoconnect",
+  "appName": "Mercado Connect",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  },
+  "backgroundColor": "#0b3d2e"
+}

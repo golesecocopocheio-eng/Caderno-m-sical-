@@ -319,9 +319,9 @@ async function mostrarDono(){const box=$('#donoBox');if(!box||!window.__barDono)
     m.textContent='✅ Pronto! Este celular agora é dono'+(r.novoPin?' (PIN do dono criado; guarde esse número)':'')+'. Recarregando…';setTimeout(()=>location.reload(),1500)}
     catch(x){m.textContent='❌ '+(x.message||x)}}}
 /* 👥 Funções da equipe (Ajustes) */
-const FUN_INFO={gerente:['🧑‍💼','Gerente','tudo do bar, menos trocar PINs e liberar pessoas'],caixa:['🛒','Caixa','só o Cardápio: vender, comandas e mesas'],estoque:['📦','Estoque','só o Estoque: entradas, baixas e contagem'],portaria:['🚪','Portaria','só a Portaria: lançar entradas']};
+const FUN_INFO={gerente:['🧑‍💼','Gerente','tudo do bar, menos o Caixa (fechamento), trocar PINs e liberar pessoas'],caixa:['🛒','Caixa','só o Cardápio: vender, comandas e mesas'],estoque:['📦','Estoque','só o Estoque: entradas, baixas e contagem'],portaria:['🚪','Portaria','só a Portaria: lançar entradas']};
 const escH=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const FUN_LONGO={gerente:'🧑‍💼 Gerente (app completo)',caixa:'🛒 Caixa e Cardápio',estoque:'📦 Estoque',portaria:'🚪 Portaria'};
+const FUN_LONGO={gerente:'🧑‍💼 Gerente (tudo, menos o Caixa)',caixa:'🛒 Caixa e Cardápio',estoque:'📦 Estoque',portaria:'🚪 Portaria'};
 const hm=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 async function mostrarFuncoes(e){const box=$('#funBox'),F=window.__barFuncoes;if(!box||!F||!e||!e.nuvem){if(box)box.hidden=true;return}
   if(e.dono){box.hidden=true;box.innerHTML='';if(e.donoReal!==false)mostrarSolicitacoes();return}
@@ -483,7 +483,9 @@ async function iniciar(){
   await aplicarDadosIniciais().catch(()=>{});
   if(nuvem&&codigo()&&window.__barDono){
     try{const e=await Promise.race([window.__barDono.estado(),new Promise(ok=>setTimeout(()=>ok(null),8000))]);
-      if(e&&e.nuvem){window.__barFuncao=e.funcao||'';if(!e.dono)ABAS=ABAS_FUNCAO[e.funcao||'']||ABAS_FUNCAO['']}}catch(x){}
+      if(e&&e.nuvem){window.__barFuncao=e.funcao||'';if(!e.dono)ABAS=ABAS_FUNCAO[e.funcao||'']||ABAS_FUNCAO[''];
+        // 🍸 o Caixa (fechamento) é só do dono: o gerente vê todas as outras abas
+        else if(!e.donoReal&&e.funcao==='gerente')ABAS=[...document.querySelectorAll('nav button[data-tab]')].map(b=>b.dataset.tab).filter(t=>t!=='caixa'&&t!=='equipe')}}catch(x){}
   }
   if(ABAS){
     document.querySelectorAll('nav button').forEach(b=>b.hidden=!ABAS.includes(b.dataset.tab));
@@ -608,6 +610,7 @@ async function carregarHistorico(){
     hsItens=r.itens.filter(x=>!(x.app==='portaria'&&x.col==='log')&&!(x.app==='caixa'&&x.col==='cxmeta'&&!META[x.id]));
     hsNomeItem={};hsItens.slice().reverse().forEach(x=>{if(x.app==='estoque'&&x.col==='items'){try{const d=JSON.parse(x.dados);if(d&&d.n)hsNomeItem[x.id]=d.n}catch(e){}}});
     try{const est=JSON.parse(localStorage.getItem('app-bar-db:estoque.html')||'{}').items||{};Object.entries(est).forEach(([id,v])=>{if(!hsNomeItem[id]&&v&&v.n)hsNomeItem[id]=v.n})}catch(e){}
+    if(r.soDono){$('#hsOnde').textContent='🔒 O histórico de alterações é só do dono (tem cópias do Caixa).';lista.innerHTML='';return}
     $('#hsOnde').textContent=(r.onde==='nuvem'?'☁️ Histórico na nuvem, de todos os celulares do bar. ':'📱 Histórico deste aparelho (as últimas alterações). ')+'Toque em "Voltar" para devolver aquele item ao que era naquele momento.';
     mostrarHistorico();
   }catch(e){lista.innerHTML='<p>Não consegui carregar o histórico: '+(e.message||e)+'</p>'}

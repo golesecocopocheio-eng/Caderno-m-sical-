@@ -1,0 +1,66 @@
+class_name UI
+## Ajudantes de interface com a identidade visual do jogo
+## (couro, laranja do sol do sertão, vermelho do lenço do Fudjango).
+
+const TITLE_FONT := preload("res://assets/fonts/Rye-Regular.ttf")
+const BODY_FONT := preload("res://assets/fonts/LilitaOne-Regular.ttf")
+const ORANGE := Color(1.0, 0.62, 0.12)
+const RED := Color(0.85, 0.1, 0.06)
+const LEATHER := Color(0.32, 0.17, 0.07)
+const CREAM := Color(1.0, 0.94, 0.8)
+
+
+static func label(text: String, size := 28, color := CREAM, title := false, outline := 8) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", TITLE_FONT if title else BODY_FONT)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color(0.12, 0.05, 0.01))
+	l.add_theme_constant_override("outline_size", outline)
+	return l
+
+
+static func box_style(bg: Color, border: Color, radius := 18, bw := 4) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(bw)
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = 22; sb.content_margin_right = 22
+	sb.content_margin_top = 10; sb.content_margin_bottom = 10
+	sb.shadow_color = Color(0, 0, 0, 0.45)
+	sb.shadow_size = 6
+	sb.shadow_offset = Vector2(0, 4)
+	return sb
+
+
+static func button(text: String, size := 30, min_w := 340.0, accent := ORANGE) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(min_w, size * 1.9)
+	b.add_theme_font_override("font", BODY_FONT)
+	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_color_override("font_color", CREAM)
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	b.add_theme_color_override("font_pressed_color", Color(1, 0.9, 0.5))
+	b.add_theme_color_override("font_outline_color", Color(0.12, 0.05, 0.01))
+	b.add_theme_constant_override("outline_size", 6)
+	b.add_theme_stylebox_override("normal", box_style(Color(LEATHER, 0.92), accent))
+	b.add_theme_stylebox_override("hover", box_style(Color(0.45, 0.24, 0.1, 0.95), Color(1, 0.85, 0.3)))
+	b.add_theme_stylebox_override("pressed", box_style(Color(0.6, 0.3, 0.08, 0.95), Color(1, 0.95, 0.5)))
+	b.add_theme_stylebox_override("focus", box_style(Color(LEATHER, 0.92), Color(1, 0.85, 0.3)))
+	b.add_theme_stylebox_override("disabled", box_style(Color(0.2, 0.15, 0.1, 0.7), Color(0.4, 0.35, 0.3)))
+	b.pressed.connect(func(): Sfx.play("click"))
+	return b
+
+
+static func panel(bg := Color(0.12, 0.06, 0.02, 0.88), border := ORANGE) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", box_style(bg, border, 22, 4))
+	return p
+
+
+static func full_rect(c: Control) -> void:
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.offset_left = 0; c.offset_top = 0; c.offset_right = 0; c.offset_bottom = 0

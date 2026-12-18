@@ -1,0 +1,774 @@
+class_name Arena
+extends Node3D
+## Arena "Vila do Sertão": casario colorido, igrejinha com sino, mandacarus,
+## bandeirinhas, cata-vento, plateia, poeira e rolo de mato seco. Tudo local.
+
+const GROUND_SHADER := preload("res://shaders/ground.gdshader")
+const FLAG_SHADER := preload("res://shaders/flags.gdshader")
+
+var sun: DirectionalLight3D
+var animated: Array = []     # [node, tipo, dados]
+var crowd: Array[Node3D] = []
+var tumble: Node3D
+var tumble_x := -30.0
+var windmill: Node3D
+var t := 0.0
+var cheer := 0.0
+
+
+const THEMES := {
+	"sertao": {"name": "Vila do Sertão", "sky_top": Color(0.2, 0.45, 0.85), "horizon": Color(0.98, 0.72, 0.45), "fog": Color(0.95, 0.75, 0.55), "fog_d": 0.006, "sun": Color(1.0, 0.9, 0.75), "sun_e": 1.25, "amb": 0.75,
+		"sand_a": Color(0.80, 0.58, 0.33), "sand_b": Color(0.66, 0.43, 0.22), "path": Color(0.86, 0.68, 0.45)},
+	"praia": {"name": "Praia Tropical", "sky_top": Color(0.1, 0.5, 0.95), "horizon": Color(0.75, 0.92, 1.0), "fog": Color(0.8, 0.92, 1.0), "fog_d": 0.004, "sun": Color(1.0, 0.97, 0.88), "sun_e": 1.35, "amb": 0.85,
+		"sand_a": Color(0.86, 0.74, 0.52), "sand_b": Color(0.76, 0.62, 0.42), "path": Color(0.9, 0.8, 0.6)},
+	"submarino": {"name": "Reino Submarino", "sky_top": Color(0.0, 0.12, 0.3), "horizon": Color(0.05, 0.45, 0.6), "fog": Color(0.1, 0.45, 0.6), "fog_d": 0.022, "sun": Color(0.7, 0.97, 1.0), "sun_e": 1.15, "amb": 1.3,
+		"sand_a": Color(0.75, 0.7, 0.55), "sand_b": Color(0.5, 0.55, 0.45), "path": Color(0.8, 0.76, 0.62)},
+	"nuvens": {"name": "Ilha das Nuvens", "sky_top": Color(0.35, 0.55, 0.98), "horizon": Color(1.0, 0.85, 0.95), "fog": Color(1.0, 0.92, 0.98), "fog_d": 0.01, "sun": Color(1.0, 0.95, 0.9), "sun_e": 1.2, "amb": 1.0,
+		"sand_a": Color(0.82, 0.84, 0.92), "sand_b": Color(0.68, 0.72, 0.86), "path": Color(0.88, 0.9, 0.97)},
+	"torre": {"name": "Torre do Rato Neon", "sky_top": Color(0.08, 0.06, 0.18), "horizon": Color(0.45, 0.22, 0.4), "fog": Color(0.3, 0.2, 0.35), "fog_d": 0.02, "sun": Color(0.75, 0.7, 1.0), "sun_e": 0.9, "amb": 0.65,
+		"sand_a": Color(0.45, 0.4, 0.42), "sand_b": Color(0.3, 0.27, 0.3), "path": Color(0.55, 0.5, 0.5)},
+	"selva": {"name": "Selva Encantada", "sky_top": Color(0.25, 0.55, 0.6), "horizon": Color(0.7, 0.9, 0.65), "fog": Color(0.45, 0.65, 0.45), "fog_d": 0.03, "sun": Color(1.0, 0.95, 0.75), "sun_e": 1.1, "amb": 0.9,
+		"sand_a": Color(0.36, 0.52, 0.22), "sand_b": Color(0.26, 0.4, 0.16), "path": Color(0.5, 0.4, 0.25)},
+	"noite": {"name": "Arraial de São João", "sky_top": Color(0.03, 0.04, 0.15), "horizon": Color(0.35, 0.18, 0.3), "fog": Color(0.2, 0.12, 0.2), "fog_d": 0.012, "sun": Color(0.6, 0.65, 1.0), "sun_e": 0.6, "amb": 0.7,
+		"sand_a": Color(0.6, 0.42, 0.26), "sand_b": Color(0.45, 0.3, 0.18), "path": Color(0.7, 0.52, 0.34)},
+	"deserto": {"name": "Deserto dos Mandacarus", "sky_top": Color(0.55, 0.3, 0.45), "horizon": Color(1.0, 0.55, 0.25), "fog": Color(1.0, 0.6, 0.35), "fog_d": 0.008, "sun": Color(1.0, 0.75, 0.5), "sun_e": 1.3, "amb": 0.8,
+		"sand_a": Color(0.9, 0.55, 0.3), "sand_b": Color(0.75, 0.42, 0.22), "path": Color(0.95, 0.65, 0.4)},
+	"palco": {"name": "Palco do Rock", "sky_top": Color(0.02, 0.02, 0.05), "horizon": Color(0.2, 0.05, 0.2), "fog": Color(0.12, 0.05, 0.15), "fog_d": 0.015, "sun": Color(0.8, 0.6, 1.0), "sun_e": 0.7, "amb": 0.6,
+		"sand_a": Color(0.18, 0.16, 0.2), "sand_b": Color(0.12, 0.1, 0.14), "path": Color(0.25, 0.22, 0.28)},
+}
+
+var theme := "sertao"
+var bubbles: Array[Node3D] = []
+var fish: Array[Node3D] = []
+var floaters: Array[Node3D] = []
+var lightning_t := 3.0
+var flash_light: OmniLight3D
+
+
+func build(shadows := true, th := "sertao") -> void:
+	theme = th if THEMES.has(th) else "sertao"
+	_environment(shadows)
+	_ground()
+	match theme:
+		"sertao":
+			_mountains(); _houses(); _church(); _cacti(); _flags(); _windmill(); _crowd(); _props(); _dust(); _tumbleweed()
+		"praia":
+			_beach()
+			_crowd()
+		"submarino":
+			_underwater()
+		"nuvens":
+			_clouds_world()
+		"torre":
+			_tower_world()
+		"selva":
+			_jungle()
+		"noite":
+			_mountains(); _houses(); _church(); _flags(); _crowd(); _saojoao()
+		"deserto":
+			_desert()
+		"palco":
+			_stage(); _crowd()
+
+
+func mat(c: Color, rough := 0.85, emit := 0.0) -> StandardMaterial3D:
+	var mt := StandardMaterial3D.new()
+	mt.albedo_color = c
+	mt.roughness = rough
+	if emit > 0:
+		mt.emission_enabled = true
+		mt.emission = c
+		mt.emission_energy_multiplier = emit
+	return mt
+
+
+func add(mesh: Mesh, mt: Material, pos: Vector3, rot := Vector3.ZERO, scl := Vector3.ONE, parent: Node3D = null) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh; mi.material_override = mt
+	mi.position = pos; mi.rotation_degrees = rot; mi.scale = scl
+	(parent if parent else self).add_child(mi)
+	return mi
+
+
+func _environment(shadows: bool) -> void:
+	var env := Environment.new()
+	var sky := Sky.new()
+	var sm := ProceduralSkyMaterial.new()
+	var T: Dictionary = THEMES[theme]
+	sm.sky_top_color = T.sky_top
+	sm.sky_horizon_color = T.horizon
+	sm.ground_horizon_color = T.horizon.darkened(0.15)
+	sm.ground_bottom_color = T.fog.darkened(0.4)
+	sm.sun_angle_max = 8.0
+	sky.sky_material = sm
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = T.amb * 0.55
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 0.95
+	# visual moderno: brilho (bloom), contraste e cor
+	var q: String = Game.settings.get("graphics", "normal")
+	env.glow_enabled = q != "leve"
+	env.glow_intensity = 0.55
+	env.glow_strength = 0.9
+	env.glow_bloom = 0.06
+	env.glow_hdr_threshold = 0.95
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.1
+	env.adjustment_saturation = 1.12
+	env.fog_enabled = true
+	env.fog_light_color = T.fog
+	env.fog_density = T.fog_d
+	env.fog_sky_affect = 0.0
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	sun = DirectionalLight3D.new()
+	sun.light_color = T.sun
+	sun.light_energy = T.sun_e * 0.8
+	sun.rotation_degrees = Vector3(-38, -35, 0)
+	sun.shadow_enabled = shadows
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 30.0
+	sun.shadow_bias = 0.05
+	sun.shadow_blur = 1.5
+	add_child(sun)
+	# luz de recorte (contra-luz) que destaca os lutadores do fundo
+	var rim := DirectionalLight3D.new()
+	rim.light_color = Color(0.75, 0.85, 1.0) if theme != "torre" else Color(0.9, 0.6, 1.0)
+	rim.light_energy = 0.55
+	rim.rotation_degrees = Vector3(-15, 160, 0)
+	rim.shadow_enabled = false
+	rim.light_cull_mask = 2  # só afeta a camada dos personagens
+	add_child(rim)
+
+
+func _ground() -> void:
+	var pm := PlaneMesh.new(); pm.size = Vector2(90, 50); pm.subdivide_width = 1; pm.subdivide_depth = 1
+	var gm := ShaderMaterial.new(); gm.shader = GROUND_SHADER
+	var T: Dictionary = THEMES[theme]
+	for k in ["sand_a", "sand_b"]:
+		gm.set_shader_parameter(k, Vector3(T[k].r, T[k].g, T[k].b))
+	gm.set_shader_parameter("path_c", Vector3(T.path.r, T.path.g, T.path.b))
+	if theme in ["nuvens", "torre"]:
+		pm.size = Vector2(40, 14)
+		add(pm, gm, Vector3(0, 0, -1))
+		var under := CylinderMesh.new(); under.top_radius = 1.0; under.bottom_radius = 0.2; under.height = 6.0; under.radial_segments = 10
+		add(under, mat(T.sand_b if theme == "nuvens" else Color(0.3, 0.26, 0.3)), Vector3(0, -3.05, -1), Vector3.ZERO, Vector3(20, 1, 7))
+		return
+	add(pm, gm, Vector3(0, 0, -8))
+
+
+func _mountains() -> void:
+	var rock := mat(Color(0.62, 0.42, 0.3), 1.0)
+	var rock2 := mat(Color(0.5, 0.36, 0.28), 1.0)
+	var rng := RandomNumberGenerator.new(); rng.seed = 11
+	for i in 9:
+		var x := -48.0 + i * 12.0 + rng.randf_range(-3, 3)
+		var h := rng.randf_range(6, 12)
+		var c := CylinderMesh.new(); c.top_radius = rng.randf_range(1.5, 4.0); c.bottom_radius = rng.randf_range(8, 12); c.height = h; c.radial_segments = 7
+		add(c, rock if i % 2 == 0 else rock2, Vector3(x, h * 0.5 - 0.5, -38 - rng.randf_range(0, 6)), Vector3(0, rng.randf() * 60, 0))
+
+
+func _house(x: float, z: float, w: float, col: Color, door: Color) -> void:
+	var h := 3.0
+	var bm := BoxMesh.new(); bm.size = Vector3(w, h, 3.2)
+	add(bm, mat(col), Vector3(x, h * 0.5, z))
+	var trim := BoxMesh.new(); trim.size = Vector3(w + 0.1, 0.25, 3.3)
+	add(trim, mat(col.lightened(0.45)), Vector3(x, h - 0.1, z))
+	var roof := PrismMesh.new(); roof.size = Vector3(w + 0.5, 1.2, 3.8)
+	add(roof, mat(Color(0.72, 0.3, 0.17)), Vector3(x, h + 0.6, z))
+	var dm := BoxMesh.new(); dm.size = Vector3(0.9, 1.9, 0.1)
+	add(dm, mat(door), Vector3(x - w * 0.18, 0.95, z + 1.62))
+	var wm := BoxMesh.new(); wm.size = Vector3(0.8, 0.8, 0.1)
+	add(wm, mat(door), Vector3(x + w * 0.22, 1.75, z + 1.62))
+	var fm := BoxMesh.new(); fm.size = Vector3(1.0, 1.0, 0.06)
+	add(fm, mat(Color(1, 1, 1)), Vector3(x + w * 0.22, 1.75, z + 1.6))
+
+
+func _houses() -> void:
+	var cols := [Color(0.35, 0.65, 0.85), Color(0.95, 0.55, 0.6), Color(0.98, 0.82, 0.3), Color(0.45, 0.8, 0.5), Color(0.9, 0.45, 0.25), Color(0.7, 0.5, 0.85), Color(0.98, 0.95, 0.88)]
+	var doors := [Color(0.15, 0.35, 0.7), Color(0.6, 0.15, 0.2), Color(0.2, 0.55, 0.3), Color(0.5, 0.25, 0.1)]
+	var x := -26.0
+	var i := 0
+	while x < 27:
+		if absf(x) < 4.5:
+			x = 5.0
+		var w := 4.0 + (i % 3) * 0.7
+		_house(x + w * 0.5, -11.5, w, cols[i % cols.size()], doors[i % doors.size()])
+		x += w + 0.05
+		i += 1
+
+
+func _church() -> void:
+	var white := mat(Color(0.97, 0.96, 0.92))
+	var blue := mat(Color(0.2, 0.45, 0.8))
+	var b := BoxMesh.new(); b.size = Vector3(6, 5, 4)
+	add(b, white, Vector3(0, 2.5, -13))
+	var roof := PrismMesh.new(); roof.size = Vector3(6.6, 2.2, 4.4)
+	add(roof, mat(Color(0.72, 0.3, 0.17)), Vector3(0, 6.1, -13))
+	var tw := BoxMesh.new(); tw.size = Vector3(2, 8.5, 2)
+	add(tw, white, Vector3(0, 4.25, -10.6))
+	var top := PrismMesh.new(); top.size = Vector3(2.3, 1.6, 2.3)
+	add(top, blue, Vector3(0, 9.3, -10.6))
+	var cross := BoxMesh.new(); cross.size = Vector3(0.12, 0.9, 0.12)
+	add(cross, mat(Color(0.95, 0.8, 0.3), 0.3), Vector3(0, 10.5, -10.6))
+	cross = BoxMesh.new(); cross.size = Vector3(0.55, 0.12, 0.12)
+	add(cross, mat(Color(0.95, 0.8, 0.3), 0.3), Vector3(0, 10.65, -10.6))
+	# janela do sino (vazia: o Rato Neon roubou o sino!)
+	var hole := BoxMesh.new(); hole.size = Vector3(1.1, 1.4, 0.1)
+	add(hole, mat(Color(0.12, 0.08, 0.06)), Vector3(0, 7.0, -9.58))
+	var door := BoxMesh.new(); door.size = Vector3(1.4, 2.4, 0.1)
+	add(door, blue, Vector3(0, 1.2, -9.58))
+	var circ := CylinderMesh.new(); circ.top_radius = 0.5; circ.bottom_radius = 0.5; circ.height = 0.1
+	add(circ, blue, Vector3(0, 4.6, -9.57), Vector3(90, 0, 0))
+
+
+func _cactus(pos: Vector3, h: float) -> void:
+	var g := mat(Color(0.25, 0.55, 0.28))
+	var c := CylinderMesh.new(); c.top_radius = 0.22; c.bottom_radius = 0.28; c.height = h; c.radial_segments = 8
+	var root := Node3D.new(); root.position = pos; add_child(root)
+	add(c, g, Vector3(0, h * 0.5, 0), Vector3.ZERO, Vector3.ONE, root)
+	var sp := SphereMesh.new(); sp.radius = 0.22; sp.height = 0.3
+	add(sp, g, Vector3(0, h, 0), Vector3.ZERO, Vector3.ONE, root)
+	for s in [-1.0, 1.0]:
+		var ah := h * 0.4
+		var arm := CylinderMesh.new(); arm.top_radius = 0.15; arm.bottom_radius = 0.17; arm.height = ah; arm.radial_segments = 8
+		var hz := CylinderMesh.new(); hz.top_radius = 0.15; hz.bottom_radius = 0.15; hz.height = 0.55; hz.radial_segments = 8
+		var yy := h * (0.4 if s < 0 else 0.55)
+		add(hz, g, Vector3(s * 0.4, yy, 0), Vector3(0, 0, 90), Vector3.ONE, root)
+		add(arm, g, Vector3(s * 0.65, yy + ah * 0.5, 0), Vector3.ZERO, Vector3.ONE, root)
+		add(sp, g, Vector3(s * 0.65, yy + ah, 0), Vector3.ZERO, Vector3(0.7, 0.7, 0.7), root)
+	var fl := SphereMesh.new(); fl.radius = 0.1; fl.height = 0.15
+	add(fl, mat(Color(0.95, 0.3, 0.5), 0.5, 0.3), Vector3(0, h + 0.15, 0), Vector3.ZERO, Vector3.ONE, root)
+
+
+func _cacti() -> void:
+	for p in [Vector3(-12, 0, -6), Vector3(13, 0, -5.5), Vector3(-17, 0, -3.5), Vector3(18.5, 0, -8), Vector3(-7, 0, -8.5), Vector3(8.5, 0, -8.8), Vector3(-22, 0, -7), Vector3(23, 0, -4)]:
+		_cactus(p, 2.4 + absf(sin(p.x)) * 1.6)
+
+
+func _flags() -> void:
+	var colors := [Color(0.95, 0.2, 0.2), Color(0.98, 0.82, 0.15), Color(0.2, 0.5, 0.95), Color(0.25, 0.8, 0.35), Color(0.95, 0.45, 0.8), Color(1, 0.55, 0.1)]
+	var pole := mat(Color(0.45, 0.3, 0.18))
+	for row in 2:
+		var z := -7.0 - row * 2.0
+		var y := 4.3 + row * 0.5
+		for px in [-14.0, 14.0]:
+			var c := CylinderMesh.new(); c.top_radius = 0.07; c.bottom_radius = 0.09; c.height = y + 0.3
+			add(c, pole, Vector3(px, (y + 0.3) * 0.5, z))
+		var n := 40
+		for i in n:
+			var x := -14.0 + 28.0 * (i + 0.5) / n
+			var sag := (1.0 - pow(x / 14.0, 2)) * 1.0
+			var tri := PrismMesh.new(); tri.size = Vector3(0.45, 0.5, 0.01)
+			var mt := ShaderMaterial.new(); mt.shader = FLAG_SHADER
+			var col: Color = colors[(i + row * 2) % colors.size()]
+			mt.set_shader_parameter("col", Vector3(col.r, col.g, col.b))
+			mt.set_shader_parameter("phase", float(i) * 0.7)
+			add(tri, mt, Vector3(x, y - sag - 0.28, z), Vector3(0, 0, 180))
+
+
+func _windmill() -> void:
+	var wood := mat(Color(0.5, 0.33, 0.2))
+	var tower := CylinderMesh.new(); tower.top_radius = 0.12; tower.bottom_radius = 0.35; tower.height = 7.0; tower.radial_segments = 6
+	add(tower, wood, Vector3(-9.5, 3.5, -10.0))
+	windmill = Node3D.new(); windmill.position = Vector3(-9.5, 7.0, -9.65)
+	add_child(windmill)
+	var blade := mat(Color(0.92, 0.9, 0.85))
+	for i in 6:
+		var b := BoxMesh.new(); b.size = Vector3(0.28, 1.6, 0.04)
+		var piv := Node3D.new(); piv.rotation_degrees = Vector3(0, 0, i * 60.0); windmill.add_child(piv)
+		add(b, blade, Vector3(0, 0.85, 0), Vector3(0, 20, 0), Vector3.ONE, piv)
+	var hub := SphereMesh.new(); hub.radius = 0.18; hub.height = 0.36
+	add(hub, mat(Color(0.8, 0.2, 0.15)), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, windmill)
+
+
+func _crowd() -> void:
+	var rng := RandomNumberGenerator.new(); rng.seed = 5
+	var shirts := [Color(0.9, 0.2, 0.2), Color(0.2, 0.5, 0.9), Color(0.95, 0.85, 0.2), Color(0.3, 0.75, 0.4), Color(0.95, 0.95, 0.95), Color(0.8, 0.4, 0.8)]
+	var skins := [Color(0.95, 0.75, 0.6), Color(0.72, 0.5, 0.35), Color(0.5, 0.33, 0.22), Color(0.85, 0.62, 0.45)]
+	var straw := mat(Color(0.9, 0.78, 0.45))
+	for i in 22:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var x := side * rng.randf_range(4.5, 13.0)
+		var z := -4.6 - rng.randf_range(0, 2.2)
+		var p := Node3D.new(); p.position = Vector3(x, 0, z); add_child(p)
+		var body := CapsuleMesh.new(); body.radius = 0.25; body.height = 1.2
+		add(body, mat(shirts[i % shirts.size()]), Vector3(0, 0.75, 0), Vector3.ZERO, Vector3.ONE, p)
+		var leg := CapsuleMesh.new(); leg.radius = 0.12; leg.height = 0.6
+		add(leg, mat(Color(0.25, 0.25, 0.35)), Vector3(0, 0.25, 0), Vector3.ZERO, Vector3(1.6, 1, 1), p)
+		var hd := SphereMesh.new(); hd.radius = 0.2; hd.height = 0.4
+		add(hd, mat(skins[i % skins.size()]), Vector3(0, 1.55, 0), Vector3.ZERO, Vector3.ONE, p)
+		if i % 3 != 0:
+			var hat := CylinderMesh.new(); hat.top_radius = 0.16; hat.bottom_radius = 0.38; hat.height = 0.14
+			add(hat, straw, Vector3(0, 1.72, 0), Vector3.ZERO, Vector3.ONE, p)
+		for s in [-1.0, 1.0]:
+			var arm := CapsuleMesh.new(); arm.radius = 0.08; arm.height = 0.6
+			var piv := Node3D.new(); piv.name = "arm%d" % (0 if s < 0 else 1); piv.position = Vector3(s * 0.3, 1.2, 0); p.add_child(piv)
+			add(arm, mat(shirts[(i + 2) % shirts.size()]), Vector3(0, -0.25, 0), Vector3.ZERO, Vector3.ONE, piv)
+		p.set_meta("phase", rng.randf() * TAU)
+		p.set_meta("speed", rng.randf_range(4.0, 7.0))
+		p.rotation_degrees.y = rng.randf_range(-20, 20)
+		crowd.append(p)
+
+
+func _props() -> void:
+	var wood := mat(Color(0.55, 0.36, 0.2))
+	# carroça de feira
+	var cart := BoxMesh.new(); cart.size = Vector3(2.2, 0.8, 1.3)
+	add(cart, wood, Vector3(15.5, 0.9, -6.5))
+	for s in [-1.0, 1.0]:
+		var wheel := CylinderMesh.new(); wheel.top_radius = 0.55; wheel.bottom_radius = 0.55; wheel.height = 0.12
+		add(wheel, mat(Color(0.35, 0.22, 0.12)), Vector3(15.5, 0.55, -6.5 + s * 0.72), Vector3(90, 0, 0))
+	for k in 6:
+		var fr := SphereMesh.new(); fr.radius = 0.18; fr.height = 0.36
+		add(fr, mat([Color(1, 0.5, 0.1), Color(0.95, 0.85, 0.2), Color(0.3, 0.7, 0.2)][k % 3]), Vector3(14.8 + k * 0.28, 1.45, -6.5 + (k % 2) * 0.3))
+	# barris e pote de barro
+	for p in [Vector3(-15.5, 0, -6.2), Vector3(-16.4, 0, -6.6)]:
+		var bar := CylinderMesh.new(); bar.top_radius = 0.42; bar.bottom_radius = 0.42; bar.height = 1.0
+		add(bar, wood, p + Vector3(0, 0.5, 0))
+	var pot := SphereMesh.new(); pot.radius = 0.45; pot.height = 0.8
+	add(pot, mat(Color(0.7, 0.35, 0.2)), Vector3(-14.4, 0.4, -6.0))
+
+
+func _dust() -> void:
+	var p := CPUParticles3D.new()
+	p.amount = 40
+	p.lifetime = 6.0
+	p.preprocess = 6.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(14, 1.5, 4)
+	p.position = Vector3(0, 1.0, -2)
+	p.direction = Vector3(1, 0.1, 0)
+	p.spread = 15
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.4; p.initial_velocity_max = 1.2
+	var qm := QuadMesh.new(); qm.size = Vector2(0.08, 0.08)
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.albedo_color = Color(1, 0.9, 0.7, 0.5)
+	qm.material = mt
+	p.mesh = qm
+	add_child(p)
+
+
+func _tumbleweed() -> void:
+	tumble = Node3D.new(); add_child(tumble)
+	var mt := mat(Color(0.6, 0.45, 0.25))
+	for i in 7:
+		var tor := TorusMesh.new(); tor.inner_radius = 0.38; tor.outer_radius = 0.45; tor.rings = 10; tor.ring_segments = 4
+		add(tor, mt, Vector3.ZERO, Vector3(i * 26.0, i * 51.0, i * 13.0), Vector3.ONE, tumble)
+	tumble.position = Vector3(-30, 0.45, -3.2)
+
+
+func _process(delta: float) -> void:
+	t += delta
+	cheer = maxf(0.0, cheer - delta * 0.6)
+	_update_worlds(delta)
+	if windmill:
+		windmill.rotation_degrees.z += delta * 90.0
+	tumble_x += delta * 3.2
+	if tumble_x > 30:
+		tumble_x = -30 - randf() * 20
+	if tumble:
+		tumble.position.x = tumble_x
+		tumble.position.y = 0.45 + absf(sin(t * 3.0)) * 0.35
+		tumble.rotation.z = -tumble_x / 0.45
+	for c in crowd:
+		var ph: float = c.get_meta("phase")
+		var sp: float = c.get_meta("speed")
+		var hop := absf(sin(t * sp + ph)) * (0.05 + cheer * 0.25)
+		c.position.y = hop
+		var a0: Node3D = c.get_node("arm0")
+		var a1: Node3D = c.get_node("arm1")
+		var raise := 160.0 * cheer + 10.0
+		a0.rotation_degrees.z = -raise - sin(t * sp + ph) * 15.0
+		a1.rotation_degrees.z = raise + sin(t * sp + ph) * 15.0
+
+
+func excite(v: float) -> void:
+	cheer = clampf(cheer + v, 0, 1)
+
+
+# ================================================================ PRAIA TROPICAL
+func _palm(pos: Vector3, h: float, lean: float) -> void:
+	var root := Node3D.new(); root.position = pos; root.rotation_degrees.z = lean; add_child(root)
+	var trunk := mat(Color(0.55, 0.4, 0.25))
+	for i in 6:
+		var c := CylinderMesh.new(); c.top_radius = 0.17; c.bottom_radius = 0.22; c.height = h / 6.0 + 0.05; c.radial_segments = 8
+		add(c, trunk, Vector3(sin(i * 0.25) * 0.15 * i, h / 6.0 * (i + 0.5), 0), Vector3(0, 0, -i * 2.0), Vector3.ONE, root)
+	var leaf := mat(Color(0.2, 0.65, 0.25))
+	for k in 7:
+		var piv := Node3D.new(); piv.position = Vector3(0.6, h, 0); piv.rotation_degrees = Vector3(0, k * 51.0, 0); root.add_child(piv)
+		var b := BoxMesh.new(); b.size = Vector3(0.5, 0.04, 2.4)
+		add(b, leaf, Vector3(0, -0.3, 1.1), Vector3(25, 0, 0), Vector3.ONE, piv)
+	for k in 3:
+		var co := SphereMesh.new(); co.radius = 0.16; co.height = 0.32
+		add(co, mat(Color(0.4, 0.28, 0.12)), Vector3(0.6 + (k - 1) * 0.22, h - 0.25, 0.15), Vector3.ZERO, Vector3.ONE, root)
+	floaters.append(root)
+
+
+func _beach() -> void:
+	var sea := PlaneMesh.new(); sea.size = Vector2(160, 60)
+	var sm := mat(Color(0.1, 0.55, 0.75), 0.15)
+	sm.metallic = 0.2
+	add(sea, sm, Vector3(0, 0.05, -45))
+	var foam := BoxMesh.new(); foam.size = Vector3(160, 0.08, 0.6)
+	add(foam, mat(Color(0.95, 0.98, 1.0), 0.5, 0.2), Vector3(0, 0.06, -15.2))
+	for p in [Vector3(-10, 0, -7), Vector3(-15, 0, -9), Vector3(11, 0, -8), Vector3(17, 0, -6), Vector3(-21, 0, -5), Vector3(22, 0, -10)]:
+		_palm(p, 4.5 + absf(sin(p.x)) * 2.0, sin(p.x * 3.0) * 12.0)
+	# barraca de praia, guarda-sol, jangada
+	for i in 3:
+		var x := -6.0 + i * 6.0
+		var pole := CylinderMesh.new(); pole.top_radius = 0.05; pole.bottom_radius = 0.05; pole.height = 2.6
+		add(pole, mat(Color(0.9, 0.9, 0.9)), Vector3(x, 1.3, -8))
+		var um := CylinderMesh.new(); um.top_radius = 0.05; um.bottom_radius = 1.4; um.height = 0.6; um.radial_segments = 8
+		add(um, mat([Color(0.95, 0.2, 0.2), Color(0.98, 0.85, 0.2), Color(0.2, 0.6, 0.95)][i]), Vector3(x, 2.7, -8))
+	var raft := BoxMesh.new(); raft.size = Vector3(3.5, 0.3, 1.6)
+	add(raft, mat(Color(0.6, 0.45, 0.28)), Vector3(9, 0.2, -18))
+	var mast := CylinderMesh.new(); mast.top_radius = 0.06; mast.bottom_radius = 0.08; mast.height = 4.0
+	add(mast, mat(Color(0.5, 0.35, 0.2)), Vector3(9, 2.2, -18))
+	var sail := PrismMesh.new(); sail.size = Vector3(2.2, 3.2, 0.03)
+	add(sail, mat(Color(0.98, 0.95, 0.88)), Vector3(9.9, 2.4, -18), Vector3(0, 20, 0))
+	var sunm := SphereMesh.new(); sunm.radius = 4.0; sunm.height = 8.0
+	add(sunm, mat(Color(1, 0.9, 0.5), 1.0, 2.0), Vector3(25, 18, -70))
+	_dust()
+
+
+# ================================================================ REINO SUBMARINO
+func _underwater() -> void:
+	var rng := RandomNumberGenerator.new(); rng.seed = 21
+	var corals := [Color(0.95, 0.35, 0.45), Color(1.0, 0.6, 0.2), Color(0.75, 0.3, 0.85), Color(0.95, 0.85, 0.3)]
+	for i in 26:
+		var x := rng.randf_range(-24, 24)
+		var z := rng.randf_range(-16, -4.5)
+		var root := Node3D.new(); root.position = Vector3(x, 0, z); add_child(root)
+		var col: Color = corals[i % corals.size()]
+		for k in 5:
+			var c := CylinderMesh.new(); c.top_radius = 0.06; c.bottom_radius = 0.12; c.height = rng.randf_range(0.6, 1.6); c.radial_segments = 6
+			add(c, mat(col, 0.6, 0.25), Vector3(rng.randf_range(-0.3, 0.3), c.height * 0.5, rng.randf_range(-0.3, 0.3)), Vector3(rng.randf_range(-30, 30), 0, rng.randf_range(-30, 30)), Vector3.ONE, root)
+	# algas que balançam
+	for i in 30:
+		var root := Node3D.new(); root.position = Vector3(rng.randf_range(-22, 22), 0, rng.randf_range(-14, -4)); add_child(root)
+		var h := rng.randf_range(1.5, 4.0)
+		var b := BoxMesh.new(); b.size = Vector3(0.18, h, 0.04)
+		add(b, mat(Color(0.15, 0.6, 0.3)), Vector3(0, h * 0.5, 0), Vector3.ZERO, Vector3.ONE, root)
+		root.set_meta("ph", rng.randf() * TAU)
+		floaters.append(root)
+	# palácio de conchas ao fundo
+	var shell := mat(Color(0.95, 0.85, 0.8), 0.35)
+	var dome := SphereMesh.new(); dome.radius = 5.0; dome.height = 6.0
+	add(dome, shell, Vector3(0, 0, -24))
+	for s in [-1.0, 1.0]:
+		var tw := CylinderMesh.new(); tw.top_radius = 0.4; tw.bottom_radius = 1.2; tw.height = 9.0
+		add(tw, shell, Vector3(s * 6.5, 4.5, -23))
+		var top := SphereMesh.new(); top.radius = 0.9; top.height = 1.8
+		add(top, mat(Color(1, 0.85, 0.3), 0.3, 0.6), Vector3(s * 6.5, 9.2, -23))
+	# baú do tesouro
+	var chest := BoxMesh.new(); chest.size = Vector3(1.2, 0.7, 0.8)
+	add(chest, mat(Color(0.5, 0.3, 0.12)), Vector3(-8, 0.35, -6))
+	var gold := SphereMesh.new(); gold.radius = 0.35; gold.height = 0.4
+	add(gold, mat(Color(1, 0.8, 0.2), 0.2, 0.8), Vector3(-8, 0.75, -6))
+	# peixes
+	var fcols := [Color(1, 0.55, 0.1), Color(0.3, 0.8, 1.0), Color(1, 0.9, 0.2), Color(0.9, 0.3, 0.6)]
+	for i in 14:
+		var f := Node3D.new(); add_child(f)
+		var body := SphereMesh.new(); body.radius = 0.25; body.height = 0.4
+		var fm := mat(fcols[i % fcols.size()], 0.4, 0.2)
+		add(body, fm, Vector3.ZERO, Vector3.ZERO, Vector3(1.6, 1, 0.6), f)
+		var tail := PrismMesh.new(); tail.size = Vector3(0.35, 0.35, 0.05)
+		add(tail, fm, Vector3(-0.45, 0, 0), Vector3(0, 0, 90), Vector3.ONE, f)
+		f.set_meta("y", rng.randf_range(1.5, 6.0)); f.set_meta("z", rng.randf_range(-14, -4)); f.set_meta("sp", rng.randf_range(1.0, 3.0) * (1 if i % 2 == 0 else -1)); f.set_meta("x", rng.randf_range(-25, 25))
+		fish.append(f)
+	# bolhas
+	var bm := mat(Color(0.8, 0.95, 1.0), 0.1, 0.4)
+	for i in 40:
+		var b := SphereMesh.new(); b.radius = rng.randf_range(0.04, 0.12); b.height = b.radius * 2
+		var n := add(b, bm, Vector3(rng.randf_range(-15, 15), rng.randf_range(0, 8), rng.randf_range(-10, 1)))
+		bubbles.append(n)
+	# raios de luz
+	var ray := mat(Color(0.7, 0.95, 1.0), 1.0, 0.0)
+	ray.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ray.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ray.albedo_color = Color(0.7, 0.95, 1.0, 0.07)
+	ray.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for i in 7:
+		var r := BoxMesh.new(); r.size = Vector3(1.5, 30, 0.05)
+		add(r, ray, Vector3(-18 + i * 6, 10, -10), Vector3(0, rng.randf_range(-20, 20), 20))
+
+
+# ================================================================ ILHA DAS NUVENS
+func _cloud(pos: Vector3, s: float, parent: Node3D = null) -> Node3D:
+	var root := Node3D.new(); root.position = pos
+	(parent if parent else self).add_child(root)
+	var cm := mat(Color(1, 1, 1), 1.0, 0.15)
+	for k in 5:
+		var sp := SphereMesh.new(); sp.radius = s * (0.6 + (k % 3) * 0.2); sp.height = sp.radius * 1.6
+		add(sp, cm, Vector3((k - 2) * s * 0.7, sin(k * 1.7) * s * 0.2, cos(k * 2.3) * s * 0.3), Vector3.ZERO, Vector3.ONE, root)
+	return root
+
+
+func _clouds_world() -> void:
+	var rng := RandomNumberGenerator.new(); rng.seed = 33
+	for i in 24:
+		var c := _cloud(Vector3(rng.randf_range(-40, 40), rng.randf_range(-6, 14), rng.randf_range(-40, -8)), rng.randf_range(1.0, 3.0))
+		c.set_meta("ph", rng.randf() * TAU)
+		floaters.append(c)
+	# ilhas flutuantes com árvores e castelinho
+	for i in 5:
+		var isl := Node3D.new(); isl.position = Vector3(-24 + i * 12 + rng.randf_range(-2, 2), rng.randf_range(3, 9), -20 - rng.randf_range(0, 10)); add_child(isl)
+		var rock := CylinderMesh.new(); rock.top_radius = 2.2; rock.bottom_radius = 0.3; rock.height = 2.6; rock.radial_segments = 8
+		add(rock, mat(Color(0.55, 0.42, 0.35)), Vector3(0, -1.3, 0), Vector3.ZERO, Vector3.ONE, isl)
+		var grass := CylinderMesh.new(); grass.top_radius = 2.25; grass.bottom_radius = 2.25; grass.height = 0.3
+		add(grass, mat(Color(0.35, 0.75, 0.35)), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, isl)
+		var tree := SphereMesh.new(); tree.radius = 0.8; tree.height = 1.4
+		add(tree, mat(Color(0.25, 0.65, 0.3)), Vector3(0.6, 1.2, 0), Vector3.ZERO, Vector3.ONE, isl)
+		var tk := CylinderMesh.new(); tk.top_radius = 0.12; tk.bottom_radius = 0.15; tk.height = 0.8
+		add(tk, mat(Color(0.5, 0.35, 0.2)), Vector3(0.6, 0.5, 0), Vector3.ZERO, Vector3.ONE, isl)
+		isl.set_meta("ph", rng.randf() * TAU)
+		floaters.append(isl)
+	# arco-íris
+	var cols := [Color(1, 0.2, 0.2), Color(1, 0.6, 0.1), Color(1, 0.95, 0.2), Color(0.3, 0.85, 0.3), Color(0.25, 0.5, 1.0), Color(0.6, 0.3, 0.9)]
+	for i in cols.size():
+		var tor := TorusMesh.new(); tor.inner_radius = 18.0 - i * 0.6; tor.outer_radius = 18.6 - i * 0.6; tor.rings = 48; tor.ring_segments = 6
+		var mt := mat(cols[i], 1.0, 0.6)
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.albedo_color = Color(cols[i], 0.55)
+		add(tor, mt, Vector3(6, -4, -45), Vector3(90, 0, 0))
+	# nuvens da plataforma
+	for x in range(-18, 19, 4):
+		_cloud(Vector3(x, -0.4, 5.5), 1.2)
+		_cloud(Vector3(x + 2, -0.3, -7.5), 1.4)
+	# pássaros (gaivotas)
+	for i in 8:
+		var b := Node3D.new(); add_child(b)
+		for s in [-1.0, 1.0]:
+			var w := BoxMesh.new(); w.size = Vector3(0.5, 0.03, 0.15)
+			add(w, mat(Color(0.95, 0.95, 0.95)), Vector3(s * 0.25, 0, 0), Vector3(0, 0, s * 15.0), Vector3.ONE, b)
+		b.set_meta("y", rng.randf_range(4, 10)); b.set_meta("z", rng.randf_range(-20, -8)); b.set_meta("sp", rng.randf_range(2, 4)); b.set_meta("x", rng.randf_range(-25, 25))
+		fish.append(b)
+
+
+# ================================================================ TORRE DO CARCARÁ
+func _tower_world() -> void:
+	var rng := RandomNumberGenerator.new(); rng.seed = 44
+	var stone := mat(Color(0.38, 0.33, 0.38))
+	var dark := mat(Color(0.2, 0.17, 0.22))
+	# torre gigante ao fundo com o Sino Sagrado no alto
+	var tw := CylinderMesh.new(); tw.top_radius = 3.0; tw.bottom_radius = 4.5; tw.height = 40; tw.radial_segments = 10
+	add(tw, stone, Vector3(0, -5, -22))
+	var crown := CylinderMesh.new(); crown.top_radius = 4.2; crown.bottom_radius = 3.0; crown.height = 3.0; crown.radial_segments = 10
+	add(crown, dark, Vector3(0, 16, -22))
+	var bell := CylinderMesh.new(); bell.top_radius = 0.6; bell.bottom_radius = 1.4; bell.height = 1.8; bell.radial_segments = 16
+	add(bell, mat(Color(1, 0.8, 0.25), 0.25, 1.2), Vector3(0, 19, -22))
+	var glow := OmniLight3D.new(); glow.position = Vector3(0, 19, -20); glow.light_color = Color(1, 0.8, 0.4); glow.light_energy = 3.0; glow.omni_range = 12
+	add_child(glow)
+	# ameias da plataforma
+	for x in range(-18, 19, 3):
+		var b := BoxMesh.new(); b.size = Vector3(1.4, 1.4, 1.0)
+		add(b, stone, Vector3(x, 0.7, -5.5))
+	for s in [-1.0, 1.0]:
+		var p := CylinderMesh.new(); p.top_radius = 0.35; p.bottom_radius = 0.45; p.height = 5.0
+		add(p, stone, Vector3(s * 10, 2.5, -4.5))
+		var fire := SphereMesh.new(); fire.radius = 0.4; fire.height = 0.9
+		var fm := mat(Color(1, 0.5, 0.1), 1.0, 2.5)
+		var f := add(fire, fm, Vector3(s * 10, 5.3, -4.5))
+		floaters.append(f)
+		var ol := OmniLight3D.new(); ol.position = Vector3(s * 10, 5.6, -4); ol.light_color = Color(1, 0.55, 0.2); ol.light_energy = 2.0; ol.omni_range = 9
+		add_child(ol)
+	for i in 18:
+		var c := _cloud(Vector3(rng.randf_range(-40, 40), rng.randf_range(-8, 12), rng.randf_range(-45, -12)), rng.randf_range(1.5, 3.5))
+		for mi in c.get_children():
+			(mi as MeshInstance3D).material_override = mat(Color(0.35, 0.3, 0.45))
+		c.set_meta("ph", rng.randf() * TAU)
+		floaters.append(c)
+	flash_light = OmniLight3D.new(); flash_light.position = Vector3(0, 20, -5); flash_light.omni_range = 60; flash_light.light_energy = 0.0
+	flash_light.light_color = Color(0.85, 0.85, 1.0)
+	add_child(flash_light)
+
+
+# ================================================================ SELVA
+func _tree(pos: Vector3, h: float, rng: RandomNumberGenerator) -> void:
+	var tr := CylinderMesh.new(); tr.top_radius = 0.25; tr.bottom_radius = 0.45; tr.height = h; tr.radial_segments = 8
+	add(tr, mat(Color(0.4, 0.27, 0.16)), pos + Vector3(0, h * 0.5, 0))
+	var greens := [Color(0.18, 0.5, 0.2), Color(0.25, 0.6, 0.22), Color(0.14, 0.42, 0.2)]
+	for k in 4:
+		var c := SphereMesh.new(); c.radius = rng.randf_range(1.2, 2.0); c.height = c.radius * 1.6
+		add(c, mat(greens[k % 3]), pos + Vector3(rng.randf_range(-1.2, 1.2), h + rng.randf_range(-0.4, 0.8), rng.randf_range(-0.8, 0.8)))
+
+
+func _jungle() -> void:
+	var rng := RandomNumberGenerator.new(); rng.seed = 31
+	for i in 26:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var x := side * rng.randf_range(6.0, 30.0)
+		var z := -rng.randf_range(5.0, 26.0)
+		_tree(Vector3(x, 0, z), rng.randf_range(4.0, 8.0), rng)
+	for i in 10:
+		_tree(Vector3(rng.randf_range(-25, 25), 0, -rng.randf_range(18, 32)), rng.randf_range(7.0, 11.0), rng)
+	# arbustos, flores e cipós
+	for i in 30:
+		var b := SphereMesh.new(); b.radius = rng.randf_range(0.4, 0.9); b.height = b.radius * 1.3
+		add(b, mat(Color(0.2, 0.55, 0.22)), Vector3(rng.randf_range(-20, 20), 0.2, -rng.randf_range(4.5, 9)))
+	for i in 18:
+		var f := SphereMesh.new(); f.radius = 0.14; f.height = 0.28
+		add(f, mat([Color(1, 0.3, 0.4), Color(1, 0.85, 0.2), Color(0.8, 0.4, 1.0)][i % 3], 0.6, 0.4), Vector3(rng.randf_range(-18, 18), 0.5, -rng.randf_range(4.5, 8)))
+	for i in 8:
+		var v := CylinderMesh.new(); v.top_radius = 0.04; v.bottom_radius = 0.04; v.height = rng.randf_range(2.5, 4.5)
+		var vn := add(v, mat(Color(0.2, 0.45, 0.15)), Vector3(rng.randf_range(-14, 14), 6.0 - v.height * 0.5, -rng.randf_range(6, 12)))
+		vn.set_meta("ph", rng.randf() * TAU)
+	# lago com cachoeira
+	var lake := CylinderMesh.new(); lake.top_radius = 6.0; lake.bottom_radius = 6.0; lake.height = 0.05
+	add(lake, mat(Color(0.15, 0.5, 0.6), 0.1), Vector3(-12, 0.04, -16), Vector3.ZERO, Vector3(1.6, 1, 0.7))
+	var fall := BoxMesh.new(); fall.size = Vector3(3.0, 9.0, 0.2)
+	add(fall, mat(Color(0.7, 0.9, 1.0), 0.2, 0.6), Vector3(-13, 4.5, -21))
+	var rock := CylinderMesh.new(); rock.top_radius = 3.0; rock.bottom_radius = 5.0; rock.height = 10.0; rock.radial_segments = 7
+	add(rock, mat(Color(0.4, 0.42, 0.38)), Vector3(-17.5, 5, -22)); add(rock, mat(Color(0.38, 0.4, 0.36)), Vector3(-8.5, 5, -22.5))
+	# vaga-lumes
+	var p := CPUParticles3D.new()
+	p.amount = 50; p.lifetime = 5.0; p.preprocess = 5.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(16, 2.5, 5)
+	p.position = Vector3(0, 2.5, -5); p.gravity = Vector3.ZERO; p.initial_velocity_min = 0.1; p.initial_velocity_max = 0.4; p.spread = 180
+	var q := SphereMesh.new(); q.radius = 0.04; q.height = 0.08
+	q.material = mat(Color(0.9, 1.0, 0.4), 0.5, 3.0)
+	p.mesh = q
+	add_child(p)
+
+
+# ================================================================ ARRAIAL DE SÃO JOÃO (noite)
+func _saojoao() -> void:
+	var rng := RandomNumberGenerator.new(); rng.seed = 24
+	# fogueira
+	for k in 6:
+		var lg := CylinderMesh.new(); lg.top_radius = 0.12; lg.bottom_radius = 0.12; lg.height = 1.8
+		add(lg, mat(Color(0.4, 0.25, 0.12)), Vector3(0, 0.45, -6.5), Vector3(70, k * 30.0, 0))
+	for k in 3:
+		var fl := SphereMesh.new(); fl.radius = 0.5 - k * 0.12; fl.height = 1.4 - k * 0.3
+		var f := add(fl, mat([Color(1, 0.35, 0.05), Color(1, 0.6, 0.1), Color(1, 0.9, 0.4)][k], 1.0, 3.0), Vector3(0, 0.8 + k * 0.25, -6.5))
+		floaters.append(f)
+	var fire := OmniLight3D.new(); fire.position = Vector3(0, 1.5, -5.5); fire.light_color = Color(1, 0.6, 0.25); fire.light_energy = 3.5; fire.omni_range = 14
+	add_child(fire)
+	# lanternas e balões de São João no céu
+	for i in 14:
+		var b := SphereMesh.new(); b.radius = 0.45; b.height = 1.1
+		var bn := add(b, mat([Color(1, 0.4, 0.2), Color(1, 0.8, 0.3), Color(1, 0.3, 0.5)][i % 3], 0.6, 2.2), Vector3(rng.randf_range(-26, 26), rng.randf_range(7, 16), -rng.randf_range(14, 34)))
+		bn.set_meta("ph", rng.randf() * TAU)
+		floaters.append(bn)
+	# lua e estrelas
+	var moon := SphereMesh.new(); moon.radius = 3.0; moon.height = 6.0
+	add(moon, mat(Color(1, 0.97, 0.85), 1.0, 2.0), Vector3(-25, 22, -70))
+	for i in 60:
+		var st := SphereMesh.new(); st.radius = 0.12; st.height = 0.24
+		add(st, mat(Color(1, 1, 1), 1.0, 3.0), Vector3(rng.randf_range(-70, 70), rng.randf_range(15, 40), -75))
+
+
+# ================================================================ DESERTO DOS MANDACARUS
+func _desert() -> void:
+	var rng := RandomNumberGenerator.new(); rng.seed = 52
+	for i in 14:
+		var d := SphereMesh.new(); d.radius = rng.randf_range(6, 12); d.height = d.radius * 0.7
+		add(d, mat([Color(0.88, 0.55, 0.3), Color(0.8, 0.48, 0.26)][i % 2], 1.0), Vector3(rng.randf_range(-55, 55), -d.height * 0.25, -rng.randf_range(22, 50)))
+	for i in 28:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		_cactus(Vector3(side * rng.randf_range(5, 28), 0, -rng.randf_range(4.8, 22)), rng.randf_range(1.6, 4.0))
+	# pedras e caveira de boi
+	for i in 10:
+		var r := SphereMesh.new(); r.radius = rng.randf_range(0.3, 0.9); r.height = r.radius * 1.2
+		add(r, mat(Color(0.55, 0.38, 0.28)), Vector3(rng.randf_range(-18, 18), 0.15, -rng.randf_range(4.6, 10)))
+	var skull := SphereMesh.new(); skull.radius = 0.35; skull.height = 0.5
+	add(skull, mat(Color(0.95, 0.92, 0.85)), Vector3(6.5, 0.25, -5.2))
+	for s in [-1.0, 1.0]:
+		var hn := CylinderMesh.new(); hn.top_radius = 0.02; hn.bottom_radius = 0.07; hn.height = 0.6
+		add(hn, mat(Color(0.95, 0.92, 0.85)), Vector3(6.5 + s * 0.4, 0.35, -5.2), Vector3(0, 0, -s * 70))
+	var sunm := SphereMesh.new(); sunm.radius = 7.0; sunm.height = 14.0
+	add(sunm, mat(Color(1, 0.55, 0.25), 1.0, 2.0), Vector3(10, 9, -80))
+	_dust(); _tumbleweed()
+
+
+# ================================================================ PALCO DO ROCK
+func _stage() -> void:
+	var rng := RandomNumberGenerator.new(); rng.seed = 77
+	var black := mat(Color(0.08, 0.08, 0.1))
+	var stage := BoxMesh.new(); stage.size = Vector3(26, 1.2, 8)
+	add(stage, black, Vector3(0, 0.6, -14))
+	var back := BoxMesh.new(); back.size = Vector3(26, 10, 0.4)
+	add(back, mat(Color(0.12, 0.05, 0.18)), Vector3(0, 5, -18))
+	# telão com cores
+	var screen := BoxMesh.new(); screen.size = Vector3(12, 5, 0.2)
+	add(screen, mat(Color(0.9, 0.2, 0.6), 0.5, 1.5), Vector3(0, 6.5, -17.7))
+	# caixas de som
+	for s in [-1.0, 1.0]:
+		for k in 3:
+			var sp := BoxMesh.new(); sp.size = Vector3(2.2, 1.8, 1.4)
+			add(sp, black, Vector3(s * 11, 2.1 + k * 1.85, -14))
+			var cone := CylinderMesh.new(); cone.top_radius = 0.6; cone.bottom_radius = 0.6; cone.height = 0.05
+			add(cone, mat(Color(0.25, 0.25, 0.3), 0.3, 0.3), Vector3(s * 11, 2.1 + k * 1.85, -13.28), Vector3(90, 0, 0))
+	# treliça de luzes e holofotes coloridos
+	var truss := BoxMesh.new(); truss.size = Vector3(28, 0.4, 0.4)
+	add(truss, mat(Color(0.6, 0.6, 0.65), 0.3), Vector3(0, 10, -12))
+	var cols := [Color(1, 0.2, 0.3), Color(0.2, 0.5, 1), Color(0.3, 1, 0.4), Color(1, 0.8, 0.2), Color(0.8, 0.3, 1)]
+	for i in 5:
+		var x := -10.0 + i * 5.0
+		var sl := SpotLight3D.new()
+		sl.position = Vector3(x, 9.8, -11); sl.light_color = cols[i]; sl.light_energy = 6.0
+		sl.spot_range = 22; sl.spot_angle = 22
+		sl.rotation_degrees = Vector3(-60, 0, (x) * -2.0)
+		add_child(sl)
+		var bulb := SphereMesh.new(); bulb.radius = 0.25; bulb.height = 0.5
+		add(bulb, mat(cols[i], 0.5, 3.0), Vector3(x, 9.6, -11.8))
+	# guitarra e bateria no palco
+	var drum := CylinderMesh.new(); drum.top_radius = 0.8; drum.bottom_radius = 0.8; drum.height = 0.7
+	add(drum, mat(Color(0.8, 0.1, 0.15)), Vector3(0, 1.55, -15.5), Vector3(90, 0, 0))
+	for s in [-1.0, 1.0]:
+		var cy := CylinderMesh.new(); cy.top_radius = 0.5; cy.bottom_radius = 0.5; cy.height = 0.03
+		add(cy, mat(Color(1, 0.8, 0.3), 0.2, 0.5), Vector3(s * 1.4, 2.6, -15.3))
+	# fumaça
+	var p := CPUParticles3D.new()
+	p.amount = 30; p.lifetime = 6.0; p.preprocess = 6.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(12, 0.3, 2)
+	p.position = Vector3(0, 1.4, -13); p.gravity = Vector3(0, 0.15, 0); p.initial_velocity_min = 0.1; p.initial_velocity_max = 0.3
+	var q := SphereMesh.new(); q.radius = 0.8; q.height = 1.6
+	var qm := mat(Color(0.7, 0.6, 0.85)); qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; qm.albedo_color.a = 0.15
+	q.material = qm; p.mesh = q
+	add_child(p)
+
+
+func _update_worlds(delta: float) -> void:
+	for f in floaters:
+		if not is_instance_valid(f): continue
+		var ph: float = f.get_meta("ph", 0.0)
+		if theme == "submarino":
+			f.rotation_degrees.z = sin(t * 1.2 + ph) * 12.0
+		elif theme == "praia":
+			f.rotation_degrees.x = sin(t * 0.8 + f.position.x) * 2.0
+		elif f.has_meta("ph"):
+			f.position.y += sin(t * 0.6 + ph) * delta * 0.25
+		else:
+			f.scale = Vector3.ONE * (1.0 + sin(t * 12.0 + f.position.x) * 0.12)
+	for f in fish:
+		var x: float = f.get_meta("x") + f.get_meta("sp") * delta
+		if x > 28: x = -28
+		if x < -28: x = 28
+		f.set_meta("x", x)
+		f.position = Vector3(x, f.get_meta("y") + sin(t * 2.0 + x) * 0.2, f.get_meta("z"))
+		f.rotation_degrees.y = 0.0 if f.get_meta("sp") > 0 else 180.0
+		if theme == "nuvens":
+			for w in f.get_children():
+				w.rotation_degrees.z = signf(w.position.x) * (15.0 + sin(t * 10.0) * 25.0)
+	for b in bubbles:
+		b.position.y += delta * 1.2
+		b.position.x += sin(t * 2.0 + b.position.y) * delta * 0.2
+		if b.position.y > 9:
+			b.position.y = 0
+	if flash_light:
+		lightning_t -= delta
+		if lightning_t <= 0:
+			lightning_t = randf_range(2.5, 6.0)
+			flash_light.light_energy = 6.0
+			Sfx.play("thunder", 0.6, 0.35)
+		flash_light.light_energy = maxf(0.0, flash_light.light_energy - delta * 20.0)

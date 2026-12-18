@@ -1,0 +1,161 @@
+class_name AIBrain
+extends RefCounted
+## Inteligência artificial executada no próprio aparelho. 3 níveis.
+
+const LEVELS := [
+	{"react": 0.42, "block": 0.18, "parry": 0.0, "aggr": 0.45, "combo": 0.25, "special": 0.12, "dodge": 0.04, "anti_air": 0.15},
+	{"react": 0.26, "block": 0.45, "parry": 0.05, "aggr": 0.6, "combo": 0.55, "special": 0.25, "dodge": 0.12, "anti_air": 0.4},
+	{"react": 0.14, "block": 0.72, "parry": 0.18, "aggr": 0.75, "combo": 0.85, "special": 0.35, "dodge": 0.22, "anti_air": 0.7},
+]
+
+var me: Fighter
+var lv := {}
+var think_t := 0.0
+var plan := ""
+var plan_t := 0.0
+var combo_left := 0
+var press_t := 0.0
+var mode := "fight"   # fight | idle | block | attack (modo treino)
+var rng := RandomNumberGenerator.new()
+
+
+func _init(f: Fighter, level: int) -> void:
+	me = f
+	lv = LEVELS[clampi(level, 0, 2)]
+	rng.randomize()
+
+
+func update(dt: float, projectiles: Array) -> void:
+	var i := me.inp
+	i.clear_presses()
+	var o := me.opponent
+	if o == null:
+		return
+	if mode == "idle":
+		i.x = 0; i.block = false
+		return
+	if mode == "block":
+		i.x = 0; i.block = true
+		return
+	var d := absf(o.pos.x - me.pos.x)
+	var toward := 1 if o.pos.x > me.pos.x else -1
+	think_t -= dt
+	plan_t -= dt
+	press_t -= dt
+
+	# continuar combo
+	if combo_left > 0 and me.state == "attack" and me.hits_done > 0 and press_t <= 0:
+		if me.cur_atk.has("chain_p") and rng.randf() < 0.5:
+			i.punch = true
+		elif me.cur_atk.has("chain_k"):
+			i.kick = true
+		elif me.cur_atk.has("chain_p"):
+			i.punch = true
+		combo_left -= 1
+		press_t = 0.08
+		return
+
+	var threat := o.state in ["attack", "special", "super"] and d < 2.6
+	var proj_threat := false
+	for p in projectiles:
+		if p.owner != me and absf(p.x - me.pos.x) < 3.2 and signf(me.pos.x - p.x) == signf(p.dir):
+			proj_threat = true
+
+	if think_t > 0:
+		_hold(i, toward)
+		return
+	think_t = lv.react * rng.randf_range(0.7, 1.3)
+	if mode == "attack":
+		plan = "approach" if d > 1.4 else "poke"
+		_hold(i, toward)
+		return
+
+	if (threat or proj_threat) and me.can_act():
+		var r := rng.randf()
+		if r < lv.dodge and not proj_threat:
+			i.block = true; i.block_pressed = true; i.x = -toward
+			plan = ""; return
+		if r < lv.block + lv.dodge:
+			plan = "block"; plan_t = 0.45
+			if rng.randf() < lv.parry:
+				i.block_pressed = true
+			_hold(i, toward); return
+		if proj_threat and rng.randf() < 0.5:
+			if rng.randf() < 0.5:
+				i.down = true; plan = ""; return   # agacha e a magia passa por cima
+			i.jump = true; i.x = toward; return
+	# anti-aéreo
+	if o.state == "jump" and d < 2.4 and rng.randf() < lv.anti_air and me.can_act():
+		if me.energy >= 25 and rng.randf() < 0.5:
+			i.special = true; i.x = -toward
+		else:
+			i.kick = true
+		return
+	# punir golpe errado
+	if o.state in ["stagger"] or (o.state in ["attack", "special"] and o._phase() >= 2.0 and d < 1.5):
+		_attack(i, toward, d); return
+	if me.energy >= 100 and d < 4.0 and rng.randf() < 0.6:
+		i.super_ = true; return
+	if d > 3.2:
+		var r2 := rng.randf()
+		if r2 < lv.special * 0.6 and me.energy >= 20:
+			i.special = true; i.x = 0; return
+		if r2 < lv.special and me.energy >= 20:
+			i.special = true; i.x = toward; return
+		if r2 < lv.special + 0.08:
+			i.jump = true; i.x = toward; plan = "jumpin"; return
+		plan = "approach"
+	elif d > 1.15:
+		plan = "approach" if rng.randf() < lv.aggr + 0.15 else ("retreat" if rng.randf() < 0.3 else "wait")
+		plan_t = 0.4
+	else:
+		if rng.randf() < lv.aggr:
+			_attack(i, toward, d); return
+		plan = "block" if rng.randf() < lv.block else "retreat"
+		plan_t = 0.35
+	_hold(i, toward)
+
+
+func _attack(i: Fighter.FInput, toward: int, d: float) -> void:
+	var r := rng.randf()
+	if me.energy >= 25 and r < lv.special * 0.7:
+		i.special = true
+		i.down = d < 2.2
+		i.x = toward if not i.down else 0
+		return
+	var r2 := rng.randf()
+	if r2 < 0.15:
+		i.down = true; i.kick = true          # chute baixo
+	elif r2 < 0.3:
+		i.x = toward; i.punch = true          # soco forte
+	elif r < 0.55:
+		i.punch = true
+	else:
+		i.kick = true
+	combo_left = 2 if rng.randf() < lv.combo else 0
+	press_t = 0.1
+
+
+func _hold(i: Fighter.FInput, toward: int) -> void:
+	i.down = false
+	match plan:
+		"approach":
+			i.x = toward; i.block = false
+			if me.state == "jump" and absf(me.opponent.pos.x - me.pos.x) < 1.8:
+				i.kick = true
+		"jumpin":
+			if me.state == "jump" and absf(me.opponent.pos.x - me.pos.x) < 1.9:
+				i.kick = true; plan = ""
+		"retreat":
+			i.x = -toward; i.block = false
+		"block":
+			i.x = 0; i.block = plan_t > 0
+			if plan_t <= 0: plan = ""
+		"poke":
+			i.x = 0
+			if me.can_act():
+				i.punch = rng.randf() < 0.5
+				i.kick = not i.punch
+				plan = ""
+		_:
+			i.x = 0; i.block = false

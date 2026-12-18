@@ -1,0 +1,64 @@
+extends Node
+## Sons e músicas embutidos no APK (sem downloads).
+
+const SOUNDS := ["punch", "kick", "block", "whoosh", "special", "ko", "bell", "click",
+	"thunder", "crowd", "meow", "screech", "jingle_win", "jingle_lose"]
+const MUSIC := ["music_menu", "music_fight"]
+
+var streams := {}
+var players: Array[AudioStreamPlayer] = []
+var music_player: AudioStreamPlayer
+var current_music := ""
+var music_vol := 0.7
+var sfx_vol := 0.9
+var next := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for s in SOUNDS + MUSIC:
+		var st = load("res://assets/audio/%s.wav" % s)
+		if st:
+			streams[s] = st
+	for m in MUSIC:
+		if streams.has(m):
+			var w: AudioStreamWAV = streams[m]
+			w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			w.loop_begin = 0
+			w.loop_end = int(w.get_length() * w.mix_rate)
+	for i in 10:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		players.append(p)
+	music_player = AudioStreamPlayer.new()
+	add_child(music_player)
+
+
+func set_volumes(music: float, sfx: float) -> void:
+	music_vol = music
+	sfx_vol = sfx
+	if music_player:
+		music_player.volume_db = linear_to_db(max(music_vol, 0.0001)) - 6.0
+
+
+func play(name: String, pitch := 1.0, vol := 1.0) -> void:
+	if not streams.has(name) or sfx_vol <= 0.01:
+		return
+	var p := players[next]
+	next = (next + 1) % players.size()
+	p.stream = streams[name]
+	p.pitch_scale = pitch * randf_range(0.95, 1.05)
+	p.volume_db = linear_to_db(max(sfx_vol * vol, 0.0001))
+	p.play()
+
+
+func music(name: String) -> void:
+	if name == current_music and music_player.playing:
+		return
+	current_music = name
+	if name == "" or not streams.has(name):
+		music_player.stop()
+		return
+	music_player.stream = streams[name]
+	music_player.volume_db = linear_to_db(max(music_vol, 0.0001)) - 6.0
+	music_player.play()

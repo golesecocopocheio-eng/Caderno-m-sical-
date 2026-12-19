@@ -599,7 +599,9 @@ func _end_round() -> void:
 # ================================================================ golpes e efeitos
 func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dictionary, point: Vector3) -> void:
 	if net_host:
-		Net.send_event(["struck", _fi(attacker), _fi(defender), result, {"dmg": atk.get("dmg", 40), "sound": atk.get("sound", "punch"), "kind": atk.get("kind", "")}, point])
+		var ea := {"dmg": atk.get("dmg", 40), "sound": atk.get("sound", "punch"), "limb": atk.get("limb", "")}
+		if atk.has("kind"): ea["kind"] = atk.kind
+		Net.send_event(["struck", _fi(attacker), _fi(defender), result, ea, point])
 	match result:
 		"hit":
 			var heavy := float(atk.get("dmg", 40)) >= 70
@@ -607,6 +609,8 @@ func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dicti
 			shake = 0.25 if heavy else 0.12
 			Sfx.play(String(atk.get("sound", "punch")))
 			_spark(point, Color(1, 0.85, 0.3) if not heavy else Color(1, 0.5, 0.1), 1.4 if heavy else 1.0)
+			if attacker.char_id in Fighter.CLAW_USERS and String(atk.get("limb", "")).begins_with("hand") and not atk.has("kind"):
+				_claw_marks(point, attacker.facing, 2 if attacker.cur_name == "hp" or attacker.cur_name == "jp" else 1, attacker.cur_name == "p2")
 			if atk.has("kind") and attacker == p1:
 				stats.specials_hit += 1
 			if defender.combo_taken >= 2:
@@ -729,6 +733,27 @@ func _spark(p: Vector3, col: Color, size: float) -> void:
 		_screen_flash(0.18 if size < 2.0 else 0.35)
 
 
+## marcas de arranhão: três riscos paralelos que aparecem no ponto do golpe
+func _claw_marks(p: Vector3, facing: int, sets: int, upward: bool) -> void:
+	for st in sets:
+		var root := Node3D.new(); root.position = p + Vector3(0.12 * st * facing, 0.1 * st, 0.35)
+		add_child(root)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = Color(1.0, 0.95, 0.75)
+		m.emission_enabled = true; m.emission = Color(1.0, 0.6, 0.15); m.emission_energy_multiplier = 3.0
+		var ang := (-35.0 if not upward else 35.0) * facing
+		for i in 3:
+			var mi := MeshInstance3D.new()
+			var bm := BoxMesh.new(); bm.size = Vector3(0.05, 0.75 - absf(i - 1) * 0.15, 0.02)
+			mi.mesh = bm; mi.material_override = m
+			mi.position = Vector3((i - 1) * 0.13, 0, 0)
+			root.add_child(mi)
+		root.rotation_degrees = Vector3(0, 0, ang)
+		effects.append({"node": root, "t": 0.0, "life": 0.38, "mat": m, "kind": "claw"})
+
+
 func _on_projectile(f: Fighter, atk: Dictionary) -> void:
 	if net_host:
 		Net.send_event(["proj", _fi(f), atk])
@@ -836,6 +861,8 @@ func _update_effects(dt: float) -> void:
 		if e.kind == "ring":
 			e.node.scale = Vector3.ONE * (0.3 + k * float(e.grow))
 			e.node.look_at(cam.global_position, Vector3.UP)
+		elif e.kind == "claw":
+			e.node.scale = Vector3(1.0, minf(1.0, k * 6.0), 1.0)   # o risco "corre" rápido e some devagar
 		else:
 			e.node.scale = Vector3.ONE * (0.4 + k * 1.6)
 		e.mat.albedo_color.a = 1.0 - k

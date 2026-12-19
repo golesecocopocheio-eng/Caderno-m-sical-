@@ -409,6 +409,28 @@ const MOVESET := {
 var mset := {}
 
 
+## garras felinas: a pata sobe aberta e corta em arco (de cima para baixo ou de baixo para cima)
+func _claw_targets(g: Dictionary, n: String, ph: float, a: float, ap: float, wind: float, hs: float) -> void:
+	var arc := clampf((ph - 0.85) / 0.7, 0.0, 1.0)
+	match n:
+		"p1":  # arranhão rápido: pata da frente desce na diagonal
+			g.fpunch = maxf(ap, wind * 0.55); g.fpang = lerpf(70.0, -28.0, arc)
+			g.fhy = 0.12 * hs * wind; g.lean = 8.0 * a; g.hx = 0.04 * a * hs
+		"p2":  # arranhão de volta: pata de trás sobe cortando de baixo para cima
+			g.bpunch = maxf(ap, 0.3 * wind); g.bhy = lerpf(-0.12, 0.24, arc) * hs
+			g.hip = 16.0 * a; g.lean = 10.0 * a; g.hx = 0.06 * a * hs; g.hy = -0.05 * hs * wind
+			g.fhx = -0.05 * hs * ap; g.fhy = 0.06 * hs * ap
+		"hp":  # arranhão duplo: as duas patas sobem e descem juntas
+			g.fpunch = maxf(ap, wind * 0.6); g.fpang = lerpf(80.0, -35.0, arc)
+			g.bpunch = maxf(ap * 0.9, wind * 0.5); g.bhy = lerpf(0.26, -0.06, arc) * hs
+			g.lean = 16.0 * a - 6.0 * wind; g.hip = 10.0 * a; g.hx = 0.08 * a * hs
+			g.hy = (0.03 * wind - 0.07 * ap) * hs
+		"jp":  # bote: mergulho com as duas patas para baixo
+			g.fpunch = maxf(ap, wind * 0.6); g.fpang = lerpf(60.0, -45.0, arc)
+			g.bpunch = ap * 0.8; g.bhy = lerpf(0.2, -0.1, arc) * hs
+			g.tuck = 0.75; g.lean = 18.0 * ap
+
+
 func _victory_pose(g: Dictionary, kind: String, t: float, hs: float) -> void:
 	match kind:
 		"chest_beat":   # bate no peito
@@ -595,6 +617,9 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var a := _strike(ph)
 			var ap := maxf(a, 0.0)
 			var wind := maxf(-a, 0.0) / 0.45
+			if f.char_id in Fighter.CLAW_USERS and n in ["p1", "p2", "hp", "jp"]:
+				_claw_targets(g, n, ph, a, ap, wind, hs)
+				return g
 			match n:
 				"p1":  # jab: braço da frente, rápido, pouco corpo
 					g.fpunch = ap; g.fpang = 5.0; g.lean = 6.0 * a; g.hx = 0.03 * a * hs; g.guard = 0.5

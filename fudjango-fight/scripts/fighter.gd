@@ -61,6 +61,8 @@ const SPC := {
 	"super": {"startup": 0.25, "active": 0.35, "recovery": 0.6, "dmg": 330.0, "reach": 1.6, "hy": 1.0, "sound": "special", "speed": 11.0},
 }
 
+## lutadores felinos que atacam com as garras em vez de socos
+const CLAW_USERS := ["fujango"]
 var char_id := "fujango"
 var data := {}
 var model: FighterModel
@@ -878,9 +880,12 @@ func _animate(dt: float) -> void:
 				p["sh_n"] = Vector3(-30, 0, 55); p["sh_f"] = Vector3(-25, 0, 55)
 			p["fist"] = 0.6
 		"attack":
-			p = AnimLib.sample(cur_name, _phase(), breath)
+			var clip := cur_name
+			if CLAW_USERS.has(char_id) and AnimLib.CLIPS.has("claw_" + cur_name):
+				clip = "claw_" + cur_name   # golpes de mão viram arranhões com as garras
+			p = AnimLib.sample(clip, _phase(), breath)
 			k = 1.0 - exp(-40.0 * dt)
-			model.ik_mode = 1 if cur_name in ["p1", "p2", "hp", "cp"] else 0
+			model.ik_mode = 1 if cur_name in ["p1", "p2", "hp", "cp"] and clip == cur_name else 0
 		"special":
 			var kind: String = cur_atk.get("kind", "")
 			p = AnimLib.sample(kind, _phase(), breath)

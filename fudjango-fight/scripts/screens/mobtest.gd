@@ -35,13 +35,16 @@ const SCRIPT := [
 	[15.0, "jump:1"], [15.35, "kick"],
 	[16.6, "test_high_block"], [17.8, "test_low_block"], [19.0, "test_low_standing"],
 	[20.2, "dodge"], [20.32, "shot:Esquiva"],
+	[20.7, "take_hit"],
 	[21.0, "knockdown"], [21.35, "shot:Queda"], [21.9, "shot:No chão"], [22.12, "shot:Levantando"],
 	[22.9, "shot:Guarda recuperada"],
-	[23.4, "victory"], [24.1, "shot:Vitória"], [24.5, "end"],
+	[23.3, "sweep"], [24.6, "special"],
+	[26.6, "victory"], [27.3, "shot:Vitória"], [27.7, "end"],
 ]
 # golpes capturados no momento do impacto
 const MOVES := {"p1": "Jab", "p2": "Cross (combo)", "k2": "Chute alto (combo)", "hp": "Gancho", "cp": "Uppercut",
 	"k1": "Chute frontal", "lk": "Chute baixo", "jk": "Chute aéreo"}
+const CLAW_NAMES := {"p1": "Arranhão rápido", "p2": "Arranhão de volta (combo)", "hp": "Arranhão duplo", "cp": "Garra agachado"}
 
 
 func _input_test() -> void:
@@ -169,6 +172,17 @@ func _do(act: String) -> void:
 			_hold("block", 0.9); _defense_test("Defesa em pé x chute baixo (deve falhar)", "down_kick", false)
 		"dodge":
 			i.block = true; i.block_pressed = true; _hold("x-1", 0.1)
+		"take_hit":
+			f.set_state("idle"); f.receive_hit(dummy, Fighter.ATK.p2)
+			_shot_at(t + 0.08, "Recebendo golpe")
+			report.append("recebe golpe: estado %s" % f.state)
+		"sweep":
+			f.set_state("idle"); _hold("down", 0.3); i.down = true; i.special = true
+			_shot_at(t + 0.34, "Rasteira")
+		"special":
+			f.set_state("idle"); f.energy = 100.0
+			i.special = true
+			_shot_at(t + 0.45, "Poder especial")
 		"knockdown": f.receive_hit(dummy, Fighter.ATK.k2)
 		"victory": f.set_state("victory")
 		"end": _finish()
@@ -226,9 +240,14 @@ func _process(_d: float) -> void:
 			var ok: bool = (watch.result == "defendeu") == bool(watch.expect)
 			report.append("%s: %s  [%s]" % [watch.name, watch.result, "OK" if ok else "FALHOU"])
 	# captura do impacto de cada golpe
+	if f.state == "special" and not move_seen.has("sp_" + String(f.cur_atk.get("kind", ""))):
+		move_seen["sp_" + String(f.cur_atk.get("kind", ""))] = true
+		report.append("especial %s: executado" % f.cur_atk.get("kind", ""))
 	if f.state == "attack" and MOVES.has(f.cur_name) and not move_seen.has(f.cur_name) and f._phase() >= 1.0:
 		move_seen[f.cur_name] = true
-		_shot_at(t, MOVES[f.cur_name])
+		var nm: String = MOVES[f.cur_name]
+		if f.char_id in Fighter.CLAW_USERS and CLAW_NAMES.has(f.cur_name): nm = CLAW_NAMES[f.cur_name]
+		_shot_at(t, nm)
 		report.append("golpe %s (%s): executado" % [f.cur_name, MOVES[f.cur_name]])
 	t += DT; fr += 1
 	var fy := f.pos.y * 0.6

@@ -26,6 +26,26 @@ static func guard(breath: float) -> Dictionary:
 
 
 const CLIPS := {
+	# ------------------------------------------------ garras felinas (Fudjango)
+	"claw_p1": [  # arranhão rápido: pata sobe aberta e corta na diagonal para baixo
+		[0.0, {"fist": 0.0}, 0], [0.7, {"sh_n": Vector3(-150, 0, 20), "el_n": Vector3(-70, 0, 0), "hand_n": Vector3(30, 0, 0), "spine": Vector3(0, 12, 0), "fist": 0.0, "ears": -15.0}, 0],
+		[1.0, {"sh_n": Vector3(-62, 0, 4), "el_n": Vector3(-14, 0, 0), "hand_n": Vector3(-30, 0, 0), "spine": Vector3(22, -8, 0), "chest": Vector3(10, -6, 0), "fist": 0.0, "brow": 1.0, "jaw": 16.0, "ears": -30.0}, 1],
+		[1.8, {"sh_n": Vector3(-45, 0, 8), "el_n": Vector3(-30, 0, 0), "spine": Vector3(16, -10, 0), "fist": 0.0}, 0],
+		[3.0, {}, 0]],
+	"claw_p2": [  # arranhão de volta: a outra pata sobe cortando de baixo para cima
+		[0.0, {"fist": 0.0}, 0], [0.7, {"sh_f": Vector3(-8, 0, 30), "el_f": Vector3(-95, 0, 0), "spine": Vector3(14, 16, 0), "y": -0.12, "fist": 0.0}, 0],
+		[1.0, {"sh_f": Vector3(-138, 0, -8), "el_f": Vector3(-20, 0, 0), "hand_f": Vector3(40, 0, 0), "spine": Vector3(-6, -24, 0), "chest": Vector3(-4, -12, 0), "foot_f": Vector3(-30, 0, 0), "y": -0.02, "fist": 0.0, "brow": 1.0, "jaw": 20.0, "ears": -30.0, "tail": 60.0}, 1],
+		[1.8, {"sh_f": Vector3(-120, 0, -6), "el_f": Vector3(-35, 0, 0), "spine": Vector3(0, -18, 0), "fist": 0.0}, 0],
+		[3.0, {}, 0]],
+	"claw_hp": [  # arranhão duplo: as duas patas sobem e descem juntas (finalizador)
+		[0.0, {"fist": 0.0}, 0], [0.8, {"sh_n": Vector3(-165, 0, 18), "el_n": Vector3(-60, 0, 0), "sh_f": Vector3(-160, 0, 18), "el_f": Vector3(-60, 0, 0), "spine": Vector3(-14, 0, 0), "chest": Vector3(-8, 0, 0), "y": 0.02, "fist": 0.0, "brow": 1.0, "jaw": 22.0, "ears": -35.0, "tail": 80.0}, 0],
+		[1.0, {"sh_n": Vector3(-58, 0, 2), "el_n": Vector3(-8, 0, 0), "sh_f": Vector3(-64, 0, 2), "el_f": Vector3(-10, 0, 0), "hand_n": Vector3(-35, 0, 0), "hand_f": Vector3(-35, 0, 0), "spine": Vector3(34, 0, 0), "chest": Vector3(12, 0, 0), "hip_f": Vector3(-48, 0, 7), "kn_f": Vector3(58, 0, 0), "hip_n": Vector3(26, 0, 7), "foot_n": Vector3(-35, 0, 0), "y": -0.16, "fist": 0.0, "brow": 1.0, "jaw": 26.0, "ears": -40.0}, 2],
+		[2.0, {"sh_n": Vector3(-50, 0, 6), "el_n": Vector3(-20, 0, 0), "sh_f": Vector3(-55, 0, 6), "el_f": Vector3(-22, 0, 0), "spine": Vector3(28, 0, 0), "y": -0.14, "fist": 0.0}, 0],
+		[3.0, {}, 0]],
+	"claw_jp": [  # bote: mergulho do alto com as duas patas
+		[0.0, {"_base": "air", "fist": 0.0}, 0], [0.6, {"_base": "air", "sh_n": Vector3(-160, 0, 20), "el_n": Vector3(-50, 0, 0), "sh_f": Vector3(-150, 0, 20), "el_f": Vector3(-50, 0, 0), "spine": Vector3(-10, 0, 0), "fist": 0.0, "ears": -35.0}, 0],
+		[1.0, {"_base": "air", "sh_n": Vector3(-55, 0, 4), "el_n": Vector3(-6, 0, 0), "sh_f": Vector3(-62, 0, 4), "el_f": Vector3(-8, 0, 0), "spine": Vector3(38, 0, 0), "hip_n": Vector3(-30, 0, 8), "kn_n": Vector3(60, 0, 0), "fist": 0.0, "brow": 1.0, "jaw": 24.0, "ears": -40.0, "tail": 90.0}, 1],
+		[3.0, {"_base": "air", "fist": 0.0}, 0]],
 	# ------------------------------------------------ golpes normais
 	"p1": [  # soco rápido (jab)
 		[0.0, {}, 0], [0.7, {"sh_n": Vector3(-28, 0, 26), "el_n": Vector3(-138, 0, 0), "spine": Vector3(6, 10, 0)}, 0],

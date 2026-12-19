@@ -56,11 +56,16 @@ Controle físico: A B X Y, L1 defesa, R1 especial, R2 supremo, L3/R3/Select tran
 Os dois precisam estar na **mesma versão**. O jogo confere isso ao entrar na sala (`Net.PROTO` em `scripts/net.gd`)
 e avisa se forem diferentes. Mude `PROTO` sempre que mudar o que vai e volta pela rede.
 
-## Compilar e atualizar sem perder o progresso
-1. Abra a pasta no Godot 4.5.1 e use Projeto > Exportar > Android.
-2. Mesmo pacote: `com.clandestino.fujangofight`.
-3. Assine com a **mesma chave** (`fujango-release.keystore`, guardada fora do repositório).
-4. Aumente o **código de versão** (`version/code` em `export_presets.cfg`).
+## Gerar o APK (sem Android Studio) e atualizar sem perder o progresso
+1. Exporte sem assinatura (o preset já está com `package/signed=false`):
+   `godot --headless --path . --export-release "Android" /tmp/fj.apk`
+   (o Godot só confere se as pastas `platform-tools` e `build-tools` do Android SDK existem).
+2. Assine com a chave do jogo: `python3 tools/assinar_apk.py /tmp/fj.apk FudjangoFight-vX.Y.Z.apk fudjango-release-2026.keystore`
+   (a senha é pedida na hora). A chave e a senha ficam **fora** do repositório, guardadas pelo dono do jogo.
+   Certificado da versão 4.3.0 em diante (SHA-256): `dbc9c576ec248424a0c4d7c5622dcddb8c784caf715f948653dac516b5207d44`.
+3. Antes de cada versão nova aumente o **código de versão** (`version/code` em `export_presets.cfg`)
+   e o `config/version` em `project.godot`.
 
+Mesmo pacote (`com.clandestino.fujangofight`) + mesma chave + código maior = instala por cima sem perder nada.
 O progresso fica em `user://fujango_save.cfg`; o jogo só acrescenta dados novos e nunca apaga os antigos.
-Os APKs **não** vão para o repositório (pesam ~76 MB); guarde-os fora dele.
+Os APKs **não** vão para o repositório; guarde-os fora dele.

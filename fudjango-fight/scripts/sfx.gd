@@ -3,7 +3,7 @@ extends Node
 
 const SOUNDS := ["punch", "kick", "block", "whoosh", "special", "ko", "bell", "click",
 	"thunder", "crowd", "meow", "screech", "jingle_win", "jingle_lose"]
-const MUSIC := ["music_menu", "music_fight"]
+const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha"]
 
 var streams := {}
 var players: Array[AudioStreamPlayer] = []
@@ -16,16 +16,17 @@ var next := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for s in SOUNDS + MUSIC:
+	for s in SOUNDS:
 		var st = load("res://assets/audio/%s.wav" % s)
 		if st:
 			streams[s] = st
+	# músicas em OGG (menores no APK), sempre em loop
 	for m in MUSIC:
-		if streams.has(m):
-			var w: AudioStreamWAV = streams[m]
-			w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			w.loop_begin = 0
-			w.loop_end = int(w.get_length() * w.mix_rate)
+		var path := "res://assets/audio/%s.ogg" % m
+		if ResourceLoader.exists(path):
+			var o: AudioStreamOggVorbis = load(path)
+			o.loop = true
+			streams[m] = o
 	for i in 10:
 		var p := AudioStreamPlayer.new()
 		add_child(p)

@@ -115,7 +115,9 @@ func _ready() -> void:
 	if "--boxes" in OS.get_cmdline_user_args():
 		show_boxes = true
 	_start_round()
-	Sfx.music("music_fight")
+	# cada país tem a sua música; os outros cenários usam a música de luta
+	var mus := "music_" + String(cfg.get("arena", ""))
+	Sfx.music(mus if Sfx.streams.has(mus) else "music_fight")
 
 
 # ================================================================ HUD

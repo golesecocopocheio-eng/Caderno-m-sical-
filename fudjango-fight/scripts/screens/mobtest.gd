@@ -12,6 +12,8 @@ var t := 0.0
 var fr := 0
 var out := "/tmp/mob"
 var video := false
+var quick := false
+var free := false
 const DT := 1.0 / 30.0
 var shots := []          # [tempo, rótulo]
 var taken := {}
@@ -21,6 +23,18 @@ var close := false
 var watch := {}          # teste de defesa em andamento
 var slide_max := 0.0
 var held := {}           # entradas mantidas: nome -> fim
+var mark_x := 0.0
+var combo_seq := []
+var combo_t := 0.0
+var combo_hits0 := 0
+var far_hp := 0.0
+var far_check := -1.0
+var super_hp := 0.0
+var super_check := -1.0
+var combo_check := -1.0
+var parried := false
+var combo_max := 0
+var far_log := ""
 
 # roteiro: [tempo, ação]
 const SCRIPT := [
@@ -39,11 +53,15 @@ const SCRIPT := [
 	[21.0, "knockdown"], [21.35, "shot:Queda"], [21.9, "shot:No chão"], [22.12, "shot:Levantando"],
 	[22.9, "shot:Guarda recuperada"],
 	[23.3, "sweep"], [24.6, "special"],
-	[26.6, "victory"], [27.3, "shot:Vitória"], [27.7, "end"],
+	[26.4, "crouchwalk"], [26.9, "shot:Andando agachado"], [27.3, "crouchwalk_chk"], [27.5, "crouchwalk_end"],
+	[27.7, "fastwalk"], [28.85, "shot:Caminhada acelerada"], [29.0, "fastwalk_end"],
+	[29.4, "close"], [29.5, "elbow"], [29.75, "kick"], [30.6, "combo4"],
+	[32.4, "parry_test"], [33.6, "far_whiff"], [34.6, "super"],
+	[37.8, "victory"], [38.5, "shot:Vitória"], [38.9, "end"],
 ]
 # golpes capturados no momento do impacto
 const MOVES := {"p1": "Jab", "p2": "Cross (combo)", "k2": "Chute alto (combo)", "hp": "Gancho", "cp": "Uppercut",
-	"k1": "Chute frontal", "lk": "Chute baixo", "jk": "Chute aéreo"}
+	"k1": "Chute frontal", "lk": "Chute baixo", "jk": "Chute aéreo", "el": "Cotovelada", "kn": "Joelhada"}
 const CLAW_NAMES := {"p1": "Arranhão rápido", "p2": "Arranhão de volta (combo)", "hp": "Arranhão duplo", "cp": "Garra agachado"}
 
 
@@ -117,10 +135,13 @@ func _ready() -> void:
 		if a.begins_with("--mobchar="): cid = a.split("=")[1]
 		if a.begins_with("--mobout="): out = a.split("=")[1]
 	video = "--mobvideo" in OS.get_cmdline_user_args()
+	quick = "--mobquick" in OS.get_cmdline_user_args()
 	var ar := Arena.new(); add_child(ar); ar.build(false, "sertao", "")
 	f = Fighter.new(); add_child(f); f.setup(cid)
 	dummy = Fighter.new(); add_child(dummy); dummy.setup("curumim")
 	f.opponent = dummy; dummy.opponent = f
+	f.struck.connect(func(_a, _d, res, _atk, _p): if far_check > 0: far_log += "%s:%s(%s) " % [f.cur_name, res, f.state])
+	dummy.struck.connect(func(_a, _d, res, _atk, _p): if res == "parry": parried = true)
 	f.reset_round(-2.5); dummy.reset_round(4.5)
 	f.set_state("idle"); dummy.set_state("idle")
 	cam = Camera3D.new(); cam.fov = 40; add_child(cam); cam.current = true
@@ -184,8 +205,43 @@ func _do(act: String) -> void:
 			i.special = true
 			_shot_at(t + 0.45, "Poder especial")
 		"knockdown": f.receive_hit(dummy, Fighter.ATK.k2)
+		"crouchwalk":
+			f.set_state("idle"); close = false; dummy.pos.x = f.pos.x + 4.0
+			mark_x = f.pos.x; _hold("down", 1.0); _hold("x1", 1.0)
+		"crouchwalk_end":
+			pass
+		"crouchwalk_chk":
+			var dxc := (f.pos.x - mark_x) * f.facing
+			report.append("TESTE D — andar agachado: andou %.2f m  [%s]" % [dxc, "OK" if dxc > 0.3 and f.state == "crouch" else "FALHOU"])
+		"fastwalk":
+			mark_x = f.pos.x; _hold("x1", 1.3)
+		"fastwalk_end":
+			var v := absf(f.vel.x) / f.speed_mul
+			report.append("TESTE A/B — caminhada acelerada: %.2f m/s (normal 3.00)  [%s]" % [v, "OK" if v > 3.6 and not f.running else "FALHOU"])
+		"elbow":
+			f.set_state("idle"); _hold("x1", 0.1); i.punch = true
+		"combo4":
+			close = true; f.set_state("idle"); f.pos.x = dummy.pos.x - 1.1 * f.facing; dummy.set_state("idle"); combo_max = 0; combo_seq = ["punch", "punch", "punch_h", "kick_h"]; combo_t = t; combo_hits0 = f.hits_done
+			_shot_at(t + 0.75, "Combo de 4 golpes")
+		"parry_test":
+			# o adversário ataca e o lutador aperta DEFESA no último instante (contra-ataque)
+			close = true; f.set_state("idle"); dummy.set_state("idle"); f.pos.x = dummy.pos.x - _gap() * f.facing
+			watch = {"name": "TESTE G — contra-ataque (defesa no tempo certo)", "act": "punch", "fire": t + 0.05, "expect": true, "result": "", "parry": true}
+		"far_whiff":
+			close = false; f.set_state("idle"); dummy.set_state("idle"); f.pos.x = dummy.pos.x - 3.0 * f.facing
+			far_hp = dummy.hp; i.punch = true; far_check = t + 0.5
+		"super":
+			close = false; free = true; f.set_state("idle"); dummy.set_state("idle"); f.pos.x = dummy.pos.x - 1.4 * f.facing
+			dummy.hp = Fighter.MAX_HP; dummy.ko = false; dummy.invuln = 0.0
+			f.energy = Fighter.MAX_EN; i.super_ = true; super_hp = dummy.hp; super_check = t + 2.8
+			_shot_at(t + 0.6, "Supergolpe")
 		"victory": f.set_state("victory")
 		"end": _finish()
+
+
+## distância de luta colada: corpos encostados, como o jogo deixa ficar
+func _gap() -> float:
+	return f.model.body_radius() + dummy.model.body_radius() + 0.1
 
 
 func _defense_test(name: String, dummy_act: String, expect_block: bool) -> void:
@@ -219,13 +275,41 @@ func _process(_d: float) -> void:
 		if t >= float(ev[0]) and t < float(ev[0]) + DT:
 			_do(ev[1])
 	_apply_inputs()
+	# combo: aperta o próximo botão quando o golpe atual chega na fase de recuperação
+	if not combo_seq.is_empty() and f.state == "attack" and f._phase() >= 1.6 and t - combo_t > 0.05:
+		var b: String = combo_seq.pop_front()
+		if combo_seq.size() == 3: pass
+		f.inp.set(b, true); combo_t = t
+		if combo_seq.is_empty():
+			combo_check = t + 0.9
+	elif not combo_seq.is_empty() and combo_seq.size() == 4 and f.can_act():
+		f.inp.set(combo_seq.pop_front(), true); combo_t = t
+	if combo_check > 0 or not combo_seq.is_empty():
+		combo_max = maxi(combo_max, dummy.combo_taken)
+	if combo_check > 0 and t >= combo_check:
+		combo_check = -1.0
+		var n := combo_max
+		report.append("TESTE F — combo de 4 golpes: %d acertos seguidos  [%s]" % [n, "OK" if n >= 4 else "FALHOU"])
+	if far_check > 0 and t >= far_check:
+		far_check = -1.0
+		report.append("TESTE K — soco fora do alcance (3 m): %s  [%s]" % ["errou" if dummy.hp == far_hp else "acertou " + far_log + str(absf(dummy.pos.x - f.pos.x)), "OK" if dummy.hp == far_hp else "FALHOU"])
+	if super_check > 0 and OS.has_environment("SUPDBG") and fr % 3 == 0:
+		print("t=%.2f st=%s step=%d en=%.0f dx=%.2f dst=%s dinv=%.2f buf=%s" % [t, f.state, f.super_step, f.energy, (dummy.pos.x - f.pos.x) * f.facing, dummy.state, dummy.invuln, f.buffer])
+	if super_check > 0 and t >= super_check:
+		super_check = -1.0
+		var dmg := super_hp - dummy.hp
+		report.append("TESTE J — supergolpe: %.0f de dano  [%s]" % [dmg, "OK" if dmg > 100 else "FALHOU"])
 	# adversário de teste
-	if close:
-		if dummy.can_act(): dummy.pos.x = f.pos.x + float(f.facing) * 1.25
+	if free:
+		pass   # adversário parado onde está (teste do supergolpe)
+	elif close:
+		if dummy.can_act(): dummy.pos.x = f.pos.x + float(f.facing) * _gap()
 	else:
 		dummy.pos.x = maxf(dummy.pos.x, f.pos.x + 2.6)
 	if watch and watch.result == "" and t >= float(watch.fire) and t < float(watch.fire) + DT:
 		dummy.set_state("idle")
+		if watch.get("parry", false):
+			f.inp.block = true; f.inp.block_pressed = true; _hold("block", 0.4)
 		if watch.act == "punch":
 			dummy.inp.punch = true
 		else:
@@ -233,11 +317,18 @@ func _process(_d: float) -> void:
 	var before := _planted()
 	f.step(DT); dummy.step(DT)
 	_check_slide(before)
+	if watch and watch.result == "" and t > float(watch.fire) + 0.7:
+		watch.result = "o golpe não chegou"
+		report.append("%s: %s  [FALHOU]" % [watch.name, watch.result])
 	if watch and watch.result == "" and t > float(watch.fire) + 0.05:
-		if f.state == "blockstun": watch.result = "defendeu"
+		if watch.get("parry", false):
+			if parried: watch.result = "contra-atacou"
+			elif f.state in ["hitstun", "knockdown"]: watch.result = "levou o golpe"
+			elif f.state == "blockstun": watch.result = "só defendeu"
+		elif f.state == "blockstun": watch.result = "defendeu"
 		elif f.state in ["hitstun", "knockdown"]: watch.result = "levou o golpe"
 		if watch.result != "":
-			var ok: bool = (watch.result == "defendeu") == bool(watch.expect)
+			var ok: bool = (watch.result in ["defendeu", "contra-atacou"]) == bool(watch.expect)
 			report.append("%s: %s  [%s]" % [watch.name, watch.result, "OK" if ok else "FALHOU"])
 	# captura do impacto de cada golpe
 	if f.state == "special" and not move_seen.has("sp_" + String(f.cur_atk.get("kind", ""))):
@@ -253,6 +344,8 @@ func _process(_d: float) -> void:
 	var fy := f.pos.y * 0.6
 	cam.position = Vector3(f.pos.x + 0.4 * f.facing, 1.2 + fy, 4.8)
 	cam.look_at(Vector3(f.pos.x + 0.4 * f.facing, 0.95 + fy, 0), Vector3.UP)
+	if quick:
+		return   # modo rápido (sem imagens): só o relatório
 	if video:
 		if fr % 2 == 0:
 			await RenderingServer.frame_post_draw

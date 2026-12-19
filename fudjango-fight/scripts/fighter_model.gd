@@ -169,8 +169,13 @@ func _build_sprite(rig: Node3D, path: String, id: String) -> void:
 	joints["rig"] = rig
 
 
+## alcance extra da arma em cada mão (metros, para um lutador de 1,9 m)
+const WEAPON_REACH := {"barolo": {"f": 0.3, "b": 0.5}, "mathias": {"f": 0.55, "b": 0.15}}
+var pts := {}            # pontos do corpo desenhado, no espaço do desenho
+var flip_now := false
+
 const RIG_KEYS := ["hx", "hy", "hip", "lean", "nod", "fpunch", "fpang", "bpunch", "guard", "fhx", "fhy", "bhx", "bhy",
-	"kick", "kang", "tuck", "lift"]
+	"kick", "kang", "tuck", "lift", "knee"]
 
 
 func _load_rig(id: String) -> void:
@@ -345,6 +350,9 @@ func _apply_rig(f = null) -> void:
 		var full := (P.distance_to(K) + K.distance_to(A)) * 0.97
 		if rp.tuck > 0.001:
 			tl = tl.lerp(A + Vector2((0.12 if k == "f" else -0.02) * fs, 0.3) * (sprite_h / 1.9), clampf(rp.tuck, 0, 1))
+		if k == "f" and rp.knee > 0.001:
+			# joelhada: coxa sobe para a frente e a canela fica pendurada
+			tl = tl.lerp(P + Vector2(0.5 * fs, -0.42) * full, clampf(rp.knee, 0, 1))
 		if k == "f" and rp.kick > 0.001:
 			var ka := deg_to_rad(rp.kang)
 			var kt := P + Vector2(sin(ka) * fs, -cos(ka)) * full
@@ -364,6 +372,18 @@ func _apply_rig(f = null) -> void:
 		legs.append_array(lc)
 	var sec := root * _rot_about(rpiv.sec, -sec_a * fs) if rpiv.has("sec") else root
 	var bones := [root, torso, head, arms[0], arms[1], arms[2], arms[3], legs[0], legs[1], legs[3], legs[4], legs[2], legs[5], sec]
+	# pontos do corpo desenhado (caixas de dano e ponto de impacto dos golpes)
+	var hu := Vector2(0, sprite_h * 0.07)
+	pts = {"hips": root * rpiv.hip, "neck": torso * rpiv.neck, "head": head * (rpiv.neck + hu),
+		"sh_f": torso * rpiv.fsh, "el_f": arms[0] * rpiv.fel, "hand_f": arms[1] * rpiv.fhand,
+		"sh_b": torso * rpiv.bsh, "el_b": arms[2] * rpiv.bel, "hand_b": arms[3] * rpiv.bhand,
+		"hip_f": root * rpiv.fhip, "kn_f": legs[0] * rpiv.fknee, "foot_f": legs[1] * rpiv.fankle,
+		"hip_b": root * rpiv.bhip, "kn_b": legs[3] * rpiv.bknee, "foot_b": legs[4] * rpiv.bankle}
+	# armas e instrumentos aumentam o alcance da mão que segura
+	var wr: Dictionary = WEAPON_REACH.get(char_id, {})
+	for k in ["f", "b"]:
+		var hd: Vector2 = pts["hand_" + k]; var el: Vector2 = pts["el_" + k]
+		pts["tip_" + k] = hd + (hd - el).normalized() * float(wr.get(k, 0.0)) * (sprite_h / 1.9)
 	var ms := PackedVector4Array(); var ts := PackedVector2Array()
 	for b in bones:
 		var t2: Transform2D = b
@@ -602,6 +622,10 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 				g.tuck = 0.2; g.fhy = 0.16 * hs; g.bhy = 0.18 * hs; g.lean = 6.0 * dirj
 		"crouch":
 			g.hy = -0.13 * hs; g.lean = 8.0; g.guard = 0.5
+			if absf(f.vel.x) > 0.1:
+				# andando agachado: quadril balança e o corpo sobe e desce a cada passo
+				g.hip = sin(t * 9.0) * 7.0; g.hy -= absf(sin(t * 9.0)) * 0.018 * hs
+				g.lean = 8.0 + 5.0 * signf(f.vel.x) * float(f.facing)
 			if f.inp.block:
 				g.guard = 1.0; g.lean = 4.0   # defesa baixa
 		"block", "blockstun":
@@ -623,9 +647,11 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			match n:
 				"p1":  # jab: braço da frente, rápido, pouco corpo
 					g.fpunch = ap; g.fpang = 5.0; g.lean = 6.0 * a; g.hx = 0.03 * a * hs; g.guard = 0.5
-				"p2":  # cross: braço de trás, quadril e ombro giram
-					g.bpunch = ap; g.hip = 14.0 * a; g.lean = 12.0 * a; g.hx = 0.06 * a * hs
-					g.fhx = -0.06 * hs * ap; g.fhy = 0.08 * hs * ap; g.hy = -0.03 * hs
+				"p2":  # gancho com a mão da frente: arco de fora para dentro, quadril e ombro giram
+					var arc2 := clampf((ph - 0.85) / 0.7, 0.0, 1.0)
+					g.fpunch = maxf(ap, wind * 0.4); g.fpang = lerpf(38.0, -4.0, arc2)
+					g.hip = 16.0 * a; g.lean = 14.0 * a; g.hx = 0.07 * a * hs; g.hy = -0.03 * hs
+					g.bhy = 0.06 * hs * ap
 				"hp":  # gancho/soco pesado: arco do braço com giro do tronco
 					var arc := clampf(ph - 1.0, 0, 1)
 					g.fpunch = 0.85 * ap; g.fpang = lerpf(55.0, 0.0, arc) if ph >= 1.0 else 30.0
@@ -635,6 +661,12 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 					g.fpunch = ap; g.fpang = 75.0
 					g.hy = lerpf(-0.16, 0.02, ap) * hs if ph >= 1.0 else -0.16 * hs
 					g.lean = -4.0 * ap + 10.0 * wind; g.hip = 10.0 * a
+				"el":  # cotovelada: braço dobrado, ombro e quadril giram para dentro
+					g.fpunch = 0.5 * ap; g.fpang = 28.0; g.lean = 18.0 * a; g.hx = 0.08 * a * hs; g.hip = 16.0 * a
+					g.bhy = 0.06 * hs * ap; g.guard = 0.2
+				"kn":  # joelhada: sobe o joelho e puxa o adversário com o corpo
+					g.knee = ap; g.lean = -8.0 * ap + 6.0 * wind; g.hy = 0.03 * hs * ap; g.hx = 0.05 * a * hs
+					g.fhy = 0.1 * hs * ap; g.bhy = 0.1 * hs * ap; g.guard = 0.5
 				"jp":  # soco aéreo para baixo
 					g.fpunch = ap; g.fpang = -35.0; g.tuck = 0.7; g.lean = 10.0
 				"k1":  # chute frontal: perna sobe reta, tronco vai para trás
@@ -995,7 +1027,8 @@ func sprite_update(f, dt: float) -> void:
 	body.position = Vector3(spv.ox * fac, spv.oy, 0)
 	body.rotation_degrees = Vector3(0, 0, -spv.rot * fac)
 	smat.set_shader_parameter("shear", spv.shear * fac)
-	smat.set_shader_parameter("flip", 1.0 if f.facing != art_face else 0.0)
+	flip_now = f.facing != art_face
+	smat.set_shader_parameter("flip", 1.0 if flip_now else 0.0)
 	smat.set_shader_parameter("alpha_mul", spv.alpha)
 	var tn: float = spv.tint
 	smat.set_shader_parameter("tint", Vector3(tn, tn, tn))
@@ -1318,7 +1351,15 @@ func _apply_face(pose: Dictionary, k: float, dt: float) -> void:
 
 
 func has_bones() -> bool:
-	return skel != null and bone_idx.has("hips")
+	return (skel != null and bone_idx.has("hips")) or (rigged and not pts.is_empty())
+
+
+## posição no mundo de um ponto do corpo desenhado (hand_f, foot_b, tip_f...)
+func sprite_point(nm: String) -> Vector3:
+	if not pts.has(nm) or quad == null:
+		return Vector3.INF
+	var p: Vector2 = pts[nm]
+	return quad.global_transform * Vector3(-p.x if flip_now else p.x, p.y, 0.0)
 
 
 func body_scale() -> float:
@@ -1327,6 +1368,10 @@ func body_scale() -> float:
 
 
 func bone_world(nm: String) -> Vector3:
+	if rigged and skel == null:
+		if nm.begins_with("f10_") or nm.begins_with("toe_"):
+			return Vector3.INF
+		return sprite_point(nm.replace("_l", "_f").replace("_r", "_b"))
 	if skel == null or not bone_idx.has(nm):
 		return Vector3.INF
 	return skel.global_transform * skel.get_bone_global_pose(bone_idx[nm]).origin

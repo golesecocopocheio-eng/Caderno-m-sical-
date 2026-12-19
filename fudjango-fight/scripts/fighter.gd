@@ -39,6 +39,8 @@ const ATK := {
 	"p2": {"startup": 0.08, "active": 0.08, "recovery": 0.18, "dmg": 45.0, "reach": 1.35, "hy": 1.3, "hitstun": 0.34, "blockstun": 0.2, "push": 1.8, "sound": "punch", "chain_k": "k2", "limb": "hand_f"},
 	"k1": {"startup": 0.11, "active": 0.1, "recovery": 0.24, "dmg": 58.0, "reach": 1.6, "hy": 0.9, "hitstun": 0.36, "blockstun": 0.22, "push": 2.2, "sound": "kick", "chain_k": "k2", "limb": "foot_n"},
 	"k2": {"startup": 0.13, "active": 0.12, "recovery": 0.34, "dmg": 78.0, "reach": 1.65, "hy": 1.2, "hitstun": 0.5, "blockstun": 0.26, "push": 3.0, "sound": "kick", "knockdown": true, "limb": "foot_n"},
+	"el": {"startup": 0.09, "active": 0.08, "recovery": 0.22, "dmg": 55.0, "reach": 1.05, "hy": 1.3, "hitstun": 0.4, "blockstun": 0.2, "push": 2.2, "sound": "punch", "limb": "hand_n"},
+	"kn": {"startup": 0.1, "active": 0.1, "recovery": 0.26, "dmg": 62.0, "reach": 1.0, "hy": 0.95, "hitstun": 0.45, "blockstun": 0.22, "push": 2.6, "sound": "kick", "limb": "knee_n"},
 	"jp": {"startup": 0.06, "active": 0.2, "recovery": 0.1, "dmg": 45.0, "reach": 1.2, "hy": 1.0, "hitstun": 0.34, "blockstun": 0.18, "push": 1.5, "sound": "punch", "limb": "hand_n", "overhead": true},
 	"jk": {"startup": 0.08, "active": 0.25, "recovery": 0.1, "dmg": 62.0, "reach": 1.45, "hy": 0.6, "hitstun": 0.4, "blockstun": 0.2, "push": 2.0, "sound": "kick", "limb": "foot_n", "overhead": true},
 }
@@ -51,6 +53,8 @@ const CHAINS := {
 	"cp": {"kick": "lk", "kick_h": "lk", "punch_h": "hp"},
 	"lk": {"punch": "cp", "punch_h": "cp"},
 	"jp": {"kick": "jk", "kick_h": "jk"},
+	"el": {"kick": "kn", "kick_h": "kn", "punch_h": "hp"},   # cotovelada -> joelhada -> gancho/chute alto
+	"kn": {"punch_h": "hp", "kick_h": "k2"},
 }
 
 const SPC := {
@@ -109,6 +113,7 @@ const PREJUMP_T := 0.07  # preparação do pulo (joelhos dobram antes do impulso
 var ko := false
 var won_round := false
 var running := false
+var fwd_hold := 0.0      # tempo segurando para frente (caminhada acelerada)
 var last_hit_pos := Vector3.INF   # para visualização das caixas
 var last_hit_r := 0.0
 var hitbox_active := false
@@ -358,12 +363,14 @@ func _ground_control(_dt: float) -> void:
 	if buffer == "punch":
 		buffer = ""
 		if inp.down: _start_attack("cp")
+		elif dir_rel() > 0 and _close(): _start_attack("el")   # colado no adversário: cotovelada
 		elif dir_rel() > 0 and not running: _start_attack("hp")
 		else: _start_attack("p1")
 		return
 	if buffer == "kick":
 		buffer = ""
 		if inp.down: _start_attack("lk")
+		elif dir_rel() > 0 and _close(): _start_attack("kn")   # colado no adversário: joelhada
 		elif dir_rel() > 0 and not running: _start_attack("k2")
 		else: _start_attack("k1")
 		return
@@ -381,9 +388,9 @@ func _ground_control(_dt: float) -> void:
 		vel.x = 0
 		return
 	if inp.down and not inp.jump:
-		running = false
+		running = false; fwd_hold = 0.0
 		if state != "crouch": set_state("crouch")
-		vel.x = 0
+		vel.x = inp.x * 1.15 * speed_mul   # andar agachado (devagar)
 		return
 	if inp.block:
 		if state != "block": set_state("block")
@@ -398,9 +405,12 @@ func _ground_control(_dt: float) -> void:
 	if d <= 0:
 		running = false
 	prev_dir = d
+	fwd_hold = fwd_hold + _dt if d > 0 and not running else 0.0
 	if inp.x != 0:
 		if state != "walk": set_state("walk")
-		var spd := (3.0 if d > 0 else 2.4) * speed_mul
+		# três velocidades: caminhada, caminhada acelerada (segurando para frente) e corrida (dois toques)
+		var accel := clampf((fwd_hold - 0.5) / 0.4, 0.0, 1.0)
+		var spd := (3.0 * (1.0 + 0.35 * accel) if d > 0 else 2.4) * speed_mul
 		if running:
 			spd = 6.4 * speed_mul
 		vel.x = inp.x * spd
@@ -459,6 +469,10 @@ func can_cancel_special() -> bool:
 	return on_ground()
 
 
+func _close() -> bool:
+	return opponent != null and absf(opponent.pos.x - pos.x) < 1.3 and absf(opponent.pos.y - pos.y) < 0.5
+
+
 func _in_reach(a: Dictionary) -> bool:
 	if opponent == null:
 		return false
@@ -471,6 +485,12 @@ func _in_reach(a: Dictionary) -> bool:
 func limb_world(limb: String) -> Vector3:
 	if model == null or not model.has_bones():
 		return Vector3.INF
+	if model.rigged and model.skel == null:
+		# desenho 2D: _n = braço/perna da frente, _f = de trás; a mão inclui a arma
+		# braço de trás fica longe do adversário no desenho: socos usam a mão da frente
+		var k := "f" if limb.ends_with("_n") or limb.begins_with("hand") else "b"
+		var part := "tip_" if limb.begins_with("hand") else ("kn_" if limb.begins_with("knee") else "foot_")
+		return model.sprite_point(part + k)
 	var side := near_side() if limb.ends_with("_n") else ("l" if near_side() == "r" else "r")
 	var base := limb.substr(0, limb.length() - 2)
 	var names := []
@@ -549,10 +569,14 @@ func _try_hit(a: Dictionary) -> String:
 	var point: Vector3
 	if lp != Vector3.INF and opponent.model and opponent.model.has_bones():
 		var sc: float = model.body_scale()
-		var r := 0.25 * sc
-		lp += Vector3(facing * 0.16 * sc, 0, 0)   # área de impacto à frente do punho/pé
+		var r := (0.3 if model.rigged else 0.25) * sc
+		lp += Vector3(facing * (0.2 if model.rigged else 0.16) * sc, 0, 0)   # área de impacto à frente do punho/pé
 		last_hit_pos = lp; last_hit_r = r; hitbox_active = true
 		if absf(opponent.dodge_z) > 0.4 or not touches(lp, r, opponent):
+			if OS.has_environment("HITDBG"):
+				var best := 99.0
+				for c in opponent.hurt_capsules(): best = minf(best, _seg_dist2d(lp, c[0], c[1]) - r - float(c[2]))
+				print("MISS %s %s dist=%.2f gap=%.2f" % [char_id, cur_name, absf(opponent.pos.x - pos.x), best])
 			return "miss"
 		point = Vector3(lp.x, lp.y, 0.3)
 	else:
@@ -635,7 +659,8 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		hypno_t = 1.25
 	else:
 		set_state("hitstun"); stun_t = float(a.hitstun)
-		vel.x = dirx * float(a.get("push", 1.5))
+		# dentro de um combo o empurrão diminui para os golpes seguintes alcançarem
+		vel.x = dirx * float(a.get("push", 1.5)) * (0.5 if combo_taken >= 2 else 1.0)
 	cur_atk = {}
 	return "hit"
 

@@ -119,3 +119,13 @@ Próximas etapas possíveis: cenas do Modo História com diálogos em balões e 
 - Revanche pelo celular de quem criou a sala; se alguém sair, a luta avisa e volta ao menu.
 - Testes: dois jogos conversando pela rede, entrando pela lista e pelo código. Os dois terminaram com o mesmo placar e a mesma vida; os golpes do convidado chegaram e acertaram.
 - Permissão de internet no Android: necessária para qualquer conexão (mesmo só no Wi-Fi). O resto do jogo continua funcionando sem internet.
+
+## 8. Versão 3.5.0 — colisão real do desenho e testes A–L
+
+- Acerto pelo desenho: o golpe só acerta quando a mão, o pé, o joelho ou a arma (rolo de massa, espaguete, pincel) encosta no corpo desenhado do adversário. As caixas de dano seguem braços, pernas, tronco e cabeça. Os poderes à distância também acertam o corpo desenhado.
+- Três velocidades: caminhada, caminhada acelerada (segurando para frente: até 4 m/s) e corrida (dois toques).
+- Andar agachado.
+- Cotovelada e joelhada: para frente + soco/chute colado no adversário. Combo: cotovelada → joelhada → gancho ou chute alto.
+- O segundo soco do combo virou gancho com a mão da frente, porque nos desenhos o braço de trás não alcança.
+- Empurrão menor dentro do combo, para os 4 golpes encaixarem.
+- Arena de testes com os testes A–L e modo rápido (`--mobquick`). Os 29 lutadores passaram em tudo: defesas, andar agachado, caminhada acelerada, combo de 4 golpes, contra-ataque, golpe fora do alcance que não pode acertar, supergolpe e pé sem deslizar.

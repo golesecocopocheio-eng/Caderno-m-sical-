@@ -724,6 +724,40 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 		"blink":
 			_power_burst(mid, col, "wind", 1.0, f.facing)
 			Sfx.play("whoosh", 1.6)
+		"charge":
+			# energia dourada surgindo em volta do corpo
+			_power_burst(Vector3(f.pos.x, f.pos.y + 0.3, 0.3), Color(1.0, 0.82, 0.25), "fire", 1.3, f.facing)
+			_power_burst(mid, Color(1.0, 0.85, 0.3), "ring", 0.8, f.facing)
+			f.model.show_fx("aura", true)
+			f.model.set_flash(0.25, Color(1.0, 0.85, 0.3))
+		"shout":
+			Sfx.play("chatgpt", 1.0, 1.2)
+			_popup(text, Color(1.0, 0.85, 0.25))
+			if not sim_mode:
+				cam_punch = 0.35
+		"burst":
+			# explosão circular dourada: anéis no chão e no ar, partículas e clarão
+			var rad := float(text) if text.is_valid_float() else 2.8
+			var gold := Color(1.0, 0.82, 0.25)
+			_screen_flash(0.35); shake = 0.35; hitstop = maxf(hitstop, 0.08)
+			Sfx.play("thunder", 1.3, 0.8); Sfx.play("special", 0.7)
+			for k in 3:
+				get_tree().create_timer(k * 0.07).timeout.connect(func():
+					if is_instance_valid(f):
+						_power_burst(Vector3(f.pos.x, f.pos.y + 1.0, 0.3), gold, "ring", rad * (0.55 + 0.2 * k), f.facing))
+			var floor_ring := MeshInstance3D.new()
+			var tm := TorusMesh.new(); tm.inner_radius = 0.9; tm.outer_radius = 1.0; tm.rings = 32; tm.ring_segments = 4
+			var rm := StandardMaterial3D.new()
+			rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			rm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; rm.albedo_color = Color(gold.r, gold.g, gold.b, 0.9)
+			floor_ring.mesh = tm; floor_ring.material_override = rm
+			var fr := Node3D.new(); fr.position = Vector3(f.pos.x, 0.05, 0.0); add_child(fr); fr.add_child(floor_ring)
+			effects.append({"node": fr, "t": 0.0, "life": 0.5, "mat": rm, "kind": "spark"})
+			fr.scale = Vector3.ONE * rad * 0.6
+			_power_burst(mid, gold, "coin", 1.6, f.facing)
+			_power_burst(mid, gold, "fire", 1.8, f.facing)
+			get_tree().create_timer(0.5).timeout.connect(func():
+				if is_instance_valid(f): f.model.show_fx("aura", false))
 		"ult_start":
 			# pausa dramática de ativação
 			hitstop = 0.35
@@ -802,6 +836,7 @@ func _power_burst(p: Vector3, col: Color, fx: String, size: float, facing: int) 
 		"coin": cfgp.merge({"mesh": "coin", "g": -10.0, "v": 4.5, "n": 12, "dir": Vector3(0, 1, 0.3), "spread": 60.0}, true)
 		"bubble": cfgp.merge({"mesh": "ball", "g": 2.0, "v": 2.0, "n": 14, "life": 0.9}, true)
 		"star": cfgp.merge({"mesh": "prism", "g": -4.0, "v": 4.0, "n": 12}, true)
+		"glass": cfgp.merge({"mesh": "flat", "g": -14.0, "v": 5.0, "n": 16, "life": 0.6}, true)
 		"neon": cfgp.merge({"mesh": "long", "g": 0.0, "v": 6.0, "n": 12, "align": true, "life": 0.35}, true)
 		"heart", "peace": cfgp.merge({"mesh": "ring" if fx == "peace" else "ball", "g": 1.0, "v": 2.2, "n": 10, "life": 0.8}, true)
 		"wind": cfgp.merge({"mesh": "long", "g": 0.0, "v": 7.0, "n": 10, "align": true, "dir": Vector3(-facing, 0, 0), "spread": 25.0, "life": 0.3}, true)

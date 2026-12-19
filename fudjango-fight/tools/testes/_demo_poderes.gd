@@ -22,6 +22,12 @@ func _ready() -> void:
 	p1 = fight.p1
 	p1.pos.x = -1.8; fight.p2.pos.x = 0.6
 	p1.energy = 100
+	if id == "alexandre":
+		# roteiro do Alexandre: parado (mexe no cabelo), anda, corre, soco, agarrão, garrafada, CHATGPT!
+		p1.pos.x = -2.6; fight.p2.pos.x = 1.2
+		steps = [[5.6, "walk"], [6.4, "stop"], [6.5, "punch"], [7.4, "kick"], [8.3, "kick_h"], [9.4, "near"], [9.6, "energy"], [9.7, "special"],
+			[12.2, "energy"], [12.3, "punch_h"], [13.6, "walk"], [14.2, "stop"]]
+		return
 	var seq: Array = p1.kit.combo.seq
 	# roteiro: [tempo, ação]
 	steps = [[0.6, "transform"], [1.8, "walk"], [2.3, "stop"]]
@@ -52,6 +58,8 @@ func _process(dt: float) -> void:
 			"def": p1.inp.block = true; p1.inp.special = true
 			"p2punch": fight.p2._buffer("punch")
 			"super": p1.inp.super_ = true
+			"special": p1.inp.special = true
+			"near": fight.p2.pos.x = p1.pos.x + 1.7; fight.p2.set_state("idle")
 			_: p1.inp.set(a, true)
 	if idx > 0 and String(steps[idx - 1][1]) in ["sig", "def"] and t - float(steps[idx - 1][0]) > 0.05:
 		p1.inp.x = 0; p1.inp.down = false; p1.inp.block = false

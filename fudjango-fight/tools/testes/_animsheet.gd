@@ -20,7 +20,7 @@ func _ready():
 	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-35, 25, 0); sun.light_energy = 1.2; sun.shadow_enabled = true; add_child(sun)
 	var fl := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(10, 10); fl.mesh = pm
 	var fm := StandardMaterial3D.new(); fm.albedo_color = Color(0.45, 0.35, 0.25); fl.material_override = fm; add_child(fl)
-	f = Fighter.new(); add_child(f); f.setup("fujango")
+	f = Fighter.new(); add_child(f); f.setup(OS.get_environment("CHAR") if OS.get_environment("CHAR") != "" else "fujango")
 	f.reset_round(0); f.facing = 1
 	cam = Camera3D.new(); cam.fov = 40; add_child(cam); cam.current = true
 	cam.position = Vector3(0.45, 1.15, 3.9); cam.look_at(Vector3(0.45, 0.95, 0), Vector3.UP)

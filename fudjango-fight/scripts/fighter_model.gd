@@ -771,6 +771,8 @@ const MOVESET := {
 	"jurema":    {"stance": 0.05, "lean": 2.0, "guard": 0.6, "bounce": 0.9, "swag": 1.1, "v": "dance", "d": "sit"},
 	"galobravo": {"stance": 0.09, "lean": 6.0, "guard": 0.9, "bounce": 0.4, "swag": 0.1, "v": "bow", "d": "kneel"},
 	"roqueiro":  {"stance": 0.04, "lean": -4.0, "guard": 0.2, "bounce": 1.0, "swag": 1.0, "v": "rock", "d": "slump"},
+	# descontraído e confiante: peito aberto, gingado largo, mexe no cabelo
+	"alexandre": {"stance": 0.03, "lean": -3.0, "guard": 0.3, "bounce": 0.5, "swag": 1.1, "v": "hair", "d": "dizzy_hair", "hair": true, "proud_run": true},
 }
 var mset := {}
 
@@ -836,10 +838,21 @@ func _victory_pose(g: Dictionary, kind: String, t: float, hs: float) -> void:
 			g.fhy = 0.32 * hs; g.fhx = -0.05 * hs; g.lean = 8.0 * clampf(sin(t * 2.0) * 2.0, 0, 1)
 		"peace":   # sinal de paz
 			g.fpunch = 0.9; g.fpang = 70.0; g.hip = sin(t * 4.0) * 8.0; g.nod = sin(t * 4.0) * 6.0
+		"hair":   # passa a mão no cabelo, joga para trás e sorri (de novo a cada 2,5 s)
+			var cyc := fmod(t, 2.5) / 2.5
+			_hair(g, clampf(sin(cyc * PI) * 1.6, 0, 1), cyc)
+			g.hip = sin(t * 2.0) * 6.0; g.lean = -6.0; g.hy = -0.02 * hs
+			g.bhy = 0.06 * hs
 
 
 func _defeat_pose(g: Dictionary, kind: String, t: float, hs: float) -> void:
 	match kind:
+		"dizzy_hair":   # desorientado: cambaleia e depois ajeita o cabelo
+			var dz := clampf(1.6 - t * 0.4, 0, 1)
+			g.lean = sin(t * 3.0) * 14.0 * dz + 6.0; g.nod = sin(t * 3.0 + 1.0) * 16.0 * dz + 8.0
+			g.hx = sin(t * 3.0) * 0.05 * hs * dz; g.hy = -0.06 * hs
+			if t > 2.0:
+				_hair(g, clampf((t - 2.0) * 1.5, 0, 1) * (0.6 + 0.4 * sin(t * 2.0)), fmod(t, 2.0) / 2.0)
 		"kneel":   # cai de joelhos
 			g.hy = -0.28 * hs; g.lean = 24.0; g.nod = 22.0; g.fhy = -0.12 * hs; g.bhy = -0.12 * hs
 		"head_shake":   # balança a cabeça, inconformado
@@ -912,6 +925,23 @@ func _strike(ph: float) -> float:
 	return 1.0 - r * r * (3.0 - 2.0 * r)
 
 
+## Mão da frente no cabelo (passa os dedos e joga para trás). w = quanto, sweep = 0..1 do gesto.
+func _hair(g: Dictionary, w: float, sweep: float) -> void:
+	if w <= 0.001 or not rpiv.has("fhand"):
+		return
+	var fs := float(art_face)
+	var hd: Vector2 = rpiv.fhand
+	var top: Vector2 = rpiv.neck + Vector2(0.0, sprite_h * 0.085)
+	top.x += -fs * sprite_h * (0.02 + 0.07 * sweep)   # desliza para trás da cabeça
+	top.y += sprite_h * 0.015 * sin(sweep * PI)
+	g.fhx = lerpf(g.fhx, (top.x - hd.x) / fs, w)
+	g.fhy = lerpf(g.fhy, top.y - hd.y, w)
+	g.guard = g.guard * (1.0 - w)
+	g.fpunch = g.fpunch * (1.0 - w)
+	g.nod = lerpf(g.nod, -10.0 - 6.0 * sweep, w)
+	g.lean = lerpf(g.lean, -6.0, w * 0.7)
+
+
 func _rig_targets(f, st: String, t: float) -> Dictionary:
 	var g := {}
 	for k in RIG_KEYS:
@@ -937,6 +967,12 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 				var dz := sin(t * 1.9) * sin(t * 3.1)
 				if dz > 0.55: g.lean -= 12.0 * (dz - 0.55) / 0.45; g.hx -= 0.06 * hs * (dz - 0.55) / 0.45
 			g.fhy = 0.012 * b * hs; g.bhy = -0.01 * b * hs; g.fhx = 0.008 * b
+			if mset.get("hair", false):
+				# de vez em quando passa a mão no cabelo (a cada ~6 s, dura ~1,3 s)
+				var cyc := fmod(t, 6.0)
+				if cyc > 4.5 and cyc < 5.8:
+					var u := (cyc - 4.5) / 1.3
+					_hair(g, sin(u * PI), u)
 		"walk":
 			var mv: float = signf(f.vel.x) * float(f.facing)
 			var stepping := 0.0
@@ -954,6 +990,10 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var sw := sin(t * (16.0 if f.running else 10.0))
 			g.fhx = 0.05 * sw * hs; g.bhx = -0.05 * sw * hs
 			g.guard = 0.15 if f.running else float(mset.get("guard", 0.4)) * 0.7
+			if f.running and mset.get("proud_run", false):
+				# corrida exageradamente confiante: peito estufado, inclinado para trás, braços balançando largo
+				g.lean = -7.0 * spdk; g.chest = 6.0 * spdk; g.nod = -8.0 * spdk
+				g.fhx = 0.12 * sw * hs; g.bhx = -0.12 * sw * hs; g.fhy = 0.06 * hs * absf(sw); g.bhy = 0.06 * hs * absf(sw)
 		"prejump":
 			# 1. preparação: joelhos dobram, braços descem para trás
 			g.hy = -0.12 * hs; g.lean = 10.0 + 6.0 * float(f.jump_dir * f.facing)
@@ -999,6 +1039,24 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			if f.char_id in Fighter.CLAW_USERS and n in ["p1", "p2", "hp", "jp"]:
 				_claw_targets(g, n, ph, a, ap, wind, hs)
 				return g
+			match String(f.cur_atk.get("anim", "")):
+				"grab":
+					# agarrão: abre os dois braços, avança o tronco, fecha e puxa
+					var pull := clampf(ph - 2.0, 0, 1)
+					g.fpunch = ap * (1.0 - pull); g.bpunch = ap * 0.85 * (1.0 - pull); g.fpang = 8.0
+					g.fhy = 0.08 * hs * wind; g.bhy = 0.08 * hs * wind
+					g.lean = 16.0 * a - 12.0 * pull; g.hx = 0.08 * a * hs - 0.05 * pull * hs; g.hip = 10.0 * a - 14.0 * pull
+					g.hy = -0.05 * hs * (ap + wind)
+					g.fhx -= 0.12 * hs * pull; g.bhx -= 0.1 * hs * pull
+					return g
+				"bottle":
+					# garrafada: ergue a garrafa por trás da cabeça e desce em arco
+					var sw2 := clampf((ph - 0.9) / 0.6, 0, 1)
+					g.bhy = lerpf(0.42, -0.05, sw2) * hs * maxf(wind, ap)
+					g.bhx = lerpf(-0.06, 0.32, sw2) * hs * maxf(wind, ap)
+					g.lean = -8.0 * wind + 18.0 * ap; g.nod = 10.0 * ap; g.hip = 14.0 * a
+					g.hx = 0.06 * a * hs; g.hy = -0.04 * hs * ap; g.guard = 0.4
+					return g
 			match n:
 				"p1":  # jab: braço da frente, rápido, pouco corpo
 					g.fpunch = ap; g.fpang = 5.0; g.lean = 6.0 * a; g.hx = 0.03 * a * hs; g.guard = 0.5
@@ -1041,6 +1099,31 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var ph2: float = f._phase()
 			var a2 := _strike(ph2)
 			match kind:
+				"burst":
+					# CHATGPT!: levanta a mão, passa no cabelo, fecha os olhos e sorri, energia, grito e explosão
+					var tt: float = f.state_t
+					var su: float = float(f.cur_atk.get("startup", 1.15))
+					if tt < su:
+						var u := clampf(tt / su, 0, 1)
+						if u < 0.22:   # 1. levanta a mão
+							var r := u / 0.22
+							g.fhy = 0.2 * hs * r; g.fhx = -0.02 * hs * r; g.guard = 0.0; g.lean = -2.0 * r
+						else:          # 2-3. passa os dedos no cabelo e joga para trás
+							var sweep := clampf((u - 0.22) / 0.4, 0, 1)
+							_hair(g, 1.0, sweep)
+							# 4-5. olhos fechados e sorriso: cabeça inclina para trás, peito se abre, energia sobe
+							var glow := clampf((u - 0.6) / 0.4, 0, 1)
+							g.nod = lerpf(g.nod, -20.0, glow); g.lean = -6.0 - 6.0 * glow; g.chest = 6.0 * glow
+							g.hy = -0.05 * hs * glow + sin(t * 40.0) * 0.006 * hs * glow
+							g.bhy = 0.1 * hs * glow; g.bhx = 0.08 * hs * glow
+					else:
+						# 6-8. grito e explosão: braços se abrem, corpo projetado para frente, depois recupera
+						var r2 := clampf((tt - su) / 0.6, 0, 1)
+						var open := 1.0 - r2 * r2
+						g.fhy = 0.22 * hs * open; g.bhy = 0.26 * hs * open
+						g.fhx = 0.12 * hs * open; g.bhx = -0.12 * hs * open
+						g.lean = -10.0 * open; g.nod = -16.0 * open; g.chest = 8.0 * open
+						g.hy = 0.03 * hs * open
 				"projectile":
 					if sings:
 						# cantando: cabeça para cima, peito aberto, braços abertos

@@ -42,6 +42,22 @@ OVERRIDE = {
                              (36, 40), (33, 20)],
                     "bleg": [(58, 56), (67, 57), (77, 60), (85, 66), (89, 73), (90, 80), (87, 84), (87, 88), (100, 93), (100, 100),
                              (76, 100), (76, 90), (77, 85), (74, 82), (69, 78), (62, 72), (56, 66)]}},
+    "alexandre": {"neck": 0.15, "shoulder": 0.19, "hip": 0.47,
+                  "joints": {"fsh": (0.32, 0.20), "fel": (0.24, 0.27), "fhand": (0.12, 0.27),
+                             "bsh": (0.72, 0.20), "bel": (0.88, 0.35), "bhand": (0.87, 0.26),
+                             "fhip": (0.40, 0.50), "fknee": (0.33, 0.72), "fankle": (0.27, 0.90),
+                             "bhip": (0.66, 0.50), "bknee": (0.72, 0.72), "bankle": (0.72, 0.90)},
+                  # garrafa na mão de trás (vai junto com o antebraço)
+                  "attach": {"bfa": [(0.78, 0.14, 0.99, 0.34)]},
+                  "polys": {
+                      "farm": [(20, 15), (35, 14), (38, 19), (37, 27), (31, 31), (26, 34), (18, 34), (8, 32), (0, 28), (0, 24),
+                               (6, 23), (11, 16), (15, 17), (17, 21)],
+                      "barm": [(81, 14), (93, 14), (99, 26), (99, 38), (88, 40), (83, 37), (82, 30)],
+                      "body": [(20, 0), (82, 0), (82, 14), (82, 46), (95, 50), (95, 57), (14, 57), (17, 46), (26, 40), (24, 30), (20, 16)],
+                      "fleg": [(14, 57), (50, 57), (50, 64), (46, 70), (40, 71), (37, 80), (33, 89), (36, 94), (36, 100), (4, 100),
+                               (6, 94), (15, 89), (21, 80), (24, 71), (14, 66)],
+                      "bleg": [(52, 57), (96, 57), (96, 70), (80, 71), (79, 80), (76, 89), (86, 90), (100, 95), (100, 100), (58, 100),
+                               (59, 94), (63, 89), (64, 80), (62, 71), (52, 68)]}},
     "barolo": {"neck": 0.31, "shoulder": 0.33, "hip": 0.54, "joints": {"fsh": (0.36, 0.31), "fel": (0.27, 0.36), "fhand": (0.21, 0.43),
                           "bsh": (0.66, 0.32), "bel": (0.74, 0.42), "bhand": (0.84, 0.43),
                           "fhip": (0.45, 0.57), "fknee": (0.36, 0.72), "fankle": (0.27, 0.88),
@@ -241,8 +257,9 @@ def rig(id_, face):
     tot = np.maximum(sum(wl), 1e-4)
     wl = [w / tot for w in wl]
     os.makedirs(OUT, exist_ok=True)
+    lay = []
     if "polys" in o:
-        export_layers(id_, im, o, W, H, h)
+        lay = export_layers(id_, im, o, W, H, h)
     rw = max(8, int(round(WRES * W / H)))
     for t in range(4):
         ch = [np.clip(w * 255, 0, 255).astype(np.uint8) for w in wl[t * 4:t * 4 + 4]]
@@ -253,7 +270,7 @@ def rig(id_, face):
     piv = {k: [float(v[0]) / W, float(v[1]) / H] for k, v in J.items()}
     piv["body_h"] = h / H; piv["bottom"] = bot / H
     if "polys" in o:
-        piv["layers"] = [{"name": n, "tex": "%s_L%s.png" % (id_, n), "bones": b, "main": mn} for n, b, mn in LAYERS]
+        piv["layers"] = lay
     json.dump(piv, open(os.path.join(OUT, id_ + ".json"), "w"), indent=1)
     for old in (id_ + "_w0.png",):
         pass
@@ -269,6 +286,8 @@ LAYER_PRIO = ["farm", "barm", "tail", "body", "fleg", "bleg"]
 
 def poly_mask(pts, W, H):
     img = Image.new("L", (W, H), 0)
+    if not pts:
+        return np.zeros((H, W), bool)
     ImageDraw.Draw(img).polygon([(x * W / 100.0, y * H / 100.0) for x, y in pts], fill=255)
     return np.array(img) > 127
 
@@ -277,7 +296,7 @@ def layer_owner(o, a, W, H):
     own = {}
     taken = np.zeros((H, W), bool)
     for k in LAYER_PRIO:
-        mk = poly_mask(o["polys"][k], W, H) & a & ~taken
+        mk = poly_mask(o["polys"].get(k, []), W, H) & a & ~taken
         own[k] = mk; taken |= mk
     # sobras (pontas de garra, beiradas) vão para a peça mais próxima
     left = a & ~taken
@@ -322,6 +341,8 @@ def export_layers(id_, im, o, W, H, h):
     out = []
     for name, bones, main in LAYERS:
         mk = own[name]
+        if not mk.any():
+            continue   # peça que este lutador não tem (ex.: rabo)
         if name == "body":
             # pinta (inpaint) o que estava escondido atrás dos braços, pernas e rabo, perto do corpo
             reach = int(h * 0.05)

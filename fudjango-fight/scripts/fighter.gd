@@ -67,6 +67,8 @@ const SPC := {
 	"spin": {"limb": "foot_n", "startup": 0.1, "active": 0.5, "recovery": 0.3, "dmg": 52.0, "reach": 1.6, "hy": 1.0, "chip": 0.1, "hitstun": 0.35, "blockstun": 0.2, "push": 1.4, "hits": 2, "sound": "kick", "speed": 3.0},
 	"sweep": {"startup": 0.16, "active": 0.16, "recovery": 0.38, "dmg": 88.0, "reach": 2.25, "hy": 0.4, "chip": 0.15, "low": true, "hitstun": 0.5, "blockstun": 0.28, "push": 2.5, "knockdown": true, "sound": "thunder"},
 	"super": {"startup": 0.25, "active": 0.35, "recovery": 0.6, "dmg": 330.0, "reach": 1.6, "hy": 1.0, "sound": "special", "speed": 11.0},
+	# explosão em área (só de quem tem no kit, ex.: CHATGPT! do Alexandre): preparação longa, acerta dos dois lados
+	"burst": {"startup": 1.15, "active": 0.2, "recovery": 0.5, "dmg": 78.0, "reach": 2.8, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.32, "push": 6.0, "sound": "special"},
 }
 
 ## lutadores felinos que atacam com as garras em vez de socos
@@ -135,6 +137,8 @@ var def_cd := 0.0        # espera até poder usar de novo
 var def_type := ""
 var combo_done := []     # botões do combo atual (para o combo exclusivo)
 var multi_t := -9.0      # tempo do último acerto de um golpe de vários acertos
+var burst_cd := 0.0      # espera da explosão em área (não pode repetir sem parar)
+const BURST_CD := 4.0
 
 
 func setup(id: String) -> void:
@@ -161,7 +165,7 @@ func reset_round(x: float) -> void:
 	if transformed:
 		transformed = false
 		model.set_power_mode(false, {})
-	tr_t = 0.0; def_t = 0.0; def_cd = 0.0; def_type = ""; speed_mul = base_speed; combo_done = []
+	tr_t = 0.0; def_t = 0.0; def_cd = 0.0; def_type = ""; speed_mul = base_speed; combo_done = []; burst_cd = 0.0
 	facing = 1 if x < 0 else -1
 	_update_transform()
 
@@ -414,7 +418,9 @@ func _ground_control(_dt: float) -> void:
 		return
 	if buffer == "special":
 		buffer = ""
-		var kind := _special_from_motion()
+		var kind := ClanSuperPowerSystem.remap_special(char_id, _special_from_motion())
+		if kind == "burst" and burst_cd > 0.0:
+			return
 		if energy >= ClanSuperPowerSystem.special_cost(char_id, kind, CharDB.SPECIAL_INFO[kind].cost, transformed):
 			_start_special(kind)
 			return
@@ -917,6 +923,28 @@ func _special_update(dt: float) -> void:
 			else:
 				vel.x = move_toward(vel.x, 0, 20 * dt)
 				spin_angle = 0
+		"burst":
+			# 1) mão no cabelo  2) olhos fechados, sorriso, energia dourada  3) grito  4) explosão em volta
+			if t >= 0.12 and hits_done == 0 and not a.get("charged", false):
+				a["charged"] = true
+				emit_signal("power_event", self, "charge", "")
+			if t >= 0.3 and not a.get("shouted", false):
+				a["shouted"] = true
+				emit_signal("power_event", self, "shout", String(kit.get("shout", "")))
+			if t >= act_s and hits_done == 0:
+				hits_done = 1
+				burst_cd = BURST_CD
+				var rad: float = float(a.reach) * (1.2 if a.get("big", false) else 1.0)
+				emit_signal("power_event", self, "burst", str(rad))
+				if opponent and absf(opponent.pos.x - pos.x) <= rad and absf(opponent.pos.y - pos.y) < 1.8 and absf(opponent.dodge_z) < 0.4:
+					var ba := a.duplicate()
+					var res := opponent.receive_hit(self, ba)
+					if res != "whiff":
+						# empurra para longe do centro da explosão (dos dois lados)
+						var away := signf(opponent.pos.x - pos.x)
+						if away == 0.0: away = float(facing)
+						opponent.vel.x = away * float(a.push) * (1.0 if res == "hit" else 0.45)
+						emit_signal("struck", self, opponent, res, a, Vector3(opponent.pos.x, opponent.pos.y + 1.0, 0.3))
 		"sweep":
 			if a.get("mech", "") == "trap":
 				# armadilha: deixa uma poça no chão à frente
@@ -996,6 +1024,7 @@ func _super_update(dt: float) -> void:
 # ============================================================ superpoderes
 func _power_timers(dt: float) -> void:
 	def_cd -= dt
+	burst_cd -= dt
 	if def_t > 0.0:
 		def_t -= dt
 		if def_type == "heal":

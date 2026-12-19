@@ -113,7 +113,7 @@ func _test_char(id: String) -> void:
 	r["combo"] = events.any(func(e): return e[0] == "combo")
 	if not r.combo: nota.append("combo parou em %d/%d" % [idx, seq.size()])
 	# ---- poder à distância (↓↘→ + SP ou SP parado)
-	_reset(float(OS.get_environment("PDIST")) if OS.has_environment("PDIST") else (6.0 if Powers.get_for(id).motion == "arc" else 3.0))
+	_reset(float(OS.get_environment("PDIST")) if OS.has_environment("PDIST") else (1.8 if kit.has("remap") else (6.0 if Powers.get_for(id).motion == "arc" else 3.0)))
 	await _press(func(i): i.special = true)
 	await _frames(120)
 	r["poder"] = p2.hp < Fighter.MAX_HP

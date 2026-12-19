@@ -2,7 +2,7 @@ extends Node
 ## Sons e músicas embutidos no APK (sem downloads).
 
 const SOUNDS := ["punch", "kick", "block", "whoosh", "special", "ko", "bell", "click",
-	"thunder", "crowd", "meow", "screech", "jingle_win", "jingle_lose"]
+	"thunder", "crowd", "meow", "screech", "jingle_win", "jingle_lose", "alexandre", "chatgpt", "bottle"]
 const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha"]
 
 var streams := {}

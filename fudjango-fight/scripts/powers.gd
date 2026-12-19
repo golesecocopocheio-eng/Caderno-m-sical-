@@ -32,6 +32,7 @@ const P := {
 	"jurema":    {"shape": "coin", "color": Color(1.0, 0.82, 0.2), "motion": "spread"},
 	"galobravo": {"shape": "orb", "color": Color(1.0, 0.3, 0.2), "motion": "beam"},
 	"mathias":   {"shape": "paint", "color": Color(0.15, 0.4, 1.0), "motion": "arc"},
+	"alexandre": {"shape": "orb", "color": Color(1.0, 0.82, 0.25), "motion": "straight"},
 	"roqueiro":  {"shape": "hypno", "color": Color(0.85, 0.3, 1.0), "motion": "straight", "sing": true, "hypno": true},
 }
 

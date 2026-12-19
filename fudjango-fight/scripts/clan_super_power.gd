@@ -295,6 +295,20 @@ const KITS := {
 		"ult": {"name": "Obra-Prima", "fx": "paint", "finish": "explode"},
 		"combo": {"seq": ["punch", "punch", "punch_h", "kick_h"], "name": "Três Pinceladas"},
 		"win": {"pose": "paint", "fx": "paint"}},
+	"alexandre": {
+		"n": [["Soco Direto", {"spd": 0.9, "fx": "spark"}], ["Agarrão do Grande", {"throw": true, "reach": -0.3, "spd": 1.1, "anim": "grab", "fx": "star"}],
+			["Chute Frontal", {"push": 1.35, "fx": "spark"}], ["Garrafada", {"stun": 0.6, "anim": "bottle", "limb": "hand_n", "reach": -0.2, "fx": "glass", "sound": "bottle"}]],
+		"extra": {"lk": "Chute Baixo", "el": "Cotovelada", "kn": "Joelhada", "cp": "Gancho de Baixo"},
+		# o poder do botão SP parado / ↓↘→ é a explosão dourada (no lugar do poder à distância)
+		"remap": {"projectile": "burst"},
+		"sig": {"kind": "dash", "name": "Abraço do Grande", "mech": "grab", "fx": "star"},
+		"def": {"name": "Charme Irresistível", "type": "counter"},
+		"tr": {"name": "Modo Lenda Dourada", "aura": "star", "col": Color(1.0, 0.8, 0.25), "scale": 1.08, "spd": 1.15, "dmg": 1.2, "pose": "tall", "sp": "Abraço Dourado"},
+		"ult": {"name": "Saideira Lendária", "fx": "coin", "finish": "explode"},
+		"combo": {"seq": ["punch", "punch", "kick"], "name": "Três Doses"},
+		"win": {"pose": "hair", "fx": "coin"},
+		"names": {"burst": "CHATGPT!"},
+		"shout": "CHAT! CHATGPT! CHAAAAT!"},
 }
 
 
@@ -313,6 +327,8 @@ static func normal_name(id: String, nm: String) -> String:
 		return ""
 	var key := "p1" if nm == "p2" else nm
 	var i := NORMAL_KEYS.find(key)
+	if i < 0 and k.has("extra"):
+		return String(k.extra.get(nm, ""))
 	return String(k.n[i][0]) if i >= 0 else ""
 
 
@@ -338,6 +354,8 @@ static func mod_normal(id: String, nm: String, a: Dictionary, transformed: bool)
 	var key := "p1" if nm == "p2" else nm
 	var i := NORMAL_KEYS.find(key)
 	if i < 0:
+		if k.has("extra") and k.extra.has(nm):
+			a["move_name"] = String(k.extra[nm])
 		if transformed:
 			a.dmg = float(a.dmg) * float(k.tr.get("dmg", 1.0))
 		return a
@@ -347,8 +365,10 @@ static func mod_normal(id: String, nm: String, a: Dictionary, transformed: bool)
 	a.startup = float(a.startup) * float(m.get("spd", 1.0))
 	a.reach = float(a.get("reach", 1.3)) + float(m.get("reach", 0.0))
 	if m.has("push"): a.push = float(a.get("push", 1.5)) * float(m.push)
-	for f in ["launch", "low", "armor", "pull", "hypno"]:
+	for f in ["launch", "low", "armor", "pull", "hypno", "throw"]:
 		if m.get(f, false): a[f] = true
+	for f in ["anim", "limb", "sound"]:
+		if m.has(f): a[f] = m[f]
 	if m.get("kd", false): a["knockdown"] = true
 	if m.get("over", false): a["overhead"] = true
 	if m.has("stun"): a["stagger_t"] = float(m.stun)
@@ -476,13 +496,28 @@ static func move_list(id: String) -> Array:
 	var btn := ["A", "B", "X", "Y"]
 	for i in 4:
 		out.append([btn[i], String(k.n[i][0])])
-	out.append(["↓↘→ + SP", special_name(id, "projectile")])
+	if k.has("remap") and k.remap.has("projectile"):
+		out.append(["SP parado ou ↓↘→ + SP", "%s (explosão dourada em volta)" % special_name(id, String(k.remap.projectile))])
+	else:
+		out.append(["↓↘→ + SP", special_name(id, "projectile")])
 	out.append([_sig_cmd(String(k.sig.kind)), "%s (%s)" % [String(k.sig.name), MECH_INFO.get(String(k.sig.get("mech", "")), "")]])
 	out.append(["DEF + SP", "%s (%s)" % [String(k.def.name), DEF_INFO.get(String(k.def.type), "")]])
 	out.append(["TRF", "%s: %s" % [String(k.tr.name), String(k.tr.sp)]])
 	out.append(["ULT", String(k.ult.name)])
 	out.append([combo_text(id), "Combo %s" % String(k.combo.name)])
+	if k.has("extra"):
+		var cmd := {"lk": "↓ + X", "el": "→ + A colado", "kn": "→ + X colado", "cp": "↓ + A"}
+		for e in k.extra:
+			out.append([cmd.get(e, e), String(k.extra[e])])
 	return out
+
+
+## Especial trocado por um golpe próprio (ex.: Alexandre: poder à distância -> explosão dourada).
+static func remap_special(id: String, kind: String) -> String:
+	var k := kit(id)
+	if k.is_empty() or not k.has("remap"):
+		return kind
+	return String(k.remap.get(kind, kind))
 
 
 static func _sig_cmd(kind: String) -> String:

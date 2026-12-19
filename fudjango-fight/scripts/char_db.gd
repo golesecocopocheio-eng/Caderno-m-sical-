@@ -362,10 +362,33 @@ const CHARS := {
 		"win_quotes": ["Rock and roll, bebê!", "Mais um sucesso!", "Valeu, galera! Boa noite!"],
 		"voice": "screech",
 	},
+	"alexandre": {
+		"name": "ALEXANDRE",
+		"title": "O Grande entre os Grandes",
+		"height": 1.85, "face": -1,
+		"bio": "Homem maduro de cabelão grisalho jogado para trás, camisa preta aberta, bermuda cargo com garrafas nos bolsos, colar e pulseiras. Carismático, provocador e engraçado: luta sorrindo e sempre tem uma piada pronta.",
+		"style": "Briga de boteco com charme: socos curtos, agarrões, garrafada e a energia dourada do CHATGPT.",
+		"color": Color(1.0, 0.78, 0.2),
+		"speed": 3.1, "power": 1.05,
+		"specials": {
+			"projectile": "CHATGPT!",
+			"spin": "Giro da Bermuda",
+			"sweep": "Rasteira de Bermuda",
+			"dash": "Abraço do Grande",
+			"super": "Saideira Lendária",
+		},
+		"win_quotes": [
+			"Calma, calma... o grande aqui sou eu.",
+			"CHAT! CHATGPT! Nem precisou de mais nada!",
+			"A próxima rodada é por minha conta!",
+		],
+		"voice": "alexandre",
+	},
 }
 
-const ROSTER := ["fujango", "curumim", "ze", "gastao", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "cobra", "boto", "galoouro", "galoturbo", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "naja", "tatubala", "jurema", "galobravo", "roqueiro", "mathias"]
-const OPPONENTS := ["curumim", "ze", "gastao", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "cobra", "boto", "galoouro", "galoturbo", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "naja", "tatubala", "jurema", "galobravo", "roqueiro", "mathias"]
+
+const ROSTER := ["fujango", "curumim", "ze", "gastao", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "cobra", "boto", "galoouro", "galoturbo", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "naja", "tatubala", "jurema", "galobravo", "roqueiro", "mathias", "alexandre"]
+const OPPONENTS := ["curumim", "ze", "gastao", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "cobra", "boto", "galoouro", "galoturbo", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "naja", "tatubala", "jurema", "galobravo", "roqueiro", "mathias", "alexandre"]
 
 const SPECIAL_INFO := {
 	"projectile": {"cmd": "↓↘→ + SP (ou SP parado)", "cost": 20},
@@ -373,6 +396,7 @@ const SPECIAL_INFO := {
 	"spin": {"cmd": "↓↙← + SP (ou ← + SP)", "cost": 25},
 	"sweep": {"cmd": "↓ + SP", "cost": 25},
 	"super": {"cmd": "ULT (barra cheia)", "cost": 100},
+	"burst": {"cmd": "SP parado (ou ↓↘→ + SP)", "cost": 30},
 }
 
 const SPECIAL_ORDER := ["projectile", "spin", "sweep", "dash", "super"]

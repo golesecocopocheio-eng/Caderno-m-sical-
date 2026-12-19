@@ -205,7 +205,7 @@ func _build_training_panel() -> void:
 	for k in CharDB.SPECIAL_ORDER:
 		v.add_child(UI.label("%s: %s" % [data.specials[k], CharDB.SPECIAL_INFO[k].cmd], 17))
 	v.add_child(UI.label("Contra-ataque: DEFESA no momento do golpe", 17))
-	v.add_child(UI.label("Esquiva 3D: DEFESA + direção", 17))
+	v.add_child(UI.label("Esquiva: DEFESA + direção", 17))
 	var b := UI.button("Boneco: PARADO", 20, 250)
 	b.pressed.connect(func():
 		var modes := ["idle", "block", "attack", "fight"]
@@ -998,7 +998,7 @@ func _make_pause() -> Control:
 	var moves := "Combos: A-A-X  |  A-B-Y  |  A-X-X  |  ↓X-A  |  no ar A-X\n"
 	for k in CharDB.SPECIAL_ORDER:
 		moves += "%s: %s\n" % [data.specials[k], CharDB.SPECIAL_INFO[k].cmd]
-	moves += "Contra-ataque: DEFESA no momento do golpe\nEsquiva 3D: DEFESA + direção"
+	moves += "Contra-ataque: DEFESA no momento do golpe\nEsquiva: DEFESA + direção"
 	var ml := UI.label(moves, 20)
 	v.add_child(ml)
 	var b1 := UI.button("Continuar"); b1.pressed.connect(_toggle_pause); v.add_child(b1)

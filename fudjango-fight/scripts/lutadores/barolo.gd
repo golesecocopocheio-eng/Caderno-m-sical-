@@ -1,0 +1,63 @@
+extends RefCounted
+## BAROLO PUNK — O Rebelde
+## Tudo deste lutador num lugar só: ficha, estilo de luta, poder à distância,
+## postura/animação e kit de superpoderes (ClanSuperPowerSystem).
+
+const INFO := {
+	"name": "BAROLO PUNK",
+	"title": "O Rebelde",
+	"height": 1.7,
+	"face": -1,
+	"bio": "Velho punk careca de barba branca, colete de couro com tachas e calça xadrez vermelha. Briga com um rolo de massa numa mão e um punhado de espaguete na outra. Não respeita regra nenhuma.",
+	"style": "Imprevisível: avança, provoca e bate sem parar.",
+	"color": Color(0.95, 0.15, 0.6),
+	"speed": 3.4,
+	"power": 0.964,
+	"specials": {
+		"projectile": "Espaguete do Poder",
+		"spin": "Rolo Giratório",
+		"sweep": "Rasteira de Talharim",
+		"dash": "Pogo Bate-Cabeça",
+		"super": "Macarronada Suprema",
+	},
+	"win_quotes": ["Mamma mia! Sem chance pra tu!", "Isso aqui é punk... e al dente!", "Espaguete, bagunça e vitória!"],
+	"voice": "screech",
+}
+
+## estilo de luta (CombatData.STYLES): rapido, pesado, acrobatico, tecnico ou imprevisivel
+const ESTILO := "imprevisivel"
+
+## poder à distância: forma, cor e trajetória (Powers)
+const PODER := {"shape": "spaghetti", "color": Color(1.0, 0.85, 0.45), "motion": "wave"}
+
+## postura e personalidade da animação (FighterModel)
+const POSTURA := {"stance": 0.04, "lean": -2.0, "guard": 0.3, "bounce": 0.8, "swag": 1.0, "v": "rock", "d": "slump"}
+
+## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
+const KIT := {
+	"n": [
+		["Rolo na Testa", {"fx": "spark", "stun": 0.25}],
+		["Rolada de Massa", {"kd": true, "push": 1.5, "fx": "rock"}],
+		["Bota Punk", {"fx": "star"}],
+		["Chicote de Espaguete", {"reach": 0.65, "pull": true, "fx": "pasta"}],
+	],
+	"sig": {"kind": "spin", "name": "Tornado de Macarrão", "mech": "multi", "hits": 5, "pull": true, "fx": "pasta"},
+	"def": {"name": "Muralha de Massa", "type": "shell"},
+	"tr": {
+		"name": "Chef Punk Supremo",
+		"aura": "pasta",
+		"col": Color(1.0, 0.85, 0.45),
+		"scale": 1.1,
+		"spd": 1.05,
+		"dmg": 1.25,
+		"armor": true,
+		"pose": "heavy",
+		"sp": "Enrolada Total",
+	},
+	"ult": {"name": "Macarronada Suprema", "fx": "pasta", "finish": "spin"},
+	"combo": {
+		"seq": ["kick", "punch_h", "punch", "kick_h"],
+		"name": "Al Dente",
+	},
+	"win": {"pose": "rock", "fx": "pasta"},
+}

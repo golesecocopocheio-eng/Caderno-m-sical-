@@ -3,42 +3,11 @@ class_name Powers
 ## motion: straight (reto), arc (arremessado em curva), boomerang (vai e volta),
 ##         ground (rasteiro pelo chão), spread (3 de uma vez), wave (ondulando), beam (raio rápido)
 
-const P := {
-	"fujango":   {"shape": "slashes", "color": Color(1.0, 0.6, 0.12), "motion": "straight"},
-	"curumim":   {"shape": "note", "color": Color(1.0, 0.85, 0.2), "motion": "wave", "sing": true},
-	"ze":        {"shape": "paint", "color": Color(0.3, 0.6, 1.0), "motion": "spread"},
-	"gastao":    {"shape": "bolt", "color": Color(0.5, 1.0, 0.3), "motion": "beam"},
-	"leo":       {"shape": "ring", "color": Color(0.7, 0.8, 1.0), "motion": "wave"},
-	"barolo":    {"shape": "spaghetti", "color": Color(1.0, 0.85, 0.45), "motion": "wave"},
-	"ratoneon":  {"shape": "laser", "color": Color(0.2, 1.0, 0.9), "motion": "beam"},
-	"jaguar":    {"shape": "claw", "color": Color(1.0, 0.8, 0.2), "motion": "straight"},
-	"pantera":   {"shape": "heart", "color": Color(1.0, 0.25, 0.45), "motion": "wave"},
-	"gorila":    {"shape": "rock", "color": Color(0.6, 0.45, 0.3), "motion": "ground"},
-	"cobra":     {"shape": "venom", "color": Color(0.6, 1.0, 0.1), "motion": "arc"},
-	"boto":      {"shape": "bubble", "color": Color(0.4, 0.8, 1.0), "motion": "straight"},
-	"galoouro":  {"shape": "fire", "color": Color(1.0, 0.45, 0.05), "motion": "straight"},
-	"galoturbo": {"shape": "star", "color": Color(1.0, 0.2, 0.2), "motion": "spread"},
-	"javali":    {"shape": "rock", "color": Color(0.5, 0.35, 0.25), "motion": "ground"},
-	"tatuferro": {"shape": "lasso", "color": Color(0.85, 0.65, 0.35), "motion": "boomerang"},
-	"jacare":    {"shape": "wave", "color": Color(0.3, 0.7, 0.5), "motion": "ground"},
-	"macaco":    {"shape": "banana", "color": Color(1.0, 0.9, 0.2), "motion": "boomerang"},
-	"puma":      {"shape": "claw", "color": Color(1.0, 0.5, 0.2), "motion": "spread"},
-	"raposa":    {"shape": "foxfire", "color": Color(0.3, 0.6, 1.0), "motion": "wave"},
-	"carneiro":  {"shape": "peace", "color": Color(0.2, 0.85, 0.3), "motion": "straight"},
-	"onca":      {"shape": "roar", "color": Color(1.0, 0.7, 0.2), "motion": "beam"},
-	"touro":     {"shape": "fire", "color": Color(1.0, 0.25, 0.05), "motion": "ground"},
-	"naja":      {"shape": "venom", "color": Color(0.3, 0.9, 0.2), "motion": "spread"},
-	"tatubala":  {"shape": "ball", "color": Color(0.9, 0.5, 0.2), "motion": "ground"},
-	"jurema":    {"shape": "coin", "color": Color(1.0, 0.82, 0.2), "motion": "spread"},
-	"galobravo": {"shape": "orb", "color": Color(1.0, 0.3, 0.2), "motion": "beam"},
-	"mathias":   {"shape": "paint", "color": Color(0.15, 0.4, 1.0), "motion": "arc"},
-	"alexandre": {"shape": "orb", "color": Color(1.0, 0.82, 0.25), "motion": "straight"},
-	"roqueiro":  {"shape": "hypno", "color": Color(0.85, 0.3, 1.0), "motion": "straight", "sing": true, "hypno": true},
-}
 
 
 static func get_for(id: String) -> Dictionary:
-	return P.get(id, {"shape": "orb", "color": Color(1, 1, 1), "motion": "straight"})
+	var p := Elenco.poder(id)
+	return p if not p.is_empty() else {"shape": "orb", "color": Color(1, 1, 1), "motion": "straight"}
 
 
 static func _mat(c: Color, e := 1.6) -> StandardMaterial3D:

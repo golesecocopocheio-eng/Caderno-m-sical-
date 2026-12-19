@@ -109,7 +109,7 @@ func _power_sheet() -> void:
 		var nd := Powers.build(pw.shape, pw.color, 1)
 		add_child(nd)
 		nd.position = Vector3((i % 7) * 1.25 - 3.75, 3.4 - (i / 7) * 1.05, 0)
-		var lb := Label3D.new(); lb.text = CharDB.CHARS[ids[i]].name; lb.font_size = 22; lb.pixel_size = 0.004
+		var lb := Label3D.new(); lb.text = CharDB.get_char(ids[i)].name; lb.font_size = 22; lb.pixel_size = 0.004
 		lb.position = nd.position + Vector3(0, -0.42, 0); add_child(lb)
 	cam = Camera3D.new(); add_child(cam); cam.current = true
 	cam.position = Vector3(0, 1.85, 6.4); cam.look_at(Vector3(0, 1.85, 0), Vector3.UP)
@@ -147,7 +147,7 @@ func _ready() -> void:
 	cam = Camera3D.new(); cam.fov = 40; add_child(cam); cam.current = true
 	var layer := CanvasLayer.new(); add_child(layer)
 	lbl = UI.label("", 50, UI.ORANGE, true, 12); lbl.position = Vector2(30, 20); layer.add_child(lbl)
-	report.append("RELATÓRIO DE TESTES — %s" % CharDB.CHARS[cid].name)
+	report.append("RELATÓRIO DE TESTES — %s" % CharDB.get_char(cid).name)
 	report.append("pulo: altura relativa %.2f, preparação %.2fs" % [f.jump_mul, Fighter.PREJUMP_T])
 
 

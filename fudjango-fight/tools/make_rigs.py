@@ -96,11 +96,13 @@ def seg_dist(xx, yy, p, q):
 
 
 def faces():
-    src = open(os.path.join(ROOT, "scripts", "char_db.gd"), encoding="utf-8").read()
+    """Para que lado cada arte olha ("face" na ficha de scripts/lutadores/<id>.gd)."""
     res = {}
-    for m in re.finditer(r'^\t"(\w+)": \{(.*?)^\t\},', src, re.S | re.M):
-        f = re.search(r'"face": (-?\d)', m.group(2))
-        if f: res[m.group(1)] = int(f.group(1))
+    d = os.path.join(ROOT, "scripts", "lutadores")
+    for fn in os.listdir(d):
+        if fn.endswith(".gd"):
+            f = re.search(r'"face": (-?\d)', open(os.path.join(d, fn), encoding="utf-8").read())
+            if f: res[fn[:-3]] = int(f.group(1))
     return res
 
 

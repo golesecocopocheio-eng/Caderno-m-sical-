@@ -1,3 +1,6 @@
 .godot/
 *.keystore
 senha.txt
+# APKs não vão para o repositório (pesam ~76 MB cada)
+apk/
+*.apk

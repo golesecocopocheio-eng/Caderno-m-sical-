@@ -387,6 +387,7 @@ func _guest_tick(dt: float) -> void:
 func net_state(a: Array) -> void:
 	net_wait = 0.0
 	states_recv += 1
+	if states_recv % 300 == 1 and OS.has_environment("NETDBG"): print("NET estados recebidos ", states_recv, " p2=", p2.char_id, " hp ", p1.hp, "/", p2.hp)
 	var old_phase := phase
 	phase = String(a[0]); phase_t = float(a[1]); timer = float(a[2]); round_n = int(a[3]); wins = a[4]; slow = float(a[5])
 	p1.net_apply(a[6]); p2.net_apply(a[7])
@@ -1008,7 +1009,13 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 	match motion:
 		"beam": spd *= 1.7
 		"ground": y = 0.32; spd *= 0.85
-		"arc": y = 1.5; vy = 5.5; spd *= 0.75
+		"arc":
+			# arremesso em curva calculado para cair em cima do adversário (perto ou longe)
+			y = 1.5; spd *= 0.75
+			var tgt: Fighter = p2 if f == p1 else p1
+			var dist := absf(tgt.pos.x - f.pos.x) - 0.9
+			var tfly := clampf(dist / spd, 0.3, 1.3)
+			vy = ((1.0 - y) + 0.5 * 11.0 * tfly * tfly) / tfly
 		"spread": y = 1.2 + (k - 1) * 0.42; spd *= 0.9 + k * 0.08
 		"boomerang": spd *= 1.1
 		"trap": y = 0.08; spd = 0.0

@@ -1,0 +1,66 @@
+extends RefCounted
+## MATHIAS — O Pintor
+## Tudo deste lutador num lugar só: ficha, estilo de luta, poder à distância,
+## postura/animação e kit de superpoderes (ClanSuperPowerSystem).
+
+const INFO := {
+	"name": "MATHIAS",
+	"title": "O Pintor",
+	"height": 1.9,
+	"face": -1,
+	"bio": "Pintor argentino de cabelo grisalho, lenço vermelho e jaqueta respingada de tinta. Luta com o pincel numa mão e a paleta na outra: diz que toda luta é uma tela em branco.",
+	"style": "Golpes longos com o pincel gigante e jatos de tinta à distância.",
+	"color": Color(0.2, 0.45, 0.95),
+	"speed": 2.8,
+	"power": 1.071,
+	"specials": {
+		"projectile": "Jato de Tinta",
+		"spin": "Pincelada Giratória",
+		"sweep": "Respingo Arco-Íris",
+		"dash": "Traço de Mestre",
+		"super": "Obra-Prima",
+	},
+	"win_quotes": [
+		"Mais uma obra assinada por Mathias!",
+		"Faltou cor nessa sua luta, meu caro.",
+		"Arte é isso: um golpe de pincel e pronto.",
+	],
+	"voice": "whoosh",
+}
+
+## estilo de luta (CombatData.STYLES): rapido, pesado, acrobatico, tecnico ou imprevisivel
+const ESTILO := "imprevisivel"
+
+## poder à distância: forma, cor e trajetória (Powers)
+const PODER := {"shape": "paint", "color": Color(0.15, 0.4, 1.0), "motion": "arc"}
+
+## postura e personalidade da animação (FighterModel)
+const POSTURA := {"stance": 0.05, "lean": 4.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "flex", "d": "slump"}
+
+## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
+const KIT := {
+	"n": [
+		["Pincelada", {"reach": 0.3, "fx": "paint"}],
+		["Paletada", {"kd": true, "fx": "paint"}],
+		["Chute Respingado", {"fx": "splash"}],
+		["Traço Longo", {"reach": 0.55, "fx": "paint"}],
+	],
+	"sig": {"kind": "dash", "name": "Traço de Mestre", "mech": "teleport", "fx": "paint"},
+	"def": {"name": "Tela em Branco", "type": "phase"},
+	"tr": {
+		"name": "Mestre das Cores",
+		"aura": "paint",
+		"col": Color(0.3, 0.5, 1.0),
+		"scale": 1.08,
+		"spd": 1.15,
+		"dmg": 1.2,
+		"pose": "tall",
+		"sp": "Arco-Íris Total",
+	},
+	"ult": {"name": "Obra-Prima", "fx": "paint", "finish": "explode"},
+	"combo": {
+		"seq": ["punch", "punch", "punch_h", "kick_h"],
+		"name": "Três Pinceladas",
+	},
+	"win": {"pose": "paint", "fx": "paint"},
+}

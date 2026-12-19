@@ -4,13 +4,6 @@ class_name CombatData
 ## Os golpes e animações básicas são compartilhados pela estrutura (esqueleto 2D),
 ## mas cada estilo muda tempo, força, alcance e comportamento.
 
-const STYLE_OF := {
-	"curumim": "rapido", "gastao": "rapido", "macaco": "rapido", "galoturbo": "rapido", "tatubala": "rapido",
-	"gorila": "pesado", "touro": "pesado", "javali": "pesado", "jacare": "pesado", "tatuferro": "pesado", "boto": "pesado", "carneiro": "pesado",
-	"fujango": "acrobatico", "pantera": "acrobatico", "puma": "acrobatico", "jaguar": "acrobatico", "onca": "acrobatico", "jurema": "acrobatico", "galoouro": "acrobatico",
-	"raposa": "tecnico", "galobravo": "tecnico", "cobra": "tecnico", "naja": "tecnico", "leo": "tecnico", "ze": "tecnico",
-	"barolo": "imprevisivel", "roqueiro": "imprevisivel", "ratoneon": "imprevisivel", "mathias": "imprevisivel", "carcara": "imprevisivel",
-}
 
 const STYLES := {
 	"rapido": {
@@ -52,7 +45,7 @@ const STYLES := {
 
 
 static func style_id(char_id: String) -> String:
-	return STYLE_OF.get(char_id, "tecnico")
+	return Elenco.estilo(char_id)
 
 
 static func get_for(char_id: String) -> Dictionary:

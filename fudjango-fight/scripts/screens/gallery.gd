@@ -149,7 +149,7 @@ func _show(i: int) -> void:
 	f = Fighter.new(); world.add_child(f); f.setup(id)
 	f.pos = Vector2(0, 0.12); f.facing = 1
 	f.set_state("victory")
-	char_scale = FighterModel.V2_SCALE.get(id, 1.0)
+	char_scale = 1.0
 	var d := CharDB.get_char(id)
 	var col: Color = d.color
 	rim.light_color = col.lightened(0.35)

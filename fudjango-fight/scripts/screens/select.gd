@@ -85,8 +85,8 @@ func _face_btn(id: String) -> Button:
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(tr)
 	else:
-		b.text = CharDB.CHARS[id].name.substr(0, 3)
-	b.tooltip_text = CharDB.CHARS[id].name
+		b.text = CharDB.get_char(id).name.substr(0, 3)
+	b.tooltip_text = CharDB.get_char(id).name
 	b.add_theme_stylebox_override("normal", UI.box_style(Color(0.15, 0.08, 0.03), UI.ORANGE, 10, 2))
 	b.add_theme_stylebox_override("hover", UI.box_style(Color(0.3, 0.15, 0.05), Color(1, 0.85, 0.3), 10, 3))
 	b.add_theme_stylebox_override("pressed", UI.box_style(Color(0.4, 0.2, 0.05), Color(1, 0.95, 0.5), 10, 3))
@@ -114,8 +114,8 @@ func _mark() -> void:
 		arena_btns[id].modulate = Color(1, 1, 1) if id == arena else Color(0.6, 0.6, 0.6)
 	for i in diff_btns.size():
 		diff_btns[i].modulate = Color(1, 1, 1) if i == diff else Color(0.6, 0.6, 0.6)
-	var d: Dictionary = CharDB.CHARS[opp]
-	var dm: Dictionary = CharDB.CHARS[me]
+	var d: Dictionary = CharDB.get_char(opp)
+	var dm: Dictionary = CharDB.get_char(me)
 	info.text = "%s  x  %s\n%s: %s" % [dm.name, d.name, d.name, d.style]
 
 

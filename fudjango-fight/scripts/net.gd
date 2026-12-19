@@ -9,10 +9,14 @@ signal joined_ok
 signal join_failed
 signal start_match(cfg: Dictionary)
 signal peer_left
+signal version_mismatch   # os dois celulares estão com versões diferentes do jogo
 
 const PORT := 47777
 const DISC_PORT := 47778
-const MAGIC := "FUDJANGO1"
+## revisão do protocolo da luta em rede: mude sempre que mudar o que vai e volta
+## (botões, estado do lutador...). Celulares com revisões diferentes não se conectam.
+const PROTO := 2
+const MAGIC := "FUDJANGO%d" % PROTO
 
 var role := ""           # "host", "guest" ou ""
 var peer: ENetMultiplayerPeer
@@ -22,6 +26,7 @@ var beacon_t := 0.0
 var room_info := ""
 var fight: Node = null   # luta em andamento (recebe entradas e estados)
 var remote_char := ""
+var hello_wait := -1.0   # host: tempo esperando o "olá" de quem entrou (versão antiga não manda)
 
 
 func _ready() -> void:
@@ -114,6 +119,14 @@ func _process(dt: float) -> void:
 		if beacon_t <= 0:
 			beacon_t = 1.0
 			udp_out.put_packet(("%s|%s|%s" % [MAGIC, code_for(local_ip()), room_info]).to_utf8_buffer())
+	if hello_wait > 0.0 and role == "host":
+		hello_wait -= dt
+		if hello_wait <= 0.0:
+			# quem entrou não se apresentou: é uma versão antiga do jogo
+			if OS.has_environment("NETDBG"): print("NET versão diferente: desconectando")
+			for pid in multiplayer.get_peers():
+				peer.disconnect_peer(pid)
+			version_mismatch.emit()
 	if udp_in:
 		while udp_in.get_available_packet_count() > 0:
 			var pk := udp_in.get_packet().get_string_from_utf8()
@@ -124,8 +137,11 @@ func _process(dt: float) -> void:
 
 
 func _on_peer_connected(id: int) -> void:
+	if OS.has_environment("NETDBG"): print("NET conectado peer=", id, " papel=", role)
 	if role == "guest" and id == 1:
-		rpc_id(1, "hello", Game.match_cfg.get("player", "fujango"))
+		rpc_id(1, "hello_v", Game.match_cfg.get("player", "fujango"), PROTO)
+	if role == "host":
+		hello_wait = 4.0
 
 
 func _on_peer_disconnected(_id: int) -> void:
@@ -141,10 +157,23 @@ func _lost() -> void:
 
 # ---------------------------------------------------------------- lobby
 @rpc("any_peer", "reliable")
-func hello(char_id: String) -> void:
+func hello_v(char_id: String, proto: int) -> void:
 	if role != "host": return
+	hello_wait = -1.0
+	if OS.has_environment("NETDBG"): print("NET olá de ", char_id, " versão ", proto)
+	var who := multiplayer.get_remote_sender_id()
+	if proto != PROTO:
+		rpc_id(who, "incompatible", PROTO)
+		get_tree().create_timer(0.5).timeout.connect(func(): if peer: peer.disconnect_peer(who))
+		version_mismatch.emit()
+		return
 	remote_char = char_id
 	peer_joined.emit(char_id)
+
+
+@rpc("authority", "reliable")
+func incompatible(_host_proto: int) -> void:
+	version_mismatch.emit()
 
 
 @rpc("authority", "reliable")

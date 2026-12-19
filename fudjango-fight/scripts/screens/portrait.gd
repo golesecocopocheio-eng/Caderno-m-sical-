@@ -32,7 +32,7 @@ func _ready() -> void:
 	f.model.rotation_degrees.y = 18.0
 	var cam := Camera3D.new(); root.add_child(cam); cam.current = true
 	if mode == "head":
-		var sc: float = FighterModel.V2_SCALE.get(who, 1.0)
+		var sc: float = 1.0
 		cam.fov = 30
 		cam.position = Vector3(0.0, 1.9 * sc, 2.2)
 		cam.look_at(Vector3(0.0, 1.88 * sc, 0), Vector3.UP)

@@ -614,34 +614,11 @@ func _in_reach(a: Dictionary) -> bool:
 func limb_world(limb: String) -> Vector3:
 	if model == null or not model.has_bones():
 		return Vector3.INF
-	if model.rigged and model.skel == null:
-		# desenho 2D: _n = braço/perna da frente, _f = de trás; a mão inclui a arma
-		# braço de trás fica longe do adversário no desenho: socos usam a mão da frente
-		var k := "f" if limb.ends_with("_n") or limb.begins_with("hand") else "b"
-		var part := "tip_" if limb.begins_with("hand") else ("kn_" if limb.begins_with("knee") else "foot_")
-		return model.sprite_point(part + k)
-	var side := near_side() if limb.ends_with("_n") else ("l" if near_side() == "r" else "r")
-	var base := limb.substr(0, limb.length() - 2)
-	var names := []
-	if base == "hand":
-		names = ["f10_" + side, "hand_" + side]
-	elif base == "foot":
-		names = ["toe_" + side, "foot_" + side]
-	for n in names:
-		var p: Vector3 = model.bone_world(n)
-		if p != Vector3.INF:
-			return p
-	# modelos sem ossos de mão/pé: estima a ponta pelo cotovelo/joelho
-	var sc: float = model.body_scale()
-	if base == "hand":
-		var s0: Vector3 = model.bone_world("sh_" + side); var e0: Vector3 = model.bone_world("el_" + side)
-		if s0 != Vector3.INF and e0 != Vector3.INF:
-			return e0 + (e0 - s0).normalized() * 0.36 * sc
-	elif base == "foot":
-		var h0: Vector3 = model.bone_world("hip_" + side); var k0: Vector3 = model.bone_world("kn_" + side)
-		if h0 != Vector3.INF and k0 != Vector3.INF:
-			return k0 + (k0 - h0).normalized() * 0.44 * sc
-	return Vector3.INF
+	# desenho 2D: _n = braço/perna da frente, _f = de trás; a mão inclui a arma
+	# braço de trás fica longe do adversário no desenho: socos usam a mão da frente
+	var k := "f" if limb.ends_with("_n") or limb.begins_with("hand") else "b"
+	var part := "tip_" if limb.begins_with("hand") else ("kn_" if limb.begins_with("knee") else "foot_")
+	return model.sprite_point(part + k)
 
 
 ## Caixas de dano do corpo (cápsulas no plano da luta): [a, b, raio].
@@ -701,7 +678,10 @@ func _try_hit(a: Dictionary) -> String:
 		var r := (0.3 if model.rigged else 0.25) * sc
 		lp += Vector3(facing * (0.2 if model.rigged else 0.16) * sc, 0, 0)   # área de impacto à frente do punho/pé
 		last_hit_pos = lp; last_hit_r = r; hitbox_active = true
-		if absf(opponent.dodge_z) > 0.4 or not touches(lp, r, opponent):
+		# colado no adversário a ponta da mão/pé pode passar do desenho: o contato dos corpos também vale
+		var dxc := (opponent.pos.x - pos.x) * facing
+		var colado := dxc > -0.2 and dxc < model.body_radius() + opponent.model.body_radius() + 0.25 and absf(opponent.pos.y - pos.y) < 0.9
+		if absf(opponent.dodge_z) > 0.4 or not (touches(lp, r, opponent) or colado):
 			if OS.has_environment("HITDBG"):
 				var best := 99.0
 				for c in opponent.hurt_capsules(): best = minf(best, _seg_dist2d(lp, c[0], c[1]) - r - float(c[2]))
@@ -1167,177 +1147,14 @@ func _apply_mech(a: Dictionary) -> void:
 # ============================================================ visual
 func _update_transform() -> void:
 	position = Vector3(pos.x, pos.y, dodge_z + (-0.05 if is_cpu else 0.05))
-	var yaw := 70.0 * facing
-	if state in ["victory", "defeat", "intro"]:
-		yaw = 25.0 * facing
-	model.rotation_degrees.y = 0.0 if model.is_sprite else yaw + spin_angle * facing
+	model.rotation_degrees.y = 0.0
 
 
-func near_side() -> String:
-	return "r" if facing > 0 else "l"
-
-
-func _p(d: Dictionary) -> Dictionary:
-	# converte chaves _n/_f (perto/longe da câmera) e espelha Y/Z por lado
-	var out := {}
-	var ns := near_side()
-	var fs := "l" if ns == "r" else "r"
-	for k in d.keys():
-		var v = d[k]
-		var key: String = k
-		if key.ends_with("_n") or key.ends_with("_f"):
-			var side := ns if key.ends_with("_n") else fs
-			var sgn := 1.0 if side == "l" else -1.0
-			var vv: Vector3 = v
-			out[key.substr(0, key.length() - 1) + side] = Vector3(vv.x, vv.y * sgn, vv.z * sgn)
-		elif key in ["hips", "spine", "chest", "neck", "head"] and ns == "l":
-			# poses foram criadas olhando para a direita: espelha a torção ao virar
-			var cv: Vector3 = v
-			out[key] = Vector3(cv.x, -cv.y, -cv.z)
-		else:
-			out[key] = v
-	return out
-
-
-func _guard(breath: float) -> Dictionary:
-	return {
-		"spine": Vector3(12 + breath * 2.0, 0, 0), "head": Vector3(-10, 0, 0),
-		"sh_n": Vector3(-35, 0, 15), "el_n": Vector3(-105, 0, 0),
-		"sh_f": Vector3(-50, 0, 10), "el_f": Vector3(-115, 0, 0),
-		"hip_n": Vector3(-25, 0, 6), "kn_n": Vector3(32, 0, 0),
-		"hip_f": Vector3(15, 0, 6), "kn_f": Vector3(28, 0, 0),
-		"y": -0.07 + breath * 0.015, "tail": 25.0,
-	}
-
-
+## Anima o desenho (esqueleto 2D) conforme o estado do lutador.
 func _animate(dt: float) -> void:
-	if model.is_sprite:
-		if flash_t <= 0:
-			model.set_flash(0.0)
-		model.sprite_update(self, dt)
-		return
-	var breath := sin(anim_t * 3.2)
-	var p := AnimLib.guard(breath)
-	var k := 1.0 - exp(-14.0 * dt)
-	model.tail_energy = 1.0
-	model.ik_mode = 0
-	match state:
-		"idle", "intro":
-			# respiração e leve troca do peso do corpo
-			var sw := sin(anim_t * 1.6)
-			p["hips"] = Vector3(0, sw * 3.0, sw * 2.0)
-			p["spine"] = Vector3(8 + breath * 1.5, -sw * 2.0, -sw * 2.0)
-			model.ik_mode = 2
-			if state == "intro":
-				p["sh_n"] = Vector3(-60, 0, 25); p["el_n"] = Vector3(-130, 0, 0)
-		"walk" when running:
-			var r := sin(anim_t * 16.0)
-			p.merge({"spine": Vector3(30, -r * 6, 0), "chest": Vector3(6, -r * 8, 0), "head": Vector3(-22, r * 4, 0),
-				"sh_n": Vector3(-45 - r * 48, 0, 12), "el_n": Vector3(-95, 0, 0),
-				"sh_f": Vector3(-45 + r * 48, 0, 12), "el_f": Vector3(-95, 0, 0),
-				"hip_n": Vector3(-35 + r * 52, 0, 6), "kn_n": Vector3(40 + maxf(0, -r) * 75, 0, 0), "foot_n": Vector3(-10 + r * 20, 0, 0),
-				"hip_f": Vector3(-35 - r * 52, 0, 6), "kn_f": Vector3(40 + maxf(0, r) * 75, 0, 0), "foot_f": Vector3(-10 - r * 20, 0, 0),
-				"y": -0.12 + absf(r) * 0.08, "tail": 10.0, "brow": 0.8, "ears": 20.0}, true)
-			model.tail_energy = 3.0
-			model.ik_mode = 1
-		"walk":
-			var w := sin(anim_t * 10.0)
-			p["hip_n"] = Vector3(-26 + w * 24, 0, 7); p["kn_n"] = Vector3(34 + maxf(0, -w) * 34, 0, 0)
-			p["hip_f"] = Vector3(16 - w * 24, 0, 7); p["kn_f"] = Vector3(30 + maxf(0, w) * 34, 0, 0)
-			p["foot_n"] = Vector3(-6 + w * 12, 0, 0); p["foot_f"] = Vector3(-14 - w * 12, 0, 0)
-			p["hips"] = Vector3(0, w * 6.0, 0)
-			p["spine"] = Vector3(10, -w * 5.0, 0)
-			p["sh_n"] = Vector3(-38 - w * 8, 0, 16); p["sh_f"] = Vector3(-52 + w * 8, 0, 12)
-			p["y"] = -0.08 + absf(w) * 0.025
-			model.ik_mode = 1
-		"crouch":
-			p = AnimLib.base_pose("crouch", breath)
-			model.ik_mode = 2
-			if inp.block:
-				p["sh_n"] = Vector3(-80, 0, -16); p["el_n"] = Vector3(-128, 0, 0)
-				p["sh_f"] = Vector3(-84, 0, -12); p["el_f"] = Vector3(-122, 0, 0)
-		"block", "blockstun":
-			p.merge({"spine": Vector3(6, 0, 0), "head": Vector3(14, 0, 0),
-				"sh_n": Vector3(-78, 0, -18), "el_n": Vector3(-128, 0, 0),
-				"sh_f": Vector3(-84, 0, -12), "el_f": Vector3(-122, 0, 0),
-				"hip_n": Vector3(-26, 0, 7), "kn_n": Vector3(42, 0, 0),
-				"hip_f": Vector3(18, 0, 7), "kn_f": Vector3(38, 0, 0), "y": -0.11, "tail": 10.0, "brow": 0.9, "ears": 25.0}, true)
-			if state == "blockstun":
-				p["spine"] = Vector3(-6, 0, 0); p["jaw"] = 8.0
-			k = 1.0 - exp(-25.0 * dt)
-			model.ik_mode = 2
-		"jump":
-			p = AnimLib.base_pose("air", breath)
-			if vel.y < -2.0:   # descendo: pernas se abrem para aterrissar
-				p["hip_n"] = Vector3(-40, 0, 8); p["kn_n"] = Vector3(50, 0, 0)
-				p["hip_f"] = Vector3(-10, 0, 8); p["kn_f"] = Vector3(40, 0, 0)
-				p["sh_n"] = Vector3(-30, 0, 55); p["sh_f"] = Vector3(-25, 0, 55)
-			p["fist"] = 0.6
-		"attack":
-			var clip := cur_name
-			if CLAW_USERS.has(char_id) and AnimLib.CLIPS.has("claw_" + cur_name):
-				clip = "claw_" + cur_name   # golpes de mão viram arranhões com as garras
-			p = AnimLib.sample(clip, _phase(), breath)
-			k = 1.0 - exp(-40.0 * dt)
-			model.ik_mode = 1 if cur_name in ["p1", "p2", "hp", "cp"] and clip == cur_name else 0
-		"special":
-			var kind: String = cur_atk.get("kind", "")
-			p = AnimLib.sample(kind, _phase(), breath)
-			k = 1.0 - exp(-36.0 * dt)
-			if kind == "sweep":
-				model.tail_energy = 4.0
-		"super":
-			p = _super_pose(AnimLib.guard(breath))
-			p["brow"] = 1.0; p["jaw"] = 20.0
-			k = 1.0 - exp(-30.0 * dt)
-		"hitstun", "stagger":
-			p = AnimLib.sample("hit", clampf(state_t / maxf(stun_t, 0.05), 0, 1), breath)
-			if state == "stagger":
-				p["head"] = Vector3(-20, sin(anim_t * 20) * 15, 0)
-				p["jaw"] = 15.0; p["brow"] = -1.0
-			k = 1.0 - exp(-30.0 * dt)
-		"superhit":
-			p = AnimLib.sample("hit", 0.18, breath)
-			p["spine"] = Vector3(-30 + sin(anim_t * 30) * 8, 0, 0)
-			k = 1.0 - exp(-30.0 * dt)
-		"knockdown":
-			var down := on_ground() and state_t > 0.2
-			p = {"spine": Vector3(-10, 0, 0), "head": Vector3(-20, 0, 0),
-				"sh_n": Vector3(-150, 0, 40), "el_n": Vector3(-20, 0, 0), "sh_f": Vector3(-150, 0, 40), "el_f": Vector3(-20, 0, 0),
-				"hip_n": Vector3(-30, 0, 10), "kn_n": Vector3(40, 0, 0), "hip_f": Vector3(-10, 0, 10), "kn_f": Vector3(20, 0, 0),
-				"lay": -80.0 if down else -40.0, "y": 0.22 if down else 0.0, "tail": 0.0,
-				"fist": 0.0, "brow": -1.0, "jaw": 25.0 if not down else 10.0, "ears": 50.0}
-			if not down:
-				p["sh_n"] = Vector3(-120 + sin(anim_t * 25) * 30, 0, 50)
-			k = 1.0 - exp(-12.0 * dt)
-			model.tail_energy = 0.2
-			model.eyes_closed = ko and down
-		"getup":
-			p = AnimLib.sample("getup", clampf(state_t / 0.35, 0, 1), breath)
-			k = 1.0 - exp(-20.0 * dt)
-		"dodge":
-			p = AnimLib.sample("dodge", clampf(state_t / 0.42, 0, 1), breath)
-			k = 1.0 - exp(-25.0 * dt)
-		"victory":
-			var hop := absf(sin(anim_t * 5.0))
-			p = {"spine": Vector3(-10, 0, 0), "head": Vector3(-15, 0, 0),
-				"sh_n": Vector3(-170, 0, 12 + sin(anim_t * 10) * 8), "el_n": Vector3(-25, 0, 0),
-				"sh_f": Vector3(-140, 0, -28), "el_f": Vector3(-95, 0, 0),
-				"hip_n": Vector3(-10, 0, 8), "kn_n": Vector3(15, 0, 0), "hip_f": Vector3(5, 0, 8), "kn_f": Vector3(15, 0, 0),
-				"y": hop * 0.12, "tail": 80.0, "fist": 1.0, "brow": 0.2, "jaw": 18.0 + sin(anim_t * 10) * 6, "ears": -10.0}
-			model.tail_energy = 2.5
-		"defeat":
-			p = {"spine": Vector3(38, 0, 0), "chest": Vector3(10, 0, 0), "head": Vector3(28, 0, 0),
-				"sh_n": Vector3(10, 0, 8), "el_n": Vector3(-10, 0, 0), "sh_f": Vector3(10, 0, 8), "el_f": Vector3(-10, 0, 0),
-				"hip_n": Vector3(-90, 0, 6), "kn_n": Vector3(90, 0, 0), "hip_f": Vector3(0, 0, 6), "kn_f": Vector3(95, 0, 0),
-				"y": -0.4, "tail": -20.0, "fist": 0.0, "brow": -1.0, "jaw": 4.0, "ears": 60.0}
-			k = 1.0 - exp(-5.0 * dt)
-			model.tail_energy = 0.1
-	if state != "knockdown":
-		model.eyes_closed = false
 	if flash_t <= 0:
 		model.set_flash(0.0)
-	model.apply_pose(_p(p), clampf(k, 0, 1), dt)
+	model.sprite_update(self, dt)
 
 
 func _phase() -> float:
@@ -1349,28 +1166,3 @@ func _phase() -> float:
 	if t < a.startup: return t / a.startup
 	if t < a.startup + a.active: return 1.0 + (t - a.startup) / a.active
 	return 2.0 + (t - a.startup - a.active) / maxf(a.recovery, 0.01)
-
-
-func _super_pose(p: Dictionary) -> Dictionary:
-	if super_step == 0 or super_step == 9:
-		return _special_pose_dash(p)
-	var n := super_step % 3
-	if n == 0:
-		p["sh_n"] = Vector3(-90, 0, 4); p["el_n"] = Vector3(-4, 0, 0); p["spine"] = Vector3(18, 0, 0)
-	elif n == 1:
-		p["sh_f"] = Vector3(-90, 0, -8); p["el_f"] = Vector3(-4, 0, 0); p["spine"] = Vector3(20, 0, 0)
-	else:
-		p["hip_n"] = Vector3(-100, 0, 30); p["kn_n"] = Vector3(0, 0, 0); p["spine"] = Vector3(-20, 0, 0)
-	if super_step >= 7:
-		p["sh_n"] = Vector3(-175, 0, 5); p["el_n"] = Vector3(-5, 0, 0); p["y"] = 0.25
-		p["kn_n"] = Vector3(60, 0, 0); p["kn_f"] = Vector3(20, 0, 0)
-	p["tail"] = 90.0
-	model.tail_energy = 4.0
-	return p
-
-
-func _special_pose_dash(_p0: Dictionary) -> Dictionary:
-	return {"spine": Vector3(40, 0, 0), "head": Vector3(-25, 0, 0),
-		"sh_n": Vector3(-92, 0, 0), "el_n": Vector3(0, 0, 0), "sh_f": Vector3(25, 0, 25), "el_f": Vector3(-40, 0, 0),
-		"hip_n": Vector3(-45, 0, 6), "kn_n": Vector3(60, 0, 0), "hip_f": Vector3(35, 0, 6), "kn_f": Vector3(45, 0, 0),
-		"y": -0.12, "tail": 60.0}

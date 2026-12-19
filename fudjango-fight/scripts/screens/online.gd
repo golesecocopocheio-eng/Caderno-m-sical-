@@ -64,6 +64,7 @@ func _ready() -> void:
 	Net.start_match.connect(_on_start)
 	Net.room_found.connect(_on_room)
 	Net.peer_left.connect(func(): status.text = "O amigo saiu da sala.")
+	Net.version_mismatch.connect(func(): status.text = "Versões diferentes do jogo! Atualizem os dois celulares para a mesma versão e tentem de novo.")
 	# testes automáticos da tela de sala
 	for a in OS.get_cmdline_user_args():
 		if a == "--lobbyhost":
@@ -87,7 +88,7 @@ func _create() -> void:
 	if ip == "":
 		status.text = "Sem Wi-Fi: conecte-se a um Wi-Fi ou ligue o roteador do celular."
 		return
-	if not Net.host(CharDB.CHARS[me].name):
+	if not Net.host(CharDB.get_char(me).name):
 		status.text = "Não consegui criar a sala. Tente de novo."
 		return
 	mode = "host"
@@ -153,7 +154,7 @@ func _on_peer_joined(char_id: String) -> void:
 	var cfg := {"mode": "online", "player": me, "opponent": char_id, "arena": ARENAS[randi() % ARENAS.size()],
 		"weather": "rain" if randf() < 0.25 else "", "difficulty": 1}
 	Game.match_cfg = cfg
-	status.text = "%s entrou! Começando..." % CharDB.CHARS[char_id].name
+	status.text = "%s entrou! Começando..." % CharDB.get_char(char_id).name
 	Net.send_begin(cfg)
 	await get_tree().create_timer(0.4).timeout
 	Game.goto("fight")

@@ -56,9 +56,67 @@
   0.509328947368421
  ],
  "sec": [
-  0.25784709480122325,
-  0.5581583980548694
+  0.31,
+  0.67
  ],
  "body_h": 0.9986842105263158,
- "bottom": 0.9986842105263158
+ "bottom": 0.9986842105263158,
+ "layers": [
+  {
+   "name": "barm",
+   "tex": "fujango_Lbarm.png",
+   "bones": [
+    5,
+    6
+   ],
+   "main": 5
+  },
+  {
+   "name": "tail",
+   "tex": "fujango_Ltail.png",
+   "bones": [
+    13
+   ],
+   "main": 13
+  },
+  {
+   "name": "bleg",
+   "tex": "fujango_Lbleg.png",
+   "bones": [
+    9,
+    10,
+    12
+   ],
+   "main": 9
+  },
+  {
+   "name": "body",
+   "tex": "fujango_Lbody.png",
+   "bones": [
+    0,
+    1,
+    2
+   ],
+   "main": 0
+  },
+  {
+   "name": "fleg",
+   "tex": "fujango_Lfleg.png",
+   "bones": [
+    7,
+    8,
+    11
+   ],
+   "main": 7
+  },
+  {
+   "name": "farm",
+   "tex": "fujango_Lfarm.png",
+   "bones": [
+    3,
+    4
+   ],
+   "main": 3
+  }
+ ]
 }

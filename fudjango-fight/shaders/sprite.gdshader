@@ -10,6 +10,12 @@ uniform sampler2D wtex1 : filter_linear, repeat_disable;   // antebraço frente,
 uniform sampler2D wtex2 : filter_linear, repeat_disable;   // canela frente, coxa trás, canela trás, pé frente
 uniform sampler2D wtex3 : filter_linear, repeat_disable;   // pé trás, partes soltas (rabo, saia, acessórios)
 uniform float rigged = 0.0;
+// desenho em camadas: cada peça (braço, perna, rabo, corpo) só obedece aos seus ossos
+uniform vec4 bmask0 = vec4(1.0);
+uniform vec4 bmask1 = vec4(1.0);
+uniform vec4 bmask2 = vec4(1.0);
+uniform vec2 bmask3 = vec2(1.0);
+uniform int main_bone = 1;
 uniform vec4 bone_m[14];     // matriz 2x2 de cada osso (a, b, c, d)
 uniform vec2 bone_t[14];      // translação de cada osso
 uniform vec2 size = vec2(1.0, 1.9);
@@ -37,10 +43,11 @@ void vertex() {
 		vec4 w1 = textureLod(wtex1, uv, 0.0);
 		vec4 w2 = textureLod(wtex2, uv, 0.0);
 		vec2 w3 = textureLod(wtex3, uv, 0.0).rg;
+		w0 *= bmask0; w1 *= bmask1; w2 *= bmask2; w3 *= bmask3;
 		float tot = w0.x + w0.y + w0.z + w0.w + w1.x + w1.y + w1.z + w1.w + w2.x + w2.y + w2.z + w2.w + w3.x + w3.y;
 		vec2 p = vec2(0.0);
 		if (tot < 0.01) {
-			p = bone(1, q);
+			p = bone(main_bone, q);
 		} else {
 			p = (bone(0, q) * w0.x + bone(1, q) * w0.y + bone(2, q) * w0.z + bone(3, q) * w0.w
 				+ bone(4, q) * w1.x + bone(5, q) * w1.y + bone(6, q) * w1.z + bone(7, q) * w1.w

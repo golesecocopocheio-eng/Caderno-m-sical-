@@ -9,6 +9,7 @@ Saídas em assets/rigs/:
 Uso: python3 tools/make_rigs.py [ids...]   (sem ids = todos os sprites)
 """
 import json, os, re, sys
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
@@ -23,7 +24,24 @@ OVERRIDE = {
     "fujango": {"neck": 0.20, "shoulder": 0.25, "hip": 0.51, "joints": {"fsh": (0.41, 0.24), "fel": (0.30, 0.32), "fhand": (0.24, 0.44),
                            "bsh": (0.66, 0.24), "bel": (0.80, 0.34), "bhand": (0.87, 0.17),
                            "fhip": (0.42, 0.53), "fknee": (0.33, 0.72), "fankle": (0.25, 0.88),
-                           "bhip": (0.62, 0.53), "bknee": (0.77, 0.72), "bankle": (0.82, 0.87)}},
+                           "bhip": (0.62, 0.53), "bknee": (0.77, 0.72), "bankle": (0.82, 0.87)},
+                # recorte em camadas (em % da imagem): cada parte é uma peça separada, o corpo é
+                # preenchido por trás dos membros para não abrir buraco quando eles se mexem
+                "sec": (0.31, 0.67),
+                "polys": {
+                    "farm": [(31, 20), (36, 20), (41, 23), (43, 29), (40, 34), (36, 37), (37, 44), (37, 49), (31, 52), (24, 53),
+                             (16, 53), (13, 48), (17, 42), (20, 37), (21, 32), (26, 26)],
+                    "barm": [(66, 22), (70, 25), (74, 30), (78, 32), (80, 29), (78, 22), (76, 17), (78, 11), (84, 8), (92, 12),
+                             (96, 19), (93, 26), (91, 31), (89, 37), (83, 41), (76, 42), (70, 39), (67, 33)],
+                    "tail": [(0, 50), (6, 50), (13, 51), (18, 55), (16, 59), (11, 60), (8, 63), (10, 67), (16, 69), (23, 69),
+                             (29, 65), (33, 64), (34, 69), (31, 74), (22, 77), (11, 77), (3, 73), (0, 66)],
+                    "fleg": [(41, 54), (51, 56), (54, 63), (51, 71), (45, 78), (43, 83), (37, 84), (33, 86), (31, 92), (31, 100),
+                             (9, 100), (9, 94), (16, 89), (21, 85), (23, 81), (24, 76), (28, 71), (31, 64), (35, 58)],
+                    "body": [(38, 0), (74, 0), (72, 20), (70, 40), (72, 48), (80, 52), (88, 57), (88, 64), (81, 63), (70, 59),
+                             (63, 58), (61, 69), (57, 69), (54, 61), (47, 60), (40, 60), (31, 64), (25, 63), (28, 55), (34, 50),
+                             (36, 40), (33, 20)],
+                    "bleg": [(58, 56), (67, 57), (77, 60), (85, 66), (89, 73), (90, 80), (87, 84), (87, 88), (100, 93), (100, 100),
+                             (76, 100), (76, 90), (77, 85), (74, 82), (69, 78), (62, 72), (56, 66)]}},
     "barolo": {"neck": 0.31, "shoulder": 0.33, "hip": 0.54, "joints": {"fsh": (0.36, 0.31), "fel": (0.27, 0.36), "fhand": (0.21, 0.43),
                           "bsh": (0.66, 0.32), "bel": (0.74, 0.42), "bhand": (0.84, 0.43),
                           "fhip": (0.45, 0.57), "fknee": (0.36, 0.72), "fankle": (0.27, 0.88),
@@ -206,6 +224,8 @@ def rig(id_, face):
         J["sec"] = (cx + side * hw * 0.95, float(np.clip(np.mean(py), hip_y - h * 0.1, hip_y + h * 0.08)))
     else:
         J["sec"] = (cx - fs * hw, hip_y)
+    if "polys" in o:
+        m, J = poly_masks(o, a, J, W, H, h, neck_y, hip_y)
     # objetos presos a um osso (armas, instrumentos): caixas em frações da imagem
     for bone, boxes in o.get("attach", {}).items():
         for (x0, y0, x1, y1) in boxes:
@@ -221,6 +241,8 @@ def rig(id_, face):
     tot = np.maximum(sum(wl), 1e-4)
     wl = [w / tot for w in wl]
     os.makedirs(OUT, exist_ok=True)
+    if "polys" in o:
+        export_layers(id_, im, o, W, H, h)
     rw = max(8, int(round(WRES * W / H)))
     for t in range(4):
         ch = [np.clip(w * 255, 0, 255).astype(np.uint8) for w in wl[t * 4:t * 4 + 4]]
@@ -230,10 +252,100 @@ def rig(id_, face):
             '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://assets/rigs/%s_w%d.png"\n\n[params]\n\ncompress/mode=0\nmipmaps/generate=false\nprocess/fix_alpha_border=false\nprocess/premult_alpha=false\n' % (id_, t))
     piv = {k: [float(v[0]) / W, float(v[1]) / H] for k, v in J.items()}
     piv["body_h"] = h / H; piv["bottom"] = bot / H
+    if "polys" in o:
+        piv["layers"] = [{"name": n, "tex": "%s_L%s.png" % (id_, n), "bones": b, "main": mn} for n, b, mn in LAYERS]
     json.dump(piv, open(os.path.join(OUT, id_ + ".json"), "w"), indent=1)
     for old in (id_ + "_w0.png",):
         pass
     return im, wl, J
+
+
+# camadas, de trás para a frente, e os ossos que cada uma usa (índices de NAMES)
+LAYERS = [("barm", [5, 6], 5), ("tail", [13], 13), ("bleg", [9, 10, 12], 9), ("body", [0, 1, 2], 0),
+          ("fleg", [7, 8, 11], 7), ("farm", [3, 4], 3)]
+# quem fica com o pixel quando dois recortes se sobrepõem
+LAYER_PRIO = ["farm", "barm", "tail", "body", "fleg", "bleg"]
+
+
+def poly_mask(pts, W, H):
+    img = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(img).polygon([(x * W / 100.0, y * H / 100.0) for x, y in pts], fill=255)
+    return np.array(img) > 127
+
+
+def layer_owner(o, a, W, H):
+    own = {}
+    taken = np.zeros((H, W), bool)
+    for k in LAYER_PRIO:
+        mk = poly_mask(o["polys"][k], W, H) & a & ~taken
+        own[k] = mk; taken |= mk
+    # sobras (pontas de garra, beiradas) vão para a peça mais próxima
+    left = a & ~taken
+    if left.any():
+        ks = list(own)
+        d = np.stack([cv2.distanceTransform((~own[k]).astype(np.uint8), cv2.DIST_L2, 5) for k in ks])
+        near = np.argmin(d, 0)
+        for i, k in enumerate(ks):
+            own[k] = own[k] | (left & (near == i))
+    return own
+
+
+def poly_masks(o, a, J, W, H, h, neck_y, hip_y):
+    """Máscaras dos ossos a partir do recorte manual (uma peça por membro)."""
+    yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    own = layer_owner(o, a, W, H)
+    m = {k: np.zeros((H, W), bool) for k in NAMES}
+    for s in ("f", "b"):
+        arm = own[s + "arm"]
+        d1 = seg_dist(xx, yy, J[s + "sh"], J[s + "el"]); d2 = seg_dist(xx, yy, J[s + "el"], J[s + "hand"])
+        m[s + "ua"] = arm & (d1 < d2); m[s + "fa"] = arm & (d1 >= d2)
+        leg = own[s + "leg"]
+        d1 = seg_dist(xx, yy, J[s + "hip"], J[s + "knee"]); d2 = seg_dist(xx, yy, J[s + "knee"], J[s + "ankle"])
+        foot = leg & (yy > J[s + "ankle"][1] - h * 0.015)
+        m[s + "foot"] = foot
+        m[s + "th"] = leg & ~foot & (d1 < d2); m[s + "sh"] = leg & ~foot & (d1 >= d2)
+    m["sec"] = own["tail"]
+    body = own["body"]
+    m["head"] = body & (yy < neck_y)
+    m["torso"] = body & (yy >= neck_y) & (yy < hip_y - h * 0.06)
+    m["hips"] = body & (yy >= hip_y - h * 0.06)
+    if "sec" in o:
+        J["sec"] = (o["sec"][0] * W, o["sec"][1] * H)
+    return m, J
+
+
+def export_layers(id_, im, o, W, H, h):
+    """Uma imagem por peça. O corpo ganha um preenchimento por baixo dos membros."""
+    arr = np.array(im)
+    a = arr[..., 3] > 60
+    own = layer_owner(o, a, W, H)
+    out = []
+    for name, bones, main in LAYERS:
+        mk = own[name]
+        if name == "body":
+            # pinta (inpaint) o que estava escondido atrás dos braços, pernas e rabo, perto do corpo
+            reach = int(h * 0.05)
+            dist = cv2.distanceTransform((~mk).astype(np.uint8), cv2.DIST_L2, 5)
+            # só dentro do contorno do corpo (não cria mancha onde o braço estava no ar)
+            core = cv2.dilate(poly_mask(o["polys"]["body"], W, H).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+            fill = a & ~mk & (dist <= reach) & core
+            hole = fill.astype(np.uint8) * 255
+            rgb = cv2.inpaint(np.ascontiguousarray(arr[..., :3]), hole, 9, cv2.INPAINT_TELEA)
+            layer = arr.copy()
+            layer[..., :3] = np.where(fill[..., None], rgb, arr[..., :3])
+            # o preenchimento some aos poucos na borda (não vira um recorte duro)
+            fa = np.clip((reach - dist) / (reach * 0.35), 0, 1)
+            alpha = np.where(mk, arr[..., 3] / 255.0, np.where(fill, fa, 0.0))
+        else:
+            layer = arr.copy()
+            soft = cv2.GaussianBlur(cv2.dilate(mk.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
+            alpha = soft * arr[..., 3] / 255.0
+        layer[..., 3] = np.clip(alpha * 255, 0, 255).astype(np.uint8)
+        # cor nas bordas transparentes = cor vizinha (sem halo escuro no filtro linear)
+        fn = "%s_L%s.png" % (id_, name)
+        Image.fromarray(layer, "RGBA").save(os.path.join(OUT, fn))
+        out.append({"name": name, "tex": fn, "bones": bones, "main": main})
+    return out
 
 
 def debug_sheet(items, path, tw=190, th=300):

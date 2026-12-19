@@ -36,6 +36,7 @@ var is_sprite := false
 var body: Node3D
 var quad: MeshInstance3D
 var smat: ShaderMaterial
+var layer_mats: Array[ShaderMaterial] = []   # desenho em camadas (uma peça por membro)
 var shadow: MeshInstance3D
 var art_face := 1
 var sprite_h := 1.85
@@ -194,6 +195,8 @@ func _load_rig(id: String) -> void:
 		smat.set_shader_parameter("wtex%d" % i, load("res://assets/rigs/%s_w%d.png" % [id, i]))
 	smat.set_shader_parameter("rigged", 1.0)
 	rigged = true
+	if data.has("layers"):
+		_build_layers(data["layers"], id)
 	rig_style = CombatData.style_id(id)
 	sings = Powers.get_for(id).get("sing", false)
 	mset = MOVESET.get(id, {"stance": 0.05, "lean": 4.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "flex", "d": "slump"})
@@ -209,6 +212,49 @@ func _load_rig(id: String) -> void:
 	for k in ["f", "b"]:
 		feet[k] = {"planted": NAN, "from": 0.0, "to": 0.0, "t": 0.0, "stepping": false}
 	_apply_rig()
+
+
+## Troca o plano único por várias peças empilhadas: braço de trás, rabo, perna de trás,
+## corpo, perna da frente, braço da frente. Cada peça gira inteira com o seu osso, então
+## não estica nem rasga; o corpo tem o desenho preenchido por baixo dos membros.
+func _build_layers(layers: Array, id: String) -> void:
+	var qm := PlaneMesh.new(); qm.orientation = PlaneMesh.FACE_Z
+	qm.size = Vector2(sprite_w, sprite_h); qm.center_offset = Vector3(0, sprite_h * 0.5, 0)
+	qm.subdivide_width = 40; qm.subdivide_depth = 72
+	quad.visible = false
+	var i := 0
+	for L in layers:
+		var tp := "res://assets/rigs/%s" % String(L["tex"])
+		if not ResourceLoader.exists(tp):
+			continue
+		var mat: ShaderMaterial = smat.duplicate()
+		mat.set_shader_parameter("tex", load(tp))
+		var on := []
+		on.resize(14); on.fill(0.0)
+		for b in L["bones"]:
+			on[int(b)] = 1.0
+		mat.set_shader_parameter("bmask0", Vector4(on[0], on[1], on[2], on[3]))
+		mat.set_shader_parameter("bmask1", Vector4(on[4], on[5], on[6], on[7]))
+		mat.set_shader_parameter("bmask2", Vector4(on[8], on[9], on[10], on[11]))
+		mat.set_shader_parameter("bmask3", Vector2(on[12], on[13]))
+		mat.set_shader_parameter("main_bone", int(L["main"]))
+		mat.render_priority = i
+		var mi := MeshInstance3D.new(); mi.name = "peca_" + String(L["name"])
+		mi.mesh = qm; mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position.z = 0.004 * i
+		body.add_child(mi)
+		layer_mats.append(mat)
+		i += 1
+	if layer_mats.is_empty():
+		quad.visible = true
+
+
+## Muda um parâmetro do desenho em todas as peças.
+func _sp(nm: String, v) -> void:
+	smat.set_shader_parameter(nm, v)
+	for lm in layer_mats:
+		lm.set_shader_parameter(nm, v)
 
 
 static func _rot_about(p: Vector2, ang_rad: float) -> Transform2D:
@@ -397,8 +443,8 @@ func _apply_rig(f = null) -> void:
 		var t2: Transform2D = b
 		ms.append(Vector4(t2.x.x, t2.y.x, t2.x.y, t2.y.y))
 		ts.append(t2.origin)
-	smat.set_shader_parameter("bone_m", ms)
-	smat.set_shader_parameter("bone_t", ts)
+	_sp("bone_m", ms)
+	_sp("bone_t", ts)
 
 
 # ---- personalidade de movimento de cada lutador
@@ -1043,12 +1089,12 @@ func sprite_update(f, dt: float) -> void:
 	body.scale = Vector3(spv.sx, spv.sy, 1.0)
 	body.position = Vector3(spv.ox * fac, spv.oy, 0)
 	body.rotation_degrees = Vector3(0, 0, -spv.rot * fac)
-	smat.set_shader_parameter("shear", spv.shear * fac)
+	_sp("shear", spv.shear * fac)
 	flip_now = f.facing != art_face
-	smat.set_shader_parameter("flip", 1.0 if flip_now else 0.0)
-	smat.set_shader_parameter("alpha_mul", spv.alpha)
+	_sp("flip", 1.0 if flip_now else 0.0)
+	_sp("alpha_mul", spv.alpha)
 	var tn: float = spv.tint
-	smat.set_shader_parameter("tint", Vector3(tn, tn, tn))
+	_sp("tint", Vector3(tn, tn, tn))
 	if shadow:
 		var hgt: float = f.pos.y
 		shadow.scale = Vector3.ONE * clampf(1.0 - hgt * 0.35, 0.4, 1.0) * (1.6 if st == "knockdown" and f.on_ground() else 1.0)
@@ -2069,8 +2115,8 @@ func set_flash(v: float, col := Color.WHITE) -> void:
 		return
 	flash_amount = v
 	if smat:
-		smat.set_shader_parameter("flash", v)
-		smat.set_shader_parameter("flash_color", Vector3(col.r, col.g, col.b))
+		_sp("flash", v)
+		_sp("flash_color", Vector3(col.r, col.g, col.b))
 	if hd and flash_overlay:
 		flash_overlay.set_shader_parameter("flash", v)
 		flash_overlay.set_shader_parameter("flash_color", Vector3(col.r, col.g, col.b))

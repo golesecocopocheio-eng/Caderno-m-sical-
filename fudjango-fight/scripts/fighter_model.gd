@@ -565,7 +565,11 @@ func _update_secondary(f, st: String, t: float, dt: float) -> void:
 func _strike(ph: float) -> float:
 	# curva de golpe: preparação (negativo) -> execução/impacto (1) -> recuperação
 	if ph < 1.0: return -0.45 * sin(ph * PI * 0.5)
-	if ph < 2.0: return 1.0
+	if ph < 2.0:
+		# execução: sai rápido e desacelera (ease-out), passa um pouco do ponto e assenta (overshoot)
+		var x := ph - 1.0
+		var e := 1.0 - pow(1.0 - minf(x / 0.35, 1.0), 3.0)
+		return e + 0.08 * sin(minf(x / 0.7, 1.0) * PI)
 	var r := clampf(ph - 2.0, 0, 1)
 	return 1.0 - r * r * (3.0 - 2.0 * r)
 
@@ -605,7 +609,8 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var spdk := clampf(absf(f.vel.x) / (6.4 if f.running else 3.0), 0.0, 1.0)
 			g.lean = (12.0 if f.running else 5.0) * mv * spdk
 			var ph := t * (16.0 if f.running else 10.0)
-			g.chest = -(3.0 + 6.0 * float(mset.get("swag", 0.4))) * sin(ph - 0.6) * spdk   # tronco contra a pelve, um pouco atrasado
+			g.chest = -(3.0 + 6.0 * float(mset.get("swag", 0.4))) * sin(ph - 0.6) * spdk
+			g.hx += 0.02 * hs * sin(ph * 0.5 * 2.0 + 1.2) * spdk * mv   # peso passa de um pé para o outro   # tronco contra a pelve, um pouco atrasado
 			g.hip = (4.0 + 10.0 * float(mset.get("swag", 0.4))) * sin(t * (16.0 if f.running else 10.0))   # quadril gira com o passo (gingado próprio)
 			g.hy -= float(mset.get("stance", 0.05)) * hs * 0.6
 			var sw := sin(t * (16.0 if f.running else 10.0))

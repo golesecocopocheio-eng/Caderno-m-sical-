@@ -435,12 +435,33 @@ func _start_attack(nm: String, air := false) -> void:
 	cur_atk = CombatData.mod_attack(cd, ATK[nm]) if not cd.is_empty() else ATK[nm]
 	hits_done = 0
 	set_state("attack")
+	rm_prev = 0.0
 	if not air:
-		vel.x = facing * 0.8
+		vel.x = 0.0   # o avanço do golpe vem do root motion (curva própria de cada golpe)
 	Sfx.play("whoosh", 1.2 + randf() * 0.3, 0.6)
 
 
+## root motion: quanto cada golpe avança o corpo (metros), distribuído por uma curva suave
+const ADVANCE := {"p1": 0.08, "p2": 0.16, "hp": 0.34, "cp": 0.04, "k1": 0.14, "k2": 0.3, "lk": 0.1,
+	"el": 0.12, "kn": 0.22}
+var rm_prev := 0.0
+
+
+func _root_motion() -> void:
+	if not on_ground() or not ADVANCE.has(cur_name):
+		return
+	# avança durante a preparação final e o golpe; desacelera até parar (ease in/out)
+	var x := clampf((_phase() - 0.55) / 1.1, 0.0, 1.0)
+	var e := x * x * (3.0 - 2.0 * x)
+	var d: float = float(ADVANCE[cur_name]) * speed_mul * (e - rm_prev)
+	rm_prev = e
+	if opponent != null and absf(opponent.pos.x - pos.x) < (model.body_radius() + opponent.model.body_radius()) + 0.02 and signf(opponent.pos.x - pos.x) == float(facing):
+		return   # já encostado: não atravessa o adversário
+	pos.x += d * facing
+
+
 func _attack_update(dt: float) -> void:
+	_root_motion()
 	var a := cur_atk
 	if state_t >= a.startup and state_t - dt < a.startup:
 		stat_try += 1

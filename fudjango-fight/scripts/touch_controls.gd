@@ -10,6 +10,7 @@ var stick_center := Vector2.ZERO
 var stick_radius := 105.0
 var stick_touch := -1
 var stick_vec := Vector2.ZERO
+var stick_origin := Vector2.ZERO   # centro atual (onde o dedo encostou)
 var buttons := {}          # nome -> {pos, r, label, color}
 var btn_touch := {}        # touch index -> nome
 var held := {}             # nome -> bool
@@ -247,6 +248,9 @@ func _touch_down(idx: int, p: Vector2) -> void:
 	elif side == 1: stick_zone = p.x > stick_center.x - stick_radius * 1.4
 	if stick_zone and stick_touch == -1:
 		stick_touch = idx
+		# o centro do direcional vai para onde o dedo encostou (não anda sozinho para o lado errado)
+		# dentro do círculo: vale a seta tocada; fora dele: o direcional nasce embaixo do dedo
+		stick_origin = stick_center if p.distance_to(stick_center) <= stick_radius else p
 		_stick_move(p)
 
 
@@ -254,6 +258,7 @@ func _touch_up(idx: int) -> void:
 	if idx == stick_touch:
 		stick_touch = -1
 		stick_vec = Vector2.ZERO
+		stick_origin = stick_center
 		queue_redraw()
 	if btn_touch.has(idx):
 		held[btn_touch[idx]] = false
@@ -262,7 +267,11 @@ func _touch_up(idx: int) -> void:
 
 
 func _stick_move(p: Vector2) -> void:
-	var d := p - stick_center
+	var d := p - stick_origin
+	# se o dedo for longe demais, o centro acompanha (como um controle de verdade)
+	if d.length() > stick_radius * 1.15:
+		stick_origin = p - d.normalized() * stick_radius * 1.15
+		d = p - stick_origin
 	var v := d / stick_radius
 	if v.length() > 1.0:
 		v = v.normalized()
@@ -278,17 +287,18 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	# direcional
-	draw_circle(stick_center, stick_radius, Color(0, 0, 0, 0.28))
-	draw_arc(stick_center, stick_radius, 0, TAU, 48, Color(1, 1, 1, 0.45), 3.0, true)
+	var sc := stick_origin if stick_touch != -1 else stick_center
+	draw_circle(sc, stick_radius, Color(0, 0, 0, 0.28))
+	draw_arc(sc, stick_radius, 0, TAU, 48, Color(1, 1, 1, 0.45), 3.0, true)
 	for i in 8:
 		var a := i * PI / 4.0
 		var dirv := Vector2(cos(a), sin(a))
-		var tip := stick_center + dirv * stick_radius * 0.82
+		var tip := sc + dirv * stick_radius * 0.82
 		var sz := 12.0 if i % 2 == 0 else 8.0
 		var side2 := dirv.orthogonal() * sz
 		var tl := 20.0 if i % 2 == 0 else 14.0
 		draw_colored_polygon(PackedVector2Array([tip, tip - dirv * tl + side2, tip - dirv * tl - side2]), Color(1, 1, 1, 0.5 if i % 2 == 0 else 0.35))
-	var knob := stick_center + stick_vec * stick_radius * 0.6
+	var knob := sc + stick_vec * stick_radius * 0.6
 	draw_circle(knob, stick_radius * 0.42, Color(1, 1, 1, 0.35))
 	draw_arc(knob, stick_radius * 0.42, 0, TAU, 32, Color(1, 1, 1, 0.7), 3.0, true)
 	# botões

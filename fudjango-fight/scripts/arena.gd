@@ -36,7 +36,22 @@ const THEMES := {
 		"sand_a": Color(0.9, 0.55, 0.3), "sand_b": Color(0.75, 0.42, 0.22), "path": Color(0.95, 0.65, 0.4)},
 	"palco": {"name": "Palco do Rock", "sky_top": Color(0.02, 0.02, 0.05), "horizon": Color(0.2, 0.05, 0.2), "fog": Color(0.12, 0.05, 0.15), "fog_d": 0.015, "sun": Color(0.8, 0.6, 1.0), "sun_e": 0.7, "amb": 0.6,
 		"sand_a": Color(0.18, 0.16, 0.2), "sand_b": Color(0.12, 0.1, 0.14), "path": Color(0.25, 0.22, 0.28)},
+	"china": {"name": "China Antiga", "painted": true, "sky_top": Color(0.23, 0.17, 0.42), "horizon": Color(1.0, 0.7, 0.42), "fog": Color(0.9, 0.65, 0.5), "fog_d": 0.0, "sun": Color(1.0, 0.85, 0.7), "sun_e": 1.15, "amb": 0.8,
+		"sand_a": Color(0.64, 0.5, 0.36), "sand_b": Color(0.52, 0.4, 0.28), "path": Color(0.72, 0.6, 0.46)},
+	"japao": {"name": "Japão Feudal", "painted": true, "sky_top": Color(0.18, 0.25, 0.48), "horizon": Color(1.0, 0.8, 0.63), "fog": Color(0.9, 0.7, 0.65), "fog_d": 0.0, "sun": Color(1.0, 0.85, 0.8), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.56, 0.45, 0.32), "sand_b": Color(0.45, 0.36, 0.25), "path": Color(0.66, 0.56, 0.42)},
+	"brasil": {"name": "Brasil Colonial", "painted": true, "sky_top": Color(0.16, 0.47, 0.82), "horizon": Color(0.85, 0.94, 1.0), "fog": Color(0.85, 0.92, 1.0), "fog_d": 0.0, "sun": Color(1.0, 0.97, 0.88), "sun_e": 1.3, "amb": 0.9,
+		"sand_a": Color(0.72, 0.6, 0.45), "sand_b": Color(0.6, 0.48, 0.35), "path": Color(0.78, 0.68, 0.52)},
+	"eua": {"name": "Velho Oeste (EUA)", "painted": true, "sky_top": Color(0.23, 0.23, 0.54), "horizon": Color(1.0, 0.75, 0.38), "fog": Color(1.0, 0.7, 0.45), "fog_d": 0.0, "sun": Color(1.0, 0.82, 0.6), "sun_e": 1.25, "amb": 0.8,
+		"sand_a": Color(0.82, 0.58, 0.34), "sand_b": Color(0.7, 0.46, 0.26), "path": Color(0.88, 0.68, 0.44)},
+	"canada": {"name": "Canadá Selvagem", "painted": true, "sky_top": Color(0.05, 0.1, 0.23), "horizon": Color(0.66, 0.78, 0.91), "fog": Color(0.7, 0.8, 0.92), "fog_d": 0.0, "sun": Color(0.8, 0.88, 1.0), "sun_e": 1.0, "amb": 1.0,
+		"sand_a": Color(0.88, 0.92, 0.96), "sand_b": Color(0.76, 0.82, 0.9), "path": Color(0.82, 0.86, 0.92)},
+	"alemanha": {"name": "Alemanha Medieval", "painted": true, "sky_top": Color(0.23, 0.35, 0.6), "horizon": Color(0.94, 0.88, 0.75), "fog": Color(0.85, 0.85, 0.85), "fog_d": 0.0, "sun": Color(1.0, 0.95, 0.85), "sun_e": 1.2, "amb": 0.85,
+		"sand_a": Color(0.6, 0.54, 0.44), "sand_b": Color(0.48, 0.43, 0.35), "path": Color(0.68, 0.62, 0.5)},
 }
+## lutas pelo mundo (cenários pintados, épocas antigas)
+const WORLD := ["china", "japao", "brasil", "eua", "canada", "alemanha"]
+const ALL := ["china", "japao", "brasil", "eua", "canada", "alemanha", "sertao", "praia", "selva", "submarino", "noite", "nuvens", "deserto", "palco", "torre"]
 
 var theme := "sertao"
 var bubbles: Array[Node3D] = []
@@ -59,6 +74,9 @@ func build(shadows := true, th := "sertao", wx := "auto") -> void:
 	_ground()
 	if weather == "rain":
 		_rain()
+	if THEMES[theme].get("painted", false):
+		_painted()
+		return
 	match theme:
 		"sertao":
 			_mountains(); _houses(); _church(); _cacti(); _flags(); _windmill(); _crowd(); _props(); _dust(); _tumbleweed()
@@ -154,6 +172,24 @@ func _environment(shadows: bool) -> void:
 	rim.shadow_enabled = false
 	rim.light_cull_mask = 2  # só afeta a camada dos personagens
 	add_child(rim)
+
+
+## cenário pintado em 2D: fundo (céu e montanhas) bem longe e construções no meio (parallax com a câmera)
+func _painted() -> void:
+	for layer in [["far", Vector3(0, 15.75, -52), Vector2(140, 52.5)], ["mid", Vector3(0, 6.4, -21), Vector2(41, 12.8)]]:
+		var path := "res://assets/arenas/%s_%s.png" % [theme, layer[0]]
+		if not ResourceLoader.exists(path):
+			continue
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_texture = load(path)
+		m.disable_fog = true
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if layer[0] == "mid":
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+		var q := QuadMesh.new(); q.size = layer[2]
+		var mi := add(q, m, layer[1])
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _ground() -> void:

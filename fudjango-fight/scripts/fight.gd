@@ -312,10 +312,11 @@ func _read_input_into(i: Fighter.FInput, tc: TouchControls, energy: float) -> vo
 	i.clear_presses()
 	var d := tc.direction()
 	i.x = 0
-	if d.x > 0.35: i.x = 1
-	elif d.x < -0.35: i.x = -1
-	i.down = d.y > 0.5
-	var up := d.y < -0.6
+	# 8 direções por ângulo: frente/trás com folga; pular e agachar só com empurrão claro para cima/baixo
+	var up := d.length() > 0.45 and d.y < -0.55 and absf(d.x) < absf(d.y) * 1.6
+	i.down = d.length() > 0.45 and d.y > 0.55 and absf(d.x) < absf(d.y) * 1.6
+	if d.x > 0.3: i.x = 1
+	elif d.x < -0.3: i.x = -1
 	i.up = up
 	i.jump = (up and not tc.last_jump_stick) or tc.was_pressed("jump")
 	tc.last_jump_stick = up
@@ -442,10 +443,11 @@ func _read_from(f: Fighter, tc: TouchControls) -> void:
 	i.clear_presses()
 	var d := tc.direction()
 	i.x = 0
-	if d.x > 0.35: i.x = 1
-	elif d.x < -0.35: i.x = -1
-	i.down = d.y > 0.5
-	var up := d.y < -0.6
+	# 8 direções por ângulo: frente/trás com folga; pular e agachar só com empurrão claro para cima/baixo
+	var up := d.length() > 0.45 and d.y < -0.55 and absf(d.x) < absf(d.y) * 1.6
+	i.down = d.length() > 0.45 and d.y > 0.55 and absf(d.x) < absf(d.y) * 1.6
+	if d.x > 0.3: i.x = 1
+	elif d.x < -0.3: i.x = -1
 	i.up = up
 	i.jump = (up and not tc.last_jump_stick) or tc.was_pressed("jump")
 	tc.last_jump_stick = up
@@ -1062,7 +1064,7 @@ func _show_result() -> void:
 				next_action = func():
 					Game.match_cfg.arcade_stage = st
 					Game.match_cfg.opponent = ladder[st]
-					Game.match_cfg.arena = ["sertao", "praia", "selva", "submarino", "noite", "nuvens", "deserto", "palco", "torre"][(st + int(cfg.get("arena_seed", 0))) % 9]
+					Game.match_cfg.arena = Arena.WORLD[(st + int(cfg.get("arena_seed", 0))) % Arena.WORLD.size()]
 					Game.match_cfg.difficulty = mini(2, int(Game.settings.difficulty) + (1 if st >= ladder.size() - 2 else 0))
 					Game.goto("fight")
 			else:

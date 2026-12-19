@@ -14,7 +14,7 @@ var join_t := -1.0
 var mode := ""   # "", "host", "join"
 var right: VBoxContainer
 
-const ARENAS := ["sertao", "praia", "selva", "submarino", "noite", "nuvens", "deserto", "palco", "torre"]
+const ARENAS := Arena.ALL
 
 
 func _ready() -> void:

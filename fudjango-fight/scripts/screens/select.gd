@@ -12,7 +12,7 @@ var opp_btns := {}
 var arena_btns := {}
 var diff_btns := []
 var info: Label
-const ARENAS := [["sertao", "Vila do Sertão"], ["praia", "Praia Tropical"], ["submarino", "Reino Submarino"], ["nuvens", "Ilha das Nuvens"], ["torre", "Torre do Rato Neon"], ["selva", "Selva Encantada"], ["noite", "Arraial de São João"], ["deserto", "Deserto dos Mandacarus"], ["palco", "Palco do Rock"]]
+const ARENAS := [["china", "China Antiga"], ["japao", "Japão Feudal"], ["brasil", "Brasil Colonial"], ["eua", "Velho Oeste (EUA)"], ["canada", "Canadá Selvagem"], ["alemanha", "Alemanha Medieval"], ["sertao", "Vila do Sertão"], ["praia", "Praia Tropical"], ["submarino", "Reino Submarino"], ["nuvens", "Ilha das Nuvens"], ["torre", "Torre do Rato Neon"], ["selva", "Selva Encantada"], ["noite", "Arraial de São João"], ["deserto", "Deserto dos Mandacarus"], ["palco", "Palco do Rock"]]
 
 
 func _ready() -> void:

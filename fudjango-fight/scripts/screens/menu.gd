@@ -78,7 +78,7 @@ func _tournament() -> void:
 	c.mode = "tournament"; c.player = "fujango"
 	c.ladder = pool.slice(0, 3)
 	c.arcade_stage = 0; c.opponent = c.ladder[0]
-	c.arena_seed = randi() % 9
-	c.arena = ["sertao", "praia", "selva", "submarino", "noite", "nuvens", "deserto", "palco", "torre"][c.arena_seed]
+	c.arena_seed = randi() % Arena.WORLD.size()
+	c.arena = Arena.WORLD[c.arena_seed]
 	c.difficulty = Game.settings.difficulty
 	Game.goto("fight")

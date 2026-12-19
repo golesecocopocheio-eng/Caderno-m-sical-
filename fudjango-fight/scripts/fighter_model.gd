@@ -274,7 +274,7 @@ func _update_feet(f, st: String, dt: float) -> void:
 	var lead := _lead(f)
 	for k in ["f", "b"]:
 		var ft: Dictionary = feet[k]
-		var rest_w: float = f.pos.x + rpiv[k + "ankle"].x * img2w
+		var rest_w: float = f.pos.x + _rest_x(k) * img2w
 		if not on_ground or is_nan(float(ft.planted)):
 			ft.planted = rest_w; ft.stepping = false
 			continue
@@ -287,28 +287,35 @@ func _update_feet(f, st: String, dt: float) -> void:
 	if not on_ground:
 		return
 	var moving := absf(f.vel.x) > 0.3
-	var lim: float = float(pers.stride) * (0.45 if moving else 0.3)
+	var lim: float = float(pers.stride) * (0.22 if moving else 0.3)
 	if st == "crouch": lim *= 0.5
 	# escolhe o pé mais "atrasado" para dar o passo (um de cada vez)
 	var worst := ""; var werr := 0.0
 	for k in ["f", "b"]:
 		var ft: Dictionary = feet[k]
 		if ft.stepping: return
-		var rest_w: float = f.pos.x + rpiv[k + "ankle"].x * img2w
+		var rest_w: float = f.pos.x + _rest_x(k) * img2w
 		var err := absf(float(ft.planted) - (rest_w + lead * 0.3))
 		if err > lim and err > werr:
 			worst = k; werr = err
 	if worst != "":
 		var ft: Dictionary = feet[worst]
-		var rest_w: float = f.pos.x + rpiv[worst + "ankle"].x * img2w
+		var rest_w: float = f.pos.x + _rest_x(worst) * img2w
 		ft.from = ft.planted; ft.to = rest_w + lead; ft.t = 0.0; ft.stepping = true
+
+
+## base mais fechada que o pôster (pernas abertas do desenho ficam numa postura natural)
+const STANCE := 0.55
+func _rest_x(k: String) -> float:
+	var c: float = (rpiv.fhip.x + rpiv.bhip.x) * 0.5
+	return c + (float(rpiv[k + "ankle"].x) - c) * STANCE
 
 
 func _foot_target(f, k: String) -> Vector2:
 	var ft: Dictionary = feet[k]
 	var ank: Vector2 = rpiv[k + "ankle"]
 	if is_nan(float(ft.planted)):
-		return ank
+		return Vector2(_rest_x(k), ank.y)
 	var wx: float = ft.planted
 	var lift := 0.0
 	if ft.stepping:

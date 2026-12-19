@@ -4,7 +4,7 @@ class_name Powers
 ##         ground (rasteiro pelo chão), spread (3 de uma vez), wave (ondulando), beam (raio rápido)
 
 const P := {
-	"fujango":   {"shape": "paw", "color": Color(1.0, 0.55, 0.1), "motion": "straight"},
+	"fujango":   {"shape": "slashes", "color": Color(1.0, 0.6, 0.12), "motion": "straight"},
 	"curumim":   {"shape": "note", "color": Color(1.0, 0.85, 0.2), "motion": "wave", "sing": true},
 	"ze":        {"shape": "paint", "color": Color(0.3, 0.6, 1.0), "motion": "spread"},
 	"gastao":    {"shape": "bolt", "color": Color(0.5, 1.0, 0.3), "motion": "beam"},
@@ -66,6 +66,12 @@ static func build(shape: String, c: Color, facing: int) -> Node3D:
 	var m := _mat(c)
 	var fz := float(facing)
 	match shape:
+		"slashes":
+			# cortes de energia na diagonal: três garras de luz inclinadas
+			for k in 3:
+				var bl := BoxMesh.new(); bl.size = Vector3(0.07, 0.75 - absf(k - 1) * 0.15, 0.03)
+				_add(n, bl, _mat(c, 2.6), Vector3((k - 1) * 0.14 * fz, (k - 1) * 0.03, 0), Vector3(0, 0, -38 * fz))
+				_add(n, _sphere(0.05), _mat(Color(1, 1, 0.9), 3.0), Vector3((k - 1) * 0.14 * fz + 0.22 * fz, 0.28, 0))
 		"paw":
 			_add(n, _sphere(0.26), m)
 			for k in 4:

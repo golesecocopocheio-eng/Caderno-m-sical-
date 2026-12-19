@@ -34,10 +34,17 @@ const KITS := {
 	"fujango": {
 		"n": [["Arranhão Ligeiro", {"spd": 0.85, "fx": "slash"}], ["Patada Dupla", {"hits": 2, "fx": "slash"}],
 			["Chute de Bota", {"lunge": 0.12, "fx": "spark"}], ["Rabo Chicote", {"launch": true, "reach": 0.2, "fx": "slash"}]],
-		"sig": {"kind": "dash", "name": "Investida do Cangaceiro", "mech": "multi", "hits": 3, "fx": "slash"},
+		# Fudjango Claw Power: investida felina com três cortes, cortes de energia na diagonal,
+		# garras cruzadas e explosão final de energia no supremo
+		"sig": {"kind": "dash", "name": "Investida Felina", "mech": "multi", "hits": 3, "fx": "slash"},
+		"spc": {"spin": {"name": "Garras Cruzadas", "mech": "cross", "fx": "cross"}},
+		"names": {"projectile": "Cortes de Energia", "spin": "Garras Cruzadas", "dash": "Investida Felina"},
+		"claw_trail": true, "react": true,
 		"def": {"name": "Sete Vidas", "type": "evade"},
-		"tr": {"name": "Gato Guerreiro", "aura": "claws", "col": Color(1.0, 0.5, 0.08), "scale": 1.12, "spd": 1.25, "dmg": 1.15, "pose": "low", "sp": "Garras Gigantes"},
-		"ult": {"name": "Fúria de Fudjango", "fx": "slash", "finish": "launch"},
+		"tr": {"name": "Gato Guerreiro", "aura": "claws", "col": Color(1.0, 0.62, 0.08), "scale": 1.12, "spd": 1.25, "dmg": 1.15, "pose": "low", "sp": "Garras Gigantes"},
+		# 2º nível (TRF de novo, já transformado): energia branca e listras cinza e pretas
+		"tr2": {"name": "Fudjango Supremo", "aura": "claws", "col": Color(0.92, 0.95, 1.0), "scale": 1.16, "spd": 1.4, "dmg": 1.35, "pose": "low", "sp": "Garras Supremas", "stripes": 1.0},
+		"ult": {"name": "Fúria de Fudjango", "fx": "cross", "finish": "explode"},
 		"combo": {"seq": ["punch", "punch", "kick_h"], "name": "Miado Relâmpago"},
 		"win": {"pose": "spin", "fx": "slash"}},
 	"leo": {
@@ -337,6 +344,8 @@ static func special_name(id: String, kind: String, transformed := false) -> Stri
 	var k := kit(id)
 	if transformed and not k.is_empty() and kind == String(k.sig.kind):
 		return String(k.tr.sp)
+	if not k.is_empty() and k.has("spc") and k.spc.has(kind) and k.spc[kind].has("name"):
+		return String(k.spc[kind].name)
 	if not k.is_empty() and k.has("names") and k.names.has(kind):
 		return String(k.names[kind])
 	if not k.is_empty() and kind == String(k.sig.kind):
@@ -392,6 +401,10 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 		return a
 	var sig: Dictionary = k.sig
 	a["fx"] = String(sig.get("fx", "spark"))
+	if k.has("spc") and k.spc.has(kind):
+		var sp: Dictionary = k.spc[kind]
+		if sp.has("mech"): a["mech"] = String(sp.mech)
+		if sp.has("fx"): a["fx"] = String(sp.fx)
 	if kind == String(sig.kind):
 		a["mech"] = String(sig.get("mech", ""))
 		if sig.has("hits"):

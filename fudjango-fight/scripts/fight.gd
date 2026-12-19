@@ -471,8 +471,8 @@ func _read_from(f: Fighter, tc: TouchControls) -> void:
 	i.super_ = tc.was_pressed("ult")
 	i.transform = tc.was_pressed("tr")
 	tc.furia_ready = f.energy >= Fighter.MAX_EN
-	tc.tr_ready = f.energy >= ClanSuperPowerSystem.TR_COST and not f.transformed
-	tc.tr_active = f.transformed
+	tc.tr_ready = f.energy >= ClanSuperPowerSystem.TR_COST and (not f.transformed or (f.kit.has("tr2") and not f.supreme))
+	tc.tr_active = f.transformed and not tc.tr_ready
 
 
 func _separate() -> void:
@@ -657,7 +657,7 @@ func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dicti
 func _on_special(f: Fighter, kind: String) -> void:
 	if net_host:
 		Net.send_event(["special", _fi(f), kind])
-	var nm: String = ClanSuperPowerSystem.special_name(f.char_id, kind, f.transformed)
+	var nm: String = String(f.cur_atk.get("name", "")) if f.cur_atk.has("name") else ClanSuperPowerSystem.special_name(f.char_id, kind, f.transformed)
 	_popup(nm.to_upper(), f.data.color.lightened(0.3))
 	if kind != "super" and not sim_mode:
 		slow = 0.4; slow_t = 0.32          # câmera lenta no início do especial
@@ -679,6 +679,13 @@ func _on_super_hit(f: Fighter, n: int, point: Vector3) -> void:
 	var ucol := ClanSuperPowerSystem.color(f.char_id)
 	_spark(point, ucol if n % 2 == 0 else Color(1, 0.55, 0.1), 1.6 if n < 6 else 2.6)
 	_power_burst(point, ucol, String(uk.get("fx", "spark")), 1.3 if n < 6 else 2.4, f.facing)
+	if n == 6 and f.kit.get("claw_trail", false):
+		# explosão final de energia do Fudjango
+		var ecol := Color(0.95, 0.97, 1.0) if f.supreme else Color(1.0, 0.7, 0.2)
+		for k in 3:
+			get_tree().create_timer(k * 0.08).timeout.connect(func(): _power_burst(point, ecol, "ring", 1.6 + k * 0.8, f.facing))
+		_power_burst(point, ecol, "fire", 2.4, f.facing)
+		_screen_flash(0.5)
 	if n == 6 and String(uk.get("finish", "")) in ["slam", "explode"]:
 		_power_burst(Vector3(point.x, 0.1, 0.3), ucol, "rock" if uk.finish == "slam" else "ring", 2.2, f.facing)
 	if f == p1 and n == 0:
@@ -812,6 +819,14 @@ func _power_burst(p: Vector3, col: Color, fx: String, size: float, facing: int) 
 	match fx:
 		"slash":
 			_claw_marks(p, facing, 2 if size > 1.2 else 1, randf() < 0.5)
+			return
+		"cross":
+			# duas garras cruzadas em X + faíscas de energia
+			_claw_marks(p, facing, 1, true)
+			_claw_marks(p, facing, 1, false)
+			if size > 1.2:
+				_claw_marks(p + Vector3(0, 0.15, 0), facing, 1, true)
+			_power_burst(p, col, "neon", size * 0.8, facing)
 			return
 		"ring":
 			var ring := MeshInstance3D.new()
@@ -1034,7 +1049,7 @@ func _update_projectiles(dt: float) -> void:
 		if mo in ["ground", "beam"]: wob = 0.0
 		pr.node.position = Vector3(pr.x, pr.y + wob, 0.2)
 		match pr.get("shape", ""):
-			"ring", "roar", "sound", "peace", "coin", "claw", "heart", "laser", "bolt", "wave": pr.node.rotation.y = 0.0
+			"ring", "roar", "sound", "peace", "coin", "claw", "slashes", "heart", "laser", "bolt", "wave": pr.node.rotation.y = 0.0
 			"banana", "lasso", "star":
 				pr.node.rotation.z += dt * 14.0 * pr.dir
 			"ball", "rock":

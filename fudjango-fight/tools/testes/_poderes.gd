@@ -159,6 +159,18 @@ func _test_char(id: String) -> void:
 	await _frames(60)
 	r["transf"] = entered and p1.state == "idle" and p1.model.power_on and is_equal_approx(p1.speed_mul, spd0 * float(kit.tr.get("spd", 1.0))) and absf(p1.energy - 50.0) < 0.01
 	if not r.transf: nota.append("transf state=%s on=%s" % [p1.state, p1.model.power_on])
+	# 2º nível (supremo), para quem tem
+	if kit.has("tr2"):
+		p1.energy = 100.0
+		await _press(func(i): i.transform = true)
+		await _frames(60)
+		r["supremo"] = p1.supreme and p1.state == "idle" and is_equal_approx(p1.model.stripes_target, float(kit.tr2.get("stripes", 0.0)))
+		if not r.supremo: nota.append("supremo falhou")
+		_reset(1.2, true)
+		await _press(func(i): i.special = true; i.x = -1)
+		await _frames(90)
+		r["cruzadas"] = p2.hp < Fighter.MAX_HP and p2.state in ["knockdown", "getup"] or p2.hp < Fighter.MAX_HP
+		if not r.cruzadas: nota.append("garras cruzadas não acertou")
 	# especial próprio da transformação (assinatura turbinada)
 	_reset(1.2 if String(kit.sig.get("mech", "")) != "trap" else 1.9, true)
 	await _press(func(i):
@@ -169,12 +181,13 @@ func _test_char(id: String) -> void:
 	var tr_name := String(p1.cur_atk.get("name", ""))
 	var big := bool(p1.cur_atk.get("big", false))
 	await _frames(140)
-	r["tr_esp"] = p1.transformed and tr_name == String(kit.tr.sp) and big and p2.hp < Fighter.MAX_HP
+	var want_sp := String(kit.tr2.sp) if p1.supreme else String(kit.tr.sp)
+	r["tr_esp"] = p1.transformed and tr_name == want_sp and big and p2.hp < Fighter.MAX_HP
 	if not r.tr_esp: nota.append("tr_esp nome=%s dano=%d" % [tr_name, Fighter.MAX_HP - p2.hp])
 	# saída da transformação quando o tempo acaba
 	p1.tr_t = 0.05
 	await _frames(40)
-	r["tr_sai"] = not p1.transformed and is_equal_approx(p1.speed_mul, spd0) and events.any(func(e): return e[0] == "tr_out")
+	r["tr_sai"] = not p1.transformed and not p1.supreme and is_equal_approx(p1.speed_mul, spd0) and events.any(func(e): return e[0] == "tr_out")
 	await _frames(80)
 	r["tr_sai"] = r.tr_sai and not p1.model.glow.visible
 	# ---- Ultimate e retorno ao normal

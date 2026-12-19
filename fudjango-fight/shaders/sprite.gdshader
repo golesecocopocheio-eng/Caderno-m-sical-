@@ -26,6 +26,8 @@ uniform vec3 flash_color : source_color = vec3(1.0);
 uniform float alpha_mul = 1.0;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float ghost = 0.0;
+// "Supremo": troca o pelo laranja por listras cinza e pretas (o resto do desenho fica igual)
+uniform float stripes = 0.0;
 uniform vec3 ghost_color : source_color = vec3(1.0, 0.6, 0.2);
 
 vec2 bone(int i, vec2 q) {
@@ -61,9 +63,27 @@ void vertex() {
 	UV = uv;
 }
 
+vec3 rgb2hsv(vec3 c) {
+	vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+	vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+	vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+	float d = q.x - min(q.w, q.y);
+	return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x);
+}
+
 void fragment() {
 	vec4 c = texture(tex, UV);
-	vec3 col = c.rgb * tint;
+	vec3 base = c.rgb;
+	if (stripes > 0.001) {
+		vec3 h = rgb2hsv(base);
+		// laranja/dourado do pelo: matiz entre ~10 e ~48 graus, bem saturado
+		float fur = smoothstep(0.02, 0.045, h.x) * (1.0 - smoothstep(0.12, 0.15, h.x)) * smoothstep(0.35, 0.55, h.y) * smoothstep(0.15, 0.3, h.z);
+		float lum = dot(base, vec3(0.3, 0.55, 0.15));
+		float g = smoothstep(0.18, 0.75, lum);
+		vec3 grey = vec3(mix(0.04, 0.92, g * g * (3.0 - 2.0 * g)));
+		base = mix(base, grey, fur * stripes);
+	}
+	vec3 col = base * tint;
 	col = mix(col, flash_color, flash);
 	col = mix(col, ghost_color, ghost);
 	ALBEDO = col;

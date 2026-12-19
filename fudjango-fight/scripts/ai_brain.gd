@@ -103,6 +103,8 @@ func update(dt: float, projectiles: Array) -> void:
 	# transformação: com energia sobrando e um pouco de distância
 	if not me.transformed and not me.kit.is_empty() and me.energy >= ClanSuperPowerSystem.TR_COST + 10.0 and d > 2.2 and rng.randf() < 0.35:
 		i.transform = true; return
+	if me.transformed and not me.supreme and me.kit.has("tr2") and me.energy >= ClanSuperPowerSystem.TR_COST + 10.0 and d > 2.0 and rng.randf() < 0.3:
+		i.transform = true; return
 	# explosão em área (ex.: CHATGPT!): só de perto e sem repetir sem parar
 	var burster: bool = ClanSuperPowerSystem.remap_special(me.char_id, "projectile") == "burst"
 	if burster and d < 2.3 and me.energy >= 30 and me.burst_cd <= 0.0 and me.can_act() and rng.randf() < lv.special:

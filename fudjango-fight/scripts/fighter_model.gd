@@ -48,6 +48,9 @@ var glow_mat: ShaderMaterial
 var aura_root: Node3D
 var aura_bits: Array = []     # peças da aura: {node, mode, ph}
 var base_mset := {}
+var stripes_target := 0.0
+var stripes_now := 0.0
+var trail_prev := {}          # rastro das garras: última posição de cada mão
 var shadow: MeshInstance3D
 var art_face := 1
 var sprite_h := 1.85
@@ -309,6 +312,7 @@ func set_power_mode(on: bool, tr: Dictionary) -> void:
 	if not is_sprite:
 		return
 	power_on = on
+	stripes_target = float(tr.get("stripes", 0.0)) if on else 0.0
 	if on:
 		power_col = tr.get("col", Color(1, 0.6, 0.2))
 		power_scale = float(tr.get("scale", 1.08))
@@ -436,6 +440,65 @@ func _build_aura(kind: String) -> void:
 			aura_bits.append({"node": mi, "mode": String(sp[1]), "i": i, "n": n, "s": float(sp[3]) * (sprite_h / 1.9)})
 
 
+## Rastro das garras sincronizado com o movimento da mão (só enquanto o golpe está saindo).
+func _claw_trail(f) -> void:
+	var st: String = f.state
+	var on := false
+	var hands := ["f"]
+	if st == "attack" and f.cur_name in ["p1", "p2", "hp", "jp"]:
+		var ph: float = f._phase()
+		on = ph >= 0.85 and ph <= 2.1
+	elif st == "special" and String(f.cur_atk.get("kind", "")) in ["dash", "spin", "projectile"]:
+		var t: float = f.state_t
+		var s0 := float(f.cur_atk.get("startup", 0.1))
+		on = t >= s0 - 0.06 and t <= s0 + float(f.cur_atk.get("active", 0.1)) + 0.05
+		hands = ["f", "b"]
+	elif st == "super" and f.super_step >= 1:
+		on = true; hands = ["f", "b"]
+	if not on:
+		trail_prev.clear()
+		return
+	var col := Color(1.0, 0.62, 0.2)
+	if f.supreme: col = Color(0.95, 0.97, 1.0)
+	elif f.transformed: col = Color(1.0, 0.85, 0.3)
+	var world: Node = f.get_parent()
+	for k in hands:
+		var p: Vector3 = sprite_point("hand_" + k)
+		if p == Vector3.INF:
+			continue
+		p.z = 0.35
+		if trail_prev.has(k):
+			var q: Vector3 = trail_prev[k]
+			var d := p - q
+			if d.length() > 0.04:
+				_trail_piece(world, q, p, col)
+		trail_prev[k] = p
+
+
+func _trail_piece(world: Node, a: Vector3, b: Vector3, col: Color) -> void:
+	var root := Node3D.new()
+	world.add_child(root)
+	root.global_position = (a + b) * 0.5
+	var d := b - a
+	root.rotation.z = atan2(d.y, d.x)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = Color(col.r, col.g, col.b, 0.9)
+	var len := d.length() + 0.06
+	for i in 3:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new(); bm.size = Vector3(len, 0.025, 0.01)
+		mi.mesh = bm; mi.material_override = m
+		mi.position = Vector3(0, (i - 1) * 0.06, 0)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+	var tw := root.create_tween()
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.16)
+	tw.tween_callback(root.queue_free)
+
+
 func _pt(k: String) -> Vector3:
 	## ponto do corpo (espaço do desenho) já espelhado, para a aura
 	if not pts.has(k):
@@ -446,6 +509,11 @@ func _pt(k: String) -> Vector3:
 
 func _update_power(f, dt: float) -> void:
 	power_k = move_toward(power_k, 1.0 if power_on else 0.0, dt * 3.0)
+	if absf(stripes_now - stripes_target) > 0.001:
+		stripes_now = move_toward(stripes_now, stripes_target, dt * 2.0)
+		_sp("stripes", stripes_now)
+	if f.kit.get("claw_trail", false):
+		_claw_trail(f)
 	if glow:
 		glow.visible = power_k > 0.01
 		if glow.visible:
@@ -635,10 +703,10 @@ func _update_feet(f, st: String, dt: float) -> void:
 
 
 ## base mais fechada que o pôster (pernas abertas do desenho ficam numa postura natural)
-const STANCE := 0.55
+const STANCE := 0.85   # postura reta: pés quase na abertura do desenho (fechar demais entorta os joelhos)
 func _rest_x(k: String) -> float:
 	var c: float = (rpiv.fhip.x + rpiv.bhip.x) * 0.5
-	return c + (float(rpiv[k + "ankle"].x) - c) * STANCE
+	return c + (float(rpiv[k + "ankle"].x) - c) * float(mset.get("base", STANCE))
 
 
 func _foot_target(f, k: String) -> Vector2:
@@ -772,7 +840,8 @@ const MOVESET := {
 	"galobravo": {"stance": 0.09, "lean": 6.0, "guard": 0.9, "bounce": 0.4, "swag": 0.1, "v": "bow", "d": "kneel"},
 	"roqueiro":  {"stance": 0.04, "lean": -4.0, "guard": 0.2, "bounce": 1.0, "swag": 1.0, "v": "rock", "d": "slump"},
 	# descontraído e confiante: peito aberto, gingado largo, mexe no cabelo
-	"alexandre": {"stance": 0.03, "lean": -3.0, "guard": 0.3, "bounce": 0.5, "swag": 1.1, "v": "hair", "d": "dizzy_hair", "hair": true, "proud_run": true},
+	# base = abertura das pernas igual à do desenho (pernas retas e próximas: fechar mais cruza os pés)
+	"alexandre": {"stance": 0.03, "lean": 0.0, "guard": 0.3, "bounce": 0.35, "swag": 0.35, "base": 0.95, "v": "hair", "d": "dizzy_hair", "hair": true, "proud_run": true},
 }
 var mset := {}
 
@@ -923,6 +992,42 @@ func _strike(ph: float) -> float:
 		return e + 0.08 * sin(minf(x / 0.7, 1.0) * PI)
 	var r := clampf(ph - 2.0, 0, 1)
 	return 1.0 - r * r * (3.0 - 2.0 * r)
+
+
+## Fudjango Claw Power: cortes diagonais, garras cruzadas e investida com três cortes.
+func _claw_special(f, g: Dictionary, kind: String, ph: float, a: float, hs: float, t: float) -> void:
+	var ap := maxf(a, 0.0); var wind := maxf(-a, 0.0) / 0.45
+	match kind:
+		"projectile":
+			# cortes de energia: pata sobe alto atrás e desce cortando na diagonal, o corpo gira junto
+			var arc := clampf((ph - 0.9) / 0.6, 0, 1)
+			g.fpunch = maxf(ap, wind * 0.7); g.fpang = lerpf(80.0, -35.0, arc)
+			g.bpunch = 0.6 * clampf((ph - 1.3) / 0.5, 0, 1); g.bhy = 0.1 * hs * wind
+			g.lean = -8.0 * wind + 16.0 * ap; g.hip = -10.0 * wind + 18.0 * ap; g.chest = 6.0 * ap
+			g.hy = -0.06 * hs * (wind + ap); g.hx = 0.06 * hs * ap
+		"spin":
+			# garras cruzadas: fecha os braços em X no peito e abre cortando para os lados
+			if ph < 1.0:
+				var c := clampf(ph, 0, 1)
+				g.fhx = 0.12 * hs * c; g.bhx = -0.04 * hs * c; g.fhy = 0.2 * hs * c; g.bhy = 0.22 * hs * c
+				g.lean = 10.0 * c; g.hy = -0.1 * hs * c; g.nod = 10.0 * c; g.guard = 0.6 * c
+			else:
+				var o := clampf((ph - 1.0) / 0.5, 0, 1)
+				g.fpunch = 1.0; g.fpang = lerpf(60.0, -25.0, o); g.bpunch = 1.0 - 0.3 * o
+				g.bhy = lerpf(0.25, -0.05, o) * hs
+				g.lean = 18.0 - 8.0 * o; g.hip = 16.0; g.chest = 8.0; g.hy = -0.04 * hs; g.nod = -6.0
+		"dash":
+			# investida felina: corpo baixo e lançado; três cortes alternando as patas
+			var s0 := float(f.cur_atk.get("startup", 0.12)); var ac := float(f.cur_atk.get("active", 0.3))
+			var u := clampf((f.state_t - s0) / maxf(ac, 0.01), 0, 1)
+			var cut := int(u * 3.0); var cu := fmod(u * 3.0, 1.0)
+			g.lean = 22.0; g.hy = -0.1 * hs; g.hip = 14.0 if cut % 2 == 0 else -10.0
+			if f.state_t < s0:
+				g.fhy = 0.15 * hs; g.bhy = 0.15 * hs; g.lean = 12.0
+			elif cut % 2 == 0:
+				g.fpunch = 1.0; g.fpang = lerpf(70.0, -30.0, cu); g.bpunch = 0.2
+			else:
+				g.bpunch = 1.0; g.fpunch = 0.3; g.fpang = 20.0; g.bhy = lerpf(0.2, -0.05, cu) * hs
 
 
 ## Mão da frente no cabelo (passa os dedos e joga para trás). w = quanto, sweep = 0..1 do gesto.
@@ -1098,6 +1203,9 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var kind: String = f.cur_atk.get("kind", "")
 			var ph2: float = f._phase()
 			var a2 := _strike(ph2)
+			if f.kit.get("claw_trail", false) and kind in ["projectile", "spin", "dash"]:
+				_claw_special(f, g, kind, ph2, a2, hs, t)
+				return g
 			match kind:
 				"burst":
 					# CHATGPT!: levanta a mão, passa no cabelo, fecha os olhos e sorri, energia, grito e explosão
@@ -1209,6 +1317,13 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			_victory_pose(g, String(mset.get("v", "flex")), f.state_t, hs)
 		"defeat":
 			_defeat_pose(g, String(mset.get("d", "slump")), f.state_t, hs)
+	# postura reta: parado e andando o corpo fica de pé, sem curvar nem entortar
+	if st in ["idle", "intro", "walk"]:
+		var run: bool = st == "walk" and f.running
+		g.lean = clampf(g.lean * (0.5 if run else 0.3), -6.0 if run else -3.0, 6.0 if run else 3.0)
+		g.hip *= 0.45; g.chest *= 0.5; g.nod *= 0.6
+		g.hy = maxf(g.hy, -0.045 * hs)   # não fica agachado à toa
+		g.hx *= 0.6
 	# 5/6. aterrissagem: joelhos absorvem o impacto e o corpo volta à guarda
 	if land_t > 0.0 and st in ["idle", "walk", "crouch", "block", "attack"]:
 		var lk := land_t / LAND_T
@@ -1428,6 +1543,8 @@ func sprite_update(f, dt: float) -> void:
 		var keep := 0.6 if st == "crouch" or (st == "attack" and f.cur_name in ["lk", "cp"]) else 0.35
 		tg.sy = lerpf(1.0, tg.sy, keep); tg.sx = lerpf(1.0, tg.sx, keep)
 		tg.shear *= 0.35
+		if st in ["idle", "intro", "walk"]:
+			tg.shear = 0.0; tg.rot = 0.0   # postura reta: o desenho não inclina inteiro
 		if st in ["walk", "attack", "special", "super", "hitstun", "stagger", "jump"]:
 			tg.rot *= 0.3
 			tg.ox *= 0.4
@@ -1468,7 +1585,8 @@ func sprite_update(f, dt: float) -> void:
 			_dust_puff(5, 0.3)
 	# respiração mais viva no idle e olhar desafiador
 	if st in ["idle", "intro"]:
-		tg.rot += sin(t * 1.3) * 1.2
+		if not rigged:
+			tg.rot += sin(t * 1.3) * 1.2
 		tg.oy += absf(sin(t * 1.6)) * 0.012
 	# chutes com pulinho, socos fortes com avanço maior
 	if st == "attack":

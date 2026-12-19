@@ -138,6 +138,7 @@ var def_type := ""
 var combo_done := []     # botões do combo atual (para o combo exclusivo)
 var multi_t := -9.0      # tempo do último acerto de um golpe de vários acertos
 var burst_cd := 0.0      # espera da explosão em área (não pode repetir sem parar)
+var supreme := false     # 2º nível da transformação (kit "tr2", ex.: Fudjango Supremo)
 const BURST_CD := 4.0
 
 
@@ -165,6 +166,7 @@ func reset_round(x: float) -> void:
 	if transformed:
 		transformed = false
 		model.set_power_mode(false, {})
+	supreme = false
 	tr_t = 0.0; def_t = 0.0; def_cd = 0.0; def_type = ""; speed_mul = base_speed; combo_done = []; burst_cd = 0.0
 	facing = 1 if x < 0 else -1
 	_update_transform()
@@ -289,7 +291,7 @@ func net_pack() -> Array:
 	var tim := [float(cur_atk.get("startup", 0.1)), float(cur_atk.get("active", 0.1)), float(cur_atk.get("recovery", 0.1))] if not cur_atk.is_empty() else [0.1, 0.1, 0.1]
 	return [pos.x, pos.y, vel.x, vel.y, facing, hp, energy, state, state_t, cur_name, String(cur_atk.get("kind", "")),
 		tim, stun_t, dodge_z, spin_angle, cinematic, super_step, flash_t, ko, running, jump_dir, low_guard,
-		last_hit_y, last_hit_kind, hypno_t, combo_taken, invuln, transformed, tr_t, def_t, def_type]
+		last_hit_y, last_hit_kind, hypno_t, combo_taken, invuln, transformed, tr_t, def_t, def_type, supreme]
 
 
 func net_apply(a: Array) -> void:
@@ -317,6 +319,10 @@ func net_apply(a: Array) -> void:
 			transformed = tr
 			model.set_power_mode(tr, kit.get("tr", {}) if tr else {})
 		tr_t = float(a[28]); def_t = float(a[29]); def_type = String(a[30])
+		if a.size() > 31 and bool(a[31]) != supreme:
+			supreme = bool(a[31])
+			if transformed:
+				model.set_power_mode(true, kit.get("tr2", {}) if supreme else kit.get("tr", {}))
 
 
 func net_visual(dt: float) -> void:
@@ -410,6 +416,9 @@ func _ground_control(_dt: float) -> void:
 		if not transformed and not kit.is_empty() and energy >= ClanSuperPowerSystem.TR_COST:
 			_start_transform()
 			return
+		if transformed and not supreme and kit.has("tr2") and energy >= ClanSuperPowerSystem.TR_COST:
+			_start_supreme()
+			return
 	if buffer == "special" and inp.block and not kit.is_empty():
 		# DEF + SP: habilidade defensiva especial
 		buffer = ""
@@ -502,6 +511,7 @@ func _start_attack(nm: String, air := false) -> void:
 	cur_name = nm
 	cur_atk = CombatData.mod_attack(cd, ATK[nm]) if not cd.is_empty() else ATK[nm].duplicate()
 	cur_atk = ClanSuperPowerSystem.mod_normal(char_id, nm, cur_atk, transformed)
+	cur_atk.dmg = float(cur_atk.dmg) * _supreme_mul()
 	# no meio do combo exclusivo o golpe não derruba (senão o combo quebra); só o finalizador derruba
 	var cl := ClanSuperPowerSystem.combo_len(char_id)
 	if cl > 0 and combo_done.size() >= 2 and combo_done.size() < cl and ClanSuperPowerSystem.combo_prefix(char_id, combo_done):
@@ -823,7 +833,7 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	elif a.get("launch", false):
 		set_state("knockdown"); vel = Vector2(dirx * 2.6, 9.5)
 	elif a.get("knockdown", false) or not on_ground():
-		set_state("knockdown"); vel = Vector2(dirx * 5.0, 6.0)
+		set_state("knockdown"); vel = Vector2(dirx * 5.0 * float(a.get("kb", 1.0)), 6.0 + 1.5 * (float(a.get("kb", 1.0)) - 1.0))
 	elif a.get("hypno", false):
 		# canto hipnótico: fica tonto, sem atacar nem defender
 		set_state("stagger"); stun_t = 1.25; vel = Vector2.ZERO
@@ -834,6 +844,13 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		set_state("hitstun"); stun_t = float(a.hitstun)
 		# dentro de um combo o empurrão diminui para os golpes seguintes alcançarem
 		vel.x = dirx * float(a.get("push", 1.5)) * (0.5 if combo_taken >= 2 else 1.0)
+		if attacker.kit.get("react", false):
+			# reação proporcional à força do golpe: golpes fortes empurram mais e dão um tranco para cima
+			var inten := clampf(float(a.dmg) / 60.0, 0.6, 1.8)
+			vel.x *= 0.7 + 0.45 * inten
+			if inten > 1.15 and on_ground():
+				vel.y = 1.6 * (inten - 1.0) * 3.0
+			stun_t *= 0.9 + 0.15 * inten
 		if a.get("pull", false):
 			vel.x = -dirx * 3.2   # puxa para perto de quem bateu
 			stun_t += 0.12
@@ -857,8 +874,11 @@ func _start_special(kind: String) -> void:
 	cur_name = kind
 	cur_atk = CombatData.mod_special(cd, kind, SPC[kind]) if not cd.is_empty() else SPC[kind].duplicate()
 	cur_atk = ClanSuperPowerSystem.mod_special(char_id, kind, cur_atk, transformed)
+	cur_atk.dmg = float(cur_atk.dmg) * _supreme_mul()
 	cur_atk["kind"] = kind
 	cur_atk["name"] = ClanSuperPowerSystem.special_name(char_id, kind, transformed)
+	if supreme and kind == String(kit.sig.kind):
+		cur_atk["name"] = String(kit.tr2.sp)
 	energy -= ClanSuperPowerSystem.special_cost(char_id, kind, CharDB.SPECIAL_INFO[kind].cost, transformed)
 	hits_done = 0
 	multi_t = -9.0
@@ -910,7 +930,16 @@ func _special_update(dt: float) -> void:
 			else:
 				vel.x = move_toward(vel.x, 0, 30 * dt)
 		"spin":
-			if t >= act_s and t <= act_e:
+			if a.get("mech", "") == "cross":
+				# garras cruzadas: pulinho para frente e um corte só, sem girar
+				spin_angle = 0
+				if t >= act_s and t <= act_e:
+					vel.x = facing * 4.0 * speed_mul
+					if on_ground() and t < act_s + 0.04: vel.y = 3.0
+					if hits_done == 0: _try_hit(a)
+				else:
+					vel.x = move_toward(vel.x, 0, 20 * dt)
+			elif t >= act_s and t <= act_e:
 				spin_angle = (t - act_s) / float(a.active) * 720.0
 				vel.x = facing * float(a.speed)
 				var slot := int((t - act_s) / float(a.active) * float(a.hits))
@@ -1047,9 +1076,27 @@ func _start_transform() -> void:
 	emit_signal("power_event", self, "tr_in", String(kit.tr.name))
 
 
+func _start_supreme() -> void:
+	energy -= ClanSuperPowerSystem.TR_COST
+	supreme = true
+	tr_t = maxf(tr_t, 10.0)
+	speed_mul = base_speed * float(kit.tr2.get("spd", 1.0))
+	set_state("transform"); vel = Vector2.ZERO; invuln = 0.85
+	model.set_power_mode(true, kit.tr2)
+	emit_signal("power_event", self, "tr_in", String(kit.tr2.name))
+
+
+## Multiplicador extra de dano no supremo (por cima do da transformação).
+func _supreme_mul() -> float:
+	if not supreme:
+		return 1.0
+	return float(kit.tr2.get("dmg", 1.0)) / maxf(float(kit.tr.get("dmg", 1.0)), 0.01)
+
+
 func _end_transform() -> void:
 	if not transformed:
 		return
+	supreme = false
 	transformed = false
 	tr_t = 0.0
 	speed_mul = base_speed
@@ -1112,6 +1159,9 @@ func _apply_mech(a: Dictionary) -> void:
 				a.reach = 3.6; a["low"] = true; a["hits"] = 2
 			"pull":
 				a["pull"] = true
+			"cross":
+				# garras cruzadas: um corte forte em X que derruba e joga longe
+				a["knockdown"] = true; a.dmg = float(a.dmg) * 1.25; a["hits"] = 1; a["kb"] = 1.6; a.reach = 1.7; a["limb"] = "hand_n"
 
 
 # ============================================================ visual

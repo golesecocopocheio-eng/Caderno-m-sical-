@@ -1,6 +1,6 @@
 class_name TouchControls
 extends Control
-## Controles de toque: direcional de 8 direções + A, B, X, Y, DEF, SP, ULT (multitoque).
+## Controles de toque: direcional de 8 direções + A, B, X, Y, DEF, SP, ULT, TRF (multitoque).
 ## Também aceita teclado e controle físico (Bluetooth/USB): no Versus, controle 1 = J1, controle 2 = J2.
 
 signal pause_pressed
@@ -16,6 +16,8 @@ var btn_touch := {}        # touch index -> nome
 var held := {}             # nome -> bool
 var pressed_now := {}      # nome -> bool (neste quadro)
 var furia_ready := false
+var tr_ready := false     # energia para transformar
+var tr_active := false    # já transformado
 var show_furia := true
 var pulse := 0.0
 var side := -1            # -1 tela toda; 0 metade esquerda (J1); 1 metade direita (J2)
@@ -29,11 +31,13 @@ const BTN_DEF := {
 	"def": {"label": "DEF", "sub": "defesa", "color": Color(0.25, 0.55, 0.95)},
 	"sp": {"label": "SP", "sub": "especial", "color": Color(0.75, 0.35, 0.95)},
 	"ult": {"label": "ULT", "sub": "supremo", "color": Color(1.0, 0.45, 0.05)},
+	"tr": {"label": "TRF", "sub": "transformar", "color": Color(0.2, 0.75, 0.55)},
 	"pause": {"label": "II", "sub": "", "color": Color(0.2, 0.2, 0.2)},
 }
 # controle físico: botão -> nome
 const JOY_MAP := {JOY_BUTTON_A: "a", JOY_BUTTON_B: "b", JOY_BUTTON_X: "x", JOY_BUTTON_Y: "y",
-	JOY_BUTTON_LEFT_SHOULDER: "def", JOY_BUTTON_RIGHT_SHOULDER: "sp"}
+	JOY_BUTTON_LEFT_SHOULDER: "def", JOY_BUTTON_RIGHT_SHOULDER: "sp",
+	JOY_BUTTON_RIGHT_STICK: "tr", JOY_BUTTON_BACK: "tr", JOY_BUTTON_LEFT_STICK: "tr"}
 var joy_ult_prev := false
 
 
@@ -67,6 +71,7 @@ func _layout() -> void:
 		"def": {"pos": Vector2(cx - g * 2.05, cy + g * 0.75), "r": r * 0.95},
 		"sp": {"pos": Vector2(cx - g * 2.05, cy - g * 0.6), "r": r * 0.9},
 		"ult": {"pos": Vector2(cx + g * 0.95, cy - g * 1.35), "r": r * 0.9},
+		"tr": {"pos": Vector2(cx - g * 0.95, cy - g * 1.45), "r": r * 0.8},
 		"pause": {"pos": Vector2(s.x * 0.5, 128 * k), "r": 30 * k},
 	}
 	queue_redraw()
@@ -97,6 +102,7 @@ func _layout_half(s: Vector2, k: float) -> void:
 		"def": {"pos": Vector2(cx + dirx * g * 1.2, cy + g * 0.95), "r": r * 0.82},
 		"sp": {"pos": Vector2(cx - dirx * g * 1.25, cy - g * 1.05), "r": r * 0.82},
 		"ult": {"pos": Vector2(cx + dirx * g * 1.25, cy - g * 1.05), "r": r * 0.82},
+		"tr": {"pos": Vector2(cx, cy - g * 1.75), "r": r * 0.72},
 	}
 	if side == 0:
 		buttons["pause"] = {"pos": Vector2(s.x * 0.5, 128 * k), "r": 30 * k}
@@ -171,8 +177,8 @@ func _key_held(n: String) -> bool:
 
 
 # teclado: J1 (J U K I = A B X Y, L defesa, O especial, H supremo) / J2 no teclado numérico
-const P1_KEYS := {KEY_SPACE: "jump", KEY_J: "a", KEY_U: "b", KEY_K: "x", KEY_I: "y", KEY_L: "def", KEY_O: "sp", KEY_H: "ult"}
-const P2_KEYS := {KEY_KP_8: "jump", KEY_KP_1: "a", KEY_KP_4: "b", KEY_KP_2: "x", KEY_KP_5: "y", KEY_KP_3: "def", KEY_KP_6: "sp", KEY_KP_9: "ult"}
+const P1_KEYS := {KEY_SPACE: "jump", KEY_J: "a", KEY_U: "b", KEY_K: "x", KEY_I: "y", KEY_L: "def", KEY_O: "sp", KEY_H: "ult", KEY_T: "tr"}
+const P2_KEYS := {KEY_KP_8: "jump", KEY_KP_1: "a", KEY_KP_4: "b", KEY_KP_2: "x", KEY_KP_5: "y", KEY_KP_3: "def", KEY_KP_6: "sp", KEY_KP_9: "ult", KEY_KP_7: "tr"}
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -220,7 +226,7 @@ func _button_at(p: Vector2) -> String:
 	var best := ""
 	var bd := 1e9
 	for n in buttons.keys():
-		if n == "ult" and not show_furia:
+		if n in ["ult", "tr"] and not show_furia:
 			continue
 		var b = buttons[n]
 		var d: float = p.distance_to(b.pos)
@@ -281,7 +287,7 @@ func _stick_move(p: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	pulse += delta
-	if furia_ready:
+	if furia_ready or tr_ready or tr_active:
 		queue_redraw()
 
 
@@ -303,7 +309,7 @@ func _draw() -> void:
 	draw_arc(knob, stick_radius * 0.42, 0, TAU, 32, Color(1, 1, 1, 0.7), 3.0, true)
 	# botões
 	for n in buttons.keys():
-		if n == "ult" and not show_furia:
+		if n in ["ult", "tr"] and not show_furia:
 			continue
 		var b = buttons[n]
 		var d = BTN_DEF[n]
@@ -312,6 +318,14 @@ func _draw() -> void:
 		var r: float = b.r
 		if n == "ult" and not furia_ready:
 			col = Color(0.35, 0.3, 0.3)
+		if n == "tr":
+			if tr_active:
+				col = Color(1.0, 0.85, 0.3)
+				draw_arc(b.pos, r * 1.22, -PI * 0.5, -PI * 0.5 + TAU * (0.5 + 0.5 * sin(pulse * 3.0)), 32, Color(1, 0.9, 0.4, 0.8), 4.0, true)
+			elif not tr_ready:
+				col = Color(0.3, 0.35, 0.33)
+			else:
+				draw_circle(b.pos, r * 1.25, Color(0.3, 1.0, 0.7, 0.2 + sin(pulse * 6.0) * 0.08))
 		if on:
 			r *= 0.92   # retorno visual ao apertar
 		if n == "ult" and furia_ready:

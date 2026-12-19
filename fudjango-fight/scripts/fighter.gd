@@ -7,6 +7,8 @@ signal struck(attacker: Fighter, defender: Fighter, result: String, atk: Diction
 signal special_started(f: Fighter, kind: String)
 signal super_hit(f: Fighter, n: int, point: Vector3)
 signal spawn_projectile(f: Fighter, atk: Dictionary)
+## eventos do sistema de superpoderes: tr_in, tr_out, def, counter, combo, ult_start, blink, thorns
+signal power_event(f: Fighter, kind: String, text: String)
 
 const GRAVITY := 26.0
 const JUMP_V := 9.5
@@ -27,8 +29,10 @@ class FInput:
 	var block_pressed := false
 	var special := false
 	var super_ := false
+	var transform := false   # botão TRF: transformação
 	func clear_presses() -> void:
 		jump = false; punch = false; kick = false; punch_h = false; kick_h = false; special = false; super_ = false; block_pressed = false
+		transform = false
 
 # ---- golpes normais (tempo em segundos)
 const ATK := {
@@ -121,6 +125,16 @@ var stat_try := 0
 var stat_hit := 0
 var last_fwd_tap := -9.0
 var prev_dir := 0
+# ---- superpoderes (ClanSuperPowerSystem)
+var kit := {}
+var transformed := false
+var tr_t := 0.0          # tempo restante da transformação
+var base_speed := 1.0
+var def_t := 0.0         # tempo restante da defesa especial
+var def_cd := 0.0        # espera até poder usar de novo
+var def_type := ""
+var combo_done := []     # botões do combo atual (para o combo exclusivo)
+var multi_t := -9.0      # tempo do último acerto de um golpe de vários acertos
 
 
 func setup(id: String) -> void:
@@ -130,6 +144,8 @@ func setup(id: String) -> void:
 	jump_mul = clampf(1.0 + (speed_mul - 1.0) * 0.45 - (float(data.get("power", 1.0)) - 1.0) * 0.35, 0.88, 1.1)
 	cd = CombatData.get_for(id)
 	jump_mul *= float(cd.jump)
+	kit = ClanSuperPowerSystem.kit(id)
+	base_speed = speed_mul
 	model = FighterModel.new()
 	add_child(model)
 	model.build(id)
@@ -142,6 +158,10 @@ func reset_round(x: float) -> void:
 	cur_atk = {}; invuln = 0; combo_taken = 0; spin_angle = 0; dodge_z = 0
 	super_victim = false; cinematic = false; ko = false; won_round = false
 	model.show_fx("bolt", false); model.show_fx("aura", false)
+	if transformed:
+		transformed = false
+		model.set_power_mode(false, {})
+	tr_t = 0.0; def_t = 0.0; def_cd = 0.0; def_type = ""; speed_mul = base_speed; combo_done = []
 	facing = 1 if x < 0 else -1
 	_update_transform()
 
@@ -179,12 +199,8 @@ func step(dt: float) -> void:
 	if state in ["idle", "walk", "block", "jump", "crouch"]:
 		combo_taken = 0
 	_track_dir()
-	if inp.punch: _buffer("punch")
-	elif inp.punch_h: _buffer("punch_h")
-	elif inp.kick: _buffer("kick")
-	elif inp.kick_h: _buffer("kick_h")
-	elif inp.super_: _buffer("super")
-	elif inp.special: _buffer("special")
+	feed_input()
+	_power_timers(dt)
 	buffer_t -= dt
 	if buffer_t <= 0:
 		buffer = ""
@@ -224,6 +240,18 @@ func step(dt: float) -> void:
 		"getup":
 			if state_t > 0.35:
 				set_state("idle")
+		"transform":
+			vel.x = 0
+			if state_t >= 0.8:
+				set_state("idle")
+		"transform_out":
+			vel.x = move_toward(vel.x, 0, 20 * dt)
+			if state_t >= 0.35:
+				set_state("idle")
+		"skill":
+			vel.x = 0
+			if state_t >= 0.55:
+				set_state("idle")
 		"dodge":
 			dodge_z = sin(clampf(state_t / 0.42, 0, 1) * PI) * -1.3
 			vel.x = 0
@@ -257,7 +285,7 @@ func net_pack() -> Array:
 	var tim := [float(cur_atk.get("startup", 0.1)), float(cur_atk.get("active", 0.1)), float(cur_atk.get("recovery", 0.1))] if not cur_atk.is_empty() else [0.1, 0.1, 0.1]
 	return [pos.x, pos.y, vel.x, vel.y, facing, hp, energy, state, state_t, cur_name, String(cur_atk.get("kind", "")),
 		tim, stun_t, dodge_z, spin_angle, cinematic, super_step, flash_t, ko, running, jump_dir, low_guard,
-		last_hit_y, last_hit_kind, hypno_t, combo_taken, invuln]
+		last_hit_y, last_hit_kind, hypno_t, combo_taken, invuln, transformed, tr_t, def_t, def_type]
 
 
 func net_apply(a: Array) -> void:
@@ -268,7 +296,7 @@ func net_apply(a: Array) -> void:
 	state_t = float(a[8]); cur_name = String(a[9])
 	var kind := String(a[10])
 	if state == "attack" and ATK.has(cur_name):
-		cur_atk = ATK[cur_name].duplicate()
+		cur_atk = ClanSuperPowerSystem.mod_normal(char_id, cur_name, ATK[cur_name].duplicate(), transformed)
 	elif state in ["special", "super"] and SPC.has(kind):
 		cur_atk = SPC[kind].duplicate(); cur_atk["kind"] = kind
 	else:
@@ -279,6 +307,12 @@ func net_apply(a: Array) -> void:
 	super_step = int(a[16]); flash_t = float(a[17]); ko = bool(a[18]); running = bool(a[19])
 	jump_dir = int(a[20]); low_guard = bool(a[21]); last_hit_y = float(a[22]); last_hit_kind = String(a[23])
 	hypno_t = float(a[24]); combo_taken = int(a[25]); invuln = float(a[26])
+	if a.size() > 30:
+		var tr := bool(a[27])
+		if tr != transformed:
+			transformed = tr
+			model.set_power_mode(tr, kit.get("tr", {}) if tr else {})
+		tr_t = float(a[28]); def_t = float(a[29]); def_type = String(a[30])
 
 
 func net_visual(dt: float) -> void:
@@ -333,6 +367,19 @@ func _special_from_motion() -> String:
 	return "projectile"
 
 
+## Guarda o botão apertado (também chamado durante a pausa de impacto, para não perder o toque).
+func feed_input() -> void:
+	if inp.punch: _buffer("punch")
+	elif inp.punch_h: _buffer("punch_h")
+	elif inp.kick: _buffer("kick")
+	elif inp.kick_h: _buffer("kick_h")
+	elif inp.super_: _buffer("super")
+	elif inp.transform: _buffer("transform")
+	elif inp.special: _buffer("special")
+	if inp.block_pressed:
+		block_press_t = 0.0
+
+
 func _buffer(a: String) -> void:
 	buffer = a
 	buffer_t = 0.18
@@ -354,14 +401,26 @@ func _ground_control(_dt: float) -> void:
 		return
 	if buffer == "super" and energy >= MAX_EN:
 		buffer = ""; _start_special("super"); return
+	if buffer == "transform":
+		buffer = ""
+		if not transformed and not kit.is_empty() and energy >= ClanSuperPowerSystem.TR_COST:
+			_start_transform()
+			return
+	if buffer == "special" and inp.block and not kit.is_empty():
+		# DEF + SP: habilidade defensiva especial
+		buffer = ""
+		if def_cd <= 0.0 and energy >= ClanSuperPowerSystem.DEF_COST:
+			_start_defense()
+		return
 	if buffer == "special":
 		buffer = ""
 		var kind := _special_from_motion()
-		if energy >= CharDB.SPECIAL_INFO[kind].cost:
+		if energy >= ClanSuperPowerSystem.special_cost(char_id, kind, CharDB.SPECIAL_INFO[kind].cost, transformed):
 			_start_special(kind)
 			return
 	if buffer == "punch":
 		buffer = ""
+		combo_done = ["punch"]
 		if inp.down: _start_attack("cp")
 		elif dir_rel() > 0 and _close(): _start_attack("el")   # colado no adversário: cotovelada
 		elif dir_rel() > 0 and not running: _start_attack("hp")
@@ -369,6 +428,7 @@ func _ground_control(_dt: float) -> void:
 		return
 	if buffer == "kick":
 		buffer = ""
+		combo_done = ["kick"]
 		if inp.down: _start_attack("lk")
 		elif dir_rel() > 0 and _close(): _start_attack("kn")   # colado no adversário: joelhada
 		elif dir_rel() > 0 and not running: _start_attack("k2")
@@ -376,10 +436,12 @@ func _ground_control(_dt: float) -> void:
 		return
 	if buffer == "punch_h":
 		buffer = ""
+		combo_done = ["punch_h"]
 		_start_attack("cp" if inp.down else "hp")
 		return
 	if buffer == "kick_h":
 		buffer = ""
+		combo_done = ["kick_h"]
 		_start_attack("lk" if inp.down else "k2")
 		return
 	if inp.jump:
@@ -432,8 +494,16 @@ func _air_control(_dt: float) -> void:
 
 func _start_attack(nm: String, air := false) -> void:
 	cur_name = nm
-	cur_atk = CombatData.mod_attack(cd, ATK[nm]) if not cd.is_empty() else ATK[nm]
+	cur_atk = CombatData.mod_attack(cd, ATK[nm]) if not cd.is_empty() else ATK[nm].duplicate()
+	cur_atk = ClanSuperPowerSystem.mod_normal(char_id, nm, cur_atk, transformed)
+	# no meio do combo exclusivo o golpe não derruba (senão o combo quebra); só o finalizador derruba
+	var cl := ClanSuperPowerSystem.combo_len(char_id)
+	if cl > 0 and combo_done.size() >= 2 and combo_done.size() < cl and ClanSuperPowerSystem.combo_prefix(char_id, combo_done):
+		for fl in ["knockdown", "launch", "throw"]:
+			cur_atk.erase(fl)
+		if cur_atk.has("stagger_t"): cur_atk.stagger_t = minf(float(cur_atk.stagger_t), 0.35)
 	hits_done = 0
+	multi_t = -9.0
 	set_state("attack")
 	rm_prev = 0.0
 	if not air:
@@ -448,12 +518,12 @@ var rm_prev := 0.0
 
 
 func _root_motion() -> void:
-	if not on_ground() or not ADVANCE.has(cur_name):
+	if not on_ground() or not (ADVANCE.has(cur_name) or cur_atk.has("lunge")):
 		return
 	# avança durante a preparação final e o golpe; desacelera até parar (ease in/out)
 	var x := clampf((_phase() - 0.55) / 1.1, 0.0, 1.0)
 	var e := x * x * (3.0 - 2.0 * x)
-	var d: float = float(ADVANCE[cur_name]) * speed_mul * (e - rm_prev)
+	var d: float = (float(ADVANCE.get(cur_name, 0.0)) + float(cur_atk.get("lunge", 0.0))) * speed_mul * (e - rm_prev)
 	rm_prev = e
 	if opponent != null and absf(opponent.pos.x - pos.x) < (model.body_radius() + opponent.model.body_radius()) + 0.02 and signf(opponent.pos.x - pos.x) == float(facing):
 		return   # já encostado: não atravessa o adversário
@@ -469,15 +539,35 @@ func _attack_update(dt: float) -> void:
 		vel.x = move_toward(vel.x, 0, 10 * dt)
 	var act_start: float = a.startup
 	var act_end: float = a.startup + a.active
-	if state_t >= act_start and state_t <= act_end and hits_done == 0:
-		_try_hit(a)
+	var nh := int(a.get("hits", 1))
+	if state_t >= act_start and state_t <= act_end and hits_done < nh and state_t - multi_t > float(a.active) / nh * 0.9:
+		if _try_hit(a) != "miss":
+			multi_t = state_t
 	# cancelamento em combo
 	if hits_done > 0 and state_t > act_start + 0.04:
+		# combo exclusivo do lutador: a sequência certa de botões leva ao finalizador
+		if buffer in ClanSuperPowerSystem.BTN_MOVE:
+			var cn := ClanSuperPowerSystem.combo_next(char_id, combo_done, buffer, cur_name)
+			if cn != "":
+				combo_done.append(buffer)
+				buffer = ""
+				_start_attack(cn, not on_ground())
+				# dentro do combo exclusivo o golpe avança um pouco para não perder o contato
+				cur_atk["lunge"] = float(cur_atk.get("lunge", 0.0)) + 0.18
+				cur_atk.reach = float(cur_atk.get("reach", 1.3)) + 0.15
+				if combo_done.size() == ClanSuperPowerSystem.combo_len(char_id):
+					cur_atk.dmg = float(cur_atk.dmg) * ClanSuperPowerSystem.COMBO_BONUS
+					cur_atk["knockdown"] = true
+					cur_atk["finisher"] = true
+					gain(10)
+					emit_signal("power_event", self, "combo", String(kit.combo.name))
+				return
 		var ch: Dictionary = CHAINS.get(cur_name, {}).duplicate()
 		if not cd.is_empty() and cd.combo.from == cur_name:
 			ch[cd.combo.btn] = cd.combo.to   # combo exclusivo do estilo
 		if buffer != "" and ch.has(buffer):
 			var nxt: String = ch[buffer]
+			combo_done.append(buffer)
 			buffer = ""
 			_start_attack(nxt, not on_ground())
 			return
@@ -616,10 +706,33 @@ func _try_hit(a: Dictionary) -> String:
 
 ## Retorna "hit", "block", "parry" ou "whiff".
 func receive_hit(attacker: Fighter, a: Dictionary) -> String:
-	if invuln > 0 or state in ["knockdown", "getup", "superhit"] or ko:
+	if invuln > 0 or state in ["knockdown", "getup", "superhit", "transform"] or ko:
 		return "whiff"
 	if state == "dodge":
 		return "whiff"
+	# ---- defesas especiais
+	if def_t > 0.0:
+		match def_type:
+			"phase":
+				return "whiff"
+			"counter":
+				if state == "skill" and not a.get("projectile", false):
+					attacker.hp = maxf(attacker.hp - 60.0 * float(data.get("power", 1.0)), 1.0)
+					attacker.stagger(0.6)
+					attacker.model.set_flash(1.0, ClanSuperPowerSystem.color(char_id))
+					def_t = 0.0; gain(10)
+					set_state("idle")
+					emit_signal("power_event", self, "counter", String(kit.def.name))
+					return "parry"
+			"reflect":
+				if state == "skill":
+					gain(6)
+					return "reflect" if a.get("projectile", false) else "block"
+			"shell":
+				set_state("blockstun"); stun_t = float(a.get("blockstun", 0.2)) * 0.8
+				vel.x = -facing * float(a.get("push", 1.5)) * 0.5
+				gain(3)
+				return "block"
 	var toward := signi(int(signf(attacker.pos.x - pos.x)))
 	var holding := inp.block and on_ground() and state in ["idle", "walk", "block", "blockstun", "crouch", "prejump"]
 	# defesa alta x baixa: golpe baixo só se defende agachado; golpe aéreo, só em pé
@@ -663,6 +776,24 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	var dmg := float(a.dmg) * scale * float(attacker.data.get("power", 1.0))
 	if training_dummy:
 		dmg = minf(dmg, hp - 1.0)
+	# espinhos: quem bate de perto também se machuca
+	if def_t > 0.0 and def_type == "thorns" and not a.get("projectile", false):
+		attacker.hp = maxf(attacker.hp - dmg * 0.4, 1.0)
+		attacker.model.set_flash(0.8, ClanSuperPowerSystem.color(char_id))
+		emit_signal("power_event", self, "thorns", "")
+	# armadura (defesa especial ou transformação blindada): aguenta sem ser interrompido
+	var armored := def_t > 0.0 and def_type == "armor"
+	if transformed and kit.tr.get("armor", false) and float(a.dmg) < 60.0 and state in ["attack", "special", "idle", "walk"]:
+		armored = true
+	if cur_atk.get("armor", false) and state == "attack" and state_t < float(cur_atk.get("startup", 0.1)) + float(cur_atk.get("active", 0.1)):
+		armored = true
+	var full_armor := def_t > 0.0 and def_type == "armor"
+	if armored and hp - dmg * 0.5 > 0.0 and (full_armor or not a.get("knockdown", false)):
+		hp -= dmg * 0.5
+		flash_t = 0.12
+		model.set_flash(0.6, Color(1, 1, 1))
+		gain(4); attacker.gain(4)
+		return "hit"
 	hp -= dmg
 	combo_taken += 1
 	gain(4)
@@ -671,19 +802,38 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	flash_t = 0.08
 	var dirx := signf(pos.x - attacker.pos.x)
 	if dirx == 0: dirx = -facing
+	if a.has("drain"):
+		var dr := minf(float(a.drain), energy)
+		energy -= dr; attacker.gain(dr)
+	if combo_taken >= 3:
+		attacker.gain(2)   # energia extra por combo
 	if hp <= 0:
 		hp = 0; ko = true
 		set_state("knockdown"); vel = Vector2(dirx * 6.5, 7.0)
+	elif a.get("throw", false):
+		# agarrão: passa para o outro lado de quem agarrou e cai
+		pos.x = clampf(attacker.pos.x - attacker.facing * 0.6, -ARENA_HALF, ARENA_HALF)
+		set_state("knockdown"); vel = Vector2(-dirx * 5.5, 7.5)
+	elif a.get("launch", false):
+		set_state("knockdown"); vel = Vector2(dirx * 2.6, 9.5)
 	elif a.get("knockdown", false) or not on_ground():
 		set_state("knockdown"); vel = Vector2(dirx * 5.0, 6.0)
 	elif a.get("hypno", false):
 		# canto hipnótico: fica tonto, sem atacar nem defender
 		set_state("stagger"); stun_t = 1.25; vel = Vector2.ZERO
 		hypno_t = 1.25
+	elif a.has("stagger_t"):
+		set_state("stagger"); stun_t = float(a.stagger_t); vel = Vector2.ZERO
 	else:
 		set_state("hitstun"); stun_t = float(a.hitstun)
 		# dentro de um combo o empurrão diminui para os golpes seguintes alcançarem
 		vel.x = dirx * float(a.get("push", 1.5)) * (0.5 if combo_taken >= 2 else 1.0)
+		if a.get("pull", false):
+			vel.x = -dirx * 3.2   # puxa para perto de quem bateu
+			stun_t += 0.12
+		if int(a.get("hits", 1)) > 1:
+			stun_t = maxf(stun_t, float(a.get("active", 0.2)) + 0.12)   # segura para os próximos acertos
+			vel.x *= 0.3
 	cur_atk = {}
 	return "hit"
 
@@ -700,14 +850,20 @@ func gain(v: float) -> void:
 func _start_special(kind: String) -> void:
 	cur_name = kind
 	cur_atk = CombatData.mod_special(cd, kind, SPC[kind]) if not cd.is_empty() else SPC[kind].duplicate()
+	cur_atk = ClanSuperPowerSystem.mod_special(char_id, kind, cur_atk, transformed)
 	cur_atk["kind"] = kind
-	cur_atk["name"] = data.specials[kind]
-	energy -= CharDB.SPECIAL_INFO[kind].cost
+	cur_atk["name"] = ClanSuperPowerSystem.special_name(char_id, kind, transformed)
+	energy -= ClanSuperPowerSystem.special_cost(char_id, kind, CharDB.SPECIAL_INFO[kind].cost, transformed)
 	hits_done = 0
+	multi_t = -9.0
 	spin_angle = 0
+	_apply_mech(cur_atk)
 	if kind == "super":
 		set_state("super"); super_step = 0; invuln = 0.6
+		if transformed:
+			cur_atk.dmg = float(cur_atk.dmg) * float(kit.tr.get("dmg", 1.0))
 		model.show_fx("aura", true)
+		emit_signal("power_event", self, "ult_start", ClanSuperPowerSystem.special_name(char_id, "super"))
 	else:
 		set_state("special")
 	vel.x = 0
@@ -737,9 +893,14 @@ func _special_update(dt: float) -> void:
 				vel.x = facing * float(a.speed) * speed_mul
 				if a.has("leap") and on_ground() and t < act_s + 0.04:
 					vel.y = float(a.leap)   # acrobático: investida com salto
-				if hits_done == 0:
+				var dh := int(a.get("hits", 1))
+				if hits_done < dh and t - multi_t > 0.08:
 					if _try_hit(a) != "miss":
-						vel.x = 0
+						multi_t = t
+						if hits_done >= dh:
+							vel.x = 0
+						else:
+							vel.x *= 0.35
 			else:
 				vel.x = move_toward(vel.x, 0, 30 * dt)
 		"spin":
@@ -757,9 +918,18 @@ func _special_update(dt: float) -> void:
 				vel.x = move_toward(vel.x, 0, 20 * dt)
 				spin_angle = 0
 		"sweep":
-			model.show_fx("bolt", t >= act_s - 0.04 and t <= act_e + 0.08)
-			if t >= act_s and t <= act_e and hits_done == 0:
-				_try_hit(a)
+			if a.get("mech", "") == "trap":
+				# armadilha: deixa uma poça no chão à frente
+				if t >= act_s and hits_done == 0:
+					hits_done = 1
+					var pt := a.duplicate(); pt["projectile"] = true; pt["trap"] = true
+					pt["stagger_t"] = 0.9; pt.dmg = float(a.dmg) * 0.6
+					emit_signal("spawn_projectile", self, pt)
+			else:
+				model.show_fx("bolt", t >= act_s - 0.04 and t <= act_e + 0.08)
+				if t >= act_s and t <= act_e and hits_done < int(a.get("hits", 1)) and t - multi_t > 0.08:
+					if _try_hit(a) != "miss":
+						multi_t = t
 	if t >= act_e + float(a.recovery):
 		model.show_fx("bolt", false)
 		spin_angle = 0
@@ -811,11 +981,108 @@ func _super_update(dt: float) -> void:
 			if opponent.hp <= 0:
 				opponent.hp = 0; opponent.ko = true
 			opponent.set_state("knockdown"); opponent.vel = Vector2(dirx * 7.0, 10.0)
+			match String(kit.get("ult", {}).get("finish", "launch")):
+				"slam": opponent.vel = Vector2(dirx * 3.0, 3.0)
+				"spin": opponent.vel = Vector2(dirx * 10.0, 6.0)
+				"explode": opponent.vel = Vector2(dirx * 6.0, 12.5)
 			opponent.combo_taken += 7
 	if super_step > times.size() and t > 2.5:
 		cinematic = false; invuln = 0.3
 		model.show_fx("aura", false)
 		set_state("idle")
+		vel = Vector2.ZERO
+
+
+# ============================================================ superpoderes
+func _power_timers(dt: float) -> void:
+	def_cd -= dt
+	if def_t > 0.0:
+		def_t -= dt
+		if def_type == "heal":
+			hp = minf(hp + 40.0 * dt, MAX_HP)
+		if def_t <= 0.0:
+			def_type = ""
+	if transformed and not cinematic:
+		tr_t -= dt
+		if tr_t <= 0.0 or ko:
+			_end_transform()
+
+
+func _start_transform() -> void:
+	energy -= ClanSuperPowerSystem.TR_COST
+	transformed = true
+	tr_t = ClanSuperPowerSystem.TR_TIME
+	speed_mul = base_speed * float(kit.tr.get("spd", 1.0))
+	set_state("transform"); vel = Vector2.ZERO; invuln = 0.85
+	model.set_power_mode(true, kit.tr)
+	emit_signal("power_event", self, "tr_in", String(kit.tr.name))
+
+
+func _end_transform() -> void:
+	if not transformed:
+		return
+	transformed = false
+	tr_t = 0.0
+	speed_mul = base_speed
+	model.set_power_mode(false, {})
+	if state in ["idle", "walk", "crouch", "block"]:
+		set_state("transform_out")
+	emit_signal("power_event", self, "tr_out", String(kit.tr.name))
+
+
+func _start_defense() -> void:
+	energy -= ClanSuperPowerSystem.DEF_COST
+	def_cd = ClanSuperPowerSystem.DEF_CD
+	def_type = String(kit.def.type)
+	match def_type:
+		"counter", "reflect":
+			def_t = 0.55; set_state("skill")
+		"armor": def_t = 3.0
+		"shell": def_t = 1.6
+		"thorns": def_t = 3.0
+		"heal": def_t = 3.0   # recupera 120 de vida em 3 s
+		"phase": def_t = 1.2
+		"teleport":
+			def_t = 0.0
+			if opponent:
+				var side := 1.0 if opponent.pos.x > pos.x else -1.0
+				pos.x = clampf(opponent.pos.x + side * 1.0, -ARENA_HALF, ARENA_HALF)
+				facing = -int(side)
+			invuln = 0.3; vel = Vector2.ZERO
+			emit_signal("power_event", self, "blink", "")
+		"evade":
+			def_t = 0.0
+			set_state("dodge"); invuln = 0.55; dodge_cd = 0.7
+			pos.x = clampf(pos.x - facing * 1.2, -ARENA_HALF, ARENA_HALF)
+			emit_signal("power_event", self, "blink", "")
+	emit_signal("power_event", self, "def", String(kit.def.name))
+
+
+## Mecânica do especial de assinatura (e da versão transformada).
+func _apply_mech(a: Dictionary) -> void:
+	for mk in [String(a.get("mech", "")), String(a.get("mech2", ""))]:
+		match mk:
+			"teleport":
+				if opponent:
+					pos.x = clampf(opponent.pos.x + facing * 1.1, -ARENA_HALF, ARENA_HALF)
+					facing = -facing
+					emit_signal("power_event", self, "blink", "")
+			"pounce":
+				a["leap"] = 7.0; a["overhead"] = true; a["knockdown"] = true
+			"grab":
+				a["throw"] = true; a.reach = minf(float(a.get("reach", 1.2)), 1.2)
+			"uppercut":
+				a["launch"] = true
+			"stun":
+				a["stagger_t"] = 0.9
+			"hypno":
+				a["hypno"] = true
+			"drain":
+				a["drain"] = 20.0
+			"wave":
+				a.reach = 3.6; a["low"] = true; a["hits"] = 2
+			"pull":
+				a["pull"] = true
 
 
 # ============================================================ visual

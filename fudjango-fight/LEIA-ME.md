@@ -4,6 +4,13 @@ Versão 1.1.0 (código de versão 2). Pacote Android: `com.clandestino.fujangofi
 Jogo de luta 3D 100% offline. Não usa internet, cadastro, login nem servidor.
 O APK não tem permissão de internet (só a de vibração), então o Android bloqueia qualquer acesso à rede.
 
+## Novidades da 4.0.0: superpoderes (ClanSuperPowerSystem)
+Módulo `scripts/clan_super_power.gd`, só de dados, com um kit próprio para cada um dos 29 lutadores:
+4 golpes normais exclusivos (A, B, X, Y), poder à distância + especial de assinatura, defesa especial
+(DEF + SP), transformação (botão TRF, 50 de energia, 12 s), Ultimate com finalização própria, combo
+exclusivo e vitória própria. Teclado: T transforma. Controle físico: L3, R3 ou Select transformam.
+Teste automático dos 29: `godot --headless --path . --fixed-fps 60 tools/testes/_poderes.tscn`.
+
 ## Novidades da 1.1.0
 - Nome oficial: **FUDJANGO**.
 - Personagens refeitos: corpo orgânico com esqueleto (gerado no Blender pelo script `tools/build_chars.py`), pelo de verdade em camadas, olhos expressivos, listras que acompanham o movimento.

@@ -70,6 +70,10 @@ func update(dt: float, projectiles: Array) -> void:
 		_hold(i, toward)
 		return
 
+	# defesa especial (DEF + SP) quando o adversário ataca de perto
+	if (threat or proj_threat) and me.can_act() and me.energy >= ClanSuperPowerSystem.DEF_COST and me.def_cd <= 0.0 and not me.kit.is_empty() and rng.randf() < lv.block * 0.35:
+		i.block = true; i.special = true
+		return
 	if (threat or proj_threat) and me.can_act():
 		var r := rng.randf()
 		if r < lv.dodge and not proj_threat:
@@ -96,6 +100,9 @@ func update(dt: float, projectiles: Array) -> void:
 		_attack(i, toward, d); return
 	if me.energy >= 100 and d < 4.0 and rng.randf() < 0.6:
 		i.super_ = true; return
+	# transformação: com energia sobrando e um pouco de distância
+	if not me.transformed and not me.kit.is_empty() and me.energy >= ClanSuperPowerSystem.TR_COST + 10.0 and d > 2.2 and rng.randf() < 0.35:
+		i.transform = true; return
 	if d > 3.2:
 		var r2 := rng.randf()
 		if r2 < lv.special * 0.6 and me.energy >= 20:

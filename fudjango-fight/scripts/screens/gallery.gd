@@ -168,14 +168,15 @@ func _show(i: int) -> void:
 	var st := UI.label("Estilo: " + d.style, 18, Color(1, 0.9, 0.6)); st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; st.custom_minimum_size = Vector2(440, 0)
 	info.add_child(st)
 	var cdt := CombatData.get_for(id)
-	var ct := UI.label("Tipo de lutador: %s (%s)  •  Combo exclusivo: %s" % [cdt.label, cdt.desc, cdt.combo.name], 16, Color(0.7, 0.95, 1.0))
+	var ct := UI.label("Tipo de lutador: %s (%s)" % [cdt.label, cdt.desc], 16, Color(0.7, 0.95, 1.0))
 	ct.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; ct.custom_minimum_size = Vector2(440, 0)
 	info.add_child(ct)
-	info.add_child(UI.label("Golpes especiais", 22, UI.ORANGE))
-	var n := 1
-	for k in CharDB.SPECIAL_ORDER:
-		info.add_child(UI.label("%d. %s  (%s)" % [n, d.specials[k], CharDB.SPECIAL_INFO[k].cmd], 17))
-		n += 1
+	# superpoderes do lutador (ClanSuperPowerSystem)
+	info.add_child(UI.label("Golpes e poderes", 22, UI.ORANGE))
+	for mv in ClanSuperPowerSystem.move_list(id):
+		var ml := UI.label("%s  %s" % [mv[0], mv[1]], 16)
+		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; ml.custom_minimum_size = Vector2(440, 0)
+		info.add_child(ml)
 
 
 func _focus(nm: String) -> void:

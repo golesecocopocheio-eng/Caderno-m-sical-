@@ -37,6 +37,17 @@ var body: Node3D
 var quad: MeshInstance3D
 var smat: ShaderMaterial
 var layer_mats: Array[ShaderMaterial] = []   # desenho em camadas (uma peça por membro)
+# ---- transformação (ClanSuperPowerSystem)
+var power_on := false
+var power_col := Color.WHITE
+var power_scale := 1.0
+var power_k := 0.0            # 0..1, cresce/encolhe suave na entrada e na saída
+var power_pose := ""
+var glow: MeshInstance3D      # contorno brilhante (silhueta) atrás do desenho
+var glow_mat: ShaderMaterial
+var aura_root: Node3D
+var aura_bits: Array = []     # peças da aura: {node, mode, ph}
+var base_mset := {}
 var shadow: MeshInstance3D
 var art_face := 1
 var sprite_h := 1.85
@@ -200,7 +211,11 @@ func _load_rig(id: String) -> void:
 		_build_layers(data["layers"], id)
 	rig_style = CombatData.style_id(id)
 	sings = Powers.get_for(id).get("sing", false)
-	mset = MOVESET.get(id, {"stance": 0.05, "lean": 4.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "flex", "d": "slump"})
+	mset = MOVESET.get(id, {"stance": 0.05, "lean": 4.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "flex", "d": "slump"}).duplicate()
+	var kt := ClanSuperPowerSystem.kit(id)
+	if not kt.is_empty():
+		mset["v"] = String(kt.win.pose)   # vitória própria do lutador
+	base_mset = mset.duplicate()
 	for k in RIG_KEYS:
 		rp[k] = 0.0
 	# personalidade: peso (força) e agilidade (velocidade) de cada lutador
@@ -275,6 +290,255 @@ func _sp(nm: String, v) -> void:
 	smat.set_shader_parameter(nm, v)
 	for lm in layer_mats:
 		lm.set_shader_parameter(nm, v)
+	if glow_mat and nm in ["bone_m", "bone_t", "shear", "flip"]:
+		glow_mat.set_shader_parameter(nm, v)
+
+
+# ================================================================ transformação
+const POSES := {
+	"low": {"stance": 1.45, "lean": 6.0, "bounce": 1.2},
+	"tall": {"lean": -3.0, "guard": 1.25, "bounce": 0.7, "swag": 0.3},
+	"wild": {"bounce": 1.8, "lean": 5.0, "swag": 0.4},
+	"heavy": {"stance": 1.35, "lean": 9.0, "bounce": 0.4},
+	"float": {"bounce": 2.0, "lean": -2.0},
+}
+
+
+## Liga/desliga o visual da transformação: silhueta brilhante, aura, tamanho e postura.
+func set_power_mode(on: bool, tr: Dictionary) -> void:
+	if not is_sprite:
+		return
+	power_on = on
+	if on:
+		power_col = tr.get("col", Color(1, 0.6, 0.2))
+		power_scale = float(tr.get("scale", 1.08))
+		power_pose = String(tr.get("pose", ""))
+		_build_glow()
+		_build_aura(String(tr.get("aura", "")))
+		# postura transformada
+		mset = base_mset.duplicate()
+		var pz: Dictionary = POSES.get(power_pose, {})
+		for k in pz.keys():
+			if k in ["lean", "swag"]:
+				mset[k] = float(mset.get(k, 0.0)) + float(pz[k])
+			else:
+				mset[k] = float(mset.get(k, 0.5)) * float(pz[k])
+		pers["ease"] = float(pers.get("ease", 15.0)) * 1.2
+	else:
+		mset = base_mset.duplicate()
+		if pers.has("ease"): pers["ease"] = float(pers.ease) / 1.2
+		for b in aura_bits:
+			b.node.queue_free()
+		aura_bits.clear()
+
+
+func _build_glow() -> void:
+	if glow == null:
+		glow = MeshInstance3D.new(); glow.name = "silhueta"
+		glow.mesh = quad.mesh
+		glow_mat = smat.duplicate()
+		glow_mat.render_priority = -1
+		glow.material_override = glow_mat
+		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		glow.position.z = -0.012
+		body.add_child(glow)
+	glow_mat.set_shader_parameter("flash", 1.0)
+	glow_mat.set_shader_parameter("flash_color", Vector3(power_col.r, power_col.g, power_col.b))
+	glow_mat.set_shader_parameter("tint", Vector3.ONE)
+	glow.visible = false
+
+
+static var _aura_meshes := {}
+
+static func _amesh(kind: String) -> Mesh:
+	if _aura_meshes.has(kind):
+		return _aura_meshes[kind]
+	var m: Mesh
+	match kind:
+		"blade":
+			var p := PrismMesh.new(); p.size = Vector3(0.07, 0.5, 0.03); m = p
+		"spike":
+			var p2 := PrismMesh.new(); p2.size = Vector3(0.1, 0.26, 0.03); m = p2
+		"ring":
+			var t := TorusMesh.new(); t.inner_radius = 0.42; t.outer_radius = 0.47; t.rings = 24; t.ring_segments = 6; m = t
+		"small_ring":
+			var t2 := TorusMesh.new(); t2.inner_radius = 0.1; t2.outer_radius = 0.14; t2.rings = 12; t2.ring_segments = 4; m = t2
+		"cube":
+			var b := BoxMesh.new(); b.size = Vector3(0.12, 0.12, 0.12); m = b
+		"plate":
+			var b2 := BoxMesh.new(); b2.size = Vector3(0.22, 0.16, 0.04); m = b2
+		"flat":
+			var b3 := BoxMesh.new(); b3.size = Vector3(0.16, 0.06, 0.01); m = b3
+		"streak":
+			var b4 := BoxMesh.new(); b4.size = Vector3(0.6, 0.025, 0.01); m = b4
+		"coin":
+			var c := CylinderMesh.new(); c.top_radius = 0.07; c.bottom_radius = 0.07; c.height = 0.02; c.radial_segments = 10; m = c
+		"cone":
+			var c2 := CylinderMesh.new(); c2.top_radius = 0.0; c2.bottom_radius = 0.08; c2.height = 0.3; c2.radial_segments = 6; m = c2
+		_:
+			var sp := SphereMesh.new(); sp.radius = 0.07; sp.height = 0.14; sp.radial_segments = 8; sp.rings = 4; m = sp
+	_aura_meshes[kind] = m
+	return m
+
+
+## Monta a aura própria de cada transformação (poucas peças: leve para celular).
+func _build_aura(kind: String) -> void:
+	for b in aura_bits:
+		b.node.queue_free()
+	aura_bits.clear()
+	if aura_root == null:
+		aura_root = Node3D.new(); aura_root.name = "aura_poder"
+		body.add_child(aura_root)
+	var spec := []   # [malha, modo, quantidade, escala]
+	match kind:
+		"claws": spec = [["blade", "hand_f", 3, 1.0], ["blade", "hand_b", 3, 0.85]]
+		"moon": spec = [["ring", "head_ring", 1, 0.55], ["spike", "mane", 7, 1.0]]
+		"pasta": spec = [["ball", "strand", 12, 0.7]]
+		"sound": spec = [["ring", "pulse", 3, 1.0]]
+		"paint": spec = [["ball", "orbit_rainbow", 7, 1.1]]
+		"wind": spec = [["streak", "trail", 6, 1.0]]
+		"neon": spec = [["small_ring", "hand_f_ring", 1, 1.0], ["small_ring", "hand_b_ring", 1, 1.0], ["ball", "flicker", 5, 0.6]]
+		"flame": spec = [["cone", "rise", 9, 1.0]]
+		"water": spec = [["ball", "bubble", 9, 0.9]]
+		"rock": spec = [["cube", "orbit_low", 6, 1.0]]
+		"iron": spec = [["plate", "armor", 4, 1.0], ["cube", "orbit_low", 3, 0.7]]
+		"venom": spec = [["ball", "drift", 8, 0.8]]
+		"feather": spec = [["flat", "fan", 7, 1.6]]
+		"coin": spec = [["coin", "orbit", 8, 1.0]]
+		"star": spec = [["spike", "orbit_spin", 7, 0.8]]
+		"leaf": spec = [["flat", "swirl", 8, 1.0]]
+		"peace": spec = [["ring", "head_ring", 1, 0.5], ["ball", "orbit", 6, 0.7]]
+		"heart": spec = [["ball", "orbit", 6, 0.9]]
+		"foxfire": spec = [["ball", "tails", 9, 1.0]]
+		_: spec = [["ball", "orbit", 6, 0.8]]
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = Color(power_col.r, power_col.g, power_col.b, 0.85)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var rainbow := [Color(1, 0.2, 0.2), Color(1, 0.6, 0.1), Color(1, 0.95, 0.2), Color(0.3, 0.9, 0.3), Color(0.2, 0.6, 1), Color(0.6, 0.3, 1), Color(1, 0.4, 0.8)]
+	for sp in spec:
+		var n: int = sp[2]
+		for i in n:
+			var mi := MeshInstance3D.new()
+			mi.mesh = _amesh(String(sp[0]))
+			if String(sp[1]) == "pulse":
+				mi.material_override = mat.duplicate()
+			elif String(sp[1]) == "orbit_rainbow":
+				var mm: StandardMaterial3D = mat.duplicate(); mm.albedo_color = rainbow[i % rainbow.size()]; mm.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+				mi.material_override = mm
+			if mi.material_override == null:
+				mi.material_override = mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.scale = Vector3.ONE * float(sp[3]) * (sprite_h / 1.9)
+			aura_root.add_child(mi)
+			aura_bits.append({"node": mi, "mode": String(sp[1]), "i": i, "n": n, "s": float(sp[3]) * (sprite_h / 1.9)})
+
+
+func _pt(k: String) -> Vector3:
+	## ponto do corpo (espaço do desenho) já espelhado, para a aura
+	if not pts.has(k):
+		return Vector3(0, sprite_h * 0.5, 0)
+	var p: Vector2 = pts[k]
+	return Vector3(-p.x if flip_now else p.x, p.y, 0.08)
+
+
+func _update_power(f, dt: float) -> void:
+	power_k = move_toward(power_k, 1.0 if power_on else 0.0, dt * 3.0)
+	if glow:
+		glow.visible = power_k > 0.01
+		if glow.visible:
+			var t: float = f.anim_t
+			var pulse := 0.45 + 0.15 * sin(t * 7.0)
+			glow_mat.set_shader_parameter("alpha_mul", pulse * power_k)
+			var gs := 1.0 + 0.06 * power_k
+			glow.scale = Vector3(gs, 1.0 + 0.035 * power_k, 1.0)
+	if aura_root:
+		aura_root.visible = power_on
+	if not power_on or aura_bits.is_empty():
+		return
+	var t2: float = f.anim_t
+	var hs := sprite_h / 1.9
+	var mid := (_pt("hips") + _pt("neck")) * 0.5
+	for b in aura_bits:
+		var nd: MeshInstance3D = b.node
+		var i: int = b.i; var n: int = b.n
+		var a := TAU * float(i) / float(n)
+		match String(b.mode):
+			"hand_f", "hand_b":
+				# garras gigantes saindo da mão, na direção do antebraço
+				var k := "f" if b.mode == "hand_f" else "b"
+				var hd := _pt("hand_" + k); var el := _pt("el_" + k)
+				var dirv := (hd - el); dirv.z = 0
+				var ang := atan2(dirv.y, dirv.x) - PI * 0.5
+				nd.position = hd + dirv.normalized() * 0.18 * hs + Vector3((i - 1) * 0.05 * hs, 0, 0.02)
+				nd.rotation = Vector3(0, 0, ang + (i - 1) * 0.22)
+			"head_ring":
+				nd.position = _pt("head") + Vector3(0, 0.05 * hs, -0.05)
+				nd.rotation = Vector3(PI * 0.5, 0, 0)
+				nd.rotation.z = t2 * 0.5
+			"mane":
+				var ma := PI * 0.15 + PI * 0.7 * float(i) / float(n - 1)
+				nd.position = _pt("head") + Vector3(cos(ma) * 0.24 * hs, sin(ma) * 0.24 * hs, -0.06)
+				nd.rotation = Vector3(0, 0, ma - PI * 0.5 + sin(t2 * 6.0 + i) * 0.15)
+			"strand":
+				var sa := a * 3.0 + t2 * 2.5
+				var r := 0.42 * hs + sin(t2 * 3.0 + i) * 0.08 * hs
+				nd.position = mid + Vector3(cos(sa) * r, sin(sa * 0.5 + t2) * 0.5 * hs, sin(sa) * 0.15)
+			"pulse":
+				var pk := fmod(t2 * 0.8 + float(i) / float(n), 1.0)
+				nd.position = mid
+				nd.rotation = Vector3(PI * 0.5, 0, 0)
+				nd.scale = Vector3.ONE * float(b.s) * (0.45 + pk * 0.8)
+				(nd.material_override as StandardMaterial3D).albedo_color.a = 0.45 * (1.0 - pk)
+			"orbit", "orbit_rainbow", "orbit_spin":
+				var oa := a + t2 * 1.8
+				nd.position = mid + Vector3(cos(oa) * 0.55 * hs, sin(oa * 2.0) * 0.35 * hs, sin(oa) * 0.25)
+				if b.mode == "orbit_spin": nd.rotation.z = t2 * 6.0 + i
+			"orbit_low":
+				var ol := a + t2 * 1.2
+				nd.position = Vector3(cos(ol) * 0.6 * hs, 0.15 * hs + absf(sin(t2 * 2.0 + i)) * 0.1 * hs, sin(ol) * 0.3)
+				nd.rotation = Vector3(t2 + i, t2 * 0.7, 0)
+			"trail":
+				var tk := fmod(t2 * 2.2 + float(i) / float(n), 1.0)
+				nd.position = Vector3(-float(f.facing) * (0.2 + tk * 0.9) * hs, (0.3 + 0.12 * i) * hs * 1.3, -0.05)
+				nd.scale = Vector3(float(b.s) * (1.0 - tk), float(b.s), float(b.s))
+			"hand_f_ring", "hand_b_ring":
+				nd.position = _pt("hand_f" if b.mode == "hand_f_ring" else "hand_b")
+				nd.rotation = Vector3(PI * 0.5, t2 * 4.0, 0)
+			"flicker":
+				nd.position = mid + Vector3(sin(t2 * 13.0 + i * 2.1) * 0.5 * hs, cos(t2 * 9.0 + i) * 0.6 * hs, 0.1)
+				nd.visible = sin(t2 * 23.0 + i * 3.0) > -0.2
+			"rise":
+				var rk := fmod(t2 * 1.4 + float(i) / float(n), 1.0)
+				nd.position = Vector3(cos(a) * 0.35 * hs, rk * sprite_h * 0.9, sin(a) * 0.2)
+				nd.scale = Vector3.ONE * float(b.s) * (1.0 - rk * 0.7)
+			"bubble":
+				var bk := fmod(t2 * 0.7 + float(i) / float(n), 1.0)
+				nd.position = Vector3(cos(a + bk * 3.0) * 0.45 * hs, bk * sprite_h, sin(a) * 0.25)
+				nd.scale = Vector3.ONE * float(b.s) * (0.5 + bk)
+			"armor":
+				var ks := ["sh_f", "sh_b", "el_f", "el_b"]
+				nd.position = _pt(ks[i % 4]) + Vector3(0, 0, 0.05)
+			"drift":
+				nd.position = mid + Vector3(sin(t2 * 1.3 + i * 1.7) * 0.6 * hs, sin(t2 * 0.9 + i * 2.3) * 0.7 * hs, cos(t2 + i) * 0.2)
+			"fan":
+				var fa := PI * 0.25 + PI * 0.5 * float(i) / float(n - 1)
+				var base := _pt("neck") + Vector3(0, -0.1 * hs, -0.1)
+				nd.position = base + Vector3(-float(f.facing) * cos(fa) * 0.45 * hs, sin(fa) * 0.45 * hs, 0)
+				nd.rotation = Vector3(0, 0, fa + sin(t2 * 5.0) * 0.08)
+			"swirl":
+				var wa := a + t2 * 2.4
+				var wr := 0.5 * hs + 0.1 * hs * sin(t2 * 2.0 + i)
+				nd.position = Vector3(cos(wa) * wr, fmod(t2 * 0.5 + float(i) / float(n), 1.0) * sprite_h, sin(wa) * 0.25)
+				nd.rotation = Vector3(t2 * 3.0 + i, t2 * 2.0, wa)
+			"tails":
+				var ta := PI * 0.6 + PI * 0.8 * float(i) / float(n - 1)
+				var tb := _pt("hips") + Vector3(0, 0.1 * hs, -0.12)
+				var tr := 0.55 * hs + sin(t2 * 4.0 + i) * 0.05 * hs
+				nd.position = tb + Vector3(-float(f.facing) * absf(cos(ta)) * tr, sin(ta) * tr * 0.8, 0)
+				nd.scale = Vector3.ONE * float(b.s) * (0.8 + 0.25 * sin(t2 * 8.0 + i))
 
 
 static func _rot_about(p: Vector2, ang_rad: float) -> Transform2D:
@@ -335,7 +599,7 @@ func _lead(f) -> float:
 func _update_feet(f, st: String, dt: float) -> void:
 	# passos: o pé fica preso no chão e só levanta quando precisa (sem deslizar)
 	var img2w := -1.0 if f.facing != art_face else 1.0
-	var ground_states := ["idle", "intro", "prejump", "walk", "block", "blockstun", "crouch", "hitstun", "stagger", "attack", "special", "getup", "victory", "defeat", "dodge", "super"]
+	var ground_states := ["idle", "intro", "prejump", "walk", "block", "blockstun", "crouch", "hitstun", "stagger", "attack", "special", "getup", "victory", "defeat", "dodge", "super", "transform", "transform_out", "skill"]
 	var on_ground: bool = f.on_ground() and st in ground_states
 	var lead := _lead(f)
 	for k in ["f", "b"]:
@@ -842,6 +1106,22 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			g.guard = u; g.flat = clampf(1.0 - u * 2.0, 0, 1)
 		"dodge":
 			g.lean = -15.0; g.hy = -0.1 * hs; g.guard = 0.7; g.hip = -10.0
+		"transform":
+			# concentra (encolhe, braços fechados) e explode em energia (braços abertos para cima)
+			var u := clampf(f.state_t / 0.8, 0, 1)
+			if u < 0.45:
+				var c := u / 0.45
+				g.hy = -0.12 * hs * c; g.lean = 14.0 * c; g.guard = c; g.nod = 12.0 * c
+			else:
+				var e := (u - 0.45) / 0.55
+				g.hy = lerpf(-0.12, 0.02, e) * hs; g.lean = lerpf(14.0, -8.0, e); g.nod = lerpf(12.0, -14.0, e)
+				g.fhy = 0.32 * hs * e; g.bhy = 0.36 * hs * e; g.fhx = -0.08 * hs * e; g.bhx = 0.06 * hs * e
+				g.chest = -6.0 * e
+		"transform_out":
+			g.hy = -0.08 * hs; g.lean = 10.0; g.guard = 0.6; g.nod = 8.0
+		"skill":
+			# postura da defesa especial: guarda fechada, firme
+			g.guard = 1.0; g.lean = -4.0; g.hy = -0.06 * hs; g.fhy = 0.05 * hs
 		"victory":
 			_victory_pose(g, String(mset.get("v", "flex")), f.state_t, hs)
 		"defeat":
@@ -1044,6 +1324,17 @@ func sprite_update(f, dt: float) -> void:
 			speed = 18.0
 		"dodge":
 			tg.alpha = 0.55; tg.sx = 0.94; tg.sy = 0.94
+		"transform":
+			# carga da transformação: abaixa, treme de energia e cresce
+			var u := clampf(f.state_t / 0.8, 0, 1)
+			tg.sy = 0.86 + 0.24 * u; tg.sx = 1.06 - 0.06 * u
+			tg.ox = sin(t * 60.0) * 0.02 * (1.0 - u)
+			tg.tint = 1.0 + 0.6 * u
+			speed = 20.0
+		"transform_out":
+			tg.sy = 0.92; tg.tint = 0.85
+		"skill":
+			tg.tint = 1.35 + 0.25 * sin(t * 30.0); tg.shear = -0.06
 		"victory":
 			tg.oy = absf(sin(t * 5.0)) * 0.14; tg.sy = 1.0 + 0.03 * sin(t * 10.0); tg.sx = 1.0 - 0.02 * sin(t * 10.0)
 		"defeat":
@@ -1131,16 +1422,30 @@ func sprite_update(f, dt: float) -> void:
 			bounce = 0.07 * hs2 * sin(PI * (bt - 0.3) / 0.18); brot = 5.0 * sin(PI * (bt - 0.3) / 0.18)
 		elif bt < 0.5 + dt:
 			_dust_puff(10, 0.9)
-	body.scale = Vector3(spv.sx, spv.sy, 1.0)
+	var psc := lerpf(1.0, power_scale, power_k)
+	body.scale = Vector3(spv.sx * psc, spv.sy * psc, 1.0)
 	var rot_deg: float = -(float(spv.rot) + brot) * fac
 	body.rotation_degrees = Vector3(0, 0, rot_deg)
 	body.position = Vector3(spv.ox * fac, spv.oy + bounce + _ground_lift(st, deg_to_rad(rot_deg)), 0)
 	_sp("shear", spv.shear * fac)
 	flip_now = f.facing != art_face
 	_sp("flip", 1.0 if flip_now else 0.0)
-	_sp("alpha_mul", spv.alpha)
+	var al: float = spv.alpha
+	if f.def_t > 0.0 and f.def_type == "phase":
+		al *= 0.45   # intocável: fica meio transparente
+	_sp("alpha_mul", al)
 	var tn: float = spv.tint
-	_sp("tint", Vector3(tn, tn, tn))
+	var tcol := Vector3(tn, tn, tn)
+	if power_k > 0.0:
+		# transformado: um pouco mais claro e puxado para a cor do poder
+		var pc := Vector3(power_col.r, power_col.g, power_col.b)
+		tcol = tcol.lerp(tcol * (Vector3(0.75, 0.75, 0.75) + pc * 0.4), power_k * 0.6) * (1.0 + 0.08 * power_k)
+	if f.def_t > 0.0 and f.def_type in ["armor", "shell", "thorns", "heal"]:
+		var dc := ClanSuperPowerSystem.color(f.char_id)
+		var pk := 0.25 + 0.15 * sin(f.anim_t * 12.0)
+		tcol = tcol.lerp(Vector3(dc.r, dc.g, dc.b) * 1.4, pk)
+	_sp("tint", tcol)
+	_update_power(f, dt)
 	if shadow:
 		var hgt: float = f.pos.y
 		shadow.scale = Vector3.ONE * clampf(1.0 - hgt * 0.35, 0.4, 1.0) * (1.6 if st == "knockdown" and f.on_ground() else 1.0)

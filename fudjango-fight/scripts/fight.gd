@@ -19,9 +19,9 @@ var net_host := false
 var net_guest := false
 var me_idx := 0
 var g_inp: Fighter.FInput
-var g_counts := [0, 0, 0, 0, 0, 0, 0, 0]   # jump, punch, punch_h, kick, kick_h, special, super, block_pressed
-var h_seen := [0, 0, 0, 0, 0, 0, 0, 0]
-var h_press := [false, false, false, false, false, false, false, false]
+var g_counts := [0, 0, 0, 0, 0, 0, 0, 0, 0]   # jump, punch, punch_h, kick, kick_h, special, super, block_pressed, transform
+var h_seen := [0, 0, 0, 0, 0, 0, 0, 0, 0]
+var h_press := [false, false, false, false, false, false, false, false, false]
 var h_held := [0, false, false, false]
 var next_proj_id := 0
 var net_wait := 0.0
@@ -63,6 +63,7 @@ var cam_pos := Vector3(0, 2, 7)
 var cam_look := Vector3(0, 1.1, 0)
 var combo_show_t := 0.0
 var sim_mode := false    # usado em testes automáticos (IA x IA)
+var sim_dt := 1.0 / 30.0
 var p1_ai: AIBrain
 var flash_rect: ColorRect
 var vignette: TextureRect
@@ -99,6 +100,7 @@ func _ready() -> void:
 		f.special_started.connect(_on_special)
 		f.super_hit.connect(_on_super_hit)
 		f.spawn_projectile.connect(_on_projectile)
+		f.power_event.connect(_on_power)
 	ai = AIBrain.new(p2, int(cfg.get("difficulty", 1)))
 	if training:
 		ai.mode = "idle"
@@ -204,8 +206,8 @@ func _build_training_panel() -> void:
 	v.add_child(UI.label("↓ + A/B: uppercut  •  ↓ + X/Y: chute baixo  •  ↑ ↖ ↗: pular", 17))
 	v.add_child(UI.label("Especiais: ↓↘→ SP  •  ↓↙← SP  •  →→ SP  •  ↓ SP  •  ULT com a barra cheia", 17))
 	v.add_child(UI.label("Correr: toque duas vezes para frente", 17))
-	for k in CharDB.SPECIAL_ORDER:
-		v.add_child(UI.label("%s: %s" % [data.specials[k], CharDB.SPECIAL_INFO[k].cmd], 17))
+	for mv in ClanSuperPowerSystem.move_list(cfg.player):
+		v.add_child(UI.label("%s: %s" % [mv[0], mv[1]], 17))
 	v.add_child(UI.label("Contra-ataque: DEFESA no momento do golpe", 17))
 	v.add_child(UI.label("Esquiva: DEFESA + direção", 17))
 	var b := UI.button("Boneco: PARADO", 20, 250)
@@ -263,7 +265,7 @@ func _process(delta: float) -> void:
 		return
 	var dt := minf(delta, 1.0 / 25.0)
 	if sim_mode:
-		dt = 1.0 / 30.0
+		dt = sim_dt
 	_tick(dt)
 
 
@@ -297,6 +299,8 @@ func _tick(dt: float) -> void:
 	if hitstop > 0:
 		hitstop -= dt
 		sdt = 0.0
+		# na pausa de impacto o toque fica guardado para o próximo golpe do combo
+		p1.feed_input(); p2.feed_input()
 	if sdt > 0:
 		p1.step(sdt); p2.step(sdt)
 		_separate()
@@ -326,14 +330,16 @@ func _read_input_into(i: Fighter.FInput, tc: TouchControls, energy: float) -> vo
 	i.kick = tc.was_pressed("x"); i.kick_h = tc.was_pressed("y")
 	i.block = tc.is_held("def"); i.block_pressed = tc.was_pressed("def")
 	i.special = tc.was_pressed("sp"); i.super_ = tc.was_pressed("ult")
+	i.transform = tc.was_pressed("tr")
 	tc.furia_ready = energy >= Fighter.MAX_EN
+	tc.tr_ready = energy >= ClanSuperPowerSystem.TR_COST
 
 
 func net_input(arr: Array) -> void:
 	# chega do celular do amigo: direção/defesa seguradas + contadores de botões
-	if arr.size() < 12: return
+	if arr.size() < 13: return
 	h_held = [int(arr[0]), bool(arr[1]), bool(arr[2]), bool(arr[3])]
-	for k in 8:
+	for k in 9:
 		var c := int(arr[4 + k])
 		if c > h_seen[k]:
 			h_press[k] = true
@@ -346,7 +352,8 @@ func _apply_remote(f: Fighter) -> void:
 	i.x = h_held[0]; i.down = h_held[1]; i.up = h_held[2]; i.block = h_held[3]
 	i.jump = h_press[0]; i.punch = h_press[1]; i.punch_h = h_press[2]; i.kick = h_press[3]
 	i.kick_h = h_press[4]; i.special = h_press[5]; i.super_ = h_press[6]; i.block_pressed = h_press[7]
-	for k in 8: h_press[k] = false
+	i.transform = h_press[8]
+	for k in 9: h_press[k] = false
 
 
 func _guest_tick(dt: float) -> void:
@@ -360,8 +367,8 @@ func _guest_tick(dt: float) -> void:
 		g_inp.special = k == 7 and p2.energy >= 25
 	else:
 		_read_input_into(g_inp, touch, p2.energy)
-	var pr := [g_inp.jump, g_inp.punch, g_inp.punch_h, g_inp.kick, g_inp.kick_h, g_inp.special, g_inp.super_, g_inp.block_pressed]
-	for k in 8:
+	var pr := [g_inp.jump, g_inp.punch, g_inp.punch_h, g_inp.kick, g_inp.kick_h, g_inp.special, g_inp.super_, g_inp.block_pressed, g_inp.transform]
+	for k in 9:
 		if pr[k]: g_counts[k] += 1
 	Net.send_input([g_inp.x, g_inp.down, g_inp.up, g_inp.block] + g_counts)
 	touch.begin_frame()
@@ -417,6 +424,7 @@ func net_event(ev: Array) -> void:
 		"struck": _on_struck(_fx(ev[1]), _fx(ev[2]), ev[3], ev[4], ev[5])
 		"special": _on_special(_fx(ev[1]), ev[2])
 		"superhit": _on_super_hit(_fx(ev[1]), ev[2], ev[3])
+		"power": _on_power(_fx(ev[1]), ev[2], ev[3])
 		"proj": _on_projectile(_fx(ev[1]), ev[2])
 		"proj_end":
 			for pr in projectiles:
@@ -461,7 +469,10 @@ func _read_from(f: Fighter, tc: TouchControls) -> void:
 	i.block_pressed = tc.was_pressed("def")
 	i.special = tc.was_pressed("sp")
 	i.super_ = tc.was_pressed("ult")
+	i.transform = tc.was_pressed("tr")
 	tc.furia_ready = f.energy >= Fighter.MAX_EN
+	tc.tr_ready = f.energy >= ClanSuperPowerSystem.TR_COST and not f.transformed
+	tc.tr_active = f.transformed
 
 
 func _separate() -> void:
@@ -582,6 +593,7 @@ func _end_round() -> void:
 	var winner: Fighter = p1 if w == 0 else p2
 	var loser: Fighter = p2 if w == 0 else p1
 	winner.set_state("victory")
+	_victory_fx(winner)
 	if not loser.ko:
 		loser.set_state("defeat")
 	Sfx.play(winner.data.get("voice", "meow"))
@@ -603,7 +615,7 @@ func _end_round() -> void:
 # ================================================================ golpes e efeitos
 func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dictionary, point: Vector3) -> void:
 	if net_host:
-		var ea := {"dmg": atk.get("dmg", 40), "sound": atk.get("sound", "punch"), "limb": atk.get("limb", "")}
+		var ea := {"dmg": atk.get("dmg", 40), "sound": atk.get("sound", "punch"), "limb": atk.get("limb", ""), "fx": atk.get("fx", "")}
 		if atk.has("kind"): ea["kind"] = atk.kind
 		Net.send_event(["struck", _fi(attacker), _fi(defender), result, ea, point])
 	match result:
@@ -615,6 +627,9 @@ func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dicti
 			_spark(point, Color(1, 0.85, 0.3) if not heavy else Color(1, 0.5, 0.1), 1.4 if heavy else 1.0)
 			if attacker.char_id in Fighter.CLAW_USERS and String(atk.get("limb", "")).begins_with("hand") and not atk.has("kind"):
 				_claw_marks(point, attacker.facing, 2 if attacker.cur_name == "hp" or attacker.cur_name == "jp" else 1, attacker.cur_name == "p2")
+			# efeito próprio do golpe (ClanSuperPowerSystem)
+			if String(atk.get("fx", "")) != "":
+				_power_burst(point, ClanSuperPowerSystem.color(attacker.char_id), String(atk.fx), (1.6 if atk.get("finisher", false) or atk.get("big", false) else 1.0), attacker.facing)
 			if atk.has("kind") and attacker == p1:
 				stats.specials_hit += 1
 			if defender.combo_taken >= 2:
@@ -642,7 +657,7 @@ func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dicti
 func _on_special(f: Fighter, kind: String) -> void:
 	if net_host:
 		Net.send_event(["special", _fi(f), kind])
-	var nm: String = f.data.specials[kind]
+	var nm: String = ClanSuperPowerSystem.special_name(f.char_id, kind, f.transformed)
 	_popup(nm.to_upper(), f.data.color.lightened(0.3))
 	if kind != "super" and not sim_mode:
 		slow = 0.4; slow_t = 0.32          # câmera lenta no início do especial
@@ -660,10 +675,165 @@ func _on_super_hit(f: Fighter, n: int, point: Vector3) -> void:
 	Sfx.play("kick" if n % 2 == 0 else "punch", 0.9 + n * 0.05)
 	if n == 6:
 		Sfx.play("thunder")
-	_spark(point, Color(1, 0.55, 0.1), 1.6 if n < 6 else 2.6)
+	var uk: Dictionary = f.kit.get("ult", {})
+	var ucol := ClanSuperPowerSystem.color(f.char_id)
+	_spark(point, ucol if n % 2 == 0 else Color(1, 0.55, 0.1), 1.6 if n < 6 else 2.6)
+	_power_burst(point, ucol, String(uk.get("fx", "spark")), 1.3 if n < 6 else 2.4, f.facing)
+	if n == 6 and String(uk.get("finish", "")) in ["slam", "explode"]:
+		_power_burst(Vector3(point.x, 0.1, 0.3), ucol, "rock" if uk.finish == "slam" else "ring", 2.2, f.facing)
 	if f == p1 and n == 0:
 		stats.specials_hit += 1
 	arena.excite(0.3)
+
+
+# ================================================================ superpoderes
+func _on_power(f: Fighter, kind: String, text: String) -> void:
+	if net_host:
+		Net.send_event(["power", _fi(f), kind, text])
+	var col := ClanSuperPowerSystem.color(f.char_id)
+	var mid := Vector3(f.pos.x, f.pos.y + 1.0, 0.3)
+	match kind:
+		"tr_in":
+			_popup(text.to_upper(), col.lightened(0.2))
+			_screen_flash(0.3)
+			Sfx.play("special", 0.7); Sfx.play(f.data.get("voice", "meow"), 0.9)
+			Sfx.play("thunder", 1.4, 0.5)
+			_power_burst(mid, col, "ring", 2.6, f.facing)
+			get_tree().create_timer(0.45).timeout.connect(func():
+				if is_instance_valid(f):
+					_power_burst(Vector3(f.pos.x, f.pos.y + 1.0, 0.3), col, String(f.kit.tr.get("aura", "spark")) if FX_FROM_AURA.has(String(f.kit.tr.get("aura", ""))) else "ring", 2.2, f.facing)
+					shake = 0.3)
+			if not sim_mode:
+				cam_punch = 0.35; slow = 0.5; slow_t = 0.4
+		"tr_out":
+			_power_burst(mid, col, "ring", 1.2, f.facing)
+			Sfx.play("whoosh", 0.7)
+		"def":
+			_power_burst(mid, col, "ring", 1.5, f.facing)
+			_popup(text.to_upper(), col)
+			Sfx.play("block", 0.7)
+		"counter":
+			_popup("CONTRA: " + text.to_upper(), Color(0.4, 1.0, 0.5))
+			hitstop = 0.15; shake = 0.2
+			_power_burst(mid, col, "spark", 1.8, f.facing)
+		"thorns":
+			_power_burst(mid, col, "spark", 0.8, f.facing)
+		"combo":
+			_popup("COMBO %s!" % text.to_upper(), col.lightened(0.35))
+			_screen_flash(0.15)
+		"blink":
+			_power_burst(mid, col, "wind", 1.0, f.facing)
+			Sfx.play("whoosh", 1.6)
+		"ult_start":
+			# pausa dramática de ativação
+			hitstop = 0.35
+			_screen_flash(0.4)
+			if not sim_mode:
+				cam_punch = 0.35
+			_power_burst(mid, col, "ring", 2.0, f.facing)
+
+
+const FX_FROM_AURA := {"pasta": "pasta", "paint": "paint", "flame": "fire", "water": "bubble", "rock": "rock", "venom": "venom",
+	"feather": "feather", "coin": "coin", "star": "star", "leaf": "leaf", "heart": "heart", "neon": "neon", "wind": "wind", "sound": "note", "claws": "slash", "peace": "peace"}
+
+
+func _victory_fx(w: Fighter) -> void:
+	if w.kit.is_empty():
+		return
+	var col := ClanSuperPowerSystem.color(w.char_id)
+	var fx := String(w.kit.win.get("fx", "star"))
+	for i in 4:
+		get_tree().create_timer(0.35 + i * 0.45).timeout.connect(func():
+			if is_instance_valid(w) and w.state == "victory":
+				_power_burst(Vector3(w.pos.x + randf_range(-0.5, 0.5), 1.4 + randf() * 0.6, 0.3), col, fx, 1.3, w.facing))
+
+
+static var _bmesh := {}
+
+static func _burst_mesh(kind: String) -> Mesh:
+	if _bmesh.has(kind):
+		return _bmesh[kind]
+	var m: Mesh
+	match kind:
+		"box":
+			var b := BoxMesh.new(); b.size = Vector3(0.09, 0.09, 0.09); m = b
+		"long":
+			var b2 := BoxMesh.new(); b2.size = Vector3(0.035, 0.035, 0.38); m = b2
+		"flat":
+			var b3 := BoxMesh.new(); b3.size = Vector3(0.14, 0.05, 0.01); m = b3
+		"coin":
+			var c := CylinderMesh.new(); c.top_radius = 0.06; c.bottom_radius = 0.06; c.height = 0.015; c.radial_segments = 8; m = c
+		"prism":
+			var p := PrismMesh.new(); p.size = Vector3(0.12, 0.16, 0.03); m = p
+		"ring":
+			var t := TorusMesh.new(); t.inner_radius = 0.05; t.outer_radius = 0.08; t.rings = 10; t.ring_segments = 4; m = t
+		_:
+			var sp := SphereMesh.new(); sp.radius = 0.06; sp.height = 0.12; sp.radial_segments = 8; sp.rings = 4; m = sp
+	_bmesh[kind] = m
+	return m
+
+
+## Efeito de impacto próprio de cada poder (uma nuvem de partículas leves).
+func _power_burst(p: Vector3, col: Color, fx: String, size: float, facing: int) -> void:
+	match fx:
+		"slash":
+			_claw_marks(p, facing, 2 if size > 1.2 else 1, randf() < 0.5)
+			return
+		"ring":
+			var ring := MeshInstance3D.new()
+			var tm := TorusMesh.new(); tm.inner_radius = 0.34; tm.outer_radius = 0.42; tm.rings = 24; tm.ring_segments = 4
+			var rm := StandardMaterial3D.new()
+			rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			rm.albedo_color = Color(col.r, col.g, col.b, 0.9); rm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			ring.mesh = tm; ring.material_override = rm; ring.rotation_degrees = Vector3(90, 0, 0)
+			var rroot := Node3D.new(); rroot.position = p; add_child(rroot); rroot.add_child(ring)
+			effects.append({"node": rroot, "t": 0.0, "life": 0.45, "mat": rm, "kind": "ring", "grow": 3.2 * size})
+			return
+	# tipo de partícula: [malha, gravidade, velocidade, quantidade, alinhar]
+	var cfgp := {"mesh": "ball", "g": -8.0, "v": 4.5, "n": 14, "align": false, "dir": Vector3(0, 0.5, 1), "spread": 180.0, "life": 0.55}
+	match fx:
+		"splash", "paint": cfgp.merge({"mesh": "ball", "g": -14.0, "v": 5.0, "n": 18}, true)
+		"pasta": cfgp.merge({"mesh": "long", "g": -5.0, "v": 3.5, "n": 12, "life": 0.7}, true)
+		"note": cfgp.merge({"mesh": "prism", "g": 1.5, "v": 2.6, "n": 8, "life": 0.8}, true)
+		"venom": cfgp.merge({"mesh": "ball", "g": -3.0, "v": 2.5, "n": 14, "life": 0.8}, true)
+		"fire": cfgp.merge({"mesh": "prism", "g": 5.0, "v": 2.5, "n": 16, "life": 0.5}, true)
+		"rock": cfgp.merge({"mesh": "box", "g": -16.0, "v": 5.5, "n": 12, "dir": Vector3(0, 1, 0.3), "spread": 70.0}, true)
+		"feather", "leaf": cfgp.merge({"mesh": "flat", "g": -1.5, "v": 3.0, "n": 12, "life": 0.9}, true)
+		"coin": cfgp.merge({"mesh": "coin", "g": -10.0, "v": 4.5, "n": 12, "dir": Vector3(0, 1, 0.3), "spread": 60.0}, true)
+		"bubble": cfgp.merge({"mesh": "ball", "g": 2.0, "v": 2.0, "n": 14, "life": 0.9}, true)
+		"star": cfgp.merge({"mesh": "prism", "g": -4.0, "v": 4.0, "n": 12}, true)
+		"neon": cfgp.merge({"mesh": "long", "g": 0.0, "v": 6.0, "n": 12, "align": true, "life": 0.35}, true)
+		"heart", "peace": cfgp.merge({"mesh": "ring" if fx == "peace" else "ball", "g": 1.0, "v": 2.2, "n": 10, "life": 0.8}, true)
+		"wind": cfgp.merge({"mesh": "long", "g": 0.0, "v": 7.0, "n": 10, "align": true, "dir": Vector3(-facing, 0, 0), "spread": 25.0, "life": 0.3}, true)
+		_: cfgp.merge({"mesh": "long", "align": true}, true)
+	var parts := CPUParticles3D.new()
+	parts.one_shot = true; parts.emitting = true
+	parts.amount = maxi(4, int(float(cfgp.n) * size * Game.fx_scale()))
+	parts.lifetime = float(cfgp.life); parts.explosiveness = 0.95
+	parts.direction = cfgp.dir; parts.spread = float(cfgp.spread)
+	parts.initial_velocity_min = float(cfgp.v) * 0.5 * size; parts.initial_velocity_max = float(cfgp.v) * size
+	parts.gravity = Vector3(0, float(cfgp.g), 0)
+	parts.angular_velocity_min = -360; parts.angular_velocity_max = 360
+	parts.scale_amount_min = 0.7 * size; parts.scale_amount_max = 1.3 * size
+	var pm := StandardMaterial3D.new()
+	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pm.vertex_color_use_as_albedo = fx == "paint"
+	pm.albedo_color = Color.WHITE if fx == "paint" else col.lightened(0.15)
+	var mesh: Mesh = _burst_mesh(String(cfgp.mesh)).duplicate()
+	if mesh is PrimitiveMesh:
+		(mesh as PrimitiveMesh).material = pm
+	parts.mesh = mesh
+	if fx == "paint":
+		var gr := Gradient.new()
+		gr.offsets = PackedFloat32Array([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+		gr.colors = PackedColorArray([Color(1, 0.2, 0.2), Color(1, 0.7, 0.1), Color(1, 1, 0.2), Color(0.3, 0.9, 0.3), Color(0.2, 0.5, 1), Color(0.7, 0.3, 1)])
+		parts.color_initial_ramp = gr
+	var fade := Curve.new(); fade.add_point(Vector2(0, 1)); fade.add_point(Vector2(1, 0.2))
+	parts.scale_amount_curve = fade
+	parts.particle_flag_align_y = bool(cfgp.align)
+	parts.position = p
+	add_child(parts)
+	get_tree().create_timer(float(cfgp.life) + 0.4).timeout.connect(parts.queue_free)
 
 
 func _screen_flash(a: float) -> void:
@@ -763,6 +933,8 @@ func _on_projectile(f: Fighter, atk: Dictionary) -> void:
 		Net.send_event(["proj", _fi(f), atk])
 	# poder exclusivo do lutador (forma, cor e trajetória próprias)
 	var pw := Powers.get_for(f.char_id)
+	if atk.get("trap", false):
+		pw = pw.duplicate(); pw["motion"] = "trap"; pw["shape"] = "paint"
 	var motion: String = pw.motion
 	if pw.get("sing", false):
 		Sfx.play("music_menu" if f.char_id == "curumim" else "screech", 1.6, 0.35)
@@ -789,6 +961,7 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 		"arc": y = 1.5; vy = 5.5; spd *= 0.75
 		"spread": y = 1.2 + (k - 1) * 0.42; spd *= 0.9 + k * 0.08
 		"boomerang": spd *= 1.1
+		"trap": y = 0.08; spd = 0.0
 	var a2 := atk.duplicate()
 	if n > 1: a2.dmg = float(atk.dmg) * 0.45
 	if pw.get("hypno", false):
@@ -798,6 +971,9 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 		"life": 2.6 * 8.0 / maxf(spd, 4.0), "speed": spd, "r": 0.24 * psize, "motion": motion, "t": 0.0,
 		"x0": f.pos.x, "back": false, "wobble": atk.get("wobble", false), "shape": pw.shape, "col": col}
 	if motion == "boomerang": pr.life = 3.0
+	if motion == "trap":
+		pr.life = 3.5; pr.x = f.pos.x + f.facing * 1.8; pr.r = 0.45
+		node.scale = Vector3(2.2, 0.35, 1.4) * psize
 	node.position = Vector3(pr.x, pr.y, 0.2)
 	projectiles.append(pr)
 
@@ -812,7 +988,8 @@ func _update_projectiles(dt: float) -> void:
 			pr.back = true; pr.dir = -pr.dir   # volta para quem jogou
 		if mo == "boomerang" and pr.back and absf(pr.x - pr.owner.pos.x) < 0.5:
 			pr.life = 0
-		pr.x += pr.dir * pr.speed * dt
+		if mo != "trap":
+			pr.x += pr.dir * pr.speed * dt
 		if mo == "arc":
 			pr.vy -= 11.0 * dt; pr.y += pr.vy * dt
 			if pr.y < 0.15:
@@ -840,12 +1017,20 @@ func _update_projectiles(dt: float) -> void:
 			hit_now = absf(pr.x - target.pos.x) < 0.45 + float(pr.get("r", 0.22)) * 0.5 and py - float(pr.get("r", 0.22)) < target.pos.y + top and py + 0.3 > target.pos.y and absf(target.dodge_z) < 0.4
 		if net_guest:
 			hit_now = false   # quem decide o acerto é o celular de quem criou a sala
+		if hit_now and mo == "trap" and target.pos.y > 0.3:
+			hit_now = false   # pulando por cima da armadilha
 		if hit_now:
 			var res := target.receive_hit(pr.owner, pr.atk)
+			if res == "reflect":
+				# devolvido pela defesa especial: volta contra quem jogou
+				pr.dir = -pr.dir; pr.owner = target; pr.life = maxf(pr.life, 1.5)
+				_power_burst(Vector3(pr.x, pr.y, 0.3), ClanSuperPowerSystem.color(target.char_id), "ring", 1.0, target.facing)
+				continue
 			if res != "whiff":
 				_on_struck(pr.owner, target, res, pr.atk, Vector3(pr.x, pr.y, 0.3))
 				pr.life = 0
 		for other in projectiles:
+			if mo == "trap" or other.get("motion", "") == "trap": continue
 			if other != pr and other.owner != pr.owner and absf(other.x - pr.x) < 0.5:
 				pr.life = 0; other.life = 0
 				_spark(Vector3(pr.x, pr.y, 0.3), Color.WHITE, 1.2)
@@ -1000,8 +1185,8 @@ func _make_pause() -> Control:
 	v.add_child(t)
 	var data := CharDB.get_char(cfg.player)
 	var moves := "Combos: A-A-X  |  A-B-Y  |  A-X-X  |  ↓X-A  |  no ar A-X\n"
-	for k in CharDB.SPECIAL_ORDER:
-		moves += "%s: %s\n" % [data.specials[k], CharDB.SPECIAL_INFO[k].cmd]
+	for mv in ClanSuperPowerSystem.move_list(cfg.player):
+		moves += "%s: %s\n" % [mv[0], mv[1]]
 	moves += "Contra-ataque: DEFESA no momento do golpe\nEsquiva: DEFESA + direção"
 	var ml := UI.label(moves, 20)
 	v.add_child(ml)

@@ -1,0 +1,58 @@
+extends Node
+## Demonstração do kit de um lutador (uso em teste / vídeo): -- --char=fujango --vs=leo
+var fight: Node
+var p1: Fighter
+var t := 0.0
+var steps := []
+var idx := 0
+
+func _ready() -> void:
+	var id := "fujango"; var vs := "leo"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--char="): id = a.split("=")[1]
+		if a.begins_with("--vs="): vs = a.split("=")[1]
+	Game.match_cfg = {"mode": "training", "player": id, "opponent": vs, "arena": "brasil", "difficulty": 1}
+	fight = load("res://scripts/fight.gd").new()
+	add_child(fight)
+	for i in 3: await get_tree().process_frame
+	fight.sim_mode = true; fight.p1_ai = null; fight.ai.mode = "idle"
+	fight.touch.visible = false
+	if fight.train_panel: fight.train_panel.visible = false
+	fight.announcer.text = ""; fight.sub_announcer.text = ""
+	p1 = fight.p1
+	p1.pos.x = -1.8; fight.p2.pos.x = 0.6
+	p1.energy = 100
+	var seq: Array = p1.kit.combo.seq
+	# roteiro: [tempo, ação]
+	steps = [[0.6, "transform"], [1.8, "walk"], [2.3, "stop"]]
+	var tt := 2.4
+	for b in seq:
+		steps.append([tt, b]); tt += 0.3
+	steps.append_array([[tt + 1.4, "energy"], [tt + 1.5, "sig"], [tt + 3.2, "walk"], [tt + 3.6, "stop"], [tt + 3.8, "punch_h"],
+		[tt + 4.8, "def"], [tt + 4.85, "p2punch"], [tt + 6.0, "energy"], [tt + 6.2, "walk"], [tt + 6.5, "stop"], [tt + 6.6, "super"]])
+
+func _process(dt: float) -> void:
+	if p1 == null: return
+	t += dt
+	p1.inp.clear_presses()
+	while idx < steps.size() and t >= float(steps[idx][0]):
+		var a: String = steps[idx][1]
+		idx += 1
+		match a:
+			"walk": p1.inp.x = 1
+			"stop": p1.inp.x = 0
+			"energy": p1.energy = 100
+			"transform": p1.inp.transform = true
+			"sig":
+				p1.inp.special = true
+				match String(p1.kit.sig.kind):
+					"dash": p1.inp.x = 1
+					"spin": p1.inp.x = -1
+					"sweep": p1.inp.down = true
+			"def": p1.inp.block = true; p1.inp.special = true
+			"p2punch": fight.p2._buffer("punch")
+			"super": p1.inp.super_ = true
+			_: p1.inp.set(a, true)
+	if idx > 0 and String(steps[idx - 1][1]) in ["sig", "def"] and t - float(steps[idx - 1][0]) > 0.05:
+		p1.inp.x = 0; p1.inp.down = false; p1.inp.block = false
+	fight.p2.hp = maxf(fight.p2.hp, 300.0)

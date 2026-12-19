@@ -6,7 +6,7 @@ const TITLE := "A Jornada do Sino Sagrado"
 const INTRO := [
 	"No coração do sertão fica a Vila do Sertão, onde o Sino Sagrado toca toda manhã para chamar a chuva.",
 	"Numa noite sem lua, o temido Rato Neon saiu das sombras e levou o sino para sua torre nas nuvens de tempestade.",
-	"Sem o sino, a chuva não vem. Mas um gato cinza, de chapéu de couro e lenço vermelho, não aceita isso calado...",
+	"Sem o sino, a chuva não vem. Mas um gato laranja, de colete vermelho e garras afiadas, não aceita isso calado...",
 	"FUDJANGO parte em viagem pelos mundos para recuperar o Sino Sagrado!",
 ]
 

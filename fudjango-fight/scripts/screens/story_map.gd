@@ -167,15 +167,16 @@ class MapDraw extends Control:
 			draw_string(f, p + Vector2(-tw * 0.5, r + 26), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UI.CREAM)
 			if i < cleared:
 				draw_string(f, p + Vector2(r * 0.5, -r * 0.6), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color(1, 0.85, 0.2))
-		# marcador do Fudjango (chapéu + olhos verdes)
+		# marcador do Fudjango (cabeça laranja, orelhas e olhos verdes)
 		var ci := mini(cleared, worlds.size() - 1)
 		if not _vis(ci): return
 		var cur := _pt(worlds[ci]) + Vector2(0, -(r_of() + 24) + sin(t * 4) * 6)
-		draw_circle(cur, 26, Color(0.53, 0.54, 0.57))
-		draw_circle(cur + Vector2(-9, 2), 6, Color(0.25, 0.85, 0.3)); draw_circle(cur + Vector2(9, 2), 6, Color(0.25, 0.85, 0.3))
-		draw_rect(Rect2(cur + Vector2(-38, -22), Vector2(76, 8)), Color(0.48, 0.27, 0.11))
-		draw_circle(cur + Vector2(0, -24), 16, Color(0.48, 0.27, 0.11))
-		draw_rect(Rect2(cur + Vector2(-14, 20), Vector2(28, 8)), Color(0.82, 0.07, 0.05))
+		var orange := Color(0.93, 0.5, 0.15)
+		draw_colored_polygon(PackedVector2Array([cur + Vector2(-24, -8), cur + Vector2(-18, -40), cur + Vector2(-4, -22)]), orange)
+		draw_colored_polygon(PackedVector2Array([cur + Vector2(24, -8), cur + Vector2(18, -40), cur + Vector2(4, -22)]), orange)
+		draw_circle(cur, 26, orange)
+		draw_circle(cur + Vector2(-9, 2), 6, Color(0.6, 0.9, 0.2)); draw_circle(cur + Vector2(9, 2), 6, Color(0.6, 0.9, 0.2))
+		draw_rect(Rect2(cur + Vector2(-16, 22), Vector2(32, 8)), Color(0.82, 0.07, 0.05))
 
 	func r_of() -> float:
 		return 52.0 if screen.saga == 0 else 30.0

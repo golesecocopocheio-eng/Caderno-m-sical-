@@ -20,9 +20,33 @@ WRES = 128
 NAMES = ["hips", "torso", "head", "fua", "ffa", "bua", "bfa", "fth", "fsh", "bth", "bsh", "ffoot", "bfoot", "sec"]
 # juntas manuais (frações da imagem, x da esquerda, y de cima)
 OVERRIDE = {
-    "fujango": {"joints": {"fsh": (0.463, 0.278), "fel": (0.278, 0.315), "fhand": (0.093, 0.300),
-                           "bsh": (0.764, 0.315), "bel": (0.914, 0.534), "bhand": (0.86, 0.43)}},
-    "barolo": {"joints": {'fsh': (0.705, 0.344), 'fel': (0.892, 0.478), 'fhand': (0.892, 0.319), 'bsh': (0.116, 0.344), 'bel': (0.05, 0.453), 'bhand': (0.158, 0.554), 'fhip': (0.519, 0.604), 'fknee': (0.415, 0.772), 'fankle': (0.29, 0.94), 'bhip': (0.29, 0.604), 'bknee': (0.124, 0.772), 'bankle': (0.104, 0.948)}},
+    "fujango": {"neck": 0.20, "shoulder": 0.25, "hip": 0.51, "joints": {"fsh": (0.41, 0.24), "fel": (0.30, 0.32), "fhand": (0.24, 0.44),
+                           "bsh": (0.66, 0.24), "bel": (0.80, 0.34), "bhand": (0.87, 0.17),
+                           "fhip": (0.42, 0.53), "fknee": (0.33, 0.72), "fankle": (0.25, 0.88),
+                           "bhip": (0.62, 0.53), "bknee": (0.77, 0.72), "bankle": (0.82, 0.87)}},
+    "barolo": {"neck": 0.31, "shoulder": 0.33, "hip": 0.54, "joints": {"fsh": (0.36, 0.31), "fel": (0.27, 0.36), "fhand": (0.21, 0.43),
+                          "bsh": (0.66, 0.32), "bel": (0.74, 0.42), "bhand": (0.84, 0.43),
+                          "fhip": (0.45, 0.57), "fknee": (0.36, 0.72), "fankle": (0.27, 0.88),
+                          "bhip": (0.66, 0.57), "bknee": (0.79, 0.70), "bankle": (0.85, 0.86)},
+               # espaguete na mão da frente, rolo de massa na mão de trás
+               "attach": {"ffa": [(0.0, 0.25, 0.31, 0.79), (0.31, 0.40, 0.41, 0.62)], "bfa": [(0.77, 0.0, 1.0, 0.56)]}},
+    "curumim": {"neck": 0.22, "shoulder": 0.27, "hip": 0.60, "joints": {"fsh": (0.60, 0.28), "fel": (0.68, 0.38), "fhand": (0.78, 0.26),
+                           "bsh": (0.33, 0.27), "bel": (0.22, 0.37), "bhand": (0.37, 0.45),
+                           "fhip": (0.58, 0.62), "fknee": (0.68, 0.74), "fankle": (0.78, 0.86),
+                           "bhip": (0.40, 0.62), "bknee": (0.27, 0.74), "bankle": (0.17, 0.85)},
+               # a guitarra fica presa ao corpo (as mãos saem dela para golpear)
+               "attach": {"torso": [(0.22, 0.44, 0.66, 0.66), (0.40, 0.33, 0.64, 0.44), (0.82, 0.12, 1.0, 0.24)]}},
+    "leo": {"neck": 0.22, "shoulder": 0.25, "hip": 0.53, "joints": {"fsh": (0.45, 0.24), "fel": (0.28, 0.37), "fhand": (0.20, 0.52),
+                       "bsh": (0.75, 0.27), "bel": (0.88, 0.42), "bhand": (0.88, 0.28),
+                       "fhip": (0.42, 0.56), "fknee": (0.30, 0.70), "fankle": (0.17, 0.86),
+                       "bhip": (0.68, 0.56), "bknee": (0.88, 0.66), "bankle": (0.82, 0.86)},
+            "attach": {"hips": [(0.41, 0.62, 0.58, 0.95)]}},
+    "mathias": {"neck": 0.18, "shoulder": 0.24, "hip": 0.52, "joints": {"fsh": (0.45, 0.24), "fel": (0.35, 0.31), "fhand": (0.27, 0.40),
+                           "bsh": (0.73, 0.25), "bel": (0.80, 0.38), "bhand": (0.88, 0.48),
+                           "fhip": (0.45, 0.55), "fknee": (0.33, 0.75), "fankle": (0.25, 0.88),
+                           "bhip": (0.66, 0.55), "bknee": (0.80, 0.70), "bankle": (0.78, 0.88)},
+                # pincel na mão da frente, paleta na mão de trás
+                "attach": {"ffa": [(0.0, 0.42, 0.22, 0.68), (0.17, 0.40, 0.27, 0.47)], "bfa": [(0.77, 0.34, 1.0, 0.53)], "hips": [(0.53, 0.47, 0.66, 0.90)]}},
     "jurema": {"joints": {'fsh': (0.644, 0.296), 'fel': (0.798, 0.395), 'fhand': (0.74, 0.224), 'bsh': (0.269, 0.29), 'bel': (0.221, 0.395), 'bhand': (0.26, 0.501), 'fhip': (0.635, 0.599), 'fknee': (0.692, 0.771), 'fankle': (0.788, 0.922), 'bhip': (0.365, 0.599), 'bknee': (0.337, 0.777), 'bankle': (0.25, 0.938)}},
     "ze": {"joints": {'fsh': (0.737, 0.295), 'fel': (0.849, 0.443), 'fhand': (0.801, 0.487), 'bsh': (0.272, 0.295), 'bel': (0.071, 0.387), 'bhand': (0.218, 0.222)}},
     "ratoneon": {"joints": {'fsh': (0.731, 0.314), 'fel': (0.846, 0.479), 'fhand': (0.923, 0.622), 'bsh': (0.327, 0.314), 'bel': (0.231, 0.465), 'bhand': (0.188, 0.615), 'fhip': (0.635, 0.602), 'fknee': (0.76, 0.779), 'fankle': (0.76, 0.943), 'bhip': (0.452, 0.602), 'bknee': (0.433, 0.779), 'bankle': (0.427, 0.943)}},
@@ -182,6 +206,13 @@ def rig(id_, face):
         J["sec"] = (cx + side * hw * 0.95, float(np.clip(np.mean(py), hip_y - h * 0.1, hip_y + h * 0.08)))
     else:
         J["sec"] = (cx - fs * hw, hip_y)
+    # objetos presos a um osso (armas, instrumentos): caixas em frações da imagem
+    for bone, boxes in o.get("attach", {}).items():
+        for (x0, y0, x1, y1) in boxes:
+            bx = a & (xx >= x0 * W) & (xx <= x1 * W) & (yy >= y0 * H) & (yy <= y1 * H)
+            for k in NAMES:
+                m[k] = m[k] & ~bx
+            m[bone] = m[bone] | bx
     sig = h * 0.025
     wl = [ndimage.gaussian_filter(m[k].astype(float), sig) for k in NAMES]
     # pixels sem dono (rabo, saia larga...) seguem o quadril

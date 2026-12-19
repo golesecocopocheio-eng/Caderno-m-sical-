@@ -6,7 +6,7 @@ const CHARS := {
 		"name": "FUDJANGO",
 		"title": "O Gato do Sertão",
 		"height": 1.8, "face": -1,
-		"bio": "Gato cinza de listras escuras e olhos verdes, criado entre mandacarus e feiras. Corajoso, engraçado e irreverente: luta com chapéu de couro na cabeça e piada na ponta da língua.",
+		"bio": "Gato laranja de listras e olhos verdes, colete vermelho rasgado, faixa vermelha na cintura e garras afiadas. Corajoso, engraçado e irreverente: briga com as unhas e com piada na ponta da língua.",
 		"style": "Briga de rua sertaneja: rápido, acrobático e cheio de malandragem.",
 		"color": Color(0.85, 0.12, 0.08),
 		"speed": 3.3,
@@ -48,7 +48,8 @@ const CHARS := {
 	"mathias": {
 		"name": "MATHIAS",
 		"title": "O Pintor",
-		"bio": "Artista da vila, de boina e avental manchado de tinta. Diz que toda luta é uma tela em branco, e pinta o adversário de todas as cores com seu pincel gigante.",
+		"height": 1.9, "face": -1,
+		"bio": "Pintor argentino de cabelo grisalho, lenço vermelho e jaqueta respingada de tinta. Luta com o pincel numa mão e a paleta na outra: diz que toda luta é uma tela em branco.",
 		"style": "Golpes longos com o pincel gigante e jatos de tinta à distância.",
 		"color": Color(0.2, 0.45, 0.95),
 		"speed": 2.8,
@@ -70,8 +71,8 @@ const CHARS := {
 		"name": "CURUMIM",
 		"title": "Cara de Rato",
 		"height": 1.6, "face": 1,
-		"bio": "Rato pequeno, ligeiro e debochado, de orelhas grandes, boné colorido e corrente de ouro. Vive aprontando na feira e nunca fica parado no mesmo lugar.",
-		"style": "Muito rápido, pulos e golpes curtos. Pouca força, muita provocação.",
+		"bio": "Rato roqueiro de dreads, gorro e camisa nas cores do reggae, símbolo da paz no peito e guitarra vermelha na mão. Ligeiro e debochado: toca, canta e bate no ritmo.",
+		"style": "Muito rápido, pulos e golpes curtos. Ataca com a guitarra e com ondas de som.",
 		"color": Color(0.95, 0.55, 0.15),
 		"speed": 3.8,
 		"specials": {
@@ -90,10 +91,10 @@ const CHARS := {
 	},
 	"leo": {
 		"name": "LÉO LOBO",
-		"title": "O Lobo de Couro",
-		"height": 1.95, "face": 1,
-		"bio": "Lobo cinza de jaqueta de couro, correntes e coturno. Fala pouco, uiva alto e bate pesado. Dizem que nunca perdeu uma briga na lua cheia.",
-		"style": "Força bruta: mais lento, mas cada golpe tira muita vida.",
+		"title": "O Lobo de Jeans",
+		"height": 1.95, "face": -1,
+		"bio": "Moicano cacheado com mechas, colete jeans com patas de lobo, luvas sem dedo e correntes. Fala pouco, uiva alto e ataca como um lobo. Dizem que nunca perdeu uma briga na lua cheia.",
+		"style": "Ágil e feroz: garras, botes e uivos de lobo.",
 		"color": Color(0.45, 0.5, 0.6),
 		"speed": 2.7,
 		"power": 1.25,
@@ -149,13 +150,13 @@ const CHARS := {
 	"barolo": {
 		"name": "BAROLO PUNK",
 		"title": "O Rebelde",
-		"height": 1.7, "face": 1,
-		"bio": "Moicano rosa, óculos escuros, jaqueta de couro com tachas e calça xadrez. Barolo não respeita regra nenhuma, nem dentro nem fora do ringue.",
+		"height": 1.7, "face": -1,
+		"bio": "Velho punk careca de barba branca, colete de couro com tachas e calça xadrez vermelha. Briga com um rolo de massa numa mão e um punhado de espaguete na outra. Não respeita regra nenhuma.",
 		"style": "Imprevisível: avança, provoca e bate sem parar.",
 		"color": Color(0.95, 0.15, 0.6),
 		"speed": 3.4,
 		"power": 1.05,
-		"specials": {"projectile": "Espaguete do Poder", "spin": "Garfo Giratório", "sweep": "Rasteira de Talharim", "dash": "Pogo Bate-Cabeça", "super": "Macarronada Suprema"},
+		"specials": {"projectile": "Espaguete do Poder", "spin": "Rolo Giratório", "sweep": "Rasteira de Talharim", "dash": "Pogo Bate-Cabeça", "super": "Macarronada Suprema"},
 		"win_quotes": ["Mamma mia! Sem chance pra tu!", "Isso aqui é punk... e al dente!", "Espaguete, bagunça e vitória!"],
 		"voice": "screech",
 	},
@@ -363,8 +364,8 @@ const CHARS := {
 	},
 }
 
-const ROSTER := ["fujango", "curumim", "ze", "gastao", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "cobra", "boto", "galoouro", "galoturbo", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "naja", "tatubala", "jurema", "galobravo", "roqueiro"]
-const OPPONENTS := ["curumim", "ze", "gastao", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "cobra", "boto", "galoouro", "galoturbo", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "naja", "tatubala", "jurema", "galobravo", "roqueiro"]
+const ROSTER := ["fujango", "curumim", "ze", "gastao", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "cobra", "boto", "galoouro", "galoturbo", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "naja", "tatubala", "jurema", "galobravo", "roqueiro", "mathias"]
+const OPPONENTS := ["curumim", "ze", "gastao", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "cobra", "boto", "galoouro", "galoturbo", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "naja", "tatubala", "jurema", "galobravo", "roqueiro", "mathias"]
 
 const SPECIAL_INFO := {
 	"projectile": {"cmd": "↓↘→ + SP (ou SP parado)", "cost": 20},

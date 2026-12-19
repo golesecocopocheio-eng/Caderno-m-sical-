@@ -62,6 +62,7 @@ var was_air := false
 var prev_st := ""
 var step_t := 0.0
 var kd_landed := false
+var kd_bounce_t := -1.0   # tempo desde que bateu no chão na queda (quique)
 static var _swoosh_tex: ImageTexture
 static var _shadow_tex: Texture2D
 var ik_mode := 0           # 0 desligado, 1 só impede pé atravessar o chão, 2 também prende o pé no chão
@@ -176,7 +177,7 @@ var pts := {}            # pontos do corpo desenhado, no espaço do desenho
 var flip_now := false
 
 const RIG_KEYS := ["hx", "hy", "hip", "lean", "nod", "fpunch", "fpang", "bpunch", "guard", "fhx", "fhy", "bhx", "bhy",
-	"kick", "kang", "tuck", "lift", "knee", "chest"]
+	"kick", "kang", "tuck", "lift", "knee", "chest", "flat"]
 
 
 func _load_rig(id: String) -> void:
@@ -248,6 +249,25 @@ func _build_layers(layers: Array, id: String) -> void:
 		i += 1
 	if layer_mats.is_empty():
 		quad.visible = true
+
+
+## Deitado ou levantando, o desenho gira em volta dos pés e parte dele iria para baixo
+## do chão. Calcula quanto subir para o ponto mais baixo do corpo ficar no chão.
+func _ground_lift(st: String, ang: float) -> float:
+	if not (st in ["knockdown", "getup", "defeat"]) or pts.is_empty():
+		return 0.0
+	var m := sprite_h * 0.07   # carne/roupa em volta das juntas
+	var lo := INF
+	for k in ["head", "neck", "hips", "sh_f", "sh_b", "el_f", "el_b", "hand_f", "hand_b", "kn_f", "kn_b", "foot_f", "foot_b"]:
+		if not pts.has(k):
+			continue
+		var p: Vector2 = pts[k]
+		var x: float = (-p.x if flip_now else p.x) * float(spv.sx)
+		var y: float = p.y * float(spv.sy)
+		lo = minf(lo, x * sin(ang) + y * cos(ang) - m)
+	if lo == INF:
+		return 0.0
+	return maxf(0.0, -lo)
 
 
 ## Muda um parâmetro do desenho em todas as peças.
@@ -392,6 +412,10 @@ func _apply_rig(f = null) -> void:
 		if rp.guard > 0.001:
 			var gd := S + Vector2(0.06 * fs, 0.1) * (sprite_h / 1.9) * (1.0 if k == "f" else 0.7)
 			tgt = tgt.lerp(gd, clampf(rp.guard, 0, 1))
+		if rp.flat > 0.001:
+			# deitado: braço solto ao longo do corpo
+			var side := S + Vector2((0.04 if k == "f" else -0.04) * fs, -0.36) * (sprite_h / 1.9)
+			tgt = tgt.lerp(side, clampf(rp.flat, 0, 1))
 		var ac := _chain(torso, S, E, Hd, tgt, _bend(S, E, Hd, -fs))
 		arms.append_array([ac[0], ac[1]])
 	# pernas (alvo do tornozelo no espaço da imagem -> espaço do quadril)
@@ -411,6 +435,10 @@ func _apply_rig(f = null) -> void:
 			var ka := deg_to_rad(rp.kang)
 			var kt := P + Vector2(sin(ka) * fs, -cos(ka)) * full
 			tl = tl.lerp(kt, clampf(rp.kick, 0, 1))
+		if rp.flat > 0.001:
+			# deitado: pernas juntas e esticadas embaixo do quadril
+			var cxp: float = rpiv.hip.x + (0.05 if k == "f" else -0.05) * fs * (sprite_h / 1.9)
+			tl = tl.lerp(Vector2(cxp, P.y - full * 0.97), clampf(rp.flat, 0, 1))
 		var lc := _chain(root, P, K, A, tl, _bend(P, K, A, fs))  # joelho dobra como no desenho (reto: para a frente)
 		# o pé fica reto em relação ao chão quando apoiado (desfaz a rotação do quadril)
 		var foot_t: Transform2D = lc[2]
@@ -804,11 +832,14 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var early := 1.0 - clampf(f.state_t / 0.45, 0, 1)
 			g.tuck = 0.15 + 0.35 * early; g.fhy = (0.2 + 0.1 * early) * hs + sin(t * 9.0) * 0.03 * early
 			g.bhy = 0.25 * hs; g.nod = -12.0 * early; g.kick = 0.4 * early; g.kang = 60.0
+			# no chão: deita esticado (pernas juntas, braços ao lado do corpo), sem pernas para o alto
+			if f.on_ground() and f.state_t > 0.2:
+				g.flat = 1.0; g.tuck = 0.0; g.kick = 0.0; g.fhy = 0.0; g.bhy = 0.0
 		"getup":
 			# levantar: apoia, empurra com as pernas e volta à guarda
 			var u := clampf(f.state_t / 0.35, 0, 1)
 			g.hy = lerpf(-0.18, -0.03, u) * hs; g.lean = lerpf(22.0, 3.0, u); g.fhy = lerpf(-0.12, 0.0, u) * hs
-			g.guard = u
+			g.guard = u; g.flat = clampf(1.0 - u * 2.0, 0, 1)
 		"dodge":
 			g.lean = -15.0; g.hy = -0.1 * hs; g.guard = 0.7; g.hip = -10.0
 		"victory":
@@ -1051,8 +1082,11 @@ func sprite_update(f, dt: float) -> void:
 		prev_st = st
 	if st == "knockdown" and f.on_ground() and f.state_t > 0.15 and not kd_landed:
 		kd_landed = true
-		spv.oy = 0.12
+		kd_bounce_t = 0.0
+		spv.sy = 0.86; spv.sx = 1.1
 		_dust_puff(22, 1.4)
+	if st != "knockdown":
+		kd_bounce_t = -1.0
 	if st == "walk" and f.running and not air:
 		step_t -= dt
 		if step_t <= 0:
@@ -1086,9 +1120,21 @@ func sprite_update(f, dt: float) -> void:
 		_update_feet(f, st, dt)
 		_apply_rig(f)
 	var fac: float = float(f.facing)
+	# quique: bate no chão, sobe um pouco, bate de novo menor e assenta
+	var bounce := 0.0; var brot := 0.0
+	if kd_bounce_t >= 0.0:
+		kd_bounce_t += dt
+		var bt := kd_bounce_t; var hs2 := sprite_h / 1.9
+		if bt < 0.3:
+			bounce = 0.24 * hs2 * sin(PI * bt / 0.3); brot = 16.0 * sin(PI * bt / 0.3)
+		elif bt < 0.48:
+			bounce = 0.07 * hs2 * sin(PI * (bt - 0.3) / 0.18); brot = 5.0 * sin(PI * (bt - 0.3) / 0.18)
+		elif bt < 0.5 + dt:
+			_dust_puff(10, 0.9)
 	body.scale = Vector3(spv.sx, spv.sy, 1.0)
-	body.position = Vector3(spv.ox * fac, spv.oy, 0)
-	body.rotation_degrees = Vector3(0, 0, -spv.rot * fac)
+	var rot_deg: float = -(float(spv.rot) + brot) * fac
+	body.rotation_degrees = Vector3(0, 0, rot_deg)
+	body.position = Vector3(spv.ox * fac, spv.oy + bounce + _ground_lift(st, deg_to_rad(rot_deg)), 0)
 	_sp("shear", spv.shear * fac)
 	flip_now = f.facing != art_face
 	_sp("flip", 1.0 if flip_now else 0.0)

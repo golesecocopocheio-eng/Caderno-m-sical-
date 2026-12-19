@@ -175,7 +175,7 @@ var pts := {}            # pontos do corpo desenhado, no espaço do desenho
 var flip_now := false
 
 const RIG_KEYS := ["hx", "hy", "hip", "lean", "nod", "fpunch", "fpang", "bpunch", "guard", "fhx", "fhy", "bhx", "bhy",
-	"kick", "kang", "tuck", "lift", "knee"]
+	"kick", "kang", "tuck", "lift", "knee", "chest"]
 
 
 func _load_rig(id: String) -> void:
@@ -329,7 +329,8 @@ func _foot_target(f, k: String) -> Vector2:
 func _apply_rig(f = null) -> void:
 	var fs := float(art_face)
 	var root := Transform2D(0.0, Vector2(rp.hx * fs, rp.hy)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip) * fs)
-	var torso := root * _rot_about(rpiv.hip, -deg_to_rad(rp.lean) * fs)
+	# contrapposto: o tronco gira ao contrário da pelve (rp.chest)
+	var torso := root * _rot_about(rpiv.hip, -deg_to_rad(rp.lean + rp.chest) * fs)
 	var head := torso * _rot_about(rpiv.neck, -deg_to_rad(rp.nod) * fs)
 	# braços (alvo da mão no espaço do tronco)
 	var arms := []
@@ -600,7 +601,11 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			for k in ["f", "b"]:
 				if feet.has(k) and feet[k].stepping: stepping = sin(clampf(feet[k].t, 0, 1) * PI)
 			g.hy = -bob * (1.4 - stepping * 0.9) - (0.04 * hs if f.running else 0.0)
-			g.lean = (12.0 if f.running else 4.0) * mv
+			# inclinação proporcional à velocidade (arranque e freada com peso)
+			var spdk := clampf(absf(f.vel.x) / (6.4 if f.running else 3.0), 0.0, 1.0)
+			g.lean = (12.0 if f.running else 5.0) * mv * spdk
+			var ph := t * (16.0 if f.running else 10.0)
+			g.chest = -(3.0 + 6.0 * float(mset.get("swag", 0.4))) * sin(ph - 0.6) * spdk   # tronco contra a pelve, um pouco atrasado
 			g.hip = (4.0 + 10.0 * float(mset.get("swag", 0.4))) * sin(t * (16.0 if f.running else 10.0))   # quadril gira com o passo (gingado próprio)
 			g.hy -= float(mset.get("stance", 0.05)) * hs * 0.6
 			var sw := sin(t * (16.0 if f.running else 10.0))

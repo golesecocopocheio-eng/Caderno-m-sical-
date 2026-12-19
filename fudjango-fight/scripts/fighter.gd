@@ -413,10 +413,12 @@ func _ground_control(_dt: float) -> void:
 		var spd := (3.0 * (1.0 + 0.35 * accel) if d > 0 else 2.4) * speed_mul
 		if running:
 			spd = 6.4 * speed_mul
-		vel.x = inp.x * spd
+		# inércia: arranca e muda de direção com peso, sem velocidade instantânea
+		var acc := 22.0 if signf(vel.x) == signf(inp.x) or absf(vel.x) < 0.05 else 30.0
+		vel.x = move_toward(vel.x, inp.x * spd, acc * _dt)
 	else:
 		if state != "idle": set_state("idle")
-		vel.x = 0
+		vel.x = move_toward(vel.x, 0.0, 26.0 * _dt)   # freia com peso ao soltar o direcional
 
 
 func _air_control(_dt: float) -> void:

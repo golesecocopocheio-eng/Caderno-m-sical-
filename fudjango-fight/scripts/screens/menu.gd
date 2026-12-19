@@ -27,11 +27,12 @@ func _ready() -> void:
 	var items := [
 		["JOGAR", func(): _quick("quick")],
 		["MODO HISTÓRIA", func(): _story()],
-		["VERSUS (2 JOGADORES)", func(): _quick("versus")],
+		["JOGAR COM AMIGO (Wi-Fi)", func(): Game.goto("online")],
 		["ARCADE", func(): _arcade()],
 		["TORNEIO", func(): _tournament()],
 		["TREINAMENTO", func(): _quick("training")],
 		["PERSONAGENS", func(): Game.goto("characters")],
+		["TRAILER", func(): Game.goto("trailer")],
 		["CONFIGURAÇÕES", func(): Game.goto("settings")],
 	]
 	for it in items:

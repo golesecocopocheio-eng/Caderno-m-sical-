@@ -19,14 +19,16 @@ class FInput:
 	var down := false
 	var up := false
 	var jump := false   # apertado neste quadro
-	var punch := false
-	var kick := false
+	var punch := false    # A: soco rápido
+	var punch_h := false  # B: soco forte
+	var kick := false     # X: chute rápido
+	var kick_h := false   # Y: chute forte
 	var block := false  # segurando
 	var block_pressed := false
 	var special := false
 	var super_ := false
 	func clear_presses() -> void:
-		jump = false; punch = false; kick = false; special = false; super_ = false; block_pressed = false
+		jump = false; punch = false; kick = false; punch_h = false; kick_h = false; special = false; super_ = false; block_pressed = false
 
 # ---- golpes normais (tempo em segundos)
 const ATK := {
@@ -37,14 +39,25 @@ const ATK := {
 	"p2": {"startup": 0.08, "active": 0.08, "recovery": 0.18, "dmg": 45.0, "reach": 1.35, "hy": 1.3, "hitstun": 0.34, "blockstun": 0.2, "push": 1.8, "sound": "punch", "chain_k": "k2", "limb": "hand_f"},
 	"k1": {"startup": 0.11, "active": 0.1, "recovery": 0.24, "dmg": 58.0, "reach": 1.6, "hy": 0.9, "hitstun": 0.36, "blockstun": 0.22, "push": 2.2, "sound": "kick", "chain_k": "k2", "limb": "foot_n"},
 	"k2": {"startup": 0.13, "active": 0.12, "recovery": 0.34, "dmg": 78.0, "reach": 1.65, "hy": 1.2, "hitstun": 0.5, "blockstun": 0.26, "push": 3.0, "sound": "kick", "knockdown": true, "limb": "foot_n"},
-	"jp": {"startup": 0.06, "active": 0.2, "recovery": 0.1, "dmg": 45.0, "reach": 1.2, "hy": 1.0, "hitstun": 0.34, "blockstun": 0.18, "push": 1.5, "sound": "punch", "limb": "hand_n"},
-	"jk": {"startup": 0.08, "active": 0.25, "recovery": 0.1, "dmg": 62.0, "reach": 1.45, "hy": 0.6, "hitstun": 0.4, "blockstun": 0.2, "push": 2.0, "sound": "kick", "limb": "foot_n"},
+	"jp": {"startup": 0.06, "active": 0.2, "recovery": 0.1, "dmg": 45.0, "reach": 1.2, "hy": 1.0, "hitstun": 0.34, "blockstun": 0.18, "push": 1.5, "sound": "punch", "limb": "hand_n", "overhead": true},
+	"jk": {"startup": 0.08, "active": 0.25, "recovery": 0.1, "dmg": 62.0, "reach": 1.45, "hy": 0.6, "hitstun": 0.4, "blockstun": 0.2, "push": 2.0, "sound": "kick", "limb": "foot_n", "overhead": true},
 }
+# ---- combos: golpe atual -> botão apertado durante a janela -> próximo golpe
+const CHAINS := {
+	"p1": {"punch": "p2", "punch_h": "hp", "kick": "k1", "kick_h": "k2"},
+	"p2": {"punch_h": "hp", "kick": "k2", "kick_h": "k2"},
+	"hp": {"kick_h": "k2", "kick": "k1"},
+	"k1": {"kick": "k2", "kick_h": "k2", "punch_h": "hp"},
+	"cp": {"kick": "lk", "kick_h": "lk", "punch_h": "hp"},
+	"lk": {"punch": "cp", "punch_h": "cp"},
+	"jp": {"kick": "jk", "kick_h": "jk"},
+}
+
 const SPC := {
 	"projectile": {"startup": 0.28, "active": 0.05, "recovery": 0.3, "dmg": 70.0, "chip": 0.15, "hitstun": 0.45, "blockstun": 0.25, "push": 2.0, "sound": "special"},
 	"dash": {"limb": "hand_n", "startup": 0.12, "active": 0.38, "recovery": 0.32, "dmg": 90.0, "reach": 1.2, "hy": 1.1, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 12.0},
 	"spin": {"limb": "foot_n", "startup": 0.1, "active": 0.5, "recovery": 0.3, "dmg": 52.0, "reach": 1.6, "hy": 1.0, "chip": 0.1, "hitstun": 0.35, "blockstun": 0.2, "push": 1.4, "hits": 2, "sound": "kick", "speed": 3.0},
-	"sweep": {"startup": 0.16, "active": 0.16, "recovery": 0.38, "dmg": 88.0, "reach": 2.25, "hy": 0.4, "chip": 0.15, "hitstun": 0.5, "blockstun": 0.28, "push": 2.5, "knockdown": true, "sound": "thunder"},
+	"sweep": {"startup": 0.16, "active": 0.16, "recovery": 0.38, "dmg": 88.0, "reach": 2.25, "hy": 0.4, "chip": 0.15, "low": true, "hitstun": 0.5, "blockstun": 0.28, "push": 2.5, "knockdown": true, "sound": "thunder"},
 	"super": {"startup": 0.25, "active": 0.35, "recovery": 0.6, "dmg": 330.0, "reach": 1.6, "hy": 1.0, "sound": "special", "speed": 11.0},
 }
 
@@ -55,6 +68,12 @@ var opponent: Fighter
 var inp := FInput.new()
 var is_cpu := false
 var training_dummy := false
+var low_guard := false
+var cd := {}            # dados de combate do lutador (CombatData)
+var air_attacks_left := 1
+var last_hit_y := 1.0   # altura do último golpe recebido (reação alta x baixa)
+var last_hit_kind := "light"  # light, heavy, kick, special, air
+var hypno_t := 0.0     # tempo restante hipnotizado (espiral sobre a cabeça)
 
 var pos := Vector2.ZERO
 var vel := Vector2.ZERO
@@ -82,6 +101,9 @@ var super_step := 0
 var anim_t := 0.0
 var flash_t := 0.0
 var speed_mul := 1.0
+var jump_mul := 1.0     # altura do pulo própria de cada lutador
+var jump_dir := 0
+const PREJUMP_T := 0.07  # preparação do pulo (joelhos dobram antes do impulso)
 var ko := false
 var won_round := false
 var running := false
@@ -98,6 +120,9 @@ func setup(id: String) -> void:
 	char_id = id
 	data = CharDB.get_char(id)
 	speed_mul = data.get("speed", 3.2) / 3.2
+	jump_mul = clampf(1.0 + (speed_mul - 1.0) * 0.45 - (float(data.get("power", 1.0)) - 1.0) * 0.35, 0.88, 1.1)
+	cd = CombatData.get_for(id)
+	jump_mul *= float(cd.jump)
 	model = FighterModel.new()
 	add_child(model)
 	model.build(id)
@@ -138,6 +163,7 @@ func step(dt: float) -> void:
 	anim_t += dt
 	state_t += dt
 	block_press_t += dt
+	hypno_t = maxf(hypno_t - dt, 0.0)
 	invuln -= dt
 	dodge_cd -= dt
 	flash_t -= dt
@@ -145,8 +171,11 @@ func step(dt: float) -> void:
 		block_press_t = 0.0
 	if state in ["idle", "walk", "block", "jump", "crouch"]:
 		combo_taken = 0
+	_track_dir()
 	if inp.punch: _buffer("punch")
+	elif inp.punch_h: _buffer("punch_h")
 	elif inp.kick: _buffer("kick")
+	elif inp.kick_h: _buffer("kick_h")
 	elif inp.super_: _buffer("super")
 	elif inp.special: _buffer("special")
 	buffer_t -= dt
@@ -158,6 +187,12 @@ func step(dt: float) -> void:
 			vel.x = 0
 		"idle", "walk", "block", "crouch":
 			_ground_control(dt)
+		"prejump":
+			if inp.x != 0: jump_dir = inp.x
+			if state_t >= PREJUMP_T:
+				set_state("jump"); air_attack_used = false; air_attacks_left = int(cd.get("air_attacks", 1))
+				vel.y = JUMP_V * jump_mul; vel.x = jump_dir * 3.6 * speed_mul
+				Sfx.play("whoosh", 1.6, 0.5)
 		"jump":
 			_air_control(dt)
 		"attack":
@@ -210,6 +245,87 @@ func step(dt: float) -> void:
 	_animate(dt)
 
 
+# ---- rede: estado compacto do lutador (quem cria a sala envia; o outro aplica)
+func net_pack() -> Array:
+	var tim := [float(cur_atk.get("startup", 0.1)), float(cur_atk.get("active", 0.1)), float(cur_atk.get("recovery", 0.1))] if not cur_atk.is_empty() else [0.1, 0.1, 0.1]
+	return [pos.x, pos.y, vel.x, vel.y, facing, hp, energy, state, state_t, cur_name, String(cur_atk.get("kind", "")),
+		tim, stun_t, dodge_z, spin_angle, cinematic, super_step, flash_t, ko, running, jump_dir, low_guard,
+		last_hit_y, last_hit_kind, hypno_t, combo_taken, invuln]
+
+
+func net_apply(a: Array) -> void:
+	pos = Vector2(a[0], a[1]); vel = Vector2(a[2], a[3]); facing = int(a[4])
+	hp = float(a[5]); energy = float(a[6])
+	if state != String(a[7]):
+		state = String(a[7])
+	state_t = float(a[8]); cur_name = String(a[9])
+	var kind := String(a[10])
+	if state == "attack" and ATK.has(cur_name):
+		cur_atk = ATK[cur_name].duplicate()
+	elif state in ["special", "super"] and SPC.has(kind):
+		cur_atk = SPC[kind].duplicate(); cur_atk["kind"] = kind
+	else:
+		cur_atk = {}
+	if not cur_atk.is_empty():
+		cur_atk.startup = a[11][0]; cur_atk.active = a[11][1]; cur_atk.recovery = a[11][2]
+	stun_t = float(a[12]); dodge_z = float(a[13]); spin_angle = float(a[14]); cinematic = bool(a[15])
+	super_step = int(a[16]); flash_t = float(a[17]); ko = bool(a[18]); running = bool(a[19])
+	jump_dir = int(a[20]); low_guard = bool(a[21]); last_hit_y = float(a[22]); last_hit_kind = String(a[23])
+	hypno_t = float(a[24]); combo_taken = int(a[25]); invuln = float(a[26])
+
+
+func net_visual(dt: float) -> void:
+	# só a parte visual (o cálculo da luta acontece no celular de quem criou a sala)
+	anim_t += dt
+	_update_transform()
+	_animate(dt)
+
+
+# ---- comandos de direção (↓↘→, ↓↙←, →→) para os golpes especiais
+var dir_hist := []   # [código numérico relativo, tempo]
+
+
+func _rel_code() -> int:
+	# notação do teclado numérico, relativa ao adversário: 6 = frente, 4 = trás, 2 = baixo, 3 = baixo-frente...
+	var d := dir_rel()
+	var row := 0 if inp.down else (2 if inp.up else 1)
+	var grid := [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+	return int(grid[row][d + 1])
+
+
+func _track_dir() -> void:
+	var c := _rel_code()
+	if dir_hist.is_empty() or int(dir_hist[-1][0]) != c:
+		dir_hist.append([c, anim_t])
+		if dir_hist.size() > 12: dir_hist.pop_front()
+
+
+func _seq_in(seq: Array, window: float) -> bool:
+	# procura a sequência (em ordem) nos comandos recentes
+	var i := 0
+	for e in dir_hist:
+		if anim_t - float(e[1]) > window: continue
+		if int(e[0]) == int(seq[i]):
+			i += 1
+			if i >= seq.size(): return true
+	return false
+
+
+func _special_from_motion() -> String:
+	var now := _rel_code()
+	if _seq_in([2, 3, 6], 0.5) or (_seq_in([2, 6], 0.4) and now in [3, 6]):
+		return "projectile"   # ↓↘→ + SP
+	if _seq_in([2, 1, 4], 0.5) or (_seq_in([2, 4], 0.4) and now in [1, 4]):
+		return "spin"         # ↓↙← + SP
+	if _seq_in([6, 5, 6], 0.35):
+		return "dash"         # →→ + SP
+	# atalhos simples (mais fáceis na tela do celular)
+	if inp.down: return "sweep"
+	if dir_rel() > 0: return "dash"
+	if dir_rel() < 0: return "spin"
+	return "projectile"
+
+
 func _buffer(a: String) -> void:
 	buffer = a
 	buffer_t = 0.18
@@ -233,10 +349,7 @@ func _ground_control(_dt: float) -> void:
 		buffer = ""; _start_special("super"); return
 	if buffer == "special":
 		buffer = ""
-		var kind := "projectile"
-		if inp.down: kind = "sweep"
-		elif dir_rel() > 0: kind = "dash"
-		elif dir_rel() < 0: kind = "spin"
+		var kind := _special_from_motion()
 		if energy >= CharDB.SPECIAL_INFO[kind].cost:
 			_start_special(kind)
 			return
@@ -252,11 +365,18 @@ func _ground_control(_dt: float) -> void:
 		elif dir_rel() > 0 and not running: _start_attack("k2")
 		else: _start_attack("k1")
 		return
+	if buffer == "punch_h":
+		buffer = ""
+		_start_attack("cp" if inp.down else "hp")
+		return
+	if buffer == "kick_h":
+		buffer = ""
+		_start_attack("lk" if inp.down else "k2")
+		return
 	if inp.jump:
 		running = false
-		set_state("jump"); air_attack_used = false
-		vel.y = JUMP_V; vel.x = inp.x * 3.6 * speed_mul
-		Sfx.play("whoosh", 1.6, 0.5)
+		set_state("prejump"); jump_dir = inp.x
+		vel.x = 0
 		return
 	if inp.down and not inp.jump:
 		running = false
@@ -288,15 +408,17 @@ func _ground_control(_dt: float) -> void:
 
 
 func _air_control(_dt: float) -> void:
-	if not air_attack_used and (buffer == "punch" or buffer == "kick"):
-		var nm := "jp" if buffer == "punch" else "jk"
-		buffer = ""; air_attack_used = true
+	if not air_attack_used and buffer in ["punch", "kick", "punch_h", "kick_h"]:
+		var nm := "jp" if buffer.begins_with("punch") else "jk"
+		buffer = ""
+		air_attacks_left -= 1
+		air_attack_used = air_attacks_left <= 0
 		_start_attack(nm, true)
 
 
 func _start_attack(nm: String, air := false) -> void:
 	cur_name = nm
-	cur_atk = ATK[nm]
+	cur_atk = CombatData.mod_attack(cd, ATK[nm]) if not cd.is_empty() else ATK[nm]
 	hits_done = 0
 	set_state("attack")
 	if not air:
@@ -316,10 +438,14 @@ func _attack_update(dt: float) -> void:
 		_try_hit(a)
 	# cancelamento em combo
 	if hits_done > 0 and state_t > act_start + 0.04:
-		if buffer == "punch" and a.has("chain_p"):
-			buffer = ""; _start_attack(a.chain_p); return
-		if buffer == "kick" and a.has("chain_k"):
-			buffer = ""; _start_attack(a.chain_k); return
+		var ch: Dictionary = CHAINS.get(cur_name, {}).duplicate()
+		if not cd.is_empty() and cd.combo.from == cur_name:
+			ch[cd.combo.btn] = cd.combo.to   # combo exclusivo do estilo
+		if buffer != "" and ch.has(buffer):
+			var nxt: String = ch[buffer]
+			buffer = ""
+			_start_attack(nxt, not on_ground())
+			return
 		if buffer == "special" or buffer == "super":
 			if can_cancel_special():
 				set_state("idle"); _ground_control(0); return
@@ -446,9 +572,16 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	if state == "dodge":
 		return "whiff"
 	var toward := signi(int(signf(attacker.pos.x - pos.x)))
-	var holding := inp.block and on_ground() and state in ["idle", "walk", "block", "blockstun", "crouch"]
+	var holding := inp.block and on_ground() and state in ["idle", "walk", "block", "blockstun", "crouch", "prejump"]
+	# defesa alta x baixa: golpe baixo só se defende agachado; golpe aéreo, só em pé
+	var crouching := state == "crouch" or (state == "blockstun" and low_guard)
+	if holding and a.get("low", false) and not crouching:
+		holding = false
+	if holding and a.get("overhead", false) and crouching:
+		holding = false
 	if holding and toward == facing:
-		if block_press_t < 0.14 and not a.get("projectile", false):
+		low_guard = crouching
+		if block_press_t < float(cd.get("parry", 0.14)) and not a.get("projectile", false):
 			# CONTRA-ATAQUE (defesa no tempo certo)
 			attacker.stagger(0.55)
 			gain(12)
@@ -460,6 +593,23 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		vel.x = -facing * float(a.get("push", 1.5)) * 0.8
 		gain(3)
 		return "block"
+	last_hit_y = float(a.get("hy", 1.0))
+	if a.get("projectile", false) or a.has("kind"):
+		last_hit_kind = "special"
+	elif not attacker.on_ground():
+		last_hit_kind = "air"
+	elif String(a.get("limb", "")).begins_with("foot"):
+		last_hit_kind = "kick"
+	elif float(a.get("dmg", 0.0)) >= 55.0:
+		last_hit_kind = "heavy"
+	else:
+		last_hit_kind = "light"
+	# estilo pesado: golpes fortes não são interrompidos por golpes leves (armadura)
+	if cd.get("armor", false) and state == "attack" and cur_name in ["hp", "k2"] and state_t < float(cur_atk.startup) and float(a.dmg) < 42.0:
+		hp -= float(a.dmg) * 0.8
+		flash_t = 0.12
+		gain(3); attacker.gain(4)
+		return "hit"
 	var scale := pow(0.88, maxi(combo_taken - 1, 0))
 	var dmg := float(a.dmg) * scale * float(attacker.data.get("power", 1.0))
 	if training_dummy:
@@ -477,6 +627,10 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		set_state("knockdown"); vel = Vector2(dirx * 6.5, 7.0)
 	elif a.get("knockdown", false) or not on_ground():
 		set_state("knockdown"); vel = Vector2(dirx * 5.0, 6.0)
+	elif a.get("hypno", false):
+		# canto hipnótico: fica tonto, sem atacar nem defender
+		set_state("stagger"); stun_t = 1.25; vel = Vector2.ZERO
+		hypno_t = 1.25
 	else:
 		set_state("hitstun"); stun_t = float(a.hitstun)
 		vel.x = dirx * float(a.get("push", 1.5))
@@ -495,7 +649,7 @@ func gain(v: float) -> void:
 # ============================================================ especiais
 func _start_special(kind: String) -> void:
 	cur_name = kind
-	cur_atk = SPC[kind].duplicate()
+	cur_atk = CombatData.mod_special(cd, kind, SPC[kind]) if not cd.is_empty() else SPC[kind].duplicate()
 	cur_atk["kind"] = kind
 	cur_atk["name"] = data.specials[kind]
 	energy -= CharDB.SPECIAL_INFO[kind].cost
@@ -523,9 +677,16 @@ func _special_update(dt: float) -> void:
 				hits_done = 1
 				var pa := a.duplicate(); pa["projectile"] = true
 				emit_signal("spawn_projectile", self, pa)
+			# técnico: segundo projétil logo em seguida
+			if a.get("double", false) and t >= act_s + 0.2 and hits_done == 1:
+				hits_done = 2
+				var pb := a.duplicate(); pb["projectile"] = true; pb["py"] = 0.7
+				emit_signal("spawn_projectile", self, pb)
 		"dash":
 			if t >= act_s and t <= act_e:
 				vel.x = facing * float(a.speed) * speed_mul
+				if a.has("leap") and on_ground() and t < act_s + 0.04:
+					vel.y = float(a.leap)   # acrobático: investida com salto
 				if hits_done == 0:
 					if _try_hit(a) != "miss":
 						vel.x = 0
@@ -541,7 +702,7 @@ func _special_update(dt: float) -> void:
 					if r == "miss" and hits_done <= slot:
 						pass
 				if on_ground() and t < act_s + 0.05:
-					vel.y = 3.0
+					vel.y = float(a.get("leap", 3.0))
 			else:
 				vel.x = move_toward(vel.x, 0, 20 * dt)
 				spin_angle = 0

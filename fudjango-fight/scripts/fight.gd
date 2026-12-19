@@ -13,6 +13,20 @@ var cam: Camera3D
 var touch: TouchControls
 var touch2: TouchControls
 var versus := false
+# ---- jogo em rede (Wi-Fi): quem cria a sala calcula a luta; o outro só mostra
+var online := false
+var net_host := false
+var net_guest := false
+var me_idx := 0
+var g_inp: Fighter.FInput
+var g_counts := [0, 0, 0, 0, 0, 0, 0, 0]   # jump, punch, punch_h, kick, kick_h, special, super, block_pressed
+var h_seen := [0, 0, 0, 0, 0, 0, 0, 0]
+var h_press := [false, false, false, false, false, false, false, false]
+var h_held := [0, false, false, false]
+var next_proj_id := 0
+var net_wait := 0.0
+var autotest := false
+var states_recv := 0
 var hud: Control
 var layer: CanvasLayer
 var announcer: Label
@@ -35,6 +49,10 @@ var effects: Array = []
 var hitstop := 0.0
 var slow := 1.0
 var slow_t := 0.0
+var presented := false
+var cam_punch := 0.0
+var card: Control
+var card_for := 0
 var shake := 0.0
 var paused := false
 var training := false
@@ -55,9 +73,22 @@ func _ready() -> void:
 	cfg = Game.match_cfg.duplicate()
 	training = cfg.mode == "training"
 	versus = cfg.mode == "versus"
+	online = cfg.mode == "online" and Net.role != ""
+	net_host = online and Net.role == "host"
+	net_guest = online and Net.role == "guest"
+	me_idx = 1 if net_guest else 0
+	if online:
+		autotest = cfg.get("autotest", false) or "--lobbyhost" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x): return String(x).begins_with("--lobbyjoin="))
+		if autotest:
+			presented = true
+		Net.fight = self
+		if net_guest:
+			Net.start_match.connect(func(c: Dictionary): Game.match_cfg = c.duplicate(); Game.goto("fight"))
+		g_inp = Fighter.FInput.new()
+		Net.peer_left.connect(_on_peer_left)
 	arena = Arena.new()
 	add_child(arena)
-	arena.build(Game.settings.shadows, cfg.get("arena", "sertao"))
+	arena.build(Game.settings.shadows, cfg.get("arena", "sertao"), cfg.get("weather", "auto"))
 	p1 = Fighter.new(); add_child(p1); p1.setup(cfg.player)
 	p2 = Fighter.new(); add_child(p2); p2.setup(cfg.opponent)
 	p1.opponent = p2; p2.opponent = p1
@@ -74,6 +105,8 @@ func _ready() -> void:
 	if cfg.get("sim", false):
 		sim_mode = true
 		p1_ai = AIBrain.new(p1, 2)
+	if autotest and net_host:
+		p1_ai = AIBrain.new(p1, 1)
 	cam = Camera3D.new()
 	cam.fov = 44
 	add_child(cam)
@@ -164,10 +197,10 @@ func _build_training_panel() -> void:
 	train_panel.add_child(v)
 	v.add_child(UI.label("TREINAMENTO", 24, UI.ORANGE, true))
 	var data := CharDB.get_char(cfg.player)
-	v.add_child(UI.label("Combo 1: SOCO, SOCO, CHUTE", 17))
-	v.add_child(UI.label("Combo 2: SOCO, CHUTE, CHUTE", 17))
-	v.add_child(UI.label("Soco forte: Frente + SOCO  •  Chute alto: Frente + CHUTE", 17))
-	v.add_child(UI.label("Agachar: Baixo  •  Chute baixo: Baixo + CHUTE", 17))
+	v.add_child(UI.label("A soco  •  B soco forte  •  X chute  •  Y chute forte", 17))
+	v.add_child(UI.label("Combos: A-A-X  •  A-B-Y  •  A-X-X  •  ↓X-A  •  no ar: A-X", 17))
+	v.add_child(UI.label("↓ + A/B: uppercut  •  ↓ + X/Y: chute baixo  •  ↑ ↖ ↗: pular", 17))
+	v.add_child(UI.label("Especiais: ↓↘→ SP  •  ↓↙← SP  •  →→ SP  •  ↓ SP  •  ULT com a barra cheia", 17))
 	v.add_child(UI.label("Correr: toque duas vezes para frente", 17))
 	for k in CharDB.SPECIAL_ORDER:
 		v.add_child(UI.label("%s: %s" % [data.specials[k], CharDB.SPECIAL_INFO[k].cmd], 17))
@@ -208,6 +241,10 @@ func _start_round() -> void:
 	hp_trail = [1000.0, 1000.0]
 	phase = "intro"; phase_t = 0.0
 	slow = 1.0
+	if round_n == 1 and not training and not sim_mode and not presented:
+		presented = true
+		phase = "present"
+		p1.set_state("victory"); p2.set_state("victory")
 	if training:
 		phase = "fight"
 		p1.set_state("idle"); p2.set_state("idle")
@@ -229,15 +266,22 @@ func _process(delta: float) -> void:
 
 
 func _tick(dt: float) -> void:
+	if net_guest:
+		_guest_tick(dt)
+		return
 	phase_t += dt
 	_read_player()
+	if net_host:
+		_apply_remote(p2)
+	if "--demo_sp" in OS.get_cmdline_user_args() and phase == "fight" and phase_t > 0.4 and phase_t < 0.45:
+		p1.inp.special = true; p1.energy = 100   # demonstração: especial no início da luta
 	if phase == "fight" and not (p1.cinematic or p2.cinematic):
-		if not versus:
+		if not versus and not online:
 			ai.update(dt, projectiles)
 		if p1_ai:
 			p1_ai.update(dt, projectiles)
 	else:
-		if not versus or phase != "fight":
+		if not (versus or online) or phase != "fight":
 			p2.inp.clear_presses(); p2.inp.x = 0; p2.inp.block = false
 		if phase != "fight":
 			p1.inp.clear_presses(); p1.inp.x = 0
@@ -259,6 +303,130 @@ func _tick(dt: float) -> void:
 	_phase_logic(dt)
 	_update_camera(dt)
 	_update_hud(dt)
+	if net_host:
+		Net.send_state([phase, phase_t, timer, round_n, wins, slow, p1.net_pack(), p2.net_pack(), announcer.text, sub_announcer.text, card_for])
+
+
+# ================================================================ rede (Wi-Fi)
+func _read_input_into(i: Fighter.FInput, tc: TouchControls, energy: float) -> void:
+	i.clear_presses()
+	var d := tc.direction()
+	i.x = 0
+	if d.x > 0.35: i.x = 1
+	elif d.x < -0.35: i.x = -1
+	i.down = d.y > 0.5
+	var up := d.y < -0.6
+	i.up = up
+	i.jump = (up and not tc.last_jump_stick) or tc.was_pressed("jump")
+	tc.last_jump_stick = up
+	i.punch = tc.was_pressed("a"); i.punch_h = tc.was_pressed("b")
+	i.kick = tc.was_pressed("x"); i.kick_h = tc.was_pressed("y")
+	i.block = tc.is_held("def"); i.block_pressed = tc.was_pressed("def")
+	i.special = tc.was_pressed("sp"); i.super_ = tc.was_pressed("ult")
+	tc.furia_ready = energy >= Fighter.MAX_EN
+
+
+func net_input(arr: Array) -> void:
+	# chega do celular do amigo: direção/defesa seguradas + contadores de botões
+	if arr.size() < 12: return
+	h_held = [int(arr[0]), bool(arr[1]), bool(arr[2]), bool(arr[3])]
+	for k in 8:
+		var c := int(arr[4 + k])
+		if c > h_seen[k]:
+			h_press[k] = true
+		h_seen[k] = c
+
+
+func _apply_remote(f: Fighter) -> void:
+	var i := f.inp
+	i.clear_presses()
+	i.x = h_held[0]; i.down = h_held[1]; i.up = h_held[2]; i.block = h_held[3]
+	i.jump = h_press[0]; i.punch = h_press[1]; i.punch_h = h_press[2]; i.kick = h_press[3]
+	i.kick_h = h_press[4]; i.special = h_press[5]; i.super_ = h_press[6]; i.block_pressed = h_press[7]
+	for k in 8: h_press[k] = false
+
+
+func _guest_tick(dt: float) -> void:
+	# lê o controle local e envia; mostra o estado que chega de quem criou a sala
+	if autotest:
+		# comandos automáticos do teste: avança, bate, chuta, especial
+		g_inp.clear_presses()
+		var k := int(net_wait * 0.0) + int(Time.get_ticks_msec() / 250) % 8
+		g_inp.x = -1 if p2.pos.x > p1.pos.x + 1.2 else 0
+		g_inp.punch = k == 0; g_inp.kick = k == 2; g_inp.punch_h = k == 4; g_inp.kick_h = k == 5
+		g_inp.special = k == 7 and p2.energy >= 25
+	else:
+		_read_input_into(g_inp, touch, p2.energy)
+	var pr := [g_inp.jump, g_inp.punch, g_inp.punch_h, g_inp.kick, g_inp.kick_h, g_inp.special, g_inp.super_, g_inp.block_pressed]
+	for k in 8:
+		if pr[k]: g_counts[k] += 1
+	Net.send_input([g_inp.x, g_inp.down, g_inp.up, g_inp.block] + g_counts)
+	touch.begin_frame()
+	net_wait += dt
+	p1.net_visual(dt); p2.net_visual(dt)
+	_update_projectiles(dt)
+	_update_effects(dt)
+	_guest_present()
+	if phase == "match_end" and phase_t > 2.2 and result_panel == null:
+		stats.won = wins[1] > wins[0]
+		_show_result()
+	_update_camera(dt)
+	_update_hud(dt)
+
+
+func net_state(a: Array) -> void:
+	net_wait = 0.0
+	states_recv += 1
+	var old_phase := phase
+	phase = String(a[0]); phase_t = float(a[1]); timer = float(a[2]); round_n = int(a[3]); wins = a[4]; slow = float(a[5])
+	p1.net_apply(a[6]); p2.net_apply(a[7])
+	announcer.text = String(a[8]); sub_announcer.text = String(a[9])
+	if old_phase == "present" and phase != "present":
+		_end_presentation()
+
+
+func _guest_present() -> void:
+	if phase != "present": return
+	hud.visible = false; touch.visible = false
+	if card_for == 0 and phase_t > 0.15:
+		card_for = 1; _present_card(p1, true)
+	if card_for == 1 and phase_t > 1.9:
+		card_for = 2; _present_card(p2, false)
+
+
+func _end_presentation() -> void:
+	if card:
+		var c := card; card = null
+		var tw := create_tween(); tw.tween_property(c, "modulate:a", 0.0, 0.25); tw.tween_callback(c.queue_free)
+	hud.visible = true; touch.visible = true
+
+
+func _fi(f: Fighter) -> int:
+	return 0 if f == p1 else 1
+
+
+func _fx(i: int) -> Fighter:
+	return p1 if i == 0 else p2
+
+
+func net_event(ev: Array) -> void:
+	match String(ev[0]):
+		"struck": _on_struck(_fx(ev[1]), _fx(ev[2]), ev[3], ev[4], ev[5])
+		"special": _on_special(_fx(ev[1]), ev[2])
+		"superhit": _on_super_hit(_fx(ev[1]), ev[2], ev[3])
+		"proj": _on_projectile(_fx(ev[1]), ev[2])
+		"proj_end":
+			for pr in projectiles:
+				if int(pr.get("id", -1)) == int(ev[1]): pr.life = 0
+		"bell": Sfx.play("bell")
+		"rematch": pass
+
+
+func _on_peer_left() -> void:
+	if result_panel: return
+	_announce("CONEXÃO PERDIDA", "Seu amigo saiu da sala", Color(0.8, 0.8, 0.9))
+	paused = false
+	get_tree().create_timer(2.5).timeout.connect(func(): Game.goto("menu"))
 
 
 func _read_player() -> void:
@@ -278,14 +446,17 @@ func _read_from(f: Fighter, tc: TouchControls) -> void:
 	elif d.x < -0.35: i.x = -1
 	i.down = d.y > 0.5
 	var up := d.y < -0.6
-	i.jump = (up and not tc.last_jump_stick) or tc.was_pressed("pulo")
+	i.up = up
+	i.jump = (up and not tc.last_jump_stick) or tc.was_pressed("jump")
 	tc.last_jump_stick = up
-	i.punch = tc.was_pressed("soco")
-	i.kick = tc.was_pressed("chute")
-	i.block = tc.is_held("defesa")
-	i.block_pressed = tc.was_pressed("defesa")
-	i.special = tc.was_pressed("especial")
-	i.super_ = tc.was_pressed("furia")
+	i.punch = tc.was_pressed("a")
+	i.punch_h = tc.was_pressed("b")
+	i.kick = tc.was_pressed("x")
+	i.kick_h = tc.was_pressed("y")
+	i.block = tc.is_held("def")
+	i.block_pressed = tc.was_pressed("def")
+	i.special = tc.was_pressed("sp")
+	i.super_ = tc.was_pressed("ult")
 	tc.furia_ready = f.energy >= Fighter.MAX_EN
 
 
@@ -293,7 +464,7 @@ func _separate() -> void:
 	if p1.state == "superhit" or p2.state == "superhit" or absf(p1.dodge_z) > 0.3 or absf(p2.dodge_z) > 0.3:
 		return
 	var dx := p2.pos.x - p1.pos.x
-	var min_d := 0.75
+	var min_d := p1.model.body_radius() + p2.model.body_radius()
 	if absf(dx) < min_d and absf(p1.pos.y - p2.pos.y) < 1.4:
 		var push := (min_d - absf(dx)) * 0.5
 		var s := signf(dx) if dx != 0 else 1.0
@@ -306,8 +477,50 @@ func _separate() -> void:
 			else: p1.pos.x = p2.pos.x - s * min_d
 
 
+func _present_card(f: Fighter, left: bool) -> void:
+	# cartão com nome, título e estilo do lutador (apresentação)
+	if card: card.queue_free()
+	card = Control.new(); layer.add_child(card)
+	var vp := get_viewport().get_visible_rect().size
+	var w := 620.0
+	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.72); bg.size = Vector2(w, 190)
+	card.add_child(bg)
+	var bar := ColorRect.new(); bar.color = f.data.color; bar.size = Vector2(12, 190)
+	bar.position = Vector2(0 if left else w - 12, 0); card.add_child(bar)
+	var nm := UI.label(f.data.name, 66, f.data.color.lightened(0.35), true, 10)
+	nm.position = Vector2(34, 6); card.add_child(nm)
+	var tt := UI.label(f.data.title, 30, UI.CREAM); tt.position = Vector2(38, 92); card.add_child(tt)
+	var cdt := CombatData.get_for(f.char_id)
+	var st := UI.label("Lutador %s" % String(cdt.label).to_lower(), 24, Color(0.75, 0.95, 1.0)); st.position = Vector2(38, 136); card.add_child(st)
+	var y := vp.y - 250
+	var x0 := -w - 40.0 if left else vp.x + 40.0
+	var x1 := 40.0 if left else vp.x - w - 40.0
+	card.position = Vector2(x0, y)
+	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(card, "position:x", x1, 0.45)
+	Sfx.play(f.data.get("voice", "meow"), 1.0, 0.6)
+
+
 func _phase_logic(dt: float) -> void:
 	match phase:
+		"present":
+			# apresentação: close no rosto de cada lutador com o nome
+			hud.visible = false; touch.visible = false
+			if touch2: touch2.visible = false
+			if card_for == 0 and phase_t > 0.15:
+				card_for = 1; _present_card(p1, true); Sfx.play("whoosh", 0.9, 0.6)
+			if card_for == 1 and phase_t > 1.9:
+				card_for = 2; _present_card(p2, false); Sfx.play("whoosh", 0.9, 0.6)
+			var skip := phase_t > 0.4 and (Input.is_anything_pressed() or touch.held.size() > 0)
+			if phase_t > 3.7 or skip:
+				if card:
+					var c := card; card = null
+					var tw := create_tween(); tw.tween_property(c, "modulate:a", 0.0, 0.25); tw.tween_callback(c.queue_free)
+				p1.set_state("intro"); p2.set_state("intro")
+				phase = "intro"; phase_t = 0.0
+				hud.visible = true; touch.visible = true
+				if touch2: touch2.visible = true
+				Sfx.play("bell")
 		"intro":
 			if phase_t > 0.3 and announcer.text == "":
 				_announce("ROUND %d" % round_n if round_n < 3 else "ROUND FINAL")
@@ -372,7 +585,10 @@ func _end_round() -> void:
 	if wins[w] >= WINS_NEEDED:
 		phase = "match_end"
 		stats.won = w == 0
-		_announce("VITÓRIA!" if w == 0 else "DERROTA", winner.data.name + " VENCE!", UI.ORANGE if w == 0 else Color(0.7, 0.7, 0.8))
+		if online:
+			_announce(winner.data.name, "VENCE A LUTA!")
+		else:
+			_announce("VITÓRIA!" if w == 0 else "DERROTA", winner.data.name + " VENCE!", UI.ORANGE if w == 0 else Color(0.7, 0.7, 0.8))
 		Sfx.music("")
 		Sfx.play("jingle_win" if w == 0 else "jingle_lose")
 	else:
@@ -382,6 +598,8 @@ func _end_round() -> void:
 
 # ================================================================ golpes e efeitos
 func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dictionary, point: Vector3) -> void:
+	if net_host:
+		Net.send_event(["struck", _fi(attacker), _fi(defender), result, {"dmg": atk.get("dmg", 40), "sound": atk.get("sound", "punch"), "kind": atk.get("kind", "")}, point])
 	match result:
 		"hit":
 			var heavy := float(atk.get("dmg", 40)) >= 70
@@ -414,13 +632,21 @@ func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dicti
 
 
 func _on_special(f: Fighter, kind: String) -> void:
+	if net_host:
+		Net.send_event(["special", _fi(f), kind])
 	var nm: String = f.data.specials[kind]
 	_popup(nm.to_upper(), f.data.color.lightened(0.3))
+	if kind != "super" and not sim_mode:
+		slow = 0.4; slow_t = 0.32          # câmera lenta no início do especial
+		_screen_flash(0.18)
+		cam_punch = 0.35
 	if kind == "super":
 		Sfx.play(f.data.get("voice", "meow"))
 
 
 func _on_super_hit(f: Fighter, n: int, point: Vector3) -> void:
+	if net_host:
+		Net.send_event(["superhit", _fi(f), n, point])
 	shake = 0.3 if n < 6 else 0.6
 	hitstop = 0.05 if n < 6 else 0.2
 	Sfx.play("kick" if n % 2 == 0 else "punch", 0.9 + n * 0.05)
@@ -504,42 +730,45 @@ func _spark(p: Vector3, col: Color, size: float) -> void:
 
 
 func _on_projectile(f: Fighter, atk: Dictionary) -> void:
-	var node := Node3D.new()
+	if net_host:
+		Net.send_event(["proj", _fi(f), atk])
+	# poder exclusivo do lutador (forma, cor e trajetória próprias)
+	var pw := Powers.get_for(f.char_id)
+	var motion: String = pw.motion
+	if pw.get("sing", false):
+		Sfx.play("music_menu" if f.char_id == "curumim" else "screech", 1.6, 0.35)
+	var n := 3 if motion == "spread" else 1
+	for k in n:
+		_spawn_power(f, atk, pw, k, n)
+
+
+func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -> void:
+	var motion: String = pw.motion
+	var col: Color = pw.color
+	var node := Powers.build(pw.shape, col, f.facing)
 	add_child(node)
-	var col: Color = f.data.color.lightened(0.2)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = col
-	m.emission_enabled = true; m.emission = col; m.emission_energy_multiplier = 1.5
-	var main := MeshInstance3D.new()
-	match f.char_id:
-		"fujango":
-			# patada: almofada da pata + 4 dedos, em laranja brilhante
-			m.albedo_color = Color(1, 0.55, 0.1); m.emission = Color(1, 0.5, 0.05)
-			var s := SphereMesh.new(); s.radius = 0.28; s.height = 0.5
-			main.mesh = s
-			for k in 4:
-				var toe := MeshInstance3D.new(); var ts := SphereMesh.new(); ts.radius = 0.11; ts.height = 0.2
-				toe.mesh = ts; toe.material_override = m
-				toe.position = Vector3(0.22 * f.facing, 0.3 - k * 0.2 + (0.05 if k in [1, 2] else 0.0), 0) + Vector3(0.08 * f.facing if k in [1, 2] else 0.0, 0, 0)
-				node.add_child(toe)
-		"carcara":
-			for k in 3:
-				var fe := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.6, 0.12, 0.04)
-				fe.mesh = b; fe.material_override = m
-				fe.position = Vector3(0, (k - 1) * 0.25, 0)
-				node.add_child(fe)
-			main.mesh = BoxMesh.new(); (main.mesh as BoxMesh).size = Vector3(0.1, 0.1, 0.1)
-		"leo":
-			var t := TorusMesh.new(); t.inner_radius = 0.25; t.outer_radius = 0.4
-			main.mesh = t; main.rotation_degrees = Vector3(0, 0, 90)
-		_:
-			var s := SphereMesh.new(); s.radius = 0.25; s.height = 0.5
-			main.mesh = s
-	main.material_override = m
-	node.add_child(main)
-	var light := OmniLight3D.new(); light.light_color = col; light.light_energy = 1.5; light.omni_range = 3.0
+	var psize: float = float(atk.get("psize", 1.0)) * (0.75 if n > 1 else 1.0)
+	node.scale = Vector3.ONE * psize
+	var light := OmniLight3D.new(); light.light_color = col; light.light_energy = 1.4; light.omni_range = 2.6
 	node.add_child(light)
-	var pr := {"node": node, "x": f.pos.x + f.facing * 0.9, "y": 1.2, "dir": float(f.facing), "owner": f, "atk": atk, "life": 2.2, "speed": 8.0}
+	var spd: float = float(atk.get("pspeed", 8.0))
+	var y: float = float(atk.get("py", 1.2))
+	var vy := 0.0
+	match motion:
+		"beam": spd *= 1.7
+		"ground": y = 0.32; spd *= 0.85
+		"arc": y = 1.5; vy = 5.5; spd *= 0.75
+		"spread": y = 1.2 + (k - 1) * 0.42; spd *= 0.9 + k * 0.08
+		"boomerang": spd *= 1.1
+	var a2 := atk.duplicate()
+	if n > 1: a2.dmg = float(atk.dmg) * 0.45
+	if pw.get("hypno", false):
+		a2["hypno"] = true; a2.dmg = float(atk.dmg) * 0.6   # menos dano, mas hipnotiza
+	next_proj_id += 1
+	var pr := {"id": next_proj_id, "node": node, "x": f.pos.x + f.facing * 0.9, "y": y, "vy": vy, "dir": float(f.facing), "owner": f, "atk": a2,
+		"life": 2.6 * 8.0 / maxf(spd, 4.0), "speed": spd, "r": 0.24 * psize, "motion": motion, "t": 0.0,
+		"x0": f.pos.x, "back": false, "wobble": atk.get("wobble", false), "shape": pw.shape, "col": col}
+	if motion == "boomerang": pr.life = 3.0
 	node.position = Vector3(pr.x, pr.y, 0.2)
 	projectiles.append(pr)
 
@@ -548,15 +777,40 @@ func _update_projectiles(dt: float) -> void:
 	var dead := []
 	for pr in projectiles:
 		pr.life -= dt
+		pr.t += dt
+		var mo: String = pr.get("motion", "straight")
+		if mo == "boomerang" and not pr.back and absf(pr.x - float(pr.x0)) > 4.6:
+			pr.back = true; pr.dir = -pr.dir   # volta para quem jogou
+		if mo == "boomerang" and pr.back and absf(pr.x - pr.owner.pos.x) < 0.5:
+			pr.life = 0
 		pr.x += pr.dir * pr.speed * dt
-		pr.node.position = Vector3(pr.x, pr.y + sin(pr.life * 15.0) * 0.05, 0.2)
-		pr.node.rotation.x += dt * 8.0
+		if mo == "arc":
+			pr.vy -= 11.0 * dt; pr.y += pr.vy * dt
+			if pr.y < 0.15:
+				pr.life = 0; _spark(Vector3(pr.x, 0.2, 0.3), pr.col, 1.0)
+		var wob: float = sin(pr.life * 6.0) * 0.45 if pr.get("wobble", false) else sin(pr.life * 15.0) * 0.05
+		if mo == "wave": wob = sin(pr.t * 9.0) * 0.38
+		if mo in ["ground", "beam"]: wob = 0.0
+		pr.node.position = Vector3(pr.x, pr.y + wob, 0.2)
+		match pr.get("shape", ""):
+			"ring", "roar", "sound", "peace", "coin", "claw", "heart", "laser", "bolt", "wave": pr.node.rotation.y = 0.0
+			"banana", "lasso", "star":
+				pr.node.rotation.z += dt * 14.0 * pr.dir
+			"ball", "rock":
+				pr.node.rotation.z -= dt * 10.0 * pr.dir
+			_: pr.node.rotation.x += dt * 8.0
+		if mo == "ground" and int(pr.t * 20.0) % 3 == 0:
+			_spark(Vector3(pr.x - pr.dir * 0.3, 0.1, 0.3), Color(0.8, 0.7, 0.5), 0.4)
 		var target: Fighter = p2 if pr.owner == p1 else p1
 		var hit_now := false
 		if target.model and target.model.has_bones():
-			hit_now = absf(target.dodge_z) < 0.4 and target.touches(Vector3(pr.x, pr.y, 0), 0.22, target)
+			hit_now = absf(target.dodge_z) < 0.4 and target.touches(Vector3(pr.x, pr.node.position.y, 0), float(pr.get("r", 0.22)), target)
 		else:
-			hit_now = absf(pr.x - target.pos.x) < 0.55 and target.pos.y < 1.6 and absf(target.dodge_z) < 0.4
+			var py: float = pr.node.position.y
+			var top := 1.0 if target.state == "crouch" else 1.75   # agachado, o projétil alto passa por cima
+			hit_now = absf(pr.x - target.pos.x) < 0.45 + float(pr.get("r", 0.22)) * 0.5 and py - float(pr.get("r", 0.22)) < target.pos.y + top and py + 0.3 > target.pos.y and absf(target.dodge_z) < 0.4
+		if net_guest:
+			hit_now = false   # quem decide o acerto é o celular de quem criou a sala
 		if hit_now:
 			var res := target.receive_hit(pr.owner, pr.atk)
 			if res != "whiff":
@@ -569,6 +823,7 @@ func _update_projectiles(dt: float) -> void:
 		if pr.life <= 0 or absf(pr.x) > 12:
 			dead.append(pr)
 	for d in dead:
+		if net_host: Net.send_event(["proj_end", d.get("id", -1)])
 		d.node.queue_free()
 		projectiles.erase(d)
 
@@ -606,7 +861,15 @@ func _update_camera(dt: float) -> void:
 	var target_look := Vector3(mid, 1.08 + maxf(p1.pos.y, p2.pos.y) * 0.3, 0)
 	var speed := 5.0
 	var sf: Fighter = p1 if p1.cinematic else (p2 if p2.cinematic else null)
-	if sf:
+	if phase == "present":
+		var pf: Fighter = p1 if phase_t < 1.85 else p2
+		var hh: float = pf.model.sprite_h * 0.8 if pf.model.is_sprite else 1.6
+		var head := Vector3(pf.pos.x, hh, 0)
+		var drift := (phase_t if pf == p1 else phase_t - 1.85) * 0.12
+		target_pos = head + Vector3(0.35 * pf.facing * -1.0 + drift * pf.facing, 0.05, 1.7 - drift)
+		target_look = head + Vector3(0, -0.05, 0)
+		speed = 5.5 if phase_t > 0.2 else 40.0
+	elif sf:
 		var ph := float(sf.super_step)
 		var ang := (0.4 + ph * 0.25) if not sf.model.is_sprite else (0.12 + ph * 0.03)
 		var c := Vector3((sf.pos.x + sf.opponent.pos.x) * 0.5, 1.2, 0)
@@ -623,6 +886,10 @@ func _update_camera(dt: float) -> void:
 		target_pos = Vector3(l.pos.x, 1.3, 4.5)
 		target_look = Vector3(l.pos.x, 0.6, 0)
 		speed = 3.0
+	if cam_punch > 0.0 and phase == "fight":
+		# aproximação rápida da câmera no especial
+		cam_punch = maxf(cam_punch - dt, 0.0)
+		target_pos.z -= 1.4 * cam_punch / 0.35
 	cam_pos = cam_pos.lerp(target_pos, 1.0 - exp(-speed * dt))
 	cam_look = cam_look.lerp(target_look, 1.0 - exp(-speed * 1.3 * dt))
 	var sh := Vector3.ZERO
@@ -640,8 +907,50 @@ func _update_hud(dt: float) -> void:
 
 
 # ================================================================ pausa e resultado
+func _show_online_result(won: bool) -> void:
+	if autotest:
+		result_panel = Control.new()
+		print("NET_RESULT papel=%s placar=%s vida_p1=%d vida_p2=%d golpes_do_convidado=%d/%d estados_recebidos=%d" % [Net.role, wins, p1.hp, p2.hp, p2.stat_hit, p2.stat_try, states_recv])
+		await get_tree().create_timer(1.0).timeout
+		get_tree().quit()
+		return
+	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.55); UI.full_rect(bg)
+	var c := CenterContainer.new(); UI.full_rect(c); bg.add_child(c)
+	var pnl := UI.panel(); c.add_child(pnl)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 16); pnl.add_child(v)
+	var me: Fighter = _fx(me_idx)
+	var t := UI.label("VOCÊ VENCEU!" if won else "VOCÊ PERDEU", 60, UI.ORANGE if won else Color(0.7, 0.7, 0.8), true)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
+	v.add_child(UI.label("%s  %d x %d  %s" % [p1.data.name, wins[0], wins[1], p2.data.name], 26))
+	if net_host:
+		var b := UI.button("Revanche")
+		b.pressed.connect(func():
+			Net.send_begin(Game.match_cfg)
+			Game.goto("fight"))
+		v.add_child(b)
+	else:
+		v.add_child(UI.label("Quem criou a sala pode pedir revanche...", 22, Color(0.8, 0.9, 1.0)))
+	var b2 := UI.button("Sair da sala"); b2.pressed.connect(func(): Net.stop(); Game.goto("menu")); v.add_child(b2)
+	result_panel = bg; layer.add_child(bg)
+	if won: Game.vibrate(120)
+
+
 func _toggle_pause() -> void:
 	if result_panel:
+		return
+	if online:
+		# em rede não dá para pausar: só sair
+		if pause_panel:
+			pause_panel.queue_free(); pause_panel = null
+			return
+		var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.5); UI.full_rect(bg)
+		var c := CenterContainer.new(); UI.full_rect(c); bg.add_child(c)
+		var pnl := UI.panel(); c.add_child(pnl)
+		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 14); pnl.add_child(v)
+		v.add_child(UI.label("Jogo em rede (a luta continua)", 26, UI.ORANGE))
+		var b1 := UI.button("Voltar à luta"); b1.pressed.connect(_toggle_pause); v.add_child(b1)
+		var b2 := UI.button("Sair da sala"); b2.pressed.connect(func(): Net.stop(); Game.goto("menu")); v.add_child(b2)
+		pause_panel = bg; layer.add_child(bg)
 		return
 	paused = not paused
 	if paused:
@@ -659,7 +968,7 @@ func _make_pause() -> Control:
 	var t := UI.label("PAUSA", 56, UI.ORANGE, true); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	var data := CharDB.get_char(cfg.player)
-	var moves := "Combos: SOCO-SOCO-CHUTE  |  SOCO-CHUTE-CHUTE\n"
+	var moves := "Combos: A-A-X  |  A-B-Y  |  A-X-X  |  ↓X-A  |  no ar A-X\n"
 	for k in CharDB.SPECIAL_ORDER:
 		moves += "%s: %s\n" % [data.specials[k], CharDB.SPECIAL_INFO[k].cmd]
 	moves += "Contra-ataque: DEFESA no momento do golpe\nEsquiva 3D: DEFESA + direção"
@@ -678,6 +987,9 @@ func _show_result() -> void:
 		get_tree().quit()
 		return
 	var mode: String = cfg.mode
+	if mode == "online":
+		_show_online_result(won)
+		return
 	if mode != "versus":
 		if won:
 			Game.progress.total_wins += 1

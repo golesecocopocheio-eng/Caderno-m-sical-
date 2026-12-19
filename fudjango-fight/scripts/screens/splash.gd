@@ -42,4 +42,4 @@ func _input(e: InputEvent) -> void:
 	if (e is InputEventScreenTouch and e.pressed) or (e is InputEventKey and e.pressed) or (e is InputEventMouseButton and e.pressed):
 		ready_to_go = false
 		Sfx.play("click")
-		Game.goto("menu")
+		Game.goto("menu" if Game.progress.get("trailer_seen", false) else "trailer")

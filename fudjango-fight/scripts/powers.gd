@@ -1,0 +1,185 @@
+class_name Powers
+## Poder (projétil) exclusivo de cada lutador: forma, cor e trajetória próprias.
+## motion: straight (reto), arc (arremessado em curva), boomerang (vai e volta),
+##         ground (rasteiro pelo chão), spread (3 de uma vez), wave (ondulando), beam (raio rápido)
+
+const P := {
+	"fujango":   {"shape": "paw", "color": Color(1.0, 0.55, 0.1), "motion": "straight"},
+	"curumim":   {"shape": "note", "color": Color(1.0, 0.85, 0.2), "motion": "wave", "sing": true},
+	"ze":        {"shape": "paint", "color": Color(0.3, 0.6, 1.0), "motion": "spread"},
+	"gastao":    {"shape": "bolt", "color": Color(0.5, 1.0, 0.3), "motion": "beam"},
+	"leo":       {"shape": "ring", "color": Color(0.7, 0.8, 1.0), "motion": "wave"},
+	"barolo":    {"shape": "spaghetti", "color": Color(1.0, 0.85, 0.45), "motion": "wave"},
+	"ratoneon":  {"shape": "laser", "color": Color(0.2, 1.0, 0.9), "motion": "beam"},
+	"jaguar":    {"shape": "claw", "color": Color(1.0, 0.8, 0.2), "motion": "straight"},
+	"pantera":   {"shape": "heart", "color": Color(1.0, 0.25, 0.45), "motion": "wave"},
+	"gorila":    {"shape": "rock", "color": Color(0.6, 0.45, 0.3), "motion": "ground"},
+	"cobra":     {"shape": "venom", "color": Color(0.6, 1.0, 0.1), "motion": "arc"},
+	"boto":      {"shape": "bubble", "color": Color(0.4, 0.8, 1.0), "motion": "straight"},
+	"galoouro":  {"shape": "fire", "color": Color(1.0, 0.45, 0.05), "motion": "straight"},
+	"galoturbo": {"shape": "star", "color": Color(1.0, 0.2, 0.2), "motion": "spread"},
+	"javali":    {"shape": "rock", "color": Color(0.5, 0.35, 0.25), "motion": "ground"},
+	"tatuferro": {"shape": "lasso", "color": Color(0.85, 0.65, 0.35), "motion": "boomerang"},
+	"jacare":    {"shape": "wave", "color": Color(0.3, 0.7, 0.5), "motion": "ground"},
+	"macaco":    {"shape": "banana", "color": Color(1.0, 0.9, 0.2), "motion": "boomerang"},
+	"puma":      {"shape": "claw", "color": Color(1.0, 0.5, 0.2), "motion": "spread"},
+	"raposa":    {"shape": "foxfire", "color": Color(0.3, 0.6, 1.0), "motion": "wave"},
+	"carneiro":  {"shape": "peace", "color": Color(0.2, 0.85, 0.3), "motion": "straight"},
+	"onca":      {"shape": "roar", "color": Color(1.0, 0.7, 0.2), "motion": "beam"},
+	"touro":     {"shape": "fire", "color": Color(1.0, 0.25, 0.05), "motion": "ground"},
+	"naja":      {"shape": "venom", "color": Color(0.3, 0.9, 0.2), "motion": "spread"},
+	"tatubala":  {"shape": "ball", "color": Color(0.9, 0.5, 0.2), "motion": "ground"},
+	"jurema":    {"shape": "coin", "color": Color(1.0, 0.82, 0.2), "motion": "spread"},
+	"galobravo": {"shape": "orb", "color": Color(1.0, 0.3, 0.2), "motion": "beam"},
+	"roqueiro":  {"shape": "hypno", "color": Color(0.85, 0.3, 1.0), "motion": "straight", "sing": true, "hypno": true},
+}
+
+
+static func get_for(id: String) -> Dictionary:
+	return P.get(id, {"shape": "orb", "color": Color(1, 1, 1), "motion": "straight"})
+
+
+static func _mat(c: Color, e := 1.6) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = e
+	return m
+
+
+static func _add(parent: Node3D, mesh: Mesh, m: Material, pos := Vector3.ZERO, rot := Vector3.ZERO, sc := Vector3.ONE) -> MeshInstance3D:
+	var mi := MeshInstance3D.new(); mi.mesh = mesh; mi.material_override = m
+	mi.position = pos; mi.rotation_degrees = rot; mi.scale = sc
+	parent.add_child(mi)
+	return mi
+
+
+static func _sphere(r: float) -> SphereMesh:
+	var s := SphereMesh.new(); s.radius = r; s.height = r * 2.0; s.radial_segments = 12; s.rings = 6
+	return s
+
+
+static func build(shape: String, c: Color, facing: int) -> Node3D:
+	## monta o visual do poder (malhas simples, leves para celular)
+	var n := Node3D.new()
+	var m := _mat(c)
+	var fz := float(facing)
+	match shape:
+		"paw":
+			_add(n, _sphere(0.26), m)
+			for k in 4:
+				_add(n, _sphere(0.1), m, Vector3(0.24 * fz, 0.28 - k * 0.19, 0))
+		"cheese":
+			var p := PrismMesh.new(); p.size = Vector3(0.5, 0.4, 0.3)
+			_add(n, p, m, Vector3.ZERO, Vector3(0, 0, -90 * fz))
+			for k in 3:
+				_add(n, _sphere(0.05), _mat(c.darkened(0.4), 0.4), Vector3((k - 1) * 0.12, 0.02, 0.16))
+		"paint":
+			_add(n, _sphere(0.18), m)
+			_add(n, _sphere(0.09), m, Vector3(-0.18 * fz, 0.05, 0))
+		"bolt":
+			for k in 3:
+				var b := BoxMesh.new(); b.size = Vector3(0.35, 0.07, 0.07)
+				_add(n, b, m, Vector3(-k * 0.22 * fz, (0.08 if k % 2 == 0 else -0.08), 0), Vector3(0, 0, (25 if k % 2 == 0 else -25)))
+		"ring", "roar", "sound":
+			for k in 3:
+				var t := TorusMesh.new(); t.inner_radius = 0.16 + k * 0.09; t.outer_radius = 0.2 + k * 0.09
+				var mm := _mat(c, 1.8); mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mm.albedo_color.a = 0.85 - k * 0.22
+				_add(n, t, mm, Vector3(-k * 0.16 * fz, 0, 0), Vector3(0, 0, 90))
+		"note":
+			_add(n, _sphere(0.13), m, Vector3(0, -0.12, 0), Vector3.ZERO, Vector3(1.3, 1, 1))
+			var st := BoxMesh.new(); st.size = Vector3(0.04, 0.4, 0.04)
+			_add(n, st, m, Vector3(0.12, 0.08, 0))
+			var fl := BoxMesh.new(); fl.size = Vector3(0.18, 0.05, 0.04)
+			_add(n, fl, m, Vector3(0.2, 0.26, 0), Vector3(0, 0, -30))
+		"laser", "orb":
+			if shape == "laser":
+				var cy := CylinderMesh.new(); cy.top_radius = 0.07; cy.bottom_radius = 0.07; cy.height = 1.3
+				_add(n, cy, _mat(c, 3.0), Vector3.ZERO, Vector3(0, 0, 90))
+				_add(n, _sphere(0.14), _mat(Color.WHITE, 3.0), Vector3(0.6 * fz, 0, 0))
+			else:
+				_add(n, _sphere(0.24), _mat(c, 2.2))
+				_add(n, _sphere(0.13), _mat(Color(1, 1, 0.9), 3.0))
+		"claw":
+			for k in 3:
+				var b := BoxMesh.new(); b.size = Vector3(0.06, 0.55, 0.04)
+				_add(n, b, _mat(c, 2.4), Vector3((k - 1) * 0.12, 0, 0), Vector3(0, 0, -20 * fz))
+		"heart":
+			_add(n, _sphere(0.14), m, Vector3(-0.09, 0.06, 0))
+			_add(n, _sphere(0.14), m, Vector3(0.09, 0.06, 0))
+			var pr := PrismMesh.new(); pr.size = Vector3(0.36, 0.28, 0.2)
+			_add(n, pr, m, Vector3(0, -0.12, 0), Vector3(0, 0, 180))
+		"rock":
+			var bx := BoxMesh.new(); bx.size = Vector3(0.45, 0.4, 0.4)
+			_add(n, bx, _mat(c, 0.3), Vector3.ZERO, Vector3(20, 30, 15))
+			for k in 3:
+				_add(n, _sphere(0.12), _mat(c.lightened(0.2), 0.3), Vector3(-(0.3 + k * 0.2) * fz, -0.2, 0))
+		"venom":
+			_add(n, _sphere(0.17), _mat(c, 2.0), Vector3.ZERO, Vector3.ZERO, Vector3(1.3, 0.9, 0.9))
+			_add(n, _sphere(0.08), _mat(c, 2.0), Vector3(-0.22 * fz, 0.04, 0))
+		"bubble":
+			var mm := _mat(c, 1.2); mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mm.albedo_color.a = 0.55
+			_add(n, _sphere(0.3), mm)
+			_add(n, _sphere(0.08), _mat(Color.WHITE, 2.0), Vector3(0.1, 0.12, 0.2))
+		"fire":
+			for k in 3:
+				_add(n, _sphere(0.25 - k * 0.06), _mat([Color(1, 0.3, 0.05), Color(1, 0.6, 0.1), Color(1, 0.95, 0.5)][k], 2.5), Vector3(-k * 0.08 * fz, 0, 0.01 * k))
+		"star":
+			for k in 5:
+				var b := BoxMesh.new(); b.size = Vector3(0.08, 0.32, 0.05)
+				_add(n, b, m, Vector3.ZERO, Vector3(0, 0, k * 36.0))
+		"lasso":
+			var t := TorusMesh.new(); t.inner_radius = 0.26; t.outer_radius = 0.31
+			_add(n, t, _mat(c, 0.6), Vector3.ZERO, Vector3(90, 0, 0))
+		"wave":
+			var mm := _mat(c, 1.0); mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mm.albedo_color.a = 0.75
+			var cy := CylinderMesh.new(); cy.top_radius = 0.0; cy.bottom_radius = 0.4; cy.height = 0.6
+			_add(n, cy, mm, Vector3(0, 0.05, 0), Vector3(0, 0, -25 * fz), Vector3(1.6, 1, 0.6))
+		"banana":
+			var t := TorusMesh.new(); t.inner_radius = 0.18; t.outer_radius = 0.28
+			_add(n, t, _mat(c, 1.0), Vector3.ZERO, Vector3(90, 0, 0), Vector3(1, 1, 0.5))
+		"foxfire":
+			_add(n, _sphere(0.2), _mat(c, 2.6))
+			var cy := CylinderMesh.new(); cy.top_radius = 0.0; cy.bottom_radius = 0.16; cy.height = 0.35
+			_add(n, cy, _mat(c.lightened(0.3), 2.6), Vector3(-0.18 * fz, 0.1, 0), Vector3(0, 0, 70 * fz))
+		"peace":
+			var t := TorusMesh.new(); t.inner_radius = 0.22; t.outer_radius = 0.28
+			_add(n, t, _mat(c, 1.8))
+			var b := BoxMesh.new(); b.size = Vector3(0.05, 0.48, 0.05)
+			_add(n, b, _mat(Color(1, 0.9, 0.2), 1.8))
+			for sgn in [-1.0, 1.0]:
+				var b2 := BoxMesh.new(); b2.size = Vector3(0.05, 0.25, 0.05)
+				_add(n, b2, _mat(Color(1, 0.2, 0.2), 1.8), Vector3(sgn * 0.09, -0.12, 0), Vector3(0, 0, sgn * 45))
+		"ball":
+			_add(n, _sphere(0.3), _mat(c, 0.5))
+			for k in 4:
+				var t := TorusMesh.new(); t.inner_radius = 0.29; t.outer_radius = 0.32
+				_add(n, t, _mat(c.darkened(0.35), 0.3), Vector3.ZERO, Vector3(0, k * 45.0, 90))
+		"hypno":
+			# som hipnótico: espiral + anéis de som
+			for k in 3:
+				var t := TorusMesh.new(); t.inner_radius = 0.14 + k * 0.1; t.outer_radius = 0.18 + k * 0.1
+				var mm := _mat(c if k % 2 == 0 else Color(1, 1, 1), 2.0); mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mm.albedo_color.a = 0.9 - k * 0.2
+				_add(n, t, mm, Vector3(-k * 0.12 * fz, 0, 0), Vector3(0, 0, 90))
+			for k in 8:
+				var a := k * 0.8
+				_add(n, _sphere(0.035), _mat(c, 2.5), Vector3(0, cos(a) * k * 0.025, sin(a) * k * 0.025))
+		"spaghetti":
+			# bola de espaguete enrolado com molho de tomate e almôndega
+			var pasta := _mat(c, 0.9)
+			for k in 7:
+				var t := TorusMesh.new(); t.inner_radius = 0.2 - k * 0.012; t.outer_radius = 0.225 - k * 0.012
+				t.rings = 16; t.ring_segments = 6
+				_add(n, t, pasta, Vector3.ZERO, Vector3(k * 26.0, k * 51.0, k * 17.0))
+			for k in 4:
+				var st := CylinderMesh.new(); st.top_radius = 0.012; st.bottom_radius = 0.012; st.height = 0.35
+				_add(n, st, pasta, Vector3(-(0.22 + k * 0.03) * fz, (k - 1.5) * 0.07, 0), Vector3(0, 0, 75 + k * 8))
+			var sauce := _mat(Color(0.85, 0.12, 0.05), 1.2)
+			_add(n, _sphere(0.11), sauce, Vector3(0.02, 0.16, 0.06), Vector3.ZERO, Vector3(1.5, 0.6, 1.3))
+			_add(n, _sphere(0.08), _mat(Color(0.45, 0.22, 0.12), 0.4), Vector3(0.04, 0.24, 0.05))
+			_add(n, _sphere(0.03), _mat(Color(0.2, 0.7, 0.2), 0.8), Vector3(0.08, 0.3, 0.07))
+		"coin":
+			var cy := CylinderMesh.new(); cy.top_radius = 0.16; cy.bottom_radius = 0.16; cy.height = 0.04
+			_add(n, cy, _mat(c, 1.4), Vector3.ZERO, Vector3(90, 0, 0))
+		_:
+			_add(n, _sphere(0.25), m)
+	return n

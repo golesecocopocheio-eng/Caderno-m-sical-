@@ -167,6 +167,10 @@ func _show(i: int) -> void:
 	info.add_child(bio)
 	var st := UI.label("Estilo: " + d.style, 18, Color(1, 0.9, 0.6)); st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; st.custom_minimum_size = Vector2(440, 0)
 	info.add_child(st)
+	var cdt := CombatData.get_for(id)
+	var ct := UI.label("Tipo de lutador: %s (%s)  •  Combo exclusivo: %s" % [cdt.label, cdt.desc, cdt.combo.name], 16, Color(0.7, 0.95, 1.0))
+	ct.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; ct.custom_minimum_size = Vector2(440, 0)
+	info.add_child(ct)
 	info.add_child(UI.label("Golpes especiais", 22, UI.ORANGE))
 	var n := 1
 	for k in CharDB.SPECIAL_ORDER:

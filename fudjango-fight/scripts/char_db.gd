@@ -75,7 +75,7 @@ const CHARS := {
 		"color": Color(0.95, 0.55, 0.15),
 		"speed": 3.8,
 		"specials": {
-			"projectile": "Pedrada de Estilingue",
+			"projectile": "Cantoria do Curumim",
 			"spin": "Pião da Feira",
 			"sweep": "Rabada de Rato",
 			"dash": "Carreira Ligeira",
@@ -155,8 +155,8 @@ const CHARS := {
 		"color": Color(0.95, 0.15, 0.6),
 		"speed": 3.4,
 		"power": 1.05,
-		"specials": {"projectile": "Grito Punk", "spin": "Moicano Giratório", "sweep": "Corrente Rasteira", "dash": "Pogo Bate-Cabeça", "super": "Show do Caos"},
-		"win_quotes": ["Sem regras, sem chance pra tu!", "Isso aqui é punk, parceiro!", "Barulho, bagunça e vitória!"],
+		"specials": {"projectile": "Espaguete do Poder", "spin": "Garfo Giratório", "sweep": "Rasteira de Talharim", "dash": "Pogo Bate-Cabeça", "super": "Macarronada Suprema"},
+		"win_quotes": ["Mamma mia! Sem chance pra tu!", "Isso aqui é punk... e al dente!", "Espaguete, bagunça e vitória!"],
 		"voice": "screech",
 	},
 	"ratoneon": {
@@ -357,7 +357,7 @@ const CHARS := {
 		"bio": "Porco cantor de bandana vermelha, corrente da paz e tênis vermelhos. Vive no palco e luta no ritmo da música, com o microfone na mão.",
 		"style": "Imprevisível: gritos que empurram e chutes de tênis pesados.",
 		"color": Color(0.9, 0.2, 0.15), "speed": 3.4, "power": 1.0,
-		"specials": {"projectile": "Grito do Rock", "spin": "Microfone Giratório", "sweep": "Rasteira do Pogo", "dash": "Mosh Pit", "super": "Show de Encerramento"},
+		"specials": {"projectile": "Canto Hipnótico", "spin": "Microfone Giratório", "sweep": "Rasteira do Pogo", "dash": "Mosh Pit", "super": "Show de Encerramento"},
 		"win_quotes": ["Rock and roll, bebê!", "Mais um sucesso!", "Valeu, galera! Boa noite!"],
 		"voice": "screech",
 	},
@@ -367,11 +367,11 @@ const ROSTER := ["fujango", "curumim", "ze", "gastao", "leo", "barolo", "ratoneo
 const OPPONENTS := ["curumim", "ze", "gastao", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "cobra", "boto", "galoouro", "galoturbo", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "naja", "tatubala", "jurema", "galobravo", "roqueiro"]
 
 const SPECIAL_INFO := {
-	"projectile": {"cmd": "ESPECIAL (parado)", "cost": 20},
-	"dash": {"cmd": "Frente + ESPECIAL", "cost": 20},
-	"spin": {"cmd": "Trás + ESPECIAL", "cost": 25},
-	"sweep": {"cmd": "Baixo + ESPECIAL", "cost": 25},
-	"super": {"cmd": "FÚRIA (barra cheia)", "cost": 100},
+	"projectile": {"cmd": "↓↘→ + SP (ou SP parado)", "cost": 20},
+	"dash": {"cmd": "→→ + SP (ou → + SP)", "cost": 20},
+	"spin": {"cmd": "↓↙← + SP (ou ← + SP)", "cost": 25},
+	"sweep": {"cmd": "↓ + SP", "cost": 25},
+	"super": {"cmd": "ULT (barra cheia)", "cost": 100},
 }
 
 const SPECIAL_ORDER := ["projectile", "spin", "sweep", "dash", "super"]

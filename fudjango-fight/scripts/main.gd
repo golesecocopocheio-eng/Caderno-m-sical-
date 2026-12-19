@@ -11,6 +11,10 @@ const SCREENS := {
 	"settings": "res://scripts/screens/settings.gd",
 	"fight": "res://scripts/fight.gd",
 	"portrait": "res://scripts/screens/portrait.gd",
+	"mobtest": "res://scripts/screens/mobtest.gd",
+	"trailer": "res://scripts/screens/trailer.gd",
+	"online": "res://scripts/screens/online.gd",
+	"netauto": "res://scripts/screens/netauto.gd",
 }
 
 var current: Node = null
@@ -31,6 +35,9 @@ func _ready() -> void:
 			start = a.split("=")[1]
 		if a.begins_with("--story_cleared="):
 			Game.progress.story_chapter_cleared = int(a.split("=")[1])
+		if a.begins_with("--nethost=") or a.begins_with("--netjoin="):
+			# teste automático de rede: --nethost=personagem  /  --netjoin=ip:personagem
+			start = "netauto"
 		if a.begins_with("--versus="):
 			var vp := a.split("=")[1].split(":")
 			Game.match_cfg.player = vp[0]; Game.match_cfg.opponent = vp[1]; Game.match_cfg.arena = vp[2]

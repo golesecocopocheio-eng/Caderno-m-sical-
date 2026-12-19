@@ -17,6 +17,7 @@ var settings := {
 }
 var progress := {
 	"story_chapter_cleared": 0,
+	"trailer_seen": false,
 	"arcade_best": 0,
 	"total_wins": 0,
 	"total_losses": 0,

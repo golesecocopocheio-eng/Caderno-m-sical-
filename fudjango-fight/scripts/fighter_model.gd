@@ -43,6 +43,20 @@ var sprite_w := 1.0
 var spv := {"sx": 1.0, "sy": 1.0, "shear": 0.0, "rot": 0.0, "ox": 0.0, "oy": 0.0, "alpha": 1.0, "tint": 1.0}
 var ghost_t := 0.0
 var swoosh_done := false
+# esqueleto 2D do sprite (pivôs em metros, espaço da imagem, y para cima)
+var rigged := false
+var rpiv := {}
+var rp := {}
+var feet := {}        # pé -> {planted (x no mundo), from, to, t, stepping}
+var pers := {}        # personalidade de movimento
+var rig_air := false
+var land_t := 0.0
+var rig_style := ""
+var sec_a := 0.0     # ângulo do rabo/acessórios (mola)
+var sec_w := 0.0
+var hypno_fx: Node3D
+var sings := false
+const LAND_T := 0.22
 var was_air := false
 var prev_st := ""
 var step_t := 0.0
@@ -127,10 +141,14 @@ func _build_sprite(rig: Node3D, path: String, id: String) -> void:
 	sprite_w = sprite_h * float(tex.get_width()) / float(tex.get_height())
 	body = Node3D.new(); body.name = "body"; rig.add_child(body)
 	quad = MeshInstance3D.new()
-	var qm := QuadMesh.new(); qm.size = Vector2(sprite_w, sprite_h); qm.center_offset = Vector3(0, sprite_h * 0.5, 0)
+	var qm := PlaneMesh.new(); qm.orientation = PlaneMesh.FACE_Z
+	qm.size = Vector2(sprite_w, sprite_h); qm.center_offset = Vector3(0, sprite_h * 0.5, 0)
+	qm.subdivide_width = 22; qm.subdivide_depth = 40
 	quad.mesh = qm
 	smat = ShaderMaterial.new(); smat.shader = SPRITE_SHADER
 	smat.set_shader_parameter("tex", tex)
+	smat.set_shader_parameter("size", Vector2(sprite_w, sprite_h))
+	_load_rig(id)
 	quad.material_override = smat
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(quad)
@@ -149,6 +167,539 @@ func _build_sprite(rig: Node3D, path: String, id: String) -> void:
 	rig.add_child(shadow)
 	_make_fx(rig)
 	joints["rig"] = rig
+
+
+const RIG_KEYS := ["hx", "hy", "hip", "lean", "nod", "fpunch", "fpang", "bpunch", "guard", "fhx", "fhy", "bhx", "bhy",
+	"kick", "kang", "tuck", "lift"]
+
+
+func _load_rig(id: String) -> void:
+	var jp := "res://assets/rigs/%s.json" % id
+	var w0 := "res://assets/rigs/%s_w0.png" % id
+	if not (FileAccess.file_exists(jp) and ResourceLoader.exists(w0)):
+		return
+	var data = JSON.parse_string(FileAccess.get_file_as_string(jp))
+	if typeof(data) != TYPE_DICTIONARY or not data.has("fknee"):
+		return
+	if not data.has("sec"): data["sec"] = data["hip"]
+	for k in ["hip", "neck", "fsh", "fel", "fhand", "bsh", "bel", "bhand", "fhip", "fknee", "fankle", "bhip", "bknee", "bankle", "sec"]:
+		var uv: Array = data[k]
+		rpiv[k] = Vector2((float(uv[0]) - 0.5) * sprite_w, (1.0 - float(uv[1])) * sprite_h)
+	for i in 4:
+		smat.set_shader_parameter("wtex%d" % i, load("res://assets/rigs/%s_w%d.png" % [id, i]))
+	smat.set_shader_parameter("rigged", 1.0)
+	rigged = true
+	rig_style = CombatData.style_id(id)
+	sings = Powers.get_for(id).get("sing", false)
+	mset = MOVESET.get(id, {"stance": 0.05, "lean": 4.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "flex", "d": "slump"})
+	for k in RIG_KEYS:
+		rp[k] = 0.0
+	# personalidade: peso (força) e agilidade (velocidade) de cada lutador
+	var d := CharDB.get_char(id)
+	var pw := clampf(float(d.get("power", 1.0)), 0.8, 1.35)
+	var ag := clampf(float(d.get("speed", 3.2)) / 3.2, 0.75, 1.25)
+	var hs := sprite_h / 1.9
+	pers = {"weight": pw, "agility": ag, "stride": 0.3 * hs * ag, "step_t": 0.2 * pw / ag, "step_h": 0.09 * hs * ag / pw,
+		"bob": 0.025 * hs * pw, "ease": 15.0 * ag / pw}
+	for k in ["f", "b"]:
+		feet[k] = {"planted": NAN, "from": 0.0, "to": 0.0, "t": 0.0, "stepping": false}
+	_apply_rig()
+
+
+static func _rot_about(p: Vector2, ang_rad: float) -> Transform2D:
+	var r := Transform2D(ang_rad, Vector2.ZERO)
+	return Transform2D(ang_rad, p - r * p)
+
+
+static func _ik(s: Vector2, e: Vector2, h: Vector2, target: Vector2, bend_sign: float) -> Array:
+	# IK de 2 ossos em 2D: devolve [ângulo do osso 1, nova junta do meio, ângulo do osso 2]
+	var l1 := s.distance_to(e)
+	var l2 := e.distance_to(h)
+	var dv := target - s
+	var d := clampf(dv.length(), absf(l1 - l2) + 0.001, (l1 + l2) * 0.999)
+	var base := dv.angle()
+	var c := clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0)
+	var a1 := base + bend_sign * acos(c)
+	var e2 := s + Vector2.from_angle(a1) * l1
+	var t1 := wrapf(a1 - (e - s).angle(), -PI, PI)
+	var t2 := wrapf((s + dv.normalized() * d - e2).angle() - (h - e).angle(), -PI, PI)
+	return [t1, e2, t2]
+
+
+static func _bend(s: Vector2, e: Vector2, h: Vector2, fallback: float) -> float:
+	# lado para onde a junta já dobra no desenho; se estiver reta, usa o padrão
+	var line := h - s
+	var off := line.cross(e - s) / maxf(line.length(), 0.001)
+	if absf(off) < line.length() * 0.035:
+		return fallback
+	return signf(off)
+
+
+func _chain(parent: Transform2D, s: Vector2, e: Vector2, h: Vector2, target_parent: Vector2, bend: float) -> Array:
+	var r := _ik(s, e, h, target_parent, bend)
+	var upper := parent * _rot_about(s, r[0])
+	var e2: Vector2 = r[1]
+	var lower := parent * Transform2D(0.0, e2 - e) * _rot_about(e, r[2])
+	# extremidade (pé): acompanha a posição do tornozelo, mas mantém a orientação do pai
+	var tip := parent * Transform2D(0.0, (lower * h) - h)
+	return [upper, lower, tip]
+
+
+func _foot_world_to_img(f, wx: float) -> float:
+	var img2w := -1.0 if f.facing != art_face else 1.0
+	return (wx - f.pos.x) * img2w
+
+
+func _step_time(f) -> float:
+	return float(pers.step_t) * (0.55 if f.running else 1.0)
+
+
+func _lead(f) -> float:
+	# onde o corpo vai estar quando o pé pousar (+ um pouco à frente)
+	if absf(f.vel.x) < 0.3:
+		return 0.0
+	return f.vel.x * _step_time(f) * 0.6 + signf(f.vel.x) * float(pers.stride) * 0.25
+
+
+func _update_feet(f, st: String, dt: float) -> void:
+	# passos: o pé fica preso no chão e só levanta quando precisa (sem deslizar)
+	var img2w := -1.0 if f.facing != art_face else 1.0
+	var ground_states := ["idle", "intro", "prejump", "walk", "block", "blockstun", "crouch", "hitstun", "stagger", "attack", "special", "getup", "victory", "defeat", "dodge", "super"]
+	var on_ground: bool = f.on_ground() and st in ground_states
+	var lead := _lead(f)
+	for k in ["f", "b"]:
+		var ft: Dictionary = feet[k]
+		var rest_w: float = f.pos.x + rpiv[k + "ankle"].x * img2w
+		if not on_ground or is_nan(float(ft.planted)):
+			ft.planted = rest_w; ft.stepping = false
+			continue
+		if ft.stepping:
+			ft.to = rest_w + lead  # o alvo acompanha o corpo durante o passo
+			ft.t += dt / _step_time(f)
+			if ft.t >= 1.0:
+				ft.stepping = false; ft.planted = ft.to
+				_dust_puff(3, 0.2)
+	if not on_ground:
+		return
+	var moving := absf(f.vel.x) > 0.3
+	var lim: float = float(pers.stride) * (0.45 if moving else 0.3)
+	if st == "crouch": lim *= 0.5
+	# escolhe o pé mais "atrasado" para dar o passo (um de cada vez)
+	var worst := ""; var werr := 0.0
+	for k in ["f", "b"]:
+		var ft: Dictionary = feet[k]
+		if ft.stepping: return
+		var rest_w: float = f.pos.x + rpiv[k + "ankle"].x * img2w
+		var err := absf(float(ft.planted) - (rest_w + lead * 0.3))
+		if err > lim and err > werr:
+			worst = k; werr = err
+	if worst != "":
+		var ft: Dictionary = feet[worst]
+		var rest_w: float = f.pos.x + rpiv[worst + "ankle"].x * img2w
+		ft.from = ft.planted; ft.to = rest_w + lead; ft.t = 0.0; ft.stepping = true
+
+
+func _foot_target(f, k: String) -> Vector2:
+	var ft: Dictionary = feet[k]
+	var ank: Vector2 = rpiv[k + "ankle"]
+	if is_nan(float(ft.planted)):
+		return ank
+	var wx: float = ft.planted
+	var lift := 0.0
+	if ft.stepping:
+		var u: float = clampf(ft.t, 0, 1)
+		var e := u * u * (3.0 - 2.0 * u)
+		wx = lerpf(ft.from, ft.to, e)
+		lift = sin(u * PI) * float(pers.step_h)
+	return Vector2(_foot_world_to_img(f, wx), ank.y + lift)
+
+
+func _apply_rig(f = null) -> void:
+	var fs := float(art_face)
+	var root := Transform2D(0.0, Vector2(rp.hx * fs, rp.hy)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip) * fs)
+	var torso := root * _rot_about(rpiv.hip, -deg_to_rad(rp.lean) * fs)
+	var head := torso * _rot_about(rpiv.neck, -deg_to_rad(rp.nod) * fs)
+	# braços (alvo da mão no espaço do tronco)
+	var arms := []
+	for k in ["f", "b"]:
+		var S: Vector2 = rpiv[k + "sh"]; var E: Vector2 = rpiv[k + "el"]; var Hd: Vector2 = rpiv[k + "hand"]
+		var full := (S.distance_to(E) + E.distance_to(Hd)) * 0.98
+		var tgt := Hd + Vector2(rp[k + "hx"] * fs, rp[k + "hy"])
+		var pw: float = rp.fpunch if k == "f" else rp.bpunch
+		if pw > 0.001:
+			var ang := deg_to_rad(rp.fpang if k == "f" else 0.0)
+			var reach := S + Vector2(cos(ang) * fs, sin(ang)) * full
+			tgt = tgt.lerp(reach, clampf(pw, 0, 1))
+		if rp.guard > 0.001:
+			var gd := S + Vector2(0.06 * fs, 0.1) * (sprite_h / 1.9) * (1.0 if k == "f" else 0.7)
+			tgt = tgt.lerp(gd, clampf(rp.guard, 0, 1))
+		var ac := _chain(torso, S, E, Hd, tgt, _bend(S, E, Hd, -fs))
+		arms.append_array([ac[0], ac[1]])
+	# pernas (alvo do tornozelo no espaço da imagem -> espaço do quadril)
+	var legs := []
+	var inv := root.affine_inverse()
+	for k in ["f", "b"]:
+		var P: Vector2 = rpiv[k + "hip"]; var K: Vector2 = rpiv[k + "knee"]; var A: Vector2 = rpiv[k + "ankle"]
+		var tgt_img: Vector2 = _foot_target(f, k) if f != null else A
+		var tl := inv * tgt_img
+		var full := (P.distance_to(K) + K.distance_to(A)) * 0.97
+		if rp.tuck > 0.001:
+			tl = tl.lerp(A + Vector2((0.12 if k == "f" else -0.02) * fs, 0.3) * (sprite_h / 1.9), clampf(rp.tuck, 0, 1))
+		if k == "f" and rp.kick > 0.001:
+			var ka := deg_to_rad(rp.kang)
+			var kt := P + Vector2(sin(ka) * fs, -cos(ka)) * full
+			tl = tl.lerp(kt, clampf(rp.kick, 0, 1))
+		var lc := _chain(root, P, K, A, tl, _bend(P, K, A, fs))  # joelho dobra como no desenho (reto: para a frente)
+		# o pé fica reto em relação ao chão quando apoiado (desfaz a rotação do quadril)
+		var foot_t: Transform2D = lc[2]
+		var o2 := foot_t * A
+		var flat := Transform2D(0.0, o2 - A)
+		var kw := clampf(rp.kick, 0, 1) if k == "f" else 0.0
+		var tuckw := clampf(rp.tuck, 0, 1)
+		# apoiado: pé reto; chutando/no ar: pé acompanha a canela
+		var lifted := 0.0
+		if f != null and feet.has(k) and feet[k].stepping:
+			lifted = sin(clampf(feet[k].t, 0, 1) * PI)
+		lc[2] = flat.interpolate_with(lc[1], clampf(maxf(0.45 + 0.35 * lifted, maxf(kw, tuckw * 0.8)), 0, 1))
+		legs.append_array(lc)
+	var sec := root * _rot_about(rpiv.sec, -sec_a * fs) if rpiv.has("sec") else root
+	var bones := [root, torso, head, arms[0], arms[1], arms[2], arms[3], legs[0], legs[1], legs[3], legs[4], legs[2], legs[5], sec]
+	var ms := PackedVector4Array(); var ts := PackedVector2Array()
+	for b in bones:
+		var t2: Transform2D = b
+		ms.append(Vector4(t2.x.x, t2.y.x, t2.x.y, t2.y.y))
+		ts.append(t2.origin)
+	smat.set_shader_parameter("bone_m", ms)
+	smat.set_shader_parameter("bone_t", ts)
+
+
+# ---- personalidade de movimento de cada lutador
+# stance: altura da base (agachar), lean: inclinação, guard: altura das mãos, bounce: gingado,
+# swag: balanço do quadril ao andar, v: animação de vitória, d: animação de derrota
+const MOVESET := {
+	"fujango":   {"stance": 0.09, "lean": 8.0, "guard": 0.6, "bounce": 1.1, "swag": 0.3, "v": "spin", "d": "kneel"},
+	"curumim":   {"stance": 0.05, "lean": 4.0, "guard": 0.9, "bounce": 1.3, "swag": 0.2, "v": "point", "d": "head_shake", "dodgy": true},
+	"ze":        {"stance": 0.03, "lean": 2.0, "guard": 0.4, "bounce": 0.3, "swag": 0.4, "v": "paint", "d": "sit"},
+	"gastao":    {"stance": 0.06, "lean": 6.0, "guard": 0.8, "bounce": 1.2, "swag": 0.2, "v": "hop_punch", "d": "hands_knees", "dodgy": true},
+	"leo":       {"stance": 0.07, "lean": 5.0, "guard": 0.7, "bounce": 0.5, "swag": 0.1, "v": "howl", "d": "kneel"},
+	"barolo":    {"stance": 0.04, "lean": -2.0, "guard": 0.3, "bounce": 0.8, "swag": 1.0, "v": "rock", "d": "slump"},
+	"ratoneon":  {"stance": 0.05, "lean": 6.0, "guard": 0.2, "bounce": 0.4, "swag": 0.6, "v": "flex", "d": "kneel"},
+	"jaguar":    {"stance": 0.1, "lean": 9.0, "guard": 0.5, "bounce": 0.7, "swag": 0.2, "v": "kick_pose", "d": "hands_knees"},
+	"pantera":   {"stance": 0.06, "lean": 3.0, "guard": 0.6, "bounce": 0.9, "swag": 0.9, "v": "dance", "d": "sit"},
+	"gorila":    {"stance": 0.08, "lean": 10.0, "guard": 0.4, "bounce": 0.2, "swag": 0.5, "v": "chest_beat", "d": "slump"},
+	"cobra":     {"stance": 0.04, "lean": 4.0, "guard": 0.5, "bounce": 0.3, "swag": 1.2, "v": "sway", "d": "kneel"},
+	"boto":      {"stance": 0.03, "lean": -3.0, "guard": 0.3, "bounce": 0.6, "swag": 1.0, "v": "dance", "d": "sit"},
+	"galoouro":  {"stance": 0.08, "lean": 5.0, "guard": 0.8, "bounce": 0.6, "swag": 0.2, "v": "flex", "d": "hands_knees"},
+	"galoturbo": {"stance": 0.04, "lean": 2.0, "guard": 0.5, "bounce": 1.1, "swag": 0.7, "v": "point", "d": "head_shake"},
+	"javali":    {"stance": 0.09, "lean": 12.0, "guard": 0.5, "bounce": 0.3, "swag": 0.3, "v": "chest_beat", "d": "slump"},
+	"tatuferro": {"stance": 0.05, "lean": 2.0, "guard": 0.7, "bounce": 0.3, "swag": 0.5, "v": "hat_tip", "d": "sit"},
+	"jacare":    {"stance": 0.06, "lean": 5.0, "guard": 0.6, "bounce": 0.1, "swag": 0.3, "v": "flex", "d": "slump"},
+	"macaco":    {"stance": 0.07, "lean": 7.0, "guard": 0.6, "bounce": 1.4, "swag": 0.6, "v": "hop_punch", "d": "head_shake", "dodgy": true},
+	"puma":      {"stance": 0.09, "lean": 9.0, "guard": 0.7, "bounce": 0.8, "swag": 0.4, "v": "kick_pose", "d": "kneel"},
+	"raposa":    {"stance": 0.05, "lean": 3.0, "guard": 0.8, "bounce": 0.7, "swag": 0.5, "v": "bow", "d": "hands_knees", "dodgy": true},
+	"carneiro":  {"stance": 0.04, "lean": 0.0, "guard": 0.4, "bounce": 0.5, "swag": 0.9, "v": "peace", "d": "sit"},
+	"onca":      {"stance": 0.1, "lean": 10.0, "guard": 0.5, "bounce": 0.7, "swag": 0.3, "v": "howl", "d": "kneel"},
+	"touro":     {"stance": 0.08, "lean": 11.0, "guard": 0.6, "bounce": 0.2, "swag": 0.3, "v": "chest_beat", "d": "slump"},
+	"naja":      {"stance": 0.05, "lean": 5.0, "guard": 0.6, "bounce": 0.4, "swag": 1.2, "v": "sway", "d": "kneel"},
+	"tatubala":  {"stance": 0.07, "lean": 8.0, "guard": 0.8, "bounce": 1.3, "swag": 0.2, "v": "spin", "d": "head_shake", "dodgy": true},
+	"jurema":    {"stance": 0.05, "lean": 2.0, "guard": 0.6, "bounce": 0.9, "swag": 1.1, "v": "dance", "d": "sit"},
+	"galobravo": {"stance": 0.09, "lean": 6.0, "guard": 0.9, "bounce": 0.4, "swag": 0.1, "v": "bow", "d": "kneel"},
+	"roqueiro":  {"stance": 0.04, "lean": -4.0, "guard": 0.2, "bounce": 1.0, "swag": 1.0, "v": "rock", "d": "slump"},
+}
+var mset := {}
+
+
+func _victory_pose(g: Dictionary, kind: String, t: float, hs: float) -> void:
+	match kind:
+		"chest_beat":   # bate no peito
+			var bt := sin(t * 9.0)
+			g.fhx = -0.12 * hs * maxf(bt, 0); g.bhx = -0.1 * hs * maxf(-bt, 0); g.fhy = 0.18 * hs; g.bhy = 0.18 * hs
+			g.lean = -6.0; g.nod = -10.0; g.hy = -0.04 * hs
+		"hop_punch":   # pulinhos e soquinhos no ar
+			g.hy = absf(sin(t * 10.0)) * 0.06 * hs; g.fpunch = 0.5 + 0.5 * sin(t * 14.0); g.fpang = 50.0
+			g.bpunch = 0.5 - 0.5 * sin(t * 14.0)
+		"kick_pose":   # ergue a perna e o punho
+			g.kick = 0.6 + 0.2 * sin(t * 5.0); g.kang = 70.0; g.hip = sin(t * 4.0) * 12.0
+			g.fpunch = 0.8; g.fpang = 80.0; g.lean = -8.0
+		"bow":   # reverência e volta à guarda
+			var bow := clampf(sin(t * 1.6) * 1.4, 0, 1)
+			g.lean = 22.0 * bow; g.nod = 18.0 * bow; g.guard = 1.0 - bow
+		"dance":   # dancinha
+			g.hip = sin(t * 7.0) * 18.0; g.lean = sin(t * 3.5) * 10.0
+			g.fhy = 0.25 * hs + sin(t * 7.0) * 0.08; g.bhy = 0.25 * hs - sin(t * 7.0) * 0.08
+			g.hy = -absf(sin(t * 7.0)) * 0.05 * hs
+		"spin":   # gira o corpo e para em pose
+			g.hip = sin(t * 12.0) * 25.0 * clampf(2.0 - t, 0, 1); g.fpunch = 1.0; g.fpang = 60.0; g.kick = 0.3; g.kang = 40.0
+			g.hy = -0.05 * hs
+		"point":   # aponta e ri do adversário
+			g.fpunch = 1.0; g.fpang = 10.0; g.nod = -8.0 + sin(t * 12.0) * 5.0; g.lean = -6.0
+			g.hy = -absf(sin(t * 12.0)) * 0.02 * hs
+		"paint":   # pinta no ar
+			g.fpunch = 0.8; g.fpang = 30.0 + sin(t * 5.0) * 30.0; g.hip = sin(t * 2.5) * 6.0
+		"howl":   # cabeça para cima, uivo/rugido
+			g.nod = -25.0; g.lean = -12.0; g.fhy = -0.05 * hs; g.bhy = -0.05 * hs; g.bhx = -0.08 * hs
+		"rock":   # braços para cima, roqueiro
+			g.fhy = 0.38 * hs; g.bhy = 0.38 * hs; g.hip = sin(t * 9.0) * 10.0; g.nod = sin(t * 9.0) * 12.0
+		"flex":   # mostra os músculos
+			g.fhy = 0.3 * hs; g.bhy = 0.3 * hs; g.fhx = -0.05 * hs; g.bhx = 0.05 * hs; g.lean = -4.0; g.hy = -0.03 * hs
+		"sway":   # balanço sinuoso
+			g.hip = sin(t * 3.0) * 20.0; g.lean = sin(t * 3.0 + 1.0) * 12.0; g.nod = sin(t * 3.0 + 2.0) * 10.0
+		"hat_tip":   # tira o chapéu
+			g.fhy = 0.32 * hs; g.fhx = -0.05 * hs; g.lean = 8.0 * clampf(sin(t * 2.0) * 2.0, 0, 1)
+		"peace":   # sinal de paz
+			g.fpunch = 0.9; g.fpang = 70.0; g.hip = sin(t * 4.0) * 8.0; g.nod = sin(t * 4.0) * 6.0
+
+
+func _defeat_pose(g: Dictionary, kind: String, t: float, hs: float) -> void:
+	match kind:
+		"kneel":   # cai de joelhos
+			g.hy = -0.28 * hs; g.lean = 24.0; g.nod = 22.0; g.fhy = -0.12 * hs; g.bhy = -0.12 * hs
+		"head_shake":   # balança a cabeça, inconformado
+			g.hy = -0.06 * hs; g.lean = 10.0; g.nod = 12.0 + sin(t * 9.0) * 8.0; g.hip = sin(t * 9.0) * 6.0
+		"sit":   # senta para trás, atordoado
+			g.hy = -0.32 * hs; g.lean = -14.0; g.nod = 10.0; g.fhy = -0.15 * hs; g.bhy = -0.15 * hs; g.tuck = 0.4
+		"hands_knees":   # mãos nos joelhos, sem fôlego
+			g.hy = -0.1 * hs; g.lean = 32.0; g.nod = -6.0; g.fhy = -0.22 * hs; g.bhy = -0.22 * hs
+			g.hy += sin(t * 5.0) * 0.01 * hs
+		_:   # slump: ombros caídos
+			g.lean = 20.0; g.nod = 20.0; g.hy = -0.08 * hs; g.fhy = -0.1 * hs; g.bhy = -0.1 * hs
+
+
+func body_radius() -> float:
+	# meia largura real do corpo (pela distância entre os ombros), para não atravessar o adversário
+	if not rigged:
+		return 0.375
+	var sh: float = absf(rpiv.fsh.x - rpiv.bsh.x)
+	return clampf(0.22 + sh * 0.5, 0.36, 0.55) + (0.03 if rig_style == "pesado" else 0.0)
+
+
+func _update_hypno(f, t: float) -> void:
+	# espiral girando sobre a cabeça de quem foi hipnotizado
+	if f.hypno_t > 0.0:
+		if hypno_fx == null:
+			hypno_fx = Node3D.new(); add_child(hypno_fx)
+			for k in 2:
+				var tm := TorusMesh.new(); tm.inner_radius = 0.12 + k * 0.08; tm.outer_radius = 0.15 + k * 0.08
+				var mi := MeshInstance3D.new(); mi.mesh = tm
+				var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				m.albedo_color = Color(0.85, 0.3, 1.0) if k == 0 else Color(1, 1, 1)
+				mi.material_override = m; hypno_fx.add_child(mi)
+			for k in 3:
+				var st := SphereMesh.new(); st.radius = 0.04; st.height = 0.08
+				var mi2 := MeshInstance3D.new(); mi2.mesh = st
+				var m2 := StandardMaterial3D.new(); m2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m2.albedo_color = Color(1, 0.9, 0.3)
+				mi2.material_override = m2; mi2.position = Vector3(cos(k * 2.1) * 0.3, 0.02, sin(k * 2.1) * 0.3)
+				hypno_fx.add_child(mi2)
+		hypno_fx.visible = true
+		hypno_fx.position = Vector3(0, (sprite_h if is_sprite else 1.9) * 1.02, 0.1)
+		hypno_fx.rotation.y = t * 6.0
+		hypno_fx.rotation.x = 0.35
+	elif hypno_fx:
+		hypno_fx.visible = false
+
+
+func _update_secondary(f, st: String, t: float, dt: float) -> void:
+	# mola amortecida: o rabo/acessórios atrasam em relação ao corpo
+	var vrel: float = f.vel.x * float(f.facing)
+	var target := clampf(vrel * 0.05, -0.45, 0.45) + clampf(-f.vel.y * 0.03, -0.35, 0.35)
+	target += sin(t * 2.2) * 0.06 + sin(t * 5.3) * 0.02
+	if st in ["hitstun", "superhit", "stagger"]:
+		target += sin(t * 25.0) * 0.25
+	if st == "victory":
+		target += sin(t * 6.0) * 0.2
+	var k := 70.0; var c := 9.0
+	sec_w += (k * (target - sec_a) - c * sec_w) * dt
+	sec_a = clampf(sec_a + sec_w * dt, -0.7, 0.7)
+
+
+func _strike(ph: float) -> float:
+	# curva de golpe: preparação (negativo) -> execução/impacto (1) -> recuperação
+	if ph < 1.0: return -0.45 * sin(ph * PI * 0.5)
+	if ph < 2.0: return 1.0
+	var r := clampf(ph - 2.0, 0, 1)
+	return 1.0 - r * r * (3.0 - 2.0 * r)
+
+
+func _rig_targets(f, st: String, t: float) -> Dictionary:
+	var g := {}
+	for k in RIG_KEYS:
+		g[k] = 0.0
+	var hs := sprite_h / 1.9
+	var bob: float = pers.bob
+	var w: float = pers.weight
+	var ag: float = pers.agility
+	# olhar: cabeça acompanha a altura do adversário
+	if f.opponent:
+		g.nod = clampf(-(f.opponent.pos.y - f.pos.y) * 8.0, -10.0, 10.0)
+	match st:
+		"idle", "intro":
+			# postura de combate própria de cada lutador
+			var bf: float = float(mset.get("bounce", 0.6))
+			var b := sin(t * (2.6 + bf * 2.4) / w)
+			g.hy = -bob * (0.6 + 0.4 * b) - float(mset.get("stance", 0.05)) * hs
+			g.hy -= absf(sin(t * (4.0 + bf * 2.0))) * 0.03 * hs * bf
+			g.lean = float(mset.get("lean", 3.0)) + 1.5 * b; g.guard = float(mset.get("guard", 0.4))
+			g.hip = sin(t * 1.7) * 4.0 * float(mset.get("swag", 0.4))
+			if mset.get("dodgy", false):
+				# esquivas curtas e imprevisíveis no lugar
+				var dz := sin(t * 1.9) * sin(t * 3.1)
+				if dz > 0.55: g.lean -= 12.0 * (dz - 0.55) / 0.45; g.hx -= 0.06 * hs * (dz - 0.55) / 0.45
+			g.fhy = 0.012 * b * hs; g.bhy = -0.01 * b * hs; g.fhx = 0.008 * b
+		"walk":
+			var mv: float = signf(f.vel.x) * float(f.facing)
+			var stepping := 0.0
+			for k in ["f", "b"]:
+				if feet.has(k) and feet[k].stepping: stepping = sin(clampf(feet[k].t, 0, 1) * PI)
+			g.hy = -bob * (1.4 - stepping * 0.9) - (0.04 * hs if f.running else 0.0)
+			g.lean = (12.0 if f.running else 4.0) * mv
+			g.hip = (4.0 + 10.0 * float(mset.get("swag", 0.4))) * sin(t * (16.0 if f.running else 10.0))   # quadril gira com o passo (gingado próprio)
+			g.hy -= float(mset.get("stance", 0.05)) * hs * 0.6
+			var sw := sin(t * (16.0 if f.running else 10.0))
+			g.fhx = 0.05 * sw * hs; g.bhx = -0.05 * sw * hs
+			g.guard = 0.15 if f.running else float(mset.get("guard", 0.4)) * 0.7
+		"prejump":
+			# 1. preparação: joelhos dobram, braços descem para trás
+			g.hy = -0.12 * hs; g.lean = 10.0 + 6.0 * float(f.jump_dir * f.facing)
+			g.fhx = -0.08 * hs; g.bhx = -0.1 * hs; g.fhy = -0.05 * hs; g.bhy = -0.05 * hs
+		"jump":
+			var vy: float = f.vel.y
+			var vmax: float = Fighter.JUMP_V * f.jump_mul
+			var dirj: float = signf(f.vel.x) * float(f.facing)  # +1 pulo para frente, -1 para trás
+			var up := clampf(vy / vmax, -1.0, 1.0)
+			if up > 0.55:
+				# 2. impulso: pernas estendidas, braços sobem
+				g.tuck = 0.0; g.fhy = 0.22 * hs; g.bhy = 0.2 * hs; g.lean = -2.0 + 6.0 * dirj
+			elif up > -0.35:
+				# 3/4. no ar: joelhos recolhidos, braços abertos para equilibrar, quadril gira conforme a direção
+				var apex := 1.0 - absf(up) / 0.55
+				g.tuck = 0.55 + 0.4 * apex
+				g.fhy = 0.1 * hs; g.bhy = 0.14 * hs; g.fhx = 0.06 * hs; g.bhx = -0.08 * hs
+				g.lean = 8.0 * dirj + 4.0; g.hip = 14.0 * dirj * apex
+			else:
+				# preparando a aterrissagem: pernas esticam para o chão, braços equilibram
+				g.tuck = 0.2; g.fhy = 0.16 * hs; g.bhy = 0.18 * hs; g.lean = 6.0 * dirj
+		"crouch":
+			g.hy = -0.13 * hs; g.lean = 8.0; g.guard = 0.5
+			if f.inp.block:
+				g.guard = 1.0; g.lean = 4.0   # defesa baixa
+		"block", "blockstun":
+			if f.low_guard and st == "blockstun":
+				g.hy = -0.13 * hs; g.guard = 1.0; g.lean = 4.0
+			else:
+				g.guard = 1.0; g.lean = -5.0; g.hx = -0.03; g.hy = -0.04 * hs; g.nod = 6.0
+			if st == "blockstun":
+				g.hx -= 0.04 * hs; g.lean -= 4.0
+		"attack":
+			var ph: float = f._phase()
+			var n: String = f.cur_name
+			var a := _strike(ph)
+			var ap := maxf(a, 0.0)
+			var wind := maxf(-a, 0.0) / 0.45
+			match n:
+				"p1":  # jab: braço da frente, rápido, pouco corpo
+					g.fpunch = ap; g.fpang = 5.0; g.lean = 6.0 * a; g.hx = 0.03 * a * hs; g.guard = 0.5
+				"p2":  # cross: braço de trás, quadril e ombro giram
+					g.bpunch = ap; g.hip = 14.0 * a; g.lean = 12.0 * a; g.hx = 0.06 * a * hs
+					g.fhx = -0.06 * hs * ap; g.fhy = 0.08 * hs * ap; g.hy = -0.03 * hs
+				"hp":  # gancho/soco pesado: arco do braço com giro do tronco
+					var arc := clampf(ph - 1.0, 0, 1)
+					g.fpunch = 0.85 * ap; g.fpang = lerpf(55.0, 0.0, arc) if ph >= 1.0 else 30.0
+					g.hip = 20.0 * a; g.lean = 14.0 * a; g.hx = 0.07 * a * hs; g.hy = -0.05 * hs * (ap + wind)
+					g.bhy = 0.08 * hs * ap
+				"cp":  # uppercut: pernas empurram de baixo para cima
+					g.fpunch = ap; g.fpang = 75.0
+					g.hy = lerpf(-0.16, 0.02, ap) * hs if ph >= 1.0 else -0.16 * hs
+					g.lean = -4.0 * ap + 10.0 * wind; g.hip = 10.0 * a
+				"jp":  # soco aéreo para baixo
+					g.fpunch = ap; g.fpang = -35.0; g.tuck = 0.7; g.lean = 10.0
+				"k1":  # chute frontal: perna sobe reta, tronco vai para trás
+					g.kick = ap; g.kang = 85.0; g.lean = -12.0 * ap + 6.0 * wind; g.hip = -8.0 * ap
+					g.bhx = 0.06 * hs * ap; g.guard = 0.6; g.tuck = 0.0
+				"k2":  # chute alto: giro do quadril, braços equilibram
+					g.kick = ap; g.kang = 118.0; g.lean = -20.0 * ap + 8.0 * wind; g.hip = -14.0 * ap
+					g.fhx = -0.1 * hs * ap; g.bhx = 0.12 * hs * ap; g.bhy = 0.12 * hs * ap; g.hy = -0.03 * hs * ap
+				"lk":  # chute baixo: abaixa e varre
+					g.kick = ap * 0.75; g.kang = 55.0; g.lean = 14.0 * ap; g.hy = -0.1 * hs; g.guard = 0.7
+				"jk":  # chute lateral aéreo
+					g.kick = ap; g.kang = 95.0; g.lean = -25.0 * ap; g.tuck = 0.6; g.guard = 0.5
+				_:
+					g.fpunch = ap
+		"special":
+			var kind: String = f.cur_atk.get("kind", "")
+			var ph2: float = f._phase()
+			var a2 := _strike(ph2)
+			match kind:
+				"projectile":
+					if sings:
+						# cantando: cabeça para cima, peito aberto, braços abertos
+						var sg := maxf(a2, 0)
+						g.nod = -22.0 * sg; g.lean = -10.0 * sg; g.fhy = 0.22 * hs * sg; g.bhy = 0.2 * hs * sg
+						g.fhx = 0.08 * hs * sg; g.bhx = -0.1 * hs * sg; g.hip = sin(t * 8.0) * 6.0 * sg
+					else:
+						g.fpunch = maxf(a2, 0); g.bpunch = maxf(a2, 0) * 0.8; g.lean = 10.0 * a2; g.hy = -0.06 * hs; g.hip = 8.0 * a2
+				"dash":
+					g.lean = 18.0; g.fpunch = 1.0; g.hy = -0.08 * hs; g.hip = 12.0
+				"spin":
+					g.fpunch = 1.0; g.fpang = 30.0; g.bpunch = 1.0; g.kick = 0.5; g.kang = 60.0; g.hip = sin(t * 20.0) * 20.0
+				"sweep":
+					g.kick = 1.0; g.kang = 75.0; g.hy = -0.12 * hs; g.lean = 18.0
+		"super":
+			var even: bool = f.super_step % 2 == 0
+			g.fpunch = 1.0 if even else 0.0; g.bpunch = 0.0 if even else 0.6; g.kick = 0.0 if even else 1.0; g.kang = 95.0
+			g.lean = 12.0 if even else -10.0; g.hy = -0.05 * hs; g.hip = 15.0 if even else -12.0
+		"stagger":
+			# perde o equilíbrio e balança antes de se recuperar
+			var kk2 := 1.0 - clampf(f.state_t / maxf(f.stun_t, 0.1), 0, 1)
+			g.lean = sin(t * 11.0) * 12.0 * kk2 - 6.0 * kk2; g.nod = sin(t * 11.0 + 0.6) * 10.0 * kk2
+			g.hy = -0.08 * hs * kk2; g.fhx = sin(t * 11.0) * 0.08 * hs; g.bhx = -sin(t * 11.0) * 0.08 * hs
+			g.fhy = 0.12 * hs * kk2; g.bhy = 0.14 * hs * kk2
+		"hitstun", "superhit":
+			# reação conforme o tipo e a intensidade do golpe, depois recupera a postura
+			var kk := 1.0 - clampf(f.state_t / maxf(f.stun_t, 0.1), 0, 1)
+			var hi: bool = f.last_hit_y > 0.7
+			var e := kk * kk * (3.0 - 2.0 * kk)
+			match f.last_hit_kind:
+				"light":
+					g.lean = -6.0 * e; g.nod = -10.0 * e; g.hx = -0.03 * e * hs
+					g.fhy = 0.04 * e * hs; g.guard = 0.5 * (1.0 - e)
+				"heavy":
+					g.lean = -17.0 * e; g.nod = -16.0 * e; g.hx = -0.11 * e * hs; g.hy = -0.06 * e * hs
+					g.fhx = -0.1 * e * hs; g.fhy = 0.14 * e * hs; g.bhy = 0.16 * e * hs
+				"kick":
+					if hi:
+						g.lean = -14.0 * e; g.hip = -14.0 * e; g.nod = -12.0 * e
+					else:
+						g.lean = 14.0 * e; g.hip = 10.0 * e; g.nod = 10.0 * e   # dobra com o chute na barriga/perna
+					g.hx = -0.08 * e * hs; g.hy = -0.07 * e * hs; g.fhy = 0.1 * e * hs; g.bhy = -0.04 * e * hs
+				"special":
+					g.lean = -20.0 * e; g.nod = -18.0 * e; g.hip = sin(t * 18.0) * 16.0 * e
+					g.hx = -0.13 * e * hs; g.hy = -0.08 * e * hs; g.fhy = 0.22 * e * hs; g.bhy = 0.24 * e * hs; g.fhx = -0.1 * e * hs
+				"air":
+					g.lean = 10.0 * e; g.nod = 16.0 * e; g.hy = -0.13 * e * hs   # esmagado de cima para baixo
+					g.fhy = 0.12 * e * hs; g.bhy = 0.12 * e * hs
+			if not hi and f.last_hit_kind in ["light", "heavy"]:
+				g.lean = -g.lean * 0.8; g.nod = -g.nod * 0.6
+		"knockdown":
+			# queda: no começo os membros "voam", depois o corpo assenta no chão
+			var early := 1.0 - clampf(f.state_t / 0.45, 0, 1)
+			g.tuck = 0.15 + 0.35 * early; g.fhy = (0.2 + 0.1 * early) * hs + sin(t * 9.0) * 0.03 * early
+			g.bhy = 0.25 * hs; g.nod = -12.0 * early; g.kick = 0.4 * early; g.kang = 60.0
+		"getup":
+			# levantar: apoia, empurra com as pernas e volta à guarda
+			var u := clampf(f.state_t / 0.35, 0, 1)
+			g.hy = lerpf(-0.18, -0.03, u) * hs; g.lean = lerpf(22.0, 3.0, u); g.fhy = lerpf(-0.12, 0.0, u) * hs
+			g.guard = u
+		"dodge":
+			g.lean = -15.0; g.hy = -0.1 * hs; g.guard = 0.7; g.hip = -10.0
+		"victory":
+			_victory_pose(g, String(mset.get("v", "flex")), f.state_t, hs)
+		"defeat":
+			_defeat_pose(g, String(mset.get("d", "slump")), f.state_t, hs)
+	# 5/6. aterrissagem: joelhos absorvem o impacto e o corpo volta à guarda
+	if land_t > 0.0 and st in ["idle", "walk", "crouch", "block", "attack"]:
+		var lk := land_t / LAND_T
+		g.hy += -0.12 * hs * lk * w; g.lean += 8.0 * lk; g.fhy -= 0.06 * hs * lk; g.bhy -= 0.06 * hs * lk
+	return g
 
 
 static func _get_shadow_tex() -> Texture2D:
@@ -347,11 +898,21 @@ func sprite_update(f, dt: float) -> void:
 		"defeat":
 			tg.sy = 0.86; tg.rot = 10.0; tg.tint = 0.6
 			speed = 4.0
+	if rigged:
+		# com esqueleto, o corpo dobra de verdade: menos achatamento/inclinação artificial
+		var keep := 0.6 if st == "crouch" or (st == "attack" and f.cur_name in ["lk", "cp"]) else 0.35
+		tg.sy = lerpf(1.0, tg.sy, keep); tg.sx = lerpf(1.0, tg.sx, keep)
+		tg.shear *= 0.35
+		if st in ["walk", "attack", "special", "super", "hitstun", "stagger", "jump"]:
+			tg.rot *= 0.3
+			tg.ox *= 0.4
 	# ---- impulsos instantâneos (dão "peso" aos movimentos)
 	var air: bool = not f.on_ground()
 	if was_air and not air and st != "knockdown":
-		spv.sy = 0.8; spv.sx = 1.14
+		spv.sy = 0.92 if rigged else 0.8; spv.sx = 1.05 if rigged else 1.14
 		_dust_puff(14, 0.7)
+		if rigged:
+			land_t = LAND_T  # inicia a aterrissagem (absorção + recuperação)
 	was_air = air
 	if st != prev_st:
 		match st:
@@ -393,6 +954,17 @@ func sprite_update(f, dt: float) -> void:
 		spv[key] = lerpf(spv[key], tg[key], k2)
 	if st == "special" and f.cur_atk.get("kind", "") == "spin":
 		spv.sx = tg.sx
+	_update_hypno(f, t)
+	if rigged:
+		var rg := _rig_targets(f, st, t)
+		var ez: float = float(pers.ease) * (1.8 if st in ["attack", "special", "super", "hitstun", "superhit"] else 1.0)
+		var rk := clampf(1.0 - exp(-ez * dt), 0, 1)
+		for key in rg.keys():
+			rp[key] = lerpf(rp[key], rg[key], rk)
+		land_t = maxf(land_t - dt, 0.0)
+		_update_secondary(f, st, t, dt)
+		_update_feet(f, st, dt)
+		_apply_rig(f)
 	var fac: float = float(f.facing)
 	body.scale = Vector3(spv.sx, spv.sy, 1.0)
 	body.position = Vector3(spv.ox * fac, spv.oy, 0)

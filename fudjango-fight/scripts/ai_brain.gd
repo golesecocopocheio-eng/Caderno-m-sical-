@@ -150,12 +150,19 @@ func _hold(i: Fighter.FInput, toward: int) -> void:
 			i.x = -toward; i.block = false
 		"block":
 			i.x = 0; i.block = plan_t > 0
+			# golpe baixo -> defende agachado; golpe aéreo -> defende em pé
+			var oo := me.opponent
+			var oa: Dictionary = oo.cur_atk if oo.state in ["attack", "special"] else {}
+			i.down = i.block and oa.get("low", false) and rng.randf() < 0.35 + lv.block * 0.6
 			if plan_t <= 0: plan = ""
 		"poke":
 			i.x = 0
 			if me.can_act():
-				i.punch = rng.randf() < 0.5
-				i.kick = not i.punch
+				var r2 := rng.randf()
+				i.punch = r2 < 0.3
+				i.punch_h = r2 >= 0.3 and r2 < 0.5
+				i.kick = r2 >= 0.5 and r2 < 0.78
+				i.kick_h = r2 >= 0.78
 				plan = ""
 		_:
 			i.x = 0; i.block = false

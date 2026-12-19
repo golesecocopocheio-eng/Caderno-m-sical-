@@ -1,0 +1,165 @@
+extends Control
+## Jogar com amigo pelo Wi-Fi (cada um no seu celular, sem internet).
+## Um cria a sala e recebe um código; o outro digita o código ou toca na sala da lista.
+
+var args := {}
+var me := "fujango"
+var status: Label
+var code_lbl: Label
+var rooms_box: VBoxContainer
+var code_edit: LineEdit
+var portrait_btns := {}
+var found := {}
+var join_t := -1.0
+var mode := ""   # "", "host", "join"
+var right: VBoxContainer
+
+const ARENAS := ["sertao", "praia", "selva", "submarino", "noite", "nuvens", "deserto", "palco", "torre"]
+
+
+func _ready() -> void:
+	UI.full_rect(self)
+	me = Game.match_cfg.get("player", "fujango")
+	var bg := ColorRect.new(); bg.color = Color(0.1, 0.05, 0.12); UI.full_rect(bg); add_child(bg)
+	var m := MarginContainer.new(); UI.full_rect(m)
+	for k in ["left", "right", "top", "bottom"]: m.add_theme_constant_override("margin_" + k, 28)
+	add_child(m)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 30); m.add_child(h)
+	var left := VBoxContainer.new(); left.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(left)
+	left.add_child(UI.label("JOGAR COM AMIGO (Wi-Fi)", 40, UI.ORANGE, true))
+	left.add_child(UI.label("Os dois celulares no mesmo Wi-Fi (ou um roteando para o outro). Não precisa de internet.", 18, UI.CREAM))
+	left.add_child(UI.label("Seu lutador", 24))
+	var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; left.add_child(sc)
+	var g := GridContainer.new(); g.columns = 8; g.add_theme_constant_override("h_separation", 6); g.add_theme_constant_override("v_separation", 6)
+	sc.add_child(g)
+	for id in CharDB.ROSTER:
+		var b := Button.new(); b.custom_minimum_size = Vector2(66, 66)
+		var tr := TextureRect.new(); tr.texture = load("res://assets/img/portrait_%s.png" % id)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT); tr.offset_left = 3; tr.offset_top = 3; tr.offset_right = -3; tr.offset_bottom = -3
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(tr)
+		b.pressed.connect(func(): me = id; Game.match_cfg.player = id; Sfx.play("click"); _mark())
+		g.add_child(b); portrait_btns[id] = b
+	_mark()
+	right = VBoxContainer.new(); right.custom_minimum_size = Vector2(470, 0); right.add_theme_constant_override("separation", 12)
+	h.add_child(right)
+	var b1 := UI.button("CRIAR SALA", 26, 460); b1.pressed.connect(_create); right.add_child(b1)
+	var b2 := UI.button("ENTRAR NA SALA", 26, 460); b2.pressed.connect(_join_mode); right.add_child(b2)
+	status = UI.label("", 20, Color(0.8, 0.95, 1.0)); status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.custom_minimum_size = Vector2(460, 0); right.add_child(status)
+	code_lbl = UI.label("", 64, UI.ORANGE, true, 10); right.add_child(code_lbl)
+	rooms_box = VBoxContainer.new(); right.add_child(rooms_box)
+	var row := HBoxContainer.new(); right.add_child(row)
+	code_edit = LineEdit.new(); code_edit.placeholder_text = "código (ex.: 43.17)"; code_edit.custom_minimum_size = Vector2(300, 56)
+	code_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL
+	code_edit.add_theme_font_size_override("font_size", 28); code_edit.visible = false
+	row.add_child(code_edit)
+	var go := UI.button("Entrar", 24, 150); go.visible = false; go.name = "go"
+	go.pressed.connect(func(): _connect(Net.ip_from_code(code_edit.text)))
+	row.add_child(go)
+	var back := UI.button("Voltar", 22, 200); back.pressed.connect(func(): Net.stop(); Game.goto("menu")); right.add_child(back)
+	Net.peer_joined.connect(_on_peer_joined)
+	Net.joined_ok.connect(func(): status.text = "Conectado! Esperando quem criou a sala começar..."; join_t = -1.0)
+	Net.join_failed.connect(_fail)
+	Net.start_match.connect(_on_start)
+	Net.room_found.connect(_on_room)
+	Net.peer_left.connect(func(): status.text = "O amigo saiu da sala.")
+	# testes automáticos da tela de sala
+	for a in OS.get_cmdline_user_args():
+		if a == "--lobbyhost":
+			_create.call_deferred()
+		if a.begins_with("--lobbyjoin="):
+			var cd := a.split("=")[1]
+			(func():
+				_join_mode(); code_edit.text = cd; _connect(Net.ip_from_code(cd))).call_deferred()
+	if Net.local_ip() == "":
+		status.text = "Sem Wi-Fi: conecte os dois celulares no mesmo Wi-Fi, ou ligue o roteador (ponto de acesso) de um deles e conecte o outro nele."
+
+
+func _mark() -> void:
+	for id in portrait_btns.keys():
+		portrait_btns[id].modulate = Color(1, 1, 1) if id == me else Color(0.6, 0.6, 0.6)
+
+
+func _create() -> void:
+	Sfx.play("click")
+	var ip := Net.local_ip()
+	if ip == "":
+		status.text = "Sem Wi-Fi: conecte-se a um Wi-Fi ou ligue o roteador do celular."
+		return
+	if not Net.host(CharDB.CHARS[me].name):
+		status.text = "Não consegui criar a sala. Tente de novo."
+		return
+	mode = "host"
+	code_lbl.text = Net.code_for(ip)
+	status.text = "Sala criada! Peça para seu amigo tocar em ENTRAR NA SALA e digitar este código:"
+	_hide_join()
+
+
+func _join_mode() -> void:
+	Sfx.play("click")
+	Net.stop()
+	mode = "join"
+	code_lbl.text = ""
+	status.text = "Procurando salas no Wi-Fi... Se não aparecer, digite o código que está no celular do amigo."
+	Net.listen_rooms()
+	code_edit.visible = true
+	right.find_child("go", true, false).visible = true
+
+
+func _hide_join() -> void:
+	code_edit.visible = false
+	right.find_child("go", true, false).visible = false
+	for c in rooms_box.get_children(): c.queue_free()
+	found.clear()
+
+
+func _on_room(ip: String, info: String) -> void:
+	if mode != "join" or found.has(ip): return
+	found[ip] = true
+	var b := UI.button("Sala de %s" % info, 22, 460)
+	b.pressed.connect(func(): _connect(ip))
+	rooms_box.add_child(b)
+
+
+func _connect(ip: String) -> void:
+	Sfx.play("click")
+	if ip.count(".") != 3:
+		status.text = "Código inválido. Digite como aparece no celular do amigo (ex.: 43.17)."
+		return
+	if not Net.join(ip):
+		_fail(); return
+	status.text = "Conectando..."
+	join_t = 7.0
+
+
+func _fail() -> void:
+	join_t = -1.0
+	Net.stop()
+	mode = "join"
+	Net.listen_rooms()
+	status.text = "Não consegui entrar. Confira se os dois estão no mesmo Wi-Fi e se o código está certo."
+
+
+func _process(dt: float) -> void:
+	if join_t > 0:
+		join_t -= dt
+		if join_t <= 0 and Net.role == "guest" and multiplayer.get_peers().is_empty():
+			_fail()
+
+
+func _on_peer_joined(char_id: String) -> void:
+	# quem criou a sala decide arena e clima e começa a luta
+	var cfg := {"mode": "online", "player": me, "opponent": char_id, "arena": ARENAS[randi() % ARENAS.size()],
+		"weather": "rain" if randf() < 0.25 else "", "difficulty": 1}
+	Game.match_cfg = cfg
+	status.text = "%s entrou! Começando..." % CharDB.CHARS[char_id].name
+	Net.send_begin(cfg)
+	await get_tree().create_timer(0.4).timeout
+	Game.goto("fight")
+
+
+func _on_start(cfg: Dictionary) -> void:
+	var c := cfg.duplicate()
+	Game.match_cfg = c
+	Game.goto("fight")

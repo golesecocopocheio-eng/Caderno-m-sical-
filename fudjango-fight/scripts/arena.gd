@@ -7,6 +7,7 @@ const GROUND_SHADER := preload("res://shaders/ground.gdshader")
 const FLAG_SHADER := preload("res://shaders/flags.gdshader")
 
 var sun: DirectionalLight3D
+var env_ref: Environment
 var animated: Array = []     # [node, tipo, dados]
 var crowd: Array[Node3D] = []
 var tumble: Node3D
@@ -45,10 +46,19 @@ var lightning_t := 3.0
 var flash_light: OmniLight3D
 
 
-func build(shadows := true, th := "sertao") -> void:
+var weather := ""
+
+
+func build(shadows := true, th := "sertao", wx := "auto") -> void:
 	theme = th if THEMES.has(th) else "sertao"
+	# clima: varia a cada luta (chuva em alguns cenários)
+	weather = wx
+	if wx == "auto":
+		weather = "rain" if theme == "torre" or (theme in ["selva", "praia", "sertao"] and randf() < 0.3) else ""
 	_environment(shadows)
 	_ground()
+	if weather == "rain":
+		_rain()
 	match theme:
 		"sertao":
 			_mountains(); _houses(); _church(); _cacti(); _flags(); _windmill(); _crowd(); _props(); _dust(); _tumbleweed()
@@ -92,6 +102,7 @@ func add(mesh: Mesh, mt: Material, pos: Vector3, rot := Vector3.ZERO, scl := Vec
 
 func _environment(shadows: bool) -> void:
 	var env := Environment.new()
+	env_ref = env
 	var sky := Sky.new()
 	var sm := ProceduralSkyMaterial.new()
 	var T: Dictionary = THEMES[theme]
@@ -389,6 +400,34 @@ func _process(delta: float) -> void:
 		var raise := 160.0 * cheer + 10.0
 		a0.rotation_degrees.z = -raise - sin(t * sp + ph) * 15.0
 		a1.rotation_degrees.z = raise + sin(t * sp + ph) * 15.0
+
+
+func _rain() -> void:
+	# chuva: gotas finas caindo, céu e luz mais fechados
+	var p := CPUParticles3D.new()
+	p.amount = 650; p.lifetime = 0.9; p.preprocess = 1.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(14, 0.5, 7)
+	p.position = Vector3(0, 9, -2); p.direction = Vector3(-0.15, -1, 0); p.spread = 3
+	p.gravity = Vector3(0, -30, 0); p.initial_velocity_min = 10; p.initial_velocity_max = 14
+	var q := BoxMesh.new(); q.size = Vector3(0.022, 0.5, 0.022)
+	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color = Color(0.85, 0.92, 1.0, 0.6)
+	q.material = m; p.mesh = q
+	add_child(p)
+	# respingos no chão
+	var sp := CPUParticles3D.new()
+	sp.amount = 60; sp.lifetime = 0.3
+	sp.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; sp.emission_box_extents = Vector3(10, 0.02, 4)
+	sp.position = Vector3(0, 0.05, 0); sp.direction = Vector3(0, 1, 0); sp.spread = 40
+	sp.initial_velocity_min = 0.8; sp.initial_velocity_max = 1.6; sp.gravity = Vector3(0, -9, 0)
+	var q2 := SphereMesh.new(); q2.radius = 0.02; q2.height = 0.04; q2.material = m
+	sp.mesh = q2
+	add_child(sp)
+	if env_ref:
+		env_ref.fog_density *= 2.2
+		env_ref.ambient_light_energy *= 0.8
+	if sun:
+		sun.light_energy *= 0.6
 
 
 func excite(v: float) -> void:

@@ -76,13 +76,22 @@ func apply_settings() -> void:
 	if sfx:
 		sfx.set_volumes(settings.music_volume, settings.sfx_volume)
 	var q: String = settings.get("graphics", "normal")
-	settings.shadows = q != "leve"
+	# no celular o "normal" fica leve (sem sombra pesada, sem MSAA, 3D em 85%):
+	# mantém 60 quadros, o toque responde na hora e o aparelho não esquenta nem fecha o jogo
+	var movel := OS.has_feature("mobile")
+	if movel and q == "normal":
+		q = "movel"
+	settings.shadows = q != "leve" and q != "movel"
 	var vp := get_viewport()
 	if vp:
 		match q:
 			"leve":
 				vp.msaa_3d = Viewport.MSAA_DISABLED
 				vp.scaling_3d_scale = 0.8
+				RenderingServer.directional_shadow_atlas_set_size(1024, true)
+			"movel":
+				vp.msaa_3d = Viewport.MSAA_DISABLED
+				vp.scaling_3d_scale = 0.85
 				RenderingServer.directional_shadow_atlas_set_size(1024, true)
 			"normal":
 				vp.msaa_3d = Viewport.MSAA_2X

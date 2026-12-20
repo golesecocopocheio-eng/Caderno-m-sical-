@@ -164,9 +164,6 @@ func _load_rig(id: String) -> void:
 ## corpo, perna da frente, braço da frente. Cada peça gira inteira com o seu osso, então
 ## não estica nem rasga; o corpo tem o desenho preenchido por baixo dos membros.
 func _build_layers(layers: Array, id: String) -> void:
-	var qm := PlaneMesh.new(); qm.orientation = PlaneMesh.FACE_Z
-	qm.size = Vector2(sprite_w, sprite_h); qm.center_offset = Vector3(0, sprite_h * 0.5, 0)
-	qm.subdivide_width = 40; qm.subdivide_depth = 72
 	quad.visible = false
 	var i := 0
 	for L in layers:
@@ -192,8 +189,17 @@ func _build_layers(layers: Array, id: String) -> void:
 			mat.set_shader_parameter("lw_bones", Vector3i(int(bl[0]), int(bl[min(1, bl.size() - 1)]), int(bl[min(2, bl.size() - 1)])))
 			mat.set_shader_parameter("use_lw", 1.0)
 		mat.render_priority = i
+		# malha só do tamanho da peça (antes cada peça era um retângulo do lutador inteiro:
+		# o celular pintava 8 telas transparentes por lutador e ficava lento)
+		var qm := PlaneMesh.new(); qm.orientation = PlaneMesh.FACE_Z
+		qm.size = Vector2(sprite_w * float(cr[2]), sprite_h * float(cr[3]))
+		qm.center_offset = Vector3(0, sprite_h * float(cr[3]) * 0.5, 0)
+		qm.subdivide_width = maxi(3, int(round(40.0 * float(cr[2]))))
+		qm.subdivide_depth = maxi(4, int(round(72.0 * float(cr[3]))))
 		var mi := MeshInstance3D.new(); mi.name = "peca_" + String(L["name"])
 		mi.mesh = qm; mi.material_override = mat
+		# o desenho final é calculado no shader (pode ir longe num chute): caixa larga para não sumir
+		mi.custom_aabb = AABB(Vector3(-sprite_h * 1.5, -sprite_h, -1.0), Vector3(sprite_h * 3.0, sprite_h * 3.0, 2.0))
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.position.z = 0.004 * i
 		body.add_child(mi)

@@ -52,20 +52,22 @@ void vertex() {
 	// coordenada da imagem mostrada neste vértice (já espelhada)
 	vec2 uv = UV;
 	if (flip > 0.5) { uv.x = 1.0 - uv.x; }
+	// a malha de uma peça cobre só o retângulo dela; uf = ponto no desenho inteiro
+	vec2 uf = crop.xy + uv * crop.zw;
 	if (rigged > 0.5) {
-		vec2 q = vec2((uv.x - 0.5) * size.x, (1.0 - uv.y) * size.y);
-		vec3 a0 = textureLod(wtex0, uv, 0.0).rgb;
-		vec3 a1 = textureLod(wtex1, uv, 0.0).rgb;
-		vec3 a2 = textureLod(wtex2, uv, 0.0).rgb;
-		vec3 a3 = textureLod(wtex3, uv, 0.0).rgb;
-		vec2 a4 = textureLod(wtex4, uv, 0.0).rg;
+		vec2 q = vec2((uf.x - 0.5) * size.x, (1.0 - uf.y) * size.y);
+		vec3 a0 = textureLod(wtex0, uf, 0.0).rgb;
+		vec3 a1 = textureLod(wtex1, uf, 0.0).rgb;
+		vec3 a2 = textureLod(wtex2, uf, 0.0).rgb;
+		vec3 a3 = textureLod(wtex3, uf, 0.0).rgb;
+		vec2 a4 = textureLod(wtex4, uf, 0.0).rg;
 		float w[14] = float[14](a0.x * bmask0.x, a0.y * bmask0.y, a0.z * bmask0.z, a1.x * bmask0.w,
 			a1.y * bmask1.x, a1.z * bmask1.y, a2.x * bmask1.z, a2.y * bmask1.w,
 			a2.z * bmask2.x, a3.x * bmask2.y, a3.y * bmask2.z, a3.z * bmask2.w,
 			a4.x * bmask3.x, a4.y * bmask3.y);
 		if (use_lw > 0.5) {
 			for (int i = 0; i < 14; i++) { w[i] = 0.0; }
-			vec3 lw = textureLod(lwtex, uv, 0.0).rgb;
+			vec3 lw = textureLod(lwtex, uf, 0.0).rgb;
 			w[lw_bones.x] += lw.x; w[lw_bones.y] += lw.y; w[lw_bones.z] += lw.z;
 		}
 		float tot = 0.0;
@@ -101,9 +103,7 @@ vec3 rgb2hsv(vec3 c) {
 }
 
 void fragment() {
-	vec2 cuv = (UV - crop.xy) / crop.zw;
-	vec4 c = texture(tex, cuv);
-	if (cuv.x < 0.0 || cuv.y < 0.0 || cuv.x > 1.0 || cuv.y > 1.0) { c.a = 0.0; }
+	vec4 c = texture(tex, UV);
 	vec3 base = c.rgb;
 	if (stripes > 0.001) {
 		vec3 h = rgb2hsv(base);

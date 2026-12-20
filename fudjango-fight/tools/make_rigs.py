@@ -545,6 +545,23 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             fa = np.clip((ra - dist) / (ra * 0.4), 0, 1)
             soft = cv2.GaussianBlur(cv2.dilate(mk.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
             alpha = np.where(fill, fa, soft) * arr[..., 3] / 255.0
+        elif name in ("fleg", "bleg"):
+            # perna com "tampa" redonda no quadril: o alto da coxa leva junto um círculo do
+            # quadril, então ao levantar a perna no chute não aparece a quina reta (o "corte na coxa")
+            hx, hy = J[name[0] + "hip"]
+            kx, ky = J[name[0] + "knee"]
+            yy, xx = np.mgrid[0:H, 0:W]
+            r = max(h * 0.055, 0.45 * np.hypot(kx - hx, ky - hy) * 0.5)
+            cap = a & (np.hypot(xx - hx, yy - hy) < r) & ~own.get("ffa", mk & False) & ~own.get("fua", mk & False)
+            cap &= ~own.get("bfa", mk & False)
+            mk2 = mk | cap
+            layer = arr.copy()
+            soft = cv2.GaussianBlur(cv2.dilate(mk2.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
+            # a tampa some suave na borda do círculo (não vira um disco recortado)
+            dist_c = np.hypot(xx - hx, yy - hy)
+            fade = np.where(mk, 1.0, np.clip((r - dist_c) / (r * 0.35), 0, 1))
+            alpha = soft * fade * arr[..., 3] / 255.0
+            mk = mk2
         elif name in ("ffa", "bfa"):
             # antebraço por cima, com uma "tampa" redonda no cotovelo que esconde a emenda
             ex, ey = J[name[0] + "el"]

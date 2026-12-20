@@ -727,8 +727,11 @@ func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dicti
 			_power_burst(point, Color(1.0, 0.95, 0.8), "ring", 0.9 if heavy else 0.55, attacker.facing)
 			if heavy and not sim_mode:
 				cam_punch = maxf(cam_punch, 0.18)
-				if randf() < 0.45 and not atk.has("kind"):
-					Sfx.voice(attacker.char_id, "golpe", 0.85)
+			# grito ao acertar: nos golpes fortes; o Barolo grita "Diocan!" em quase toda pancada
+			if not sim_mode and not atk.has("kind"):
+				var chance := 0.7 if attacker.char_id == "barolo" else (0.45 if heavy else 0.0)
+				if randf() < chance:
+					Sfx.voice(attacker.char_id, "golpe", 0.9)
 			Sfx.play(String(atk.get("sound", "punch")))
 			_spark(point, Color(1, 0.85, 0.3) if not heavy else Color(1, 0.5, 0.1), 1.4 if heavy else 1.0)
 			if attacker.char_id in Fighter.CLAW_USERS and String(atk.get("limb", "")).begins_with("hand") and not atk.has("kind"):

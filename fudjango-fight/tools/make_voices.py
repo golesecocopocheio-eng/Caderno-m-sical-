@@ -17,7 +17,7 @@ LUT = os.path.join(ROOT, "scripts", "lutadores")
 # voz, tom (1.0 = normal; <1 mais grave), velocidade (palavras/min), frase de vitória, golpe
 VOZ = {
     "alexandre": ("br1", 0.98, 150, "Calma, calma! O grande aqui sou eu!", "Saúde!"),
-    "barolo":    ("br3", 0.92, 160, "Punk não morre! Vai uma macarronada?", "Toma!"),
+    "barolo":    ("br3", 0.92, 160, "Punk não morre! Vai uma macarronada?", "Diocan! Diocan!"),
     "boto":      ("br1", 0.95, 150, "Aqui é Bahia, meu rei!", "Splash!"),
     "carneiro":  ("br3", 0.97, 130, "Paz e amor, irmão. Mas pancada também!", "Mééé!"),
     "cobra":     ("br1", 0.90, 140, "Ssssó maisss uma vítima!", "Ssss!"),
@@ -47,6 +47,10 @@ VOZ = {
     "touro":     ("br1", 0.76, 135, "Olé! Mais um no chão!", "Muuu!"),
     "ze":        ("br1", 0.94, 150, "Serviço feito, e bem pregado!", "Toma!"),
 }
+
+
+# grito de golpe com outra voz (o Barolo é italiano: "Diocan!" com sotaque italiano)
+VOZ_GOLPE = {"barolo": "it3"}
 
 
 def kit_names(id_):
@@ -84,11 +88,12 @@ def main(ids):
         sig, ult = kit_names(id_)
         fat = fatal_name(id_)
         linhas = {"especial": sig + "!", "ult": ult + "!", "vitoria": vit, "golpe": golpe}
+        voz_golpe = VOZ_GOLPE.get(id_, voice)
         if fat:
             linhas["fatal"] = fat + "!"
         for tipo, txt in linhas.items():
             if txt.strip("!"):
-                say(txt, voice, tom, wpm, os.path.join(OUT, "%s_%s.ogg" % (id_, tipo)), grito=tipo != "vitoria")
+                say(txt, voz_golpe if tipo == "golpe" else voice, tom, wpm, os.path.join(OUT, "%s_%s.ogg" % (id_, tipo)), grito=tipo != "vitoria")
         print(id_, "ok")
 
 

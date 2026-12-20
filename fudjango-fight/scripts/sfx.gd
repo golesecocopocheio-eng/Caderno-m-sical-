@@ -53,6 +53,28 @@ func play(name: String, pitch := 1.0, vol := 1.0) -> void:
 	p.play()
 
 
+## Voz do lutador (assets/audio/voz/<id>_<tipo>.ogg): especial, ult, golpe, vitoria, fatal.
+## Carrega na primeira vez que precisa. Uma voz por vez para cada lutador (não embola).
+var voice_players := {}
+
+func voice(id: String, tipo: String, vol := 1.0) -> void:
+	var key := "voz_%s_%s" % [id, tipo]
+	if not streams.has(key):
+		var path := "res://assets/audio/voz/%s_%s.ogg" % [id, tipo]
+		streams[key] = load(path) if ResourceLoader.exists(path) else null
+	if streams[key] == null or sfx_vol <= 0.01:
+		return
+	var p: AudioStreamPlayer = voice_players.get(id)
+	if p == null:
+		p = AudioStreamPlayer.new(); add_child(p); voice_players[id] = p
+	if p.playing and tipo == "golpe":
+		return   # grito curto não corta uma fala maior
+	p.stream = streams[key]
+	p.pitch_scale = 1.0
+	p.volume_db = linear_to_db(max(sfx_vol * vol, 0.0001))
+	p.play()
+
+
 func music(name: String) -> void:
 	if name == current_music and music_player.playing:
 		return

@@ -10,8 +10,8 @@ signal spawn_projectile(f: Fighter, atk: Dictionary)
 ## eventos do sistema de superpoderes: tr_in, tr_out, def, counter, combo, ult_start, blink, thorns
 signal power_event(f: Fighter, kind: String, text: String)
 
-const GRAVITY := 26.0
-const JUMP_V := 9.5
+const GRAVITY := 40.0     # pulo rápido e firme (subida e descida curtas)
+const JUMP_V := 11.6
 const ARENA_HALF := 8.6
 const MAX_HP := 1000.0
 const MAX_EN := 100.0
@@ -115,7 +115,7 @@ var flash_t := 0.0
 var speed_mul := 1.0
 var jump_mul := 1.0     # altura do pulo própria de cada lutador
 var jump_dir := 0
-const PREJUMP_T := 0.07  # preparação do pulo (joelhos dobram antes do impulso)
+const PREJUMP_T := 0.05  # preparação do pulo (joelhos dobram antes do impulso)
 var ko := false
 var won_round := false
 var running := false
@@ -222,7 +222,7 @@ func step(dt: float) -> void:
 			if inp.x != 0: jump_dir = inp.x
 			if state_t >= PREJUMP_T:
 				set_state("jump"); air_attack_used = false; air_attacks_left = int(cd.get("air_attacks", 1))
-				vel.y = JUMP_V * jump_mul; vel.x = jump_dir * 3.6 * speed_mul
+				vel.y = JUMP_V * jump_mul; vel.x = jump_dir * 4.6 * speed_mul
 				Sfx.play("whoosh", 1.6, 0.5)
 		"jump":
 			_air_control(dt)
@@ -490,11 +490,11 @@ func _ground_control(_dt: float) -> void:
 		if state != "walk": set_state("walk")
 		# três velocidades: caminhada, caminhada acelerada (segurando para frente) e corrida (dois toques)
 		var accel := clampf((fwd_hold - 0.5) / 0.4, 0.0, 1.0)
-		var spd := (3.0 * (1.0 + 0.35 * accel) if d > 0 else 2.4) * speed_mul
+		var spd := (3.6 * (1.0 + 0.3 * accel) if d > 0 else 2.9) * speed_mul
 		if running:
 			spd = 6.4 * speed_mul
 		# inércia: arranca e muda de direção com peso, sem velocidade instantânea
-		var acc := 22.0 if signf(vel.x) == signf(inp.x) or absf(vel.x) < 0.05 else 30.0
+		var acc := 32.0 if signf(vel.x) == signf(inp.x) or absf(vel.x) < 0.05 else 42.0
 		vel.x = move_toward(vel.x, inp.x * spd, acc * _dt)
 	else:
 		if state != "idle": set_state("idle")

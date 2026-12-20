@@ -1,0 +1,96 @@
+"""Vozes dos lutadores (offline, sem internet): cada um grita o nome do especial, da
+Ultimate, uma frase de vitória e o nome do fatality.
+
+Usa o espeak-ng com as vozes brasileiras MBROLA (br1/br3 masculinas, br4 feminina) e o
+ffmpeg para dar o tom de cada um (mais grave para os grandalhões, mais agudo para os
+pequenos) e um pouco de eco de arena. Gera assets/audio/voz/<id>_<tipo>.ogg.
+
+  apt-get install espeak-ng mbrola mbrola-br1 mbrola-br3 mbrola-br4
+  python3 tools/make_voices.py [id ...]
+"""
+import os, re, subprocess, sys, tempfile
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+OUT = os.path.join(ROOT, "assets", "audio", "voz")
+LUT = os.path.join(ROOT, "scripts", "lutadores")
+
+# voz, tom (1.0 = normal; <1 mais grave), velocidade (palavras/min), frase de vitória, golpe
+VOZ = {
+    "alexandre": ("br1", 0.98, 150, "Calma, calma! O grande aqui sou eu!", "Saúde!"),
+    "barolo":    ("br3", 0.92, 160, "Punk não morre! Vai uma macarronada?", "Toma!"),
+    "boto":      ("br1", 0.95, 150, "Aqui é Bahia, meu rei!", "Splash!"),
+    "carneiro":  ("br3", 0.97, 130, "Paz e amor, irmão. Mas pancada também!", "Mééé!"),
+    "cobra":     ("br1", 0.90, 140, "Ssssó maisss uma vítima!", "Ssss!"),
+    "curumim":   ("br3", 1.12, 165, "A floresta canta pra mim!", "Iá!"),
+    "fujango":   ("br3", 1.08, 165, "Miau! Volte quando aprender a brigar, visse?", "Miau!"),
+    "galobravo": ("br1", 1.05, 160, "Cocoricó! O mestre venceu!", "Cocó!"),
+    "galoouro":  ("br3", 1.02, 155, "Ouro puro, campeão!", "Fogo!"),
+    "galoturbo": ("br3", 1.10, 180, "Turbo, turbo, turbo! Ninguém me pega!", "Vrum!"),
+    "gastao":    ("br3", 1.12, 175, "Rápido demais pra tu, hein?", "Hehe!"),
+    "gorila":    ("br1", 0.78, 130, "Aqui no morro quem manda sou eu!", "Uuh!"),
+    "jacare":    ("br1", 0.80, 120, "Calma... eu tenho todo o tempo do mundo.", "Nhac!"),
+    "jaguar":    ("br1", 0.86, 145, "O rei da selva sou eu!", "Grrr!"),
+    "javali":    ("br1", 0.82, 150, "Sai da frente que eu passo por cima!", "Ronc!"),
+    "jurema":    ("br4", 1.05, 160, "Dança comigo da próxima vez, meu bem!", "Olé!"),
+    "leo":       ("br3", 0.95, 155, "A alcateia nunca perde!", "Auuu!"),
+    "macaco":    ("br3", 1.15, 175, "Zoeira total! Hahaha!", "Hihi!"),
+    "mathias":   ("br1", 0.96, 140, "Mais uma obra assinada por Mathias!", "Pinta!"),
+    "naja":      ("br4", 0.92, 140, "Ssssinta o veneno!", "Ssss!"),
+    "onca":      ("br4", 0.90, 150, "Rainha da selva, querido!", "Grrr!"),
+    "pantera":   ("br4", 1.05, 160, "Linda e perigosa!", "Rá!"),
+    "puma":      ("br4", 1.00, 160, "A caçada acabou!", "Rá!"),
+    "raposa":    ("br3", 1.05, 165, "Esperta demais pra você!", "Rá!"),
+    "ratoneon":  ("br3", 1.15, 175, "Apagou, já era!", "Zap!"),
+    "roqueiro":  ("br1", 0.93, 160, "Rock and roll, bebê!", "Iéé!"),
+    "tatubala":  ("br3", 0.98, 170, "Rolei por cima de você!", "Bum!"),
+    "tatuferro": ("br1", 0.85, 140, "Casco de aço não quebra, parceiro!", "Clang!"),
+    "touro":     ("br1", 0.76, 135, "Olé! Mais um no chão!", "Muuu!"),
+    "ze":        ("br1", 0.94, 150, "Serviço feito, e bem pregado!", "Toma!"),
+}
+
+
+def kit_names(id_):
+    s = open(os.path.join(LUT, id_ + ".gd"), encoding="utf-8").read()
+    def nm(key):
+        m = re.search(r'"%s":\s*\{[^}]*?"name":\s*"([^"]+)"' % key, s)
+        return m.group(1) if m else ""
+    return nm("sig"), nm("ult")
+
+
+def fatal_name(id_):
+    s = open(os.path.join(ROOT, "scripts", "fatalities.gd"), encoding="utf-8").read()
+    m = re.search(r'"%s":\s*\{[^}]*?"name":\s*"([^"]+)"' % id_, s)
+    return m.group(1) if m else ""
+
+
+def say(text, voice, tom, wpm, dst, grito=True):
+    with tempfile.TemporaryDirectory() as td:
+        raw = os.path.join(td, "r.wav")
+        subprocess.run(["espeak-ng", "-v", "mb-" + voice, "-s", str(wpm), "-p", "50", "-a", "180", text, "-w", raw],
+                       check=True, capture_output=True)
+        sr = 16000
+        filt = ["asetrate=%d" % int(sr * tom), "aresample=22050", "atempo=%.3f" % (1.0 / tom),
+                "highpass=f=90", "acompressor=threshold=0.1:ratio=6:attack=5:release=80",
+                "aecho=0.8:0.5:40|80:0.25|0.12" if grito else "anull",
+                "volume=2.2" if grito else "volume=1.6", "alimiter=limit=0.95"]
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", ",".join(filt),
+                        "-ac", "1", "-c:a", "libvorbis", "-q:a", "3", dst], check=True)
+
+
+def main(ids):
+    os.makedirs(OUT, exist_ok=True)
+    for id_ in ids:
+        voice, tom, wpm, vit, golpe = VOZ[id_]
+        sig, ult = kit_names(id_)
+        fat = fatal_name(id_)
+        linhas = {"especial": sig + "!", "ult": ult + "!", "vitoria": vit, "golpe": golpe}
+        if fat:
+            linhas["fatal"] = fat + "!"
+        for tipo, txt in linhas.items():
+            if txt.strip("!"):
+                say(txt, voice, tom, wpm, os.path.join(OUT, "%s_%s.ogg" % (id_, tipo)), grito=tipo != "vitoria")
+        print(id_, "ok")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:] or sorted(VOZ))

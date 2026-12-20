@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão 4.7.0 (código de versão 41). Pacote Android: `com.clandestino.fujangofight`
+Versão 4.8.0 (código de versão 42). Pacote Android: `com.clandestino.fujangofight`
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -46,6 +46,10 @@ por isso o APK tem a permissão de rede além da de vibração.
   soco forte, chute alto, chute baixo, combo, defesa) para conferir braços, pernas e corpo. `CHARS=a,b` escolhe quem.
 - `tools/testes/_toque_inicio.tscn` e `_toque_historia.tscn` (com tela): tocam na tela inicial, no trailer e na
   narração da história e conferem se avança (`TOQUE_RESULT`, `HIST_RESULT`).
+- `tools/testes/_fatal.tscn` (com tela): luta computador x computador até o fim, conferindo TERMINE -> FATALITY ->
+  vitória (`FATAL_RESULT`). `P1=ze P2=gorila` escolhe quem.
+- Vozes: `python3 tools/make_voices.py` (espeak-ng + vozes brasileiras MBROLA) gera `assets/audio/voz/`.
+  Fatalities de cada lutador: `scripts/fatalities.gd`.
 - Outras cenas de conferência visual: `_animsheet`, `_queda`, `_andar`, `_linha`, `_demo_poderes`, `_vitrine_poderes`.
 
 ## Controles (tela de toque)

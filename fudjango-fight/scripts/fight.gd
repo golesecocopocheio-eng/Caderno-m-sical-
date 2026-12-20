@@ -109,6 +109,8 @@ func _ready() -> void:
 		p1_ai = AIBrain.new(p1, 2)
 	if autotest and net_host:
 		p1_ai = AIBrain.new(p1, 1)
+	if cfg.get("autoplay", false):   # testes: computador x computador com tudo ligado (fatality, vozes)
+		p1_ai = AIBrain.new(p1, 2)
 	cam = Camera3D.new()
 	cam.fov = 44
 	add_child(cam)
@@ -275,6 +277,10 @@ func _tick(dt: float) -> void:
 		return
 	phase_t += dt
 	_read_player()
+	if phase == "fatal_wait" and fatal_w >= 0:
+		var fw: Fighter = p1 if fatal_w == 0 else p2
+		if fw.inp.special or fw.inp.super_ or fw.inp.transform:
+			_do_fatality()
 	if net_host:
 		_apply_remote(p2)
 	if "--demo_sp" in OS.get_cmdline_user_args() and phase == "fight" and phase_t > 0.4 and phase_t < 0.45:
@@ -574,6 +580,13 @@ func _phase_logic(dt: float) -> void:
 		"ko":
 			if phase_t > 2.4:
 				_end_round()
+		"fatal_wait":
+			# o computador dá o fatality sozinho; o jogador tem uns segundos para apertar
+			var humano := (fatal_w == 0 and p1_ai == null) or (fatal_w == 1 and versus)
+			if not humano and phase_t > 1.0:
+				_do_fatality()
+			elif phase_t > 3.5:
+				_finish_round(fatal_w)
 		"round_end":
 			if phase_t > 2.8:
 				round_n += 1
@@ -581,6 +594,10 @@ func _phase_logic(dt: float) -> void:
 		"match_end":
 			if phase_t > 2.2 and result_panel == null:
 				_show_result()
+
+
+var fatal_w := -1          # quem venceu a luta e pode dar o fatality
+var fatal_started := false
 
 
 func _end_round() -> void:
@@ -593,24 +610,105 @@ func _end_round() -> void:
 		stats.rounds_lost += 1
 	var winner: Fighter = p1 if w == 0 else p2
 	var loser: Fighter = p2 if w == 0 else p1
+	phase_t = 0
+	# última vitória da luta: o perdedor levanta tonto e o vencedor pode dar o FATALITY
+	if wins[w] >= WINS_NEEDED and not online and not training and not sim_mode:
+		fatal_w = w; fatal_started = false
+		phase = "fatal_wait"
+		loser.ko = false
+		loser.set_state("defeat")
+		winner.set_state("idle")
+		var humano := (w == 0 and p1_ai == null) or (w == 1 and versus)
+		_announce("TERMINE!", "aperte ESPECIAL para o FATALITY" if humano else "", Color(0.95, 0.15, 0.1))
+		Sfx.play("thunder", 0.8, 0.8); Sfx.play("crowd", 0.9, 0.8)
+		return
+	_finish_round(w)
+
+
+## comemoração: pose de vitória do lutador, efeitos, a frase dele na tela e na voz
+func _finish_round(w: int) -> void:
+	var winner: Fighter = p1 if w == 0 else p2
+	var loser: Fighter = p2 if w == 0 else p1
 	winner.set_state("victory")
 	_victory_fx(winner)
-	if not loser.ko:
+	if not loser.ko and loser.state != "frozen":
 		loser.set_state("defeat")
 	Sfx.play(winner.data.get("voice", "meow"))
+	if not sim_mode:
+		get_tree().create_timer(0.5).timeout.connect(func(): Sfx.voice(winner.char_id, "vitoria"))
 	phase_t = 0
 	if wins[w] >= WINS_NEEDED:
 		phase = "match_end"
 		stats.won = w == 0
+		var quotes: Array = winner.data.get("win_quotes", [])
+		var frase := String(quotes[randi() % quotes.size()]) if quotes.size() > 0 else ""
 		if online:
 			_announce(winner.data.name, "VENCE A LUTA!")
 		else:
-			_announce("VITÓRIA!" if w == 0 else "DERROTA", winner.data.name + " VENCE!", UI.ORANGE if w == 0 else Color(0.7, 0.7, 0.8))
+			_announce("VITÓRIA!" if w == 0 else "DERROTA", winner.data.name + " VENCE!" + ("\n\"" + frase + "\"" if frase != "" else ""), UI.ORANGE if w == 0 else Color(0.7, 0.7, 0.8))
 		Sfx.music("")
 		Sfx.play("jingle_win" if w == 0 else "jingle_lose")
 	else:
 		phase = "round_end"
 		_announce(winner.data.name, "vence o round %d" % round_n)
+
+
+## FATALITY: o golpe final próprio de cada lutador (Fatalities.LISTA)
+func _do_fatality() -> void:
+	if fatal_started or fatal_w < 0:
+		return
+	fatal_started = true
+	phase = "fatality"; phase_t = 0
+	var w := fatal_w
+	var winner: Fighter = p1 if w == 0 else p2
+	var loser: Fighter = p2 if w == 0 else p1
+	var F := Fatalities.of(winner.char_id)
+	var col := ClanSuperPowerSystem.color(winner.char_id)
+	var fx := String(F.fx)
+	# o vencedor chega perto e prepara o golpe
+	winner.pos.x = loser.pos.x - winner.facing * 1.25
+	winner._start_attack("hp")
+	Sfx.voice(winner.char_id, "fatal")
+	Sfx.play("special", 0.6); Sfx.play("thunder", 0.7, 0.9)
+	_screen_flash(0.5); hitstop = 0.25
+	if winner.model: winner.model.set_flash(0.4, col.lightened(0.3))
+	var mid := Vector3(loser.pos.x, 1.0, 0.3)
+	var tw := create_tween()
+	tw.tween_interval(0.35)
+	tw.tween_callback(func():
+		Sfx.play("ko", 0.8); shake = 0.5; _screen_flash(0.6)
+		for i in 3:
+			_power_burst(mid + Vector3(randf_range(-0.4, 0.4), randf_range(-0.5, 0.6), 0), col, fx, 2.2, winner.facing)
+		_power_burst(mid, Color(1, 1, 1), "ring", 2.6, winner.facing))
+	var m: FighterModel = loser.model
+	match String(F.kind):
+		"explode":
+			tw.tween_callback(func():
+				for i in 6:
+					_power_burst(mid + Vector3(randf_range(-0.6, 0.6), randf_range(-0.8, 0.8), 0), col, fx, 1.8, -winner.facing)
+				m.visible = false)
+		"launch":
+			tw.tween_property(m, "rotation_degrees:z", -720.0 * winner.facing, 1.0)
+			tw.parallel().tween_method(func(v: float): loser.pos = Vector2(loser.pos.x + winner.facing * 0.12, v), 0.0, 9.0, 1.0)
+			tw.tween_callback(func(): m.visible = false)
+		"crush":
+			tw.tween_property(m, "scale:y", 0.12, 0.18)
+			tw.parallel().tween_property(m, "scale:x", 1.6, 0.18)
+			tw.tween_callback(func(): _power_burst(Vector3(loser.pos.x, 0.1, 0.3), col, "rock", 2.0, 1))
+		"burn":
+			tw.tween_method(func(v: float): m.set_flash(0.2, Color(v, v * 0.5, 0.0)), 1.0, 0.0, 0.8)
+			tw.tween_callback(func():
+				_power_burst(mid, Color(0.2, 0.2, 0.2), "wind", 2.2, 1)
+				m.visible = false)
+		_:   # vanish: some num redemoinho
+			tw.tween_property(m, "scale", Vector3(0.05, 1.6, 0.05), 0.6)
+			tw.parallel().tween_property(m, "rotation_degrees:y", 900.0, 0.6)
+			tw.tween_callback(func(): m.visible = false)
+	tw.tween_callback(func():
+		_announce("FATALITY!", String(F.name).to_upper(), Color(0.95, 0.1, 0.1))
+		Sfx.play("crowd", 1.0, 1.2))
+	tw.tween_interval(1.6)
+	tw.tween_callback(func(): _finish_round(w))
 
 
 # ================================================================ golpes e efeitos
@@ -622,8 +720,15 @@ func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dicti
 	match result:
 		"hit":
 			var heavy := float(atk.get("dmg", 40)) >= 70
-			hitstop = 0.1 if heavy else 0.06
-			shake = 0.25 if heavy else 0.12
+			hitstop = 0.12 if heavy else 0.07
+			shake = 0.3 if heavy else 0.14
+			# acertou: quem apanhou pisca branco e sai um anel de impacto no ponto da pancada
+			defender.model.set_flash(0.12 if heavy else 0.08, Color(1, 1, 1))
+			_power_burst(point, Color(1.0, 0.95, 0.8), "ring", 0.9 if heavy else 0.55, attacker.facing)
+			if heavy and not sim_mode:
+				cam_punch = maxf(cam_punch, 0.18)
+				if randf() < 0.45 and not atk.has("kind"):
+					Sfx.voice(attacker.char_id, "golpe", 0.85)
 			Sfx.play(String(atk.get("sound", "punch")))
 			_spark(point, Color(1, 0.85, 0.3) if not heavy else Color(1, 0.5, 0.1), 1.4 if heavy else 1.0)
 			if attacker.char_id in Fighter.CLAW_USERS and String(atk.get("limb", "")).begins_with("hand") and not atk.has("kind"):
@@ -666,6 +771,15 @@ func _on_special(f: Fighter, kind: String) -> void:
 		cam_punch = 0.35
 	if kind == "super":
 		Sfx.play(f.data.get("voice", "meow"))
+	# voz do lutador: grita o nome do golpe de assinatura; nos outros especiais, um grito curto
+	if not sim_mode and kind != "burst":   # o CHATGPT! do Alexandre já tem voz própria
+		var sigk := String(f.kit.get("sig", {}).get("kind", "")) if not f.kit.is_empty() else ""
+		if kind == "super":
+			Sfx.voice(f.char_id, "ult")
+		elif kind == sigk:
+			Sfx.voice(f.char_id, "especial")
+		else:
+			Sfx.voice(f.char_id, "golpe", 0.9)
 
 
 func _on_super_hit(f: Fighter, n: int, point: Vector3) -> void:
@@ -769,6 +883,8 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 		"ult_start":
 			# pausa dramática de ativação
 			hitstop = 0.35
+			if not sim_mode:
+				Sfx.voice(f.char_id, "ult")
 			_screen_flash(0.4)
 			if not sim_mode:
 				cam_punch = 0.35

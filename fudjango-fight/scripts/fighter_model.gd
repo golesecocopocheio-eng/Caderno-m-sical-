@@ -252,6 +252,8 @@ const POSES := {
 ## Começo de round: volta o desenho para a pose de pé na hora (sem "levantar do chão"
 ## devagar vindo da pose de nocaute do round anterior).
 func reset_visual() -> void:
+	# o fatality pode ter escondido, achatado ou girado o boneco: volta ao normal
+	visible = true; scale = Vector3.ONE; rotation = Vector3.ZERO
 	spv = {"sx": 1.0, "sy": 1.0, "shear": 0.0, "rot": 0.0, "ox": 0.0, "oy": 0.0, "alpha": 1.0, "tint": 1.0}
 	kd_landed = false; kd_bounce_t = -1.0; land_t = 0.0
 	for k in rp.keys():
@@ -1138,8 +1140,9 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 				"k2":  # chute alto: giro do quadril, braços equilibram
 					g.kick = ap; g.kang = 118.0; g.lean = -20.0 * ap + 8.0 * wind; g.hip = -14.0 * ap
 					g.fhx = -0.1 * hs * ap; g.bhx = 0.12 * hs * ap; g.bhy = 0.12 * hs * ap; g.hy = -0.03 * hs * ap
-				"lk":  # chute baixo: abaixa e varre
-					g.kick = ap * 0.75; g.kang = 55.0; g.lean = 14.0 * ap; g.hy = -0.1 * hs; g.guard = 0.7
+				"lk":  # rasteira de frente (estilo Street Fighter): agacha fundo, perna esticada rente ao chão
+					g.kick = ap; g.kang = 84.0; g.lean = 26.0 * ap; g.hy = -0.24 * hs; g.guard = 0.35
+					g.bhy = -0.16 * hs * ap; g.bhx = -0.04 * hs * ap; g.tuck = 0.0
 				"jk":  # chute lateral aéreo
 					g.kick = ap; g.kang = 95.0; g.lean = -25.0 * ap; g.tuck = 0.6; g.guard = 0.5
 				_:
@@ -1189,8 +1192,9 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 					g.lean = 18.0; g.fpunch = 1.0; g.hy = -0.08 * hs; g.hip = 12.0
 				"spin":
 					g.fpunch = 1.0; g.fpang = 30.0; g.bpunch = 1.0; g.kick = 0.5; g.kang = 60.0; g.hip = sin(t * 20.0) * 20.0
-				"sweep":
-					g.kick = 1.0; g.kang = 75.0; g.hy = -0.12 * hs; g.lean = 18.0
+				"sweep":   # rasteira giratória: agachado, perna varre o chão numa volta inteira
+					g.kick = 1.0; g.kang = 86.0; g.hy = -0.26 * hs; g.lean = 28.0
+					g.bhy = -0.18 * hs; g.guard = 0.2
 		"super":
 			var even: bool = f.super_step % 2 == 0
 			g.fpunch = 1.0 if even else 0.0; g.bpunch = 0.0 if even else 0.6; g.kick = 0.0 if even else 1.0; g.kang = 95.0
@@ -1449,7 +1453,13 @@ func sprite_update(f, dt: float) -> void:
 					tg.sx = cos(deg_to_rad(f.spin_angle)); tg.oy = 0.12
 					speed = 60.0
 				"sweep":
-					tg.sy = 0.7; tg.sx = 1.1; tg.shear = 0.22
+					# uma volta completa rente ao chão durante o golpe (o desenho gira como um pião)
+					var ph_s: float = clampf(f.state_t / maxf(float(f.cur_atk.get("startup", 0.16)) + float(f.cur_atk.get("active", 0.16)), 0.05), 0, 1)
+					tg.sx = cos(ph_s * TAU); tg.sy = 0.86; tg.shear = 0.0
+					speed = 80.0
+					ghost_t -= dt
+					if ghost_t <= 0:
+						ghost_t = 0.05; _spawn_ghost(f.data.get("color", Color.WHITE), 0.2)
 			speed = maxf(speed, 24.0)
 		"super":
 			tg.tint = 1.2 + 0.3 * sin(t * 40.0)
@@ -1559,7 +1569,7 @@ func sprite_update(f, dt: float) -> void:
 	_update_hypno(f, t)
 	if rigged:
 		var rg := _rig_targets(f, st, t)
-		var ez: float = float(pers.ease) * (1.8 if st in ["attack", "special", "super", "hitstun", "superhit"] else 1.0)
+		var ez: float = float(pers.ease) * (3.0 if st in ["attack", "special", "super", "hitstun", "superhit"] else 1.35)   # golpe seco e rápido
 		var rk := clampf(1.0 - exp(-ez * dt), 0, 1)
 		for key in rg.keys():
 			rp[key] = lerpf(rp[key], rg[key], rk)

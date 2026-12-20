@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão 4.5.1 (código de versão 35). Pacote Android: `com.clandestino.fujangofight`
+Versão 4.5.2 (código de versão 36). Pacote Android: `com.clandestino.fujangofight`
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.

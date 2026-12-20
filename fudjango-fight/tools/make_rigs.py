@@ -82,7 +82,11 @@ OVERRIDE = {
                 # pincel na mão da frente, paleta na mão de trás
                 "attach": {"ffa": [(0.0, 0.42, 0.22, 0.68), (0.17, 0.40, 0.27, 0.47)], "bfa": [(0.77, 0.34, 1.0, 0.53)], "hips": [(0.53, 0.47, 0.66, 0.90, "vermelho")]}},
     "jurema": {"joints": {'fsh': (0.644, 0.296), 'fel': (0.798, 0.395), 'fhand': (0.74, 0.224), 'bsh': (0.269, 0.29), 'bel': (0.221, 0.395), 'bhand': (0.26, 0.501), 'fhip': (0.635, 0.599), 'fknee': (0.692, 0.771), 'fankle': (0.788, 0.922), 'bhip': (0.365, 0.599), 'bknee': (0.337, 0.777), 'bankle': (0.25, 0.938)}},
-    "ze": {"joints": {'fsh': (0.737, 0.295), 'fel': (0.849, 0.443), 'fhand': (0.801, 0.487), 'bsh': (0.272, 0.295), 'bel': (0.071, 0.387), 'bhand': (0.218, 0.222)}},
+    # desenho consertado por tools/reparar_arte.py (pernas refeitas): juntas remarcadas
+    "ze": {"joints": {'fsh': (0.75, 0.32), 'fel': (0.84, 0.45), 'fhand': (0.82, 0.53), 'bsh': (0.25, 0.30), 'bel': (0.05, 0.38), 'bhand': (0.22, 0.24),
+                      'fhip': (0.62, 0.60), 'fknee': (0.66, 0.76), 'fankle': (0.68, 0.93), 'bhip': (0.38, 0.60), 'bknee': (0.33, 0.76), 'bankle': (0.30, 0.93)},
+           # paleta na mão da frente, pincel na mão de trás
+           "attach": {"ffa": [(0.44, 0.49, 1.0, 0.67, "madeira")], "bfa": [(0.18, 0.0, 0.36, 0.22)]}},
     "ratoneon": {"joints": {'fsh': (0.731, 0.314), 'fel': (0.846, 0.479), 'fhand': (0.923, 0.622), 'bsh': (0.327, 0.314), 'bel': (0.231, 0.465), 'bhand': (0.188, 0.615), 'fhip': (0.635, 0.602), 'fknee': (0.76, 0.779), 'fankle': (0.76, 0.943), 'bhip': (0.452, 0.602), 'bknee': (0.433, 0.779), 'bankle': (0.427, 0.943)}},
 }
 
@@ -98,7 +102,7 @@ JUNTAS = {
     "galobravo": {"fsh": (0.63, 0.30), "fel": (0.84, 0.44), "fhand": (0.76, 0.29), "bsh": (0.25, 0.30), "bel": (0.08, 0.38), "bhand": (0.30, 0.36), "fhip": (0.60, 0.60), "fknee": (0.80, 0.73), "fankle": (0.78, 0.88), "bhip": (0.38, 0.60), "bknee": (0.22, 0.74), "bankle": (0.14, 0.88)},
     "galoouro": {"fsh": (0.62, 0.28), "fel": (0.85, 0.44), "fhand": (0.78, 0.28), "bsh": (0.25, 0.28), "bel": (0.15, 0.42), "bhand": (0.42, 0.40), "fhip": (0.62, 0.58), "fknee": (0.70, 0.73), "fankle": (0.75, 0.87), "bhip": (0.38, 0.58), "bknee": (0.25, 0.73), "bankle": (0.15, 0.86)},
     "galoturbo": {"fsh": (0.72, 0.28), "fel": (0.92, 0.43), "fhand": (0.87, 0.33), "bsh": (0.30, 0.27), "bel": (0.10, 0.33), "bhand": (0.15, 0.12), "fhip": (0.62, 0.58), "fknee": (0.68, 0.72), "fankle": (0.75, 0.86), "bhip": (0.38, 0.58), "bknee": (0.30, 0.73), "bankle": (0.25, 0.86)},
-    "gastao": {"fsh": (0.70, 0.24), "fel": (0.86, 0.42), "fhand": (0.82, 0.29), "bsh": (0.18, 0.24), "bel": (0.12, 0.44), "bhand": (0.30, 0.35), "fhip": (0.62, 0.58), "fknee": (0.72, 0.74), "fankle": (0.72, 0.87), "bhip": (0.38, 0.58), "bknee": (0.30, 0.75), "bankle": (0.20, 0.87)},
+    "gastao": {"fsh": (0.70, 0.32), "fel": (0.88, 0.46), "fhand": (0.83, 0.31), "bsh": (0.13, 0.30), "bel": (0.07, 0.45), "bhand": (0.33, 0.35), "fhip": (0.62, 0.60), "fknee": (0.78, 0.75), "fankle": (0.75, 0.90), "bhip": (0.35, 0.60), "bknee": (0.25, 0.75), "bankle": (0.12, 0.88)},
     "jacare": {"fsh": (0.72, 0.25), "fel": (0.85, 0.38), "fhand": (0.40, 0.30), "bsh": (0.28, 0.25), "bel": (0.17, 0.38), "bhand": (0.65, 0.30), "fhip": (0.62, 0.58), "fknee": (0.70, 0.75), "fankle": (0.72, 0.87), "bhip": (0.38, 0.58), "bknee": (0.25, 0.75), "bankle": (0.22, 0.87)},
     "jaguar": {"fsh": (0.75, 0.27), "fel": (0.90, 0.42), "fhand": (0.93, 0.24), "bsh": (0.20, 0.25), "bel": (0.10, 0.38), "bhand": (0.37, 0.34), "fhip": (0.62, 0.58), "fknee": (0.78, 0.73), "fankle": (0.80, 0.87), "bhip": (0.40, 0.58), "bknee": (0.28, 0.73), "bankle": (0.20, 0.87)},
     "javali": {"fsh": (0.72, 0.24), "fel": (0.90, 0.42), "fhand": (0.82, 0.31), "bsh": (0.18, 0.23), "bel": (0.08, 0.40), "bhand": (0.37, 0.34), "fhip": (0.62, 0.58), "fknee": (0.78, 0.75), "fankle": (0.78, 0.87), "bhip": (0.38, 0.58), "bknee": (0.25, 0.75), "bankle": (0.20, 0.87)},
@@ -280,6 +284,16 @@ def rig(id_, face):
         for box in boxes:
             x0, y0, x1, y1 = box[:4]
             bx = a & (xx >= x0 * W) & (xx <= x1 * W) & (yy >= y0 * H) & (yy <= y1 * H)
+            if len(box) > 4 and box[4] == "madeira":
+                # só a paleta de madeira (e as tintas em cima dela)
+                hsvb = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV)
+                wood = bx & (hsvb[..., 0] >= 5) & (hsvb[..., 0] <= 24) & (hsvb[..., 1] > 50) & (hsvb[..., 2] > 110)
+                wood = ndimage.binary_opening(wood, iterations=1)
+                lab_, n_ = ndimage.label(wood)
+                if n_:
+                    big = np.argmax(ndimage.sum(np.ones_like(lab_), lab_, range(1, n_ + 1))) + 1
+                    wood = ndimage.binary_fill_holes(ndimage.binary_closing(lab_ == big, iterations=4))
+                bx = bx & ndimage.binary_dilation(wood, iterations=2)
             if len(box) > 4 and box[4] == "vermelho":
                 # só o pano vermelho dentro da caixa (a perna que passa atrás continua sendo perna)
                 rgb = np.array(im)[..., :3].astype(int)
@@ -461,6 +475,32 @@ def layer_weights(own_mk, bones, m, sig, rw):
     return Image.fromarray(np.clip(np.dstack(ch) + 0.5, 0, 255).astype(np.uint8), "RGB")
 
 
+def smooth_fill(rgb, known, hole):
+    """Preenche o buraco com as cores da própria peça, espalhadas de leve (convolução
+    normalizada em várias escalas). Fica um tom liso da roupa, sem as "estrelas" riscadas
+    do inpaint comum e sem puxar cor do braço/objeto que estava na frente."""
+    out = rgb.astype(np.float32).copy()
+    kn = known.astype(np.float32)
+    todo = hole.copy()
+    for sg in (2, 4, 8, 16, 32, 64):
+        wsum = cv2.GaussianBlur(kn, (0, 0), sg)
+        csum = cv2.GaussianBlur(rgb.astype(np.float32) * kn[..., None], (0, 0), sg)
+        ok = todo & (wsum > 0.08)
+        out[ok] = csum[ok] / wsum[ok][:, None]
+        todo &= ~ok
+        if not todo.any():
+            break
+    if todo.any():
+        out[todo] = rgb[known].mean(0) if known.any() else 0
+    # textura: o "grão" do pixel conhecido mais perto, por cima do tom liso (não fica chapado)
+    if known.any():
+        _, (iy, ix) = ndimage.distance_transform_edt(~known, return_indices=True)
+        near = rgb[iy, ix].astype(np.float32)
+        det = near - cv2.GaussianBlur(near, (0, 0), 3)
+        out[hole] += 0.7 * det[hole]
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None):
     """Uma imagem por peça. O corpo ganha um preenchimento por baixo dos membros."""
     arr = np.array(im)
@@ -478,7 +518,7 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             # nunca pinta por cima do braço de trás (ele fica atrás do corpo e apareceria borrado)
             fill = a & ~mk & (dist <= reach) & core & ~own.get("bua", np.zeros_like(mk))
             hole = fill.astype(np.uint8) * 255
-            rgb = cv2.inpaint(np.ascontiguousarray(arr[..., :3]), hole, 9, cv2.INPAINT_TELEA)
+            rgb = smooth_fill(arr[..., :3], mk & a, fill)
             layer = arr.copy()
             # no alto das coxas fica o próprio desenho da calça (não a mancha do preenchimento)
             paint = fill & ~legtop if legtop is not None else fill
@@ -496,7 +536,7 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             fill = sib & (dist <= ra) & hull
             layer = arr.copy()
             if fill.any():
-                rgb = cv2.inpaint(np.ascontiguousarray(arr[..., :3]), fill.astype(np.uint8) * 255, 7, cv2.INPAINT_TELEA)
+                rgb = smooth_fill(arr[..., :3], mk & a, fill)
                 layer[..., :3] = np.where(fill[..., None], rgb, arr[..., :3])
             fa = np.clip((ra - dist) / (ra * 0.4), 0, 1)
             soft = cv2.GaussianBlur(cv2.dilate(mk.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0

@@ -37,7 +37,7 @@ func _process(dt):
 			if f.state_t > 0.25: f.vel.x = move_toward(f.vel.x, 0, 20 * dt)
 		if f.state_t > 1.0:
 			f.state = "getup"; f.state_t = 0.0
-	elif f.state == "getup" and f.state_t > 0.35:
+	elif f.state == "getup" and f.state_t > Fighter.GETUP_T:
 		f.state = "idle"; f.state_t = 0.0
 	elif f.state == "idle" and f.state_t > 0.6:
 		_start()

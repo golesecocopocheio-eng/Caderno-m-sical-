@@ -42,7 +42,8 @@ var joy_ult_prev := false
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# ocupa a tela inteira (anchors E offsets); sem isso o tamanho fica 0 e o direcional não pega o dedo
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	font = load("res://assets/fonts/LilitaOne-Regular.ttf")
 	resized.connect(_layout)
@@ -109,10 +110,15 @@ func _layout_half(s: Vector2, k: float) -> void:
 	queue_redraw()
 
 
+## Largura real da área dos controles (a tela, se o Control ainda não tiver tamanho).
+func _w() -> float:
+	return size.x if size.x > 10 else get_viewport_rect().size.x
+
+
 func _mine(p: Vector2) -> bool:
 	if side < 0:
 		return true
-	var hw := size.x * 0.5
+	var hw := _w() * 0.5
 	return p.x < hw if side == 0 else p.x >= hw
 
 
@@ -249,7 +255,7 @@ func _touch_down(idx: int, p: Vector2) -> void:
 		Game.vibrate(15)
 		queue_redraw()
 		return
-	var stick_zone := p.x < size.x * 0.45
+	var stick_zone := p.x < _w() * 0.45
 	if side == 0: stick_zone = p.x < stick_center.x + stick_radius * 1.4
 	elif side == 1: stick_zone = p.x > stick_center.x - stick_radius * 1.4
 	if stick_zone and stick_touch == -1:

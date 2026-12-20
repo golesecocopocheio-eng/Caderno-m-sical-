@@ -137,6 +137,7 @@ var def_cd := 0.0        # espera até poder usar de novo
 var def_type := ""
 var combo_done := []     # botões do combo atual (para o combo exclusivo)
 var multi_t := -9.0      # tempo do último acerto de um golpe de vários acertos
+const GETUP_T := 0.55
 var burst_cd := 0.0      # espera da explosão em área (não pode repetir sem parar)
 var supreme := false     # 2º nível da transformação (kit "tr2", ex.: Fudjango Supremo)
 const BURST_CD := 4.0
@@ -163,6 +164,7 @@ func reset_round(x: float) -> void:
 	cur_atk = {}; invuln = 0; combo_taken = 0; spin_angle = 0; dodge_z = 0
 	super_victim = false; cinematic = false; ko = false; won_round = false
 	model.show_fx("bolt", false); model.show_fx("aura", false)
+	model.reset_visual()
 	if transformed:
 		transformed = false
 		model.set_power_mode(false, {})
@@ -244,7 +246,8 @@ func step(dt: float) -> void:
 			if state_t > 1.0 and not ko:
 				set_state("getup"); invuln = 0.5
 		"getup":
-			if state_t > 0.35:
+			# levantar em etapas (senta, ajoelha, fica de pé): 0,55 s sem poder ser atingido
+			if state_t > GETUP_T:
 				set_state("idle")
 		"transform":
 			vel.x = 0

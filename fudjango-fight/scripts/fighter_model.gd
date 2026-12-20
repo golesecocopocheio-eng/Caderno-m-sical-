@@ -229,6 +229,18 @@ const POSES := {
 }
 
 
+## Começo de round: volta o desenho para a pose de pé na hora (sem "levantar do chão"
+## devagar vindo da pose de nocaute do round anterior).
+func reset_visual() -> void:
+	spv = {"sx": 1.0, "sy": 1.0, "shear": 0.0, "rot": 0.0, "ox": 0.0, "oy": 0.0, "alpha": 1.0, "tint": 1.0}
+	kd_landed = false; kd_bounce_t = -1.0; land_t = 0.0
+	for k in rp.keys():
+		rp[k] = 0.0
+	trail_prev.clear()
+	for k in feet.keys():
+		feet[k] = {"planted": NAN, "from": 0.0, "to": 0.0, "t": 0.0, "stepping": false}
+
+
 ## Liga/desliga o visual da transformação: silhueta brilhante, aura, tamanho e postura.
 func set_power_mode(on: bool, tr: Dictionary) -> void:
 	if not is_sprite:
@@ -984,6 +996,9 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var sw := sin(t * (16.0 if f.running else 10.0))
 			g.fhx = 0.05 * sw * hs; g.bhx = -0.05 * sw * hs
 			g.guard = 0.15 if f.running else float(mset.get("guard", 0.4)) * 0.7
+			if mv < 0.0 and not f.running:
+				# recuando: guarda alta, braços quietos, passo mais curto e corpo um pouco para trás
+				g.guard = maxf(g.guard, 0.85); g.fhx *= 0.4; g.bhx *= 0.4; g.hip *= 0.5; g.lean = -2.0 * spdk
 			if f.running and mset.get("proud_run", false):
 				# corrida exageradamente confiante: peito estufado, inclinado para trás, braços balançando largo
 				g.lean = -7.0 * spdk; g.chest = 6.0 * spdk; g.nod = -8.0 * spdk
@@ -1180,10 +1195,19 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			if f.on_ground() and f.state_t > 0.2:
 				g.flat = 1.0; g.tuck = 0.0; g.kick = 0.0; g.fhy = 0.0; g.bhy = 0.0
 		"getup":
-			# levantar: apoia, empurra com as pernas e volta à guarda
-			var u := clampf(f.state_t / 0.35, 0, 1)
-			g.hy = lerpf(-0.18, -0.03, u) * hs; g.lean = lerpf(22.0, 3.0, u); g.fhy = lerpf(-0.12, 0.0, u) * hs
-			g.guard = u; g.flat = clampf(1.0 - u * 2.0, 0, 1)
+			# levantar em 3 tempos: senta apoiando a mão, ajoelha empurrando o chão, fica de pé em guarda
+			var u := clampf(f.state_t / Fighter.GETUP_T, 0, 1)
+			if u < 0.4:
+				var a1 := u / 0.4
+				g.flat = 1.0 - a1; g.hy = -0.2 * hs; g.lean = 26.0 * a1; g.fhy = -0.16 * hs * a1; g.fhx = 0.08 * hs * a1
+				g.nod = 14.0 * a1
+			elif u < 0.75:
+				var a2 := (u - 0.4) / 0.35
+				g.hy = lerpf(-0.2, -0.1, a2) * hs; g.lean = lerpf(26.0, 12.0, a2); g.fhy = lerpf(-0.16, -0.04, a2) * hs
+				g.fhx = 0.08 * hs * (1.0 - a2); g.nod = lerpf(14.0, 4.0, a2); g.guard = a2 * 0.5
+			else:
+				var a3 := (u - 0.75) / 0.25
+				g.hy = lerpf(-0.1, -0.02, a3) * hs; g.lean = lerpf(12.0, 3.0, a3); g.guard = lerpf(0.5, 1.0, a3)
 		"dodge":
 			g.lean = -15.0; g.hy = -0.1 * hs; g.guard = 0.7; g.hip = -10.0
 		"transform":
@@ -1406,9 +1430,11 @@ func sprite_update(f, dt: float) -> void:
 			tg.tint = 0.85
 			speed = 10.0
 		"getup":
-			var g := clampf(f.state_t / 0.35, 0, 1)
-			tg.rot = -88.0 * (1.0 - g); tg.sy = 0.8 + 0.2 * g
-			speed = 18.0
+			# gira do deitado para sentado rápido e termina de pé mais devagar (peso do corpo)
+			var g := clampf(f.state_t / Fighter.GETUP_T, 0, 1)
+			var e := 1.0 - pow(1.0 - g, 2.2)
+			tg.rot = -88.0 * (1.0 - e); tg.sy = 0.82 + 0.18 * g
+			speed = 16.0
 		"dodge":
 			tg.alpha = 0.55; tg.sx = 0.94; tg.sy = 0.94
 		"transform":

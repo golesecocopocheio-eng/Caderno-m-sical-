@@ -35,8 +35,8 @@ const WORLDS := [
 		"saga": 0, "id": "submarino", "name": "Reino Submarino", "arena": "submarino", "boss": "ze", "difficulty": 1,
 		"map_pos": Vector2(0.5, 0.8), "color": Color(0.2, 0.5, 0.95),
 		"mission": "specials:2", "mission_text": "Acertar 2 golpes especiais e vencer",
-		"before": "No palácio de conchas, o Zé Artista guarda o mapa do céu. \"Só entrego para quem lutar com arte!\"",
-		"after": "O mapa pintado pelo Zé mostra uma escada de nuvens até a Ilha das Nuvens.",
+		"before": "No palácio de conchas, o Zé Carpinteiro guarda o mapa do céu. \"Só entrego para quem aguentar a minha motosserra!\"",
+		"after": "O mapa entalhado na madeira pelo Zé mostra uma escada de nuvens até a Ilha das Nuvens.",
 	},
 	{
 		"saga": 0, "id": "nuvens", "name": "Ilha das Nuvens", "arena": "nuvens", "boss": "leo", "difficulty": 2,

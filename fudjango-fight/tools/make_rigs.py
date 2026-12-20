@@ -74,11 +74,13 @@ OVERRIDE = {
                 # pincel na mão da frente, paleta na mão de trás
                 "attach": {"ffa": [(0.0, 0.42, 0.22, 0.68), (0.17, 0.40, 0.27, 0.47)], "bfa": [(0.77, 0.34, 1.0, 0.53)], "hips": [(0.53, 0.47, 0.66, 0.90, "vermelho")]}},
     "jurema": {"joints": {'fsh': (0.644, 0.296), 'fel': (0.798, 0.395), 'fhand': (0.74, 0.224), 'bsh': (0.269, 0.29), 'bel': (0.221, 0.395), 'bhand': (0.26, 0.501), 'fhip': (0.635, 0.599), 'fknee': (0.692, 0.771), 'fankle': (0.788, 0.922), 'bhip': (0.365, 0.599), 'bknee': (0.337, 0.777), 'bankle': (0.25, 0.938)}},
-    # desenho consertado por tools/reparar_arte.py (pernas refeitas): juntas remarcadas
-    "ze": {"joints": {'fsh': (0.75, 0.32), 'fel': (0.84, 0.45), 'fhand': (0.82, 0.53), 'bsh': (0.25, 0.30), 'bel': (0.05, 0.38), 'bhand': (0.22, 0.24),
-                      'fhip': (0.62, 0.60), 'fknee': (0.66, 0.76), 'fankle': (0.68, 0.93), 'bhip': (0.38, 0.60), 'bknee': (0.33, 0.76), 'bankle': (0.30, 0.93)},
-           # paleta na mão da frente, pincel na mão de trás
-           "attach": {"ffa": [(0.44, 0.49, 1.0, 0.67, "madeira")], "bfa": [(0.18, 0.0, 0.36, 0.22)]}},
+    # Zé Carpinteiro (desenho novo, dez/2026): martelo na mão de trás, bolsas de ferramenta no quadril
+    "ze": {"neck": 0.18, "shoulder": 0.22, "hip": 0.50,
+           "joints": {"fsh": (0.66, 0.25), "fel": (0.80, 0.42), "fhand": (0.83, 0.27),
+                      "bsh": (0.40, 0.22), "bel": (0.30, 0.30), "bhand": (0.22, 0.20),
+                      "fhip": (0.58, 0.55), "fknee": (0.78, 0.70), "fankle": (0.82, 0.87),
+                      "bhip": (0.38, 0.55), "bknee": (0.25, 0.70), "bankle": (0.15, 0.86)},
+           "attach": {"bfa": [(0.12, 0.0, 0.43, 0.34)], "hips": [(0.24, 0.38, 0.36, 0.60), (0.60, 0.44, 0.71, 0.60)]}},
     "ratoneon": {"joints": {'fsh': (0.731, 0.314), 'fel': (0.846, 0.479), 'fhand': (0.923, 0.622), 'bsh': (0.327, 0.314), 'bel': (0.231, 0.465), 'bhand': (0.188, 0.615), 'fhip': (0.635, 0.602), 'fknee': (0.76, 0.779), 'fankle': (0.76, 0.943), 'bhip': (0.452, 0.602), 'bknee': (0.433, 0.779), 'bankle': (0.427, 0.943)}},
 }
 

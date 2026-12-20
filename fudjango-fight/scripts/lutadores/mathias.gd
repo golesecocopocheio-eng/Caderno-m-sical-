@@ -63,4 +63,10 @@ const KIT := {
 		"name": "Três Pinceladas",
 	},
 	"win": {"pose": "paint", "fx": "paint"},
+	# golpes de tinta que eram do Zé Artista (o Zé virou carpinteiro): agora são do Mathias
+	"names": {
+		"projectile": "Spray Triplo",
+		"spin": "Rolinho Giratório",
+		"sweep": "Poça de Tinta",
+	},
 }

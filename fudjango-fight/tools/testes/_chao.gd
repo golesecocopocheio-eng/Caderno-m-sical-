@@ -42,6 +42,10 @@ func _check(f: Fighter) -> void:
 	if lo == INF: return
 	# a junta mais baixa deveria estar pelo menos ~5 cm acima do chão (carne/roupa em volta)
 	var sink := -(lo - 0.05)
+	# deitado/levantando: vale o contorno de verdade do desenho (cabeça, costas, ombros)
+	if f.state in ["knockdown", "getup", "defeat"] and absf(f.model.body.rotation_degrees.z) > 15.0:
+		sink = maxf(sink, -f.model.outline_low())
+		if OS.has_environment("CHAODBG") and -f.model.outline_low() > 0.05: print("DBG ", f.char_id, " ", f.state, " t=%.2f low=%.3f body.y=%.3f rot=%.1f" % [f.state_t, f.model.outline_low(), f.model.body.position.y, f.model.body.rotation_degrees.z])
 	var st := f.state
 	if not worst.has(st) or sink > worst[st][0]:
 		worst[st] = [sink, f.char_id]

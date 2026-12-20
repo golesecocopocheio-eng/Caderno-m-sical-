@@ -81,7 +81,7 @@ func _build_sprite(rig: Node3D, path: String, id: String) -> void:
 	quad = MeshInstance3D.new()
 	var qm := PlaneMesh.new(); qm.orientation = PlaneMesh.FACE_Z
 	qm.size = Vector2(sprite_w, sprite_h); qm.center_offset = Vector3(0, sprite_h * 0.5, 0)
-	qm.subdivide_width = 22; qm.subdivide_depth = 40
+	qm.subdivide_width = 34; qm.subdivide_depth = 64   # malha mais fina: dobras de joelho/cotovelo lisas
 	quad.mesh = qm
 	smat = ShaderMaterial.new(); smat.shader = SPRITE_SHADER
 	smat.set_shader_parameter("tex", tex)
@@ -128,10 +128,15 @@ func _load_rig(id: String) -> void:
 	for k in ["hip", "neck", "fsh", "fel", "fhand", "bsh", "bel", "bhand", "fhip", "fknee", "fankle", "bhip", "bknee", "bankle", "sec"]:
 		var uv: Array = data[k]
 		rpiv[k] = Vector2((float(uv[0]) - 0.5) * sprite_w, (1.0 - float(uv[1])) * sprite_h)
-	for i in 4:
+	if not ResourceLoader.exists("res://assets/rigs/%s_w4.png" % id):
+		return
+	for i in 5:
 		smat.set_shader_parameter("wtex%d" % i, load("res://assets/rigs/%s_w%d.png" % [id, i]))
 	smat.set_shader_parameter("rigged", 1.0)
 	rigged = true
+	hull.clear()
+	for hp in data.get("hull", []):
+		hull.append([Vector2((float(hp[0]) - 0.5) * sprite_w, (1.0 - float(hp[1])) * sprite_h), int(hp[2])])
 	if data.has("layers"):
 		_build_layers(data["layers"], id)
 	rig_style = CombatData.style_id(id)
@@ -179,6 +184,11 @@ func _build_layers(layers: Array, id: String) -> void:
 		mat.set_shader_parameter("bmask2", Vector4(on[8], on[9], on[10], on[11]))
 		mat.set_shader_parameter("bmask3", Vector2(on[12], on[13]))
 		mat.set_shader_parameter("main_bone", int(L["main"]))
+		if L.has("wtex") and ResourceLoader.exists("res://assets/rigs/%s" % String(L["wtex"])):
+			var bl: Array = L["bones"]
+			mat.set_shader_parameter("lwtex", load("res://assets/rigs/%s" % String(L["wtex"])))
+			mat.set_shader_parameter("lw_bones", Vector3i(int(bl[0]), int(bl[min(1, bl.size() - 1)]), int(bl[min(2, bl.size() - 1)])))
+			mat.set_shader_parameter("use_lw", 1.0)
 		mat.render_priority = i
 		var mi := MeshInstance3D.new(); mi.name = "peca_" + String(L["name"])
 		mi.mesh = qm; mi.material_override = mat
@@ -205,6 +215,16 @@ func _ground_lift(st: String, ang: float) -> float:
 		var x: float = (-p.x if flip_now else p.x) * float(spv.sx)
 		var y: float = p.y * float(spv.sy)
 		lo = minf(lo, x * sin(ang) + y * cos(ang) - m)
+	# contorno de verdade do desenho (cabeça, costas, ombros...), não só as juntas
+	if not last_bones.is_empty():
+		for hp in hull:
+			var b: int = hp[1]
+			if b < 0 or b >= last_bones.size():
+				continue
+			var p2: Vector2 = (last_bones[b] as Transform2D) * (hp[0] as Vector2)
+			var x2: float = (-p2.x if flip_now else p2.x) * float(spv.sx)
+			var y2: float = p2.y * float(spv.sy)
+			lo = minf(lo, x2 * sin(ang) + y2 * cos(ang) - 0.01)
 	if lo == INF:
 		return 0.0
 	return maxf(0.0, -lo)
@@ -215,7 +235,7 @@ func _sp(nm: String, v) -> void:
 	smat.set_shader_parameter(nm, v)
 	for lm in layer_mats:
 		lm.set_shader_parameter(nm, v)
-	if glow_mat and nm in ["bone_m", "bone_t", "shear", "flip"]:
+	if glow_mat and nm in ["bone_q", "shear", "flip"]:
 		glow_mat.set_shader_parameter(nm, v)
 
 
@@ -658,6 +678,11 @@ func _foot_target(f, k: String) -> Vector2:
 	return Vector2(_foot_world_to_img(f, wx), ank.y + lift)
 
 
+const FOOT_MAX := deg_to_rad(38.0)
+var hull := []          # contorno do desenho: [ponto, osso]
+var last_bones := []    # ossos da última pose (para o contorno)
+
+
 func _apply_rig(f = null) -> void:
 	var fs := float(art_face)
 	var root := Transform2D(0.0, Vector2(rp.hx * fs, rp.hy)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip) * fs)
@@ -676,7 +701,10 @@ func _apply_rig(f = null) -> void:
 			var reach := S + Vector2(cos(ang) * fs, sin(ang)) * full
 			tgt = tgt.lerp(reach, clampf(pw, 0, 1))
 		if rp.guard > 0.001:
-			var gd := S + Vector2(0.06 * fs, 0.1) * (sprite_h / 1.9) * (1.0 if k == "f" else 0.7)
+			# guarda = a mão como está no desenho (o desenho já é a guarda do lutador), só um
+			# pouco mais alta e fechada; assim o punho não sai do lugar e não abre "buraco" no peito
+			var gd0 := S + Vector2(0.06 * fs, 0.1) * (sprite_h / 1.9) * (1.0 if k == "f" else 0.7)
+			var gd := Hd.lerp(gd0, 0.3)
 			tgt = tgt.lerp(gd, clampf(rp.guard, 0, 1))
 		if rp.flat > 0.001:
 			# deitado: braço solto ao longo do corpo
@@ -707,19 +735,24 @@ func _apply_rig(f = null) -> void:
 			tl = tl.lerp(Vector2(cxp, P.y - full * 0.97), clampf(rp.flat, 0, 1))
 		var lc := _chain(root, P, K, A, tl, _bend(P, K, A, fs))  # joelho dobra como no desenho (reto: para a frente)
 		# o pé fica reto em relação ao chão quando apoiado (desfaz a rotação do quadril)
-		var foot_t: Transform2D = lc[2]
-		var o2 := foot_t * A
-		var flat := Transform2D(0.0, o2 - A)
+		var shin: Transform2D = lc[1]
+		var ank_w := shin * A             # o tornozelo de verdade (ponta da canela)
 		var kw := clampf(rp.kick, 0, 1) if k == "f" else 0.0
 		var tuckw := clampf(rp.tuck, 0, 1)
-		# apoiado: pé reto; chutando/no ar: pé acompanha a canela
+		# apoiado: pé reto no chão; chutando/no ar: pé acompanha a canela
 		var lifted := 0.0
 		if f != null and feet.has(k) and feet[k].stepping:
 			lifted = sin(clampf(feet[k].t, 0, 1) * PI)
-		lc[2] = flat.interpolate_with(lc[1], clampf(maxf(0.45 + 0.35 * lifted, maxf(kw, tuckw * 0.8)), 0, 1))
+		var shin_a := shin.get_rotation()
+		var foot_a := lerp_angle(0.0, shin_a, clampf(maxf(0.45 + 0.35 * lifted, maxf(kw, tuckw * 0.8)), 0, 1))
+		# o tornozelo dobra no máximo FOOT_MAX em relação à canela (senão o pé estica e rasga)
+		foot_a = shin_a + clampf(wrapf(foot_a - shin_a, -PI, PI), -FOOT_MAX, FOOT_MAX)
+		# gira em volta do tornozelo: o pé nunca se separa da canela
+		lc[2] = Transform2D(foot_a, ank_w - Transform2D(foot_a, Vector2.ZERO) * A)
 		legs.append_array(lc)
 	var sec := root * _rot_about(rpiv.sec, -sec_a * fs) if rpiv.has("sec") else root
 	var bones := [root, torso, head, arms[0], arms[1], arms[2], arms[3], legs[0], legs[1], legs[3], legs[4], legs[2], legs[5], sec]
+	last_bones = bones
 	# pontos do corpo desenhado (caixas de dano e ponto de impacto dos golpes)
 	var hu := Vector2(0, sprite_h * 0.07)
 	pts = {"hips": root * rpiv.hip, "neck": torso * rpiv.neck, "head": head * (rpiv.neck + hu),
@@ -732,13 +765,21 @@ func _apply_rig(f = null) -> void:
 	for k in ["f", "b"]:
 		var hd: Vector2 = pts["hand_" + k]; var el: Vector2 = pts["el_" + k]
 		pts["tip_" + k] = hd + (hd - el).normalized() * float(wr.get(k, 0.0)) * (sprite_h / 1.9)
-	var ms := PackedVector4Array(); var ts := PackedVector2Array()
+	_sp("bone_q", _dual_quats(bones))
+
+
+## Cada osso (giro + deslocamento) vira um "quatérnio duplo" 2D para o shader:
+## (cos(a/2), sin(a/2), parte dupla x, parte dupla y). Misturados assim, os pontos
+## perto das juntas giram em volta delas em vez de encurtar em linha reta.
+static func _dual_quats(bones: Array) -> PackedVector4Array:
+	var out := PackedVector4Array()
 	for b in bones:
 		var t2: Transform2D = b
-		ms.append(Vector4(t2.x.x, t2.y.x, t2.x.y, t2.y.y))
-		ts.append(t2.origin)
-	_sp("bone_m", ms)
-	_sp("bone_t", ts)
+		var a := atan2(t2.x.y, t2.x.x)
+		var c := cos(a * 0.5); var s := sin(a * 0.5)
+		var tx := t2.origin.x; var ty := t2.origin.y
+		out.append(Vector4(c, s, 0.5 * (c * tx + s * ty), 0.5 * (c * ty - s * tx)))
+	return out
 
 
 # ---- personalidade de movimento de cada lutador
@@ -1546,6 +1587,13 @@ func sprite_update(f, dt: float) -> void:
 	_sp("shear", spv.shear * fac)
 	flip_now = f.facing != art_face
 	_sp("flip", 1.0 if flip_now else 0.0)
+	# conferência final: mede o contorno de verdade (já girado e escalado) e sobe o que
+	# ainda estiver abaixo do chão. Deitado nada do corpo entra no chão.
+	if st in ["knockdown", "getup", "defeat"] and f.on_ground() and not hull.is_empty() and absf(rot_deg) > 15.0:
+		var below: float = f.global_position.y + 0.005 - outline_low()
+		if below > 0.0:
+			var ps: float = maxf(body.get_parent().global_transform.basis.y.length(), 0.01)
+			body.position.y += below / ps
 	var al: float = spv.alpha
 	if f.def_t > 0.0 and f.def_type == "phase":
 		al *= 0.45   # intocável: fica meio transparente
@@ -1579,6 +1627,20 @@ func sprite_point(nm: String) -> Vector3:
 		return Vector3.INF
 	var p: Vector2 = pts[nm]
 	return quad.global_transform * Vector3(-p.x if flip_now else p.x, p.y, 0.0)
+
+
+## Altura (no mundo) do ponto mais baixo do contorno do desenho, já com a pose (testes).
+func outline_low() -> float:
+	var lo := INF
+	if quad == null:
+		return lo
+	for hp in hull:
+		var b: int = hp[1]
+		if b < 0 or b >= last_bones.size():
+			continue
+		var p2: Vector2 = (last_bones[b] as Transform2D) * (hp[0] as Vector2)
+		lo = minf(lo, (quad.global_transform * Vector3(-p2.x if flip_now else p2.x, p2.y, 0.0)).y)
+	return lo
 
 
 func body_scale() -> float:

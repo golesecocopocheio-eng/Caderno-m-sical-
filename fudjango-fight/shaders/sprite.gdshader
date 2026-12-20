@@ -5,19 +5,27 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_prepass_alpha;
 
 uniform sampler2D tex : source_color, filter_linear_mipmap;
-uniform sampler2D wtex0 : filter_linear, repeat_disable;   // quadril, tronco, cabeça, braço frente
-uniform sampler2D wtex1 : filter_linear, repeat_disable;   // antebraço frente, braço trás, antebraço trás, coxa frente
-uniform sampler2D wtex2 : filter_linear, repeat_disable;   // canela frente, coxa trás, canela trás, pé frente
-uniform sampler2D wtex3 : filter_linear, repeat_disable;   // pé trás, partes soltas (rabo, saia, acessórios)
+// pesos dos ossos, 3 por imagem (RGB):
+uniform sampler2D wtex0 : filter_linear, repeat_disable;   // quadril, tronco, cabeça
+uniform sampler2D wtex1 : filter_linear, repeat_disable;   // braço frente, antebraço frente, braço trás
+uniform sampler2D wtex2 : filter_linear, repeat_disable;   // antebraço trás, coxa frente, canela frente
+uniform sampler2D wtex3 : filter_linear, repeat_disable;   // coxa trás, canela trás, pé frente
+uniform sampler2D wtex4 : filter_linear, repeat_disable;   // pé trás, partes soltas (rabo, saia, acessórios)
 uniform float rigged = 0.0;
+// peça recortada: pesos próprios (só os ossos da peça), um osso por canal
+uniform float use_lw = 0.0;
+uniform sampler2D lwtex : filter_linear, repeat_disable;
+uniform ivec3 lw_bones = ivec3(0, 0, 0);
 // desenho em camadas: cada peça (braço, perna, rabo, corpo) só obedece aos seus ossos
 uniform vec4 bmask0 = vec4(1.0);
 uniform vec4 bmask1 = vec4(1.0);
 uniform vec4 bmask2 = vec4(1.0);
 uniform vec2 bmask3 = vec2(1.0);
 uniform int main_bone = 1;
-uniform vec4 bone_m[14];     // matriz 2x2 de cada osso (a, b, c, d)
-uniform vec2 bone_t[14];      // translação de cada osso
+// cada osso como "quatérnio duplo" 2D: (cos(ang/2), sin(ang/2), dx, dy).
+// Misturar ossos assim mantém o desenho rígido nas juntas: o joelho, o cotovelo e o
+// quadril dobram sem afinar, sem "cortar" a perna e sem esticar o pé.
+uniform vec4 bone_q[14];
 uniform vec2 size = vec2(1.0, 1.9);
 uniform float flip = 0.0;
 uniform float shear = 0.0;
@@ -30,9 +38,12 @@ uniform float ghost = 0.0;
 uniform float stripes = 0.0;
 uniform vec3 ghost_color : source_color = vec3(1.0, 0.6, 0.2);
 
-vec2 bone(int i, vec2 q) {
-	vec4 m = bone_m[i];
-	return vec2(m.x * q.x + m.y * q.y, m.z * q.x + m.w * q.y) + bone_t[i];
+vec2 dq_apply(vec4 d, vec2 q) {
+	// d já normalizado: rotação (c, s) da metade do ângulo + parte dupla (dx, dy)
+	float c = d.x; float sn = d.y;
+	float co = c * c - sn * sn; float si = 2.0 * c * sn;
+	vec2 t = 2.0 * vec2(c * d.z - sn * d.w, c * d.w + sn * d.z);
+	return vec2(co * q.x - si * q.y, si * q.x + co * q.y) + t;
 }
 
 void vertex() {
@@ -41,21 +52,37 @@ void vertex() {
 	if (flip > 0.5) { uv.x = 1.0 - uv.x; }
 	if (rigged > 0.5) {
 		vec2 q = vec2((uv.x - 0.5) * size.x, (1.0 - uv.y) * size.y);
-		vec4 w0 = textureLod(wtex0, uv, 0.0);
-		vec4 w1 = textureLod(wtex1, uv, 0.0);
-		vec4 w2 = textureLod(wtex2, uv, 0.0);
-		vec2 w3 = textureLod(wtex3, uv, 0.0).rg;
-		w0 *= bmask0; w1 *= bmask1; w2 *= bmask2; w3 *= bmask3;
-		float tot = w0.x + w0.y + w0.z + w0.w + w1.x + w1.y + w1.z + w1.w + w2.x + w2.y + w2.z + w2.w + w3.x + w3.y;
-		vec2 p = vec2(0.0);
-		if (tot < 0.01) {
-			p = bone(main_bone, q);
-		} else {
-			p = (bone(0, q) * w0.x + bone(1, q) * w0.y + bone(2, q) * w0.z + bone(3, q) * w0.w
-				+ bone(4, q) * w1.x + bone(5, q) * w1.y + bone(6, q) * w1.z + bone(7, q) * w1.w
-				+ bone(8, q) * w2.x + bone(9, q) * w2.y + bone(10, q) * w2.z + bone(11, q) * w2.w
-				+ bone(12, q) * w3.x + bone(13, q) * w3.y) / tot;
+		vec3 a0 = textureLod(wtex0, uv, 0.0).rgb;
+		vec3 a1 = textureLod(wtex1, uv, 0.0).rgb;
+		vec3 a2 = textureLod(wtex2, uv, 0.0).rgb;
+		vec3 a3 = textureLod(wtex3, uv, 0.0).rgb;
+		vec2 a4 = textureLod(wtex4, uv, 0.0).rg;
+		float w[14] = float[14](a0.x * bmask0.x, a0.y * bmask0.y, a0.z * bmask0.z, a1.x * bmask0.w,
+			a1.y * bmask1.x, a1.z * bmask1.y, a2.x * bmask1.z, a2.y * bmask1.w,
+			a2.z * bmask2.x, a3.x * bmask2.y, a3.y * bmask2.z, a3.z * bmask2.w,
+			a4.x * bmask3.x, a4.y * bmask3.y);
+		if (use_lw > 0.5) {
+			for (int i = 0; i < 14; i++) { w[i] = 0.0; }
+			vec3 lw = textureLod(lwtex, uv, 0.0).rgb;
+			w[lw_bones.x] += lw.x; w[lw_bones.y] += lw.y; w[lw_bones.z] += lw.z;
 		}
+		float tot = 0.0;
+		vec4 acc = vec4(0.0);
+		for (int i = 0; i < 14; i++) {
+			if (w[i] > 0.0005) {
+				vec4 b = bone_q[i];
+				// mesmo "hemisfério" que o acumulado (senão a mistura dá a volta pelo lado errado)
+				if (tot > 0.0 && dot(acc.xy, b.xy) < 0.0) { b = -b; }
+				acc += b * w[i];
+				tot += w[i];
+			}
+		}
+		vec4 d = bone_q[main_bone];
+		if (tot >= 0.01) {
+			float n = length(acc.xy);
+			d = acc / max(n, 1e-5);
+		}
+		vec2 p = dq_apply(d, q);
 		VERTEX.x = (flip > 0.5) ? -p.x : p.x;
 		VERTEX.y = p.y;
 	}

@@ -12,6 +12,7 @@ var flash: ColorRect
 var fighters := {}
 var done := false
 var shown := -1
+var t0_ms := 0
 
 const LINEUP := ["curumim", "jurema", "gorila", "fujango", "galobravo", "roqueiro", "pantera"]
 # [início, texto, subtítulo]
@@ -49,6 +50,8 @@ func _ready() -> void:
 	var skip := UI.label("toque para pular", 22, Color(1, 1, 1, 0.6)); skip.position = Vector2(get_viewport().get_visible_rect().size.x - 230, get_viewport().get_visible_rect().size.y - 60)
 	layer.add_child(skip)
 	Sfx.play("music_menu", 1.0, 0.7)
+	UI.tap_catcher(layer, _pular)
+	t0_ms = Time.get_ticks_msec()
 
 
 func _fighter(id: String, p: Vector3, face: int) -> Fighter:
@@ -60,7 +63,13 @@ func _fighter(id: String, p: Vector3, face: int) -> Fighter:
 
 
 func _input(e: InputEvent) -> void:
-	if t > 0.5 and ((e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed) or (e is InputEventKey and e.pressed)):
+	if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed) or (e is InputEventKey and e.pressed):
+		_pular()
+
+
+## pula o trailer: conta o tempo de relógio (não o tempo do filme, que anda devagar em celular lento)
+func _pular() -> void:
+	if Time.get_ticks_msec() - t0_ms > 400:
 		_finish()
 
 

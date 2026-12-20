@@ -4,7 +4,7 @@
           3 braço frente, 4 antebraço frente, 5 braço trás, 6 antebraço trás,
           7 coxa frente, 8 canela frente, 9 coxa trás, 10 canela trás
 Saídas em assets/rigs/:
-  <id>_w0..w3.png  pesos (4 canais cada; 13 ossos, + 11 pé frente, 12 pé trás)
+  <id>_w0..w4.png  pesos (RGB, 3 ossos cada; 14 ossos, + 11 pé frente, 12 pé trás, 13 partes soltas)
   <id>.json   juntas (coordenadas normalizadas da imagem, y para baixo)
 Uso: python3 tools/make_rigs.py [ids...]   (sem ids = todos os sprites)
 """
@@ -17,7 +17,7 @@ from scipy import ndimage
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPR = os.path.join(ROOT, "assets", "sprites")
 OUT = os.path.join(ROOT, "assets", "rigs")
-WRES = 128
+WRES = 192
 NAMES = ["hips", "torso", "head", "fua", "ffa", "bua", "bfa", "fth", "fsh", "bth", "bsh", "ffoot", "bfoot", "sec"]
 # juntas manuais (frações da imagem, x da esquerda, y de cima)
 OVERRIDE = {
@@ -85,6 +85,35 @@ OVERRIDE = {
     "ze": {"joints": {'fsh': (0.737, 0.295), 'fel': (0.849, 0.443), 'fhand': (0.801, 0.487), 'bsh': (0.272, 0.295), 'bel': (0.071, 0.387), 'bhand': (0.218, 0.222)}},
     "ratoneon": {"joints": {'fsh': (0.731, 0.314), 'fel': (0.846, 0.479), 'fhand': (0.923, 0.622), 'bsh': (0.327, 0.314), 'bel': (0.231, 0.465), 'bhand': (0.188, 0.615), 'fhip': (0.635, 0.602), 'fknee': (0.76, 0.779), 'fankle': (0.76, 0.943), 'bhip': (0.452, 0.602), 'bknee': (0.433, 0.779), 'bankle': (0.427, 0.943)}},
 }
+
+
+# juntas conferidas à mão, uma por uma, em cima de cada desenho (x, y em frações da imagem)
+# ordem: ombro, cotovelo, mão (frente e trás) e quadril, joelho, tornozelo (frente e trás)
+JUNTAS = {
+    "gorila": {"fsh": (0.72, 0.21), "fel": (0.90, 0.37), "fhand": (0.86, 0.21), "bsh": (0.22, 0.20), "bel": (0.08, 0.38), "bhand": (0.30, 0.29), "fhip": (0.64, 0.56), "fknee": (0.80, 0.71), "fankle": (0.77, 0.86), "bhip": (0.34, 0.56), "bknee": (0.18, 0.72), "bankle": (0.13, 0.86)},
+    "touro": {"fsh": (0.74, 0.27), "fel": (0.85, 0.42), "fhand": (0.88, 0.52), "bsh": (0.30, 0.28), "bel": (0.10, 0.37), "bhand": (0.27, 0.24), "fhip": (0.65, 0.58), "fknee": (0.75, 0.75), "fankle": (0.82, 0.87), "bhip": (0.40, 0.58), "bknee": (0.20, 0.75), "bankle": (0.15, 0.87)},
+    "boto": {"fsh": (0.80, 0.22), "fel": (0.90, 0.33), "fhand": (0.96, 0.23), "bsh": (0.18, 0.23), "bel": (0.08, 0.38), "bhand": (0.33, 0.39), "fhip": (0.65, 0.56), "fknee": (0.73, 0.72), "fankle": (0.75, 0.85), "bhip": (0.35, 0.56), "bknee": (0.28, 0.72), "bankle": (0.17, 0.85)},
+    "carneiro": {"fsh": (0.75, 0.25), "fel": (0.80, 0.42), "fhand": (0.35, 0.36), "bsh": (0.22, 0.25), "bel": (0.17, 0.40), "bhand": (0.62, 0.35), "fhip": (0.62, 0.56), "fknee": (0.65, 0.72), "fankle": (0.70, 0.86), "bhip": (0.38, 0.56), "bknee": (0.30, 0.72), "bankle": (0.20, 0.86)},
+    "cobra": {"fsh": (0.70, 0.26), "fel": (0.85, 0.43), "fhand": (0.95, 0.32), "bsh": (0.30, 0.27), "bel": (0.12, 0.42), "bhand": (0.22, 0.31), "fhip": (0.65, 0.56), "fknee": (0.80, 0.70), "fankle": (0.80, 0.85), "bhip": (0.38, 0.56), "bknee": (0.25, 0.72), "bankle": (0.20, 0.87)},
+    "galobravo": {"fsh": (0.63, 0.30), "fel": (0.84, 0.44), "fhand": (0.76, 0.29), "bsh": (0.25, 0.30), "bel": (0.08, 0.38), "bhand": (0.30, 0.36), "fhip": (0.60, 0.60), "fknee": (0.80, 0.73), "fankle": (0.78, 0.88), "bhip": (0.38, 0.60), "bknee": (0.22, 0.74), "bankle": (0.14, 0.88)},
+    "galoouro": {"fsh": (0.62, 0.28), "fel": (0.85, 0.44), "fhand": (0.78, 0.28), "bsh": (0.25, 0.28), "bel": (0.15, 0.42), "bhand": (0.42, 0.40), "fhip": (0.62, 0.58), "fknee": (0.70, 0.73), "fankle": (0.75, 0.87), "bhip": (0.38, 0.58), "bknee": (0.25, 0.73), "bankle": (0.15, 0.86)},
+    "galoturbo": {"fsh": (0.72, 0.28), "fel": (0.92, 0.43), "fhand": (0.87, 0.33), "bsh": (0.30, 0.27), "bel": (0.10, 0.33), "bhand": (0.15, 0.12), "fhip": (0.62, 0.58), "fknee": (0.68, 0.72), "fankle": (0.75, 0.86), "bhip": (0.38, 0.58), "bknee": (0.30, 0.73), "bankle": (0.25, 0.86)},
+    "gastao": {"fsh": (0.70, 0.24), "fel": (0.86, 0.42), "fhand": (0.82, 0.29), "bsh": (0.18, 0.24), "bel": (0.12, 0.44), "bhand": (0.30, 0.35), "fhip": (0.62, 0.58), "fknee": (0.72, 0.74), "fankle": (0.72, 0.87), "bhip": (0.38, 0.58), "bknee": (0.30, 0.75), "bankle": (0.20, 0.87)},
+    "jacare": {"fsh": (0.72, 0.25), "fel": (0.85, 0.38), "fhand": (0.40, 0.30), "bsh": (0.28, 0.25), "bel": (0.17, 0.38), "bhand": (0.65, 0.30), "fhip": (0.62, 0.58), "fknee": (0.70, 0.75), "fankle": (0.72, 0.87), "bhip": (0.38, 0.58), "bknee": (0.25, 0.75), "bankle": (0.22, 0.87)},
+    "jaguar": {"fsh": (0.75, 0.27), "fel": (0.90, 0.42), "fhand": (0.93, 0.24), "bsh": (0.20, 0.25), "bel": (0.10, 0.38), "bhand": (0.37, 0.34), "fhip": (0.62, 0.58), "fknee": (0.78, 0.73), "fankle": (0.80, 0.87), "bhip": (0.40, 0.58), "bknee": (0.28, 0.73), "bankle": (0.20, 0.87)},
+    "javali": {"fsh": (0.72, 0.24), "fel": (0.90, 0.42), "fhand": (0.82, 0.31), "bsh": (0.18, 0.23), "bel": (0.08, 0.40), "bhand": (0.37, 0.34), "fhip": (0.62, 0.58), "fknee": (0.78, 0.75), "fankle": (0.78, 0.87), "bhip": (0.38, 0.58), "bknee": (0.25, 0.75), "bankle": (0.20, 0.87)},
+    "macaco": {"fsh": (0.27, 0.23), "fel": (0.14, 0.33), "fhand": (0.08, 0.25), "bsh": (0.70, 0.24), "bel": (0.88, 0.43), "bhand": (0.85, 0.33), "fhip": (0.38, 0.58), "fknee": (0.30, 0.74), "fankle": (0.20, 0.87), "bhip": (0.62, 0.58), "bknee": (0.70, 0.74), "bankle": (0.75, 0.86)},
+    "naja": {"fsh": (0.60, 0.30), "fel": (0.78, 0.42), "fhand": (0.78, 0.27), "bsh": (0.27, 0.28), "bel": (0.14, 0.42), "bhand": (0.30, 0.52), "fhip": (0.60, 0.60), "fknee": (0.78, 0.72), "fankle": (0.85, 0.86), "bhip": (0.40, 0.60), "bknee": (0.22, 0.75), "bankle": (0.15, 0.86)},
+    "onca": {"fsh": (0.70, 0.25), "fel": (0.90, 0.42), "fhand": (0.85, 0.30), "bsh": (0.20, 0.27), "bel": (0.10, 0.38), "bhand": (0.37, 0.28), "fhip": (0.65, 0.58), "fknee": (0.80, 0.74), "fankle": (0.82, 0.87), "bhip": (0.40, 0.58), "bknee": (0.25, 0.74), "bankle": (0.15, 0.87)},
+    "pantera": {"fsh": (0.68, 0.26), "fel": (0.85, 0.38), "fhand": (0.80, 0.21), "bsh": (0.38, 0.27), "bel": (0.15, 0.37), "bhand": (0.30, 0.24), "fhip": (0.60, 0.57), "fknee": (0.68, 0.73), "fankle": (0.72, 0.88), "bhip": (0.42, 0.57), "bknee": (0.33, 0.73), "bankle": (0.20, 0.88)},
+    "puma": {"fsh": (0.66, 0.24), "fel": (0.88, 0.32), "fhand": (0.80, 0.20), "bsh": (0.32, 0.24), "bel": (0.10, 0.32), "bhand": (0.15, 0.20), "fhip": (0.62, 0.56), "fknee": (0.75, 0.73), "fankle": (0.82, 0.88), "bhip": (0.38, 0.56), "bknee": (0.30, 0.73), "bankle": (0.28, 0.88)},
+    "raposa": {"fsh": (0.70, 0.23), "fel": (0.90, 0.38), "fhand": (0.80, 0.27), "bsh": (0.25, 0.23), "bel": (0.10, 0.37), "bhand": (0.27, 0.25), "fhip": (0.60, 0.57), "fknee": (0.72, 0.73), "fankle": (0.78, 0.88), "bhip": (0.38, 0.57), "bknee": (0.30, 0.73), "bankle": (0.25, 0.88)},
+    "roqueiro": {"fsh": (0.37, 0.37), "fel": (0.27, 0.45), "fhand": (0.28, 0.30), "bsh": (0.60, 0.32), "bel": (0.83, 0.37), "bhand": (0.85, 0.13), "fhip": (0.42, 0.58), "fknee": (0.35, 0.72), "fankle": (0.25, 0.83), "bhip": (0.58, 0.58), "bknee": (0.68, 0.72), "bankle": (0.75, 0.83)},
+    "tatubala": {"fsh": (0.62, 0.28), "fel": (0.88, 0.40), "fhand": (0.80, 0.25), "bsh": (0.20, 0.27), "bel": (0.12, 0.40), "bhand": (0.30, 0.24), "fhip": (0.60, 0.58), "fknee": (0.72, 0.74), "fankle": (0.80, 0.87), "bhip": (0.40, 0.58), "bknee": (0.25, 0.75), "bankle": (0.15, 0.87)},
+    "tatuferro": {"fsh": (0.60, 0.26), "fel": (0.88, 0.38), "fhand": (0.75, 0.25), "bsh": (0.18, 0.25), "bel": (0.08, 0.38), "bhand": (0.32, 0.28), "fhip": (0.60, 0.58), "fknee": (0.75, 0.72), "fankle": (0.78, 0.87), "bhip": (0.38, 0.58), "bknee": (0.22, 0.73), "bankle": (0.15, 0.87)},
+}
+for _id, _j in JUNTAS.items():
+    OVERRIDE.setdefault(_id, {}).setdefault("joints", {}).update(_j)
 
 
 def seg_dist(xx, yy, p, q):
@@ -158,8 +187,10 @@ def rig(id_, face):
         start = cx + fs * sgn * hw * 0.45
         leg, cen = track_leg(a, side, leg_y0, bot, start)
         legs[name] = leg
-        ky = hip_y + (bot - hip_y) * 0.5
-        ay = bot - (bot - hip_y) * 0.1
+        # joelho um pouco acima do meio; tornozelo no alto do sapato/bota (não na sola),
+        # assim o pé inteiro fica com o osso do pé e a canela não leva a bota esticada
+        ky = hip_y + (bot - hip_y) * 0.46
+        ay = bot - (bot - hip_y) * 0.2
         def cy(y):
             ks = [k for k in cen if abs(k - y) < h * 0.03]
             return float(np.mean([cen[k] for k in ks])) if ks else start
@@ -252,27 +283,77 @@ def rig(id_, face):
                 m[k] = m[k] & ~bx
             m[bone] = m[bone] | bx
     sig = h * 0.025
-    wl = [ndimage.gaussian_filter(m[k].astype(float), sig) for k in NAMES]
-    # pixels sem dono (rabo, saia larga...) seguem o quadril
-    tot = sum(wl)
-    wl[0] = wl[0] + np.where(tot < 0.05, 0.2, 0.0)
+    # cada pixel do desenho tem um dono; o que sobrar (rabo, saia larga...) segue o quadril
+    lab = np.full((H, W), -1, np.int32)
+    for i, k in enumerate(NAMES):
+        lab[m[k] & a & (lab < 0)] = i
+    lab[a & (lab < 0)] = 0
+    # o fundo transparente em volta de cada membro anda junto com o membro mais perto
+    # (antes ficava preso ao quadril e esticava a bota/a mão em "lascas" no chute e no soco)
+    own = lab >= 0
+    _, (iy, ix) = ndimage.distance_transform_edt(~own, return_indices=True)
+    lab = lab[iy, ix]
+    wl = [ndimage.gaussian_filter((lab == i).astype(float), sig) for i in range(len(NAMES))]
     tot = np.maximum(sum(wl), 1e-4)
     wl = [w / tot for w in wl]
     os.makedirs(OUT, exist_ok=True)
-    lay = []
+    # recorte em peças: com contorno manual (polys) ou automático, a partir dos ossos.
+    # Braço = duas peças rígidas (braço e antebraço), como num boneco de recorte: ao esticar
+    # um braço desenhado dobrado nada estica, o antebraço só gira em volta do cotovelo.
+    arms = {k: m[k] & a for k in ("fua", "ffa", "bua", "bfa")}
+    armall = arms["fua"] | arms["ffa"] | arms["bua"] | arms["bfa"]
     if "polys" in o:
-        lay = export_layers(id_, im, o, W, H, h)
+        own = layer_owner(o, a, W, H)
+        left = (own.pop("farm") | own.pop("barm")) & ~armall
+        for k in ("fleg", "bleg", "tail", "body"):
+            own[k] = own[k] & ~armall
+        own["body"] = own["body"] | left
+        own.update(arms)
+        core = cv2.dilate(poly_mask(o["polys"]["body"], W, H).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+        reach = h * 0.05
+    else:
+        own = auto_owner(m, a)
+        # contorno do corpo "fechado": cobre onde o braço passava na frente do peito,
+        # mas não onde o braço estava solto no ar
+        k = max(3, int(h * 0.14)) | 1
+        # braço desenhado na frente da barriga (braços cruzados, punho no peito): o corpo
+        # continua por baixo dele; braço solto para fora do tronco não vira corpo
+        torso_col = (np.abs(xx - cx) < hw * 1.25) & (yy > neck_y) & (yy < hip_y + h * 0.04)
+        core = cv2.morphologyEx((own["body"] | (armall & torso_col)).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))) > 0
+        reach = h * 0.2
+    # o corpo também tem preenchimento por baixo do alto das coxas (não abre buraco na virilha)
+    yy_, xx_ = np.mgrid[0:H, 0:W]
+    legtop = (own["fleg"] | own["bleg"]) & (yy_ < hip_y + h * 0.08)
+    core = core | legtop
     rw = max(8, int(round(WRES * W / H)))
-    for t in range(4):
-        ch = [np.clip(w * 255, 0, 255).astype(np.uint8) for w in wl[t * 4:t * 4 + 4]]
-        while len(ch) < 4: ch.append(np.zeros_like(ch[0]))
-        Image.fromarray(np.dstack(ch), "RGBA").resize((rw, WRES), Image.BILINEAR).save(os.path.join(OUT, "%s_w%d.png" % (id_, t)))
+    lay = export_layers(id_, im, own, core, reach, W, H, h, m, h * 0.012, rw, J, legtop)
+    # 5 imagens RGB (3 ossos cada), sem canal alfa: redimensionar ou comprimir uma imagem
+    # RGBA apaga as cores onde o alfa é zero, e com isso sumiam os pesos de vários ossos.
+    for t in range(5):
+        ch = [cv2.resize(np.clip(w * 255, 0, 255).astype(np.float32), (rw, WRES), interpolation=cv2.INTER_AREA)
+              for w in wl[t * 3:t * 3 + 3]]
+        while len(ch) < 3: ch.append(np.zeros_like(ch[0]))
+        Image.fromarray(np.clip(np.dstack(ch) + 0.5, 0, 255).astype(np.uint8), "RGB").save(os.path.join(OUT, "%s_w%d.png" % (id_, t)))
         open(os.path.join(OUT, "%s_w%d.png.import" % (id_, t)), "w").write(
             '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://assets/rigs/%s_w%d.png"\n\n[params]\n\ncompress/mode=0\nmipmaps/generate=false\nprocess/fix_alpha_border=false\nprocess/premult_alpha=false\n' % (id_, t))
     piv = {k: [float(v[0]) / W, float(v[1]) / H] for k, v in J.items()}
     piv["body_h"] = h / H; piv["bottom"] = bot / H
-    if "polys" in o:
-        piv["layers"] = lay
+    piv["layers"] = lay
+    # contorno de cada peça (pontos do casco convexo + o osso que move cada ponto): o jogo usa
+    # para achar o ponto mais baixo do corpo deitado e não deixar nada entrar no chão
+    hull = []
+    labw = np.argmax(np.stack(wl), 0)
+    for name in own:
+        mk = own[name].astype(np.uint8)
+        if mk.sum() < 20:
+            continue
+        cs, _ = cv2.findContours(mk, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        pts_ = np.vstack([c.reshape(-1, 2) for c in cs])
+        hp = cv2.convexHull(pts_).reshape(-1, 2)
+        step = max(1, len(hp) // 18)
+        for x, y in hp[::step]:
+            hull.append([round(float(x) / W, 4), round(float(y) / H, 4), int(labw[y, x])])
+    piv["hull"] = hull
     json.dump(piv, open(os.path.join(OUT, id_ + ".json"), "w"), indent=1)
     for old in (id_ + "_w0.png",):
         pass
@@ -280,8 +361,10 @@ def rig(id_, face):
 
 
 # camadas, de trás para a frente, e os ossos que cada uma usa (índices de NAMES)
-LAYERS = [("barm", [5, 6], 5), ("tail", [13], 13), ("bleg", [9, 10, 12], 9), ("body", [0, 1, 2], 0),
-          ("fleg", [7, 8, 11], 7), ("farm", [3, 4], 3)]
+# o braço de trás fica atrás do corpo, mas o antebraço/punho de trás fica na frente
+# (nas guardas de luta os dois punhos ficam na frente do peito)
+LAYERS = [("bua", [5], 5), ("tail", [13], 13), ("bleg", [9, 10, 12], 9), ("body", [0, 1, 2], 0),
+          ("fleg", [7, 8, 11], 7), ("bfa", [6], 6), ("fua", [3], 3), ("ffa", [4], 4)]
 # quem fica com o pixel quando dois recortes se sobrepõem
 LAYER_PRIO = ["farm", "barm", "tail", "body", "fleg", "bleg"]
 
@@ -335,11 +418,44 @@ def poly_masks(o, a, J, W, H, h, neck_y, hip_y):
     return m, J
 
 
-def export_layers(id_, im, o, W, H, h):
+def auto_owner(m, a):
+    """Peças a partir das máscaras dos ossos (lutadores sem contorno manual)."""
+    own = {"fua": m["fua"] & a, "ffa": m["ffa"] & a, "bua": m["bua"] & a, "bfa": m["bfa"] & a,
+           "fleg": (m["fth"] | m["fsh"] | m["ffoot"]) & a, "bleg": (m["bth"] | m["bsh"] | m["bfoot"]) & a,
+           "tail": m["sec"] & a}
+    taken = np.zeros_like(a)
+    for k in ("ffa", "fua", "bfa", "bua", "fleg", "bleg", "tail"):
+        own[k] = own[k] & ~taken; taken |= own[k]
+    own["body"] = a & ~taken
+    return own
+
+
+def layer_weights(own_mk, bones, m, sig, rw):
+    """Pesos só com os ossos da própria peça (RGB): cada ponto da peça, e o fundo em volta
+    dela, segue o osso da peça mais perto. Assim a borda nunca fica presa a um osso de
+    outra peça (era isso que esticava a borda do braço em leque no soco)."""
+    H, W = own_mk.shape
+    lab = np.full((H, W), -1, np.int32)
+    for j, b in enumerate(bones):
+        lab[own_mk & m[NAMES[b]] & (lab < 0)] = j
+    if (lab >= 0).sum() == 0:
+        lab[own_mk] = 0
+    known = lab >= 0
+    _, (iy, ix) = ndimage.distance_transform_edt(~known, return_indices=True)
+    lab = lab[iy, ix]
+    ch = []
+    for j in range(3):
+        w = ndimage.gaussian_filter((lab == j).astype(float), sig) if j < len(bones) else np.zeros((H, W))
+        ch.append(w)
+    tot = np.maximum(sum(ch), 1e-4)
+    ch = [cv2.resize((c / tot * 255).astype(np.float32), (rw, WRES), interpolation=cv2.INTER_AREA) for c in ch]
+    return Image.fromarray(np.clip(np.dstack(ch) + 0.5, 0, 255).astype(np.uint8), "RGB")
+
+
+def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None):
     """Uma imagem por peça. O corpo ganha um preenchimento por baixo dos membros."""
     arr = np.array(im)
     a = arr[..., 3] > 60
-    own = layer_owner(o, a, W, H)
     out = []
     for name, bones, main in LAYERS:
         mk = own[name]
@@ -347,27 +463,63 @@ def export_layers(id_, im, o, W, H, h):
             continue   # peça que este lutador não tem (ex.: rabo)
         if name == "body":
             # pinta (inpaint) o que estava escondido atrás dos braços, pernas e rabo, perto do corpo
-            reach = int(h * 0.05)
+            reach = int(reach)
             dist = cv2.distanceTransform((~mk).astype(np.uint8), cv2.DIST_L2, 5)
             # só dentro do contorno do corpo (não cria mancha onde o braço estava no ar)
-            core = cv2.dilate(poly_mask(o["polys"]["body"], W, H).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
-            fill = a & ~mk & (dist <= reach) & core
+            # nunca pinta por cima do braço de trás (ele fica atrás do corpo e apareceria borrado)
+            fill = a & ~mk & (dist <= reach) & core & ~own.get("bua", np.zeros_like(mk))
             hole = fill.astype(np.uint8) * 255
             rgb = cv2.inpaint(np.ascontiguousarray(arr[..., :3]), hole, 9, cv2.INPAINT_TELEA)
             layer = arr.copy()
-            layer[..., :3] = np.where(fill[..., None], rgb, arr[..., :3])
+            # no alto das coxas fica o próprio desenho da calça (não a mancha do preenchimento)
+            paint = fill & ~legtop if legtop is not None else fill
+            layer[..., :3] = np.where(paint[..., None], rgb, arr[..., :3])
             # o preenchimento some aos poucos na borda (não vira um recorte duro)
             fa = np.clip((reach - dist) / (reach * 0.35), 0, 1)
             alpha = np.where(mk, arr[..., 3] / 255.0, np.where(fill, fa, 0.0))
+        elif name in ("fua", "bua"):
+            # braço: pinta por baixo de onde o antebraço passava por cima dele
+            sib = own[name[0] + "fa"]
+            ra = int(h * 0.045)
+            dist = cv2.distanceTransform((~mk).astype(np.uint8), cv2.DIST_L2, 5)
+            kk = max(3, int(h * 0.08)) | 1
+            hull = cv2.morphologyEx(mk.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kk, kk))) > 0
+            fill = sib & (dist <= ra) & hull
+            layer = arr.copy()
+            if fill.any():
+                rgb = cv2.inpaint(np.ascontiguousarray(arr[..., :3]), fill.astype(np.uint8) * 255, 7, cv2.INPAINT_TELEA)
+                layer[..., :3] = np.where(fill[..., None], rgb, arr[..., :3])
+            fa = np.clip((ra - dist) / (ra * 0.4), 0, 1)
+            soft = cv2.GaussianBlur(cv2.dilate(mk.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
+            alpha = np.where(fill, fa, soft) * arr[..., 3] / 255.0
+        elif name in ("ffa", "bfa"):
+            # antebraço por cima, com uma "tampa" redonda no cotovelo que esconde a emenda
+            ex, ey = J[name[0] + "el"]
+            yy, xx = np.mgrid[0:H, 0:W]
+            cap = own[name[0] + "ua"] & (np.hypot(xx - ex, yy - ey) < h * 0.035)
+            mk2 = mk | cap
+            layer = arr.copy()
+            soft = cv2.GaussianBlur(cv2.dilate(mk2.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
+            alpha = soft * arr[..., 3] / 255.0
+            mk = mk2
         else:
             layer = arr.copy()
             soft = cv2.GaussianBlur(cv2.dilate(mk.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
             alpha = soft * arr[..., 3] / 255.0
         layer[..., 3] = np.clip(alpha * 255, 0, 255).astype(np.uint8)
+        # fora da peça a cor não importa (o Godot recalcula a borda ao importar): zerar deixa o arquivo leve
+        layer[..., :3][layer[..., 3] == 0] = 0
         # cor nas bordas transparentes = cor vizinha (sem halo escuro no filtro linear)
         fn = "%s_L%s.png" % (id_, name)
         Image.fromarray(layer, "RGBA").save(os.path.join(OUT, fn))
-        out.append({"name": name, "tex": fn, "bones": bones, "main": main})
+        imp = os.path.join(OUT, fn + ".import")
+        if not os.path.exists(imp):
+            open(imp, "w").write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://assets/rigs/%s"\n\n[params]\n\ncompress/mode=0\nmipmaps/generate=false\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\n' % fn)
+        wfn = "%s_L%s_w.png" % (id_, name)
+        layer_weights(mk, bones, m, sig, rw).save(os.path.join(OUT, wfn))
+        wimp = os.path.join(OUT, wfn + ".import")
+        open(wimp, "w").write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://assets/rigs/%s"\n\n[params]\n\ncompress/mode=0\nmipmaps/generate=false\nprocess/fix_alpha_border=false\nprocess/premult_alpha=false\n' % wfn)
+        out.append({"name": name, "tex": fn, "wtex": wfn, "bones": bones, "main": main})
     return out
 
 

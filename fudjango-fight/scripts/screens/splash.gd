@@ -10,6 +10,8 @@ const SLOT := 4.2   # segundos por cenário
 var args := {}
 var t := 0.0
 var ready_to_go := false
+var saiu := false
+var t0_ms := 0
 var root: Control
 var bg_a: Control      # cenário atual (fundo + meio)
 var bg_b: Control      # próximo cenário (aparece por cima)
@@ -75,7 +77,8 @@ func _ready() -> void:
 	tw.tween_property(blink, "modulate:a", 1.0, 0.3)
 	Sfx.music("music_title")
 	_next_slot()
-	get_tree().create_timer(0.9).timeout.connect(func(): ready_to_go = true)
+	UI.tap_catcher(root, _comecar)
+	t0_ms = Time.get_ticks_msec()
 
 
 ## camada de cenário: fundo pintado + construções, um pouco maior que a tela para a câmera passear
@@ -162,9 +165,16 @@ func _process(delta: float) -> void:
 
 
 func _input(e: InputEvent) -> void:
-	if not ready_to_go:
-		return
 	if (e is InputEventScreenTouch and e.pressed) or (e is InputEventKey and e.pressed) or (e is InputEventMouseButton and e.pressed):
-		ready_to_go = false
-		Sfx.play("click")
-		Game.goto("menu" if Game.progress.get("trailer_seen", false) else "trailer")
+		_comecar()
+
+
+## toque em qualquer lugar (vale depois de meio segundo de relógio de verdade,
+## mesmo que o celular esteja lento carregando as imagens)
+func _comecar() -> void:
+	if saiu or Time.get_ticks_msec() - t0_ms < 500:
+		return
+	saiu = true
+	ready_to_go = true
+	Sfx.play("click")
+	Game.goto("menu" if Game.progress.get("trailer_seen", false) else "trailer")

@@ -36,6 +36,7 @@ func _ready() -> void:
 	v.add_child(text)
 	hint = UI.label("toque para continuar ▶", 18, Color(1, 0.85, 0.5)); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(hint)
+	UI.tap_catcher(root, _avancar)
 	var skip := UI.button("Pular", 18, 120)
 	skip.position = Vector2(16, 16)
 	skip.pressed.connect(_finish)
@@ -57,14 +58,21 @@ func _process(delta: float) -> void:
 	hint.modulate.a = 0.5 + sin(t * 4) * 0.5
 
 
-func _unhandled_input(e: InputEvent) -> void:
-	if (e is InputEventScreenTouch and e.pressed) or (e is InputEventKey and e.pressed and not e.echo):
-		Sfx.play("click")
-		if text.visible_ratio < 1.0:
-			text.visible_ratio = 1.0
-		else:
-			idx += 1
-			_show_line()
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo:
+		_avancar()
+
+
+## toque em qualquer lugar da tela (menos no botão Pular) avança o texto
+func _avancar() -> void:
+	if done:
+		return
+	Sfx.play("click")
+	if text.visible_ratio < 1.0:
+		text.visible_ratio = 1.0
+	else:
+		idx += 1
+		_show_line()
 
 
 var done := false

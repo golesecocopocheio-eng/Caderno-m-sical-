@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão 4.4.0 (código de versão 33). Pacote Android: `com.clandestino.fujangofight`
+Versão 4.5.0 (código de versão 34). Pacote Android: `com.clandestino.fujangofight`
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -28,7 +28,10 @@ por isso o APK tem a permissão de rede além da de vibração.
 1. Arte de corpo inteiro com fundo transparente em `assets/sprites/<id>.png` (altura 760 px) e retrato 256×256 em `assets/img/portrait_<id>.png`.
 2. Copie um arquivo de `scripts/lutadores/` para `<id>.gd` e ajuste a ficha, o estilo, o poder, a postura e o kit.
 3. Acrescente o id em `ROSTER`, `OPPONENTS` e `ARQ` de `scripts/elenco.gd`.
-4. Gere o esqueleto: `python3 tools/make_rigs.py <id>` (juntas manuais em `OVERRIDE`, dentro do script).
+4. Marque as juntas (ombro, cotovelo, mão, quadril, joelho, tornozelo, frente e trás) em `JUNTAS`, dentro de
+   `tools/make_rigs.py`, e gere o esqueleto: `python3 tools/make_rigs.py <id>`. O script recorta o desenho em
+   peças (braço, antebraço, pernas, corpo, rabo), pinta o corpo por baixo dos membros e grava os pesos em
+   imagens RGB (sem canal alfa: alfa zerado apagava os pesos).
 5. Rode o teste: `godot --headless --path . --fixed-fps 60 tools/testes/_poderes.tscn -- --so=<id>`.
 
 ## Testes
@@ -39,6 +42,10 @@ por isso o APK tem a permissão de rede além da de vibração.
 - `tools/testes/_joystick.tscn` (com tela): arrasta o dedo no direcional e aperta os botões; confere andar, recuar,
   agachar, pular e golpes (`JOY_RESULT`).
 - `tools/testes/_chao.tscn`: lutas IA x IA medindo se alguma parte do corpo passa para baixo do chão (`CHAO_RESULT`).
+- `tools/testes/_corpo.tscn` (com tela, `--write-movie`): cada lutador em 7 poses lado a lado (parado, andando,
+  soco forte, chute alto, chute baixo, combo, defesa) para conferir braços, pernas e corpo. `CHARS=a,b` escolhe quem.
+- `tools/testes/_toque_inicio.tscn` e `_toque_historia.tscn` (com tela): tocam na tela inicial, no trailer e na
+  narração da história e conferem se avança (`TOQUE_RESULT`, `HIST_RESULT`).
 - Outras cenas de conferência visual: `_animsheet`, `_queda`, `_andar`, `_linha`, `_demo_poderes`, `_vitrine_poderes`.
 
 ## Controles (tela de toque)

@@ -61,6 +61,23 @@ static func panel(bg := Color(0.12, 0.06, 0.02, 0.88), border := ORANGE) -> Pane
 	return p
 
 
+## Área invisível do tamanho da tela que responde a um toque em qualquer lugar.
+## Usada nas telas de "toque para continuar": funciona com dedo, mouse e caneta.
+static func tap_catcher(parent: Node, cb: Callable) -> Button:
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	b.mouse_filter = Control.MOUSE_FILTER_STOP
+	var vazio := StyleBoxEmpty.new()
+	for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		b.add_theme_stylebox_override(st, vazio)
+	full_rect(b)
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+
 static func full_rect(c: Control) -> void:
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	c.offset_left = 0; c.offset_top = 0; c.offset_right = 0; c.offset_bottom = 0

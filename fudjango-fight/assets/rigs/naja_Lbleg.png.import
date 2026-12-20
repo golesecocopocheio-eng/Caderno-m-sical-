@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4fyg5f15rj0k"
-path="res://.godot/imported/naja_Lbleg.png-92bc81f85cc726850829026e65c2bf5a.ctex"
+path.s3tc="res://.godot/imported/naja_Lbleg.png-92bc81f85cc726850829026e65c2bf5a.s3tc.ctex"
+path.etc2="res://.godot/imported/naja_Lbleg.png-92bc81f85cc726850829026e65c2bf5a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/rigs/naja_Lbleg.png"
-dest_files=["res://.godot/imported/naja_Lbleg.png-92bc81f85cc726850829026e65c2bf5a.ctex"]
+dest_files=["res://.godot/imported/naja_Lbleg.png-92bc81f85cc726850829026e65c2bf5a.s3tc.ctex", "res://.godot/imported/naja_Lbleg.png-92bc81f85cc726850829026e65c2bf5a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -23,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

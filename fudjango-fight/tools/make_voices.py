@@ -16,25 +16,25 @@ LUT = os.path.join(ROOT, "scripts", "lutadores")
 
 # voz, tom (1.0 = normal; <1 mais grave), velocidade (palavras/min), frase de vitória, golpe
 VOZ = {
-    "alexandre": ("br1", 0.98, 150, "Calma, calma! O grande aqui sou eu!", "Saúde!"),
+    "alexandre": ("br1", 0.98, 150, "Calma, calma! O grande aqui sou eu!", "Alô, garotinho!"),
     "barolo":    ("br3", 0.92, 160, "Punk não morre! Vai uma macarronada?", "Diocan! Diocan!"),
     "boto":      ("br1", 0.95, 150, "Aqui é Bahia, meu rei!", "Splash!"),
     "carneiro":  ("br3", 0.97, 130, "Paz e amor, irmão. Mas pancada também!", "Mééé!"),
     "cobra":     ("br1", 0.90, 140, "Ssssó maisss uma vítima!", "Ssss!"),
-    "curumim":   ("br3", 1.12, 165, "A floresta canta pra mim!", "Iá!"),
-    "fujango":   ("br3", 1.08, 165, "Miau! Volte quando aprender a brigar, visse?", "Miau!"),
+    "curumim":   ("br3", 1.12, 165, "A floresta canta pra mim!", "Oxe! Axé!"),
+    "fujango":   ("br3", 1.08, 165, "Miau! Volte quando aprender a brigar, visse?", "Gato sou eu!"),
     "galobravo": ("br1", 1.05, 160, "Cocoricó! O mestre venceu!", "Cocó!"),
     "galoouro":  ("br3", 1.02, 155, "Ouro puro, campeão!", "Fogo!"),
     "galoturbo": ("br3", 1.10, 180, "Turbo, turbo, turbo! Ninguém me pega!", "Vrum!"),
-    "gastao":    ("br3", 1.12, 175, "Rápido demais pra tu, hein?", "Hehe!"),
+    "gastao":    ("br3", 1.12, 175, "Rápido demais pra tu, hein?", "Arriba, muchacho!"),
     "gorila":    ("br1", 0.78, 130, "Aqui no morro quem manda sou eu!", "Uuh!"),
     "jacare":    ("br1", 0.80, 120, "Calma... eu tenho todo o tempo do mundo.", "Nhac!"),
     "jaguar":    ("br1", 0.86, 145, "O rei da selva sou eu!", "Grrr!"),
     "javali":    ("br1", 0.82, 150, "Sai da frente que eu passo por cima!", "Ronc!"),
     "jurema":    ("br4", 1.05, 160, "Dança comigo da próxima vez, meu bem!", "Olé!"),
-    "leo":       ("br3", 0.95, 155, "A alcateia nunca perde!", "Auuu!"),
+    "leo":       ("br3", 0.95, 155, "A alcateia nunca perde!", "Auuuuuuuuuuu!"),
     "macaco":    ("br3", 1.15, 175, "Zoeira total! Hahaha!", "Hihi!"),
-    "mathias":   ("br1", 0.96, 140, "Mais uma obra assinada por Mathias!", "Pinta!"),
+    "mathias":   ("br1", 0.96, 140, "Mais uma obra assinada por Mathias!", "Aí, brow!"),
     "naja":      ("br4", 0.92, 140, "Ssssinta o veneno!", "Ssss!"),
     "onca":      ("br4", 0.90, 150, "Rainha da selva, querido!", "Grrr!"),
     "pantera":   ("br4", 1.05, 160, "Linda e perigosa!", "Rá!"),
@@ -50,7 +50,22 @@ VOZ = {
 
 
 # grito de golpe com outra voz (o Barolo é italiano: "Diocan!" com sotaque italiano)
-VOZ_GOLPE = {"barolo": "it3"}
+VOZ_GOLPE = {"barolo": "it3", "gastao": "es2"}
+
+# frase de entrada (apresentação antes da luta): o bordão de cada um
+ENTRADA = {
+    "alexandre": "ChatGPT! Alô, garotinho!", "barolo": "Diocan! Chegou o Barolo!", "boto": "Chegou o boto da Bahia!",
+    "carneiro": "Paz, amor e pancada!", "cobra": "Ssssente o olhar da cobra!", "curumim": "Oxe! Axé!",
+    "fujango": "Gato sou eu!", "galobravo": "Cocoricó! Bora lutar!", "galoouro": "Brilha, galo de ouro!",
+    "galoturbo": "Turbo ligado!", "gastao": "Arriba, muchacho!", "gorila": "Uh uh! O morro chegou!",
+    "jacare": "Calma... vem cá.", "jaguar": "O rei chegou!", "javali": "Sai da frente!",
+    "jurema": "Vem dançar comigo, meu bem!", "leo": "Auuuuuuuuuuu!", "macaco": "Hihi! Bora zoar!",
+    "mathias": "Aí, brow!", "naja": "Ssssinta o veneno!", "onca": "A rainha chegou!",
+    "pantera": "Linda e perigosa!", "puma": "A caçada começou!", "raposa": "Esperta demais pra você!",
+    "ratoneon": "Liga o neon!", "roqueiro": "Rock and roll, bebê!", "tatubala": "Rolando pra cima de você!",
+    "tatuferro": "Casco de aço, parceiro!", "touro": "Olé! Vem, toureiro!", "ze": "Bora trabalhar!",
+}
+VOZ_ENTRADA = {"barolo": "it3", "gastao": "es2"}
 
 
 def kit_names(id_):
@@ -67,7 +82,7 @@ def fatal_name(id_):
     return m.group(1) if m else ""
 
 
-def say(text, voice, tom, wpm, dst, grito=True):
+def say(text, voice, tom, wpm, dst, grito=True, uivo=False):
     with tempfile.TemporaryDirectory() as td:
         raw = os.path.join(td, "r.wav")
         subprocess.run(["espeak-ng", "-v", "mb-" + voice, "-s", str(wpm), "-p", "50", "-a", "180", text, "-w", raw],
@@ -76,6 +91,8 @@ def say(text, voice, tom, wpm, dst, grito=True):
         filt = ["asetrate=%d" % int(sr * tom), "aresample=22050", "atempo=%.3f" % (1.0 / tom),
                 "highpass=f=90", "acompressor=threshold=0.1:ratio=6:attack=5:release=80",
                 "aecho=0.8:0.5:40|80:0.25|0.12" if grito else "anull",
+                # uivo do lobo: tom sobe e desce devagar (vibrato) e eco longo de noite
+                "vibrato=f=5:d=0.35,aecho=0.8:0.7:300|600:0.4|0.2" if uivo else "anull",
                 "volume=2.2" if grito else "volume=1.6", "alimiter=limit=0.95"]
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", ",".join(filt),
                         "-ac", "1", "-c:a", "libvorbis", "-q:a", "3", dst], check=True)
@@ -87,13 +104,16 @@ def main(ids):
         voice, tom, wpm, vit, golpe = VOZ[id_]
         sig, ult = kit_names(id_)
         fat = fatal_name(id_)
-        linhas = {"especial": sig + "!", "ult": ult + "!", "vitoria": vit, "golpe": golpe}
+        linhas = {"especial": sig + "!", "ult": ult + "!", "vitoria": vit, "golpe": golpe, "entrada": ENTRADA.get(id_, "")}
         voz_golpe = VOZ_GOLPE.get(id_, voice)
         if fat:
             linhas["fatal"] = fat + "!"
         for tipo, txt in linhas.items():
             if txt.strip("!"):
-                say(txt, voz_golpe if tipo == "golpe" else voice, tom, wpm, os.path.join(OUT, "%s_%s.ogg" % (id_, tipo)), grito=tipo != "vitoria")
+                v = voz_golpe if tipo == "golpe" else (VOZ_ENTRADA.get(id_, voice) if tipo == "entrada" else voice)
+                uivo = id_ == "leo" and tipo in ("golpe", "entrada")
+                say(txt, v, tom, 70 if uivo else wpm, os.path.join(OUT, "%s_%s.ogg" % (id_, tipo)),
+                    grito=tipo != "vitoria", uivo=uivo)
         print(id_, "ok")
 
 

@@ -499,28 +499,56 @@ func _separate() -> void:
 			else: p1.pos.x = p2.pos.x - s * min_d
 
 
+const BORDOES := {
+	"alexandre": "ChatGPT! Alô, garotinho!", "barolo": "Diocan! Chegou o Barolo!", "boto": "Chegou o boto da Bahia!",
+	"carneiro": "Paz, amor e pancada!", "cobra": "Sssente o olhar da cobra!", "curumim": "Oxe! Axé!",
+	"fujango": "Gato sou eu!", "galobravo": "Cocoricó! Bora lutar!", "galoouro": "Brilha, galo de ouro!",
+	"galoturbo": "Turbo ligado!", "gastao": "¡Arriba, muchacho!", "gorila": "Uh uh! O morro chegou!",
+	"jacare": "Calma... vem cá.", "jaguar": "O rei chegou!", "javali": "Sai da frente!",
+	"jurema": "Vem dançar comigo, meu bem!", "leo": "Auuuuuuuu!", "macaco": "Hihi! Bora zoar!",
+	"mathias": "Aí, brow!", "naja": "Sssinta o veneno!", "onca": "A rainha chegou!",
+	"pantera": "Linda e perigosa!", "puma": "A caçada começou!", "raposa": "Esperta demais pra você!",
+	"ratoneon": "Liga o neon!", "roqueiro": "Rock and roll, bebê!", "tatubala": "Rolando pra cima de você!",
+	"tatuferro": "Casco de aço, parceiro!", "touro": "Olé! Vem, toureiro!", "ze": "Bora trabalhar!",
+}
+
+
 func _present_card(f: Fighter, left: bool) -> void:
 	# cartão com nome, título e estilo do lutador (apresentação)
 	if card: card.queue_free()
 	card = Control.new(); layer.add_child(card)
 	var vp := get_viewport().get_visible_rect().size
-	var w := 620.0
-	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.72); bg.size = Vector2(w, 190)
+	var w := 800.0
+	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.72); bg.size = Vector2(w, 240)
 	card.add_child(bg)
-	var bar := ColorRect.new(); bar.color = f.data.color; bar.size = Vector2(12, 190)
+	var bar := ColorRect.new(); bar.color = f.data.color; bar.size = Vector2(12, 240)
 	bar.position = Vector2(0 if left else w - 12, 0); card.add_child(bar)
 	var nm := UI.label(f.data.name, 66, f.data.color.lightened(0.35), true, 10)
 	nm.position = Vector2(34, 6); card.add_child(nm)
 	var tt := UI.label(f.data.title, 30, UI.CREAM); tt.position = Vector2(38, 92); card.add_child(tt)
 	var cdt := CombatData.get_for(f.char_id)
 	var st := UI.label("Lutador %s" % String(cdt.label).to_lower(), 24, Color(0.75, 0.95, 1.0)); st.position = Vector2(38, 136); card.add_child(st)
-	var y := vp.y - 250
+	var y := vp.y - 300
 	var x0 := -w - 40.0 if left else vp.x + 40.0
 	var x1 := 40.0 if left else vp.x - w - 40.0
 	card.position = Vector2(x0, y)
+	# retrato do lutador no cartão e o bordão dele escrito
+	var pt := "res://assets/img/portrait_%s.png" % f.char_id
+	if ResourceLoader.exists(pt):
+		var tr := TextureRect.new(); tr.texture = load(pt)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.size = Vector2(190, 190); tr.position = Vector2(w - 202 if left else 12, 0)
+		card.add_child(tr)
+		nm.position.x = 34 if left else 214; tt.position.x = 38 if left else 218; st.position.x = 38 if left else 218
+	var frase := UI.label("\"" + String(BORDOES.get(f.char_id, "")) + "\"", 26, Color(1.0, 0.85, 0.35), true, 6)
+	frase.position = Vector2(30, 196); card.add_child(frase)
 	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(card, "position:x", x1, 0.45)
 	Sfx.play(f.data.get("voice", "meow"), 1.0, 0.6)
+	# o lutador faz a pose dele e fala o bordão
+	f.set_state("victory")
+	get_tree().create_timer(0.25).timeout.connect(func(): Sfx.voice(f.char_id, "entrada"))
+	_power_burst(Vector3(f.pos.x, 1.2, 0.3), ClanSuperPowerSystem.color(f.char_id), "ring", 1.6, f.facing)
 
 
 func _phase_logic(dt: float) -> void:
@@ -533,8 +561,11 @@ func _phase_logic(dt: float) -> void:
 				card_for = 1; _present_card(p1, true); Sfx.play("whoosh", 0.9, 0.6)
 			if card_for == 1 and phase_t > 1.9:
 				card_for = 2; _present_card(p2, false); Sfx.play("whoosh", 0.9, 0.6)
+			if card_for == 2 and phase_t > 3.0:
+				card_for = 3
+				_announce("VS", "", Color(1.0, 0.82, 0.25)); _screen_flash(0.3); Sfx.play("thunder", 1.2, 0.7)
 			var skip := phase_t > 0.4 and (Input.is_anything_pressed() or touch.held.size() > 0)
-			if phase_t > 3.7 or skip:
+			if phase_t > 4.2 or skip:
 				if card:
 					var c := card; card = null
 					var tw := create_tween(); tw.tween_property(c, "modulate:a", 0.0, 0.25); tw.tween_callback(c.queue_free)
@@ -596,6 +627,7 @@ func _phase_logic(dt: float) -> void:
 				_show_result()
 
 
+const BORDAO := ["alexandre", "curumim", "mathias", "gastao", "leo", "fujango"]
 var fatal_w := -1          # quem venceu a luta e pode dar o fatality
 var fatal_started := false
 
@@ -729,7 +761,8 @@ func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dicti
 				cam_punch = maxf(cam_punch, 0.18)
 			# grito ao acertar: nos golpes fortes; o Barolo grita "Diocan!" em quase toda pancada
 			if not sim_mode and not atk.has("kind"):
-				var chance := 0.7 if attacker.char_id == "barolo" else (0.45 if heavy else 0.0)
+				# bordões: esses lutadores falam a frase deles em boa parte das pancadas
+				var chance := 0.7 if attacker.char_id == "barolo" else (0.5 if attacker.char_id in BORDAO else (0.45 if heavy else 0.0))
 				if randf() < chance:
 					Sfx.voice(attacker.char_id, "golpe", 0.9)
 			Sfx.play(String(atk.get("sound", "punch")))

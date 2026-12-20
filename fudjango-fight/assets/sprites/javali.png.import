@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1kkck5dsfdwc"
-path="res://.godot/imported/javali.png-6b8ba26d34cfa2c49ac621c2b78e1a33.ctex"
+path.s3tc="res://.godot/imported/javali.png-6b8ba26d34cfa2c49ac621c2b78e1a33.s3tc.ctex"
+path.etc2="res://.godot/imported/javali.png-6b8ba26d34cfa2c49ac621c2b78e1a33.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/javali.png"
-dest_files=["res://.godot/imported/javali.png-6b8ba26d34cfa2c49ac621c2b78e1a33.ctex"]
+dest_files=["res://.godot/imported/javali.png-6b8ba26d34cfa2c49ac621c2b78e1a33.s3tc.ctex", "res://.godot/imported/javali.png-6b8ba26d34cfa2c49ac621c2b78e1a33.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

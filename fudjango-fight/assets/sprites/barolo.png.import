@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://rn7df81pke4j"
-path="res://.godot/imported/barolo.png-41c93b5df03c7d3cc1c15a7907885efb.ctex"
+path.s3tc="res://.godot/imported/barolo.png-41c93b5df03c7d3cc1c15a7907885efb.s3tc.ctex"
+path.etc2="res://.godot/imported/barolo.png-41c93b5df03c7d3cc1c15a7907885efb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/barolo.png"
-dest_files=["res://.godot/imported/barolo.png-41c93b5df03c7d3cc1c15a7907885efb.ctex"]
+dest_files=["res://.godot/imported/barolo.png-41c93b5df03c7d3cc1c15a7907885efb.s3tc.ctex", "res://.godot/imported/barolo.png-41c93b5df03c7d3cc1c15a7907885efb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

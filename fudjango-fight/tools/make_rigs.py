@@ -566,8 +566,9 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
         fn = "%s_L%s.png" % (id_, name)
         Image.fromarray(layer, "RGBA").save(os.path.join(OUT, fn))
         imp = os.path.join(OUT, fn + ".import")
-        if not os.path.exists(imp):
-            open(imp, "w").write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://assets/rigs/%s"\n\n[params]\n\ncompress/mode=0\nmipmaps/generate=false\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\n' % fn)
+        # peça: compressão de vídeo (ETC2/ASTC no celular, 4x menos memória) e mipmaps
+        if True:
+            open(imp, "w").write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://assets/rigs/%s"\n\n[params]\n\ncompress/mode=2\nmipmaps/generate=true\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\n' % fn)
         wfn = "%s_L%s_w.png" % (id_, name)
         layer_weights(mk, bones, m, sig, rw).save(os.path.join(OUT, wfn))
         wimp = os.path.join(OUT, wfn + ".import")

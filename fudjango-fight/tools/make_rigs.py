@@ -42,22 +42,14 @@ OVERRIDE = {
                              (36, 40), (33, 20)],
                     "bleg": [(58, 56), (67, 57), (77, 60), (85, 66), (89, 73), (90, 80), (87, 84), (87, 88), (100, 93), (100, 100),
                              (76, 100), (76, 90), (77, 85), (74, 82), (69, 78), (62, 72), (56, 66)]}},
-    "alexandre": {"neck": 0.15, "shoulder": 0.19, "hip": 0.47,
-                  "joints": {"fsh": (0.32, 0.20), "fel": (0.24, 0.27), "fhand": (0.12, 0.27),
-                             "bsh": (0.72, 0.20), "bel": (0.88, 0.35), "bhand": (0.87, 0.26),
-                             "fhip": (0.40, 0.50), "fknee": (0.33, 0.72), "fankle": (0.27, 0.90),
-                             "bhip": (0.66, 0.50), "bknee": (0.72, 0.72), "bankle": (0.72, 0.90)},
-                  # garrafa na mão de trás (vai junto com o antebraço)
-                  "attach": {"bfa": [(0.78, 0.14, 0.99, 0.34)]},
-                  "polys": {
-                      "farm": [(20, 15), (35, 14), (38, 19), (37, 27), (31, 31), (26, 34), (18, 34), (8, 32), (0, 28), (0, 24),
-                               (6, 23), (11, 16), (15, 17), (17, 21)],
-                      "barm": [(81, 14), (93, 14), (99, 26), (99, 38), (88, 40), (83, 37), (82, 30)],
-                      "body": [(20, 0), (82, 0), (82, 14), (82, 46), (95, 50), (95, 57), (14, 57), (17, 46), (26, 40), (24, 30), (20, 16)],
-                      "fleg": [(14, 57), (50, 57), (50, 64), (46, 70), (40, 71), (37, 80), (33, 89), (36, 94), (36, 100), (4, 100),
-                               (6, 94), (15, 89), (21, 80), (24, 71), (14, 66)],
-                      "bleg": [(52, 57), (96, 57), (96, 70), (80, 71), (79, 80), (76, 89), (86, 90), (100, 95), (100, 100), (58, 100),
-                               (59, 94), (63, 89), (64, 80), (62, 71), (52, 68)]}},
+    # desenho novo (dez/2026): sem contorno manual, peças automáticas a partir das juntas
+    "alexandre": {"neck": 0.15, "shoulder": 0.20, "hip": 0.50,
+                  "joints": {"fsh": (0.65, 0.20), "fel": (0.76, 0.27), "fhand": (0.90, 0.22),
+                             "bsh": (0.25, 0.22), "bel": (0.10, 0.33), "bhand": (0.20, 0.25),
+                             "fhip": (0.60, 0.50), "fknee": (0.68, 0.72), "fankle": (0.72, 0.91),
+                             "bhip": (0.40, 0.50), "bknee": (0.32, 0.72), "bankle": (0.20, 0.91)},
+                  # garrafa na mão de trás; garrafas nos bolsos ficam no quadril
+                  "attach": {"bfa": [(0.08, 0.04, 0.30, 0.31)], "hips": [(0.06, 0.48, 0.22, 0.59), (0.53, 0.46, 0.68, 0.56)]}},
     "barolo": {"neck": 0.31, "shoulder": 0.33, "hip": 0.54, "joints": {"fsh": (0.36, 0.31), "fel": (0.27, 0.36), "fhand": (0.21, 0.43),
                           "bsh": (0.66, 0.32), "bel": (0.74, 0.42), "bhand": (0.84, 0.43),
                           "fhip": (0.45, 0.57), "fknee": (0.36, 0.72), "fankle": (0.27, 0.88),
@@ -102,21 +94,24 @@ JUNTAS = {
     "galobravo": {"fsh": (0.63, 0.30), "fel": (0.84, 0.44), "fhand": (0.76, 0.29), "bsh": (0.25, 0.30), "bel": (0.08, 0.38), "bhand": (0.30, 0.36), "fhip": (0.60, 0.60), "fknee": (0.80, 0.73), "fankle": (0.78, 0.88), "bhip": (0.38, 0.60), "bknee": (0.22, 0.74), "bankle": (0.14, 0.88)},
     "galoouro": {'fsh': (0.564, 0.28), 'fel': (0.773, 0.44), 'fhand': (0.709, 0.28), 'bsh': (0.227, 0.28), 'bel': (0.136, 0.42), 'bhand': (0.382, 0.4), 'fhip': (0.564, 0.58), 'fknee': (0.636, 0.73), 'fankle': (0.682, 0.87), 'bhip': (0.345, 0.58), 'bknee': (0.227, 0.73), 'bankle': (0.136, 0.86)},
     "galoturbo": {"fsh": (0.72, 0.28), "fel": (0.92, 0.43), "fhand": (0.87, 0.33), "bsh": (0.30, 0.27), "bel": (0.10, 0.33), "bhand": (0.15, 0.12), "fhip": (0.62, 0.58), "fknee": (0.68, 0.72), "fankle": (0.75, 0.86), "bhip": (0.38, 0.58), "bknee": (0.30, 0.73), "bankle": (0.25, 0.86)},
-    "gastao": {'fsh': (0.754, 0.32), 'fel': (0.902, 0.46), 'fhand': (0.86, 0.31), 'bsh': (0.286, 0.3), 'bel': (0.237, 0.45), 'bhand': (0.45, 0.35), 'fhip': (0.688, 0.6), 'fknee': (0.819, 0.75), 'fankle': (0.795, 0.9), 'bhip': (0.466, 0.6), 'bknee': (0.31, 0.76), 'bankle': (0.15, 0.89)},
+    "gastao": {'fsh': (0.68, 0.3), 'fel': (0.82, 0.43), 'fhand': (0.72, 0.27), 'bsh': (0.36, 0.3), 'bel': (0.2, 0.42), 'bhand': (0.41, 0.27), 'fhip': (0.6, 0.55), 'fknee': (0.72, 0.68), 'fankle': (0.73, 0.86), 'bhip': (0.42, 0.55), 'bknee': (0.27, 0.72), 'bankle': (0.14, 0.87), "rabo_na_perna": True},
     "jacare": {"fsh": (0.72, 0.25), "fel": (0.85, 0.38), "fhand": (0.40, 0.30), "bsh": (0.28, 0.25), "bel": (0.17, 0.38), "bhand": (0.65, 0.30), "fhip": (0.62, 0.58), "fknee": (0.70, 0.75), "fankle": (0.72, 0.87), "bhip": (0.38, 0.58), "bknee": (0.25, 0.75), "bankle": (0.22, 0.87)},
-    "jaguar": {'fsh': (0.696, 0.25), 'fel': (0.786, 0.38), 'fhand': (0.545, 0.34), 'bsh': (0.179, 0.25), 'bel': (0.089, 0.38), 'bhand': (0.33, 0.34), 'fhip': (0.554, 0.58), 'fknee': (0.696, 0.73), 'fankle': (0.714, 0.87), 'bhip': (0.357, 0.58), 'bknee': (0.25, 0.73), 'bankle': (0.179, 0.87)},
+    "jaguar": {'fsh': (0.62, 0.27), 'fel': (0.82, 0.42), 'fhand': (0.72, 0.24), 'bsh': (0.38, 0.16), 'bel': (0.13, 0.32), 'bhand': (0.38, 0.26), 'fhip': (0.6, 0.55), 'fknee': (0.76, 0.72), 'fankle': (0.82, 0.86), 'bhip': (0.42, 0.55), 'bknee': (0.27, 0.72), 'bankle': (0.18, 0.86)},
     "javali": {"fsh": (0.72, 0.24), "fel": (0.90, 0.42), "fhand": (0.82, 0.31), "bsh": (0.18, 0.23), "bel": (0.08, 0.40), "bhand": (0.37, 0.34), "fhip": (0.62, 0.58), "fknee": (0.78, 0.75), "fankle": (0.78, 0.87), "bhip": (0.38, 0.58), "bknee": (0.25, 0.75), "bankle": (0.20, 0.87)},
     "macaco": {"fsh": (0.27, 0.23), "fel": (0.14, 0.33), "fhand": (0.08, 0.25), "bsh": (0.70, 0.24), "bel": (0.88, 0.43), "bhand": (0.85, 0.33), "fhip": (0.38, 0.58), "fknee": (0.30, 0.74), "fankle": (0.20, 0.87), "bhip": (0.62, 0.58), "bknee": (0.70, 0.74), "bankle": (0.75, 0.86)},
-    "naja": {"fsh": (0.60, 0.30), "fel": (0.78, 0.42), "fhand": (0.78, 0.27), "bsh": (0.27, 0.28), "bel": (0.14, 0.42), "bhand": (0.30, 0.52), "fhip": (0.60, 0.60), "fknee": (0.78, 0.72), "fankle": (0.85, 0.86), "bhip": (0.40, 0.60), "bknee": (0.22, 0.75), "bankle": (0.15, 0.86)},
+    "naja": {'fsh': (0.7, 0.3), 'fel': (0.87, 0.42), 'fhand': (0.85, 0.27), 'bsh': (0.38, 0.25), 'bel': (0.28, 0.3), 'bhand': (0.18, 0.25), 'fhip': (0.6, 0.57), 'fknee': (0.78, 0.7), 'fankle': (0.83, 0.86), 'bhip': (0.4, 0.57), 'bknee': (0.25, 0.72), 'bankle': (0.15, 0.85)},
     "onca": {"fsh": (0.70, 0.25), "fel": (0.90, 0.42), "fhand": (0.85, 0.30), "bsh": (0.20, 0.27), "bel": (0.10, 0.38), "bhand": (0.37, 0.28), "fhip": (0.65, 0.58), "fknee": (0.80, 0.74), "fankle": (0.82, 0.87), "bhip": (0.40, 0.58), "bknee": (0.25, 0.74), "bankle": (0.15, 0.87)},
     "pantera": {"fsh": (0.68, 0.26), "fel": (0.85, 0.38), "fhand": (0.80, 0.21), "bsh": (0.38, 0.27), "bel": (0.15, 0.37), "bhand": (0.30, 0.24), "fhip": (0.60, 0.57), "fknee": (0.68, 0.73), "fankle": (0.72, 0.88), "bhip": (0.42, 0.57), "bknee": (0.33, 0.73), "bankle": (0.20, 0.88)},
-    "puma": {"fsh": (0.66, 0.24), "fel": (0.88, 0.32), "fhand": (0.80, 0.20), "bsh": (0.32, 0.24), "bel": (0.10, 0.32), "bhand": (0.15, 0.20), "fhip": (0.62, 0.56), "fknee": (0.75, 0.73), "fankle": (0.82, 0.88), "bhip": (0.38, 0.56), "bknee": (0.30, 0.73), "bankle": (0.28, 0.88)},
+    "puma": {'fsh': (0.68, 0.26), 'fel': (0.86, 0.4), 'fhand': (0.77, 0.22), 'bsh': (0.34, 0.27), 'bel': (0.22, 0.37), 'bhand': (0.36, 0.2), 'fhip': (0.6, 0.55), 'fknee': (0.75, 0.72), 'fankle': (0.78, 0.88), 'bhip': (0.38, 0.55), 'bknee': (0.25, 0.72), 'bankle': (0.13, 0.89)},
     "raposa": {"fsh": (0.70, 0.23), "fel": (0.90, 0.38), "fhand": (0.80, 0.27), "bsh": (0.25, 0.23), "bel": (0.10, 0.37), "bhand": (0.27, 0.25), "fhip": (0.60, 0.57), "fknee": (0.72, 0.73), "fankle": (0.78, 0.88), "bhip": (0.38, 0.57), "bknee": (0.30, 0.73), "bankle": (0.25, 0.88)},
     "roqueiro": {"fsh": (0.37, 0.37), "fel": (0.27, 0.45), "fhand": (0.28, 0.30), "bsh": (0.60, 0.32), "bel": (0.83, 0.37), "bhand": (0.85, 0.13), "fhip": (0.42, 0.58), "fknee": (0.35, 0.72), "fankle": (0.25, 0.83), "bhip": (0.58, 0.58), "bknee": (0.68, 0.72), "bankle": (0.75, 0.83)},
     "tatubala": {"fsh": (0.62, 0.28), "fel": (0.88, 0.40), "fhand": (0.80, 0.25), "bsh": (0.20, 0.27), "bel": (0.12, 0.40), "bhand": (0.30, 0.24), "fhip": (0.60, 0.58), "fknee": (0.72, 0.74), "fankle": (0.80, 0.87), "bhip": (0.40, 0.58), "bknee": (0.25, 0.75), "bankle": (0.15, 0.87)},
     "tatuferro": {"fsh": (0.60, 0.26), "fel": (0.88, 0.38), "fhand": (0.75, 0.25), "bsh": (0.18, 0.25), "bel": (0.08, 0.38), "bhand": (0.32, 0.28), "fhip": (0.60, 0.58), "fknee": (0.75, 0.72), "fankle": (0.78, 0.87), "bhip": (0.38, 0.58), "bknee": (0.22, 0.73), "bankle": (0.15, 0.87)},
 }
 for _id, _j in JUNTAS.items():
+    _j = dict(_j)
+    if _j.pop("rabo_na_perna", False):
+        OVERRIDE.setdefault(_id, {})["rabo_na_perna"] = True
     OVERRIDE.setdefault(_id, {}).setdefault("joints", {}).update(_j)
 
 
@@ -305,6 +300,11 @@ def rig(id_, face):
             for k in NAMES:
                 m[k] = m[k] & ~bx
             m[bone] = m[bone] | bx
+    # rabo que nasce por trás da perna de trás (o desenho mostra ele em pedaços dos dois
+    # lados da perna): anda junto com a coxa de trás, senão os pedaços se soltam
+    rabo = m["sec"].copy()
+    if o.get("rabo_na_perna"):
+        m["bth"] = m["bth"] | m["sec"]; m["sec"] = np.zeros_like(m["sec"])
     sig = h * 0.025
     # cada pixel do desenho tem um dono; o que sobrar (rabo, saia larga...) segue o quadril
     lab = np.full((H, W), -1, np.int32)
@@ -346,8 +346,8 @@ def rig(id_, face):
         reach = h * 0.2
     # o corpo também tem preenchimento por baixo do alto das coxas (não abre buraco na virilha)
     yy_, xx_ = np.mgrid[0:H, 0:W]
-    legtop = (own["fleg"] | own["bleg"]) & (yy_ < hip_y + h * 0.08)
-    core = core | legtop
+    legtop = (own["fleg"] | own["bleg"]) & (yy_ < hip_y + h * 0.08) & ~rabo
+    core = (core | legtop) & ~rabo   # o corpo nunca pinta uma cópia do rabo
     rw = max(8, int(round(WRES * W / H)))
     lay = export_layers(id_, im, own, core, reach, W, H, h, m, h * 0.012, rw, J, legtop)
     # 5 imagens RGB (3 ossos cada), sem canal alfa: redimensionar ou comprimir uma imagem

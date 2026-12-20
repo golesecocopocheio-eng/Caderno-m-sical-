@@ -7,7 +7,7 @@ const INFO := {
 	"name": "ALEXANDRE",
 	"title": "O Grande entre os Grandes",
 	"height": 1.85,
-	"face": -1,
+	"face": 1,
 	"bio": "Homem maduro de cabelão grisalho jogado para trás, camisa preta aberta, bermuda cargo com garrafas nos bolsos, colar e pulseiras. Carismático, provocador e engraçado: luta sorrindo e sempre tem uma piada pronta.",
 	"style": "Briga de boteco com charme: socos curtos, agarrões, garrafada e a energia dourada do CHATGPT.",
 	"color": Color(1.0, 0.78, 0.2),

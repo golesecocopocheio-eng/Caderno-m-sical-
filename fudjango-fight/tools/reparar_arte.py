@@ -93,8 +93,7 @@ def gastao():
 SOBRAS = {
     "cobra": [(0.92, 0.0, 1.0, 0.47)],                 # punho azul de outro lutador
     "galoturbo": [(0.0, 0.86, 0.10, 1.0)],            # sapato de outro lutador
-    "onca": [(0.60, 0.80, 0.93, 1.0, "claro")],
-    "naja": [(0.12, 0.78, 0.38, 1.0, "claro"), (0.0, 0.50, 0.12, 0.66, "claro"), (0.0, 0.50, 0.42, 1.0, "nevoa")],   # névoa branca        # pedaço de fundo entre as pernas
+    "onca": [(0.60, 0.80, 0.93, 1.0, "claro")],        # pedaço de fundo entre as pernas
 }
 
 
@@ -187,23 +186,17 @@ def sapato_espelhado(id_, caixa_origem, base_origem, base_destino, apagar=(), pa
 
 
 REFAZER = {
-    # perna esquerda saía pela borda: canela e sapato refeitos espelhando a perna direita
-    "gastao": lambda: (gastao(), sapato_espelhado("gastao", (0.45, 0.80, 1.0, 1.0), (0.72, 0.80), (0.03, 0.80),
-                                                  pad_esq=0.22)),
     # ponta do sapato direito saía pela borda
     "galoouro": lambda: sapato_espelhado("galoouro", (0.0, 0.83, 0.33, 1.0), (0.12, 0.84), (0.93, 0.84),
                                          pad_dir=0.10),
     # braço direito saía da imagem: refeito espelhando o esquerdo
     "boto": lambda: braco_espelhado("boto", (0.18, 0.23), (0.80, 0.22), [(0.92, 0.0, 1.0, 0.42)], 0.12),
-    "jaguar": lambda: braco_espelhado("jaguar", (0.20, 0.25), (0.78, 0.25), [(0.93, 0.0, 1.0, 0.45)], 0.12),
-    # pedaço da perna direita (entre a calça e o tênis) faltando: tênis de cano alto refeito
-    "puma": lambda: sapato_espelhado("puma", (0.03, 0.82, 0.40, 1.0), (0.22, 0.98), (0.79, 0.95),
-                                     apagar=[(0.55, 0.81, 1.0, 1.0)]),
 }
 
 
 if __name__ == "__main__":
-    for f in (sys.argv[1:] or ["ze"] + list(SOBRAS) + list(REFAZER)):
+    # Zé, Gastão, Jaguar, Puma, Naja e Alexandre ganharam desenho novo (dez/2026): não precisam mais de conserto
+    for f in (sys.argv[1:] or list(SOBRAS) + list(REFAZER)):
         if f in SOBRAS:
             limpar(f)
         elif f in REFAZER:

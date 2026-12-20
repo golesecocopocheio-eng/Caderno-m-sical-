@@ -74,13 +74,13 @@ OVERRIDE = {
                        "bsh": (0.75, 0.27), "bel": (0.88, 0.42), "bhand": (0.88, 0.28),
                        "fhip": (0.42, 0.56), "fknee": (0.30, 0.70), "fankle": (0.17, 0.86),
                        "bhip": (0.68, 0.56), "bknee": (0.88, 0.66), "bankle": (0.82, 0.86)},
-            "attach": {"hips": [(0.41, 0.62, 0.58, 0.95)]}},
+            "attach": {"hips": [(0.41, 0.62, 0.58, 0.95, "vermelho")]}},
     "mathias": {"neck": 0.18, "shoulder": 0.24, "hip": 0.52, "joints": {"fsh": (0.45, 0.24), "fel": (0.35, 0.31), "fhand": (0.27, 0.40),
                            "bsh": (0.73, 0.25), "bel": (0.80, 0.38), "bhand": (0.88, 0.48),
                            "fhip": (0.45, 0.55), "fknee": (0.33, 0.75), "fankle": (0.25, 0.88),
                            "bhip": (0.66, 0.55), "bknee": (0.80, 0.70), "bankle": (0.78, 0.88)},
                 # pincel na mão da frente, paleta na mão de trás
-                "attach": {"ffa": [(0.0, 0.42, 0.22, 0.68), (0.17, 0.40, 0.27, 0.47)], "bfa": [(0.77, 0.34, 1.0, 0.53)], "hips": [(0.53, 0.47, 0.66, 0.90)]}},
+                "attach": {"ffa": [(0.0, 0.42, 0.22, 0.68), (0.17, 0.40, 0.27, 0.47)], "bfa": [(0.77, 0.34, 1.0, 0.53)], "hips": [(0.53, 0.47, 0.66, 0.90, "vermelho")]}},
     "jurema": {"joints": {'fsh': (0.644, 0.296), 'fel': (0.798, 0.395), 'fhand': (0.74, 0.224), 'bsh': (0.269, 0.29), 'bel': (0.221, 0.395), 'bhand': (0.26, 0.501), 'fhip': (0.635, 0.599), 'fknee': (0.692, 0.771), 'fankle': (0.788, 0.922), 'bhip': (0.365, 0.599), 'bknee': (0.337, 0.777), 'bankle': (0.25, 0.938)}},
     "ze": {"joints": {'fsh': (0.737, 0.295), 'fel': (0.849, 0.443), 'fhand': (0.801, 0.487), 'bsh': (0.272, 0.295), 'bel': (0.071, 0.387), 'bhand': (0.218, 0.222)}},
     "ratoneon": {"joints": {'fsh': (0.731, 0.314), 'fel': (0.846, 0.479), 'fhand': (0.923, 0.622), 'bsh': (0.327, 0.314), 'bel': (0.231, 0.465), 'bhand': (0.188, 0.615), 'fhip': (0.635, 0.602), 'fknee': (0.76, 0.779), 'fankle': (0.76, 0.943), 'bhip': (0.452, 0.602), 'bknee': (0.433, 0.779), 'bankle': (0.427, 0.943)}},
@@ -277,8 +277,17 @@ def rig(id_, face):
         m, J = poly_masks(o, a, J, W, H, h, neck_y, hip_y)
     # objetos presos a um osso (armas, instrumentos): caixas em frações da imagem
     for bone, boxes in o.get("attach", {}).items():
-        for (x0, y0, x1, y1) in boxes:
+        for box in boxes:
+            x0, y0, x1, y1 = box[:4]
             bx = a & (xx >= x0 * W) & (xx <= x1 * W) & (yy >= y0 * H) & (yy <= y1 * H)
+            if len(box) > 4 and box[4] == "vermelho":
+                # só o pano vermelho dentro da caixa (a perna que passa atrás continua sendo perna)
+                rgb = np.array(im)[..., :3].astype(int)
+                red = bx & (rgb[..., 0] > 70) & (rgb[..., 0] > rgb[..., 1] * 1.5) & (rgb[..., 0] > rgb[..., 2] * 1.5)
+                red = ndimage.binary_opening(red, iterations=1)
+                # o pano inteiro, com as dobras escuras: fecha buracos e pega a borda
+                red = ndimage.binary_fill_holes(ndimage.binary_closing(red, iterations=3))
+                bx = bx & ndimage.binary_dilation(red, iterations=2)
             for k in NAMES:
                 m[k] = m[k] & ~bx
             m[bone] = m[bone] | bx

@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0erf0d72hmqh"
+uid="uid://d00dtag430702"
 path.s3tc="res://.godot/imported/naja_Lfua.png-741ac8d7f7e81fd5a1003ec25808f8d5.s3tc.ctex"
 path.etc2="res://.godot/imported/naja_Lfua.png-741ac8d7f7e81fd5a1003ec25808f8d5.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1k2akv86us5d"
+uid="uid://ppxgxdrtp1fp"
 path.s3tc="res://.godot/imported/alexandre_Lbfa.png-6a969bbeadbd85a38fcab936a119e15b.s3tc.ctex"
 path.etc2="res://.godot/imported/alexandre_Lbfa.png-6a969bbeadbd85a38fcab936a119e15b.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

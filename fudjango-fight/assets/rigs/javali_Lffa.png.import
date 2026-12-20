@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwwx6adheru0u"
+uid="uid://dkeu6mbpiw21g"
 path.s3tc="res://.godot/imported/javali_Lffa.png-10364a9d727ca032b11a4d5d3a433586.s3tc.ctex"
 path.etc2="res://.godot/imported/javali_Lffa.png-10364a9d727ca032b11a4d5d3a433586.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

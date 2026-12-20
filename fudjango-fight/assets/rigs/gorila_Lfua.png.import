@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bttu4gpht4lx4"
+uid="uid://cn3a1q8rkk7cl"
 path.s3tc="res://.godot/imported/gorila_Lfua.png-78cf6db1dacf6c899f2c4997c580a1a7.s3tc.ctex"
 path.etc2="res://.godot/imported/gorila_Lfua.png-78cf6db1dacf6c899f2c4997c580a1a7.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

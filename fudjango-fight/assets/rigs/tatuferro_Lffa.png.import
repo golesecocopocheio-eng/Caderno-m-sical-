@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cayehwh4kjhl4"
+uid="uid://bili1n3k6h8by"
 path.s3tc="res://.godot/imported/tatuferro_Lffa.png-4c9501a7e7ded923a9c877ceba9062fd.s3tc.ctex"
 path.etc2="res://.godot/imported/tatuferro_Lffa.png-4c9501a7e7ded923a9c877ceba9062fd.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

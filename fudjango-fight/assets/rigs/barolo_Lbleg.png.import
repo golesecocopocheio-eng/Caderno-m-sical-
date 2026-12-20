@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4u0irdykdhgb"
+uid="uid://bcji5b46aipod"
 path.s3tc="res://.godot/imported/barolo_Lbleg.png-28439dbbfe75da1f54fa05c410bc8db8.s3tc.ctex"
 path.etc2="res://.godot/imported/barolo_Lbleg.png-28439dbbfe75da1f54fa05c410bc8db8.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

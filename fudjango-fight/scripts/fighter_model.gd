@@ -175,6 +175,8 @@ func _build_layers(layers: Array, id: String) -> void:
 			continue
 		var mat: ShaderMaterial = smat.duplicate()
 		mat.set_shader_parameter("tex", load(tp))
+		var cr: Array = L.get("crop", [0, 0, 1, 1])
+		mat.set_shader_parameter("crop", Vector4(float(cr[0]), float(cr[1]), float(cr[2]), float(cr[3])))
 		var on := []
 		on.resize(14); on.fill(0.0)
 		for b in L["bones"]:

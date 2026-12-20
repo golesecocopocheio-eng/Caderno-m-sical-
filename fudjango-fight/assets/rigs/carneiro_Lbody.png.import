@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqbs7hmfbgn1e"
+uid="uid://c8jbb3ggj7v1g"
 path.s3tc="res://.godot/imported/carneiro_Lbody.png-7ba72f37b412c9980bf5de8779699668.s3tc.ctex"
 path.etc2="res://.godot/imported/carneiro_Lbody.png-7ba72f37b412c9980bf5de8779699668.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

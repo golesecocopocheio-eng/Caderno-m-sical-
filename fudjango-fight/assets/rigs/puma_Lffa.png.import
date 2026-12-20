@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcp5nnkhud4ou"
+uid="uid://dqryhba84iqp2"
 path.s3tc="res://.godot/imported/puma_Lffa.png-8ed7e2068dcf8b73f2d9a329705fdd48.s3tc.ctex"
 path.etc2="res://.godot/imported/puma_Lffa.png-8ed7e2068dcf8b73f2d9a329705fdd48.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

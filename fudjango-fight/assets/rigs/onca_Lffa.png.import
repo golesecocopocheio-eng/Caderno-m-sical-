@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cyc837ul76fwc"
+uid="uid://del63387n7kxh"
 path.s3tc="res://.godot/imported/onca_Lffa.png-9ca86ade4c7b2d6f8bda21cebc018721.s3tc.ctex"
 path.etc2="res://.godot/imported/onca_Lffa.png-9ca86ade4c7b2d6f8bda21cebc018721.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

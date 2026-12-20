@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bujdgfcjow52y"
+uid="uid://b23dwtrqo8ljt"
 path.s3tc="res://.godot/imported/galoturbo_Lbfa.png-0372c06f50b75fd833669c20a4018c4a.s3tc.ctex"
 path.etc2="res://.godot/imported/galoturbo_Lbfa.png-0372c06f50b75fd833669c20a4018c4a.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

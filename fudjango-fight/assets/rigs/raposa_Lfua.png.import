@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://co6tvpm0f4gqy"
+uid="uid://chlvv05owjpo6"
 path.s3tc="res://.godot/imported/raposa_Lfua.png-66d958b948f539fd2e6f4561303e4e8d.s3tc.ctex"
 path.etc2="res://.godot/imported/raposa_Lfua.png-66d958b948f539fd2e6f4561303e4e8d.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

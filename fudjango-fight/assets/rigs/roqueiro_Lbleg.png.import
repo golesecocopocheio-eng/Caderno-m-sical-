@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2g4mixi234b0"
+uid="uid://bvjq1glfeddd8"
 path.s3tc="res://.godot/imported/roqueiro_Lbleg.png-a5cd735cd4d445ab4778e4b09b8e6a9d.s3tc.ctex"
 path.etc2="res://.godot/imported/roqueiro_Lbleg.png-a5cd735cd4d445ab4778e4b09b8e6a9d.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

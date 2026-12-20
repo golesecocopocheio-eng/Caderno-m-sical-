@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dc8p8gyx7a22i"
+uid="uid://b4va2ycdcc0i7"
 path.s3tc="res://.godot/imported/galobravo_Lbleg.png-e5880bb3fbdd3adc2fa98f80fdccd13c.s3tc.ctex"
 path.etc2="res://.godot/imported/galobravo_Lbleg.png-e5880bb3fbdd3adc2fa98f80fdccd13c.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

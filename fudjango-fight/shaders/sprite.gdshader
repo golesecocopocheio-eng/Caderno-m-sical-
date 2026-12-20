@@ -5,6 +5,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_prepass_alpha;
 
 uniform sampler2D tex : source_color, filter_linear_mipmap;
+// peça recortada: a imagem cobre só este retângulo do desenho inteiro (x, y, largura, altura)
+uniform vec4 crop = vec4(0.0, 0.0, 1.0, 1.0);
 // pesos dos ossos, 3 por imagem (RGB):
 uniform sampler2D wtex0 : filter_linear, repeat_disable;   // quadril, tronco, cabeça
 uniform sampler2D wtex1 : filter_linear, repeat_disable;   // braço frente, antebraço frente, braço trás
@@ -99,7 +101,9 @@ vec3 rgb2hsv(vec3 c) {
 }
 
 void fragment() {
-	vec4 c = texture(tex, UV);
+	vec2 cuv = (UV - crop.xy) / crop.zw;
+	vec4 c = texture(tex, cuv);
+	if (cuv.x < 0.0 || cuv.y < 0.0 || cuv.x > 1.0 || cuv.y > 1.0) { c.a = 0.0; }
 	vec3 base = c.rgb;
 	if (stripes > 0.001) {
 		vec3 h = rgb2hsv(base);

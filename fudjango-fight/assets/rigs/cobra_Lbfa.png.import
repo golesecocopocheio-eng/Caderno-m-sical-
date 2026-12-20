@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkq0ep20xpfdl"
+uid="uid://bp6uawyx4ty1h"
 path.s3tc="res://.godot/imported/cobra_Lbfa.png-d2cf52ea30a392dd164894aa0d95d929.s3tc.ctex"
 path.etc2="res://.godot/imported/cobra_Lbfa.png-d2cf52ea30a392dd164894aa0d95d929.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

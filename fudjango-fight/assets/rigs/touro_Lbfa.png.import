@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://e73c8j2h7irb"
+uid="uid://hoxjhgpskhmt"
 path.s3tc="res://.godot/imported/touro_Lbfa.png-f874a516d66a2098717ba7526c59c626.s3tc.ctex"
 path.etc2="res://.godot/imported/touro_Lbfa.png-f874a516d66a2098717ba7526c59c626.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

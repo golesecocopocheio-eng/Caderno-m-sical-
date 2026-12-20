@@ -564,16 +564,26 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
         layer[..., :3][layer[..., 3] == 0] = 0
         # cor nas bordas transparentes = cor vizinha (sem halo escuro no filtro linear)
         fn = "%s_L%s.png" % (id_, name)
-        Image.fromarray(layer, "RGBA").save(os.path.join(OUT, fn))
+        # só o retângulo onde a peça existe (o resto era transparente): arquivo e memória menores
+        vis = layer[..., 3] > 0
+        crop = [0.0, 0.0, 1.0, 1.0]
+        if vis.any():
+            ys_ = np.where(vis.any(1))[0]; xs_ = np.where(vis.any(0))[0]
+            pad = 4
+            cy0, cy1 = max(0, ys_[0] - pad), min(H, ys_[-1] + pad + 1)
+            cx0, cx1 = max(0, xs_[0] - pad), min(W, xs_[-1] + pad + 1)
+            layer = layer[cy0:cy1, cx0:cx1]
+            crop = [round(cx0 / W, 6), round(cy0 / H, 6), round((cx1 - cx0) / W, 6), round((cy1 - cy0) / H, 6)]
+        Image.fromarray(np.ascontiguousarray(layer), "RGBA").save(os.path.join(OUT, fn))
         imp = os.path.join(OUT, fn + ".import")
         # peça: compressão de vídeo (ETC2/ASTC no celular, 4x menos memória) e mipmaps
         if True:
-            open(imp, "w").write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://assets/rigs/%s"\n\n[params]\n\ncompress/mode=2\nmipmaps/generate=true\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\n' % fn)
+            open(imp, "w").write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://assets/rigs/%s"\n\n[params]\n\ncompress/mode=2\nmipmaps/generate=false\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\n' % fn)
         wfn = "%s_L%s_w.png" % (id_, name)
         layer_weights(mk, bones, m, sig, rw).save(os.path.join(OUT, wfn))
         wimp = os.path.join(OUT, wfn + ".import")
         open(wimp, "w").write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://assets/rigs/%s"\n\n[params]\n\ncompress/mode=0\nmipmaps/generate=false\nprocess/fix_alpha_border=false\nprocess/premult_alpha=false\n' % wfn)
-        out.append({"name": name, "tex": fn, "wtex": wfn, "bones": bones, "main": main})
+        out.append({"name": name, "tex": fn, "wtex": wfn, "bones": bones, "main": main, "crop": crop})
     return out
 
 

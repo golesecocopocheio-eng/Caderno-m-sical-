@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hdjr8eoqm0if"
+uid="uid://4mmfhejv8rx2"
 path.s3tc="res://.godot/imported/pantera_Lfua.png-14ca29fc5305bc977c54860423523e7f.s3tc.ctex"
 path.etc2="res://.godot/imported/pantera_Lfua.png-14ca29fc5305bc977c54860423523e7f.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

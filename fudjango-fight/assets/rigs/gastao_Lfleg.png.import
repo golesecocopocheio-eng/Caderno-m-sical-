@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1bujh2pcsc0m"
+uid="uid://dlfw8g8ino5qm"
 path.s3tc="res://.godot/imported/gastao_Lfleg.png-8b6e6b0cde6da1b733b6e36b7e361608.s3tc.ctex"
 path.etc2="res://.godot/imported/gastao_Lfleg.png-8b6e6b0cde6da1b733b6e36b7e361608.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

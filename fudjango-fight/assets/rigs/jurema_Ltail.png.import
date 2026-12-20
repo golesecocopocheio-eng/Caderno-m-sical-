@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dc08gns7bld0k"
+uid="uid://bohi8pryc45ge"
 path.s3tc="res://.godot/imported/jurema_Ltail.png-7df8ed31019ddb974e59b0f74afbfe6b.s3tc.ctex"
 path.etc2="res://.godot/imported/jurema_Ltail.png-7df8ed31019ddb974e59b0f74afbfe6b.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

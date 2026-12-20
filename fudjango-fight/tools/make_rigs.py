@@ -100,9 +100,9 @@ JUNTAS = {
     "carneiro": {"fsh": (0.75, 0.25), "fel": (0.80, 0.42), "fhand": (0.35, 0.36), "bsh": (0.22, 0.25), "bel": (0.17, 0.40), "bhand": (0.62, 0.35), "fhip": (0.62, 0.56), "fknee": (0.65, 0.72), "fankle": (0.70, 0.86), "bhip": (0.38, 0.56), "bknee": (0.30, 0.72), "bankle": (0.20, 0.86)},
     "cobra": {"fsh": (0.70, 0.26), "fel": (0.86, 0.44), "fhand": (0.85, 0.35), "bsh": (0.30, 0.27), "bel": (0.12, 0.42), "bhand": (0.22, 0.31), "fhip": (0.65, 0.56), "fknee": (0.80, 0.70), "fankle": (0.80, 0.85), "bhip": (0.38, 0.56), "bknee": (0.25, 0.72), "bankle": (0.20, 0.87)},
     "galobravo": {"fsh": (0.63, 0.30), "fel": (0.84, 0.44), "fhand": (0.76, 0.29), "bsh": (0.25, 0.30), "bel": (0.08, 0.38), "bhand": (0.30, 0.36), "fhip": (0.60, 0.60), "fknee": (0.80, 0.73), "fankle": (0.78, 0.88), "bhip": (0.38, 0.60), "bknee": (0.22, 0.74), "bankle": (0.14, 0.88)},
-    "galoouro": {"fsh": (0.62, 0.28), "fel": (0.85, 0.44), "fhand": (0.78, 0.28), "bsh": (0.25, 0.28), "bel": (0.15, 0.42), "bhand": (0.42, 0.40), "fhip": (0.62, 0.58), "fknee": (0.70, 0.73), "fankle": (0.75, 0.87), "bhip": (0.38, 0.58), "bknee": (0.25, 0.73), "bankle": (0.15, 0.86)},
+    "galoouro": {'fsh': (0.564, 0.28), 'fel': (0.773, 0.44), 'fhand': (0.709, 0.28), 'bsh': (0.227, 0.28), 'bel': (0.136, 0.42), 'bhand': (0.382, 0.4), 'fhip': (0.564, 0.58), 'fknee': (0.636, 0.73), 'fankle': (0.682, 0.87), 'bhip': (0.345, 0.58), 'bknee': (0.227, 0.73), 'bankle': (0.136, 0.86)},
     "galoturbo": {"fsh": (0.72, 0.28), "fel": (0.92, 0.43), "fhand": (0.87, 0.33), "bsh": (0.30, 0.27), "bel": (0.10, 0.33), "bhand": (0.15, 0.12), "fhip": (0.62, 0.58), "fknee": (0.68, 0.72), "fankle": (0.75, 0.86), "bhip": (0.38, 0.58), "bknee": (0.30, 0.73), "bankle": (0.25, 0.86)},
-    "gastao": {"fsh": (0.70, 0.32), "fel": (0.88, 0.46), "fhand": (0.83, 0.31), "bsh": (0.13, 0.30), "bel": (0.07, 0.45), "bhand": (0.33, 0.35), "fhip": (0.62, 0.60), "fknee": (0.78, 0.75), "fankle": (0.75, 0.90), "bhip": (0.35, 0.60), "bknee": (0.25, 0.75), "bankle": (0.12, 0.88)},
+    "gastao": {'fsh': (0.754, 0.32), 'fel': (0.902, 0.46), 'fhand': (0.86, 0.31), 'bsh': (0.286, 0.3), 'bel': (0.237, 0.45), 'bhand': (0.45, 0.35), 'fhip': (0.688, 0.6), 'fknee': (0.819, 0.75), 'fankle': (0.795, 0.9), 'bhip': (0.466, 0.6), 'bknee': (0.31, 0.76), 'bankle': (0.15, 0.89)},
     "jacare": {"fsh": (0.72, 0.25), "fel": (0.85, 0.38), "fhand": (0.40, 0.30), "bsh": (0.28, 0.25), "bel": (0.17, 0.38), "bhand": (0.65, 0.30), "fhip": (0.62, 0.58), "fknee": (0.70, 0.75), "fankle": (0.72, 0.87), "bhip": (0.38, 0.58), "bknee": (0.25, 0.75), "bankle": (0.22, 0.87)},
     "jaguar": {'fsh': (0.696, 0.25), 'fel': (0.786, 0.38), 'fhand': (0.545, 0.34), 'bsh': (0.179, 0.25), 'bel': (0.089, 0.38), 'bhand': (0.33, 0.34), 'fhip': (0.554, 0.58), 'fknee': (0.696, 0.73), 'fankle': (0.714, 0.87), 'bhip': (0.357, 0.58), 'bknee': (0.25, 0.73), 'bankle': (0.179, 0.87)},
     "javali": {"fsh": (0.72, 0.24), "fel": (0.90, 0.42), "fhand": (0.82, 0.31), "bsh": (0.18, 0.23), "bel": (0.08, 0.40), "bhand": (0.37, 0.34), "fhip": (0.62, 0.58), "fknee": (0.78, 0.75), "fankle": (0.78, 0.87), "bhip": (0.38, 0.58), "bknee": (0.25, 0.75), "bankle": (0.20, 0.87)},
@@ -494,10 +494,12 @@ def smooth_fill(rgb, known, hole):
         out[todo] = rgb[known].mean(0) if known.any() else 0
     # textura: o "grão" do pixel conhecido mais perto, por cima do tom liso (não fica chapado)
     if known.any():
-        _, (iy, ix) = ndimage.distance_transform_edt(~known, return_indices=True)
+        dist, (iy, ix) = ndimage.distance_transform_edt(~known, return_indices=True)
         near = rgb[iy, ix].astype(np.float32)
         det = near - cv2.GaussianBlur(near, (0, 0), 3)
-        out[hole] += 0.7 * det[hole]
+        # só perto da borda (longe dela a cópia vira risco esticado)
+        wdet = np.clip(1.0 - dist / 6.0, 0, 1)[..., None] * 0.7
+        out[hole] += (wdet * det)[hole]
     return np.clip(out, 0, 255).astype(np.uint8)
 
 

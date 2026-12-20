@@ -165,8 +165,9 @@ def braco_espelhado(id_, ombro_origem, ombro_destino, apagar, margem_dir=0.0):
     Image.fromarray(im, "RGBA").save(p)
 
 
-def sapato_espelhado(id_, caixa_origem, base_origem, base_destino, apagar=()):
-    """Refaz um sapato/canela que falta espelhando o outro pé (base = ponto do calcanhar no chão)."""
+def sapato_espelhado(id_, caixa_origem, base_origem, base_destino, apagar=(), pad_esq=0.0, pad_dir=0.0):
+    """Refaz um sapato/canela que falta espelhando o outro pé (base = ponto de referência,
+    em frações da imagem ORIGINAL). pad_* aumenta a imagem para o pé que saía da borda."""
     p = os.path.join(SPR, id_ + ".png")
     im = np.array(Image.open(p).convert("RGBA")); H, W = im.shape[:2]
     yy, xx = np.mgrid[0:H, 0:W]
@@ -176,13 +177,22 @@ def sapato_espelhado(id_, caixa_origem, base_origem, base_destino, apagar=()):
     pc = pc[:, ::-1].copy()
     for (a0, b0, a1, b1) in apagar:
         im[(xx >= a0 * W) & (xx < a1 * W) & (yy >= b0 * H) & (yy < b1 * H), 3] = 0
+    pl, pr = int(W * pad_esq), int(W * pad_dir)
+    if pl or pr:
+        im = np.concatenate([np.zeros((H, pl, 4), np.uint8), im, np.zeros((H, pr, 4), np.uint8)], 1)
     bx, by = base_origem[0] * W, base_origem[1] * H
     lx = (px + pc.shape[1] - 1) - bx; ly = by - py
-    colar(im, pc, int(round(base_destino[0] * W - lx)), int(round(base_destino[1] * H - ly)), atras=True)
+    colar(im, pc, int(round(base_destino[0] * W + pl - lx)), int(round(base_destino[1] * H - ly)), atras=True)
     Image.fromarray(im, "RGBA").save(p)
 
 
 REFAZER = {
+    # perna esquerda saía pela borda: canela e sapato refeitos espelhando a perna direita
+    "gastao": lambda: (gastao(), sapato_espelhado("gastao", (0.45, 0.80, 1.0, 1.0), (0.72, 0.80), (0.03, 0.80),
+                                                  pad_esq=0.22)),
+    # ponta do sapato direito saía pela borda
+    "galoouro": lambda: sapato_espelhado("galoouro", (0.0, 0.83, 0.33, 1.0), (0.12, 0.84), (0.93, 0.84),
+                                         pad_dir=0.10),
     # braço direito saía da imagem: refeito espelhando o esquerdo
     "boto": lambda: braco_espelhado("boto", (0.18, 0.23), (0.80, 0.22), [(0.92, 0.0, 1.0, 0.42)], 0.12),
     "jaguar": lambda: braco_espelhado("jaguar", (0.20, 0.25), (0.78, 0.25), [(0.93, 0.0, 1.0, 0.45)], 0.12),
@@ -193,7 +203,7 @@ REFAZER = {
 
 
 if __name__ == "__main__":
-    for f in (sys.argv[1:] or ["ze", "gastao"] + list(SOBRAS) + list(REFAZER)):
+    for f in (sys.argv[1:] or ["ze"] + list(SOBRAS) + list(REFAZER)):
         if f in SOBRAS:
             limpar(f)
         elif f in REFAZER:

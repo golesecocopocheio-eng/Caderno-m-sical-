@@ -88,7 +88,34 @@ def gastao():
     Image.fromarray(crop_alpha(out), "RGBA").save(p)
 
 
+# pedaços de OUTROS lutadores que sobraram na borda do desenho (caixas em frações da imagem);
+# "claro" = só os pixels claros e sem cor dentro da caixa (resto de fundo/chão)
+SOBRAS = {
+    "cobra": [(0.92, 0.0, 1.0, 0.47)],                 # punho azul de outro lutador
+    "galoturbo": [(0.0, 0.86, 0.10, 1.0)],            # sapato de outro lutador
+    "onca": [(0.60, 0.80, 0.93, 1.0, "claro")],        # pedaço de fundo entre as pernas
+}
+
+
+def limpar(id_):
+    p = os.path.join(SPR, id_ + ".png")
+    im = np.array(Image.open(p).convert("RGBA")); H, W = im.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W]
+    hsv = cv2.cvtColor(im[..., :3], cv2.COLOR_RGB2HSV)
+    for box in SOBRAS[id_]:
+        x0, y0, x1, y1 = box[:4]
+        m = (xx >= x0 * W) & (xx < x1 * W) & (yy >= y0 * H) & (yy < y1 * H)
+        if len(box) > 4 and box[4] == "claro":
+            m &= (hsv[..., 1] < 60) & (hsv[..., 2] > 120)
+        im[m, 3] = 0
+    # mesmo tamanho de imagem (as juntas marcadas continuam valendo)
+    Image.fromarray(im, "RGBA").save(p)
+
+
 if __name__ == "__main__":
-    for f in (sys.argv[1:] or ["ze", "gastao"]):
-        {"ze": ze, "gastao": gastao}[f]()
+    for f in (sys.argv[1:] or ["ze", "gastao"] + list(SOBRAS)):
+        if f in SOBRAS:
+            limpar(f)
+        else:
+            {"ze": ze, "gastao": gastao}[f]()
         print("consertado:", f)

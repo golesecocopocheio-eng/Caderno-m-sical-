@@ -92,8 +92,8 @@ OVERRIDE = {
                "arm_polys": {
                    "bua": [(14, 18), (24, 18), (26, 22), (22, 26), (16, 30), (12, 34), (9, 35), (7, 31), (9, 24), (11, 20)],
                    "bfa": [(26, 14), (30, 14), (31, 19), (38, 19), (42, 21), (51, 22), (51, 24), (44, 25), (36, 27), (31, 30), (24, 33), (18, 37), (12, 38), (9, 34), (14, 30), (20, 26), (25, 22), (25, 17)],
-                   "fua": [(74, 18), (80, 19), (86, 23), (88, 31), (89, 38), (90, 45), (84, 46), (80, 42), (78, 36), (77, 31), (75, 25)],
-                   "ffa": [(80, 44), (90, 44), (92, 50), (95, 56), (96, 61), (91, 63), (86, 62), (83, 58), (82, 52)]}},
+                   "fua": [(74, 18), (80, 19), (86, 23), (90, 31), (93, 38), (95, 45), (84, 46), (80, 42), (78, 36), (77, 31), (75, 25)],
+                   "ffa": [(80, 44), (95, 44), (97, 50), (99, 56), (99, 62), (91, 64), (86, 62), (83, 58), (82, 52)]}},
     "kelvin": {"neck": 0.14, "shoulder": 0.19, "hip": 0.50,
                "joints": {"fsh": (0.80, 0.21), "fel": (0.88, 0.44), "fhand": (0.86, 0.57),
                           "bsh": (0.24, 0.21), "bel": (0.19, 0.43), "bhand": (0.13, 0.56),
@@ -102,8 +102,8 @@ OVERRIDE = {
                "arm_polys": {
                    "bua": [(22, 17), (30, 17), (32, 24), (31, 33), (29, 38), (25, 43), (15, 44), (16, 36), (18, 30), (19, 22)],
                    "bfa": [(13, 42), (26, 42), (24, 48), (20, 54), (18, 58), (14, 61), (8, 60), (6, 55), (9, 49)],
-                   "fua": [(70, 17), (80, 17), (87, 22), (91, 30), (93, 37), (94, 44), (83, 45), (80, 38), (79, 30), (77, 22)],
-                   "ffa": [(82, 43), (95, 43), (95, 50), (94, 56), (90, 60), (84, 62), (77, 61), (78, 56), (81, 50)]}},
+                   "fua": [(72, 17), (80, 17), (88, 20), (94, 25), (97, 31), (97, 38), (96, 45), (82, 45), (80, 38), (79, 30), (76, 24)],
+                   "ffa": [(82, 43), (96, 43), (95, 50), (93, 55), (89, 59), (86, 62), (81, 64), (77, 63), (77, 59), (80, 54), (81, 49)]}},
     # garrafa de Fernet Cola na mão da frente (vai junto com o antebraço)
     "nikoloco": {"neck": 0.14, "shoulder": 0.19, "hip": 0.48,
                  "joints": {"fsh": (0.83, 0.20), "fel": (0.94, 0.28), "fhand": (0.88, 0.37),
@@ -318,6 +318,10 @@ def rig(id_, face):
     if "arm_polys" in o:
         for bone, pts in o["arm_polys"].items():
             pm = poly_mask(pts, W, H) & a
+            # leva junto o contorno preto do desenho em volta do braço (senão fica uma
+            # linha fina "solta" no corpo quando o braço se mexe)
+            dk = max(3, int(h * 0.008)) | 1
+            pm = cv2.dilate(pm.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dk, dk))).astype(bool) & a
             freed = m[bone] & ~pm
             for k in NAMES:
                 m[k] = m[k] & ~pm
@@ -326,6 +330,19 @@ def rig(id_, face):
             m["torso"] |= freed & (yy < hip_y - h * 0.06) & (yy >= neck_y)
             m["head"] |= freed & (yy < neck_y)
             m["hips"] |= freed & (yy >= hip_y - h * 0.06)
+        # lascas finas (contorno, brilho branco da arte) que sobraram no corpo do lado de
+        # fora do braço vão junto com o braço mais perto
+        armsm = {k: m[k] for k in ("fua", "ffa", "bua", "bfa")}
+        rest = a & ~(armsm["fua"] | armsm["ffa"] | armsm["bua"] | armsm["bfa"])
+        thin = rest & ~(cv2.morphologyEx(rest.astype(np.uint8), cv2.MORPH_OPEN, np.ones((15, 15), np.uint8)) > 0)
+        dists = {k: ndimage.distance_transform_edt(~v) for k, v in armsm.items()}
+        stack = np.stack([dists[k] for k in armsm]); idx = np.argmin(stack, 0); dmin = stack.min(0)
+        give = thin & (dmin < h * 0.05)
+        for i, k in enumerate(armsm):
+            sel = give & (idx == i)
+            for kk in NAMES:
+                m[kk] = m[kk] & ~sel
+            m[k] = m[k] | sel
     # objetos presos a um osso (armas, instrumentos): caixas em frações da imagem
     for bone, boxes in o.get("attach", {}).items():
         for box in boxes:
@@ -399,7 +416,7 @@ def rig(id_, face):
         if "arm_polys" in o:
             # braço recortado à mão: o corpo só se completa por dentro do contorno do tronco
             # (o vão entre o braço e o tronco fica vazio, sem mancha quando o braço se mexe)
-            k2 = max(3, int(h * 0.04)) | 1
+            k2 = max(3, int(h * 0.02)) | 1
             core = cv2.morphologyEx(own["body"].astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k2, k2))) > 0
             reach = h * 0.06
     # o corpo também tem preenchimento por baixo do alto das coxas (não abre buraco na virilha)

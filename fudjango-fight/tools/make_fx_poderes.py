@@ -145,6 +145,59 @@ def ice_block(name, w, h):
     save(s, name)
 
 
+def vinil(name, size):
+    """Disco de vinil inteiro (preto com sulcos e selo rosa, como na arte da Milly)."""
+    s, c = surf(size, size)
+    cx = cy = size / 2; R = size * 0.48
+    c.arc(cx, cy, R, 0, math.tau)
+    g = cairo.RadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R)
+    g.add_color_stop_rgb(0, 0.22, 0.2, 0.26); g.add_color_stop_rgb(1, 0.03, 0.03, 0.05)
+    c.set_source(g); c.fill()
+    c.set_line_width(size * 0.003)
+    for k in range(26):
+        r = R * (0.38 + 0.6 * k / 26)
+        c.set_source_rgba(0.45, 0.42, 0.5, 0.35 if k % 3 else 0.6)
+        c.arc(cx, cy, r, 0, math.tau); c.stroke()
+    # reflexos de luz no disco
+    for a0, a1 in ((0.6, 1.2), (3.7, 4.3)):
+        c.set_source_rgba(1, 1, 1, 0.22); c.set_line_width(R * 0.5)
+        c.arc(cx, cy, R * 0.68, a0, a1); c.stroke()
+    c.set_source_rgb(0.95, 0.25, 0.75); c.arc(cx, cy, R * 0.33, 0, math.tau); c.fill()
+    c.set_source_rgba(1, 0.75, 0.95, 0.9); c.set_line_width(size * 0.01); c.arc(cx, cy, R * 0.24, 0, math.tau); c.stroke()
+    c.set_source_rgb(1, 1, 1)
+    c.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    c.set_font_size(size * 0.045)
+    t = "MILLY DJ"; e = c.text_extents(t); c.move_to(cx - e[2] / 2 - e[0], cy - R * 0.12); c.show_text(t)
+    c.set_source_rgb(0.08, 0.06, 0.1); c.arc(cx, cy, R * 0.05, 0, math.tau); c.fill()
+    c.set_source_rgba(1, 1, 1, 0.9); c.set_line_width(size * 0.006); c.arc(cx, cy, R, 0, math.tau); c.stroke()
+    save(s, name)
+
+
+def limpar_pizza(name):
+    """Tira o rastro roxo/esverdeado do fundo: fica só a pizza (cores quentes) e o queijo."""
+    import numpy as np, cv2
+    a = np.array(Image.open(f"{OUT}/{name}.png").convert("RGBA"))
+    hsv = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2HSV).astype(int)
+    quente = ((hsv[..., 0] <= 35) | (hsv[..., 0] >= 170)) & (hsv[..., 1] > 70) & (hsv[..., 2] > 60)
+    escuro = hsv[..., 2] < 70   # contornos e azeitonas
+    m = (quente | escuro) & (a[..., 3] > 60)
+    # a pizza é uma elipse inclinada: fora dela é rastro do fundo
+    h, w = m.shape
+    el = np.zeros((h, w), np.uint8)
+    cv2.ellipse(el, (int(w * 0.52), int(h * 0.5)), (int(w * 0.5), int(h * 0.36)), -14, 0, 360, 1, -1)
+    m = m & (el > 0)
+    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    k, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
+    big = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+    m = (lab == big).astype(np.uint8)
+    cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    m = np.zeros_like(m); cv2.drawContours(m, cs, -1, 1, -1)
+    m = cv2.erode(m, np.ones((3, 3), np.uint8))
+    al = cv2.GaussianBlur(m.astype(np.float32) * 255, (5, 5), 1.2)
+    a[..., 3] = np.minimum(a[..., 3], al).astype(np.uint8)
+    o = Image.fromarray(a); o = o.crop(o.getbbox()); o.save(f"{OUT}/{name}.png")
+
+
 def recorte(src, box, name, size):
     from rembg import remove, new_session
     im = Image.open(src).convert("RGB").crop(box)
@@ -162,7 +215,8 @@ if __name__ == "__main__":
     shaker("coqueteleira", 256, 400)
     shaker("coqueteleira_aberta", 256, 400, open_=True)
     ice_block("gelo", 256, 400)
+    vinil("vinil", 512)
     if len(sys.argv) > 1:   # recortes das artes originais (precisa das imagens de referência)
         ref = sys.argv[1]
         recorte(f"{ref}/gaston.png", (505, 795, 965, 1015), "pizza", 384)
-        recorte(f"{ref}/milly.png", (325, 920, 462, 1015), "vinil", 256)
+        limpar_pizza("pizza")

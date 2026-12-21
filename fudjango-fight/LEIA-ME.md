@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão 5.3.2 (código de versão 53). Pacote Android: `com.clandestino.fujangofight`
+Versão 5.4.0 (código de versão 54). Pacote Android: `com.clandestino.fujangofight`
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -71,6 +71,15 @@ por isso o APK tem a permissão de rede além da de vibração.
   (não age, não leva outro golpe) por `cap_t` segundos; ao sair leva `cap_dmg`. O visual fica em
   `fight.gd` (`_cap_fx_*`). Imagens dos poderes: `tools/make_fx_poderes.py` -> `assets/img/fx/`.
 - Teste: `tools/testes/_capturas.tscn` (`CAP_RESULT`).
+
+## Versão 5.4.0
+- Braços em repouso: quem foi desenhado com um braço num gesto (Gaston, Milly e Nikoloco com o "hang loose",
+  Mathias com o pincel esticado) agora descansa o braço em posição natural. POSTURA "descanso" no arquivo do
+  lutador: {"f"/"b": [frente, altura]} em comprimentos de braço a partir do ombro (scripts/fighter_model.gd,
+  _apply_rig). Golpes, guarda e especiais partem dessa posição.
+- 27 países: os 6 antigos + 21 paradisíacos pintados por tools/paint_paraisos.py (Maldivas, Grécia, Tailândia,
+  Bali, México, Taiti, Fiji, Seychelles, Jamaica, Cuba, Egito, Marrocos, Índia, Peru, Austrália, África do Sul,
+  Itália, Portugal, Filipinas, Vietnã, Costa Rica). Cada um usa a música mais parecida ("music" no tema).
 
 ## Versão 5.3.2
 - Rostos intactos: Kelvin, Gaston e Mathias são alargados só do pescoço para baixo; a cabeça é copiada pixel por

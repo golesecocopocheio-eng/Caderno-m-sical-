@@ -120,7 +120,8 @@ func _ready() -> void:
 		show_boxes = true
 	_start_round()
 	# cada país tem a sua música; os outros cenários usam a música de luta
-	var mus := "music_" + String(cfg.get("arena", ""))
+	var ar := String(cfg.get("arena", ""))
+	var mus := "music_" + String(Arena.THEMES.get(ar, {}).get("music", ar))
 	Sfx.music(mus if Sfx.streams.has(mus) else "music_fight")
 
 

@@ -706,7 +706,15 @@ func _apply_rig(f = null) -> void:
 	for k in ["f", "b"]:
 		var S: Vector2 = rpiv[k + "sh"]; var E: Vector2 = rpiv[k + "el"]; var Hd: Vector2 = rpiv[k + "hand"]
 		var full := (S.distance_to(E) + E.distance_to(Hd)) * 0.98
-		var tgt := Hd + Vector2(rp[k + "hx"] * fs, rp[k + "hy"])
+		# mão de descanso: quem foi desenhado com um braço num gesto (hang loose, pincel esticado)
+		# não fica com ele levantado o tempo todo. POSTURA "descanso": {"f"/"b": [frente, altura]}
+		# em comprimentos de braço a partir do ombro (frente > 0, altura < 0 = abaixo do ombro)
+		var base := Hd
+		var desc: Dictionary = mset.get("descanso", {})
+		if desc.has(k):
+			var r: Array = desc[k]
+			base = S + Vector2(float(r[0]) * fs, float(r[1])) * full
+		var tgt := base + Vector2(rp[k + "hx"] * fs, rp[k + "hy"])
 		var pw: float = rp.fpunch if k == "f" else rp.bpunch
 		if pw > 0.001:
 			var ang := deg_to_rad(rp.fpang if k == "f" else 0.0)
@@ -716,7 +724,7 @@ func _apply_rig(f = null) -> void:
 			# guarda = a mão como está no desenho (o desenho já é a guarda do lutador), só um
 			# pouco mais alta e fechada; assim o punho não sai do lugar e não abre "buraco" no peito
 			var gd0 := S + Vector2(0.06 * fs, 0.1) * (sprite_h / 1.9) * (1.0 if k == "f" else 0.7)
-			var gd := Hd.lerp(gd0, 0.3)
+			var gd := base.lerp(gd0, 0.3)
 			tgt = tgt.lerp(gd, clampf(rp.guard, 0, 1))
 		if rp.flat > 0.001:
 			# deitado: braço solto ao longo do corpo

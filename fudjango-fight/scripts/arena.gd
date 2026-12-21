@@ -48,10 +48,53 @@ const THEMES := {
 		"sand_a": Color(0.88, 0.92, 0.96), "sand_b": Color(0.76, 0.82, 0.9), "path": Color(0.82, 0.86, 0.92)},
 	"alemanha": {"name": "Alemanha Medieval", "painted": true, "sky_top": Color(0.23, 0.35, 0.6), "horizon": Color(0.94, 0.88, 0.75), "fog": Color(0.85, 0.85, 0.85), "fog_d": 0.0, "sun": Color(1.0, 0.95, 0.85), "sun_e": 1.2, "amb": 0.85,
 		"sand_a": Color(0.6, 0.54, 0.44), "sand_b": Color(0.48, 0.43, 0.35), "path": Color(0.68, 0.62, 0.5)},
+	# 21 países paradisíacos (tools/paint_paraisos.py)
+	"maldivas": {"name": "Maldivas", "painted": true, "music": "brasil", "sky_top": Color(0.10, 0.48, 0.85), "horizon": Color(0.88, 0.97, 1.00), "fog": Color(0.88, 0.97, 1.00), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.70, 0.66, 0.55), "sand_b": Color(0.59, 0.56, 0.47), "path": Color(0.73, 0.70, 0.58)},
+	"grecia": {"name": "Grécia (Santorini)", "painted": true, "music": "alemanha", "sky_top": Color(0.10, 0.35, 0.69), "horizon": Color(0.97, 0.94, 0.88), "fog": Color(0.97, 0.94, 0.88), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.67, 0.66, 0.62), "sand_b": Color(0.57, 0.55, 0.53), "path": Color(0.71, 0.69, 0.65)},
+	"tailandia": {"name": "Tailândia", "painted": true, "music": "china", "sky_top": Color(0.16, 0.44, 0.78), "horizon": Color(1.00, 0.91, 0.78), "fog": Color(1.00, 0.91, 0.78), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.67, 0.63, 0.51), "sand_b": Color(0.57, 0.53, 0.44), "path": Color(0.71, 0.66, 0.53)},
+	"bali": {"name": "Bali (Indonésia)", "painted": true, "music": "china", "sky_top": Color(0.16, 0.41, 0.69), "horizon": Color(0.97, 0.88, 0.75), "fog": Color(0.97, 0.88, 0.75), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.44, 0.55, 0.28), "sand_b": Color(0.38, 0.47, 0.24), "path": Color(0.47, 0.58, 0.30)},
+	"mexico": {"name": "México (Tulum)", "painted": true, "music": "brasil", "sky_top": Color(0.10, 0.47, 0.85), "horizon": Color(0.91, 0.98, 1.00), "fog": Color(0.91, 0.98, 1.00), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.70, 0.68, 0.61), "sand_b": Color(0.60, 0.58, 0.52), "path": Color(0.74, 0.71, 0.64)},
+	"taiti": {"name": "Taiti (Polinésia)", "painted": true, "music": "brasil", "sky_top": Color(0.91, 0.47, 0.29), "horizon": Color(1.00, 0.91, 0.75), "fog": Color(1.00, 0.91, 0.75), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.70, 0.64, 0.51), "sand_b": Color(0.59, 0.54, 0.44), "path": Color(0.73, 0.67, 0.53)},
+	"fiji": {"name": "Fiji", "painted": true, "music": "brasil", "sky_top": Color(0.10, 0.50, 0.88), "horizon": Color(0.91, 0.99, 1.00), "fog": Color(0.91, 0.99, 1.00), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.71, 0.69, 0.59), "sand_b": Color(0.61, 0.58, 0.50), "path": Color(0.75, 0.72, 0.62)},
+	"seychelles": {"name": "Seychelles", "painted": true, "music": "brasil", "sky_top": Color(0.10, 0.48, 0.85), "horizon": Color(0.92, 0.99, 1.00), "fog": Color(0.92, 0.99, 1.00), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.72, 0.70, 0.63), "sand_b": Color(0.61, 0.59, 0.53), "path": Color(0.75, 0.73, 0.66)},
+	"jamaica": {"name": "Jamaica", "painted": true, "music": "brasil", "sky_top": Color(0.10, 0.47, 0.85), "horizon": Color(0.91, 0.97, 1.00), "fog": Color(0.91, 0.97, 1.00), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.69, 0.65, 0.55), "sand_b": Color(0.58, 0.55, 0.47), "path": Color(0.73, 0.68, 0.58)},
+	"cuba": {"name": "Cuba (Havana)", "painted": true, "music": "brasil", "sky_top": Color(0.10, 0.44, 0.82), "horizon": Color(0.94, 0.97, 1.00), "fog": Color(0.94, 0.97, 1.00), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.63, 0.59, 0.53), "sand_b": Color(0.53, 0.50, 0.45), "path": Color(0.66, 0.62, 0.56)},
+	"egito": {"name": "Egito", "painted": true, "music": "fight", "sky_top": Color(0.16, 0.41, 0.75), "horizon": Color(1.00, 0.91, 0.75), "fog": Color(1.00, 0.91, 0.75), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.65, 0.55, 0.40), "sand_b": Color(0.55, 0.47, 0.34), "path": Color(0.68, 0.58, 0.42)},
+	"marrocos": {"name": "Marrocos", "painted": true, "music": "fight", "sky_top": Color(0.23, 0.38, 0.69), "horizon": Color(1.00, 0.85, 0.66), "fog": Color(1.00, 0.85, 0.66), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.65, 0.47, 0.28), "sand_b": Color(0.55, 0.39, 0.24), "path": Color(0.68, 0.49, 0.30)},
+	"india": {"name": "Índia", "painted": true, "music": "japao", "sky_top": Color(0.91, 0.54, 0.35), "horizon": Color(1.00, 0.88, 0.75), "fog": Color(1.00, 0.88, 0.75), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.63, 0.55, 0.47), "sand_b": Color(0.53, 0.47, 0.39), "path": Color(0.66, 0.58, 0.49)},
+	"peru": {"name": "Peru (Machu Picchu)", "painted": true, "music": "eua", "sky_top": Color(0.16, 0.38, 0.69), "horizon": Color(0.91, 0.94, 0.97), "fog": Color(0.91, 0.94, 0.97), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.36, 0.47, 0.28), "sand_b": Color(0.30, 0.39, 0.24), "path": Color(0.37, 0.49, 0.30)},
+	"australia": {"name": "Austrália", "painted": true, "music": "eua", "sky_top": Color(0.10, 0.41, 0.78), "horizon": Color(1.00, 0.88, 0.69), "fog": Color(1.00, 0.88, 0.69), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.61, 0.39, 0.21), "sand_b": Color(0.51, 0.33, 0.18), "path": Color(0.64, 0.41, 0.22)},
+	"africa_sul": {"name": "África do Sul", "painted": true, "music": "eua", "sky_top": Color(0.10, 0.41, 0.75), "horizon": Color(0.91, 0.96, 1.00), "fog": Color(0.91, 0.96, 1.00), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.65, 0.61, 0.51), "sand_b": Color(0.55, 0.51, 0.44), "path": Color(0.68, 0.64, 0.53)},
+	"italia": {"name": "Itália (Amalfi)", "painted": true, "music": "alemanha", "sky_top": Color(0.16, 0.42, 0.78), "horizon": Color(1.00, 0.94, 0.85), "fog": Color(1.00, 0.94, 0.85), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.63, 0.58, 0.49), "sand_b": Color(0.53, 0.50, 0.41), "path": Color(0.66, 0.61, 0.51)},
+	"portugal": {"name": "Portugal (Algarve)", "painted": true, "music": "alemanha", "sky_top": Color(0.16, 0.42, 0.78), "horizon": Color(0.94, 0.97, 1.00), "fog": Color(0.94, 0.97, 1.00), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.67, 0.63, 0.51), "sand_b": Color(0.57, 0.53, 0.44), "path": Color(0.71, 0.66, 0.53)},
+	"filipinas": {"name": "Filipinas", "painted": true, "music": "brasil", "sky_top": Color(0.10, 0.47, 0.85), "horizon": Color(0.92, 0.99, 1.00), "fog": Color(0.92, 0.99, 1.00), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.70, 0.67, 0.58), "sand_b": Color(0.60, 0.57, 0.50), "path": Color(0.74, 0.70, 0.61)},
+	"vietna": {"name": "Vietnã (Ha Long)", "painted": true, "music": "china", "sky_top": Color(0.42, 0.54, 0.72), "horizon": Color(0.94, 0.91, 0.85), "fog": Color(0.94, 0.91, 0.85), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.63, 0.61, 0.53), "sand_b": Color(0.53, 0.51, 0.45), "path": Color(0.66, 0.64, 0.56)},
+	"costa_rica": {"name": "Costa Rica", "painted": true, "music": "brasil", "sky_top": Color(0.16, 0.44, 0.75), "horizon": Color(0.91, 0.97, 0.94), "fog": Color(0.91, 0.97, 0.94), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
+		"sand_a": Color(0.31, 0.44, 0.21), "sand_b": Color(0.26, 0.38, 0.18), "path": Color(0.33, 0.47, 0.22)},
 }
-## lutas pelo mundo (cenários pintados, épocas antigas)
-const WORLD := ["china", "japao", "brasil", "eua", "canada", "alemanha"]
-const ALL := ["china", "japao", "brasil", "eua", "canada", "alemanha", "sertao", "praia", "selva", "submarino", "noite", "nuvens", "deserto", "palco", "torre"]
+## lutas pelo mundo: 27 países em cenários pintados (6 antigos + 21 paradisíacos)
+const WORLD := ["china", "japao", "brasil", "eua", "canada", "alemanha", "maldivas", "grecia", "tailandia", "bali", "mexico", "taiti", "fiji", "seychelles", "jamaica", "cuba", "egito", "marrocos", "india", "peru", "australia", "africa_sul", "italia", "portugal", "filipinas", "vietna", "costa_rica"]
+const ALL := ["china", "japao", "brasil", "eua", "canada", "alemanha", "maldivas", "grecia", "tailandia", "bali", "mexico", "taiti", "fiji", "seychelles", "jamaica", "cuba", "egito", "marrocos", "india", "peru", "australia", "africa_sul", "italia", "portugal", "filipinas", "vietna", "costa_rica", "sertao", "praia", "selva", "submarino", "noite", "nuvens", "deserto", "palco", "torre"]
 
 var theme := "sertao"
 var bubbles: Array[Node3D] = []

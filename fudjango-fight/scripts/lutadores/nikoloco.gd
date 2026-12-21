@@ -35,7 +35,7 @@ const ESTILO := "tecnico"
 const PODER := {"shape": "jato", "color": Color(0.4, 0.18, 0.06), "motion": "beam"}
 
 ## "descanso": o braço desenhado num gesto (hang loose / pincel esticado) fica em posição natural parado
-const POSTURA := {"stance": 0.04, "lean": 3.0, "guard": 0.4, "bounce": 0.5, "swag": 0.7, "v": "point", "d": "slump", "descanso": {"b": [0.12, -0.9]}}
+const POSTURA := {"stance": 0.04, "lean": 3.0, "guard": 0.4, "bounce": 0.5, "swag": 0.7, "v": "point", "d": "slump"}
 
 const KIT := {
 	"n": [

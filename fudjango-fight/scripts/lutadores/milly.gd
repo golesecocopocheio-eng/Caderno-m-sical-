@@ -36,7 +36,7 @@ const ESTILO := "acrobatico"
 const PODER := {"shape": "img:vinil", "color": Color(0.85, 0.3, 1.0), "motion": "vortex"}
 
 ## "descanso": o braço desenhado num gesto (hang loose / pincel esticado) fica em posição natural parado
-const POSTURA := {"stance": 0.04, "lean": 2.0, "guard": 0.35, "bounce": 1.0, "swag": 0.8, "v": "dance", "d": "sit", "descanso": {"b": [0.1, -0.9]}}
+const POSTURA := {"stance": 0.04, "lean": 2.0, "guard": 0.35, "bounce": 1.0, "swag": 0.8, "v": "dance", "d": "sit"}
 
 const KIT := {
 	"n": [

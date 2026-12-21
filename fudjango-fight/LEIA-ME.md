@@ -9,6 +9,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.9.1 — Milly e Niko completos
+- Milly e Niko voltam a ficar parados como no desenho original (hang loose erguido): o braço abaixado deixava o ombro cortado e a mão de cabeça para baixo atravessando o corpo.
+- Niko: o braço da garrafa foi recortado de novo (manga preta até o cotovelo; antebraço tatuado, mão e garrafa juntos), sem a "placa" preta em pé no ombro.
+- Milly: o braço da frente leva só a pele (a alça e o lado do top azul ficam no corpo) e os dois ombros ganharam tampa.
+
 ## Versão 5.9.0 — Evilásio Pakadelao (duas posturas), braços do Mathias e guitarra do Curumim
 - Sai o Tatu Ferro; entra EVILÁSIO PAKADELAO — O Rei da Resenha (scripts/lutadores/evilasio.gd), com DUAS POSTURAS: a normal (cabeça raspada, óculos, copo na mão e a caixa de som no ombro) e a forma de poder "Rei da Resenha" (segunda foto, hang loose), que entra na transformação. Poderes: Grave Pesado, Chama pra Resenha (puxa), Brinde do Rei (deixa tonto), Rodada de Resenha, Capa Real e o supremo Paredão do Rei. Ele é o chefe do capítulo "Resenha do Deserto".
 - Motor: forma de poder com arte própria (KIT.tr.arte + tr.forma): ao transformar, o desenho e o esqueleto trocam inteiros (FighterModel.build com art_id). Pronto também para o Fábio (falta a arte dele em pé).

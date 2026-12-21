@@ -1,5 +1,5 @@
 import { $, esc, aviso } from './util.js';
-import { listar, obter, obterMidia, adicionarFaixa } from '../dados/banco.js';
+import { listar, obter, obterMidia, adicionarFaixa, removerFaixa, salvar } from '../dados/banco.js';
 import { decodificar, contexto, paraWav, mmss } from '../audio/wav.js';
 import { carregar, audivel } from '../audio/mix.js';
 import { entregar } from '../dados/entregar.js';
@@ -45,12 +45,54 @@ async function cadeia(canais, o) {
 }
 const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '—');
 
+// ---------- alinhar todos os instrumentos de uma vez (mesma batida, mesmo andamento)
+const ORIGEM = ['gravacao', 'arquivo', 'corte', 'edicao'];
+const ehOrigem = (f) => f.midiaId && (ORIGEM.includes(f.tipo) || !f.tipo);
+function escolherRef(fx) { // referência: o instrumento de ritmo mais marcado (violão, depois guitarra/baixo/teclado), a voz por último
+  const pri = ['violao', 'guitarra', 'baixo', 'teclado', 'bateria', 'percussao', 'instrumento', 'voz', 'cantarolar'];
+  return [...fx].sort((a, b) => { const pa = pri.indexOf(a.inst), pb = pri.indexOf(b.inst); return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb) || (b.dur || 0) - (a.dur || 0); })[0];
+}
+async function lerFaixa(f) {
+  const m = await obterMidia(f.midiaId); if (!m || !m.blob) throw new Error('Áudio não encontrado.');
+  const b = await decodificar(m.blob); if (b.duration > MAXSEG) throw new Error('Faixa com mais de ' + MAXSEG / 60 + ' minutos (limite do celular).');
+  const canais = []; for (let c = 0; c < Math.min(2, b.numberOfChannels); c++) canais.push(b.getChannelData(c).slice());
+  return { canais, sr: b.sampleRate };
+}
+async function alinharTudo(ctx, p0, depoisMasterizar) {
+  if (ocupado) return; ocupado = true; const box = $('#al-r'), bt = [$('#al-go'), $('#al-go2')]; bt.forEach((b) => b && (b.disabled = true));
+  box.innerHTML = '<progress id="al-pg" max="1" value="0" style="width:100%"></progress><p class="mute peq" id="al-pt">Preparando…</p>';
+  const m = abrirMotor(), linhas = [], avisos = [];
+  try {
+    const p = await obter(p0.id), fx = (p.faixas || []).filter(ehOrigem); if (fx.length < 2) throw new Error('Preciso de pelo menos 2 faixas gravadas para alinhar.');
+    const ref = escolherRef(fx), ordem = [ref, ...fx.filter((f) => f.id !== ref.id)];
+    for (let k = 0; k < ordem.length; k++) {
+      const f = ordem[k]; $('#al-pt').textContent = `${k + 1}/${ordem.length}: lendo "${f.nome || 'faixa'}"…`; const d = await lerFaixa(f);
+      if (k === 0) await m.ref(d.canais.map((c) => c.slice()), d.sr);
+      const r = await m.faixa(d.canais, d.sr, { chiado: 0.35, nivel: true, alinhar: true, andamento: true, fino: true, ehRef: k === 0 }, (t, v) => { $('#al-pt').textContent = `${k + 1}/${ordem.length}: ${f.nome || 'Faixa'} — ${t}`; $('#al-pg').value = (k + v) / ordem.length; });
+      const q = await obter(p.id); for (const x of (q.faixas || []).filter((y) => y.tipo === 'acertada' && y.origem === f.id)) await removerFaixa(p.id, x.id);
+      const b = contexto().createBuffer(r.canais.length, r.canais[0].length, d.sr); r.canais.forEach((c, i) => b.getChannelData(i).set(c));
+      await adicionarFaixa(p.id, paraWav(b), { nome: (f.nome || 'Faixa') + ' (acertada)', inst: f.inst, tipo: 'acertada', dur: b.duration, origem: f.id, vol: f.vol == null ? 1 : f.vol, mute: false });
+      linhas.push(`<li><b>${esc(f.nome || 'Faixa')}</b>${k === 0 ? ' (referência)' : ''}: ${esc(r.rel.join(', ') || 'sem mudanças')}</li>`); r.aviso.forEach((a) => avisos.push(`${f.nome || 'Faixa'}: ${a}`));
+    }
+    const q = await obter(p.id); q.faixas = (q.faixas || []).map((x) => (ehOrigem(x) ? { ...x, mute: true, silenciadaPorAlinhar: true } : x)); await salvar(q);
+    box.innerHTML = `<div class="card"><b>Tudo alinhado: ${ordem.length} faixas</b><ul class="peq" style="padding-left:18px">${linhas.join('')}</ul>${avisos.map((a) => `<p class="mute peq">⚠ ${esc(a)}</p>`).join('')}<p class="mute peq">As gravações originais foram guardadas e silenciadas; no lugar tocam as versões "(acertada)". Para voltar atrás, use "Desfazer alinhamento".</p></div>`;
+    aviso('Faixas alinhadas.'); if (depoisMasterizar) { try { sessionStorage.setItem('clan-auto-master', '1'); } catch (e) {} } m.fechar(); ocupado = false; setTimeout(() => ctx.refazer(), 600); return;
+  } catch (e) { box.innerHTML = `<div class="vazio"><p><b>Não consegui alinhar.</b></p><p>${esc(e.message || 'Tente de novo.')}</p></div>`; }
+  m.fechar(); ocupado = false; bt.forEach((b) => b && (b.disabled = false));
+}
+async function desfazerAlinhamento(ctx, p0) {
+  const p = await obter(p0.id); for (const x of (p.faixas || []).filter((y) => y.tipo === 'acertada')) await removerFaixa(p.id, x.id);
+  const q = await obter(p.id); q.faixas = (q.faixas || []).map((x) => (x.silenciadaPorAlinhar ? { ...x, mute: false, silenciadaPorAlinhar: false } : x)); await salvar(q); aviso('Alinhamento desfeito. Suas gravações voltaram a tocar.'); ctx.refazer();
+}
+
 export async function ligarMaster(ctx, p) {
   $('#voltar').onclick = () => { parar(); ctx.ir('/projeto/' + p.id); };
   const box = $('#ms'), fx = (p.faixas || []).filter((f) => f.midiaId);
   if (!fx.length) { box.innerHTML = '<div class="vazio"><p><b>Sem áudio neste projeto.</b></p><button class="ouro" id="gr">Gravar ou importar</button></div>'; $('#gr').onclick = () => ctx.ir('/gravar/' + p.id); return; }
   const P0 = PRESETS.equilibrada;
-  box.innerHTML = `<label class="campo"><span>O que masterizar</span><select id="fo"><option value="mix">Música inteira (mix de todas as faixas audíveis)</option>${fx.map((f) => `<option value="${esc(f.id)}">Só a faixa: ${esc(f.nome || 'Faixa')}</option>`).join('')}</select></label>
+  const nOrig = fx.filter(ehOrigem).length, jaAl = fx.some((f) => f.tipo === 'acertada');
+  const cardAl = `<div class="card" style="margin-bottom:14px;border:2px solid var(--ouro)"><b style="font-size:17px">Alinhar todos os instrumentos</b><p class="mute peq">Para voz, violões, baixo e o que mais você gravou: o app escolhe uma faixa de referência (o instrumento de ritmo mais marcado), põe todas na mesma batida e no mesmo andamento, tira o chiado, iguala o volume e refaz a mixagem.</p>${nOrig >= 2 ? `<div id="al-b" class="duas"><button class="ouro" id="al-go2">Alinhar e masterizar tudo</button><button id="al-go">Só alinhar</button></div>${jaAl ? '<button class="perigo" id="al-un" style="width:100%;margin-top:8px">Desfazer alinhamento</button>' : ''}` : '<p class="mute peq"><b>Grave pelo menos 2 faixas nesta música para usar.</b></p>'}<div id="al-r"></div><p class="mute peq">Funciona melhor com ritmo marcado e andamento constante. Se algum instrumento não tiver batida clara, o app avisa e não força. As originais ficam guardadas.</p></div>`;
+  box.innerHTML = cardAl + `<label class="campo"><span>O que masterizar</span><select id="fo"><option value="mix">Música inteira (mix de todas as faixas audíveis)</option>${fx.map((f) => `<option value="${esc(f.id)}">Só a faixa: ${esc(f.nome || 'Faixa')}</option>`).join('')}</select></label>
   <h2>Ponto de partida</h2><div class="lista" id="pr">${Object.entries(PRESETS).map(([k, v]) => `<button class="item" data-pr="${k}" aria-pressed="${k === 'equilibrada'}"><span class="t"><b>${esc(v.nome)}</b><small>${esc(v.desc)}</small></span></button>`).join('')}</div>
   <h2>Ajuste do seu jeito</h2><div class="card" id="ct">
   <label class="linha"><span>Cortar graves abaixo de <b id="v-hpf"></b> Hz</span><input type="range" id="hpf" min="0" max="200" step="5" aria-label="Corte de graves"></label>
@@ -72,6 +114,7 @@ export async function ligarMaster(ctx, p) {
   };
   const rot = () => { $('#v-hpf').textContent = +$('#hpf').value || 'desligado'; for (const b of BANDAS_EQ) $('#v-' + b.id).textContent = (+$('#eq-' + b.id).value > 0 ? '+' : '') + $('#eq-' + b.id).value; $('#v-thr').textContent = $('#thr').value; $('#v-gate').textContent = +$('#gate').value <= -70 ? 'desligado' : $('#gate').value; $('#v-rat').textContent = $('#rat').value; $('#v-alvo').textContent = $('#alvo').value; $('#v-teto').textContent = $('#teto').value; $('#v-fin').textContent = $('#fin').value; $('#v-fou').textContent = $('#fou').value; };
   document.querySelectorAll('[data-pr]').forEach((b) => (b.onclick = () => set(b.dataset.pr))); document.querySelectorAll('#ct input').forEach((i) => (i.oninput = rot)); set('equilibrada');
+  { const a = $('#al-go'), b = $('#al-go2'), u = $('#al-un'); if (a) a.onclick = () => alinharTudo(ctx, p, false); if (b) b.onclick = () => alinharTudo(ctx, p, true); if (u) u.onclick = () => desfazerAlinhamento(ctx, p); try { if (sessionStorage.getItem('clan-auto-master') === '1') { sessionStorage.removeItem('clan-auto-master'); setTimeout(() => $('#go') && $('#go').click(), 300); } } catch (e) {} }
   $('#go').onclick = async () => {
     if (ocupado) return; ocupado = true; parar(); $('#go').disabled = true; $('#pr2').hidden = false; $('#res').innerHTML = ''; const pg = $('#pg'), pt = $('#pt'), m = abrirMotor();
     const o = { hpf: +$('#hpf').value, eq: Object.fromEntries(BANDAS_EQ.map((b) => [b.id, +$('#eq-' + b.id).value])), comp: $('#cp-on').checked ? { thr: +$('#thr').value, ratio: +$('#rat').value, att: PRESETS[preset].comp ? PRESETS[preset].comp.att : 0.02, rel: PRESETS[preset].comp ? PRESETS[preset].comp.rel : 0.25 } : null, alvo: +$('#alvo').value, teto: +$('#teto').value, chiado: +$('#chi').value, gate: +$('#gate').value, fin: +$('#fin').value, fou: +$('#fou').value };

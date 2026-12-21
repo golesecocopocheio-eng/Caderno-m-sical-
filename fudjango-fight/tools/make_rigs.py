@@ -103,7 +103,9 @@ OVERRIDE = {
                    "bua": [(22, 17), (30, 17), (32, 24), (31, 33), (29, 38), (25, 43), (15, 44), (16, 36), (18, 30), (19, 22)],
                    "bfa": [(13, 42), (26, 42), (24, 48), (20, 54), (18, 58), (14, 61), (8, 60), (6, 55), (9, 49)],
                    "fua": [(72, 17), (80, 17), (88, 20), (94, 25), (97, 31), (97, 38), (96, 45), (82, 45), (80, 38), (79, 30), (76, 24)],
-                   "ffa": [(82, 43), (96, 43), (95, 50), (93, 55), (89, 59), (86, 62), (81, 64), (77, 63), (77, 59), (80, 54), (81, 49)]}},
+                   "ffa": [(82, 43), (96, 43), (95, 50), (93, 55), (89, 59), (86, 62), (81, 64), (77, 63), (77, 59), (80, 54), (81, 49)]},
+               # a mão da frente está em cima da bermuda preta: a bermuda fica no corpo
+               "arm_skin": ["ffa", "bfa"]},
     # garrafa de Fernet Cola na mão da frente (vai junto com o antebraço)
     "nikoloco": {"neck": 0.14, "shoulder": 0.19, "hip": 0.48,
                  "joints": {"fsh": (0.83, 0.20), "fel": (0.94, 0.28), "fhand": (0.88, 0.37),
@@ -318,6 +320,16 @@ def rig(id_, face):
     if "arm_polys" in o:
         for bone, pts in o["arm_polys"].items():
             pm = poly_mask(pts, W, H) & a
+            if bone in o.get("arm_skin", []):
+                # mão em cima da roupa: só a pele (e o contorno colado nela) vai com a mão
+                hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
+                sk = (hsv_[..., 0] >= 3) & (hsv_[..., 0] <= 28) & (hsv_[..., 1] > 70) & (hsv_[..., 2] > 70) & pm
+                sk = ndimage.binary_fill_holes(ndimage.binary_closing(sk, iterations=2))
+                lab_, n_ = ndimage.label(sk)
+                if n_:
+                    big = np.argmax(ndimage.sum(sk, lab_, range(1, n_ + 1))) + 1
+                    sk = lab_ == big
+                pm = pm & ndimage.binary_dilation(sk, iterations=3)
             # leva junto o contorno preto do desenho em volta do braço (senão fica uma
             # linha fina "solta" no corpo quando o braço se mexe)
             dk = max(3, int(h * 0.008)) | 1

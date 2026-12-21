@@ -67,11 +67,20 @@ OVERRIDE = {
                        "fhip": (0.42, 0.56), "fknee": (0.30, 0.70), "fankle": (0.17, 0.86),
                        "bhip": (0.68, 0.56), "bknee": (0.88, 0.66), "bankle": (0.82, 0.86)},
             "attach": {"hips": [(0.41, 0.62, 0.58, 0.95, "vermelho")]}},
-    # Mathias mais gordinho (tools/corpo_forte.py: ID=mathias LARG=1.15 CX=0.55 Y0=1.5 Y1=1.6 H0=0.19 H1=0.26;
-    # o corpo todo alarga, a cabeça/rosto fica pixel por pixel igual ao desenho)
-    "mathias": {"neck": 0.18, "shoulder": 0.24, "hip": 0.52, "joints": {"fsh": (0.446, 0.24), "fel": (0.345, 0.31), "fhand": (0.265, 0.4), "bsh": (0.721, 0.25), "bel": (0.791, 0.38), "bhand": (0.871, 0.48), "fhip": (0.444, 0.55), "fknee": (0.325, 0.75), "fankle": (0.245, 0.88), "bhip": (0.652, 0.55), "bknee": (0.791, 0.7), "bankle": (0.771, 0.88)},
-                # pincel na mão da frente, paleta na mão de trás
-                "attach": {"ffa": [(-0.003, 0.42, 0.216, 0.68), (0.166, 0.4, 0.265, 0.47)], "bfa": [(0.762, 0.34, 0.99, 0.53)], "hips": [(0.523, 0.47, 0.652, 0.9, 'vermelho')]}},
+    # Mathias (arte nova, dez/2026): pincel na mão da frente, paleta na mão de trás
+    "mathias": {"neck": 0.19, "shoulder": 0.25, "hip": 0.53,
+                "joints": {"fsh": (0.48, 0.205), "fel": (0.367, 0.326), "fhand": (0.245, 0.42),
+                           "bsh": (0.715, 0.22), "bel": (0.765, 0.39), "bhand": (0.885, 0.515),
+                           "fhip": (0.505, 0.535), "fknee": (0.352, 0.74), "fankle": (0.258, 0.91),
+                           "bhip": (0.70, 0.545), "bknee": (0.82, 0.73), "bankle": (0.80, 0.90)},
+                # braços recortados à mão + tampa do ombro (sem mancha no ombro com o braço abaixado)
+                "arm_polys": {"fua": [(51, 15), (46, 15.5), (41, 17.5), (36.5, 21), (32.5, 25), (30, 29), (30, 33), (33, 36.5), (37, 38), (40.5, 36), (43, 31), (46.5, 27), (50, 23.5), (52, 19)],
+                              "ffa": [(41.5, 27.5), (41, 33), (38.5, 38), (34, 39.5), (30, 42), (27, 45.5), (22, 46.5), (19, 44.5), (19.5, 40), (23, 36.5), (27, 33), (31, 30), (35, 27.5), (38.5, 26.5)],
+                              "bua": [(70, 20.5), (73.5, 21), (76, 26), (77.5, 31), (78, 36), (77, 40), (74, 40), (72.5, 35), (71.5, 29), (70, 24)],
+                              "bfa": [(74, 38.5), (78, 37.5), (81, 41), (85, 45), (90, 48), (94, 50), (93.5, 55), (87, 55.5), (81, 52), (77, 47), (74.5, 42)]},
+                "ombro_cap": 0.05,
+                "attach": {"ffa": [(0.0, 0.44, 0.24, 0.76), (0.16, 0.40, 0.26, 0.50)], "bfa": [(0.76, 0.35, 1.0, 0.54)],
+                           "hips": [(0.54, 0.45, 0.66, 0.90, 'vermelho'), (0.32, 0.40, 0.45, 0.63)]}},
     "jurema": {"joints": {'fsh': (0.644, 0.296), 'fel': (0.798, 0.395), 'fhand': (0.74, 0.224), 'bsh': (0.269, 0.29), 'bel': (0.221, 0.395), 'bhand': (0.26, 0.501), 'fhip': (0.635, 0.599), 'fknee': (0.692, 0.771), 'fankle': (0.788, 0.922), 'bhip': (0.365, 0.599), 'bknee': (0.337, 0.777), 'bankle': (0.25, 0.938)},
                # o rabo inteiro (a curva de cima e o pedaço de baixo) é uma peça só: antes a parte
                # de baixo ia com a perna de trás e a ponta ficava solta no ar

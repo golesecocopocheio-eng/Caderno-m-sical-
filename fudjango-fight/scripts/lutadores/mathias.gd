@@ -6,7 +6,7 @@ extends RefCounted
 const INFO := {
 	"name": "MATHIAS",
 	"title": "O Pintor",
-	"height": 1.76,   # mais baixinho (e o desenho 15% mais largo: mais gordinho)
+	"height": 1.76,   # mais baixinho
 	"face": -1,
 	"bio": "Pintor argentino de cabelo grisalho, lenço vermelho e jaqueta respingada de tinta. Luta com o pincel numa mão e a paleta na outra: diz que toda luta é uma tela em branco.",
 	"style": "Golpes longos com o pincel gigante e jatos de tinta à distância.",

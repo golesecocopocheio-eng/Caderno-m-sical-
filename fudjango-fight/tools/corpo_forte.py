@@ -12,7 +12,7 @@ ID = os.environ.get("ID", "gaston")
 Y0, Y1 = float(os.environ.get("Y0", "0.46")), float(os.environ.get("Y1", "0.56"))  # transição (abaixo de Y1 não muda: quadril e pernas iguais)
 
 
-H0, H1 = 0.12, 0.18   # a cabeça (acima do pescoço) não alarga: o rosto fica igual ao desenho
+H0, H1 = float(os.environ.get("H0", "0.16")), float(os.environ.get("H1", "0.22"))   # a cabeça (acima do pescoço) não alarga: o rosto fica igual ao desenho
 
 
 def fator(yf):
@@ -33,7 +33,7 @@ if __name__ == "__main__":
     src = np.array(Image.open(sys.argv[1]).convert("RGBA"))
     H, W = src.shape[:2]
     cx = W * float(os.environ.get("CX", "0.49"))
-    W2 = int(np.ceil(W * LARG)) + 4
+    W2 = W + 2 * (int(np.ceil(W * (LARG - 1) / 2)) + 2)   # margem inteira: a cabeça é copiada pixel por pixel
     pad = (W2 - W) / 2
     yy, xx = np.mgrid[0:H, 0:W2].astype(np.float32)
     s = fator(yy / H).astype(np.float32)
@@ -46,5 +46,14 @@ if __name__ == "__main__":
     mr = importlib.util.module_from_spec(spec); sys.path.insert(0, "tools"); spec.loader.exec_module(mr)
     o = mr.OVERRIDE[ID]
     j = {k: (round(converte(x, y, W, H, W2, cx), 3), y) for k, (x, y) in o["joints"].items()}
-    polys = {k: [(round(converte(x / 100, y / 100, W, H, W2, cx) * 100, 1), y) for x, y in v] for k, v in o["arm_polys"].items()}
-    print(json.dumps({"joints": j, "arm_polys": polys}))
+    polys = {k: [(round(converte(x / 100, y / 100, W, H, W2, cx) * 100, 1), y) for x, y in v] for k, v in o.get("arm_polys", {}).items()}
+    # caixas presas a um osso (pincel, paleta...): converte os cantos (largura pela altura do meio)
+    att = {}
+    for b, boxes in o.get("attach", {}).items():
+        att[b] = []
+        for bx in boxes:
+            x0, y0, x1, y1 = bx[:4]
+            ym = (y0 + y1) / 2
+            nb = [round(converte(x0, ym, W, H, W2, cx), 3), y0, round(converte(x1, ym, W, H, W2, cx), 3), y1] + list(bx[4:])
+            att[b].append(nb)
+    print(json.dumps({"joints": j, "arm_polys": polys, "attach": att}))

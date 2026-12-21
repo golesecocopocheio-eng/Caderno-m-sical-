@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão 5.3.1 (código de versão 52). Pacote Android: `com.clandestino.fujangofight`
+Versão 5.3.2 (código de versão 53). Pacote Android: `com.clandestino.fujangofight`
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -71,6 +71,10 @@ por isso o APK tem a permissão de rede além da de vibração.
   (não age, não leva outro golpe) por `cap_t` segundos; ao sair leva `cap_dmg`. O visual fica em
   `fight.gd` (`_cap_fx_*`). Imagens dos poderes: `tools/make_fx_poderes.py` -> `assets/img/fx/`.
 - Teste: `tools/testes/_capturas.tscn` (`CAP_RESULT`).
+
+## Versão 5.3.2
+- Rostos intactos: Kelvin, Gaston e Mathias são alargados só do pescoço para baixo; a cabeça é copiada pixel por
+  pixel do desenho aprovado (o Mathias antes tinha sido esticado inteiro, rosto junto).
 
 ## Versão 5.3.1
 - Kelvin volta ao nível dos outros (força 1,03) mas com o corpo mais musculoso (`tools/corpo_forte.py`:

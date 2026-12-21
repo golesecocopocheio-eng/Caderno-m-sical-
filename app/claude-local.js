@@ -717,6 +717,7 @@
     const depois = (ref, op) => ref.get().then((s) => hist(ref, op, s.exists ? s.data() : null)).catch(() => {});
     const doc = (ref) => ({
       id: ref.id,
+      _ref: ref,
       get: () => ref.get(),
       set: (v, o) => ref.set(copiar(v), copiar(o)).then((r) => { if (o && o.merge) depois(ref, 'set'); else hist(ref, 'set', v); return r; }),
       update: (v) => ref.update(copiar(v)).then((r) => { depois(ref, 'update'); return r; }),
@@ -740,6 +741,14 @@
     const db = {
       collection: (n) => col(n),
       doc: (path) => { const [n, id] = path.split('/'); return col(n).doc(id); },
+      // Grava vários documentos de uma vez (tudo ou nada), com o mesmo histórico de cada gravação.
+      batch: () => {
+        const b = bar.firestore.batch(), feitos = [];
+        return {
+          set: (d, v, o) => { b.set(d._ref, copiar(v), copiar(o)); feitos.push([d._ref, v]); },
+          commit: () => b.commit().then(() => { feitos.forEach(([r, v]) => hist(r, 'set', v)); }),
+        };
+      },
       // Apaga um registro e grava, na MESMA operação, quem apagou, quando e por quê.
       // O servidor só aceita apagar venda, comanda ou entrada da portaria junto com esse registro.
       apagarComRegistro: async (colApagar, id, colReg, idReg, reg) => {

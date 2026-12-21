@@ -44,6 +44,9 @@ const FOCUS := {
 
 func _ready() -> void:
 	idx = int(args.get("index", 0))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--char="):   # para testes: abre direto num lutador
+			idx = maxi(0, CharDB.ROSTER.find(a.split("=")[1]))
 	_build_studio()
 	_build_ui()
 	_show(idx)

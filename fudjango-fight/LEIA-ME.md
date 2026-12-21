@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão 5.1.0 (código de versão 47). Pacote Android: `com.clandestino.fujangofight`
+Versão 5.2.0 (código de versão 48). Pacote Android: `com.clandestino.fujangofight`
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -35,7 +35,7 @@ por isso o APK tem a permissão de rede além da de vibração.
 5. Rode o teste: `godot --headless --path . --fixed-fps 60 tools/testes/_poderes.tscn -- --so=<id>`.
 
 ## Testes
-- `tools/testes/_poderes.tscn`: testa os poderes dos 30 lutadores dentro da luta (golpes, combo, especiais,
+- `tools/testes/_poderes.tscn`: testa os poderes dos 27 lutadores dentro da luta (golpes, combo, especiais,
   defesa, transformação, Ultimate, volta ao normal, vitória). Mostra uma tabela e `POWERS_RESULT ok=N falhas=M`.
 - Luta automática IA x IA: `godot --headless --path . --fixed-fps 30 -- --player=fujango --sim=leo:japao:2:quick`.
 - Rede local automática: um processo com `-- --nethost=fujango` e outro com `-- --netjoin=127.0.0.1:leo`.
@@ -51,9 +51,26 @@ por isso o APK tem a permissão de rede além da de vibração.
   vitória (`FATAL_RESULT`). `P1=ze P2=gorila` escolhe quem.
 - Vozes: `python3 tools/make_voices.py` (espeak-ng + vozes brasileiras MBROLA) gera `assets/audio/voz/`.
   Fatalities de cada lutador: `scripts/fatalities.gd`.
-- `tools/testes/_revisao.tscn` (com tela): uma luta completa com cada um dos 30 lutadores (`REV_RESULT`).
+- `tools/testes/_revisao.tscn` (com tela): uma luta completa com cada um dos 27 lutadores (`REV_RESULT`).
 - `tools/testes/_memoria.tscn` (com tela): memória de vídeo e RAM na tela inicial, trailer, menu e lutas (`MEM_RESULT`).
 - Outras cenas de conferência visual: `_animsheet`, `_queda`, `_andar`, `_linha`, `_demo_poderes`, `_vitrine_poderes`.
+
+## Elenco novo (dez/2026, versão 5.2.0)
+- Saíram: Boto, Cobra, Naja, Galo de Ouro, Galo Turbo, Galo Bravo e o rato Gastão (cópia de tudo na tag
+  `backup-elenco-antigo-5.1.0`). As fases da história deles ficaram com os novos (o progresso salvo continua).
+- Entraram (artes aprovadas, recortadas de corpo inteiro; braços recortados à mão com `arm_polys` em
+  `tools/make_rigs.py`):
+  - **Gaston Cara de Rato**: Pizza Faminta (pizza gigante que morde e solta queijo), Mordida de Rato.
+  - **Milly DJ Milagros**: Disco Onda Sonora (o vinil para, puxa o adversário e prende dentro do disco),
+    Mixagem Corporal (adversário de cabeça para baixo e com os lados trocados por 4 s), vitória dançando.
+  - **Nikoloco**: Jato de Fernet com Cola, Garrafa Aprisionadora (preso na garrafa 2,2 s), Garrafa Congelada
+    (congela 1,5 s e o gelo quebra).
+  - **Kelvin Santana**: Coqueteleira Humana (prende, sacode 1,8 s e devolve), Shake Duplo (dois acertos),
+    Sequência de Garrafadas (três garrafas e o combo A-B-B).
+- Capturas: o golpe com `cap` (garrafa, coqueteleira, vinil, gelo) deixa o adversário no estado `captured`
+  (não age, não leva outro golpe) por `cap_t` segundos; ao sair leva `cap_dmg`. O visual fica em
+  `fight.gd` (`_cap_fx_*`). Imagens dos poderes: `tools/make_fx_poderes.py` -> `assets/img/fx/`.
+- Teste: `tools/testes/_capturas.tscn` (`CAP_RESULT`).
 
 ## Controles (tela de toque)
 | Ação | Como fazer |

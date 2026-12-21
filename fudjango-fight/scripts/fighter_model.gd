@@ -1207,6 +1207,10 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var even: bool = f.super_step % 2 == 0
 			g.fpunch = 1.0 if even else 0.0; g.bpunch = 0.0 if even else 0.6; g.kick = 0.0 if even else 1.0; g.kang = 95.0
 			g.lean = 12.0 if even else -10.0; g.hy = -0.05 * hs; g.hip = 15.0 if even else -12.0
+		"captured":
+			# preso: encolhido, braços para cima batendo no vidro / tentando sair
+			g.fpunch = 0.5 + 0.5 * sin(t * 9.0); g.bpunch = 0.5 + 0.5 * sin(t * 9.0 + 1.6)
+			g.lean = sin(t * 7.0) * 6.0; g.hy = -0.12 * hs; g.guard = 0.0
 		"stagger":
 			# perde o equilíbrio e balança antes de se recuperar
 			var kk2 := 1.0 - clampf(f.state_t / maxf(f.stun_t, 0.1), 0, 1)

@@ -4,7 +4,7 @@ extends Node
 
 const STAGES := [["china", "CHINA ANTIGA"], ["japao", "JAPÃO FEUDAL"], ["brasil", "BRASIL COLONIAL"],
 	["eua", "VELHO OESTE"], ["canada", "CANADÁ SELVAGEM"], ["alemanha", "ALEMANHA MEDIEVAL"]]
-const FEATURED := ["fujango", "barolo", "curumim", "leo", "mathias", "roqueiro", "jurema", "galobravo", "gorila", "touro"]
+const FEATURED := ["fujango", "barolo", "curumim", "leo", "mathias", "roqueiro", "jurema", "milly", "gorila", "touro"]
 const SLOT := 4.2   # segundos por cenário
 
 var args := {}

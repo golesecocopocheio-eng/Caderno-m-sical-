@@ -29,9 +29,31 @@ static func _sphere(r: float) -> SphereMesh:
 	return s
 
 
+## imagem de um poder (assets/img/fx/<nome>.png) virada para a câmera, com a altura em metros
+static func sprite(nome: String, altura: float) -> Sprite3D:
+	var sp := Sprite3D.new()
+	var tex: Texture2D = load("res://assets/img/fx/%s.png" % nome)
+	sp.texture = tex
+	sp.pixel_size = altura / float(maxi(tex.get_height(), 1))
+	sp.shaded = false
+	sp.double_sided = true
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return sp
+
+
+const IMG_SIZE := {"pizza": 0.75, "vinil": 1.0, "garrafa_fernet": 0.62, "garrafa_gelo": 0.62, "garrafa_verde": 0.6, "garrafa_prisao": 1.2}
+
+
 static func build(shape: String, c: Color, facing: int) -> Node3D:
 	## monta o visual do poder (malhas simples, leves para celular)
 	var n := Node3D.new()
+	if shape.begins_with("img:"):
+		var nome := shape.substr(4)
+		var sp := sprite(nome, float(IMG_SIZE.get(nome, 0.6)))
+		sp.flip_h = facing < 0
+		n.add_child(sp)
+		return n
 	var m := _mat(c)
 	var fz := float(facing)
 	match shape:
@@ -154,6 +176,13 @@ static func build(shape: String, c: Color, facing: int) -> Node3D:
 			_add(n, _sphere(0.11), sauce, Vector3(0.02, 0.16, 0.06), Vector3.ZERO, Vector3(1.5, 0.6, 1.3))
 			_add(n, _sphere(0.08), _mat(Color(0.45, 0.22, 0.12), 0.4), Vector3(0.04, 0.24, 0.05))
 			_add(n, _sphere(0.03), _mat(Color(0.2, 0.7, 0.2), 0.8), Vector3(0.08, 0.3, 0.07))
+		"jato":
+			# jato de fernet com cola: gotas escuras esticadas com espuma clara na ponta
+			var liq := _mat(Color(0.32, 0.13, 0.04), 0.7)
+			for k in 6:
+				_add(n, _sphere(0.13 - k * 0.012), liq, Vector3(-k * 0.17 * fz, sin(k * 1.7) * 0.04, 0), Vector3.ZERO, Vector3(1.8, 0.8, 0.8))
+			for k in 4:
+				_add(n, _sphere(0.06), _mat(Color(0.95, 0.85, 0.65), 1.0), Vector3((0.12 - k * 0.07) * fz, 0.07 * (k % 2), 0.05))
 		"coin":
 			var cy := CylinderMesh.new(); cy.top_radius = 0.16; cy.bottom_radius = 0.16; cy.height = 0.04
 			_add(n, cy, _mat(c, 1.4), Vector3.ZERO, Vector3(90, 0, 0))

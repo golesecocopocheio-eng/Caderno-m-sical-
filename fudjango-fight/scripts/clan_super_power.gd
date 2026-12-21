@@ -119,8 +119,10 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 		var sp: Dictionary = k.spc[kind]
 		if sp.has("mech"): a["mech"] = String(sp.mech)
 		if sp.has("fx"): a["fx"] = String(sp.fx)
+		_extras(sp, a)
 	if kind == String(sig.kind):
 		a["mech"] = String(sig.get("mech", ""))
+		_extras(sig, a)
 		if sig.has("hits"):
 			a["hits"] = int(sig.hits)
 			a.active = maxf(float(a.active), 0.09 * int(sig.hits))
@@ -137,6 +139,20 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 			a["psize"] = float(a.get("psize", 1.0)) * 1.4
 			a["pspeed"] = float(a.get("pspeed", 8.0)) * 1.2
 	return a
+
+
+## Poderes com captura, mixagem ou projétil próprio (pizza, vinil, garrafas...)
+const EXTRAS := ["pshape", "pmotion", "pcolor", "psize", "pspeed", "cap", "cap_t", "cap_dmg", "mix", "knockdown", "launch", "low", "reach", "speed", "hits", "startup", "active", "recovery"]
+
+
+static func _extras(src: Dictionary, a: Dictionary) -> void:
+	for key in EXTRAS:
+		if src.has(key):
+			a[key] = src[key]
+	if src.has("dmg_mul"):
+		a.dmg = float(a.dmg) * float(src.dmg_mul)
+	if a.has("cap") and not src.has("knockdown"):
+		a.erase("knockdown")
 
 
 ## Custo de um especial (a assinatura sai pela metade transformado).
@@ -211,7 +227,27 @@ const MECH_INFO := {
 	"multi": "vários golpes seguidos", "pull": "puxa o adversário", "wave": "onda pelo chão", "teleport": "aparece atrás e ataca",
 	"pounce": "salto que cai por cima", "drain": "rouba energia", "trap": "armadilha no chão", "grab": "agarra e arremessa",
 	"uppercut": "joga para o alto", "stun": "deixa tonto", "hypno": "hipnotiza",
+	"shot": "lança o poder", "capzone": "a garrafa aparece e prende",
 }
+const CAP_INFO := {
+	"garrafa": "prende o adversário dentro da garrafa", "coqueteleira": "prende, sacode e serve o adversário",
+	"vinil": "puxa e prende o adversário dentro do vinil", "gelo": "congela o adversário",
+}
+
+
+## O que o golpe faz, para a lista de golpes (captura, mixagem ou mecânica)
+static func _desc(sp: Dictionary) -> String:
+	if sp.has("cap"):
+		return String(CAP_INFO.get(String(sp.cap), ""))
+	if sp.has("mix"):
+		return "deixa o adversário de cabeça para baixo e com os lados trocados"
+	if int(sp.get("hits", 1)) == 2 and String(sp.get("mech", "")) == "multi":
+		return "dois golpes rápidos"
+	return String(MECH_INFO.get(String(sp.get("mech", "")), ""))
+
+
+static func _item(nome: String, desc: String) -> String:
+	return nome if desc == "" else "%s (%s)" % [nome, desc]
 
 
 ## Lista de golpes do lutador (tela de personagens e pausa).
@@ -226,8 +262,13 @@ static func move_list(id: String) -> Array:
 	if k.has("remap") and k.remap.has("projectile"):
 		out.append(["SP parado ou ↓↘→ + SP", "%s (explosão dourada em volta)" % special_name(id, String(k.remap.projectile))])
 	else:
-		out.append(["↓↘→ + SP", special_name(id, "projectile")])
-	out.append([_sig_cmd(String(k.sig.kind)), "%s (%s)" % [String(k.sig.name), MECH_INFO.get(String(k.sig.get("mech", "")), "")]])
+		var pd := _desc(k.spc.projectile) if k.has("spc") and k.spc.has("projectile") else ""
+		out.append(["↓↘→ + SP", _item(special_name(id, "projectile"), pd)])
+	out.append([_sig_cmd(String(k.sig.kind)), _item(String(k.sig.name), _desc(k.sig))])
+	if k.has("spc"):
+		for kind in k.spc:
+			if kind != "projectile" and kind != String(k.sig.kind) and k.spc[kind].has("name"):
+				out.append([_sig_cmd(String(kind)), _item(String(k.spc[kind].name), _desc(k.spc[kind]))])
 	out.append(["DEF + SP", "%s (%s)" % [String(k.def.name), DEF_INFO.get(String(k.def.type), "")]])
 	out.append(["TRF", "%s: %s" % [String(k.tr.name), String(k.tr.sp)]])
 	out.append(["ULT", String(k.ult.name)])

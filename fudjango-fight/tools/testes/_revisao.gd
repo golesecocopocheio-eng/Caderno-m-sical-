@@ -31,8 +31,8 @@ func _process(dt: float) -> void:
 	t += dt
 	var f = main.current
 	if f == null or not ("phase" in f): return
-	if f.phase == "present" and f.phase_t > 0.5:
-		f.phase_t = 3.8
+	if f.phase == "present" and f.phase_t > 0.5 and f.phase_t < 4.0:
+		f.phase_t = 4.1   # pula a apresentação (acaba em 4,2 s)
 	if f.phase == "fight" and f.p2:
 		f.p2.hp = minf(f.p2.hp, 120.0)
 	if f.phase == "match_end" and f.phase_t > 0.6:

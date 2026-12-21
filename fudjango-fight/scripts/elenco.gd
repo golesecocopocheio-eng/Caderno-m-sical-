@@ -5,25 +5,24 @@ class_name Elenco
 ## coloque a arte em assets/sprites/<id>.png, gere o esqueleto (tools/make_rigs.py <id>)
 ## e acrescente o id nas listas abaixo.
 
-const ROSTER := ["fujango", "curumim", "ze", "gastao", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "cobra", "boto", "galoouro", "galoturbo", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "naja", "tatubala", "jurema", "galobravo", "roqueiro", "mathias", "alexandre"]
+const ROSTER := ["fujango", "curumim", "ze", "gaston", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "kelvin", "nikoloco", "milly", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "tatubala", "jurema", "roqueiro", "mathias", "alexandre"]
 ## adversários da CPU (todos menos o Fudjango, que é o herói da história)
-const OPPONENTS := ["curumim", "ze", "gastao", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "cobra", "boto", "galoouro", "galoturbo", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "naja", "tatubala", "jurema", "galobravo", "roqueiro", "mathias", "alexandre"]
+const OPPONENTS := ["curumim", "ze", "gaston", "leo", "barolo", "ratoneon", "jaguar", "pantera", "gorila", "kelvin", "nikoloco", "milly", "javali", "tatuferro", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "tatubala", "jurema", "roqueiro", "mathias", "alexandre"]
 
 const ARQ := {
 	"fujango": preload("res://scripts/lutadores/fujango.gd"),
 	"curumim": preload("res://scripts/lutadores/curumim.gd"),
 	"ze": preload("res://scripts/lutadores/ze.gd"),
-	"gastao": preload("res://scripts/lutadores/gastao.gd"),
+	"gaston": preload("res://scripts/lutadores/gaston.gd"),
 	"leo": preload("res://scripts/lutadores/leo.gd"),
 	"barolo": preload("res://scripts/lutadores/barolo.gd"),
 	"ratoneon": preload("res://scripts/lutadores/ratoneon.gd"),
 	"jaguar": preload("res://scripts/lutadores/jaguar.gd"),
 	"pantera": preload("res://scripts/lutadores/pantera.gd"),
 	"gorila": preload("res://scripts/lutadores/gorila.gd"),
-	"cobra": preload("res://scripts/lutadores/cobra.gd"),
-	"boto": preload("res://scripts/lutadores/boto.gd"),
-	"galoouro": preload("res://scripts/lutadores/galoouro.gd"),
-	"galoturbo": preload("res://scripts/lutadores/galoturbo.gd"),
+	"kelvin": preload("res://scripts/lutadores/kelvin.gd"),
+	"nikoloco": preload("res://scripts/lutadores/nikoloco.gd"),
+	"milly": preload("res://scripts/lutadores/milly.gd"),
 	"javali": preload("res://scripts/lutadores/javali.gd"),
 	"tatuferro": preload("res://scripts/lutadores/tatuferro.gd"),
 	"jacare": preload("res://scripts/lutadores/jacare.gd"),
@@ -33,10 +32,8 @@ const ARQ := {
 	"carneiro": preload("res://scripts/lutadores/carneiro.gd"),
 	"onca": preload("res://scripts/lutadores/onca.gd"),
 	"touro": preload("res://scripts/lutadores/touro.gd"),
-	"naja": preload("res://scripts/lutadores/naja.gd"),
 	"tatubala": preload("res://scripts/lutadores/tatubala.gd"),
 	"jurema": preload("res://scripts/lutadores/jurema.gd"),
-	"galobravo": preload("res://scripts/lutadores/galobravo.gd"),
 	"roqueiro": preload("res://scripts/lutadores/roqueiro.gd"),
 	"mathias": preload("res://scripts/lutadores/mathias.gd"),
 	"alexandre": preload("res://scripts/lutadores/alexandre.gd"),

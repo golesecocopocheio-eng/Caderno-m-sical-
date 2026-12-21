@@ -86,6 +86,13 @@ var air_attacks_left := 1
 var last_hit_y := 1.0   # altura do último golpe recebido (reação alta x baixa)
 var last_hit_kind := "light"  # light, heavy, kick, special, air
 var hypno_t := 0.0     # tempo restante hipnotizado (espiral sobre a cabeça)
+## preso por um poder (garrafa, coqueteleira, vinil, gelo): não age até o tempo acabar
+var cap_kind := ""
+var cap_t := 0.0
+var cap_dmg := 0.0
+var cap_by: Fighter = null
+## Mixagem Corporal (Milly): de cabeça para baixo e com os lados trocados por um tempo
+var mix_t := 0.0
 
 var pos := Vector2.ZERO
 var vel := Vector2.ZERO
@@ -199,6 +206,7 @@ func step(dt: float) -> void:
 	state_t += dt
 	block_press_t += dt
 	hypno_t = maxf(hypno_t - dt, 0.0)
+	mix_t = maxf(mix_t - dt, 0.0)
 	invuln -= dt
 	dodge_cd -= dt
 	flash_t -= dt
@@ -240,6 +248,10 @@ func step(dt: float) -> void:
 			vel.x = 0
 			if state_t >= stun_t:
 				set_state("idle")
+		"captured":
+			vel.x = 0
+			if state_t >= cap_t:
+				_cap_release()
 		"knockdown":
 			if on_ground() and state_t > 0.25:
 				vel.x = move_toward(vel.x, 0, 20 * dt)
@@ -705,7 +717,7 @@ func _try_hit(a: Dictionary) -> String:
 
 ## Retorna "hit", "block", "parry" ou "whiff".
 func receive_hit(attacker: Fighter, a: Dictionary) -> String:
-	if invuln > 0 or state in ["knockdown", "getup", "superhit", "transform"] or ko:
+	if invuln > 0 or state in ["knockdown", "getup", "superhit", "transform", "captured"] or ko:
 		return "whiff"
 	if state == "dodge":
 		return "whiff"
@@ -806,9 +818,14 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		energy -= dr; attacker.gain(dr)
 	if combo_taken >= 3:
 		attacker.gain(2)   # energia extra por combo
+	if a.has("mix") and hp > 0:
+		mix_t = float(a.mix)
+		emit_signal("power_event", self, "mix", "")
 	if hp <= 0:
 		hp = 0; ko = true
 		set_state("knockdown"); vel = Vector2(dirx * 6.5, 7.0)
+	elif a.has("cap"):
+		_cap_start(attacker, a)
 	elif a.get("throw", false):
 		# agarrão: passa para o outro lado de quem agarrou e cai
 		pos.x = clampf(attacker.pos.x - attacker.facing * 0.6, -ARENA_HALF, ARENA_HALF)
@@ -842,6 +859,37 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 			vel.x *= 0.3
 	cur_atk = {}
 	return "hit"
+
+
+## preso dentro de um poder (o visual da garrafa/coqueteleira/vinil/gelo fica na luta)
+func _cap_start(attacker: Fighter, a: Dictionary) -> void:
+	cap_kind = String(a.cap)
+	cap_t = float(a.get("cap_t", 2.0))
+	cap_dmg = float(a.get("cap_dmg", 0.0))
+	cap_by = attacker
+	set_state("captured")
+	vel = Vector2(0.0, minf(vel.y, 0.0))
+	cur_atk = {}
+	emit_signal("power_event", self, "cap_start", cap_kind)
+
+
+func _cap_release() -> void:
+	var k := cap_kind
+	cap_kind = ""
+	var dirx := -float(facing)
+	if is_instance_valid(cap_by):
+		dirx = signf(pos.x - cap_by.pos.x)
+		if dirx == 0.0: dirx = -float(facing)
+	hp -= cap_dmg
+	emit_signal("power_event", self, "cap_end", k)
+	if hp <= 0:
+		hp = 0; ko = true
+		set_state("knockdown"); vel = Vector2(dirx * 5.0, 7.0)
+	elif k in ["coqueteleira", "vinil"]:
+		# devolvido à arena: sai voando e cai
+		set_state("knockdown"); vel = Vector2(dirx * 5.5, 8.5)
+	else:
+		set_state("stagger"); stun_t = 0.35; invuln = 0.3
 
 
 func stagger(t: float) -> void:
@@ -886,6 +934,16 @@ func _special_update(dt: float) -> void:
 	var t := state_t
 	var act_s: float = a.startup
 	var act_e: float = a.startup + a.active
+	if kind != "projectile" and String(a.get("mech", "")) in ["shot", "capzone"]:
+		# especial que solta um poder próprio (garrafa, onda...) em vez do golpe de corpo
+		if t >= act_s and hits_done == 0:
+			hits_done = 1
+			var ps := a.duplicate(); ps["projectile"] = true
+			if String(a.mech) == "capzone": ps["pmotion"] = "capzone"
+			emit_signal("spawn_projectile", self, ps)
+		if t >= act_e + float(a.recovery):
+			set_state("idle")
+		return
 	match kind:
 		"projectile":
 			if t >= act_s and hits_done == 0:

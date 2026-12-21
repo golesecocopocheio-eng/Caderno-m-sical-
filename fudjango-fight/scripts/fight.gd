@@ -315,6 +315,7 @@ func _tick(dt: float) -> void:
 		p1.step(sdt); p2.step(sdt)
 		_separate()
 		_update_projectiles(sdt)
+	_update_status_fx(dt)
 	_update_effects(dt)
 	_phase_logic(dt)
 	_update_camera(dt)
@@ -385,6 +386,7 @@ func _guest_tick(dt: float) -> void:
 	net_wait += dt
 	p1.net_visual(dt); p2.net_visual(dt)
 	_update_projectiles(dt)
+	_update_status_fx(dt)
 	_update_effects(dt)
 	_guest_present()
 	if phase == "match_end" and phase_t > 2.2 and result_panel == null:
@@ -470,6 +472,8 @@ func _read_from(f: Fighter, tc: TouchControls) -> void:
 	if d.x > 0.3: i.x = 1
 	elif d.x < -0.3: i.x = -1
 	i.up = up
+	if f.mix_t > 0.0:
+		i.x = -i.x   # Mixagem Corporal: esquerda e direita trocadas
 	i.jump = (up and not tc.last_jump_stick) or tc.was_pressed("jump")
 	tc.last_jump_stick = up
 	i.punch = tc.was_pressed("a")
@@ -504,13 +508,14 @@ func _separate() -> void:
 
 
 const BORDOES := {
-	"alexandre": "ChatGPT! Alô, garotinho!", "barolo": "Diocan! Chegou o Barolo!", "boto": "Chegou o boto da Bahia!",
-	"carneiro": "Paz, amor e pancada!", "cobra": "Sssente o olhar da cobra!", "curumim": "Oxe! Axé!",
-	"fujango": "Gato sou eu!", "galobravo": "Cocoricó! Bora lutar!", "galoouro": "Brilha, galo de ouro!",
-	"galoturbo": "Turbo ligado!", "gastao": "¡Arriba, muchacho!", "gorila": "Uh uh! O morro chegou!",
+	"alexandre": "ChatGPT! Alô, garotinho!", "barolo": "Diocan! Chegou o Barolo!",
+	"carneiro": "Paz, amor e pancada!", "curumim": "Oxe! Axé!",
+	"fujango": "Gato sou eu!",
+	 "gaston": "¡Dale, dale, arriba muchacho!", "kelvin": "Mistura, serve e faz a festa!",
+	"milly": "Dois passinhos pra lá, dois pra cá!", "nikoloco": "Fernet com cola, vem!", "gorila": "Uh uh! O morro chegou!",
 	"jacare": "Calma... vem cá.", "jaguar": "O rei chegou!", "javali": "Sai da frente!",
 	"jurema": "Vem dançar comigo, meu bem!", "leo": "Auuuuuuuu!", "macaco": "Hihi! Bora zoar!",
-	"mathias": "Aí, brow!", "naja": "Sssinta o veneno!", "onca": "A rainha chegou!",
+	"mathias": "Aí, brow!", "onca": "A rainha chegou!",
 	"pantera": "Linda e perigosa!", "puma": "A caçada começou!", "raposa": "Esperta demais pra você!",
 	"ratoneon": "Liga o neon!", "roqueiro": "Rock and roll, bebê!", "tatubala": "Rolando pra cima de você!",
 	"tatuferro": "Casco de aço, parceiro!", "touro": "Olé! Vem, toureiro!", "ze": "Bora trabalhar!",
@@ -631,7 +636,7 @@ func _phase_logic(dt: float) -> void:
 				_show_result()
 
 
-const BORDAO := ["alexandre", "curumim", "mathias", "gastao", "leo", "fujango"]
+const BORDAO := ["alexandre", "curumim", "mathias", "gaston", "milly", "kelvin", "nikoloco", "leo", "fujango"]
 var fatal_w := -1          # quem venceu a luta e pode dar o fatality
 var fatal_started := false
 
@@ -892,6 +897,14 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 			_power_burst(mid, Color(1.0, 0.85, 0.3), "ring", 0.8, f.facing)
 			f.model.show_fx("aura", true)
 			f.model.set_flash(0.25, Color(1.0, 0.85, 0.3))
+		"cap_start":
+			_cap_fx_start(f, text)
+		"cap_end":
+			_cap_fx_end(f, text)
+		"mix":
+			_popup("MIXAGEM CORPORAL!", Color(0.95, 0.4, 1.0))
+			_power_burst(mid, Color(0.9, 0.35, 1.0), "vinil", 1.5, f.facing)
+			Sfx.play("scratch", 1.2, 0.9)
 		"shout":
 			Sfx.play("chatgpt", 1.0, 1.2)
 			_popup(text, Color(1.0, 0.85, 0.25))
@@ -974,6 +987,29 @@ static func _burst_mesh(kind: String) -> Mesh:
 ## Efeito de impacto próprio de cada poder (uma nuvem de partículas leves).
 func _power_burst(p: Vector3, col: Color, fx: String, size: float, facing: int) -> void:
 	match fx:
+		"pizza":
+			# mordida (marcas de dente) + queijo e ingredientes voando
+			_claw_marks(p, facing, 2, true)
+			_power_burst(p, Color(1.0, 0.85, 0.3), "pasta", size * 1.2, facing)
+			_power_burst(p, Color(0.85, 0.15, 0.08), "splash", size * 0.8, facing)
+			_power_burst(p + Vector3(0, 0.1, 0), Color(0.25, 0.65, 0.2), "rock", size * 0.6, facing)
+			return
+		"fernet":
+			_power_burst(p, Color(0.35, 0.15, 0.05), "splash", size * 1.3, facing)
+			_power_burst(p, Color(0.95, 0.88, 0.7), "bubble", size, facing)
+			return
+		"gelo":
+			_power_burst(p, Color(0.75, 0.92, 1.0), "glass", size * 1.4, facing)
+			_spark(p, Color(0.7, 0.9, 1.0), size)
+			return
+		"vidro":
+			_power_burst(p, Color(0.85, 0.95, 0.9), "glass", size * 1.2, facing)
+			_power_burst(p, Color(0.9, 0.6, 0.2), "splash", size * 0.7, facing)
+			return
+		"vinil":
+			_power_burst(p, Color(0.9, 0.3, 1.0), "note", size * 1.3, facing)
+			_power_burst(p, Color(0.5, 0.4, 1.0), "ring", size, facing)
+			return
 		"slash":
 			_claw_marks(p, facing, 2 if size > 1.2 else 1, randf() < 0.5)
 			return
@@ -1140,6 +1176,10 @@ func _on_projectile(f: Fighter, atk: Dictionary) -> void:
 		Net.send_event(["proj", _fi(f), atk])
 	# poder exclusivo do lutador (forma, cor e trajetória próprias)
 	var pw := Powers.get_for(f.char_id)
+	if atk.has("pshape") or atk.has("pmotion") or atk.has("pcolor"):
+		pw = pw.duplicate()
+		pw["shape"] = String(atk.get("pshape", pw.shape)); pw["motion"] = String(atk.get("pmotion", pw.motion))
+		if atk.has("pcolor"): pw["color"] = atk.pcolor
 	if atk.get("trap", false):
 		pw = pw.duplicate(); pw["motion"] = "trap"; pw["shape"] = "paint"
 	var motion: String = pw.motion
@@ -1175,6 +1215,8 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 		"spread": y = 1.2 + (k - 1) * 0.42; spd *= 0.9 + k * 0.08
 		"boomerang": spd *= 1.1
 		"trap": y = 0.08; spd = 0.0
+		"vortex": y = 1.0; spd = 6.0
+		"capzone": y = 0.9; spd = 0.0
 	var a2 := atk.duplicate()
 	if n > 1: a2.dmg = float(atk.dmg) * 0.45
 	if pw.get("hypno", false):
@@ -1187,6 +1229,15 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 	if motion == "trap":
 		pr.life = 3.5; pr.x = f.pos.x + f.facing * 1.8; pr.r = 0.45
 		node.scale = Vector3(2.2, 0.35, 1.4) * psize
+	if motion == "vortex":
+		pr.life = 2.4; pr.r = 0.5; pr["stopped"] = false
+	if motion == "capzone":
+		# a garrafa aparece na frente, onde o adversário está (até 2,6 m)
+		var tg: Fighter = p2 if f == p1 else p1
+		var d := clampf((tg.pos.x - f.pos.x) * f.facing, 1.0, 2.6)
+		pr.x = f.pos.x + f.facing * d; pr.life = 0.55; pr.r = 0.6
+		node.scale = Vector3.ONE * 1.6 * psize
+		Sfx.play("bottle", 0.8, 0.9)
 	node.position = Vector3(pr.x, pr.y, 0.2)
 	projectiles.append(pr)
 
@@ -1201,7 +1252,17 @@ func _update_projectiles(dt: float) -> void:
 			pr.back = true; pr.dir = -pr.dir   # volta para quem jogou
 		if mo == "boomerang" and pr.back and absf(pr.x - pr.owner.pos.x) < 0.5:
 			pr.life = 0
-		if mo != "trap":
+		if mo == "vortex" and not pr.stopped and absf(pr.x - float(pr.x0)) > 3.2:
+			# o disco para e vira um redemoinho de som que puxa o adversário
+			pr.stopped = true; pr.speed = 0.0; pr.life = 1.6
+			Sfx.play("scratch", 1.0, 0.9)
+		if mo == "vortex" and pr.stopped:
+			var tv: Fighter = p2 if pr.owner == p1 else p1
+			if absf(tv.pos.x - pr.x) < 5.5 and tv.state not in ["knockdown", "getup", "captured", "superhit"] and not net_guest:
+				tv.pos.x = move_toward(tv.pos.x, pr.x, 3.4 * dt)
+			if int(pr.t * 10.0) % 3 == 0 and int((pr.t - dt) * 10.0) % 3 != 0:
+				_power_burst(Vector3(pr.x, pr.y, 0.25), pr.col, "ring", 1.3, int(pr.dir))
+		if mo not in ["trap", "capzone"]:
 			pr.x += pr.dir * pr.speed * dt
 		if mo == "arc":
 			pr.vy -= 11.0 * dt; pr.y += pr.vy * dt
@@ -1211,13 +1272,18 @@ func _update_projectiles(dt: float) -> void:
 		if mo == "wave": wob = sin(pr.t * 9.0) * 0.38
 		if mo in ["ground", "beam"]: wob = 0.0
 		pr.node.position = Vector3(pr.x, pr.y + wob, 0.2)
-		match pr.get("shape", ""):
-			"ring", "roar", "sound", "peace", "coin", "claw", "slashes", "heart", "laser", "bolt", "wave": pr.node.rotation.y = 0.0
-			"banana", "lasso", "star":
-				pr.node.rotation.z += dt * 14.0 * pr.dir
-			"ball", "rock":
-				pr.node.rotation.z -= dt * 10.0 * pr.dir
-			_: pr.node.rotation.x += dt * 8.0
+		var shp := String(pr.get("shape", ""))
+		if shp.begins_with("img:"):
+			if mo != "capzone":
+				pr.node.rotation.z += dt * (9.0 if shp != "img:pizza" else 4.0) * -pr.dir
+		else:
+			match shp:
+				"ring", "roar", "sound", "peace", "coin", "claw", "slashes", "heart", "laser", "bolt", "wave", "jato": pr.node.rotation.y = 0.0
+				"banana", "lasso", "star":
+					pr.node.rotation.z += dt * 14.0 * pr.dir
+				"ball", "rock":
+					pr.node.rotation.z -= dt * 10.0 * pr.dir
+				_: pr.node.rotation.x += dt * 8.0
 		if mo == "ground" and int(pr.t * 20.0) % 3 == 0:
 			_spark(Vector3(pr.x - pr.dir * 0.3, 0.1, 0.3), Color(0.8, 0.7, 0.5), 0.4)
 		var target: Fighter = p2 if pr.owner == p1 else p1
@@ -1243,7 +1309,7 @@ func _update_projectiles(dt: float) -> void:
 				_on_struck(pr.owner, target, res, pr.atk, Vector3(pr.x, pr.y, 0.3))
 				pr.life = 0
 		for other in projectiles:
-			if mo == "trap" or other.get("motion", "") == "trap": continue
+			if mo in ["trap", "capzone"] or other.get("motion", "") in ["trap", "capzone"]: continue
 			if other != pr and other.owner != pr.owner and absf(other.x - pr.x) < 0.5:
 				pr.life = 0; other.life = 0
 				_spark(Vector3(pr.x, pr.y, 0.3), Color.WHITE, 1.2)
@@ -1627,3 +1693,130 @@ class HudDraw extends Control:
 			var tx := ex + ew + 10 if not right else ex - 10 - font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 			draw_string_outline(font, Vector2(tx, ey + 12), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color(0.08, 0.03, 0.0))
 			draw_string(font, Vector2(tx, ey + 12), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.65 + pulse * 0.3, 0.2))
+
+
+# ================================================================ capturas (garrafa, coqueteleira, vinil, gelo) e mixagem
+var caps := {}   # Fighter -> {"node", "kind", "t", "spr"}
+
+const CAP_INFO := {
+	"garrafa": {"img": "garrafa_prisao", "h": 2.5, "txt": "PRESO NA GARRAFA!", "col": Color(0.6, 0.9, 1.0)},
+	"coqueteleira": {"img": "coqueteleira", "h": 1.9, "txt": "COQUETELEIRA HUMANA!", "col": Color(0.85, 0.85, 0.95)},
+	"vinil": {"img": "vinil", "h": 2.3, "txt": "DENTRO DO VINIL!", "col": Color(0.85, 0.3, 1.0)},
+	"gelo": {"img": "gelo", "h": 2.2, "txt": "CONGELADO!", "col": Color(0.6, 0.9, 1.0)},
+}
+
+
+func _cap_fx_start(f: Fighter, kind: String) -> void:
+	_cap_fx_clear(f)
+	var info: Dictionary = CAP_INFO.get(kind, CAP_INFO.garrafa)
+	var root := Node3D.new(); add_child(root)
+	var spr := Powers.sprite(String(info.img), float(info.h))
+	root.add_child(spr)
+	caps[f] = {"node": root, "kind": kind, "t": 0.0, "spr": spr, "pulse": 0.0}
+	_popup(String(info.txt), info.col)
+	var mid := Vector3(f.pos.x, f.pos.y + 1.0, 0.4)
+	match kind:
+		"garrafa":
+			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
+			spr.modulate.a = 0.9
+			Sfx.play("bottle", 0.7, 1.0)
+		"coqueteleira":
+			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
+			f.model.visible = false
+			Sfx.play("bottle", 1.2, 0.9)
+		"vinil":
+			spr.position = Vector3(0, 1.1, -0.25)
+			Sfx.play("scratch", 0.9, 1.0)
+		"gelo":
+			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
+			spr.modulate.a = 0.85
+			Sfx.play("freeze", 1.0, 1.0)
+	_power_burst(mid, info.col, "ring", 1.8, f.facing)
+	shake = maxf(shake, 0.15)
+
+
+func _cap_fx_end(f: Fighter, kind: String) -> void:
+	var mid := Vector3(f.pos.x, f.pos.y + 1.0, 0.4)
+	match kind:
+		"garrafa":
+			_power_burst(mid, Color(0.85, 0.95, 1.0), "glass", 1.6, f.facing)
+			Sfx.play("bottle", 1.3, 1.0)
+		"coqueteleira":
+			# abre a coqueteleira: sai o adversário com o drinque misturado
+			_power_burst(mid + Vector3(0, 0.5, 0), Color(1.0, 0.45, 0.6), "splash", 1.8, f.facing)
+			_power_burst(mid + Vector3(0, 0.5, 0), Color(1.0, 0.85, 0.3), "bubble", 1.4, f.facing)
+			_popup("SAIU MISTURADO!", Color(1.0, 0.55, 0.7))
+			Sfx.play("bottle", 1.5, 0.8); Sfx.play("punch", 0.8)
+		"vinil":
+			_power_burst(mid, Color(0.85, 0.3, 1.0), "vinil", 1.6, f.facing)
+			Sfx.play("scratch", 1.4, 0.9)
+		"gelo":
+			# quebra do gelo
+			_power_burst(mid, Color(0.75, 0.92, 1.0), "gelo", 1.8, f.facing)
+			Sfx.play("bottle", 1.6, 1.0)
+	shake = maxf(shake, 0.2)
+	_cap_fx_clear(f)
+
+
+func _cap_fx_clear(f: Fighter) -> void:
+	if caps.has(f):
+		var c: Dictionary = caps[f]
+		if is_instance_valid(c.node):
+			c.node.queue_free()
+		caps.erase(f)
+	if is_instance_valid(f) and f.model:
+		f.model.visible = true; f.model.scale = Vector3.ONE
+		f.model.rotation = Vector3.ZERO; f.model.position = Vector3.ZERO
+
+
+## gira o desenho do lutador em volta do meio do corpo (ângulo a) e põe o centro na altura cy
+func _spin_model(f: Fighter, a: float, sc: float, cy: float) -> void:
+	var hc := f.model.sprite_h * 0.5 * sc
+	var off := Vector2(0, -hc).rotated(a)
+	f.model.scale = Vector3.ONE * sc
+	f.model.rotation = Vector3(0, 0, a)
+	f.model.position = Vector3(off.x, off.y + cy, 0)
+
+
+func _update_status_fx(dt: float) -> void:
+	for f in [p1, p2]:
+		if f == null or not is_instance_valid(f):
+			continue
+		if caps.has(f):
+			var c: Dictionary = caps[f]
+			c.t += dt
+			var t: float = c.t
+			c.node.position = Vector3(f.pos.x, f.pos.y, 0.0)
+			if f.state != "captured":
+				_cap_fx_clear(f)   # saiu por outro motivo (fim do round, KO)
+				continue
+			match String(c.kind):
+				"garrafa":
+					_spin_model(f, sin(t * 2.5) * 0.06, 0.6, f.model.sprite_h * 0.3 + 0.2)
+					c.spr.rotation.z = sin(t * 2.5) * 0.06
+				"coqueteleira":
+					# o Kelvin sacode: a coqueteleira pula e balança, com pancadas
+					c.spr.rotation.z = sin(t * 26.0) * 0.38
+					c.spr.position.y = 0.95 + absf(sin(t * 13.0)) * 0.45
+					c.pulse -= dt
+					if c.pulse <= 0.0:
+						c.pulse = 0.24
+						_spark(Vector3(f.pos.x, f.pos.y + 1.0 + randf() * 0.6, 0.6), Color(1, 1, 1), 0.6)
+						Sfx.play("punch", 1.3, 0.5)
+						shake = maxf(shake, 0.08)
+				"vinil":
+					c.spr.rotation.z -= dt * 9.0
+					var sc := lerpf(1.0, 0.45, clampf(t / 0.4, 0, 1))
+					_spin_model(f, -t * 7.0, sc, 1.1)
+					c.pulse -= dt
+					if c.pulse <= 0.0:
+						c.pulse = 0.35
+						_power_burst(Vector3(f.pos.x, 1.1, 0.1), Color(0.8, 0.35, 1.0), "ring", 1.2, f.facing)
+				"gelo":
+					f.model.set_flash(0.55, Color(0.6, 0.85, 1.0))
+		elif f.mix_t > 0.0:
+			# Mixagem Corporal: de cabeça para baixo enquanto dura
+			_spin_model(f, PI, 1.0, f.model.sprite_h * 0.5)
+			f.model.set_flash(0.15 + 0.1 * sin(phase_t * 12.0), Color(0.95, 0.4, 1.0))
+		elif f.model and (f.model.rotation.z != 0.0 or f.model.position != Vector3.ZERO) and phase == "fight":
+			f.model.rotation = Vector3.ZERO; f.model.position = Vector3.ZERO; f.model.scale = Vector3.ONE

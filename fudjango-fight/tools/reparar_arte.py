@@ -91,8 +91,6 @@ def gastao():
 # pedaços de OUTROS lutadores que sobraram na borda do desenho (caixas em frações da imagem);
 # "claro" = só os pixels claros e sem cor dentro da caixa (resto de fundo/chão)
 SOBRAS = {
-    "cobra": [(0.92, 0.0, 1.0, 0.47)],                 # punho azul de outro lutador
-    "galoturbo": [(0.0, 0.86, 0.10, 1.0)],            # sapato de outro lutador
     "onca": [(0.60, 0.80, 0.93, 1.0, "claro")],        # pedaço de fundo entre as pernas
 }
 
@@ -186,15 +184,11 @@ def sapato_espelhado(id_, caixa_origem, base_origem, base_destino, apagar=(), pa
 
 
 REFAZER = {
-    # ponta do sapato direito saía pela borda
-    "galoouro": lambda: sapato_espelhado("galoouro", (0.0, 0.83, 0.33, 1.0), (0.12, 0.84), (0.93, 0.84),
-                                         pad_dir=0.10),
-    # braço direito saía da imagem: refeito espelhando o esquerdo
-    "boto": lambda: braco_espelhado("boto", (0.18, 0.23), (0.80, 0.22), [(0.92, 0.0, 1.0, 0.42)], 0.12),
 }
 
 
 if __name__ == "__main__":
+    # Boto, Cobra, Naja, os três Galos e o Gastão saíram do elenco (dez/2026).
     # Zé, Gastão, Jaguar, Puma, Naja e Alexandre ganharam desenho novo (dez/2026): não precisam mais de conserto
     for f in (sys.argv[1:] or list(SOBRAS) + list(REFAZER)):
         if f in SOBRAS:
@@ -202,5 +196,5 @@ if __name__ == "__main__":
         elif f in REFAZER:
             REFAZER[f]()
         else:
-            {"ze": ze, "gastao": gastao}[f]()
+            print("sem conserto para:", f); continue
         print("consertado:", f)

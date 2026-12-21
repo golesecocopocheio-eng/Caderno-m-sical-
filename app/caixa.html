@@ -302,7 +302,7 @@ function equipe(ym){
  <div style="display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:center"><button id="pdA" aria-label="Dia anterior">‹</button><input type="date" id="pdD" value="${dS}" style="text-align:center"><button id="pdP" aria-label="Próximo dia">›</button></div>
  <p class="hint" style="margin:6px 0 10px;text-align:center;text-transform:none"><b style="text-transform:capitalize">${dt}</b> · ${teveVenda(dS)?'teve venda':'sem venda lançada'}${fr?' · 🎉 '+he(fr.n):''}${lk?' · 🔒 dia trancado no fechamento':''}</p>
  ${N.map((n,i)=>{const st=estVis(i,dS);return `<div class="pl"><div class="pn"><b>${he(n)}</b>${st==='auto'?'<small>✅ automático (dia com venda)</small>':!st?'<small>sem marcação</small>':''}</div><div class="pg3">${bt(i,'pres','✅ Veio',st==='pres'||st==='auto','#16a34a')}${bt(i,'falta','❌ Faltou',st==='falta','#dc2626')}${bt(i,'folga','🏖️ Folga',st==='folga','#d97706')}</div></div>`}).join('')}
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"><button id="pdT" style="margin:0" ${lk?'disabled':''}>✅ Todos vieram</button><button id="pdC" class="pri" style="margin:0">💰 Ver a comissão</button></div>
+ <button id="pdT" style="width:100%;margin-top:10px" ${lk?'disabled':''}>✅ Todos vieram neste dia</button>
  <p class="hint" style="margin:8px 0 0;text-transform:none">Quem recebe comissão já vem ✅ Veio sozinho nos dias com venda. Toque em ❌ Faltou ou 🏖️ Folga para mudar; tocar de novo no botão marcado desfaz. Falta e folga não recebem a comissão do dia.</p>
  <details id="presMes" style="margin-top:12px" ${equipe._mesAb?'open':''}><summary style="cursor:pointer;font-weight:700">📆 Ver o mês inteiro</summary><p class="hint" style="margin:6px 0;text-transform:none">Toque num dia da tabela para abrir esse dia acima. Ponto (•) = dia com venda. Coluna amarela = 🎉 feriado.</p>
  <div style="overflow-x:auto" id="presW"><table class="pres"><tr><th></th>${D.map(d=>{const f=ferDe(d);return `<th class="${f?'fer':''}${d===dS?' sel':''}" title="${f?he(f.n):''}">${+d.slice(8)}<small>${DSEM[new Date(d+'T12:00').getDay()]}${teveVenda(d)?'•':''}${f?'🎉':''}</small></th>`}).join('')}</tr>
@@ -338,7 +338,6 @@ function equipe(ym){
   $('#presMes').ontoggle=e=>{equipe._mesAb=e.target.open};
   $('#pdD').onchange=e=>{if(e.target.value)vaiDia(e.target.value)};
   const pula=n=>{const x=new Date(equipe._dia+'T12:00');x.setDate(x.getDate()+n);vaiDia(x.toISOString().slice(0,10))};$('#pdA').onclick=()=>pula(-1);$('#pdP').onclick=()=>pula(1);
-  $('#pdC').onclick=()=>semana(wStart(equipe._dia));
   $('#pdT').onclick=()=>{const d=equipe._dia;if((days[d]||{}).lock)return toast('Dia trancado no fechamento.');let n=0;N.forEach((_,i)=>{if(!estDia(i,d)){marcarDia(i,d,'pres');n++}});persist();toast(n?n+' presença(s) marcada(s) em '+dm(d):'Todos já estavam marcados em '+dm(d));guarda();equipe(ym)};
   $('#rqC').onclick=()=>copy(relEquipeTxt(ym),'Relatório da equipe copiado');$('#rqM').onclick=()=>mail('Equipe · '+nmT,relEquipeTxt(ym))}
  $('#et').onchange=e=>{$('#evw').style.display=e.target.value==='vale'?'grid':'none';$('#evfw').style.display=e.target.value==='vale'?'grid':'none'};

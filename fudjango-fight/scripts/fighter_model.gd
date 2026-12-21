@@ -715,12 +715,19 @@ func _apply_rig(f = null) -> void:
 			var r: Array = desc[k]
 			base = S + Vector2(float(r[0]) * fs, float(r[1])) * full
 		var tgt := base + Vector2(rp[k + "hx"] * fs, rp[k + "hy"])
+		# guarda de luta própria (POSTURA "guarda": {"f"/"b": [frente, altura]}, em comprimentos de braço
+		# a partir do ombro): para quem foi desenhado sem guarda (mão na cintura). Vem ANTES do soco,
+		# então o soco sai da guarda e estica o braço inteiro (sem ser puxado de volta para a cintura).
+		var gl: Dictionary = mset.get("guarda", {})
+		if gl.has(k) and rp.guard > 0.001:
+			var rg: Array = gl[k]
+			tgt = tgt.lerp(S + Vector2(float(rg[0]) * fs, float(rg[1])) * full + Vector2(rp[k + "hx"] * fs, rp[k + "hy"]), clampf(rp.guard, 0, 1))
 		var pw: float = rp.fpunch if k == "f" else rp.bpunch
 		if pw > 0.001:
 			var ang := deg_to_rad(rp.fpang if k == "f" else 0.0)
 			var reach := S + Vector2(cos(ang) * fs, sin(ang)) * full
 			tgt = tgt.lerp(reach, clampf(pw, 0, 1))
-		if rp.guard > 0.001:
+		if rp.guard > 0.001 and not gl.has(k):
 			# guarda = a mão como está no desenho (o desenho já é a guarda do lutador), só um
 			# pouco mais alta e fechada; assim o punho não sai do lugar e não abre "buraco" no peito
 			var gd0 := S + Vector2(0.06 * fs, 0.1) * (sprite_h / 1.9) * (1.0 if k == "f" else 0.7)
@@ -730,7 +737,17 @@ func _apply_rig(f = null) -> void:
 			# deitado: braço solto ao longo do corpo
 			var side := S + Vector2((0.04 if k == "f" else -0.04) * fs, -0.36) * (sprite_h / 1.9)
 			tgt = tgt.lerp(side, clampf(rp.flat, 0, 1))
-		var ac := _chain(torso, S, E, Hd, tgt, _bend(S, E, Hd, -fs))
+		if gl.has(k) and pw < 0.5 and rp.flat < 0.5:
+			# quem tem guarda própria nunca tapa o rosto com o punho: perto da cabeça, a mão
+			# fica no máximo na altura do queixo
+			var nk: Vector2 = rpiv.neck
+			if absf(tgt.x - nk.x) < sprite_h * 0.13:
+				tgt.y = minf(tgt.y, nk.y - sprite_h * 0.07)
+		var bs := _bend(S, E, Hd, -fs)
+		var cot: Dictionary = mset.get("cotovelo", {})
+		if cot.has(k):
+			bs = float(cot[k]) * fs   # lado em que o cotovelo dobra (fixo: cotovelo para baixo na guarda)
+		var ac := _chain(torso, S, E, Hd, tgt, bs)
 		arms.append_array([ac[0], ac[1]])
 	# pernas (alvo do tornozelo no espaço da imagem -> espaço do quadril)
 	var legs := []
@@ -1311,6 +1328,72 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 	return g
 
 
+## Biomecânica de luta (só para quem tem POSTURA "bio": true — hoje o Kelvin, personagem-piloto).
+## O corpo inteiro participa do golpe: preparação (carrega o peso na perna de trás e gira o
+## ombro para trás), impacto (quadril e ombro giram para a frente, o peso passa para a perna
+## da frente, joelhos dobram) e retorno à guarda. A mão que não bate fica protegendo o rosto.
+func _bio(g: Dictionary, f, st: String, t: float) -> void:
+	var hs := sprite_h / 1.9
+	match st:
+		"idle", "intro":
+			# guarda de luta viva: peso balança de uma perna para a outra, joelhos levemente dobrados
+			var b := sin(t * 3.2)
+			g.guard = 1.0; g.hy = -0.04 * hs + 0.008 * hs * b
+			g.hx = 0.012 * hs * sin(t * 1.6); g.chest = 2.0 * sin(t * 1.6 + 0.8)
+		"walk":
+			g.guard = maxf(g.guard, 0.95 if not f.running else 0.55)
+			g.hy = minf(g.hy, -0.03 * hs)
+		"attack":
+			var ph: float = f._phase()
+			var a := _strike(ph)
+			var ap := maxf(a, 0.0)
+			var wind := maxf(-a, 0.0) / 0.45
+			match String(f.cur_name):
+				"p1":   # soco direto (jab): ombro entra, peso para a frente, a outra mão no rosto
+					g.guard = 1.0; g.fpunch = ap; g.fpang = 4.0
+					g.chest = -7.0 * ap + 4.0 * wind; g.hip = 5.0 * a
+					g.lean = 5.0 * ap - 2.0 * wind; g.hx = (0.05 * ap - 0.02 * wind) * hs
+					g.hy = -0.04 * hs - 0.02 * hs * ap
+				"p2":   # gancho rápido: o tronco gira junto com o braço
+					var arc2 := clampf((ph - 0.85) / 0.7, 0.0, 1.0)
+					g.guard = 1.0; g.fpunch = maxf(ap, wind * 0.3); g.fpang = lerpf(32.0, 6.0, arc2)
+					g.chest = -12.0 * ap + 6.0 * wind; g.hip = 12.0 * a
+					g.lean = 7.0 * ap; g.hx = 0.06 * a * hs; g.hy = -0.05 * hs
+				"hp":   # cruzado: carrega atrás, gira quadril e ombro e transfere o peso; não "cai" para a frente
+					var arc := clampf(ph - 1.0, 0, 1)
+					g.guard = 1.0; g.fpunch = maxf(0.95 * ap, 0.0); g.fpang = lerpf(38.0, 6.0, arc) if ph >= 1.0 else 30.0
+					g.chest = -16.0 * ap + 10.0 * wind; g.hip = 16.0 * a
+					g.lean = 8.0 * ap - 4.0 * wind; g.nod = -3.0 * ap
+					g.hx = (0.08 * ap - 0.04 * wind) * hs; g.hy = -0.05 * hs - 0.03 * hs * ap
+					g.bhy = 0.0
+				"el":
+					g.guard = 1.0; g.chest = -12.0 * ap; g.lean = minf(g.lean, 10.0); g.hy = -0.05 * hs
+				"k1", "k2":   # chute: tronco equilibra para trás, as duas mãos ficam na guarda
+					g.guard = 1.0; g.fhx = 0.0; g.bhx = 0.0; g.bhy = 0.0
+					g.lean = clampf(g.lean, -14.0, 8.0); g.chest = 5.0 * ap
+					g.hy = -0.03 * hs * (1.0 - ap)   # perna de apoio dobra antes e estica no impacto
+				"lk":   # rasteira: agacha fundo, mãos protegendo
+					g.guard = 0.85; g.lean = minf(g.lean, 20.0)
+				"kn":
+					g.guard = 1.0; g.chest = -6.0 * ap
+		"block", "blockstun":
+			# defesa: punhos colados no rosto, queixo baixo, joelhos dobrados, peso atrás
+			g.guard = 1.0
+			g.chest = -4.0; g.hy = minf(g.hy, -0.06 * hs); g.nod = maxf(g.nod, 8.0)
+			g.lean = clampf(g.lean, -6.0, 4.0)
+		"dodge":
+			# esquiva: abaixa e tira a cabeça da linha, sem jogar o corpo todo para trás
+			g.guard = 1.0; g.lean = -9.0; g.hy = -0.12 * hs; g.hip = -6.0; g.chest = 6.0; g.nod = 6.0
+		"jump", "prejump":
+			g.guard = maxf(g.guard, 0.6)
+		"crouch":
+			g.guard = 1.0
+		"getup":
+			var u := clampf(f.state_t / Fighter.GETUP_T, 0, 1)
+			if u > 0.75:
+				g.guard = 1.0
+
+
 static func _get_shadow_tex() -> Texture2D:
 	if _shadow_tex == null:
 		var gt := GradientTexture2D.new()
@@ -1591,6 +1674,8 @@ func sprite_update(f, dt: float) -> void:
 	_update_hypno(f, t)
 	if rigged:
 		var rg := _rig_targets(f, st, t)
+		if mset.get("bio", false):
+			_bio(rg, f, st, t)
 		var ez: float = float(pers.ease) * (3.0 if st in ["attack", "special", "super", "hitstun", "superhit"] else 1.35)   # golpe seco e rápido
 		var rk := clampf(1.0 - exp(-ez * dt), 0, 1)
 		for key in rg.keys():

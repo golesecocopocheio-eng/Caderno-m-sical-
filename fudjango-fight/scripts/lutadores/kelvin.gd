@@ -33,7 +33,12 @@ const ESTILO := "pesado"
 ## Sequência de Garrafadas: três garrafas arremessadas de uma vez
 const PODER := {"shape": "img:garrafa_verde", "color": Color(0.3, 0.75, 0.3), "motion": "spread"}
 
-const POSTURA := {"stance": 0.04, "lean": 4.0, "guard": 0.75, "bounce": 0.6, "swag": 0.3, "v": "bow", "d": "hands_knees"}
+const POSTURA := {"stance": 0.04, "lean": 4.0, "guard": 1.0, "bounce": 0.6, "swag": 0.3, "v": "bow", "d": "hands_knees",
+	## guarda de boxe (o desenho é com a mão na cintura): punhos à frente do queixo
+	"guarda": {"f": [-0.1, 0.03], "b": [0.3, 0.1]},
+	"cotovelo": {"f": -1.0, "b": -1.0},
+	## biomecânica de luta: o corpo participa dos golpes (ver FighterModel._bio)
+	"bio": true}
 
 const KIT := {
 	"n": [

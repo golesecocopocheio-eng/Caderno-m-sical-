@@ -5,6 +5,15 @@ Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi
 por isso o APK tem a permissão de rede além da de vibração.
 
 
+
+## Versão 5.6.0 — Kelvin Santana reconstruído (personagem-piloto)
+- Ombros: o braço começa na costura da manga (antes levava uma cunha da camiseta até a gola, que virava uma lasca fina no ombro). A junta do ombro foi para o centro do deltoide e o corpo ganhou uma "tampa" do ombro: ao erguer o braço, o ombro e a axila mantêm volume.
+- Guarda de luta própria (POSTURA "guarda"): o desenho é com a mão na cintura; agora ele luta com os braços cruzados à frente do peito, cotovelos para baixo e o punho nunca tapa o rosto.
+- Soco direto sai da guarda e estica o braço inteiro (antes era puxado de volta para a cintura e o cotovelo subia).
+- Biomecânica (POSTURA "bio", FighterModel._bio): ombro e quadril giram no golpe, o peso passa de uma perna para a outra, joelhos dobram, a outra mão protege. Cruzado sem "cair" para a frente; defesa e esquiva com guarda fechada.
+- Só o Kelvin usa isso; os outros 26 lutadores, os poderes e os controles não mudaram.
+- Folha técnica: tools/testes/_kelvin.tscn (CHAR=<id>) mostra cada movimento em 6 momentos.
+
 ## Versão 5.5.0 — cenários mais realistas e bichos que reagem à luta
 - Os 21 cenários novos ganharam acabamento: névoa no horizonte, brilho do sol na água, luz e sombra nas construções e textura de tinta.
 - Cada país tem seus bichos: gaivotas e araras voando, golfinhos pulando no mar, caranguejos e tartarugas na areia, camelos (Egito, Marrocos), lhamas (Peru), elefantes (Índia, Tailândia), cangurus (Austrália), macacos, flamingos, pinguins (África do Sul) e gatos.

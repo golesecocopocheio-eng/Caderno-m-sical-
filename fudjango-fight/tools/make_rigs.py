@@ -95,17 +95,22 @@ OVERRIDE = {
                    "ffa": [(79.6, 44), (94.3, 44), (94.3, 50), (92.2, 56), (92.2, 62), (85.3, 64), (81.0, 62), (78.4, 58), (79.0, 52)]}},
     # Kelvin musculoso (tools/corpo_forte.py: ID=kelvin LARG=1.18 CX=0.5 Y0=0.6 Y1=0.7; rosto intacto; juntas convertidas)
     "kelvin": {"neck": 0.14, "shoulder": 0.19, "hip": 0.50,
-               "joints": {"fsh": (0.792, 0.21), "fel": (0.874, 0.44), "fhand": (0.855, 0.57),
-                          "bsh": (0.247, 0.21), "bel": (0.195, 0.43), "bhand": (0.136, 0.56),
+               "joints": {"fsh": (0.800, 0.245), "fel": (0.874, 0.44), "fhand": (0.855, 0.57),
+                          "bsh": (0.235, 0.245), "bel": (0.195, 0.43), "bhand": (0.136, 0.56),
                           "fhip": (0.628, 0.53), "fknee": (0.692, 0.71), "fankle": (0.717, 0.92),
                           "bhip": (0.362, 0.53), "bknee": (0.308, 0.71), "bankle": (0.283, 0.92)},
                "arm_polys": {
-                   "bua": [(26.3, 17), (33.1, 17), (32.3, 24), (31.3, 33), (29.3, 38), (25.4, 43), (15.5, 44), (16.5, 36), (18.5, 30), (19.5, 22)],
+                   # braço começa na costura do ombro (antes levava uma cunha da camiseta até a gola,
+                   # que virava uma "lasca" fina no ombro quando o braço subia)
+                   "bua": [(25.0, 18.5), (20.5, 20.5), (17.5, 25), (16.5, 30), (16.5, 36), (15.5, 44), (25.4, 43), (29.3, 38), (30.0, 33), (27.5, 29), (26.5, 24)],
                    "bfa": [(13.6, 42), (26.4, 42), (24.4, 48), (20.4, 54), (18.5, 58), (14.7, 61), (8.6, 60), (6.7, 55), (9.6, 49)],
-                   "fua": [(68.6, 17), (75.4, 17), (86.0, 20), (93.3, 25), (96.3, 31), (96.3, 38), (95.3, 45), (81.5, 45), (79.6, 38), (78.6, 30), (75.6, 24)],
+                   "fua": [(76.5, 18.5), (82.0, 19.5), (88.0, 22), (93.3, 25.5), (96.3, 31), (96.3, 38), (95.3, 45), (81.5, 45), (79.6, 38), (77.5, 32), (76.2, 27), (75.8, 22)],
                    "ffa": [(81.5, 43), (95.3, 43), (94.3, 50), (92.4, 55), (88.4, 59), (84.9, 62), (78.9, 64), (75.7, 63), (76.6, 59), (79.6, 54), (80.5, 49)]},
                # a mão da frente está em cima da bermuda preta: a bermuda fica no corpo
-               "arm_skin": ["ffa", "bfa"]},
+               "arm_skin": ["ffa", "bfa"],
+               # "tampa" do ombro: o deltoide (com a manga) também fica no corpo, então ao levantar
+               # o braço o ombro não some nem afina na axila (o braço desenha por cima dele)
+               "ombro_cap": 0.055},
     # garrafa de Fernet Cola na mão da frente (vai junto com o antebraço)
     "nikoloco": {"neck": 0.14, "shoulder": 0.19, "hip": 0.48,
                  "joints": {"fsh": (0.83, 0.20), "fel": (0.94, 0.28), "fhand": (0.88, 0.37),
@@ -350,6 +355,11 @@ def rig(id_, face):
         dists = {k: ndimage.distance_transform_edt(~v) for k, v in armsm.items()}
         stack = np.stack([dists[k] for k in armsm]); idx = np.argmin(stack, 0); dmin = stack.min(0)
         give = thin & (dmin < h * 0.05)
+        if o.get("ombro_cap"):
+            # com a tampa do ombro, o contorno da camiseta acima da axila é do tronco (no braço
+            # ele virava uma lasca fina espetada no ombro quando o braço subia)
+            ytop = (J["fsh"][1] + J["bsh"][1]) * 0.5 + h * 0.06
+            give &= yy > ytop
         for i, k in enumerate(armsm):
             sel = give & (idx == i)
             for kk in NAMES:
@@ -436,7 +446,7 @@ def rig(id_, face):
     legtop = (own["fleg"] | own["bleg"]) & (yy_ < hip_y + h * 0.08) & ~rabo
     core = (core | legtop) & ~rabo   # o corpo nunca pinta uma cópia do rabo
     rw = max(8, int(round(WRES * W / H)))
-    lay = export_layers(id_, im, own, core, reach, W, H, h, m, h * 0.012, rw, J, legtop)
+    lay = export_layers(id_, im, own, core, reach, W, H, h, m, h * 0.012, rw, J, legtop, float(o.get("ombro_cap", 0.0)))
     # 5 imagens RGB (3 ossos cada), sem canal alfa: redimensionar ou comprimir uma imagem
     # RGBA apaga as cores onde o alfa é zero, e com isso sumiam os pesos de vários ossos.
     for t in range(5):
@@ -590,7 +600,7 @@ def smooth_fill(rgb, known, hole):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
-def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None):
+def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None, ombro=0.0):
     """Uma imagem por peça. O corpo ganha um preenchimento por baixo dos membros."""
     arr = np.array(im)
     a = arr[..., 3] > 60
@@ -599,6 +609,21 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
         mk = own[name]
         if not mk.any():
             continue   # peça que este lutador não tem (ex.: rabo)
+        capfade = None
+        if name == "body" and ombro > 0:
+            # tampa do ombro: um disco em volta da junta do ombro, com os pixels de verdade da manga
+            # (com o braço parado fica exatamente embaixo dele; com o braço erguido vira o ombro)
+            yy0, xx0 = np.mgrid[0:H, 0:W]
+            capm = np.zeros((H, W), bool); capfade = np.zeros((H, W))
+            for s_ in ("f", "b"):
+                sx, sy = J[s_ + "sh"]
+                dd = np.hypot(xx0 - sx, yy0 - sy)
+                r_ = ombro * h
+                c_ = a & (dd < r_) & own[s_ + "ua"]
+                capm |= c_
+                capfade = np.maximum(capfade, np.where(c_, np.clip((r_ - dd) / (r_ * 0.12), 0, 1), 0))
+            capfade = np.where(mk, 1.0, capfade)
+            mk = mk | capm
         if name == "body":
             # pinta (inpaint) o que estava escondido atrás dos braços, pernas e rabo, perto do corpo
             reach = int(reach)
@@ -615,6 +640,8 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             # o preenchimento some aos poucos na borda (não vira um recorte duro)
             fa = np.clip((reach - dist) / (reach * 0.35), 0, 1)
             alpha = np.where(mk, arr[..., 3] / 255.0, np.where(fill, fa, 0.0))
+            if capfade is not None:
+                alpha = np.where(mk, alpha * capfade, alpha)
         elif name in ("fua", "bua"):
             # braço: pinta por baixo de onde o antebraço passava por cima dele
             sib = own[name[0] + "fa"]

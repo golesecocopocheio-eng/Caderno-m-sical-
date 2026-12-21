@@ -105,7 +105,7 @@ OVERRIDE = {
                    "bua": [(25.0, 18.5), (20.5, 20.5), (17.5, 25), (16.5, 30), (16.5, 36), (15.5, 44), (25.4, 43), (29.3, 38), (30.0, 33), (27.5, 29), (26.5, 24)],
                    "bfa": [(13.6, 42), (26.4, 42), (24.4, 48), (20.4, 54), (18.5, 58), (14.7, 61), (8.6, 60), (6.7, 55), (9.6, 49)],
                    "fua": [(76.5, 18.5), (82.0, 19.5), (88.0, 22), (93.3, 25.5), (96.3, 31), (96.3, 38), (95.3, 45), (81.5, 45), (79.6, 38), (77.5, 32), (76.2, 27), (75.8, 22)],
-                   "ffa": [(81.5, 43), (95.3, 43), (94.3, 50), (92.4, 55), (88.4, 59), (84.9, 62), (78.9, 64), (75.7, 63), (76.6, 59), (79.6, 54), (80.5, 49)]},
+                   "ffa": [(81.5, 43), (95.3, 43), (94.3, 50), (92.4, 55), (88.4, 59), (84.9, 62), (78.9, 64), (75.0, 63), (73.8, 59), (73.8, 55), (77.5, 51), (80.5, 49)]},
                # a mão da frente está em cima da bermuda preta: a bermuda fica no corpo
                "arm_skin": ["ffa", "bfa"],
                # "tampa" do ombro: o deltoide (com a manga) também fica no corpo, então ao levantar
@@ -359,7 +359,9 @@ def rig(id_, face):
             # com a tampa do ombro, o contorno da camiseta acima da axila é do tronco (no braço
             # ele virava uma lasca fina espetada no ombro quando o braço subia)
             ytop = (J["fsh"][1] + J["bsh"][1]) * 0.5 + h * 0.06
-            give &= yy > ytop
+            # ... mas o contorno do lado de fora do ombro (a borda da manga) continua com o braço
+            fora = (xx > max(J["fsh"][0], J["bsh"][0])) | (xx < min(J["fsh"][0], J["bsh"][0]))
+            give &= (yy > ytop) | fora
         for i, k in enumerate(armsm):
             sel = give & (idx == i)
             for kk in NAMES:

@@ -11,6 +11,7 @@ const LINHAS := [
 	["chute (k1)", "attack", "k1", P6],
 	["chute alto (k2)", "attack", "k2", P6],
 	["rasteira (lk)", "attack", "lk", P6],
+	["joelhada (kn)", "attack", "kn", P6],
 	["defesa / esquiva", "mixdef", "", [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]],
 	["pulo", "jump", "", [1.0, 0.7, 0.2, 0.0, -0.3, -0.8]],
 	["queda / recuperação", "fall", "", [0.05, 0.3, 0.6, 0.2, 0.5, 0.85]],

@@ -1374,8 +1374,9 @@ func _bio(g: Dictionary, f, st: String, t: float) -> void:
 					g.hy = -0.03 * hs * (1.0 - ap)   # perna de apoio dobra antes e estica no impacto
 				"lk":   # rasteira: agacha fundo, mãos protegendo
 					g.guard = 0.85; g.lean = minf(g.lean, 20.0)
-				"kn":
-					g.guard = 1.0; g.chest = -6.0 * ap
+				"kn":   # joelhada: puxa o adversário com as mãos para baixo, tronco por cima do joelho
+					g.guard = 1.0; g.chest = -6.0 * ap; g.fhy = 0.0; g.bhy = 0.0
+					g.lean = clampf(g.lean, -4.0, 10.0)
 		"block", "blockstun":
 			# defesa: punhos colados no rosto, queixo baixo, joelhos dobrados, peso atrás
 			g.guard = 1.0

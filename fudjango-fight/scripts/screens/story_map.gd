@@ -39,7 +39,7 @@ func _ready() -> void:
 		if jc == StoryDB.SAGA1_LAST:
 			get_tree().create_timer(0.4).timeout.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING, "theme": "sertao", "chars": ["fujango"], "next": "story_map", "title": "FIM DA SAGA 1"}))
 		elif jc == StoryDB.WORLDS.size() - 1:
-			get_tree().create_timer(0.4).timeout.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING2, "theme": "torre", "chars": ["fujango", "gorila"], "next": "story_map", "title": "CAMPEÃO DA LIGA"}))
+			get_tree().create_timer(0.4).timeout.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING2, "theme": "torre", "chars": ["fujango", "fabio"], "next": "story_map", "title": "CAMPEÃO DA LIGA"}))
 
 
 func _open_saga(k: int) -> void:
@@ -86,7 +86,7 @@ func _select(i: int) -> void:
 		info_v.add_child(e)
 	if cleared >= StoryDB.WORLDS.size() and saga == 1:
 		var e2 := UI.button("Ver o final da Liga", 20, 380)
-		e2.pressed.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING2, "theme": "torre", "chars": ["fujango", "gorila"], "next": "story_map", "title": "CAMPEÃO DA LIGA"}))
+		e2.pressed.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING2, "theme": "torre", "chars": ["fujango", "fabio"], "next": "story_map", "title": "CAMPEÃO DA LIGA"}))
 		info_v.add_child(e2)
 
 

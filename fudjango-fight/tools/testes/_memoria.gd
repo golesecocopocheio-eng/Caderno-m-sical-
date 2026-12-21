@@ -6,7 +6,7 @@ var t := 0.0
 var passo := 0
 var pico_vid := 0.0
 var pico_ram := 0.0
-var lutas := [["jaguar", "fujango"], ["alexandre", "ze"], ["puma", "milly"], ["kelvin", "nikoloco"], ["gaston", "gorila"], ["fujango", "jaguar"]]
+var lutas := [["jaguar", "fujango"], ["alexandre", "ze"], ["puma", "milly"], ["kelvin", "nikoloco"], ["gaston", "fabio"], ["fujango", "jaguar"]]
 
 func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)

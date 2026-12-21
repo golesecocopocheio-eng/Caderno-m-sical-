@@ -513,7 +513,7 @@ const BORDOES := {
 	"carneiro": "Paz, amor e pancada!", "curumim": "Oxe! Axé!",
 	"fujango": "Gato sou eu!",
 	 "gaston": "¡Dale, dale, arriba muchacho!", "kelvin": "Mistura, serve e faz a festa!",
-	"milly": "Dois passinhos pra lá, dois pra cá!", "nikoloco": "Fernet com cola, vem!", "gorila": "Uh uh! O morro chegou!",
+	"milly": "Dois passinhos pra lá, dois pra cá!", "nikoloco": "Fernet com cola, vem!", "fabio": "Quando o vento chama, o oceano obedece!",
 	"jacare": "Calma... vem cá.", "jaguar": "O rei chegou!", "javali": "Sai da frente!",
 	"jurema": "Vem dançar comigo, meu bem!", "leo": "Auuuuuuuu!", "macaco": "Hihi! Bora zoar!",
 	"mathias": "Aí, brow!", "onca": "A rainha chegou!",

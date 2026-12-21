@@ -7,6 +7,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.8.0 — Mathias com arte nova e Fábio Mirabelle no lugar do Gorila
+- Mathias: arte nova (pincel azul pingando na mão da frente, paleta na de trás). Recorte sem fundo, retrato novo, esqueleto com os braços recortados à mão e tampa do ombro (sem mancha quando o braço se mexe). Altura 1,76 mantida.
+- Sai o Gorila do Morro; entra FÁBIO MIRABELLE — O Senhor das Ondas (scripts/lutadores/fabio.gd). Luta flutuando em cima da prancha (POSTURA "flutua": a perna e a prancha andam com o quadril, sem passos). Poderes: Onda de Energia (onda azul pelo chão que derruba), Voo do Kite (decola e cai por cima), Onda Gigante (onda pelo chão), Rodopio do Kite (dois golpes), Escudo de Vento (devolve poderes), transformação Senhor das Ondas e o supremo Tsunami Mirabelle. Frase de efeito: "Quando o vento chama, o oceano obedece!" (entrada, vitória e vozes).
+- O Fábio também é o chefe final da história ("Ventania do Morro"), no lugar do Gorila; as falas da história foram ajustadas. Progresso salvo continua valendo (o capítulo mantém o mesmo id).
+- make_rigs.py: opção "sem_sec" (lutador sem parte solta balançando).
+
 ## Versão 5.7.0 — revisão dos 27 lutadores
 - Kelvin: o contorno da manga não fica mais solto no ombro, a mão que estava na cintura sai inteira com o braço (sem dedos esquecidos na bermuda) e, na joelhada, o punho não tapa o rosto.
 - Pedaços soltos (todos): make_rigs.py ganhou duas limpezas automáticas. "ilhas_soltas": pedaço pequeno de uma peça que ficou separado dela e encosta em outra (ponta de rabo, bandana, cabo de martelo, cabeça da guitarra) passa para a peça em que encosta. "migalhas": restos de preenchimento que não encostam em nada saem da imagem da peça. Medido com tools/testes/_todos.tscn (SOLO=1) em parado, andando, soco e defesa: de 102 pedaços soltos (em 52 casos) para 22 (em 17 casos); os que sobraram são do próprio desenho (rabo que passa por trás da perna ou da saia, poeira no chão) ou migalhas de poucos pixels.

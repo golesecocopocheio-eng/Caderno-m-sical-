@@ -1677,6 +1677,10 @@ func sprite_update(f, dt: float) -> void:
 		var rg := _rig_targets(f, st, t)
 		if mset.get("bio", false):
 			_bio(rg, f, st, t)
+		if mset.has("flutua") and st not in ["knockdown", "getup", "dead", "ko", "captured", "fatal"]:
+			# flutua em cima da prancha (Fábio): sobe um pouco e balança no vento, sem dar passos
+			var hs_ := sprite_h / 1.9
+			rg.hy = float(rg.hy) * 0.35 + float(mset.flutua) * hs_ + sin(t * 2.3) * 0.025 * hs_
 		var ez: float = float(pers.ease) * (3.0 if st in ["attack", "special", "super", "hitstun", "superhit"] else 1.35)   # golpe seco e rápido
 		var rk := clampf(1.0 - exp(-ez * dt), 0, 1)
 		for key in rg.keys():

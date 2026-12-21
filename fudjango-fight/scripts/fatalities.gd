@@ -14,7 +14,7 @@ const LISTA := {
 	"kelvin": {"name": "Servido na Taça", "kind": "vanish", "fx": "splash"},
 	"milly": {"name": "Último Disco da Noite", "kind": "vanish", "fx": "note"},
 	"nikoloco": {"name": "Garrafa ao Mar", "kind": "launch", "fx": "glass"},
-	"gorila": {"name": "Esmagada do Morro", "kind": "crush", "fx": "rock"},
+	"fabio": {"name": "Tsunami Final", "kind": "launch", "fx": "splash"},
 	"jacare": {"name": "Rolo da Morte", "kind": "crush", "fx": "splash"},
 	"jaguar": {"name": "Coroa Dourada", "kind": "explode", "fx": "slash"},
 	"javali": {"name": "Estouro Final", "kind": "launch", "fx": "rock"},

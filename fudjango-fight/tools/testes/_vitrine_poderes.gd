@@ -9,7 +9,7 @@ func _ready() -> void:
 		if a.begins_with("--out="): out = a.split("=")[1]
 	DirAccess.make_dir_recursive_absolute(out)
 	for id in ids:
-		Game.match_cfg = {"mode": "training", "player": id, "opponent": "gorila" if id != "gorila" else "leo", "arena": "japao", "difficulty": 1}
+		Game.match_cfg = {"mode": "training", "player": id, "opponent": "fabio" if id != "fabio" else "leo", "arena": "japao", "difficulty": 1}
 		var fight: Node = load("res://scripts/fight.gd").new()
 		add_child(fight)
 		for i in 3: await get_tree().process_frame

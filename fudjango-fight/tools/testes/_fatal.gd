@@ -1,6 +1,6 @@
 extends Node
 ## Teste do FATALITY e da comemoração: luta computador x computador com vida baixa,
-## grava as fases (TERMINE -> FATALITY -> vitória). Uso: P1=ze P2=gorila (variáveis de ambiente).
+## grava as fases (TERMINE -> FATALITY -> vitória). Uso: P1=ze P2=fabio (variáveis de ambiente).
 ## Saída: FATAL_RESULT.
 var main: Node
 var fases := []
@@ -10,7 +10,7 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	await get_tree().process_frame
 	var a := OS.get_environment("P1"); var b := OS.get_environment("P2")
-	Game.match_cfg = {"mode": "arcade", "player": a if a != "" else "ze", "opponent": b if b != "" else "gorila", "arena": "sertao", "difficulty": 1, "autoplay": true}
+	Game.match_cfg = {"mode": "arcade", "player": a if a != "" else "ze", "opponent": b if b != "" else "fabio", "arena": "sertao", "difficulty": 1, "autoplay": true}
 	Game.progress["trailer_seen"] = true
 	main.show_screen("fight")
 

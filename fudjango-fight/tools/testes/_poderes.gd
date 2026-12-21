@@ -70,7 +70,7 @@ func _reset(dist := 1.15, keep_tr := false) -> void:
 func _test_char(id: String) -> void:
 	var r := {}
 	results[id] = r
-	Game.match_cfg = {"mode": "training", "player": id, "opponent": "gorila" if id != "gorila" else "leo", "arena": "sertao", "difficulty": 1}
+	Game.match_cfg = {"mode": "training", "player": id, "opponent": "fabio" if id != "fabio" else "leo", "arena": "sertao", "difficulty": 1}
 	fight = load("res://scripts/fight.gd").new()
 	add_child(fight)
 	await _frames(3)

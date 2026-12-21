@@ -14,7 +14,7 @@ var done := false
 var shown := -1
 var t0_ms := 0
 
-const LINEUP := ["curumim", "jurema", "gorila", "fujango", "gaston", "roqueiro", "pantera"]
+const LINEUP := ["curumim", "jurema", "fabio", "fujango", "gaston", "roqueiro", "pantera"]
 # [início, texto, subtítulo]
 const CAPTIONS := [
 	[0.6, "No coração do sertão encantado...", ""],
@@ -120,7 +120,7 @@ func _camera() -> void:
 		var x := lerpf(-5.5, 5.5, u)
 		_cam_to(Vector3(x, 1.4, 3.6), Vector3(x + 0.6, 1.1, 0))
 	elif t < 14.8:
-		var order := ["fujango", "jurema", "gorila", "roqueiro"]
+		var order := ["fujango", "jurema", "fabio", "roqueiro"]
 		var k := clampi(int((t - 10.0) / 1.2), 0, 3)
 		var u := fmod(t - 10.0, 1.2) / 1.2
 		var h := _head(order[k])

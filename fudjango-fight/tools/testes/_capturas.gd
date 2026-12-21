@@ -52,7 +52,7 @@ func _reset(dist: float) -> void:
 	fight.ai.mode = "idle"; fight.timer = 99999.0
 
 
-func _novo(id: String, vs := "gorila") -> void:
+func _novo(id: String, vs := "fabio") -> void:
 	Game.match_cfg = {"mode": "training", "player": id, "opponent": vs, "arena": "sertao", "difficulty": 1}
 	fight = load("res://scripts/fight.gd").new()
 	add_child(fight)
@@ -102,7 +102,7 @@ func _campari() -> void:
 
 func _char(id: String, moves: Array) -> void:
 	print(id)
-	Game.match_cfg = {"mode": "training", "player": id, "opponent": "gorila", "arena": "sertao", "difficulty": 1}
+	Game.match_cfg = {"mode": "training", "player": id, "opponent": "fabio", "arena": "sertao", "difficulty": 1}
 	fight = load("res://scripts/fight.gd").new()
 	add_child(fight)
 	await _frames(3)

@@ -67,6 +67,15 @@ OVERRIDE = {
                        "fhip": (0.42, 0.56), "fknee": (0.30, 0.70), "fankle": (0.17, 0.86),
                        "bhip": (0.68, 0.56), "bknee": (0.88, 0.66), "bankle": (0.82, 0.86)},
             "attach": {"hips": [(0.41, 0.62, 0.58, 0.95, "vermelho")]}},
+    # Fábio Mirabelle (dez/2026): kitesurfista em cima da prancha; a perna visível e a prancha
+    # andam com o quadril (ele flutua, POSTURA "flutua"); a barra do kite vai com a mão de trás
+    "fabio": {"neck": 0.21, "shoulder": 0.27, "hip": 0.58,
+              "joints": {"fsh": (0.27, 0.28), "fel": (0.19, 0.32), "fhand": (0.10, 0.28),
+                         "bsh": (0.50, 0.29), "bel": (0.565, 0.28), "bhand": (0.63, 0.235),
+                         "fhip": (0.55, 0.60), "fknee": (0.68, 0.55), "fankle": (0.80, 0.76),
+                         "bhip": (0.42, 0.62), "bknee": (0.40, 0.70), "bankle": (0.42, 0.78)},
+              "sem_sec": True,
+              "attach": {"bfa": [(0.58, 0.13, 0.77, 0.30)], "hips": [(0.28, 0.46, 1.0, 1.0)]}},
     # Mathias (arte nova, dez/2026): pincel na mão da frente, paleta na mão de trás
     "mathias": {"neck": 0.19, "shoulder": 0.25, "hip": 0.53,
                 "joints": {"fsh": (0.48, 0.205), "fel": (0.367, 0.326), "fhand": (0.245, 0.42),
@@ -159,7 +168,6 @@ OVERRIDE = {
 # juntas conferidas à mão, uma por uma, em cima de cada desenho (x, y em frações da imagem)
 # ordem: ombro, cotovelo, mão (frente e trás) e quadril, joelho, tornozelo (frente e trás)
 JUNTAS = {
-    "gorila": {"fsh": (0.72, 0.21), "fel": (0.90, 0.37), "fhand": (0.86, 0.21), "bsh": (0.22, 0.20), "bel": (0.08, 0.38), "bhand": (0.30, 0.29), "fhip": (0.64, 0.56), "fknee": (0.80, 0.71), "fankle": (0.77, 0.86), "bhip": (0.34, 0.56), "bknee": (0.18, 0.72), "bankle": (0.13, 0.86)},
     "touro": {"fsh": (0.74, 0.27), "fel": (0.85, 0.42), "fhand": (0.88, 0.52), "bsh": (0.30, 0.28), "bel": (0.10, 0.37), "bhand": (0.27, 0.24), "fhip": (0.65, 0.58), "fknee": (0.75, 0.75), "fankle": (0.82, 0.87), "bhip": (0.40, 0.58), "bknee": (0.20, 0.75), "bankle": (0.15, 0.87)},
     "carneiro": {"fsh": (0.75, 0.25), "fel": (0.80, 0.42), "fhand": (0.35, 0.36), "bsh": (0.22, 0.25), "bel": (0.17, 0.40), "bhand": (0.62, 0.35), "fhip": (0.62, 0.56), "fknee": (0.65, 0.72), "fankle": (0.70, 0.86), "bhip": (0.38, 0.56), "bknee": (0.30, 0.72), "bankle": (0.20, 0.86)},
     "jacare": {"fsh": (0.72, 0.25), "fel": (0.85, 0.38), "fhand": (0.40, 0.30), "bsh": (0.28, 0.25), "bel": (0.17, 0.38), "bhand": (0.65, 0.30), "fhip": (0.62, 0.58), "fknee": (0.70, 0.75), "fankle": (0.72, 0.87), "bhip": (0.38, 0.58), "bknee": (0.25, 0.75), "bankle": (0.22, 0.87)},
@@ -337,6 +345,9 @@ def rig(id_, face):
     if n:
         sz = ndimage.sum(sec, lab, range(1, n + 1))
         sec = np.isin(lab, 1 + np.where(sz > h * h * 0.002)[0])
+    if o.get("sem_sec"):
+        # lutador sem parte solta (o desenho inclinado fazia um pedaço do tronco balançar sozinho)
+        sec = np.zeros_like(sec)
     m["sec"] = sec
     m["hips"] = m["hips"] & ~sec
     m["torso"] = m["torso"] & ~sec

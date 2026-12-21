@@ -71,7 +71,7 @@ const WORLDS := [
 		"map_pos": Vector2(0.330, 0.16), "color": Color(0.85, 0.65, 0.2),
 		"mission": "specials:1", "mission_text": "Acertar 1 golpe especial e vencer",
 		"before": "Atrás do balcão do Clandestino, o Kelvin gira a coqueteleira: \"Mistura, serve e faz a festa! Hoje o drinque é você, gatinho.\"",
-		"after": "O Kelvin seca o balcão: \"Quem chamou todos nós para a Liga foi o Gorila do Morro. Lá no porto o Nikoloco te espera no barco pirata.\"",
+		"after": "O Kelvin seca o balcão: \"Quem chamou todos nós para a Liga foi o Fábio Mirabelle. Lá no porto o Nikoloco te espera no barco pirata.\"",
 	},
 	{
 		"saga": 1, "id": "baia", "icon": "submarino", "name": "Barco Pirata", "arena": "praia", "boss": "nikoloco", "difficulty": 1,
@@ -127,14 +127,14 @@ const WORLDS := [
 		"map_pos": Vector2(0.470, 0.50), "color": Color(0.85, 0.55, 0.2),
 		"mission": "perfect_rounds", "mission_text": "Vencer sem perder nenhum round",
 		"before": "Entre as rochas, olhos amarelos observam. A Puma Furiosa salta: \"Você é a minha presa.\"",
-		"after": "A caçadora foi caçada. A Puma aponta a floresta: \"A Raposa sabe o segredo do Gorila.\"",
+		"after": "A caçadora foi caçada. A Puma aponta a floresta: \"A Raposa sabe o segredo do Fábio.\"",
 	},
 	{
 		"saga": 1, "id": "toca", "icon": "torre", "name": "Toca da Raposa", "arena": "selva", "boss": "raposa", "difficulty": 2,
 		"map_pos": Vector2(0.330, 0.50), "color": Color(0.3, 0.75, 0.3),
 		"mission": "specials:2", "mission_text": "Acertar 2 golpes especiais e vencer",
 		"before": "Na toca, a Raposa Astuta sorri: \"Força você tem. Esperteza... vamos ver.\"",
-		"after": "A Raposa conta o segredo: \"O Gorila quer o Sino Sagrado para mandar em todos os mundos. O Carneiro guarda o caminho.\"",
+		"after": "A Raposa conta o segredo: \"O Fábio quer o Sino Sagrado para mandar no vento e no mar de todos os mundos. O Carneiro guarda o caminho.\"",
 	},
 	{
 		"saga": 1, "id": "ilha", "icon": "praia", "name": "Ilha da Paz", "arena": "praia", "boss": "carneiro", "difficulty": 2,
@@ -162,7 +162,7 @@ const WORLDS := [
 		"map_pos": Vector2(0.190, 0.84), "color": Color(0.35, 0.65, 0.2),
 		"mission": "perfect_rounds", "mission_text": "Vencer sem perder nenhum round",
 		"before": "No pântano, o Mathias molha o rolinho de tinta: \"Aí, brow! Vou te pintar de cima a baixo.\"",
-		"after": "Sem tinta, o Mathias recua: \"O Tatu Bala é o último antes do Gorila...\"",
+		"after": "Sem tinta, o Mathias recua: \"O Tatu Bala é o último antes do Fábio...\"",
 	},
 	{
 		"saga": 1, "id": "estrada", "icon": "praia", "name": "Estrada do Tatu Bala", "arena": "deserto", "boss": "tatubala", "difficulty": 2,
@@ -183,20 +183,20 @@ const WORLDS := [
 		"map_pos": Vector2(0.610, 0.84), "color": Color(0.85, 0.1, 0.1),
 		"mission": "perfect_rounds", "mission_text": "Vencer sem perder nenhum round",
 		"before": "No dojô entre as nuvens, o Barolo estala os dedos: \"Diocan! Mostre o que sabe, gatinho!\"",
-		"after": "O Barolo faz reverência: \"Você é digno. Mas antes do Gorila, enfrente o show do Porco Aranha.\"",
+		"after": "O Barolo faz reverência: \"Você é digno. Mas antes do Fábio, enfrente o show do Porco Aranha.\"",
 	},
 	{
 		"saga": 1, "id": "palco", "icon": "torre", "name": "Palco do Rock", "arena": "palco", "boss": "roqueiro", "difficulty": 2,
 		"map_pos": Vector2(0.750, 0.84), "color": Color(0.9, 0.2, 0.15),
 		"mission": "time:50", "mission_text": "Vencer em até 50 segundos",
 		"before": "Luzes, guitarra e fumaça! O Porco Aranha agarra o microfone: \"Essa luta é o meu show, galera!\"",
-		"after": "O show acabou! O Porco Aranha aponta o morro: \"O Gorila tá lá em cima. Vai lá e arrebenta, gato!\"",
+		"after": "O show acabou! O Porco Aranha aponta o morro: \"O Fábio tá lá em cima. Vai lá e arrebenta, gato!\"",
 	},
 	{
-		"saga": 1, "id": "morro", "icon": "torre", "name": "Morro do Gorila", "arena": "torre", "boss": "gorila", "difficulty": 2,
+		"saga": 1, "id": "morro", "icon": "torre", "name": "Ventania do Morro", "arena": "torre", "boss": "fabio", "difficulty": 2,
 		"map_pos": Vector2(0.890, 0.84), "color": Color(0.45, 0.35, 0.35),
-		"mission": "boss", "mission_text": "Derrotar o Gorila do Morro e vencer a Liga",
-		"before": "No topo do morro, sob trovões, o Gorila do Morro bate no peito: \"Vinte caíram. Eu sou o último. O sino vai ser MEU!\"",
+		"mission": "boss", "mission_text": "Derrotar o Fábio Mirabelle e vencer a Liga",
+		"before": "No topo do morro, no meio da ventania, o Fábio Mirabelle desce do céu com o kite: \"Vinte caíram. Eu sou o último. Quando o vento chama, o oceano obedece!\"",
 		"after": "O gigante cai. Os vinte e um campeões erguem Fudjango nos ombros: ele é o campeão da Liga dos Bichos!",
 	},
 ]
@@ -212,7 +212,7 @@ const SAGA1_LAST := 4
 
 const ENDING2 := [
 	"Os vinte e um campeões da Liga dos Bichos se curvaram diante do gato do sertão.",
-	"O Gorila do Morro aprendeu que força sem coração não vale nada, e virou amigo de Fudjango.",
+	"O Fábio Mirabelle aprendeu que vento sem coração não leva a lugar nenhum, e virou amigo de Fudjango.",
 	"No São João seguinte, a vila recebeu bichos de todos os mundos para a maior festa já vista.",
 	"FUDJANGO, CAMPEÃO DA LIGA DOS BICHOS!",
 ]

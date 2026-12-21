@@ -10,7 +10,7 @@ rules_version = '2';
 // Faturamento, lançamentos do dia, Caixa, Estoque, Cardápio e histórico: só o dono.
 //
 // Funções (o dono cria um PIN para cada uma em ⚙️ Ajustes; a pessoa digita o PIN no celular dela):
-//   - Gerente: tudo, menos trocar os PINs e liberar pessoas;
+//   - Gerente: tudo, menos o Caixa (fechamento, só do dono), trocar os PINs e liberar pessoas;
 //   - Caixa: só o Cardápio (vender, comandas) e a baixa do estoque das vendas;
 //   - Estoque: só o Estoque;
 //   - Portaria: só a Portaria.
@@ -190,10 +190,11 @@ service cloud.firestore {
         allow read: if chefe(codigo);
       }
 
-      // Histórico de alterações: qualquer pessoa do bar registra, só o dono lê. Nunca é editado nem apagado.
+      // Histórico de alterações: qualquer pessoa do bar registra, só o dono lê (tem cópias do Caixa,
+      // que é só do dono). Nunca é editado nem apagado.
       match /historico/{registro} {
         allow create: if membro(codigo);
-        allow read: if chefe(codigo);
+        allow read: if dono(codigo);
       }
 
       // Portaria: valores da entrada (quem foi liberado lê, só o dono muda).
@@ -398,7 +399,7 @@ service cloud.firestore {
       // O gerente nunca mexe em PINs, donos, funções nem nos nomes das pessoas.
       match /{colecao}/{document=**} {
         allow read, write: if !(colecao in ['historico', 'acessos', 'equipe_turno', 'portaria_entradas', 'portaria_log', 'cardapio_vendas', 'cardapio_comandas', 'cardapio_log', 'pin_trava', 'pin_tent']) && !colecao.matches('ponto_.*') && (dono(codigo)
-          || (!(colecao in ['acesso', 'donos', 'funcoes', 'pessoas', 'convites', 'acessos', 'equipe_turno']) && tem(codigo, ['gerente']))
+          || (!(colecao in ['acesso', 'donos', 'funcoes', 'pessoas', 'convites', 'acessos', 'equipe_turno', 'caixa_cxdays', 'caixa_cxmeta']) && tem(codigo, ['gerente']))
           || (colecao.matches('cardapio_.*') && tem(codigo, ['caixa']))
           || (colecao.matches('estoque_.*') && tem(codigo, ['estoque']))
           || (colecao.matches('delivery_.*') && tem(codigo, ['portaria', 'caixa'])));

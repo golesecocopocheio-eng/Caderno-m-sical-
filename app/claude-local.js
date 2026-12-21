@@ -231,7 +231,7 @@
       try { const t = await bar.collection('equipe_turno').doc('atual').get(); if (t.exists) turno = (t.data() || {}).n || 0; } catch (e) {}
       if (!donoReal) { try { const f = await bar.collection('funcoes').doc(user.uid).get(); if (f.exists) { const d = f.data() || {}; if (d.fixo || (d.turno || 0) === turno) { funcao = d.f || ''; fixo = !!d.fixo; } } }
         catch (e) { if (/permission/.test((e && e.code) || '')) { const l = liberadoLocal(); if (l) funcao = l; } } }
-      // o gerente mexe em tudo, como o dono (só não troca PINs nem libera pessoas)
+      // o gerente mexe em tudo, como o dono (só não abre o Caixa, não troca PINs nem libera pessoas)
       const dono = donoReal || funcao === 'gerente';
       if (donoReal) { try { const l = JSON.parse(localStorage.getItem('bar-meus') || '[]'); if (!l.includes(codigo())) { l.push(codigo()); localStorage.setItem('bar-meus', JSON.stringify(l)); } } catch (e) {} }
       // Uma vez por bar: sobe para a nuvem o que a Portaria e o Estoque já tinham guardado só
@@ -562,7 +562,7 @@
 
   /* ⏳ Tela de espera: quem ainda não foi liberado pelo dono não vê nada do bar.
      O funcionário não digita PIN nenhum: abre o convite, o dono libera com um toque e abre sozinho. */
-  const FUN_NOME = { gerente: '🧑‍💼 Gerente (app completo)', caixa: '🛒 Caixa e Cardápio', estoque: '📦 Estoque', portaria: '🚪 Portaria' };
+  const FUN_NOME = { gerente: '🧑‍💼 Gerente (tudo, menos o Caixa)', caixa: '🛒 Caixa e Cardápio', estoque: '📦 Estoque', portaria: '🚪 Portaria' };
   function telaEspera(c) {
     if (document.getElementById('barEspera')) return;
     const d = document.createElement('div'); d.id = 'barEspera';
@@ -1074,6 +1074,8 @@
   window.__barHistorico = async function (limite = 200) {
     const c = await iniciarCore().catch(() => null);
     if (c) {
+      // o histórico tem cópias do Caixa, que é só do dono
+      if (!c.donoReal) return { onde: 'nuvem', dono: false, soDono: true, itens: [] };
       const s = await c.bar.collection('historico').orderBy('t', 'desc').limit(limite).get();
       return { onde: 'nuvem', dono: c.dono, itens: s.docs.map((d) => ({ hid: d.id, ...d.data() })) };
     }

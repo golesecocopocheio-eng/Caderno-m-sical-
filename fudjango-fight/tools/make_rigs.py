@@ -72,14 +72,25 @@ OVERRIDE = {
     "mathias": {"neck": 0.18, "shoulder": 0.24, "hip": 0.52, "joints": {"fsh": (0.446, 0.24), "fel": (0.345, 0.31), "fhand": (0.265, 0.4), "bsh": (0.721, 0.25), "bel": (0.791, 0.38), "bhand": (0.871, 0.48), "fhip": (0.444, 0.55), "fknee": (0.325, 0.75), "fankle": (0.245, 0.88), "bhip": (0.652, 0.55), "bknee": (0.791, 0.7), "bankle": (0.771, 0.88)},
                 # pincel na mão da frente, paleta na mão de trás
                 "attach": {"ffa": [(-0.003, 0.42, 0.216, 0.68), (0.166, 0.4, 0.265, 0.47)], "bfa": [(0.762, 0.34, 0.99, 0.53)], "hips": [(0.523, 0.47, 0.652, 0.9, 'vermelho')]}},
-    "jurema": {"joints": {'fsh': (0.644, 0.296), 'fel': (0.798, 0.395), 'fhand': (0.74, 0.224), 'bsh': (0.269, 0.29), 'bel': (0.221, 0.395), 'bhand': (0.26, 0.501), 'fhip': (0.635, 0.599), 'fknee': (0.692, 0.771), 'fankle': (0.788, 0.922), 'bhip': (0.365, 0.599), 'bknee': (0.337, 0.777), 'bankle': (0.25, 0.938)}},
+    "jurema": {"joints": {'fsh': (0.644, 0.296), 'fel': (0.798, 0.395), 'fhand': (0.74, 0.224), 'bsh': (0.269, 0.29), 'bel': (0.221, 0.395), 'bhand': (0.26, 0.501), 'fhip': (0.635, 0.599), 'fknee': (0.692, 0.771), 'fankle': (0.788, 0.922), 'bhip': (0.365, 0.599), 'bknee': (0.337, 0.777), 'bankle': (0.25, 0.938)},
+               # o rabo inteiro (a curva de cima e o pedaço de baixo) é uma peça só: antes a parte
+               # de baixo ia com a perna de trás e a ponta ficava solta no ar
+               "attach": {"sec": [(0.0, 0.53, 0.205, 0.77)]}},
     # Zé Carpinteiro (desenho novo, dez/2026): martelo na mão de trás, bolsas de ferramenta no quadril
     "ze": {"neck": 0.18, "shoulder": 0.22, "hip": 0.50,
            "joints": {"fsh": (0.66, 0.25), "fel": (0.80, 0.42), "fhand": (0.83, 0.27),
                       "bsh": (0.40, 0.22), "bel": (0.30, 0.30), "bhand": (0.22, 0.20),
                       "fhip": (0.58, 0.55), "fknee": (0.78, 0.70), "fankle": (0.82, 0.87),
                       "bhip": (0.38, 0.55), "bknee": (0.25, 0.70), "bankle": (0.15, 0.86)},
-           "attach": {"bfa": [(0.12, 0.0, 0.43, 0.34)], "hips": [(0.24, 0.38, 0.36, 0.60), (0.60, 0.44, 0.71, 0.60)]}},
+           # braços recortados à mão (antes o martelo levava junto um retângulo inteiro com o ombro
+           # e a manga, que manchavam o ombro quando o braço abaixava)
+           "arm_polys": {"bua": [(33, 18), (37, 15.5), (42, 15), (46, 16.5), (47, 21), (46, 27), (43, 32), (37, 34.5), (31, 33.5), (30, 31), (34, 27), (35, 22)],
+                         "bfa": [(15, 19), (18, 14.5), (25, 12.5), (31, 13.5), (34.5, 17), (35, 22), (34, 27), (31, 31), (26, 33), (21, 32), (17, 28)],
+                         "fua": [(66, 21), (70, 22), (73, 27), (75, 33), (76.5, 38), (78, 42), (76, 45), (72, 45), (70, 40), (68, 33), (66, 27)],
+                         "ffa": [(73, 22), (78, 20.5), (84, 22), (87, 26), (87.5, 32), (87, 38), (86, 44), (80, 46), (76, 44.5), (75.5, 38), (74, 32), (72.5, 27)]},
+           "ombro_cap": 0.05,
+           # só o martelo (cabeça + cabo) vai com a mão
+           "attach": {"bfa": [(0.15, 0.0, 0.40, 0.135), (0.11, 0.27, 0.215, 0.37)], "hips": [(0.24, 0.38, 0.36, 0.60), (0.60, 0.44, 0.71, 0.60)]}},
     "ratoneon": {"joints": {'fsh': (0.731, 0.314), 'fel': (0.846, 0.479), 'fhand': (0.923, 0.622), 'bsh': (0.327, 0.314), 'bel': (0.231, 0.465), 'bhand': (0.188, 0.615), 'fhip': (0.635, 0.602), 'fknee': (0.76, 0.779), 'fankle': (0.76, 0.943), 'bhip': (0.452, 0.602), 'bknee': (0.433, 0.779), 'bankle': (0.427, 0.943)}},
     # elenco novo (dez/2026): desenhos aprovados de corpo inteiro, de frente
     # Gaston mais forte (tools/corpo_forte.py: ID=gaston LARG=1.14; rosto intacto; juntas convertidas)
@@ -159,6 +170,14 @@ for _id, _j in JUNTAS.items():
     if _j.pop("rabo_na_perna", False):
         OVERRIDE.setdefault(_id, {})["rabo_na_perna"] = True
     OVERRIDE.setdefault(_id, {}).setdefault("joints", {}).update(_j)
+
+# Roqueiro: o braço da mão do rock recortado à mão (antes a mão ia junto com a cabeça e o braço
+# não conseguia abaixar). O braço do microfone fica como está.
+OVERRIDE["roqueiro"]["ombro_cap"] = 0.085
+OVERRIDE["roqueiro"]["arm_polys"] = {
+    "bua": [(64, 30), (69, 28.5), (74, 27), (78, 24.5), (80, 31), (82, 37), (79, 39), (72, 38), (66, 37), (63, 34)],
+    "bfa": [(78, 2), (84, 1.5), (88, 6), (92, 4), (97, 5), (98, 9), (95, 14), (92, 19), (88, 24), (87, 30), (88, 36), (84, 38), (79, 37), (77, 30), (78, 24), (79, 18), (77, 12), (77, 6)],
+}
 
 
 def seg_dist(xx, yy, p, q):
@@ -447,6 +466,7 @@ def rig(id_, face):
     yy_, xx_ = np.mgrid[0:H, 0:W]
     legtop = (own["fleg"] | own["bleg"]) & (yy_ < hip_y + h * 0.08) & ~rabo
     core = (core | legtop) & ~rabo   # o corpo nunca pinta uma cópia do rabo
+    own = ilhas_soltas(own, a, h)
     rw = max(8, int(round(WRES * W / H)))
     lay = export_layers(id_, im, own, core, reach, W, H, h, m, h * 0.012, rw, J, legtop, float(o.get("ombro_cap", 0.0)))
     # 5 imagens RGB (3 ossos cada), sem canal alfa: redimensionar ou comprimir uma imagem
@@ -602,6 +622,42 @@ def smooth_fill(rgb, known, hole):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+def ilhas_soltas(own, a, h):
+    """Pedaço pequeno de uma peça que ficou separado do resto dela (ponta do rabo, pedaço de
+    bandana, cabo do martelo...) e encosta em outra peça: passa para a peça em que encosta,
+    senão ele anda sozinho e fica "voando" quando o corpo se mexe."""
+    nomes = [k for k in own if own[k].any()]
+    lim = (h * 0.13) ** 2   # só pedaços pequenos (bem menores que uma mão)
+    st = np.ones((3, 3), bool)
+    for _ in range(2):
+        mudou = False
+        for k in nomes:
+            lab_, n_ = ndimage.label(own[k] & a, structure=st)
+            if n_ < 2:
+                continue
+            sz = ndimage.sum(np.ones_like(lab_), lab_, range(1, n_ + 1))
+            big = int(np.argmax(sz)) + 1
+            for j in range(1, n_ + 1):
+                if j == big or sz[j - 1] > lim:
+                    continue
+                isl = lab_ == j
+                anel = ndimage.binary_dilation(isl, iterations=2) & ~isl & a
+                melhor, cont = None, 0
+                for kk in nomes:
+                    if kk == k:
+                        continue
+                    c_ = int((anel & own[kk]).sum())
+                    if c_ > cont:
+                        melhor, cont = kk, c_
+                if melhor is not None and cont >= 3:
+                    own[k] = own[k] & ~isl
+                    own[melhor] = own[melhor] | isl
+                    mudou = True
+        if not mudou:
+            break
+    return own
+
+
 def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None, ombro=0.0):
     """Uma imagem por peça. O corpo ganha um preenchimento por baixo dos membros."""
     arr = np.array(im)
@@ -690,6 +746,17 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             layer = arr.copy()
             soft = cv2.GaussianBlur(cv2.dilate(mk.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
             alpha = soft * arr[..., 3] / 255.0
+        # migalhas soltas (pedacinho de preenchimento ou de borda que não encosta no resto da
+        # peça): saem, senão ficam "voando" do lado do lutador quando a peça se mexe
+        vis_ = alpha > 0.03
+        lab_, n_ = ndimage.label(ndimage.binary_dilation(vis_, iterations=1), structure=np.ones((3, 3), bool))
+        if n_ > 1:
+            sz_ = ndimage.sum(vis_, lab_, range(1, n_ + 1))
+            real_ = ndimage.sum(vis_ & mk & a, lab_, range(1, n_ + 1))
+            big_ = int(np.argmax(sz_)) + 1
+            for j in range(1, n_ + 1):
+                if j != big_ and sz_[j - 1] < (h * 0.035) ** 2 and real_[j - 1] < 0.5 * sz_[j - 1]:
+                    alpha = np.where(lab_ == j, 0.0, alpha)
         layer[..., 3] = np.clip(alpha * 255, 0, 255).astype(np.uint8)
         # fora da peça a cor não importa (o Godot recalcula a borda ao importar): zerar deixa o arquivo leve
         layer[..., :3][layer[..., 3] == 0] = 0

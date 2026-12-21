@@ -31,7 +31,7 @@ const ESTILO := "imprevisivel"
 const PODER := {"shape": "hypno", "color": Color(0.85, 0.3, 1.0), "motion": "straight", "sing": true, "hypno": true}
 
 ## postura e personalidade da animação (FighterModel)
-const POSTURA := {"stance": 0.04, "lean": -4.0, "guard": 0.2, "bounce": 1.0, "swag": 1.0, "v": "rock", "d": "slump"}
+const POSTURA := {"stance": 0.04, "lean": -4.0, "guard": 0.2, "bounce": 1.0, "swag": 1.0, "v": "rock", "d": "slump", "descanso": {"b": [-0.22, -0.85]}}
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {

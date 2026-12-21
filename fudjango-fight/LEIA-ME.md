@@ -6,6 +6,14 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.7.0 — revisão dos 27 lutadores
+- Kelvin: o contorno da manga não fica mais solto no ombro, a mão que estava na cintura sai inteira com o braço (sem dedos esquecidos na bermuda) e, na joelhada, o punho não tapa o rosto.
+- Pedaços soltos (todos): make_rigs.py ganhou duas limpezas automáticas. "ilhas_soltas": pedaço pequeno de uma peça que ficou separado dela e encosta em outra (ponta de rabo, bandana, cabo de martelo, cabeça da guitarra) passa para a peça em que encosta. "migalhas": restos de preenchimento que não encostam em nada saem da imagem da peça. Medido com tools/testes/_todos.tscn (SOLO=1) em parado, andando, soco e defesa: de 102 pedaços soltos (em 52 casos) para 22 (em 17 casos); os que sobraram são do próprio desenho (rabo que passa por trás da perna ou da saia, poeira no chão) ou migalhas de poucos pixels.
+- Jurema: o rabo inteiro é uma peça só (antes a ponta ficava voando).
+- Zé: braços recortados à mão; parado, ele fica com o martelo baixo na mão e o outro punho na cintura.
+- Roqueiro: o braço da mão do rock foi separado da cabeça e agora fica abaixado quando ele está parado; o microfone continua na boca.
+
 ## Versão 5.6.0 — Kelvin Santana reconstruído (personagem-piloto)
 - Ombros: o braço começa na costura da manga (antes levava uma cunha da camiseta até a gola, que virava uma lasca fina no ombro). A junta do ombro foi para o centro do deltoide e o corpo ganhou uma "tampa" do ombro: ao erguer o braço, o ombro e a axila mantêm volume.
 - Guarda de luta própria (POSTURA "guarda"): o desenho é com a mão na cintura; agora ele luta com os braços cruzados à frente do peito, cotovelos para baixo e o punho nunca tapa o rosto.

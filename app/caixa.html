@@ -258,6 +258,9 @@ const MARC=['pres','falta','folga'];
 const estDia=(i,d)=>{const r=(meta.reg||[]).find(r=>r.f===i&&r.d===d&&MARC.includes(r.t));return r?r.t:''};
 const marcarDia=(i,d,t,o)=>{meta.reg=(meta.reg||[]).filter(r=>!(r.f===i&&r.d===d&&MARC.includes(r.t)));if(t)meta.reg.push({id:Date.now()+Math.random(),f:i,t,d,v:'',o:o||''})};
 const ferDe=d=>(meta.fer||[]).find(f=>f.d===d);
+// ✅ presença automática: dia com venda conta como trabalhado para quem recebe comissão (sem falta ou folga marcada)
+const autoPres=(i,d)=>!estDia(i,d)&&teveVenda(d)&&!semC().includes(i);
+const estVis=(i,d)=>estDia(i,d)||(autoPres(i,d)?'auto':'');
 const teveVenda=d=>!!(days[d]&&calc(days[d]).bar>0);
 // comissão de uma semana (terça a domingo; segunda entra se tiver venda), igual à tela de comissão
 function comSemanaEq(w){const nomes=NM(),sc=semC(),part=nomes.map((_,i)=>i).filter(i=>!sc.includes(i)),fl=(i,k)=>{const e=estDia(i,k);return e==='falta'||e==='folga'};
@@ -268,7 +271,7 @@ function relEquipe(ym){
  const N=NM(),D=diasDoMes(ym),mc=N.map(()=>0);
  for(let w=addD(wStart(ym+'-01'),-7);w<=ym+'-31';w=addD(w,7)){if(addD(w,6).slice(0,7)===ym)comSemanaEq(w).forEach((x,i)=>{mc[i]+=x})}
  const per=((meta.piso||{}).per==='mes')?'por mês':'por semana';
- return N.map((n,i)=>{const P=D.filter(d=>estDia(i,d)==='pres'),F=D.filter(d=>estDia(i,d)==='falta'),FG=D.filter(d=>estDia(i,d)==='folga'),FT=P.filter(ferDe),sem=D.filter(d=>teveVenda(d)&&!estDia(i,d));
+ return N.map((n,i)=>{const P=D.filter(d=>estDia(i,d)==='pres'||autoPres(i,d)),F=D.filter(d=>estDia(i,d)==='falta'),FG=D.filter(d=>estDia(i,d)==='folga'),FT=P.filter(ferDe),sem=D.filter(d=>teveVenda(d)&&!estDia(i,d)&&!autoPres(i,d));
   const adv=(meta.adv||[]).filter(a=>a.i===i&&a.d.startsWith(ym)),vl=adv.reduce((t,a)=>t+num(a.v),0);let ps=0,pc=0;
   Object.entries(meta.pg||{}).forEach(([key,o])=>{if(!o||!o.d||o.d.slice(0,7)!==ym)return;const p=key.split('|');if(+p[1]!==i)return;if(p[2]==='c')pc+=num(o.v);else ps+=num(o.v)});
   return {i,n,P,F,FG,FT,sem,adv,vl,sal:num((meta.sal||[])[i]),per,com:Math.round(mc[i]*100)/100,semCom:semC().includes(i),ps,pc}})}
@@ -288,9 +291,9 @@ function equipe(ym){
  const aq=(meta.adv||[]).filter(a=>a.d.startsWith(ym)).sort((a,b)=>a.d<b.d?-1:1),dd=ym===today().slice(0,7)?today():ym+'-01',xs='style="padding:2px 10px"';
  app.innerHTML=`<header><button class="ic" id="back" aria-label="Voltar">‹</button><h1>Equipe</h1></header>
  <div style="display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;margin-bottom:12px"><button id="pm" aria-label="Mês anterior">‹</button><b style="text-align:center;text-transform:capitalize">${nmT}</b><button id="nx" aria-label="Próximo mês">›</button></div>
- ${(()=>{const D=diasDoMes(ym),pd=ym===today().slice(0,7)?today():ym+'-01';return `<div class="card" style="column-span:all"><h2>📅 Presença do mês</h2><p class="hint" style="margin:0 0 8px">Toque no quadrado de cada dia: <b>✅ trabalhou</b> → <b>❌ falta</b> → <b>🏖️ folga</b> → vazio. Coluna amarela = 🎉 feriado. Ponto (•) = dia com venda. Falta e folga não recebem a comissão do dia (ela fica com quem trabalhou).</p>
+ ${(()=>{const D=diasDoMes(ym),pd=ym===today().slice(0,7)?today():ym+'-01';return `<div class="card" style="column-span:all"><h2>📅 Presença do mês</h2><p class="hint" style="margin:0 0 8px">Dia com venda já vem <b>✅ trabalhou</b> sozinho para quem recebe comissão (✅ mais claro = automático). Toque no quadrado para mudar: <b>✅ trabalhou</b> → <b>❌ falta</b> → <b>🏖️ folga</b> → volta. Coluna amarela = 🎉 feriado. Ponto (•) = dia com venda. Falta e folga não recebem a comissão do dia (ela fica com quem trabalhou).</p>
  <div style="overflow-x:auto" id="presW"><table class="pres"><tr><th></th>${D.map(d=>{const f=ferDe(d);return `<th class="${f?'fer':''}" title="${f?he(f.n):''}">${+d.slice(8)}<small>${DSEM[new Date(d+'T12:00').getDay()]}${teveVenda(d)?'•':''}${f?'🎉':''}</small></th>`}).join('')}</tr>
- ${N.map((n,i)=>`<tr><th title="${he(n)}">${he(n)}</th>${D.map(d=>{const st=estDia(i,d),lk=(days[d]||{}).lock;return `<td class="${ferDe(d)?'fer':''}"><button class="pc" data-pr="${i}|${d}" ${lk?'disabled title="Dia trancado no fechamento"':''} aria-label="${he(n)} dia ${+d.slice(8)}: ${st==='pres'?'trabalhou':st==='falta'?'falta':st==='folga'?'folga':'sem marcação'}">${st==='pres'?'✅':st==='falta'?'❌':st==='folga'?'🏖️':''}</button></td>`}).join('')}</tr>`).join('')}</table></div>
+ ${N.map((n,i)=>`<tr><th title="${he(n)}">${he(n)}</th>${D.map(d=>{const st=estVis(i,d),lk=(days[d]||{}).lock;return `<td class="${ferDe(d)?'fer':''}"><button class="pc" data-pr="${i}|${d}" ${lk?'disabled title="Dia trancado no fechamento"':''} aria-label="${he(n)} dia ${+d.slice(8)}: ${st==='pres'?'trabalhou':st==='auto'?'trabalhou (automático, dia com venda)':st==='falta'?'falta':st==='folga'?'folga':'sem marcação'}"${st==='auto'?' style="opacity:.5" title="Automático: dia com venda"':''}>${st==='pres'||st==='auto'?'✅':st==='falta'?'❌':st==='folga'?'🏖️':''}</button></td>`}).join('')}</tr>`).join('')}</table></div>
  <div style="display:flex;gap:6px;margin-top:10px"><input type="date" id="pdD" value="${pd}" style="flex:1"><button id="pdT" style="width:auto">✅ Todos trabalharam neste dia</button></div></div>`})()}
  <div class="card"><h2>📋 Relatório do mês por funcionário</h2>${relEquipe(ym).map(x=>`<div class="relF"><div class="r"><b>${he(x.n)}</b><b>${x.P.length} presença(s)</b></div>
   <div class="r"><span>Faltas</span><span>${x.F.length}${x.F.length?' · dias '+x.F.map(d=>+d.slice(8)).join(', '):''}</span></div>
@@ -317,7 +320,7 @@ function equipe(ym){
  $('#back').onclick=home;$('#pm').onclick=()=>equipe(mv(-1));$('#nx').onclick=()=>equipe(mv(1));
  {const w=$('#presW'),sx=equipe._sx;if(w&&sx!=null&&equipe._ym===ym)w.scrollLeft=sx;else if(w&&ym===today().slice(0,7)){const b=w.querySelector('[data-pr$="|'+today()+'"]');if(b)w.scrollLeft=Math.max(0,b.offsetLeft-140)}equipe._ym=ym;equipe._sx=null;
   const guarda=()=>{equipe._sx=w?w.scrollLeft:null};
-  document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.pr.split('|'),st=estDia(+i,d);marcarDia(+i,d,st===''?'pres':st==='pres'?'falta':st==='falta'?'folga':'');persist();guarda();equipe(ym)});
+  document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.pr.split('|'),st=estVis(+i,d);marcarDia(+i,d,st===''?'pres':st==='pres'||st==='auto'?'falta':st==='falta'?'folga':'');persist();guarda();equipe(ym)});
   $('#pdT').onclick=()=>{const d=$('#pdD').value;if(!d)return toast('Escolha o dia.');if((days[d]||{}).lock)return toast('Dia trancado no fechamento.');let n=0;N.forEach((_,i)=>{if(!estDia(i,d)){marcarDia(i,d,'pres');n++}});persist();toast(n?n+' presença(s) marcada(s) em '+dm(d):'Todos já estavam marcados em '+dm(d));guarda();equipe(d.slice(0,7))};
   $('#rqC').onclick=()=>copy(relEquipeTxt(ym),'Relatório da equipe copiado');$('#rqM').onclick=()=>mail('Equipe · '+nmT,relEquipeTxt(ym))}
  $('#et').onchange=e=>{$('#evw').style.display=e.target.value==='vale'?'grid':'none';$('#evfw').style.display=e.target.value==='vale'?'grid':'none'};

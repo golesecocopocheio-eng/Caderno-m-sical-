@@ -13,6 +13,9 @@ var found := {}
 var join_t := -1.0
 var mode := ""   # "", "host", "join"
 var right: VBoxContainer
+var share_row: HBoxContainer
+
+const APK_LINK := "https://github.com/golesecocopocheio-eng/Caderno-m-sical-/raw/fudjango-apk/FudjangoFight.apk"
 
 const ARENAS := Arena.ALL
 
@@ -48,12 +51,25 @@ func _ready() -> void:
 	status = UI.label("", 20, Color(0.8, 0.95, 1.0)); status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size = Vector2(460, 0); right.add_child(status)
 	code_lbl = UI.label("", 64, UI.ORANGE, true, 10); right.add_child(code_lbl)
+	# convite para mandar ao amigo (link do jogo + código da sala)
+	share_row = HBoxContainer.new(); share_row.add_theme_constant_override("separation", 10); share_row.visible = false
+	right.add_child(share_row)
+	var bz := UI.button("WHATSAPP", 22, 225, Color(0.15, 0.75, 0.35)); bz.pressed.connect(_share_whatsapp); share_row.add_child(bz)
+	var bc := UI.button("COPIAR CONVITE", 22, 225); bc.pressed.connect(_copy_invite); share_row.add_child(bc)
 	rooms_box = VBoxContainer.new(); right.add_child(rooms_box)
 	var row := HBoxContainer.new(); right.add_child(row)
-	code_edit = LineEdit.new(); code_edit.placeholder_text = "código (ex.: 43.17)"; code_edit.custom_minimum_size = Vector2(300, 56)
+	code_edit = LineEdit.new(); code_edit.placeholder_text = "código (ex.: 43.17)"; code_edit.custom_minimum_size = Vector2(185, 56)
 	code_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL
 	code_edit.add_theme_font_size_override("font_size", 28); code_edit.visible = false
 	row.add_child(code_edit)
+	var paste := UI.button("Colar", 22, 120); paste.visible = false; paste.name = "paste"
+	paste.pressed.connect(func():
+		var cd := _code_in(DisplayServer.clipboard_get())
+		if cd != "":
+			code_edit.text = cd; _connect(Net.ip_from_code(cd))
+		else:
+			status.text = "Não achei código copiado. Copie o convite que o amigo mandou e toque em Colar.")
+	row.add_child(paste)
 	var go := UI.button("Entrar", 24, 150); go.visible = false; go.name = "go"
 	go.pressed.connect(func(): _connect(Net.ip_from_code(code_edit.text)))
 	row.add_child(go)
@@ -93,8 +109,38 @@ func _create() -> void:
 		return
 	mode = "host"
 	code_lbl.text = Net.code_for(ip)
-	status.text = "Sala criada! Peça para seu amigo tocar em ENTRAR NA SALA e digitar este código:"
+	status.text = "Sala criada! Mande o convite para o amigo (WhatsApp ou copiar). Ele toca em ENTRAR NA SALA e usa este código:"
 	_hide_join()
+	share_row.visible = true
+
+
+func _invite() -> String:
+	return ("Bora lutar no FUDJANGO FIGHT! 🥊\n"
+		+ "1) Baixe o jogo (se ainda não tem): %s\n" % APK_LINK
+		+ "2) Entre no mesmo Wi-Fi que eu (ou no roteador do meu celular)\n"
+		+ "3) Abra o jogo > JOGAR COM AMIGO > ENTRAR NA SALA\n"
+		+ "Código da sala: %s" % code_lbl.text)
+
+
+func _share_whatsapp() -> void:
+	Sfx.play("click")
+	DisplayServer.clipboard_set(_invite())
+	OS.shell_open("https://wa.me/?text=" + _invite().uri_encode())
+	status.text = "Convite aberto no WhatsApp (e copiado). Escolha o amigo e envie."
+
+
+func _copy_invite() -> void:
+	Sfx.play("click")
+	DisplayServer.clipboard_set(_invite())
+	status.text = "Convite copiado! Cole no WhatsApp, SMS ou onde quiser e mande para o amigo."
+
+
+static func _code_in(t: String) -> String:
+	# acha o código da sala num texto colado (ex.: "Código da sala: 43.17")
+	var re := RegEx.new()
+	re.compile("(?:sala:\\s*)?(\\d{1,3}(?:\\.\\d{1,3}){1,3})\\s*$")
+	var m := re.search(t.strip_edges())
+	return m.get_string(1) if m else ""
 
 
 func _join_mode() -> void:
@@ -106,11 +152,19 @@ func _join_mode() -> void:
 	Net.listen_rooms()
 	code_edit.visible = true
 	right.find_child("go", true, false).visible = true
+	right.find_child("paste", true, false).visible = true
+	share_row.visible = false
+	# se o convite do amigo já está copiado, o código entra sozinho
+	var cd := _code_in(DisplayServer.clipboard_get())
+	if cd != "":
+		code_edit.text = cd
+		status.text = "Achei o código %s do convite copiado. Toque em Entrar." % cd
 
 
 func _hide_join() -> void:
 	code_edit.visible = false
 	right.find_child("go", true, false).visible = false
+	right.find_child("paste", true, false).visible = false
 	for c in rooms_box.get_children(): c.queue_free()
 	found.clear()
 

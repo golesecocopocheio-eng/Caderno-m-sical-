@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão 5.0.0 (código de versão 45). Pacote Android: `com.clandestino.fujangofight`
+Versão 5.0.1 (código de versão 46). Pacote Android: `com.clandestino.fujangofight`
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -39,6 +39,7 @@ por isso o APK tem a permissão de rede além da de vibração.
   defesa, transformação, Ultimate, volta ao normal, vitória). Mostra uma tabela e `POWERS_RESULT ok=N falhas=M`.
 - Luta automática IA x IA: `godot --headless --path . --fixed-fps 30 -- --player=fujango --sim=leo:japao:2:quick`.
 - Rede local automática: um processo com `-- --nethost=fujango` e outro com `-- --netjoin=127.0.0.1:leo`.
+- Convite da sala: em JOGAR COM AMIGO > CRIAR SALA aparecem WHATSAPP e COPIAR CONVITE (link do APK + código). Quem entra toca em Colar, ou o código entra sozinho se o convite estiver copiado.
 - `tools/testes/_joystick.tscn` (com tela): arrasta o dedo no direcional e aperta os botões; confere andar, recuar,
   agachar, pular e golpes (`JOY_RESULT`).
 - `tools/testes/_chao.tscn`: lutas IA x IA medindo se alguma parte do corpo passa para baixo do chão (`CHAO_RESULT`).

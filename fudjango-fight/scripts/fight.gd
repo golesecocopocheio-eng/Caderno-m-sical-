@@ -675,14 +675,21 @@ func _finish_round(w: int) -> void:
 	if not loser.ko and loser.state != "frozen":
 		loser.set_state("defeat")
 	Sfx.play(winner.data.get("voice", "meow"))
+	# a frase escrita na tela é a mesma que ele fala (vitoria_2..4 = frases da ficha)
+	var quotes: Array = winner.data.get("win_quotes", [])
+	var qi := randi() % (quotes.size() + 1)
+	var frase := String(quotes[qi - 1]) if qi > 0 else ""
+	var vtipo := "vitoria" if qi == 0 else "vitoria_%d" % (qi + 1)
+	if frase == "" and quotes.size() > 0 and wins[w] >= WINS_NEEDED:
+		qi = 1 + randi() % quotes.size(); frase = String(quotes[qi - 1]); vtipo = "vitoria_%d" % (qi + 1)
 	if not sim_mode:
-		get_tree().create_timer(0.5).timeout.connect(func(): Sfx.voice(winner.char_id, "vitoria"))
+		var wid := winner.char_id
+		get_tree().create_timer(0.5).timeout.connect(func(): Sfx.voice(wid, vtipo, 1.0, true))
+	_victory_prop(winner)
 	phase_t = 0
 	if wins[w] >= WINS_NEEDED:
 		phase = "match_end"
 		stats.won = w == 0
-		var quotes: Array = winner.data.get("win_quotes", [])
-		var frase := String(quotes[randi() % quotes.size()]) if quotes.size() > 0 else ""
 		if online:
 			_announce(winner.data.name, "VENCE A LUTA!")
 		else:
@@ -1703,6 +1710,7 @@ const CAP_INFO := {
 	"coqueteleira": {"img": "coqueteleira", "h": 1.9, "txt": "COQUETELEIRA HUMANA!", "col": Color(0.85, 0.85, 0.95)},
 	"vinil": {"img": "vinil", "h": 2.3, "txt": "DENTRO DO VINIL!", "col": Color(0.85, 0.3, 1.0)},
 	"gelo": {"img": "gelo", "h": 2.2, "txt": "CONGELADO!", "col": Color(0.6, 0.9, 1.0)},
+	"alma": {"img": "", "h": 0.0, "txt": "DESENHOU A ALMA!", "col": Color(0.85, 0.95, 1.0)},
 }
 
 
@@ -1710,7 +1718,17 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 	_cap_fx_clear(f)
 	var info: Dictionary = CAP_INFO.get(kind, CAP_INFO.garrafa)
 	var root := Node3D.new(); add_child(root)
-	var spr := Powers.sprite(String(info.img), float(info.h))
+	var spr: Sprite3D
+	if kind == "alma":
+		# a alma é o próprio desenho do adversário, branca e transparente, saindo do corpo
+		spr = Sprite3D.new()
+		var tx: Texture2D = load("res://assets/sprites/%s.png" % f.char_id)
+		spr.texture = tx; spr.pixel_size = f.model.sprite_h / float(tx.get_height())
+		spr.shaded = false; spr.double_sided = true; spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+		spr.modulate = Color(0.8, 0.95, 1.0, 0.0)
+		spr.flip_h = (f.facing < 0) != (int(f.data.get("face", 1)) < 0)
+	else:
+		spr = Powers.sprite(String(info.img), float(info.h))
 	root.add_child(spr)
 	caps[f] = {"node": root, "kind": kind, "t": 0.0, "spr": spr, "pulse": 0.0}
 	_popup(String(info.txt), info.col)
@@ -1731,6 +1749,9 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
 			spr.modulate.a = 0.85
 			Sfx.play("freeze", 1.0, 1.0)
+		"alma":
+			spr.position = Vector3(0, f.model.sprite_h * 0.5, 0.25)
+			Sfx.play("special", 0.6, 0.9); Sfx.play("freeze", 0.6, 0.6)
 	_power_burst(mid, info.col, "ring", 1.8, f.facing)
 	shake = maxf(shake, 0.15)
 
@@ -1745,11 +1766,23 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 			# abre a coqueteleira: sai o adversário com o drinque misturado
 			_power_burst(mid + Vector3(0, 0.5, 0), Color(1.0, 0.45, 0.6), "splash", 1.8, f.facing)
 			_power_burst(mid + Vector3(0, 0.5, 0), Color(1.0, 0.85, 0.3), "bubble", 1.4, f.facing)
-			_popup("SAIU MISTURADO!", Color(1.0, 0.55, 0.7))
+			_popup("SERVIDO NA TAÇA MARTINI!", Color(1.0, 0.85, 0.45))
+			# taça martini sobe e some
+			var tm := Powers.sprite("martini", 0.9); add_child(tm)
+			tm.position = mid + Vector3(0, 0.6, 0.3)
+			var tw := create_tween()
+			tw.tween_property(tm, "position:y", tm.position.y + 0.8, 1.0)
+			tw.parallel().tween_property(tm, "modulate:a", 0.0, 0.5).set_delay(0.6)
+			tw.tween_callback(tm.queue_free)
 			Sfx.play("bottle", 1.5, 0.8); Sfx.play("punch", 0.8)
 		"vinil":
 			_power_burst(mid, Color(0.85, 0.3, 1.0), "vinil", 1.6, f.facing)
 			Sfx.play("scratch", 1.4, 0.9)
+		"alma":
+			# a alma desenhada volta para o corpo
+			_power_burst(mid, Color(0.85, 0.95, 1.0), "ring", 2.0, f.facing)
+			_power_burst(mid, Color.WHITE, "paint", 1.6, f.facing)
+			Sfx.play("thunder", 1.4, 0.7)
 		"gelo":
 			# quebra do gelo
 			_power_burst(mid, Color(0.75, 0.92, 1.0), "gelo", 1.8, f.facing)
@@ -1778,7 +1811,87 @@ func _spin_model(f: Fighter, a: float, sc: float, cy: float) -> void:
 	f.model.position = Vector3(off.x, off.y + cy, 0)
 
 
+# ---- falas espontâneas no meio da luta (com legenda em cima da cabeça)
+var taunt_t := {}
+var taunt_lbl := {}
+var props := {}   # vencedor -> objeto na mão (Campari do Barolo...)
+
+
+func _taunts(dt: float) -> void:
+	if sim_mode or phase != "fight" or online:
+		return
+	for f in [p1, p2]:
+		if not taunt_t.has(f):
+			taunt_t[f] = randf_range(5.0, 10.0)
+		taunt_t[f] -= dt
+		var other: Fighter = p2 if f == p1 else p1
+		var falando: bool = taunt_lbl.has(other) and is_instance_valid(taunt_lbl[other])
+		if taunt_t[f] <= 0.0 and f.state in ["idle", "walk", "crouch"] and not falando:
+			taunt_t[f] = randf_range(9.0, 16.0)
+			var linhas := Falas.provoca(f.char_id)
+			if linhas.is_empty():
+				continue
+			var i := randi() % linhas.size()
+			Sfx.voice(f.char_id, "provoca" if i == 0 else "provoca_%d" % (i + 1), 1.0, true)
+			_legenda(f, String(linhas[i]))
+
+
+func _legenda(f: Fighter, txt: String) -> void:
+	if taunt_lbl.has(f) and is_instance_valid(taunt_lbl[f]):
+		taunt_lbl[f].queue_free()
+	var l := Label3D.new()
+	l.text = txt; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.font_size = 46; l.outline_size = 14; l.pixel_size = 0.0045
+	l.modulate = Color(1.0, 0.95, 0.75); l.outline_modulate = Color(0.1, 0.05, 0.0)
+	l.no_depth_test = true; l.render_priority = 10
+	l.position = Vector3(f.pos.x, f.model.sprite_h + 0.35, 0.6)
+	add_child(l)
+	taunt_lbl[f] = l
+	var tw := create_tween()
+	tw.tween_property(l, "position:y", l.position.y + 0.25, 1.8)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.6).set_delay(1.4)
+	tw.tween_callback(l.queue_free)
+
+
+## objeto que o vencedor segura na comemoração (kit.win.prop)
+func _victory_prop(f: Fighter) -> void:
+	var nome := String(f.kit.get("win", {}).get("prop", ""))
+	if nome == "" or sim_mode:
+		return
+	if props.has(f) and is_instance_valid(props[f].node):
+		props[f].node.queue_free()
+	var sp := Powers.sprite(nome, 0.5)
+	add_child(sp)
+	props[f] = {"node": sp, "t": 0.0}
+	if nome == "campari":
+		_popup("UM CAMPARI PRA COMEMORAR!", Color(1.0, 0.3, 0.25))
+
+
+func _update_props(dt: float) -> void:
+	for fk in props.keys():
+		var f: Fighter = fk
+		var pr: Dictionary = props[fk]
+		if not is_instance_valid(f) or not is_instance_valid(pr.node) or f.state != "victory":
+			if is_instance_valid(pr.node): pr.node.queue_free()
+			props.erase(fk)
+			continue
+		pr.t += dt
+		var hand := f.model.sprite_point("hand_f")
+		var head := f.model.sprite_point("head")
+		if hand == Vector3.INF:
+			hand = Vector3(f.pos.x + f.facing * 0.3, 1.3, 0)
+		# leva a garrafa à boca e vira para beber (e repete)
+		var k := clampf(pr.t / 0.6, 0.0, 1.0)
+		var tgt: Vector3 = hand.lerp(head + Vector3(f.facing * 0.12, -0.1, 0), k * 0.6) if head != Vector3.INF else hand
+		pr.node.position = tgt + Vector3(0, 0.1, 0.35)
+		var gole := sin(pr.t * 2.2) * 0.5 + 0.5
+		pr.node.rotation.z = -f.facing * (0.3 + k * (1.6 + gole * 0.5))
+		pr.node.flip_h = f.facing < 0
+
+
 func _update_status_fx(dt: float) -> void:
+	_taunts(dt)
+	_update_props(dt)
 	for f in [p1, p2]:
 		if f == null or not is_instance_valid(f):
 			continue
@@ -1814,6 +1927,18 @@ func _update_status_fx(dt: float) -> void:
 						_power_burst(Vector3(f.pos.x, 1.1, 0.1), Color(0.8, 0.35, 1.0), "ring", 1.2, f.facing)
 				"gelo":
 					f.model.set_flash(0.55, Color(0.6, 0.85, 1.0))
+				"alma":
+					# o corpo fica cinza e a alma sobe, balança e vai sendo "pintada"
+					f.model.set_flash(0.7, Color(0.55, 0.55, 0.6))
+					var up := clampf(t / 0.7, 0.0, 1.0)
+					c.spr.position = Vector3(sin(t * 3.0) * 0.12, f.model.sprite_h * 0.5 + up * 0.9, 0.25)
+					c.spr.modulate.a = 0.6 * up * (0.8 + 0.2 * sin(t * 9.0))
+					c.spr.scale = Vector3.ONE * (1.0 + 0.04 * sin(t * 5.0))
+					c.pulse -= dt
+					if c.pulse <= 0.0:
+						c.pulse = 0.22
+						var pp := Vector3(f.pos.x + randf_range(-0.4, 0.4), f.model.sprite_h * 0.5 + up * 0.9 + randf_range(-0.6, 0.6), 0.5)
+						_power_burst(pp, Color.WHITE, "paint", 0.7, f.facing)
 		elif f.mix_t > 0.0:
 			# Mixagem Corporal: de cabeça para baixo enquanto dura
 			_spin_model(f, PI, 1.0, f.model.sprite_h * 0.5)

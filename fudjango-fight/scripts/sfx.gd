@@ -57,7 +57,22 @@ func play(name: String, pitch := 1.0, vol := 1.0) -> void:
 ## Carrega na primeira vez que precisa. Uma voz por vez para cada lutador (não embola).
 var voice_players := {}
 
-func voice(id: String, tipo: String, vol := 1.0) -> void:
+var voice_vars := {}   # "id_tipo" -> variações que existem (tipo, tipo_2, tipo_3...)
+
+
+## Fala do lutador. Sorteia entre as variações gravadas (golpe, golpe_2, golpe_3...);
+## exact = true toca exatamente aquele arquivo.
+func voice(id: String, tipo: String, vol := 1.0, exact := false) -> void:
+	if not exact:
+		var vk := id + "_" + tipo
+		if not voice_vars.has(vk):
+			var lst := [tipo]
+			for n in range(2, 6):
+				if ResourceLoader.exists("res://assets/audio/voz/%s_%s_%d.ogg" % [id, tipo, n]):
+					lst.append("%s_%d" % [tipo, n])
+			voice_vars[vk] = lst
+		var vs: Array = voice_vars[vk]
+		tipo = String(vs[randi() % vs.size()])
 	var key := "voz_%s_%s" % [id, tipo]
 	if not streams.has(key):
 		var path := "res://assets/audio/voz/%s_%s.ogg" % [id, tipo]
@@ -67,7 +82,7 @@ func voice(id: String, tipo: String, vol := 1.0) -> void:
 	var p: AudioStreamPlayer = voice_players.get(id)
 	if p == null:
 		p = AudioStreamPlayer.new(); add_child(p); voice_players[id] = p
-	if p.playing and tipo == "golpe":
+	if p.playing and tipo.begins_with("golpe"):
 		return   # grito curto não corta uma fala maior
 	p.stream = streams[key]
 	p.pitch_scale = 1.0

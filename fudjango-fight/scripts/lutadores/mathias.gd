@@ -57,7 +57,7 @@ const KIT := {
 		"pose": "tall",
 		"sp": "Arco-Íris Total",
 	},
-	"ult": {"name": "Obra-Prima", "fx": "paint", "finish": "explode"},
+	"ult": {"name": "Desenha a Alma", "fx": "paint", "finish": "alma"},   # puxa e desenha a alma do adversário
 	"combo": {
 		"seq": ["punch", "punch", "punch_h", "kick_h"],
 		"name": "Três Pinceladas",

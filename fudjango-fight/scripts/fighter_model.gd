@@ -90,6 +90,8 @@ func _build_sprite(rig: Node3D, path: String, id: String) -> void:
 	quad.material_override = smat
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(quad)
+	if d.has("capa"):
+		_build_cape(String(d.capa))
 	# sombra no chão
 	shadow = MeshInstance3D.new()
 	var sm := QuadMesh.new(); sm.size = Vector2(1.1, 0.45)
@@ -1632,11 +1634,48 @@ func sprite_update(f, dt: float) -> void:
 		tcol = tcol.lerp(Vector3(dc.r, dc.g, dc.b) * 1.4, pk)
 	_sp("tint", tcol)
 	_update_power(f, dt)
+	_update_cape(f, dt)
 	if shadow:
 		var hgt: float = f.pos.y
 		shadow.scale = Vector3.ONE * clampf(1.0 - hgt * 0.35, 0.4, 1.0) * (1.6 if st == "knockdown" and f.on_ground() else 1.0)
 		shadow.global_position = Vector3(global_position.x, 0.015, global_position.z)
 	rotation_degrees.y = 0.0
+
+
+## Capa nas costas (ficha com "capa"): presa nos ombros, segue o tronco e balança com o movimento
+var cape: Sprite3D = null
+var cape_sway := 0.0
+
+
+func _update_cape(f, dt: float) -> void:
+	if cape == null:
+		return
+	var sf := sprite_point("sh_f"); var sb := sprite_point("sh_b")
+	var nk := sprite_point("neck"); var hp := sprite_point("hips")
+	if sf == Vector3.INF or hp == Vector3.INF:
+		return
+	var top := (sf + sb) * 0.5 + (hp - (sf + sb) * 0.5) * 0.06
+	var down := hp - nk
+	var ang := atan2(down.x, -down.y)
+	# balanço: o vento da corrida/pulo joga a capa para trás
+	var alvo := clampf(-f.vel.x * 0.06, -0.5, 0.5) + clampf(f.vel.y * 0.03, -0.3, 0.3) * signf(-f.vel.x + 0.001)
+	cape_sway = lerpf(cape_sway, alvo, 1.0 - exp(-5.0 * dt))
+	cape.global_position = top + Vector3(0, 0, -0.07)
+	cape.rotation = Vector3(0, 0, ang + cape_sway + sin(f.anim_t * 2.6) * 0.04)
+	var larg := maxf(sf.distance_to(sb) * 1.45, 0.3)
+	cape.scale = Vector3(clampf(larg / cape_w, 0.7, 1.7), 1.0, 1.0)
+
+
+var cape_w := 1.0
+
+
+func _build_cape(nome: String) -> void:
+	cape = Powers.sprite(nome, sprite_h * 0.62)
+	cape.centered = true
+	cape.offset = Vector2(0, -cape.texture.get_height() * 0.5)   # preso pelo alto (ombros)
+	cape.render_priority = -1
+	cape_w = cape.texture.get_width() * cape.pixel_size
+	add_child(cape)
 
 
 func has_bones() -> bool:

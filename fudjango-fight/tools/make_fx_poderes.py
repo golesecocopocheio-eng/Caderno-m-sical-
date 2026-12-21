@@ -99,6 +99,68 @@ def green_bottle(name, w, h):
     save(s, name)
 
 
+def campari(name, w, h):
+    """Garrafa de bitter vermelho (a bebida da vitória do Barolo)."""
+    s, c = surf(w, h)
+    bottle_path(c, w, h, neck=0.18)
+    g = cairo.LinearGradient(0, 0, w, 0)
+    g.add_color_stop_rgb(0, 0.45, 0.02, 0.04); g.add_color_stop_rgb(0.4, 0.95, 0.12, 0.15); g.add_color_stop_rgb(1, 0.4, 0.02, 0.04)
+    c.set_source(g); c.fill_preserve()
+    c.set_source_rgb(1, 1, 1); c.set_line_width(w * 0.03); c.stroke()
+    c.set_source_rgb(0.95, 0.92, 0.85); c.rectangle(w * 0.16, h * 0.52, w * 0.68, h * 0.22); c.fill()
+    c.set_source_rgb(0.75, 0.05, 0.08)
+    c.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    c.set_font_size(w * 0.17)
+    t = "BITTER"; e = c.text_extents(t); c.move_to(w / 2 - e[2] / 2 - e[0], h * 0.67); c.show_text(t)
+    c.set_source_rgb(0.85, 0.7, 0.3); c.rectangle(w * 0.4, 0, w * 0.2, h * 0.08); c.fill()
+    c.set_source_rgba(1, 1, 1, 0.45); c.set_line_width(w * 0.04)
+    c.move_to(w * 0.27, h * 0.35); c.line_to(w * 0.27, h * 0.5); c.stroke()
+    save(s, name)
+
+
+def martini(name, w, h):
+    """Taça de martini com azeitona (serve o adversário depois da coqueteleira)."""
+    s, c = surf(w, h)
+    cx = w / 2
+    c.new_path(); c.move_to(w * 0.04, h * 0.06); c.line_to(w * 0.96, h * 0.06); c.line_to(cx + w * 0.03, h * 0.5); c.line_to(cx - w * 0.03, h * 0.5); c.close_path()
+    c.set_source_rgba(0.85, 0.95, 1.0, 0.35); c.fill_preserve()
+    c.set_source_rgb(1, 1, 1); c.set_line_width(w * 0.025); c.stroke()
+    c.new_path(); c.move_to(w * 0.16, h * 0.14); c.line_to(w * 0.84, h * 0.14); c.line_to(cx, h * 0.46); c.close_path()
+    c.set_source_rgba(0.95, 0.85, 0.45, 0.75); c.fill()
+    c.set_source_rgb(1, 1, 1); c.rectangle(cx - w * 0.02, h * 0.5, w * 0.04, h * 0.4); c.fill()
+    c.save(); c.translate(cx, h * 0.93); c.scale(1, 0.22); c.arc(0, 0, w * 0.26, 0, math.tau); c.restore(); c.fill()
+    c.set_source_rgb(0.35, 0.55, 0.15); c.arc(w * 0.6, h * 0.22, w * 0.07, 0, math.tau); c.fill()
+    c.set_source_rgb(0.85, 0.15, 0.1); c.arc(w * 0.61, h * 0.22, w * 0.03, 0, math.tau); c.fill()
+    c.set_source_rgb(0.6, 0.4, 0.2); c.set_line_width(w * 0.015); c.move_to(w * 0.42, h * 0.02); c.line_to(w * 0.68, h * 0.32); c.stroke()
+    save(s, name)
+
+
+def capa(name, w, h):
+    """Capa vermelha de herói (vista de frente, por trás do corpo): estreita nos ombros, larga embaixo."""
+    s, c = surf(w, h)
+    def forma():
+        c.new_path()
+        c.move_to(w * 0.28, h * 0.02); c.line_to(w * 0.72, h * 0.02)
+        c.curve_to(w * 0.85, h * 0.3, w * 0.95, h * 0.65, w * 0.99, h * 0.9)
+        for k in range(6, -1, -1):   # barra ondulada
+            x = w * (0.01 + 0.98 * k / 6)
+            c.line_to(x, h * (0.97 if k % 2 == 0 else 0.92))
+        c.curve_to(w * 0.05, h * 0.65, w * 0.15, h * 0.3, w * 0.28, h * 0.02)
+        c.close_path()
+    forma()
+    g = cairo.LinearGradient(0, 0, w, 0)
+    for t, (r, gg, b) in [(0, (0.45, 0.02, 0.04)), (0.2, (0.85, 0.08, 0.1)), (0.35, (0.6, 0.03, 0.06)), (0.5, (0.9, 0.1, 0.12)),
+                          (0.65, (0.6, 0.03, 0.06)), (0.8, (0.85, 0.08, 0.1)), (1, (0.45, 0.02, 0.04))]:
+        g.add_color_stop_rgb(t, r, gg, b)
+    c.set_source(g); c.fill_preserve()
+    c.set_source_rgb(0.08, 0.0, 0.0); c.set_line_width(w * 0.02); c.stroke()
+    # dobras
+    c.set_source_rgba(0.2, 0.0, 0.02, 0.55); c.set_line_width(w * 0.012)
+    for x0, x1 in ((0.4, 0.3), (0.5, 0.5), (0.6, 0.72)):
+        c.move_to(w * x0, h * 0.1); c.curve_to(w * x0, h * 0.4, w * x1, h * 0.6, w * x1, h * 0.92); c.stroke()
+    save(s, name)
+
+
 def shaker(name, w, h, open_=False):
     s, c = surf(w, h)
     def steel(x0, x1):
@@ -216,6 +278,9 @@ if __name__ == "__main__":
     shaker("coqueteleira_aberta", 256, 400, open_=True)
     ice_block("gelo", 256, 400)
     vinil("vinil", 512)
+    campari("campari", 96, 192)
+    capa("capa_vermelha", 256, 384)
+    martini("martini", 192, 256)
     if len(sys.argv) > 1:   # recortes das artes originais (precisa das imagens de referência)
         ref = sys.argv[1]
         recorte(f"{ref}/gaston.png", (505, 795, 965, 1015), "pizza", 384)

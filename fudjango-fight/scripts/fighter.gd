@@ -885,7 +885,7 @@ func _cap_release() -> void:
 	if hp <= 0:
 		hp = 0; ko = true
 		set_state("knockdown"); vel = Vector2(dirx * 5.0, 7.0)
-	elif k in ["coqueteleira", "vinil"]:
+	elif k in ["coqueteleira", "vinil", "alma"]:
 		# devolvido à arena: sai voando e cai
 		set_state("knockdown"); vel = Vector2(dirx * 5.5, 8.5)
 	else:
@@ -1079,6 +1079,11 @@ func _super_update(dt: float) -> void:
 			if opponent.hp <= 0:
 				opponent.hp = 0; opponent.ko = true
 			opponent.set_state("knockdown"); opponent.vel = Vector2(dirx * 7.0, 10.0)
+			if String(kit.get("ult", {}).get("finish", "")) == "alma" and not opponent.ko:
+				# Desenha a Alma: a alma sai do corpo, é desenhada no ar e volta (rouba energia)
+				opponent._cap_start(self, {"cap": "alma", "cap_t": 2.2, "cap_dmg": 40.0})
+				var roubo := minf(opponent.energy, 40.0)
+				opponent.energy -= roubo; gain(roubo)
 			match String(kit.get("ult", {}).get("finish", "launch")):
 				"slam": opponent.vel = Vector2(dirx * 3.0, 3.0)
 				"spin": opponent.vel = Vector2(dirx * 10.0, 6.0)

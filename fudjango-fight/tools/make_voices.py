@@ -95,6 +95,25 @@ def say(text, voice, tom, wpm, dst, grito=True, uivo=False):
                         "-ac", "1", "-c:a", "libvorbis", "-q:a", "3", dst], check=True)
 
 
+def falas_extras(id_):
+    """Variações: gritos a mais e falas espontâneas (scripts/falas.gd) + frases de vitória da ficha."""
+    import json
+    t = open(os.path.join(ROOT, "scripts", "falas.gd"), encoding="utf-8").read()
+    js = t[t.index("const FALAS := ") + len("const FALAS := "):t.index("\n}\n", t.index("const FALAS")) + 2]
+    f = json.loads(js).get(id_, {})
+    g = open(os.path.join(LUT, id_ + ".gd"), encoding="utf-8").read()
+    m = re.search(r'"win_quotes":\s*\[(.*?)\]', g, re.S)
+    wq = re.findall(r'"([^"]+)"', m.group(1)) if m else []
+    out = {}
+    for i, txt in enumerate(f.get("golpe", [])):
+        out["golpe_%d" % (i + 2)] = txt
+    for i, txt in enumerate(f.get("provoca", [])):
+        out["provoca" if i == 0 else "provoca_%d" % (i + 1)] = txt
+    for i, txt in enumerate(wq[:3]):
+        out["vitoria_%d" % (i + 2)] = txt
+    return out
+
+
 def main(ids):
     os.makedirs(OUT, exist_ok=True)
     for id_ in ids:
@@ -105,12 +124,13 @@ def main(ids):
         voz_golpe = VOZ_GOLPE.get(id_, voice)
         if fat:
             linhas["fatal"] = fat + "!"
+        linhas.update(falas_extras(id_))
         for tipo, txt in linhas.items():
             if txt.strip("!"):
-                v = voz_golpe if tipo == "golpe" else (VOZ_ENTRADA.get(id_, voice) if tipo == "entrada" else voice)
-                uivo = id_ == "leo" and tipo in ("golpe", "entrada")
+                v = voz_golpe if tipo.startswith("golpe") or tipo.startswith("provoca") and id_ == "barolo" else (VOZ_ENTRADA.get(id_, voice) if tipo == "entrada" else voice)
+                uivo = id_ == "leo" and (tipo in ("golpe", "entrada") or "Auuu" in txt)
                 say(txt, v, tom, 70 if uivo else wpm, os.path.join(OUT, "%s_%s.ogg" % (id_, tipo)),
-                    grito=tipo != "vitoria", uivo=uivo)
+                    grito=not tipo.startswith("vitoria"), uivo=uivo)
         print(id_, "ok")
 
 

@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão 5.2.2 (código de versão 50). Pacote Android: `com.clandestino.fujangofight`
+Versão 5.3.0 (código de versão 51). Pacote Android: `com.clandestino.fujangofight`
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -71,6 +71,17 @@ por isso o APK tem a permissão de rede além da de vibração.
   (não age, não leva outro golpe) por `cap_t` segundos; ao sair leva `cap_dmg`. O visual fica em
   `fight.gd` (`_cap_fx_*`). Imagens dos poderes: `tools/make_fx_poderes.py` -> `assets/img/fx/`.
 - Teste: `tools/testes/_capturas.tscn` (`CAP_RESULT`).
+
+## Versão 5.3.0
+- Kelvin mais forte (força 1,16, mais rápido) e com um poder a mais: **Taça Martini** (↓ + SP, deixa tonto);
+  a Coqueteleira Humana termina servindo na taça martini.
+- Barolo mais fraco (força 0,86) e comemora a vitória bebendo um Campari (`"prop"` na vitória do kit).
+- Mathias: Ultimate **Desenha a Alma** (`"finish": "alma"`): a alma do adversário sai do corpo, é desenhada no ar,
+  volta, e o Mathias rouba energia.
+- Gaston mais forte (ombros, peito e braços alargados por `tools/gaston_forte.py`), mais rápido ("ligeirinho")
+  e com capa vermelha (`"capa"` na ficha; a capa segue os ombros e balança).
+- Falas: todas as antigas continuam; variações novas em `scripts/falas.gd` (gritos e falas espontâneas no meio da
+  luta, com legenda) e as frases de vitória da ficha agora também são faladas.
 
 ## Controles (tela de toque)
 | Ação | Como fazer |

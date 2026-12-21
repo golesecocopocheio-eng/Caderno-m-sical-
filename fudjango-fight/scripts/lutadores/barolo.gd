@@ -11,8 +11,8 @@ const INFO := {
 	"bio": "Velho punk careca de barba branca, colete de couro com tachas e calça xadrez vermelha. Briga com um rolo de massa numa mão e um punhado de espaguete na outra. Não respeita regra nenhuma.",
 	"style": "Imprevisível: avança, provoca e bate sem parar.",
 	"color": Color(0.95, 0.15, 0.6),
-	"speed": 3.4,
-	"power": 0.964,
+	"speed": 3.1,
+	"power": 0.86,
 	"specials": {
 		"projectile": "Espaguete do Poder",
 		"spin": "Rolo Giratório",
@@ -41,7 +41,7 @@ const KIT := {
 		["Bota Punk", {"fx": "star"}],
 		["Chicote de Espaguete", {"reach": 0.65, "pull": true, "fx": "pasta"}],
 	],
-	"sig": {"kind": "spin", "name": "Tornado de Macarrão", "mech": "multi", "hits": 5, "pull": true, "fx": "pasta"},
+	"sig": {"kind": "spin", "name": "Tornado de Macarrão", "mech": "multi", "hits": 4, "pull": true, "fx": "pasta"},
 	"def": {"name": "Muralha de Massa", "type": "shell"},
 	"tr": {
 		"name": "Chef Punk Supremo",
@@ -59,5 +59,5 @@ const KIT := {
 		"seq": ["kick", "punch_h", "punch", "kick_h"],
 		"name": "Al Dente",
 	},
-	"win": {"pose": "rock", "fx": "pasta"},
+	"win": {"pose": "hat_tip", "fx": "pasta", "prop": "campari"},   # comemora bebendo um Campari
 }

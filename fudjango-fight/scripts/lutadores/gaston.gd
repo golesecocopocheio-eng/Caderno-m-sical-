@@ -8,11 +8,12 @@ const INFO := {
 	"title": "Cara de Rato",
 	"height": 1.8,
 	"face": 1,
-	"bio": "De máscara de rato, cabelo cacheado e barba, o Gaston é provocador, engraçado e imprevisível. Quando a fome bate, ele chama a Pizza Faminta.",
+	"capa": "capa_vermelha",   # capa de herói nas costas (acompanha os ombros e balança)
+	"bio": "De máscara de rato, capa vermelha, cabelo cacheado e barba, o Gaston é forte, ligeirinho, provocador e imprevisível. Quando a fome bate, ele chama a Pizza Faminta.",
 	"style": "Imprevisível: finta, provoca, morde e manda pizza gigante na cara do adversário.",
 	"color": Color(0.95, 0.55, 0.15),
-	"speed": 3.3,
-	"power": 1.0,
+	"speed": 3.9,
+	"power": 1.06,
 	"specials": {
 		"projectile": "Pizza Faminta",
 		"spin": "Rodopio do Rato",

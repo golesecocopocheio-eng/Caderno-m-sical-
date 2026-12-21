@@ -142,7 +142,7 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 
 
 ## Poderes com captura, mixagem ou projétil próprio (pizza, vinil, garrafas...)
-const EXTRAS := ["pshape", "pmotion", "pcolor", "psize", "pspeed", "cap", "cap_t", "cap_dmg", "mix", "knockdown", "launch", "low", "reach", "speed", "hits", "startup", "active", "recovery"]
+const EXTRAS := ["pshape", "pmotion", "pcolor", "psize", "pspeed", "cap", "cap_t", "cap_dmg", "mix", "hypno", "knockdown", "launch", "low", "reach", "speed", "hits", "startup", "active", "recovery"]
 
 
 static func _extras(src: Dictionary, a: Dictionary) -> void:

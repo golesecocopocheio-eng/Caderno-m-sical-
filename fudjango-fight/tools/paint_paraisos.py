@@ -64,6 +64,56 @@ def dunas(cr, rng, cols):
         cr.line_to(FW, FH); cr.close_path(); cr.set_source_rgba(*c); cr.fill()
 
 
+def realce(nome, sol, tem_mar):
+    """Passada de acabamento para ficar mais "pintado de verdade": névoa no horizonte, brilho do sol no
+    mar, luz de cima e sombra de contato embaixo nas construções, textura de tinta e vinheta."""
+    import numpy as np, cv2
+    from paint_arenas import OUT
+    import os
+    rng = np.random.default_rng(abs(hash(nome)) % 9999)
+    # ---- fundo
+    pth = os.path.join(OUT, nome + "_far.png")
+    a = cv2.imread(pth, cv2.IMREAD_UNCHANGED).astype(np.float32)
+    H, W = a.shape[:2]
+    hz = int(SEA_Y if tem_mar else FH * 0.66)
+    cor_hz = a[max(hz - 6, 0), :, :3].mean(0)
+    yy = np.arange(H, dtype=np.float32)[:, None]
+    nev = np.clip(1.0 - np.abs(yy - hz) / (H * 0.18), 0, 1) ** 1.5 * 0.35   # névoa: o longe fica claro e azulado
+    a[..., :3] = a[..., :3] * (1 - nev[..., None]) + (cor_hz * 0.6 + 255 * 0.4) * nev[..., None]
+    if sol and tem_mar:
+        sx = sol[0]
+        for _ in range(260):   # rastro de brilho do sol na água
+            y = rng.uniform(hz + 4, FH * HZ - 4)
+            k = (y - hz) / (FH * HZ - hz)
+            x = sx + rng.normal(0, 30 + 120 * k)
+            if not (0 <= int(x) < W):
+                continue
+            px = a[int(y), int(x)]
+            if px[0] < px[2] + 25:   # só brilha onde é água (azul), não em morro ou areia (BGR)
+                continue
+            cv2.ellipse(a, (int(x), int(y)), (int(rng.uniform(4, 18) * (0.5 + k)), 1), 0, 0, 360, (240, 250, 255, 255), -1, cv2.LINE_AA)
+    a[..., :3] += rng.normal(0, 3.2, (H, W, 1)).astype(np.float32)   # grão de tinta
+    xx = np.linspace(-1, 1, W, dtype=np.float32)[None, :]
+    vy = np.linspace(-1, 1, H, dtype=np.float32)[:, None]
+    a[..., :3] *= (1 - 0.12 * (xx ** 2 + vy ** 2) ** 1.3)[..., None]
+    cv2.imwrite(pth, np.clip(a, 0, 255).astype(np.uint8))
+    # ---- meio
+    pth = os.path.join(OUT, nome + "_mid.png")
+    m = cv2.imread(pth, cv2.IMREAD_UNCHANGED).astype(np.float32)
+    H, W = m.shape[:2]
+    yy = np.arange(H, dtype=np.float32)[:, None]
+    luz = 1.06 - 0.22 * (yy / H) ** 1.6                       # luz de cima, mais escuro embaixo
+    contato = 1 - 0.22 * np.clip((yy - (H - 46)) / 46, 0, 1)   # sombra onde encosta no chão
+    m[..., :3] *= (luz * contato)[..., None]
+    # sombra suave por dentro das bordas (dá volume às formas chapadas)
+    al = m[..., 3] / 255.0
+    borda = cv2.GaussianBlur(al, (0, 0), 6)
+    m[..., :3] *= (0.86 + 0.14 * np.clip(borda * 1.4, 0, 1))[..., None]
+    m[..., :3] += rng.normal(0, 4.0, (H, W, 1)).astype(np.float32) * (al[..., None] > 0)
+    m[..., 3] = cv2.GaussianBlur(m[..., 3], (0, 0), 0.7)
+    cv2.imwrite(pth, np.clip(m, 0, 255).astype(np.uint8))
+
+
 def cartao(nome, ceu, sol, mar_c, feitio, chao, mid):
     """Monta e salva as duas camadas de um país."""
     rng = random.Random(hash(nome) & 0xffff)
@@ -80,6 +130,7 @@ def cartao(nome, ceu, sol, mar_c, feitio, chao, mid):
     s, cr = surf(MW, MH)
     mid(cr, rng, MH)
     save(s, nome + "_mid.png")
+    realce(nome, sol, mar_c is not None)
 
 
 # ------------------------------------------------------------------ peças do meio

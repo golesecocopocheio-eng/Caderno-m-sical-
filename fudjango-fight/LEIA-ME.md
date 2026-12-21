@@ -4,6 +4,13 @@ Versão 5.4.0 (código de versão 54). Pacote Android: `com.clandestino.fujangof
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
+
+## Versão 5.5.0 — cenários mais realistas e bichos que reagem à luta
+- Os 21 cenários novos ganharam acabamento: névoa no horizonte, brilho do sol na água, luz e sombra nas construções e textura de tinta.
+- Cada país tem seus bichos: gaivotas e araras voando, golfinhos pulando no mar, caranguejos e tartarugas na areia, camelos (Egito, Marrocos), lhamas (Peru), elefantes (Índia, Tailândia), cangurus (Austrália), macacos, flamingos, pinguins (África do Sul) e gatos.
+- Os bichos reagem à luta: golpe forte ou nocaute faz as aves fugirem para o alto, o caranguejo correr e os outros pularem; o golfinho salta na hora.
+- Fudjango agora fica com o braço de trás relaxado quando parado. Léo, Touro e Jurema continuam com a guarda de punho erguido (o punho faz parte do desenho da cabeça).
+
 ## Como o projeto está organizado
 - **Motor:** Godot 4.5.1, renderizador Compatibilidade (OpenGL ES 3), para celulares intermediários.
 - **Linguagem:** GDScript. As ferramentas (esqueletos, sons, cenários) são scripts Python em `tools/`.

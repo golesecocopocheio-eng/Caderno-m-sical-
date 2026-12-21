@@ -119,6 +119,7 @@ func build(shadows := true, th := "sertao", wx := "auto") -> void:
 		_rain()
 	if THEMES[theme].get("painted", false):
 		_painted()
+		_bichos()
 		return
 	match theme:
 		"sertao":
@@ -459,6 +460,8 @@ func _tumbleweed() -> void:
 func _process(delta: float) -> void:
 	t += delta
 	cheer = maxf(0.0, cheer - delta * 0.6)
+	if not bichos.is_empty():
+		_update_bichos(delta)
 	_update_worlds(delta)
 	if windmill:
 		windmill.rotation_degrees.z += delta * 90.0
@@ -511,6 +514,146 @@ func _rain() -> void:
 
 func excite(v: float) -> void:
 	cheer = clampf(cheer + v, 0, 1)
+	if v >= 0.5:
+		susto = maxf(susto, 2.2 if v >= 1.0 else 1.4)   # golpe forte ou nocaute: os bichos se assustam/comemoram
+		for b in bichos:
+			if b.tipo == "golfinho" and b.fase > 1.2:
+				b.fase = 0.0   # golfinho pula na hora
+
+
+# ================================================================ bichos dos países (interagem com a luta)
+## cada país tem os seus bichos: aves voando, golfinhos pulando no mar, bichos andando atrás da luta
+## e alguns parados. Golpe forte ou nocaute assusta: aves fogem, caranguejo corre, os outros pulam.
+const BICHOS := {
+	"maldivas": ["gaivota", "gaivota", "golfinho", "caranguejo", "tartaruga"],
+	"grecia": ["gaivota", "gaivota", "gato", "golfinho"],
+	"tailandia": ["elefante", "macaco", "caranguejo"],
+	"bali": ["macaco", "macaco", "arara"],
+	"mexico": ["gaivota", "flamingo", "tartaruga", "arara"],
+	"taiti": ["golfinho", "gaivota", "caranguejo"],
+	"fiji": ["golfinho", "caranguejo", "gaivota", "tartaruga"],
+	"seychelles": ["tartaruga", "caranguejo", "gaivota"],
+	"jamaica": ["gaivota", "caranguejo", "flamingo"],
+	"cuba": ["flamingo", "flamingo", "gaivota"],
+	"egito": ["camelo", "camelo"],
+	"marrocos": ["camelo", "gato"],
+	"india": ["elefante", "macaco"],
+	"peru": ["lhama", "lhama"],
+	"australia": ["canguru", "canguru", "arara"],
+	"africa_sul": ["pinguim", "pinguim", "pinguim", "gaivota"],
+	"italia": ["gaivota", "gato"],
+	"portugal": ["gaivota", "gaivota", "gato"],
+	"filipinas": ["golfinho", "caranguejo", "gaivota"],
+	"vietna": ["gaivota", "caranguejo"],
+	"costa_rica": ["arara", "arara", "macaco", "tartaruga"],
+	"brasil": ["arara", "macaco"],
+}
+const BICHO_INFO := {
+	"gaivota": {"h": 0.7, "jeito": "voa", "vel": 2.6}, "arara": {"h": 0.8, "jeito": "voa", "vel": 2.2},
+	"golfinho": {"h": 1.4, "jeito": "pula"},
+	"caranguejo": {"h": 0.45, "jeito": "anda", "vel": 1.1}, "tartaruga": {"h": 0.55, "jeito": "anda", "vel": 0.3},
+	"camelo": {"h": 2.5, "jeito": "anda", "vel": 0.7}, "lhama": {"h": 1.9, "jeito": "anda", "vel": 0.8},
+	"elefante": {"h": 2.7, "jeito": "anda", "vel": 0.5}, "pinguim": {"h": 0.75, "jeito": "anda", "vel": 0.5},
+	"canguru": {"h": 1.7, "jeito": "salta", "vel": 1.8},
+	"flamingo": {"h": 1.5, "jeito": "parado"}, "gato": {"h": 0.55, "jeito": "parado"}, "macaco": {"h": 0.9, "jeito": "parado"},
+}
+var bichos: Array = []
+var susto := 0.0
+
+
+func _bicho_sprite(nome: String, altura: float) -> Sprite3D:
+	var sp := Sprite3D.new()
+	var tx: Texture2D = load("res://assets/img/bichos/%s.png" % nome)
+	sp.texture = tx
+	sp.pixel_size = altura / float(tx.get_height())
+	sp.shaded = false
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.offset = Vector2(0, tx.get_height() * 0.5)   # a base fica no chão
+	add_child(sp)
+	return sp
+
+
+func _bichos() -> void:
+	var rng := RandomNumberGenerator.new(); rng.randomize()
+	for nome in BICHOS.get(theme, []):
+		var inf: Dictionary = BICHO_INFO[nome]
+		var sp := _bicho_sprite(nome, float(inf.h) * rng.randf_range(0.9, 1.1))
+		var b := {"node": sp, "nome": nome, "tipo": String(inf.jeito), "vel": float(inf.get("vel", 1.0)) * rng.randf_range(0.8, 1.2),
+			"dir": 1.0 if rng.randf() < 0.5 else -1.0, "fase": rng.randf_range(0.0, 6.0), "t": rng.randf() * 10.0,
+			"x": rng.randf_range(-16.0, 16.0), "y": 0.0, "z": -10.0, "vy": 0.0}
+		match b.tipo:
+			"voa":
+				b.y = rng.randf_range(5.0, 8.5); b.z = rng.randf_range(-18.0, -12.0); b.x = rng.randf_range(-30.0, 30.0)
+				b["tex2"] = load("res://assets/img/bichos/%s_2.png" % nome); b["tex1"] = sp.texture
+			"pula":
+				b.z = -44.0; b.x = rng.randf_range(-22.0, 22.0); b.fase = rng.randf_range(1.5, 6.0)
+			"parado":
+				b.z = rng.randf_range(-12.0, -8.0)
+				b.x = (rng.randf_range(7.0, 15.0)) * (1.0 if rng.randf() < 0.5 else -1.0)
+			_:
+				b.z = rng.randf_range(-12.0, -7.0)
+		sp.position = Vector3(b.x, b.y, b.z)
+		bichos.append(b)
+
+
+func _update_bichos(dt: float) -> void:
+	susto = maxf(susto - dt, 0.0)
+	for b in bichos:
+		var sp: Sprite3D = b.node
+		b.t += dt
+		match String(b.tipo):
+			"voa":
+				var v: float = b.vel * (2.6 if susto > 0.0 else 1.0)
+				b.x += b.dir * v * dt
+				if susto > 0.0:
+					b.y = minf(b.y + dt * 3.0, 14.0)   # foge para o alto
+				elif b.y > 9.0:
+					b.y -= dt * 0.8
+				if absf(b.x) > 32.0:
+					b.x = -32.0 * b.dir; b.y = randf_range(5.0, 8.5)
+				var bate := fmod(b.t * (9.0 if susto > 0.0 else 4.0), 1.0) < 0.5
+				sp.texture = b.tex1 if bate else b.tex2
+				sp.position = Vector3(b.x, b.y + sin(b.t * 2.0) * 0.25, b.z)
+				sp.flip_h = b.dir < 0
+			"pula":
+				# golfinho: pula em arco de tempos em tempos e some no mar
+				b.fase += dt
+				var dur := 1.3
+				if b.fase < dur:
+					var k: float = b.fase / dur
+					sp.visible = true
+					sp.position = Vector3(b.x + b.dir * k * 4.0, -1.0 + sin(k * PI) * 5.0, b.z)
+					sp.rotation.z = -b.dir * (k - 0.5) * 2.2
+					sp.flip_h = b.dir < 0
+				else:
+					sp.visible = false
+					if b.fase > dur + randf_range(2.5, 6.0):
+						b.fase = 0.0; b.x = randf_range(-22.0, 22.0); b.dir = 1.0 if randf() < 0.5 else -1.0
+			"anda", "salta":
+				var v: float = b.vel
+				if b.nome == "caranguejo" and susto > 0.0:
+					v *= 5.0   # corre de lado, assustado
+				b.x += b.dir * v * dt
+				if absf(b.x) > 18.0:
+					b.dir = -signf(b.x); b.x = clampf(b.x, -18.0, 18.0)
+				var y := 0.0
+				if b.tipo == "salta":
+					y = absf(sin(b.t * 3.2)) * 0.9
+				elif b.nome == "pinguim":
+					sp.rotation.z = sin(b.t * 8.0) * 0.12   # gingado
+				else:
+					y = absf(sin(b.t * v * 4.0)) * 0.04 * float(BICHO_INFO[b.nome].h)
+				if susto > 0.0 and b.nome != "caranguejo":
+					y += absf(sin(b.t * 9.0)) * 0.35   # pulinhos de susto/comemoração
+				sp.position = Vector3(b.x, y, b.z)
+				sp.flip_h = b.dir < 0
+			"parado":
+				var y := 0.0
+				if susto > 0.0:
+					y = absf(sin(b.t * 8.0)) * (0.9 if b.nome == "macaco" else 0.4)
+				sp.position = Vector3(b.x, y, b.z)
+				sp.scale = Vector3(1.0, 1.0 + sin(b.t * 2.2) * 0.015, 1.0)
+				sp.flip_h = b.x > 0.0   # olham para o meio, onde está a luta
 
 
 # ================================================================ PRAIA TROPICAL

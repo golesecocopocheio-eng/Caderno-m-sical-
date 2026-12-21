@@ -66,7 +66,7 @@ label{font-size:13px;color:var(--mut);flex:1}
 
   <div id="cats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"></div>
   <div class="card" id="claBox" style="border:2px solid #a855f7">
-    <div class="row" style="justify-content:space-between;align-items:center"><b>👑 Pessoas do Clã</b><button class="link" id="claEditar" hidden>✏️ Cadastrar</button></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><b>👑 Sou do Clã</b><button class="link" id="claEditar" hidden>✏️ Cadastrar</button></div>
     <div class="sub" id="claSub" style="margin:4px 0 8px">Toque no nome quando a pessoa chegar: lança +1 Clã (grátis) com o nome.</div>
     <style>
     .claTop{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 8px}.claTop input{flex-basis:100%!important}.claTop input{flex:1;min-width:0;padding:11px 12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
@@ -92,11 +92,13 @@ label{font-size:13px;color:var(--mut);flex:1}
       <div id="ruaCats" class="row" style="gap:6px;margin-top:8px"></div>
       <div class="row" style="gap:6px;margin-top:8px;align-items:center"><span>R$</span><input id="ruaValor" inputmode="decimal" placeholder="0,00" style="flex:1;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx)"></div>
       <div id="ruaPgs" class="row" style="gap:6px;margin-top:8px"></div>
+      <select id="ruaVid" hidden style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;font-size:15px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx)"></select>
       <input id="ruaVend" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Quem vendeu (opcional)" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;font-size:15px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx)">
       <div class="row" style="margin-top:8px"><button class="btn" id="ruaSalvar" style="margin-top:0">✅ Salvar venda</button><button class="btn" id="ruaCancela" style="margin-top:0;background:var(--bd);color:var(--tx)">Cancelar</button></div>
       <div class="msg" id="ruaMsg"></div>
     </div>
     <div id="ruaLista"></div>
+    <div id="pulBox" style="margin-top:12px;border-top:1px dashed #f59e0b;padding-top:10px"></div>
   </div>
   <div class="card" id="casa" style="border:2px solid var(--bd)">
     <div class="grid ver" hidden style="margin-top:0"><div><b id="cEnt">0</b><span>Entraram</span></div><div><b id="cSai">0</b><span>Saíram</span></div><div><b id="cDentro" style="color:var(--ac)">0</b><span>Dentro agora</span></div></div>
@@ -216,7 +218,8 @@ const semAcN=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").to
 function filtraCla(){const i=document.getElementById("claBusca");const q=i&&!document.getElementById("claTop").hidden?semAcN(i.value.trim()):"";document.querySelectorAll("#claLista [data-busca]").forEach(b=>{b.style.display=!q||b.dataset.busca.includes(q)?"":"none"})}
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="claBusca")filtraCla()});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="claNome"){e.preventDefault();const b=document.getElementById("claAdd");if(b)b.click()}});
-let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro";
+let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro",pul=[],pulAbre="";
+const pulSaldo=v=>(+v.ent||0)-(+v.vend||0)-(+v.dev||0);
 let db=null,precos={turista:0,morador:0,clan:0,lista:0},ents=[],pg="dinheiro",noite=noiteDe(Date.now()),ver=noiteDe(Date.now()),unsub=null,unsubLog=null,logs=[],owner=false,me='',saidas=[],unsubSai=null,tudo=false;
 const vt=()=>owner||tudo; // vê a portaria toda (dono, ou equipe quando o dono libera)
 const preco=k=>k==="clan"?0:(Number(precos[k])||0);
@@ -246,6 +249,18 @@ function render(){
     $("#ruaResumo").innerHTML=rua.length||hoje.length?`Faltam chegar: <b>${pend.length}</b> · ${brl(pend.reduce((t,v)=>t+(Number(v.valor)||0),0))} &nbsp;|&nbsp; Já entraram hoje: <b>${hoje.length}</b> · ${brl(soma(hoje))}`:(owner?"Ingresso vendido na rua: cadastre aqui. Quando a pessoa chegar, a portaria só confirma e entra no lançamento do dia.":"Nenhuma venda na rua.");
     if(ruaForm){$("#ruaCats").innerHTML=[["turista","Turista"],["morador","Morador"]].map(([k,n])=>`<button data-ruacat="${k}" class="btn" style="width:auto;margin:0;padding:8px 12px;${ruaCat===k?"":"background:var(--bd);color:var(--tx)"}">${n}</button>`).join("");
       $("#ruaPgs").innerHTML=PGS.filter(x=>x[0]!=="cortesia").map(([k,n])=>`<button data-ruapg="${k}" class="btn" style="width:auto;margin:0;padding:8px 12px;${ruaPg===k?"":"background:var(--bd);color:var(--tx)"}">${PGI[k]} ${n}</button>`).join("")}
+    {// 🎟️ pulseiras com os vendedores: entregues − vendidas − devolvidas = saldo (baixa sozinha a cada venda na rua)
+      const sel=$("#ruaVid");sel.hidden=!pul.length;$("#ruaVend").hidden=!!pul.length;
+      if(ruaForm&&pul.length){const atual=sel.value;sel.innerHTML=`<option value="">Quem vendeu? (sem pulseira de vendedor)</option>`+pul.map(v=>`<option value="${v.id}">${escN(v.nome)} · ${pulSaldo(v)} pulseira${pulSaldo(v)===1?"":"s"}</option>`).join("");if(pul.some(v=>v.id===atual))sel.value=atual}
+      const tot=pul.reduce((a,v)=>a+pulSaldo(v),0);
+      $("#pulBox").innerHTML=!pul.length&&!owner?"":`<div class="row" style="justify-content:space-between;align-items:center"><b>🎟️ Pulseiras com vendedores</b>${owner?`<button class="link" data-pulabre="novo">➕ Vendedor</button>`:""}</div>
+        <div class="sub" style="margin:2px 0 6px">${pul.length?`Na rua agora: <b>${tot}</b> pulseira${tot===1?"":"s"} · a cada venda salva, baixa 1 do vendedor.`:"Cadastre o vendedor e quantas pulseiras ele levou. Cada venda na rua dá baixa sozinha."}</div>
+        ${pulAbre==="novo"?`<div class="row" style="gap:6px;margin-bottom:8px"><input id="pulNome" maxlength="30" autocapitalize="words" placeholder="Nome do vendedor" style="flex:2;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><input id="pulQtd" inputmode="numeric" placeholder="Qtd" style="flex:1;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" data-pulok="novo" style="width:auto;margin:0;padding:8px 12px">✅</button></div>`:""}
+        ${pul.map(v=>{const sd=pulSaldo(v);return `<div class="item" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><b>${escN(v.nome)}</b><span style="font-size:20px;font-weight:800;color:${sd>0?"#b45309":"var(--ok)"}">${sd} <small style="font-size:12px;font-weight:600">com ele</small></span></div>
+          <small class="sub">Entregues ${+v.ent||0} · Vendidas ${+v.vend||0} · Devolvidas ${+v.dev||0}</small>
+          ${owner?`<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px;font-size:14px"><button class="link" data-pulabre="ent|${v.id}" style="font-size:14px">➕ Entregar mais</button><button class="link" data-pulabre="dev|${v.id}" style="font-size:14px">↩️ Devolveu</button>${sd===0?`<button class="link" data-puldel="${v.id}" style="color:#dc2626;font-size:14px">✕ Tirar</button>`:""}</div>`:""}
+          ${pulAbre==="ent|"+v.id||pulAbre==="dev|"+v.id?`<div class="row" style="gap:6px;margin-top:6px"><input id="pulQtd" inputmode="numeric" placeholder="${pulAbre.startsWith("ent")?"Quantas entregou agora":"Quantas devolveu"}" style="flex:1;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" data-pulok="${pulAbre}" style="width:auto;margin:0;padding:8px 12px">✅</button></div>`:""}</div>`}).join("")}<div class="msg" id="pulMsg"></div>`;
+    }
     const dt=t=>new Date(t).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
     $("#ruaLista").innerHTML=pend.map(v=>`<div class="item" style="align-items:center"><span>🎟️ <b>${escN(v.nome)}</b> · ${v.cat==="morador"?"Morador":"Turista"} · ${PGI[v.pg]||""} ${brl(v.valor)}<br><small class="sub">vendido ${dt(v.t)}${v.vend?" por "+escN(v.vend):""}</small></span><span style="white-space:nowrap"><button class="btn" data-ruaok="${v.id}" style="width:auto;margin:0;padding:8px 12px;background:#16a34a;color:#fff">✅ Chegou</button>${owner?` <button class="link" data-ruadel="${v.id}" style="color:#dc2626">✕</button>`:""}</span></div>`).join("")
       +(hoje.length?`<div class="sub" style="margin-top:8px">✅ Já entraram hoje: ${hoje.map(e=>escN(e.nome||"")).join(", ")}</div>`:"");
@@ -257,11 +272,14 @@ function render(){
   $("#total").textContent=brl(tot)+" · "+ents.length+" pessoas";
   {const sa=saidas.length;$("#cEnt").textContent=ents.length;$("#cSai").textContent=sa;$("#cDentro").textContent=Math.max(0,ents.length-sa);
    $("#saida").disabled=ver!==noite;$("#saidaDesf").hidden=!sa||ver!==noite}
-  $("#resumo").style.gridTemplateColumns="1fr 1fr";$("#resumo").innerHTML=CATS.map(([k,n])=>{const l=ents.filter(e=>e.cat===k),cz=k!=="clan"?l.filter(e=>e.pg==="cortesia").length:0;return `<div><b>${l.length}</b><span>${n} · ${brl(soma(l))}${cz?`<br><small style="color:#b45309">🎁 ${cz} cortesia${cz>1?"s":""}</small>`:""}</span></div>`}).join("");
+  const doCat=k=>ents.filter(e=>e.cat===k&&!e.rua),daRua=ents.filter(e=>e.rua);
+  const ruaPend=rua.filter(v=>!v.ok&&!ents.some(e=>e.rua===v.id)),ruaPendV=ruaPend.reduce((t,v)=>t+(Number(v.valor)||0),0);
+  $("#resumo").style.gridTemplateColumns="1fr 1fr";$("#resumo").innerHTML=CATS.map(([k,n])=>{const l=doCat(k),cz=k!=="clan"?l.filter(e=>e.pg==="cortesia").length:0;return `<div><b>${l.length}</b><span>${n} · ${brl(soma(l))}${cz?`<br><small style="color:#b45309">🎁 ${cz} cortesia${cz>1?"s":""}</small>`:""}</span></div>`}).join("")
+    +(daRua.length||ruaPend.length?`<div style="grid-column:1/-1"><b>${daRua.length}</b><span>🛣️ Vendas na rua · ${brl(soma(daRua))} já entraram<br><small>Arrecadado na rua: <span style="font-weight:800">${brl(soma(daRua)+ruaPendV)}</span> · ⏳ faltam chegar ${ruaPend.length} · ${brl(ruaPendV)}</small></span></div>`:"");
   $("#resumoPg").innerHTML=PGS.slice(0,3).map(([k,n])=>`<div><b>${brl(soma(ents.filter(e=>e.pg===k)))}</b><span>${PGI[k]} ${n}</span></div>`).join("");
   {// ✅ conferência: total = categorias = formas de pagamento; pessoas = categorias
-   const tc=cent(tot),porCat=CATS.reduce((s,[k])=>s+Math.round(soma(ents.filter(e=>e.cat===k))*100),0),porPg=PGS.reduce((s,[k])=>s+Math.round(soma(ents.filter(e=>e.pg===k))*100),0);
-   const pessoas=CATS.reduce((s,[k])=>s+ents.filter(e=>e.cat===k).length,0),semPg=ents.filter(e=>!PGS.some(([k])=>k===e.pg)),cortesiaVal=soma(ents.filter(e=>e.pg==="cortesia"));
+   const tc=cent(tot),porCat=CATS.reduce((s,[k])=>s+Math.round(soma(doCat(k))*100),0)+Math.round(soma(daRua)*100),porPg=PGS.reduce((s,[k])=>s+Math.round(soma(ents.filter(e=>e.pg===k))*100),0);
+   const pessoas=CATS.reduce((s,[k])=>s+doCat(k).length,0)+daRua.length,semPg=ents.filter(e=>!PGS.some(([k])=>k===e.pg)),cortesiaVal=soma(ents.filter(e=>e.pg==="cortesia"));
    const ok=tc===porCat&&tc===porPg&&pessoas===ents.length&&!semPg.length&&!cortesiaVal;
    $("#confere").innerHTML=ok?`✅ Conferido: Dinheiro + Pix + Cartão = ${brl(tot)} · ${ents.length} pessoas = soma das categorias`
      :`⚠️ Conferência: total ${brl(tot)}, categorias ${brl(porCat/100)}, formas de pagamento ${brl(porPg/100)}${pessoas!==ents.length?' · '+(ents.length-pessoas)+' entrada(s) sem categoria':''}${semPg.length?' · '+semPg.length+' sem forma de pagamento':''}${cortesiaVal?' · cortesia com valor '+brl(cortesiaVal):''}`;
@@ -410,13 +428,29 @@ document.addEventListener("click",async ev=>{
   if(t.id==="listaCancela"){$("#listaBox").hidden=true;return}
   if(t.id==="ruaNova"){ruaForm=!ruaForm;if(ruaForm){$("#ruaNome").value="";$("#ruaVend").value=(localStorage.getItem("bar-nome")||"").trim();$("#ruaValor").value=preco(ruaCat)?String(preco(ruaCat)).replace(".",","):"";$("#ruaMsg").textContent=""}render();if(ruaForm)setTimeout(()=>$("#ruaNome").focus(),50);return}
   if(t.id==="ruaCancela"){ruaForm=false;render();return}
+  if(t.dataset.pulabre){pulAbre=pulAbre===t.dataset.pulabre?"":t.dataset.pulabre;render();setTimeout(()=>{const i=$("#pulNome")||$("#pulQtd");if(i)i.focus()},50);return}
+  if(t.dataset.pulok){if(!db)return;const q=parseInt(($("#pulQtd").value||"").replace(/\D/g,""),10)||0,[tp,id]=t.dataset.pulok.split("|");let l=pul.map(v=>({...v}));
+    if(tp==="novo"){const n=($("#pulNome").value||"").trim().replace(/\s+/g," ").slice(0,30);if(!n){$("#pulMsg").textContent="Digite o nome do vendedor.";return}if(l.some(v=>v.nome.toLowerCase()===n.toLowerCase())){$("#pulMsg").textContent=n+" já está cadastrado. Use ➕ Entregar mais.";return}
+      l.push({id:"v"+Date.now().toString(36),nome:n,ent:q,vend:0,dev:0,mov:q?[{t:Date.now(),tipo:"ent",q}]:[]})}
+    else{const v=l.find(x=>x.id===id);if(!v)return;if(!(q>0)){$("#pulMsg").textContent="Digite a quantidade.";return}
+      if(tp==="dev"&&q>pulSaldo(v)){$("#pulMsg").textContent=v.nome+" só tem "+pulSaldo(v)+" pulseira(s).";return}
+      v[tp]=(+v[tp]||0)+q;v.mov=[...(v.mov||[]),{t:Date.now(),tipo:tp,q}].slice(-100)}
+    try{await db.doc("config/pulseiras").set({vend:l,t:Date.now()});pulAbre="";render()}catch(e){$("#pulMsg").textContent="Só o dono mexe nas pulseiras."}return}
+  if(t.dataset.puldel){const v=pul.find(x=>x.id===t.dataset.puldel);if(!v||!conf("puldel"+v.id,"Tirar "+v.nome+" da lista de vendedores?"))return;try{await db.doc("config/pulseiras").set({vend:pul.filter(x=>x.id!==v.id),t:Date.now()})}catch(e){}return}
   if(t.dataset.ruacat){ruaCat=t.dataset.ruacat;if(preco(ruaCat))$("#ruaValor").value=String(preco(ruaCat)).replace(".",",");render();return}
   if(t.dataset.ruapg){ruaPg=t.dataset.ruapg;render();return}
   if(t.id==="ruaSalvar"){if(!db)return;const n=$("#ruaNome").value.trim().replace(/\s+/g," ").slice(0,30),v=cent($("#ruaValor").value)/100;
     if(!n){$("#ruaMsg").textContent="Digite o nome de quem comprou.";$("#ruaNome").focus();return}if(!(v>0)){$("#ruaMsg").textContent="Digite o valor.";$("#ruaValor").focus();return}
-    const nv={id:"r"+Date.now().toString(36),nome:n,cat:ruaCat,valor:v,pg:ruaPg,t:Date.now()};const vd=$("#ruaVend").value.trim().slice(0,30);if(vd)nv.vend=vd;
-    try{await db.doc("config/rua").set({vendas:[...rua,nv],t:Date.now()});ruaForm=false;render();$("#status").textContent="🛣️ Venda na rua salva: "+n+" · "+brl(v)}catch(e){$("#ruaMsg").textContent="Só o dono cadastra vendas na rua."}return}
-  if(t.dataset.ruadel){const v=rua.find(x=>x.id===t.dataset.ruadel);if(!v||!conf("ruadel"+v.id,"Apagar a venda na rua de "+v.nome+"?"))return;try{await db.doc("config/rua").set({vendas:rua.filter(x=>x.id!==v.id),t:Date.now()})}catch(e){}return}
+    const nv={id:"r"+Date.now().toString(36),nome:n,cat:ruaCat,valor:v,pg:ruaPg,t:Date.now()};const vd=$("#ruaVend").value.trim().slice(0,30);
+    const pv=pul.length?pul.find(x=>x.id===$("#ruaVid").value):null;
+    if(pv){if(pulSaldo(pv)<1){$("#ruaMsg").textContent=pv.nome+" está sem pulseira. Toque em ➕ Entregar mais antes.";return}nv.vend=pv.nome;nv.vid=pv.id}else if(vd&&!pul.length)nv.vend=vd;
+    try{const bt=db.batch();bt.set(db.doc("config/rua"),{vendas:[...rua,nv],t:Date.now()});
+      if(pv)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:(+x.vend||0)+1,mov:[...(x.mov||[]),{t:Date.now(),tipo:"vend",q:1,rua:nv.id}].slice(-100)}:x),t:Date.now()});
+      await bt.commit();ruaForm=false;render();$("#status").textContent="🛣️ Venda na rua salva: "+n+" · "+brl(v)}catch(e){$("#ruaMsg").textContent="Só o dono cadastra vendas na rua."}return}
+  if(t.dataset.ruadel){const v=rua.find(x=>x.id===t.dataset.ruadel);if(!v||!conf("ruadel"+v.id,"Apagar a venda na rua de "+v.nome+"?"+(v.vid?" A pulseira volta para "+(v.vend||"o vendedor")+".":"")))return;
+    try{const bt=db.batch();bt.set(db.doc("config/rua"),{vendas:rua.filter(x=>x.id!==v.id),t:Date.now()});const pv=v.vid&&pul.find(x=>x.id===v.vid);
+      if(pv)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:Math.max(0,(+x.vend||0)-1),mov:[...(x.mov||[]),{t:Date.now(),tipo:"volta",q:1,rua:v.id}].slice(-100)}:x),t:Date.now()});
+      await bt.commit()}catch(e){}return}
   if(t.id==="claEditar"){claCad=!claCad;render();if(claCad)setTimeout(()=>$("#claNome").focus(),50);return}
   if(t.id==="claAdd"||t.dataset.clatira){if(!db)return;
     let l=[...cla];if(t.id==="claAdd"){const n=$("#claNome").value.trim().replace(/\s+/g," ").slice(0,40);if(!n){$("#claNome").focus();return}if(l.some(x=>x.toLowerCase()===n.toLowerCase())){$("#claMsg").textContent=n+" já está na lista.";return}l.push(n);$("#claNome").value="";$("#claMsg").textContent="✅ "+n+" cadastrado."}
@@ -496,7 +530,7 @@ document.addEventListener("click",async ev=>{
   // ---------- 🔴 AO VIVO que não cai ----------
   // Se a ligação cair (internet oscilando, app em segundo plano), religa sozinho e tenta de novo
   // em alguns segundos. Ao voltar para o app ou a internet voltar, religa na hora.
-  let unsubCfg=null,unsubAc=null,unsubCla=null,unsubRua=null,tentativa=0,religaT=null,tudoNegado=false,ultimoAoVivo=0;
+  let unsubCfg=null,unsubAc=null,unsubCla=null,unsubRua=null,unsubPul=null,tentativa=0,religaT=null,tudoNegado=false,ultimoAoVivo=0;
   const aoVivo=()=>{tentativa=0;ultimoAoVivo=Date.now();clearTimeout(timer);$("#status").textContent=NUVEM_BAR?"● Ao vivo · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"📱 Salvo neste celular"};
   const falhou=e=>{
     // equipe com "vê tudo" ligado mas o Firebase ainda não deixa (regras não publicadas): volta a ver só o que lançou
@@ -520,6 +554,7 @@ document.addEventListener("click",async ev=>{
       if(doLink&&(doLink.turista!==precos.turista||doLink.morador!==precos.morador||(doLink.lista||0)!==precos.lista)){const v={turista:doLink.turista,morador:doLink.morador,clan:0,lista:doLink.lista||0};doLink=null;db.doc("config/precos").set(v).catch(()=>{})}
       render()},falhou);
     if(unsubRua)unsubRua();unsubRua=db.doc("config/rua").onSnapshot(s=>{rua=(s.exists&&Array.isArray(s.data().vendas))?s.data().vendas:[];render()},e=>{});
+    if(unsubPul)unsubPul();unsubPul=db.doc("config/pulseiras").onSnapshot(s=>{pul=(s.exists&&Array.isArray(s.data().vend))?s.data().vend:[];render()},e=>{});
     if(unsubCla)unsubCla();unsubCla=db.doc("config/cla").onSnapshot(s=>{cla=(s.exists&&Array.isArray(s.data().nomes))?s.data().nomes:[];render()},e=>{});
     // 👥 chave do dono: equipe vê a portaria toda
     unsubAc=db.doc("config/acesso").onSnapshot(s=>{const t=!!(s.exists&&s.data().tudo);if(t!==tudo){tudo=t;tudoNegado=false;if(!owner){ents=[];saidas=[];sub()}render()}},e=>{});

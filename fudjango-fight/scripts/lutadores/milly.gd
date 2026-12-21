@@ -8,7 +8,7 @@ extends RefCounted
 const INFO := {
 	"name": "MILLY",
 	"title": "DJ Milagros",
-	"height": 1.7,
+	"height": 1.58,   # baixinha
 	"face": 1,
 	"bio": "A DJ mais animada do baile: fones no pescoço, top azul de bolinhas e saia preta com zíperes. Dança, luta e faz a festa. Quem é que tá com ela?",
 	"style": "Luta no ritmo: passinhos, giros de quadril e o som que puxa e mistura o adversário.",

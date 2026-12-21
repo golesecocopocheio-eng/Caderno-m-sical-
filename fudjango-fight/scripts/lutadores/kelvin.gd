@@ -11,8 +11,8 @@ const INFO := {
 	"bio": "Barman clássico do bar Clandestino: boné preto, camiseta preta e braços fortes de tanto sacudir coqueteleira. Mistura, serve e faz a festa.",
 	"style": "Mão rápida de barman: sacudidas duplas, garrafas voando e a coqueteleira que prende o adversário.",
 	"color": Color(0.95, 0.8, 0.2),
-	"speed": 3.3,
-	"power": 1.16,
+	"speed": 3.0,
+	"power": 1.03,
 	"specials": {
 		"projectile": "Sequência de Garrafadas",
 		"spin": "Shake Duplo",
@@ -33,7 +33,7 @@ const ESTILO := "pesado"
 ## Sequência de Garrafadas: três garrafas arremessadas de uma vez
 const PODER := {"shape": "img:garrafa_verde", "color": Color(0.3, 0.75, 0.3), "motion": "spread"}
 
-const POSTURA := {"stance": 0.03, "lean": 2.0, "guard": 0.5, "bounce": 0.4, "swag": 0.3, "v": "bow", "d": "hands_knees"}
+const POSTURA := {"stance": 0.04, "lean": 4.0, "guard": 0.75, "bounce": 0.6, "swag": 0.3, "v": "bow", "d": "hands_knees"}
 
 const KIT := {
 	"n": [
@@ -45,12 +45,12 @@ const KIT := {
 	"spc": {
 		"projectile": {"fx": "vidro"},
 		## Shake Duplo: dois golpes rápidos e sincronizados
-		"spin": {"mech": "multi", "hits": 2, "fx": "splash", "dmg_mul": 1.35, "name": "Shake Duplo"},
+		"spin": {"mech": "multi", "hits": 2, "fx": "splash", "dmg_mul": 1.25, "name": "Shake Duplo"},
 		## Taça Martini: a taça voa em curva e deixa o adversário tonto (hipnotizado) 1,2 s
 		"sweep": {"mech": "shot", "pshape": "img:martini", "pmotion": "arc", "pcolor": Color(0.95, 0.85, 0.45), "hypno": true, "fx": "vidro", "dmg_mul": 0.75, "low": false, "knockdown": false, "name": "Taça Martini"},
 	},
 	## Coqueteleira Humana: avança, prende o adversário na coqueteleira, sacode 1,8 s e serve
-	"sig": {"kind": "dash", "name": "Coqueteleira Humana", "mech": "", "cap": "coqueteleira", "cap_t": 1.8, "cap_dmg": 95.0, "fx": "splash", "dmg_mul": 0.5},
+	"sig": {"kind": "dash", "name": "Coqueteleira Humana", "mech": "", "cap": "coqueteleira", "cap_t": 1.8, "cap_dmg": 70.0, "fx": "splash", "dmg_mul": 0.45},
 	"def": {"name": "Balcão Blindado", "type": "armor"},
 	"tr": {
 		"name": "Barman Lendário",
@@ -58,7 +58,7 @@ const KIT := {
 		"col": Color(1.0, 0.85, 0.3),
 		"scale": 1.07,
 		"spd": 1.12,
-		"dmg": 1.32,
+		"dmg": 1.22,
 		"pose": "tall",
 		"sp": "Coqueteleira Dupla",
 	},

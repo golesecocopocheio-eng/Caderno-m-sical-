@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão 5.3.0 (código de versão 51). Pacote Android: `com.clandestino.fujangofight`
+Versão 5.3.1 (código de versão 52). Pacote Android: `com.clandestino.fujangofight`
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -72,13 +72,19 @@ por isso o APK tem a permissão de rede além da de vibração.
   `fight.gd` (`_cap_fx_*`). Imagens dos poderes: `tools/make_fx_poderes.py` -> `assets/img/fx/`.
 - Teste: `tools/testes/_capturas.tscn` (`CAP_RESULT`).
 
+## Versão 5.3.1
+- Kelvin volta ao nível dos outros (força 1,03) mas com o corpo mais musculoso (`tools/corpo_forte.py`:
+  ombros, peito e braços mais largos; o rosto não muda) e guarda de lutador.
+- Gaston também alargado sem mexer no rosto/máscara.
+- Milly mais baixinha (1,58 m). Mathias mais baixinho (1,76 m) e mais gordinho (desenho 15% mais largo).
+
 ## Versão 5.3.0
 - Kelvin mais forte (força 1,16, mais rápido) e com um poder a mais: **Taça Martini** (↓ + SP, deixa tonto);
   a Coqueteleira Humana termina servindo na taça martini.
 - Barolo mais fraco (força 0,86) e comemora a vitória bebendo um Campari (`"prop"` na vitória do kit).
 - Mathias: Ultimate **Desenha a Alma** (`"finish": "alma"`): a alma do adversário sai do corpo, é desenhada no ar,
   volta, e o Mathias rouba energia.
-- Gaston mais forte (ombros, peito e braços alargados por `tools/gaston_forte.py`), mais rápido ("ligeirinho")
+- Gaston mais forte (ombros, peito e braços alargados por `tools/corpo_forte.py`), mais rápido ("ligeirinho")
   e com capa vermelha (`"capa"` na ficha; a capa segue os ombros e balança).
 - Falas: todas as antigas continuam; variações novas em `scripts/falas.gd` (gritos e falas espontâneas no meio da
   luta, com legenda) e as frases de vitória da ficha agora também são faladas.

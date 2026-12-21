@@ -58,7 +58,7 @@ async function lerFaixa(f) {
   const canais = []; for (let c = 0; c < Math.min(2, b.numberOfChannels); c++) canais.push(b.getChannelData(c).slice());
   return { canais, sr: b.sampleRate };
 }
-async function alinharTudo(ctx, p0, depoisMasterizar) {
+export async function alinharTudo(ctx, p0, depoisMasterizar) {
   if (ocupado) return; ocupado = true; const box = $('#al-r'), bt = [$('#al-go'), $('#al-go2')]; bt.forEach((b) => b && (b.disabled = true));
   box.innerHTML = '<progress id="al-pg" max="1" value="0" style="width:100%"></progress><p class="mute peq" id="al-pt">Preparando…</p>';
   const m = abrirMotor(), linhas = [], avisos = [];
@@ -80,7 +80,7 @@ async function alinharTudo(ctx, p0, depoisMasterizar) {
   } catch (e) { box.innerHTML = `<div class="vazio"><p><b>Não consegui alinhar.</b></p><p>${esc(e.message || 'Tente de novo.')}</p></div>`; }
   m.fechar(); ocupado = false; bt.forEach((b) => b && (b.disabled = false));
 }
-async function desfazerAlinhamento(ctx, p0) {
+export async function desfazerAlinhamento(ctx, p0) {
   const p = await obter(p0.id); for (const x of (p.faixas || []).filter((y) => y.tipo === 'acertada')) await removerFaixa(p.id, x.id);
   const q = await obter(p.id); q.faixas = (q.faixas || []).map((x) => (x.silenciadaPorAlinhar ? { ...x, mute: false, silenciadaPorAlinhar: false } : x)); await salvar(q); aviso('Alinhamento desfeito. Suas gravações voltaram a tocar.'); ctx.refazer();
 }

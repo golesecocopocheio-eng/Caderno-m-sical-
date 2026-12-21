@@ -15,6 +15,7 @@ import * as mt from './ui/metronomo.js';
 import * as ec from './ui/estrutura.js';
 import * as ed from './ui/editar.js';
 import * as ps from './ui/passos.js';
+import * as al from './ui/alinhar.js';
 import * as nv from './ui/novidades.js';
 import { ligarVazio } from './ui/comeco.js';
 
@@ -26,6 +27,7 @@ const IC = {
   inicio: '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>',
   lib: '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
   mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  alinhar: '<svg viewBox="0 0 24 24"><path d="M4 6h9M4 12h16M4 18h12M17 3v18"/></svg>',
   pistas: '<svg viewBox="0 0 24 24"><path d="M3 6h10M3 12h18M3 18h13"/></svg>',
   tesoura: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5L21 18M8.5 16.5L21 6"/></svg>',
   acorde: '<svg viewBox="0 0 24 24"><path d="M7 3v18M12 3v18M17 3v18M4 8h16M4 15h16"/></svg>',
@@ -43,7 +45,7 @@ async function desenhar() {
   await sairGravacao(); es.sair(); ec.sair(); ed.sair();
   const [cam, qs] = (location.hash || '#/inicio').slice(1).split('?'); ctx.q = Object.fromEntries(new URLSearchParams(qs || ''));
   const rota = cam.split('/').filter(Boolean);
-  if (rota[1] && ['projeto', 'estudio', 'editar', 'estrutura', 'gravar', 'analise', 'compor', 'banda', 'masterizar', 'acertar', 'separar'].includes(rota[0])) { try { localStorage.setItem(ULT, rota[1]); } catch (e) {} }
+  if (rota[1] && ['projeto', 'estudio', 'editar', 'estrutura', 'gravar', 'analise', 'compor', 'banda', 'masterizar', 'acertar', 'separar', 'alinhar'].includes(rota[0])) { try { localStorage.setItem(ULT, rota[1]); } catch (e) {} }
   const nome = rota[0] || 'inicio';
   let html, aba = nome;
   try {
@@ -60,6 +62,7 @@ async function desenhar() {
     else if (nome === 'masterizar') { aba = 'inicio'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await ms.telaMaster(rota[1]); } else html = await ms.telaEscolher(); }
     else if (nome === 'estrutura') { aba = 'inicio'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await ec.telaEstrutura(rota[1]); } else html = await ec.telaEscolher(); }
     else if (nome === 'editar') { aba = 'editar'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await ed.telaEditar(rota[1]); } else html = await ed.telaEscolher(); }
+    else if (nome === 'alinhar') { aba = 'alinhar'; if (rota[1]) { ctx.p = await obter(rota[1]); html = await al.telaAlinhar(rota[1]); } else html = await al.telaEscolher(); }
     else if (nome === 'passos') { aba = 'passos'; html = await ps.tela(); }
     else if (nome === 'metronomo') { aba = 'inicio'; html = await mt.tela(); }
     else if (nome === 'estudar') { aba = 'estudar'; html = await et.tela(); }
@@ -70,7 +73,7 @@ async function desenhar() {
     html = '<main class="tela"><div class="vazio"><p><b>Não consegui abrir os dados deste aparelho.</b></p><p>Feche e abra o app. Se continuar, avise.</p></div></main>';
   }
   if (['estudar'].includes(nome)) aba = 'estudar'; else if (['estudio', 'masterizar', 'acertar'].includes(nome)) aba = 'estudio'; else if (nome === 'ajustes' || nome === 'teste-audio') aba = 'ajustes'; else if (nome === 'projeto') aba = 'biblioteca';
-  const TIT = { inicio: 'Clan Music Studio', biblioteca: 'Projetos', projeto: 'Música', gravar: 'Gravar', analise: 'BPM, notas e acordes', estudio: 'Estúdio e mixagem', banda: 'Minha banda', compor: 'Compositor', separar: 'Separar instrumentos', acertar: 'Acertar faixas', masterizar: 'Masterizar', metronomo: 'Metrônomo', estudar: 'Teoria e harmonia', estrutura: 'Estrutura da música', editar: 'Editar', passos: 'Passo a passo', novidades: 'Novidades', ajustes: 'Ajustes', 'teste-audio': 'Testar o áudio' };
+  const TIT = { inicio: 'Clan Music Studio', biblioteca: 'Projetos', projeto: 'Música', gravar: 'Gravar', analise: 'BPM, notas e acordes', estudio: 'Estúdio e mixagem', banda: 'Minha banda', compor: 'Compositor', separar: 'Separar instrumentos', acertar: 'Acertar faixas', masterizar: 'Masterizar', metronomo: 'Metrônomo', estudar: 'Teoria e harmonia', estrutura: 'Estrutura da música', editar: 'Editar', alinhar: 'Alinhar faixas', passos: 'Passo a passo', novidades: 'Novidades', ajustes: 'Ajustes', 'teste-audio': 'Testar o áudio' };
   const esq = nome === 'inicio' || !nome ? `<span class="marca">${IC.marca}</span>` : '<button id="voltar" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>';
   const barra = `<header class="appbar"><div>${esq}<b class="tit">${TIT[nome] || 'Clan Music Studio'}</b><button data-nav="ajustes" aria-label="Ajustes">${IC.aj}</button></div></header>`;
   const U = ctx.ult(), com = (r) => (U ? r + '/' + U : r);
@@ -79,6 +82,7 @@ async function desenhar() {
     ['biblioteca', 'Projetos', IC.lib, '/biblioteca', ['biblioteca', 'projeto']],
     ['estudio', 'Multipista', IC.pistas, com('/estudio'), ['estudio', 'acertar', 'masterizar', 'separar', 'banda']],
     ['mesa', 'Mesa', IC.mix, com('/estudio') + '?mesa=1', []],
+    ['alinhar', 'Alinhar', IC.alinhar, com('/alinhar'), ['alinhar']],
     ['editar', 'Editar', IC.tesoura, com('/editar'), ['editar']],
     ['circulo', 'Círculo', IC.teo, '/estudar?aba=campo', []],
     ['acorde', 'Acorde', IC.acorde, '/estudar?aba=acorde', []],
@@ -104,6 +108,7 @@ async function desenhar() {
   else if (nome === 'masterizar') { if (rota[1] && ctx.p) ms.ligarMaster(ctx, ctx.p); else if (!rota[1]) ms.ligarEscolher(ctx); else { const v = $('#voltar'); if (v) v.onclick = () => ctx.ir('/inicio'); } }
   else if (nome === 'estrutura') { if (rota[1] && ctx.p) ec.ligarEstrutura(ctx, ctx.p); else if (!rota[1]) ec.ligarEscolher(ctx); }
   else if (nome === 'editar') { if (rota[1] && ctx.p) ed.ligarEditar(ctx, ctx.p); else if (!rota[1]) ed.ligarEscolher(ctx); }
+  else if (nome === 'alinhar') { if (rota[1] && ctx.p) al.ligarAlinhar(ctx, ctx.p); else if (!rota[1]) al.ligarEscolher(ctx); }
   else if (nome === 'passos') ps.ligar(ctx);
   else if (nome === 'metronomo') mt.ligar(ctx);
   else if (nome === 'estudar') et.ligar(ctx);

@@ -6,7 +6,7 @@ let mal = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); i
 (async () => {
   const b = await chromium.launch(); const pg = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); const er = []; pg.on('pageerror', (e) => er.push(e.message));
   await pg.goto('http://localhost:8173/'); await pg.waitForSelector('.console');
-  ok((await pg.locator('.abas button').count()) === 10 && (await pg.locator('.fab').count()) === 1, 'faixa com 10 abas e botão gravar');
+  ok((await pg.locator('.abas button').count()) === 11 && (await pg.locator('.fab').count()) === 1, 'faixa com 11 abas e botão gravar');
   ok((await pg.locator('.pista.vazia').count()) === 3, 'início vazio mostra pistas vazias');
   await pg.click('#ex-criar'); await pg.waitForSelector('#ti'); await pg.click('[data-aba="/inicio"]'); await pg.waitForSelector('.console .pista:not(.vazia)');
   ok((await pg.locator('.console .pista:not(.vazia)').count()) >= 3, 'início mostra as faixas reais do projeto em cores');

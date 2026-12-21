@@ -189,7 +189,7 @@ func _test_char(id: String) -> void:
 	await _frames(40)
 	r["tr_sai"] = not p1.transformed and not p1.supreme and is_equal_approx(p1.speed_mul, spd0) and events.any(func(e): return e[0] == "tr_out")
 	await _frames(80)
-	r["tr_sai"] = r.tr_sai and not p1.model.glow.visible
+	r["tr_sai"] = r.tr_sai and (p1.model.glow == null or not p1.model.glow.visible)
 	# ---- Ultimate e retorno ao normal
 	_reset(1.2)
 	await _press(func(i): i.super_ = true)

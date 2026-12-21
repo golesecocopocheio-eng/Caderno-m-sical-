@@ -99,14 +99,14 @@ const WORLDS := [
 		"map_pos": Vector2(0.890, 0.16), "color": Color(0.55, 0.3, 0.2),
 		"mission": "win", "mission_text": "Vencer o Javali Furioso",
 		"before": "O chão treme. O Javali Furioso bufa, raspando o casco na lama: \"SAI DA FRENTE!\"",
-		"after": "Exausto, o Javali resmunga: \"Até que você é duro... mas não tanto quanto o Tatu de Ferro.\"",
+		"after": "Exausto, o Javali resmunga: \"Até que você é duro... mas lá no deserto quem manda é o Evilásio, o Rei da Resenha.\"",
 	},
 	{
-		"saga": 1, "id": "deserto", "icon": "sertao", "name": "Deserto do Tatu", "arena": "deserto", "boss": "tatuferro", "difficulty": 2,
+		"saga": 1, "id": "deserto", "icon": "sertao", "name": "Resenha do Deserto", "arena": "deserto", "boss": "evilasio", "difficulty": 2,
 		"map_pos": Vector2(0.890, 0.50), "color": Color(0.75, 0.45, 0.2),
 		"mission": "specials:2", "mission_text": "Acertar 2 golpes especiais e vencer",
-		"before": "No deserto, um caubói de casca dura levanta o chapéu: \"Iiiihá! Sou o Tatu de Ferro, e minha casca não quebra.\"",
-		"after": "A casca rachou! O Tatu tira o chapéu para Fudjango: \"Respeito, parceiro. Agora o rio é do Jacaré.\"",
+		"before": "No meio do deserto, uma caixa de som estoura o grave e um rei de capa ajeita os óculos: \"Chegou o Rei da Resenha! Vem pra resenha, gato!\"",
+		"after": "O som abaixou! O Evilásio levanta o copo para Fudjango: \"Respeito, rei. Agora o rio é do Jacaré.\"",
 	},
 	{
 		"saga": 1, "id": "rio", "icon": "submarino", "name": "Rio do Jacaré", "arena": "submarino", "boss": "jacare", "difficulty": 2,

@@ -29,7 +29,7 @@ const LISTA := {
 	"ratoneon": {"name": "Curto-Circuito", "kind": "burn", "fx": "neon"},
 	"roqueiro": {"name": "Último Acorde", "kind": "explode", "fx": "note"},
 	"tatubala": {"name": "Bala de Canhão", "kind": "launch", "fx": "rock"},
-	"tatuferro": {"name": "Prensa de Ferro", "kind": "crush", "fx": "spark"},
+	"evilasio": {"name": "Paredão Final", "kind": "explode", "fx": "note"},
 	"touro": {"name": "Chifrada Final", "kind": "launch", "fx": "rock"},
 	"ze": {"name": "Motosserra Final", "kind": "explode", "fx": "spark"},
 }

@@ -60,22 +60,31 @@ var flash_amount := 0.0
 var fx_nodes := {}
 
 
-func build(id: String) -> void:
+var art_id := ""        # arte em uso (a do lutador, ou a da forma de poder: kit.tr.arte)
+var forma := {}          # ajustes da forma de poder (altura, face, postura)
+
+
+func build(id: String, art := "", ajuste := {}) -> void:
 	char_id = id
+	art_id = art if art != "" else id
+	forma = ajuste
 	for c in get_children():
-		c.queue_free()
+		c.free()
 	joints.clear()
+	# referências a nós que acabaram de ser apagados (troca de arte no meio da luta)
+	glow = null; glow_mat = null; aura_root = null; aura_bits.clear(); hypno_fx = null; cape = null
+	layer_mats.clear(); fx_nodes.clear(); hull.clear(); feet.clear(); trail_prev.clear()
 	var r := Node3D.new(); r.name = "rig"; add_child(r)
 	joints["rig"] = r
-	_build_sprite(r, "res://assets/sprites/%s.png" % id, id)
+	_build_sprite(r, "res://assets/sprites/%s.png" % art_id, id)
 
 
 func _build_sprite(rig: Node3D, path: String, id: String) -> void:
 	is_sprite = true
 	var tex: Texture2D = load(path)
 	var d := CharDB.get_char(id)
-	sprite_h = float(d.get("height", 1.85))
-	art_face = int(d.get("face", 1))
+	sprite_h = float(forma.get("altura", d.get("height", 1.85)))
+	art_face = int(forma.get("face", d.get("face", 1)))
 	sprite_w = sprite_h * float(tex.get_width()) / float(tex.get_height())
 	body = Node3D.new(); body.name = "body"; rig.add_child(body)
 	quad = MeshInstance3D.new()
@@ -86,7 +95,7 @@ func _build_sprite(rig: Node3D, path: String, id: String) -> void:
 	smat = ShaderMaterial.new(); smat.shader = SPRITE_SHADER
 	smat.set_shader_parameter("tex", tex)
 	smat.set_shader_parameter("size", Vector2(sprite_w, sprite_h))
-	_load_rig(id)
+	_load_rig(art_id)
 	quad.material_override = smat
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(quad)
@@ -141,17 +150,23 @@ func _load_rig(id: String) -> void:
 		hull.append([Vector2((float(hp[0]) - 0.5) * sprite_w, (1.0 - float(hp[1])) * sprite_h), int(hp[2])])
 	if data.has("layers"):
 		_build_layers(data["layers"], id)
-	rig_style = CombatData.style_id(id)
-	sings = Powers.get_for(id).get("sing", false)
-	mset = Elenco.postura(id).duplicate()
-	var kt := ClanSuperPowerSystem.kit(id)
+	rig_style = CombatData.style_id(char_id)
+	sings = Powers.get_for(char_id).get("sing", false)
+	mset = Elenco.postura(char_id).duplicate()
+	# forma de poder com arte própria: a postura dela por cima da do lutador
+	var fp: Dictionary = forma.get("postura", {})
+	for k in fp:
+		mset[k] = fp[k]
+	for k in forma.get("sem", []):
+		mset.erase(k)
+	var kt := ClanSuperPowerSystem.kit(char_id)
 	if not kt.is_empty():
 		mset["v"] = String(kt.win.pose)   # vitória própria do lutador
 	base_mset = mset.duplicate()
 	for k in RIG_KEYS:
 		rp[k] = 0.0
 	# personalidade: peso (força) e agilidade (velocidade) de cada lutador
-	var d := CharDB.get_char(id)
+	var d := CharDB.get_char(char_id)
 	var pw := clampf(float(d.get("power", 1.0)), 0.8, 1.35)
 	var ag := clampf(float(d.get("speed", 3.2)) / 3.2, 0.75, 1.25)
 	var hs := sprite_h / 1.9
@@ -277,6 +292,15 @@ func reset_visual() -> void:
 func set_power_mode(on: bool, tr: Dictionary) -> void:
 	if not is_sprite:
 		return
+	# forma de poder com outra arte (ex.: o Fábio monta na prancha com o kite; o Evilásio vira
+	# o Rei da Resenha): troca o desenho e o esqueleto inteiro na hora da transformação
+	var kt := ClanSuperPowerSystem.kit(char_id)
+	var arte_tr := String(kt.get("tr", {}).get("arte", ""))
+	if arte_tr != "":
+		var quer := arte_tr if on else char_id
+		if quer != art_id:
+			var ajuste: Dictionary = kt.tr.get("forma", {}) if on else {}
+			build(char_id, quer if on else "", ajuste)
 	power_on = on
 	stripes_target = float(tr.get("stripes", 0.0)) if on else 0.0
 	if on:
@@ -715,6 +739,9 @@ func _apply_rig(f = null) -> void:
 			var r: Array = desc[k]
 			base = S + Vector2(float(r[0]) * fs, float(r[1])) * full
 		var tgt := base + Vector2(rp[k + "hx"] * fs, rp[k + "hy"])
+		if String(mset.get("mao_fixa", "")) == k:
+			# a mão que segura o objeto só balança um pouco junto com o corpo
+			tgt = base + Vector2(rp[k + "hx"] * fs, rp[k + "hy"]) * 0.2
 		# guarda de luta própria (POSTURA "guarda": {"f"/"b": [frente, altura]}, em comprimentos de braço
 		# a partir do ombro): para quem foi desenhado sem guarda (mão na cintura). Vem ANTES do soco,
 		# então o soco sai da guarda e estica o braço inteiro (sem ser puxado de volta para a cintura).
@@ -723,9 +750,15 @@ func _apply_rig(f = null) -> void:
 			var rg: Array = gl[k]
 			tgt = tgt.lerp(S + Vector2(float(rg[0]) * fs, float(rg[1])) * full + Vector2(rp[k + "hx"] * fs, rp[k + "hy"]), clampf(rp.guard, 0, 1))
 		var pw: float = rp.fpunch if k == "f" else rp.bpunch
+		# "mao_fixa": a mão que segura algo (a paleta do Mathias) não sai para golpear; todos os
+		# golpes saem da outra mão (senão o braço atravessa o corpo esticado e torcido)
+		var mfix := String(mset.get("mao_fixa", ""))
+		if mfix != "":
+			pw = 0.0 if k == mfix else maxf(rp.fpunch, rp.bpunch)
 		if pw > 0.001:
 			var ang := deg_to_rad(rp.fpang if k == "f" else 0.0)
-			var reach := S + Vector2(cos(ang) * fs, sin(ang)) * full
+			# "alcance" < 1: o soco não estica o braço até travar (cotovelo continua levemente dobrado)
+			var reach := S + Vector2(cos(ang) * fs, sin(ang)) * full * float(mset.get("alcance", 1.0))
 			tgt = tgt.lerp(reach, clampf(pw, 0, 1))
 		if rp.guard > 0.001 and not gl.has(k):
 			# guarda = a mão como está no desenho (o desenho já é a guarda do lutador), só um
@@ -1677,6 +1710,10 @@ func sprite_update(f, dt: float) -> void:
 		var rg := _rig_targets(f, st, t)
 		if mset.get("bio", false):
 			_bio(rg, f, st, t)
+		if mset.has("giro"):
+			# tronco gira menos (o objeto da mão fixa não atravessa para o outro lado do corpo)
+			rg.chest = float(rg.chest) * float(mset.giro)
+			rg.hip = float(rg.hip) * float(mset.giro)
 		if mset.has("flutua") and st not in ["knockdown", "getup", "dead", "ko", "captured", "fatal"]:
 			# flutua em cima da prancha (Fábio): sobe um pouco e balança no vento, sem dar passos
 			var hs_ := sprite_h / 1.9

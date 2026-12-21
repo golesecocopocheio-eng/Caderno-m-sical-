@@ -35,8 +35,10 @@ const ESTILO := "imprevisivel"
 const PODER := {"shape": "paint", "color": Color(0.15, 0.4, 1.0), "motion": "arc"}
 
 ## postura e personalidade da animação (FighterModel)
-## "descanso": o braço desenhado num gesto (hang loose / pincel esticado) fica em posição natural parado
-const POSTURA := {"stance": 0.05, "lean": 4.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "flex", "d": "slump", "descanso": {"f": [0.32, -0.6]}}
+## parado: os braços ficam como no desenho (cotovelo dobrado, pincel à frente, paleta na outra mão)
+const POSTURA := {"stance": 0.05, "lean": 4.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "flex", "d": "slump",
+	## a paleta fica sempre na mão de trás; os golpes saem da mão do pincel, sem travar o cotovelo
+	"mao_fixa": "b", "alcance": 0.88, "giro": 0.3}
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {

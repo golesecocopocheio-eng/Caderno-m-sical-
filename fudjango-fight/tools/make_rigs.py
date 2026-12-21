@@ -60,13 +60,49 @@ OVERRIDE = {
                            "bsh": (0.33, 0.27), "bel": (0.22, 0.37), "bhand": (0.37, 0.45),
                            "fhip": (0.58, 0.62), "fknee": (0.68, 0.74), "fankle": (0.78, 0.86),
                            "bhip": (0.40, 0.62), "bknee": (0.27, 0.74), "bankle": (0.17, 0.85)},
-               # a guitarra fica presa ao corpo (as mãos saem dela para golpear)
-               "attach": {"torso": [(0.22, 0.44, 0.66, 0.66), (0.40, 0.33, 0.64, 0.44), (0.82, 0.12, 1.0, 0.24)]}},
+               # a guitarra INTEIRA (corpo, braço, escala e tarraxas) fica presa ao tronco, recortada
+               # à mão; as duas mãos continuam com os braços (antes o meio do braço da guitarra ia
+               # com a mão e a guitarra "quebrava" no soco)
+               "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(21.6, 48.3), (25.9, 42.6), (31.2, 38.4), (40.7, 36.0), (52.3, 33.2), (56.5, 30.9), (59.2, 31.3), (62.9, 33.2), (84.0, 19.1), (90.4, 15.3), (94.6, 12.5), (98.8, 12.1), (99.9, 14.4), (97.8, 19.1), (93.5, 21.5), (88.3, 22.4), (84.0, 23.8), (73.5, 32.3), (67.1, 36.0), (65.0, 38.9), (65.5, 43.6), (62.9, 46.4), (58.6, 47.3), (54.4, 48.3), (50.2, 53.0), (48.1, 57.7), (44.9, 62.4), (39.6, 64.7), (33.3, 64.3), (26.9, 61.4), (22.7, 55.8)],
+                                         "menos": [[(21.6, 36.5), (43.3, 36.5), (43.3, 48.3), (21.6, 48.3)],
+                                                   [(72.4, 21.9), (83.0, 21.9), (83.0, 33.7), (72.4, 33.7)]]}}},
     "leo": {"neck": 0.22, "shoulder": 0.25, "hip": 0.53, "joints": {"fsh": (0.45, 0.24), "fel": (0.28, 0.37), "fhand": (0.20, 0.52),
                        "bsh": (0.75, 0.27), "bel": (0.88, 0.42), "bhand": (0.88, 0.28),
                        "fhip": (0.42, 0.56), "fknee": (0.30, 0.70), "fankle": (0.17, 0.86),
                        "bhip": (0.68, 0.56), "bknee": (0.88, 0.66), "bankle": (0.82, 0.86)},
             "attach": {"hips": [(0.41, 0.62, 0.58, 0.95, "vermelho")]}},
+    # Evilásio Pakadelao, o Rei da Resenha (dez/2026): copo na mão de trás, mão da frente nos
+    # óculos, caixa de som no ombro (vai com o tronco), capa solta balançando
+    "evilasio": {"neck": 0.19, "shoulder": 0.23, "hip": 0.52,
+                 "joints": {"fsh": (0.675, 0.30), "fel": (0.79, 0.275), "fhand": (0.62, 0.14),
+                            "bsh": (0.415, 0.25), "bel": (0.25, 0.32), "bhand": (0.37, 0.20),
+                            "fhip": (0.62, 0.54), "fknee": (0.71, 0.72), "fankle": (0.77, 0.88),
+                            "bhip": (0.42, 0.54), "bknee": (0.355, 0.72), "bankle": (0.295, 0.88)},
+                 "attach": {"bfa": [(0.33, 0.13, 0.44, 0.235)]},
+                 "arm_polys": {"fua": [(67.1, 26.9), (71.9, 25.9), (79.6, 27.8), (81.4, 31.5), (79.0, 34.3), (73.1, 34.3), (68.3, 32.4), (65.9, 29.6)],
+                               "ffa": [(57.7, 11.1), (63.6, 8.3), (68.3, 12.0), (71.9, 18.5), (79.0, 22.2), (79.6, 27.8), (73.1, 27.8), (67.1, 23.1), (61.2, 19.4), (57.7, 15.7)],
+                               "bua": [(23.3, 29.6), (28.0, 27.8), (34.0, 26.9), (38.7, 23.1), (42.8, 24.1), (42.3, 29.6), (36.3, 33.3), (29.2, 35.2), (24.5, 34.3)],
+                               "bfa": [(34.0, 13.9), (42.3, 13.9), (41.7, 22.2), (38.7, 24.5), (34.0, 27.8), (29.2, 30.6), (24.5, 31.5), (22.7, 29.6), (25.7, 25.9), (30.4, 21.3), (32.8, 17.6)]},
+                 "ombro_cap": 0.05, "sem_sec": True,
+                 # a capa inteira vai com o tronco (antes ficava em tiras, metade em cada perna)
+                 "attach_poly": {"torso": [{"menos_so_pele": True, "poly": [(58.9, 2.6), (67.8, 0.0), (97.8, 12.2), (96.7, 21.7), (86.7, 28.7), (73.3, 25.2), (70.0, 21.7), (57.8, 8.7)], "menos": [[(56.7, 10.4), (62.2, 8.7), (67.8, 12.2), (72.2, 17.4), (75.6, 20.9), (73.3, 24.3), (68.9, 24.3), (64.4, 20.9), (58.9, 17.4), (56.7, 13.9)]]},
+                     {"cor": "capa", "poly": [(30, 32), (38, 30), (42, 32), (42, 40), (35, 52), (33, 62), (30, 70), (25, 76), (4, 76), (2, 70), (10, 58), (20, 42)]},
+                     {"cor": "capa", "poly": [(73, 31), (80, 31), (86, 40), (92, 58), (98, 78), (100, 86), (93, 88), (86, 83), (82, 72), (80, 60), (76, 48), (73, 38)]}]}},
+    # forma de poder do Evilásio (Rei da Resenha): segunda foto, hang loose e a caixa de som no alto
+    "evilasio_rei": {"neck": 0.15, "shoulder": 0.19, "hip": 0.50,
+                     "joints": {"fsh": (0.70, 0.21), "fel": (0.83, 0.27), "fhand": (0.86, 0.23),
+                                "bsh": (0.43, 0.18), "bel": (0.39, 0.34), "bhand": (0.47, 0.27),
+                                "fhip": (0.62, 0.52), "fknee": (0.667, 0.725), "fankle": (0.725, 0.887),
+                                "bhip": (0.47, 0.52), "bknee": (0.45, 0.725), "bankle": (0.39, 0.887)},
+                     "arm_polys": {"fua": [(68.7, 20.0), (74.2, 20.9), (78.6, 24.3), (83.0, 26.1), (84.1, 28.7), (79.7, 30.0), (74.2, 27.8), (69.8, 25.2)],
+                                   "ffa": [(78.6, 20.9), (85.2, 21.7), (87.5, 25.2), (86.4, 28.7), (83.0, 29.1), (79.7, 26.1), (77.5, 23.0)],
+                                   "bua": [(41.0, 15.7), (46.6, 15.2), (47.7, 19.1), (44.4, 22.6), (42.2, 26.1), (40.5, 28.7), (38.8, 34.8), (36.6, 35.7), (36.1, 30.4), (37.7, 21.7), (39.4, 17.4)],
+                                   "bfa": [(38.3, 34.8), (39.9, 30.4), (40.5, 28.7), (43.3, 26.1), (46.6, 20.9), (48.8, 20.9), (50.4, 24.3), (53.8, 27.8), (54.5, 30.0), (52.1, 31.3), (46.6, 31.7), (44.4, 33.9), (42.2, 35.7)]},
+                     "ombro_cap": 0.05, "sem_sec": True,
+                     "attach": {"torso": [(0.58, 0.02, 1.0, 0.25)]},
+                     "attach_poly": {"torso": [
+                         {"cor": "capa", "poly": [(28, 24), (34, 24), (36, 38), (38, 45), (37, 55), (36, 62), (30, 68), (20, 70), (4, 64), (2, 58), (12, 46), (22, 32)]},
+                         {"cor": "capa", "poly": [(70, 36), (76, 34), (80, 45), (84, 60), (86, 75), (87, 88), (82, 90), (78, 80), (76, 66), (73, 52)]}]}},
     # Fábio Mirabelle (dez/2026): kitesurfista em cima da prancha; a perna visível e a prancha
     # andam com o quadril (ele flutua, POSTURA "flutua"); a barra do kite vai com a mão de trás
     "fabio": {"neck": 0.21, "shoulder": 0.27, "hip": 0.58,
@@ -180,7 +216,6 @@ JUNTAS = {
     "raposa": {"fsh": (0.70, 0.23), "fel": (0.90, 0.38), "fhand": (0.80, 0.27), "bsh": (0.25, 0.23), "bel": (0.10, 0.37), "bhand": (0.27, 0.25), "fhip": (0.60, 0.57), "fknee": (0.72, 0.73), "fankle": (0.78, 0.88), "bhip": (0.38, 0.57), "bknee": (0.30, 0.73), "bankle": (0.25, 0.88)},
     "roqueiro": {"fsh": (0.37, 0.37), "fel": (0.27, 0.45), "fhand": (0.28, 0.30), "bsh": (0.60, 0.32), "bel": (0.83, 0.37), "bhand": (0.85, 0.13), "fhip": (0.42, 0.58), "fknee": (0.35, 0.72), "fankle": (0.25, 0.83), "bhip": (0.58, 0.58), "bknee": (0.68, 0.72), "bankle": (0.75, 0.83)},
     "tatubala": {"fsh": (0.62, 0.28), "fel": (0.88, 0.40), "fhand": (0.80, 0.25), "bsh": (0.20, 0.27), "bel": (0.12, 0.40), "bhand": (0.30, 0.24), "fhip": (0.60, 0.58), "fknee": (0.72, 0.74), "fankle": (0.80, 0.87), "bhip": (0.40, 0.58), "bknee": (0.25, 0.75), "bankle": (0.15, 0.87)},
-    "tatuferro": {"fsh": (0.60, 0.26), "fel": (0.88, 0.38), "fhand": (0.75, 0.25), "bsh": (0.18, 0.25), "bel": (0.08, 0.38), "bhand": (0.32, 0.28), "fhip": (0.60, 0.58), "fknee": (0.75, 0.72), "fankle": (0.78, 0.87), "bhip": (0.38, 0.58), "bknee": (0.22, 0.73), "bankle": (0.15, 0.87)},
 }
 for _id, _j in JUNTAS.items():
     _j = dict(_j)
@@ -432,6 +467,35 @@ def rig(id_, face):
             for k in NAMES:
                 m[k] = m[k] & ~bx
             m[bone] = m[bone] | bx
+    # objeto com contorno à mão (ex.: a guitarra do Curumim): vai inteiro com um osso, menos
+    # as mãos que estão em cima dele (continuam com os braços)
+    fixo = np.zeros((H, W), bool)   # pixels com dono escolhido à mão (a limpeza de ilhas não mexe)
+    ap = []
+    for bone, spec in o.get("attach_poly", {}).items():
+        for sp_ in (spec if isinstance(spec, list) else [spec]):
+            ap.append((bone, sp_))
+    for bone, spec in ap:
+        pm = poly_mask(spec["poly"], W, H) & a
+        if spec.get("cor") == "capa":
+            # só o tecido da capa (preto ou dourado); pele, mão e roupa continuam onde estão
+            hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
+            pm &= (hsv_[..., 2] < 70) | ((hsv_[..., 0] >= 12) & (hsv_[..., 0] <= 35) & (hsv_[..., 1] > 110) & (hsv_[..., 2] > 120))
+            pm = ndimage.binary_closing(pm, iterations=2) & a
+        cor = None
+        if spec.get("menos_so_pele"):
+            # dentro das mãos, só o que não tem cor de instrumento sai com a mão (vermelho,
+            # creme/metal e a escala escura continuam no instrumento)
+            hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
+            cor = (hsv_[..., 1] < 60) | (hsv_[..., 2] < 90) | (((hsv_[..., 0] < 7) | (hsv_[..., 0] > 170)) & (hsv_[..., 1] > 110))
+        for q in spec.get("menos", []):
+            mq = poly_mask(q, W, H)
+            if cor is not None:
+                mq &= ~cor
+            pm &= ~mq
+        fixo |= pm
+        for k in NAMES:
+            m[k] = m[k] & ~pm
+        m[bone] = m[bone] | pm
     # rabo que nasce por trás da perna de trás (o desenho mostra ele em pedaços dos dois
     # lados da perna): anda junto com a coxa de trás, senão os pedaços se soltam
     rabo = m["sec"].copy()
@@ -486,7 +550,7 @@ def rig(id_, face):
     yy_, xx_ = np.mgrid[0:H, 0:W]
     legtop = (own["fleg"] | own["bleg"]) & (yy_ < hip_y + h * 0.08) & ~rabo
     core = (core | legtop) & ~rabo   # o corpo nunca pinta uma cópia do rabo
-    own = ilhas_soltas(own, a, h)
+    own = ilhas_soltas(own, a, h, fixo)
     rw = max(8, int(round(WRES * W / H)))
     lay = export_layers(id_, im, own, core, reach, W, H, h, m, h * 0.012, rw, J, legtop, float(o.get("ombro_cap", 0.0)))
     # 5 imagens RGB (3 ossos cada), sem canal alfa: redimensionar ou comprimir uma imagem
@@ -642,7 +706,7 @@ def smooth_fill(rgb, known, hole):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
-def ilhas_soltas(own, a, h):
+def ilhas_soltas(own, a, h, fixo=None):
     """Pedaço pequeno de uma peça que ficou separado do resto dela (ponta do rabo, pedaço de
     bandana, cabo do martelo...) e encosta em outra peça: passa para a peça em que encosta,
     senão ele anda sozinho e fica "voando" quando o corpo se mexe."""
@@ -661,6 +725,8 @@ def ilhas_soltas(own, a, h):
                 if j == big or sz[j - 1] > lim:
                     continue
                 isl = lab_ == j
+                if fixo is not None and (isl & fixo).sum() > 0.5 * isl.sum():
+                    continue
                 anel = ndimage.binary_dilation(isl, iterations=2) & ~isl & a
                 melhor, cont = None, 0
                 for kk in nomes:

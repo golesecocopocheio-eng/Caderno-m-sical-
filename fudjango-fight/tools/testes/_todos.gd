@@ -32,6 +32,8 @@ func _next():
 	for i in sub.size():
 		var f := Fighter.new(); add_child(f); f.setup(sub[i]); f.reset_round(0); f.facing = 1
 		f.pos = Vector2(0, 0) if por == 1 else (Vector2(-7.2 + i * 1.8, 0) if ids.size() > 3 else Vector2(-2.6 + i * 2.6, 0))
+		if OS.get_environment("TRANSF") != "" and f.kit.has("tr"):
+			f.transformed = true; f.model.set_power_mode(true, f.kit.tr)
 		fs.append(f)
 
 func _process(dt):

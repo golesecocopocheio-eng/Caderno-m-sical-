@@ -8,6 +8,14 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.9.0 — Evilásio Pakadelao (duas posturas), braços do Mathias e guitarra do Curumim
+- Sai o Tatu Ferro; entra EVILÁSIO PAKADELAO — O Rei da Resenha (scripts/lutadores/evilasio.gd), com DUAS POSTURAS: a normal (cabeça raspada, óculos, copo na mão e a caixa de som no ombro) e a forma de poder "Rei da Resenha" (segunda foto, hang loose), que entra na transformação. Poderes: Grave Pesado, Chama pra Resenha (puxa), Brinde do Rei (deixa tonto), Rodada de Resenha, Capa Real e o supremo Paredão do Rei. Ele é o chefe do capítulo "Resenha do Deserto".
+- Motor: forma de poder com arte própria (KIT.tr.arte + tr.forma): ao transformar, o desenho e o esqueleto trocam inteiros (FighterModel.build com art_id). Pronto também para o Fábio (falta a arte dele em pé).
+- Mathias: a paleta fica sempre na mão de trás (POSTURA "mao_fixa"), o soco não trava o cotovelo ("alcance" 0,88), o tronco gira menos ("giro" 0,3) e parado os braços ficam como no desenho (sem o braço esticado).
+- Curumim: a guitarra inteira (corpo, braço, escala e tarraxas) é uma peça só presa ao tronco (make_rigs "attach_poly" com "menos_so_pele"); no soco a mão sai e a guitarra continua inteira.
+- make_rigs.py: "attach_poly" (contorno à mão para objeto inteiro, com cor de capa ou recorte das mãos) e a limpeza de ilhas respeita o que foi escolhido à mão.
+
 ## Versão 5.8.0 — Mathias com arte nova e Fábio Mirabelle no lugar do Gorila
 - Mathias: arte nova (pincel azul pingando na mão da frente, paleta na de trás). Recorte sem fundo, retrato novo, esqueleto com os braços recortados à mão e tampa do ombro (sem mancha quando o braço se mexe). Altura 1,76 mantida.
 - Sai o Gorila do Morro; entra FÁBIO MIRABELLE — O Senhor das Ondas (scripts/lutadores/fabio.gd). Luta flutuando em cima da prancha (POSTURA "flutua": a perna e a prancha andam com o quadril, sem passos). Poderes: Onda de Energia (onda azul pelo chão que derruba), Voo do Kite (decola e cai por cima), Onda Gigante (onda pelo chão), Rodopio do Kite (dois golpes), Escudo de Vento (devolve poderes), transformação Senhor das Ondas e o supremo Tsunami Mirabelle. Frase de efeito: "Quando o vento chama, o oceano obedece!" (entrada, vitória e vozes).

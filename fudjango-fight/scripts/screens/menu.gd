@@ -35,6 +35,9 @@ func _ready() -> void:
 		["TRAILER", func(): Game.goto("trailer")],
 		["CONFIGURAÇÕES", func(): Game.goto("settings")],
 	]
+	if OS.has_feature("web"):
+		# no navegador não dá para abrir sala no Wi-Fi: esconde a opção
+		items = items.filter(func(it): return not String(it[0]).begins_with("JOGAR COM AMIGO"))
 	for it in items:
 		var b := UI.button(it[0], 24, 420)
 		b.custom_minimum_size.y = 46

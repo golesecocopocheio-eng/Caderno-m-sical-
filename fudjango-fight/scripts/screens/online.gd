@@ -16,6 +16,7 @@ var right: VBoxContainer
 var share_row: HBoxContainer
 
 const APK_LINK := "https://github.com/golesecocopocheio-eng/Caderno-m-sical-/raw/fudjango-apk/FudjangoFight.apk"
+const PC_LINK := "https://github.com/golesecocopocheio-eng/Caderno-m-sical-/raw/fudjango-apk/FudjangoFight-Windows.zip"
 
 const ARENAS := Arena.ALL
 
@@ -116,7 +117,7 @@ func _create() -> void:
 
 func _invite() -> String:
 	return ("Bora lutar no FUDJANGO FIGHT! 🥊\n"
-		+ "1) Baixe o jogo (se ainda não tem): %s\n" % APK_LINK
+		+ "1) Baixe o jogo (se ainda não tem)\n   Android: %s\n   Computador Windows: %s\n" % [APK_LINK, PC_LINK]
 		+ "2) Entre no mesmo Wi-Fi que eu (ou no roteador do meu celular)\n"
 		+ "3) Abra o jogo > JOGAR COM AMIGO > ENTRAR NA SALA\n"
 		+ "Código da sala: %s" % code_lbl.text)

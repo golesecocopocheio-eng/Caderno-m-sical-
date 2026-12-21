@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão 5.0.1 (código de versão 46). Pacote Android: `com.clandestino.fujangofight`
+Versão 5.1.0 (código de versão 47). Pacote Android: `com.clandestino.fujangofight`
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -86,3 +86,10 @@ e avisa se forem diferentes. Mude `PROTO` sempre que mudar o que vai e volta pel
 Mesmo pacote (`com.clandestino.fujangofight`) + mesma chave + código maior = instala por cima sem perder nada.
 O progresso fica em `user://fujango_save.cfg`; o jogo só acrescenta dados novos e nunca apaga os antigos.
 Os APKs **não** vão para o repositório; guarde-os fora dele.
+
+## Computador e navegador
+- Windows: preset "Windows" (exe + pck). Teclado: W A S D anda, ESPAÇO pula, J/U soco fraco/forte, K/I chute fraco/forte,
+  L defesa, O especial, H supremo, T transformar, ESC pausa. Controle de videogame também funciona.
+- Navegador (iPhone/iPad e computador): preset "Web" (sem threads, texturas para celular e computador). Precisa ser
+  hospedado num site (ex.: itch.io, enviando o zip da pasta web). No navegador não existe o modo Wi-Fi.
+- No computador sem tela de toque os botões da tela ficam escondidos.

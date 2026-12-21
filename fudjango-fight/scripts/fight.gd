@@ -156,6 +156,10 @@ func _build_hud() -> void:
 		layer.add_child(touch2)
 	layer.add_child(touch)
 	touch.pause_pressed.connect(_toggle_pause)
+	# no computador (sem tela de toque) os botões da tela somem: joga no teclado ou no controle
+	if not DisplayServer.is_touchscreen_available():
+		touch.modulate.a = 0.0
+		if touch2: touch2.modulate.a = 0.0
 	if sim_mode:
 		touch.visible = false
 	announcer = UI.label("", 96, UI.ORANGE, true, 16)

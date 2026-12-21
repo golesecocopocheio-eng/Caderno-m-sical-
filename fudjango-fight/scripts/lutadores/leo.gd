@@ -8,7 +8,7 @@ const INFO := {
 	"title": "O Lobo de Jeans",
 	"height": 1.95,
 	"face": -1,
-	"bio": "Moicano cacheado com mechas, colete jeans com patas de lobo, luvas sem dedo e correntes. Fala pouco, uiva alto e ataca como um lobo. Dizem que nunca perdeu uma briga na lua cheia.",
+	"bio": "Cabelo black power cacheado, colete jeans com patas de lobo, luvas sem dedo e correntes. Fala pouco, uiva alto e ataca como um lobo. Dizem que nunca perdeu uma briga na lua cheia.",
 	"style": "Ágil e feroz: garras, botes e uivos de lobo.",
 	"color": Color(0.45, 0.5, 0.6),
 	"speed": 2.7,

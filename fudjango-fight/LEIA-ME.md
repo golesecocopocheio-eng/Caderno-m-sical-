@@ -10,6 +10,14 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.9.2 — Fudjango pirata, Léo novo, Fábio em pé e Kelvin ajustado
+
+- **Fudjango** com a arte nova de gato pirata (chapéu com estrelas, colete e faixa vermelhos, tênis vermelho). Rosto e olhos verdes como na imagem.
+- **Léo** com a arte nova (cabelo black power), na mesma pose de lobo.
+- **Fábio Mirabelle** agora luta em pé: anda, corre e pula normal, com o "hang loose" na mão de trás. A prancha e o kite só aparecem na forma de poder.
+- **Kelvin**: parado com as mãos na cintura, como no desenho; o braço estica no soco; tirado o caco laranja perto do pé e o borrão no ombro.
+- Retratos novos do Fudjango, do Léo e do Fábio.
+
 ## Versão 5.9.1 — Milly e Niko completos
 - Milly e Niko voltam a ficar parados como no desenho original (hang loose erguido): o braço abaixado deixava o ombro cortado e a mão de cabeça para baixo atravessando o corpo.
 - Niko: o braço da garrafa foi recortado de novo (manga preta até o cotovelo; antebraço tatuado, mão e garrafa juntos), sem a "placa" preta em pé no ombro.

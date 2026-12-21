@@ -1410,6 +1410,10 @@ func _bio(g: Dictionary, f, st: String, t: float) -> void:
 				"kn":   # joelhada: puxa o adversário com as mãos para baixo, tronco por cima do joelho
 					g.guard = 1.0; g.chest = -6.0 * ap; g.fhy = 0.0; g.bhy = 0.0
 					g.lean = clampf(g.lean, -4.0, 10.0)
+			if not mset.has("guarda"):
+				# sem guarda própria a "guarda" puxa a mão de volta para o desenho: no golpe ela
+				# solta, senão o soco não estica
+				g.guard = minf(float(g.guard), 1.0 - clampf(maxf(float(g.fpunch), float(g.bpunch)), 0.0, 1.0))
 		"block", "blockstun":
 			# defesa: punhos colados no rosto, queixo baixo, joelhos dobrados, peso atrás
 			g.guard = 1.0

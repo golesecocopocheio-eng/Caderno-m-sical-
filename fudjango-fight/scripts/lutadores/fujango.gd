@@ -8,7 +8,7 @@ const INFO := {
 	"title": "O Gato do Sertão",
 	"height": 1.8,
 	"face": -1,
-	"bio": "Gato laranja de listras e olhos verdes, colete vermelho rasgado, faixa vermelha na cintura e garras afiadas. Corajoso, engraçado e irreverente: briga com as unhas e com piada na ponta da língua.",
+	"bio": "Gato pirata tigrado de olhos verdes, chapéu de pirata com estrelas, colete vermelho rasgado, faixa vermelha na cintura e garras afiadas. Corajoso, engraçado e irreverente: briga com as unhas e com piada na ponta da língua.",
 	"style": "Briga de rua sertaneja: rápido, acrobático e cheio de malandragem.",
 	"color": Color(0.85, 0.12, 0.08),
 	"speed": 3.3,

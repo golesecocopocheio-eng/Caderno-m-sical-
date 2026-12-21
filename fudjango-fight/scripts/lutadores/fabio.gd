@@ -1,7 +1,7 @@
 extends RefCounted
 ## FÁBIO MIRABELLE — O Senhor das Ondas
-## Arte oficial: kitesurfista de roupa de neoprene preta e azul ("KITESURF"), barra do kite na mão
-## de trás e a prancha nos pés. Luta sempre em cima da prancha, flutuando no vento.
+## Arte oficial: kitesurfista de roupa de neoprene preta e azul ("KITESURF"), em pé, fazendo o
+## "hang loose". Anda, corre e pula normal; só na forma de poder sobe na prancha com o kite.
 ## Superpoderes: voa com o kite em velocidade absurda, cria ondas gigantes com a prancha, lança
 ## ondas de energia que jogam o adversário para longe e domina o vento e o oceano.
 ## Frase de efeito: "Quando o vento chama, o oceano obedece!"
@@ -9,8 +9,8 @@ extends RefCounted
 const INFO := {
 	"name": "FÁBIO MIRABELLE",
 	"title": "O Senhor das Ondas",
-	"height": 1.88,   # a arte inclui a prancha e ele está inclinado para trás
-	"face": -1,
+	"height": 1.84,
+	"face": 1,
 	"bio": "Kitesurfista que virou super-herói: voa com o kite em velocidades absurdas, cria ondas gigantes com a prancha e manda no vento e no oceano.",
 	"style": "Veloz e de longe: ondas de energia que empurram para muito longe e voos rasantes com o kite.",
 	"color": Color(0.2, 0.6, 1.0),
@@ -36,9 +36,10 @@ const ESTILO := "acrobatico"
 ## Onda de Energia: onda azul que corre pelo chão e leva o adversário para longe
 const PODER := {"shape": "wave", "color": Color(0.25, 0.65, 1.0), "motion": "ground"}
 
-## flutua: ele luta em cima da prancha, sem passos (as pernas e a prancha andam com o quadril)
-const POSTURA := {"stance": 0.02, "lean": -6.0, "guard": 0.3, "bounce": 0.9, "swag": 0.6, "v": "float", "d": "slump",
-	"flutua": 0.12}
+## em pé: anda, corre e pula normal (a prancha só aparece na forma de poder)
+const POSTURA := {"stance": 0.04, "lean": 0.0, "guard": 0.5, "bounce": 0.9, "swag": 0.8, "v": "float", "d": "slump",
+	## a mão do "hang loose" fica no lugar; quem soca é a outra mão
+	"mao_fixa": "b"}
 
 const KIT := {
 	"n": [
@@ -68,6 +69,9 @@ const KIT := {
 		"dmg": 1.25,
 		"pose": "float",
 		"sp": "Maremoto",
+		## sobe na prancha com o kite: troca a arte e flutua no vento
+		"arte": "fabio_kite",
+		"forma": {"altura": 1.88, "face": -1, "postura": {"flutua": 0.12, "lean": -6.0, "stance": 0.02, "guard": 0.3}},
 	},
 	"ult": {"name": "Tsunami Mirabelle", "fx": "splash", "finish": "launch"},
 	"combo": {"seq": ["punch", "kick", "kick_h"], "name": "Manobra Radical"},

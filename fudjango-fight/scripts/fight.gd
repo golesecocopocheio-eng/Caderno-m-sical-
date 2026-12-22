@@ -637,7 +637,7 @@ func _phase_logic(dt: float) -> void:
 				_show_result()
 
 
-const BORDAO := ["alexandre", "curumim", "mathias", "gaston", "milly", "kelvin", "nikoloco", "leo", "fujango"]
+const BORDAO := ["alexandre", "curumim", "mathias", "gaston", "milly", "kelvin", "nikoloco", "leo", "fujango", "evilasio"]
 var fatal_w := -1          # quem venceu a luta e pode dar o fatality
 var fatal_started := false
 

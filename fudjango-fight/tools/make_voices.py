@@ -40,7 +40,7 @@ VOZ = {
     "ratoneon":  ("br3", 1.15, 175, "Apagou, já era!", "Zap!"),
     "roqueiro":  ("br1", 0.93, 160, "Rock and roll, bebê!", "Iéé!"),
     "tatubala":  ("br3", 0.98, 170, "Rolei por cima de você!", "Bum!"),
-    "evilasio":  ("br1", 0.92, 155, "Chegou o Rei da Resenha!", "Aumenta!"),
+    "evilasio":  ("br1", 0.92, 155, "Chegou o Rei da Resenha!", "Me chama de Evilásio Madeira!"),
     "touro":     ("br1", 0.76, 135, "Olé! Mais um no chão!", "Muuu!"),
     "ze":        ("br1", 0.94, 150, "Serviço feito, e bem pregado!", "Toma!"),
 }

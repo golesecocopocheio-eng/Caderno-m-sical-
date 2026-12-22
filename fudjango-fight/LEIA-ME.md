@@ -10,6 +10,10 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.9.4 — Bordão do Evilásio
+
+- **Evilásio** agora fala "Me chama de Evilásio Madeira!" na sequência de golpes (bordão, como o Barolo e o Kelvin).
+
 ## Versão 5.9.3 — Milly com o braço inteiro
 
 - **Milly**: arte recortada de novo do pôster original, agora com o cotovelo do "hang loose" inteiro (antes ficava cortado na borda). Rosto, roupa e cores iguais; dedos do pé direito recuperados e sombra roxa do chão removida.

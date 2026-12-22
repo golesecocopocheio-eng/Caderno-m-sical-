@@ -1,0 +1,4 @@
+FUDJANGO FIGHT 3D - versao 5.9.7
+Android: FudjangoFight.apk
+PC: FudjangoFight-Windows.zip
+Web/iPhone (itch.io): FudjangoFight-Web.zip

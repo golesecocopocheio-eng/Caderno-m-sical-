@@ -10,6 +10,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.9.11 — Camisa do Gaston e força do Evilásio
+
+- **Gaston**: a marca registrada da camisa saiu e no lugar entrou um rato desenhado para o jogo (`tools/estampa_gaston.py`). Só a área da estampa mudou; rosto, máscara, corpo e capa iguais.
+- **Evilásio** no nível dos outros: um pouco mais rápido (3,6) e mais forte (1,21); Bênção (A) e Rasteira (X) saem antes e batem mais. Golpes, poderes, vozes e visual são os mesmos.
+- Versão anterior guardada na branch `backup-fudjango-5.9.10`.
+
 ## Versão 5.9.10 — Etapa 3, parte 1: volumes
 
 - **Falas mais claras**: cada fala tem seu ajuste de volume (`scripts/ganhos_voz.gd`, gerado por `tools/medir_vozes.py`; rode de novo ao trocar ou incluir vozes).

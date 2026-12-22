@@ -13,8 +13,8 @@ const INFO := {
 	"bio": "Onde ele chega a resenha começa: caixa de som no ombro, copo na mão e uma capa de rei. O grave da caixa derruba qualquer um.",
 	"style": "Capoeirista: ginga, esquiva, bênção, meia-lua, rasteira e armada; de longe, o grave da caixa de som.",
 	"color": Color(1.0, 0.8, 0.2),
-	"speed": 3.2,
-	"power": 1.04,
+	"speed": 3.6,
+	"power": 1.21,
 	"specials": {
 		"projectile": "Grave Pesado",
 		"spin": "Armada Rodada",
@@ -42,9 +42,9 @@ const POSTURA := {"stance": 0.06, "lean": 2.0, "guard": 0.4, "bounce": 1.0, "swa
 const KIT := {
 	"n": [
 		## golpes de capoeira (sem o som do super: o berimbau só toca na Roda de Capoeira)
-		["Bênção", {"push": 1.5, "pose": "k1", "reach": 0.3}],
+		["Bênção", {"dmg": 1.25, "spd": 0.85, "push": 1.5, "pose": "k1", "reach": 0.3}],
 		["Meia-lua de Frente", {"kd": true, "dmg": 1.15, "pose": "k2", "reach": 0.2}],
-		["Rasteira", {"low": true, "kd": true, "pose": "lk"}],
+		["Rasteira", {"low": true, "kd": true, "dmg": 1.35, "spd": 0.85, "pose": "lk"}],
 		["Armada", {"launch": true, "pose": "k2", "reach": 0.15}],
 	],
 	"spc": {

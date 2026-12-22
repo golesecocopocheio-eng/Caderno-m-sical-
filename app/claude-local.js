@@ -741,6 +741,8 @@
     const db = {
       collection: (n) => col(n),
       doc: (path) => { const [n, id] = path.split('/'); return col(n).doc(id); },
+      // Lê um documento de outra aba do mesmo bar (ex.: as contas Pix do Cardápio).
+      docDe: (app, path) => { const [n, id] = path.split('/'); return doc(bar.collection(app + '_' + n).doc(id)); },
       // Grava vários documentos de uma vez (tudo ou nada), com o mesmo histórico de cada gravação.
       batch: () => {
         const b = bar.firestore.batch(), feitos = [];

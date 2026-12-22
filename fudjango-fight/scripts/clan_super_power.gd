@@ -42,12 +42,14 @@ static func has_kit(id: String) -> bool:
 
 
 ## Nome mostrado para um golpe normal (p2 é a continuação do p1).
-static func normal_name(id: String, nm: String) -> String:
+static func normal_name(id: String, nm: String, transformed := false) -> String:
 	var k := kit(id)
 	if k.is_empty():
 		return ""
 	var key := "p1" if nm == "p2" else nm
 	var i := NORMAL_KEYS.find(key)
+	if transformed and i >= 0 and k.has("tr_n"):
+		return String(k.tr_n[i][0])
 	if i < 0 and k.has("extra"):
 		return String(k.extra.get(nm, ""))
 	return String(k.n[i][0]) if i >= 0 else ""
@@ -58,6 +60,8 @@ static func special_name(id: String, kind: String, transformed := false) -> Stri
 	var k := kit(id)
 	if transformed and not k.is_empty() and kind == String(k.sig.kind):
 		return String(k.tr.sp)
+	if transformed and not k.is_empty() and k.tr.has("names") and k.tr.names.has(kind):
+		return String(k.tr.names[kind])
 	if not k.is_empty() and k.has("spc") and k.spc.has(kind) and k.spc[kind].has("name"):
 		return String(k.spc[kind].name)
 	if not k.is_empty() and k.has("names") and k.names.has(kind):
@@ -82,8 +86,9 @@ static func mod_normal(id: String, nm: String, a: Dictionary, transformed: bool)
 		if transformed:
 			a.dmg = float(a.dmg) * float(k.tr.get("dmg", 1.0))
 		return a
-	var m: Dictionary = k.n[i][1]
-	a["move_name"] = String(k.n[i][0])
+	var lista: Array = k.tr_n if transformed and k.has("tr_n") else k.n
+	var m: Dictionary = lista[i][1]
+	a["move_name"] = String(lista[i][0])
 	a.dmg = float(a.dmg) * float(m.get("dmg", 1.0))
 	a.startup = float(a.startup) * float(m.get("spd", 1.0))
 	a.reach = float(a.get("reach", 1.3)) + float(m.get("reach", 0.0))
@@ -133,6 +138,11 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 			a.active = maxf(float(a.active), 0.09 * int(a.hits))
 			a["big"] = true
 			if k.tr.has("sp_mech"): a["mech2"] = String(k.tr.sp_mech)
+	if transformed and k.has("spc_tr") and k.spc_tr.has(kind):
+		var st: Dictionary = k.spc_tr[kind]
+		if st.has("mech"): a["mech"] = String(st.mech)
+		if st.has("fx"): a["fx"] = String(st.fx)
+		_extras(st, a)
 	if transformed:
 		a.dmg = float(a.dmg) * float(k.tr.get("dmg", 1.0))
 		if kind == "projectile":

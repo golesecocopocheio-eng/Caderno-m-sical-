@@ -48,16 +48,31 @@ const KIT := {
 	"spc": {"projectile": {"fx": "pizza", "psize": 1.35, "pspeed": 7.0, "dmg_mul": 1.15}},
 	"sig": {"kind": "dash", "name": "Mordida de Rato", "mech": "multi", "hits": 3, "fx": "pizza"},
 	"def": {"name": "Finta do Rato", "type": "evade"},
+	## RATO PODEROSO: fica gigante e musculoso, com mordida, investida, golpes de cauda e combos próprios.
+	## "¡Dale, dale! ¡Ahora van a conocer al verdadero ratón!"
 	"tr": {
-		"name": "Rato Esfomeado",
+		"name": "Rato Poderoso",
 		"aura": "pasta",
-		"col": Color(1.0, 0.75, 0.25),
-		"scale": 1.06,
-		"spd": 1.15,
-		"dmg": 1.2,
+		"col": Color(0.85, 0.65, 0.45),
+		"scale": 1.25,
+		"spd": 1.12,
+		"dmg": 1.3,
 		"pose": "wild",
-		"sp": "Mordida Tripla",
+		"sp": "Mordida do Rato Poderoso",
+		"names": {"projectile": "Pizza Gigante", "spin": "Chicote de Cauda", "sweep": "Rabada Rasteira"},
 	},
+	## golpes do rato gigante (A, B, X, Y)
+	"tr_n": [
+		["Mordida", {"drain": 6.0, "fx": "star"}],
+		["Investida do Rato", {"lunge": 0.5, "kd": true, "dmg": 1.15, "fx": "rock"}],
+		["Rabada", {"low": true, "kd": true, "reach": 0.25, "fx": "spark"}],
+		["Chicote de Cauda", {"launch": true, "hits": 2, "reach": 0.3, "fx": "rock"}],
+	],
+	"spc_tr": {
+		"spin": {"mech": "multi", "hits": 3, "fx": "rock", "dmg_mul": 1.2, "reach": 0.3},
+		"sweep": {"fx": "rock", "dmg_mul": 1.15},
+	},
+
 	"ult": {"name": "Rodízio de Pizza", "fx": "pizza", "finish": "explode"},
 	"combo": {"seq": ["punch", "kick", "kick_h"], "name": "Dale, Dale, Arriba"},
 	"win": {"pose": "hop_punch", "fx": "pasta"},

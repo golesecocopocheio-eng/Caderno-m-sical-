@@ -54,15 +54,32 @@ const KIT := {
 	"claw_trail": true,
 	"react": true,
 	"def": {"name": "Sete Vidas", "type": "evade"},
+	## GATO NEGRO: o pelo fica negro, cinza e listrado (os olhos verdes, o chapéu e a roupa ficam),
+	## garras com energia verde, mais rápido e mais forte, golpes próprios. "EU SOU O GATO NEGRO!"
+	## É também o chefão final do Arcade, com sete vidas.
 	"tr": {
-		"name": "Gato Guerreiro",
+		"name": "Gato Negro",
 		"aura": "claws",
-		"col": Color(1.0, 0.62, 0.08),
-		"scale": 1.12,
-		"spd": 1.25,
-		"dmg": 1.15,
+		"col": Color(0.4, 1.0, 0.45),
+		"scale": 1.14,
+		"spd": 1.32,
+		"dmg": 1.25,
 		"pose": "low",
-		"sp": "Garras Gigantes",
+		"pele": "negro",
+		"sp": "Bote do Gato Negro",
+		"names": {"projectile": "Garra de Energia", "spin": "Redemoinho das Sete Vidas", "sweep": "Rasteira Felina"},
+	},
+	## golpes da forma felina (A, B, X, Y)
+	"tr_n": [
+		["Patada Sombria", {"spd": 0.8, "fx": "slash"}],
+		["Garra Energizada", {"hits": 3, "fx": "cross", "dmg": 1.1}],
+		["Rasteira Felina", {"low": true, "kd": true, "fx": "slash"}],
+		["Salto do Gato Negro", {"launch": true, "lunge": 0.35, "reach": 0.2, "fx": "cross"}],
+	],
+	"spc_tr": {
+		"projectile": {"pcolor": Color(0.4, 1.0, 0.45), "psize": 1.3, "fx": "slash"},
+		"spin": {"mech": "multi", "hits": 4, "fx": "cross", "dmg_mul": 1.2},
+		"sweep": {"fx": "slash", "dmg_mul": 1.2},
 	},
 	"tr2": {
 		"name": "Fudjango Supremo",

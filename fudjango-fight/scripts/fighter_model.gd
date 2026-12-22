@@ -22,6 +22,8 @@ var aura_bits: Array = []     # peças da aura: {node, mode, ph}
 var base_mset := {}
 var stripes_target := 0.0
 var stripes_now := 0.0
+var negro_target := 0.0
+var negro_now := 0.0
 var trail_prev := {}          # rastro das garras: última posição de cada mão
 var shadow: MeshInstance3D
 var art_face := 1
@@ -303,6 +305,7 @@ func set_power_mode(on: bool, tr: Dictionary) -> void:
 			build(char_id, quer if on else "", ajuste)
 	power_on = on
 	stripes_target = float(tr.get("stripes", 0.0)) if on else 0.0
+	negro_target = 1.0 if on and String(tr.get("pele", "")) == "negro" else 0.0
 	if on:
 		power_col = tr.get("col", Color(1, 0.6, 0.2))
 		power_scale = float(tr.get("scale", 1.08))
@@ -502,6 +505,9 @@ func _update_power(f, dt: float) -> void:
 	if absf(stripes_now - stripes_target) > 0.001:
 		stripes_now = move_toward(stripes_now, stripes_target, dt * 2.0)
 		_sp("stripes", stripes_now)
+	if absf(negro_now - negro_target) > 0.001:
+		negro_now = move_toward(negro_now, negro_target, dt * 2.5)
+		_sp("negro", negro_now)
 	if f.kit.get("claw_trail", false):
 		_claw_trail(f)
 	if glow:

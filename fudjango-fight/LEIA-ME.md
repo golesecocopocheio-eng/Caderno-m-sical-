@@ -10,6 +10,14 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.9.13 — Gato Negro, Rato Poderoso e Rainha do Vinil
+
+- **Fudjango — GATO NEGRO** (transformação): "Eu sou o Gato Negro!". O pelo fica negro, cinza e listrado (olhos verdes, chapéu e roupa ficam), garras com energia verde, mais rápido e mais forte. Golpes próprios da forma: Patada Sombria, Garra Energizada, Rasteira Felina, Salto do Gato Negro, Bote do Gato Negro, Garra de Energia e Redemoinho das Sete Vidas.
+- **Chefão final do Arcade**: depois das sete lutas vem o GATO NEGRO, sempre transformado e com **sete vidas** (contador na tela; a cada vida perdida ele volta com a vida cheia).
+- **Gaston — RATO PODEROSO**: "¡Dale, dale! ¡Ahora van a conocer al verdadero ratón!". Fica bem maior e mais forte; golpes próprios: Mordida (rouba energia), Investida do Rato, Rabada, Chicote de Cauda, Mordida do Rato Poderoso e Rabada Rasteira. Desenho, braços, capa e rosto do Gaston não mudaram.
+- **Milly — RAINHA DO VINIL**: o adversário vira o selo do disco e gira junto; a Milly mixa com batida a cada tempo, scratch, ondas de choque e o disco pulsando, e fecha com a MIXAGEM FINAL (explosão do disco). A captura dura mais e tira mais vida.
+- Novo teste: tools/testes/_chefe.tscn (chefão com sete vidas).
+
 ## Versão 5.9.12 — Sobrenome do Fábio
 
 - O sobrenome do Fábio agora está certo: **Fábio Mirabelli** (com I no final) no nome, no supremo "Tsunami Mirabelli", na história e nas falas.

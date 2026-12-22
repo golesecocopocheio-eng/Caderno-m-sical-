@@ -38,6 +38,7 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform float ghost = 0.0;
 // "Supremo": troca o pelo laranja por listras cinza e pretas (o resto do desenho fica igual)
 uniform float stripes = 0.0;
+uniform float negro = 0.0;   // forma negra (Gato Negro): pelo e partes sem cor escurecem, listras ficam
 uniform vec3 ghost_color : source_color = vec3(1.0, 0.6, 0.2);
 
 vec2 dq_apply(vec4 d, vec2 q) {
@@ -113,6 +114,13 @@ void fragment() {
 		float g = smoothstep(0.18, 0.75, lum);
 		vec3 grey = vec3(mix(0.04, 0.92, g * g * (3.0 - 2.0 * g)));
 		base = mix(base, grey, fur * stripes);
+	}
+	if (negro > 0.001) {
+		vec3 hn = rgb2hsv(base);
+		float semcor = 1.0 - smoothstep(0.2, 0.38, hn.y);
+		float ln = dot(base, vec3(0.3, 0.55, 0.15));
+		vec3 escuro = vec3(pow(ln, 2.2) * 0.36) + vec3(0.015, 0.01, 0.035);
+		base = mix(base, escuro, semcor * negro);
 	}
 	vec3 col = base * tint;
 	col = mix(col, flash_color, flash);

@@ -46,13 +46,13 @@ const KIT := {
 		["Chute da Batida", {"launch": true, "fx": "note"}],
 	],
 	"spc": {
-		"projectile": {"cap": "vinil", "cap_t": 1.6, "cap_dmg": 45.0, "fx": "vinil", "dmg_mul": 0.6},
+		"projectile": {"cap": "vinil", "cap_t": 2.6, "cap_dmg": 70.0, "fx": "vinil", "dmg_mul": 0.6},
 	},
 	## Mixagem Corporal: onda de mixagem que vira o adversário de cabeça para baixo por 4 s
 	"sig": {"kind": "sweep", "name": "Mixagem Corporal", "mech": "shot", "pshape": "sound", "pmotion": "wave", "pcolor": Color(0.95, 0.4, 1.0), "mix": 4.0, "fx": "vinil", "dmg_mul": 0.55, "knockdown": false},
 	"def": {"name": "Fone Abafador", "type": "reflect"},
 	"tr": {
-		"name": "Modo Pista Lotada",
+		"name": "Rainha do Vinil",
 		"aura": "sound",
 		"col": Color(0.9, 0.35, 1.0),
 		"scale": 1.05,

@@ -49,6 +49,12 @@ VOZ = {
 # grito de golpe com outra voz (o Barolo é italiano: "Diocan!" com sotaque italiano)
 VOZ_GOLPE = {"barolo": "it3", "gaston": "es2"}
 
+# frase da transformação (toca quando o lutador se transforma)
+TRANSFORMA = {"fujango": "Eu sou o Gato Negro!",
+              "gaston": "¡Dale, dale! ¡Ahora van a conocer al verdadero ratón!",
+              "milly": "Rainha do Vinil! Solta o som!"}
+VOZ_TRANSFORMA = {"gaston": "es2"}
+
 # frase de entrada (apresentação antes da luta): o bordão de cada um
 ENTRADA = {
     "alexandre": "ChatGPT! Alô, garotinho!", "barolo": "Diocan! Chegou o Barolo!",
@@ -125,9 +131,11 @@ def main(ids):
         if fat:
             linhas["fatal"] = fat + "!"
         linhas.update(falas_extras(id_))
+        if id_ in TRANSFORMA:
+            linhas["transforma"] = TRANSFORMA[id_]
         for tipo, txt in linhas.items():
             if txt.strip("!"):
-                v = voz_golpe if tipo.startswith("golpe") or tipo.startswith("provoca") and id_ == "barolo" else (VOZ_ENTRADA.get(id_, voice) if tipo == "entrada" else voice)
+                v = VOZ_TRANSFORMA.get(id_, voice) if tipo == "transforma" else voz_golpe if tipo.startswith("golpe") or tipo.startswith("provoca") and id_ == "barolo" else (VOZ_ENTRADA.get(id_, voice) if tipo == "entrada" else voice)
                 uivo = id_ == "leo" and (tipo in ("golpe", "entrada") or "Auuu" in txt)
                 say(txt, v, tom, 70 if uivo else wpm, os.path.join(OUT, "%s_%s.ogg" % (id_, tipo)),
                     grito=not tipo.startswith("vitoria"), uivo=uivo)

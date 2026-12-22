@@ -68,7 +68,8 @@ func _story() -> void:
 func _arcade() -> void:
 	var c := Game.match_cfg
 	c.mode = "arcade"; c.player = "fujango"
-	var lad := CharDB.OPPONENTS.duplicate(); lad.erase("ratoneon"); lad.shuffle(); lad = lad.slice(0, 7); lad.append("ratoneon"); c.ladder = lad
+	# sete lutas e, no fim, o chefão: o Gato Negro (Fudjango transformado, com sete vidas)
+	var lad := CharDB.OPPONENTS.duplicate(); lad.erase("fujango"); lad.shuffle(); lad = lad.slice(0, 7); lad.append("fujango"); c.ladder = lad
 	c.arcade_stage = 0; c.opponent = c.ladder[0]; c.arena = "sertao"; c.arena_seed = 0
 	c.difficulty = Game.settings.difficulty
 	Game.goto("fight")

@@ -35,6 +35,14 @@ func _ready() -> void:
 		steps = [[5.6, "walk"], [6.4, "stop"], [6.5, "punch"], [7.4, "kick"], [8.3, "kick_h"], [9.4, "near"], [9.6, "energy"], [9.7, "special"],
 			[12.2, "energy"], [12.3, "punch_h"], [13.6, "walk"], [14.2, "stop"]]
 		return
+	if "--vinil" in OS.get_cmdline_user_args():
+		# só o poder de captura (ex.: o vinil da Milly)
+		steps = [[0.5, "energy"], [0.6, "special"]]
+		return
+	if "--forma" in OS.get_cmdline_user_args():
+		# transforma e solta os quatro golpes da forma
+		steps = [[0.5, "energy"], [0.6, "transform"], [2.0, "near"], [2.1, "punch"], [2.8, "near"], [2.9, "punch_h"], [3.8, "near"], [3.9, "kick"], [4.8, "near"], [4.9, "kick_h"]]
+		return
 	if "--super" in OS.get_cmdline_user_args():
 		# só o super (ex.: a capoeira do Evilásio)
 		steps = [[0.5, "energy"], [0.6, "near"], [0.7, "super"]]

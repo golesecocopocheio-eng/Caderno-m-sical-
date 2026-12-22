@@ -138,6 +138,8 @@ var prev_dir := 0
 var kit := {}
 var transformed := false
 var tr_t := 0.0          # tempo restante da transformação
+var vidas := 0           # chefe com vidas extras (Gato Negro: 7); 0 = normal
+var forma_fixa := false  # transformação que não acaba (chefe)
 var base_speed := 1.0
 var def_t := 0.0         # tempo restante da defesa especial
 var def_cd := 0.0        # espera até poder usar de novo
@@ -427,7 +429,7 @@ func preview_special() -> String:
 func button_names() -> Dictionary:
 	var d := {}
 	for pair in [["a", "p1"], ["b", "hp"], ["x", "k1"], ["y", "k2"]]:
-		var nm := ClanSuperPowerSystem.normal_name(char_id, pair[1])
+		var nm := ClanSuperPowerSystem.normal_name(char_id, pair[1], transformed)
 		if nm != "": d[pair[0]] = nm
 	d["ult"] = ClanSuperPowerSystem.special_name(char_id, "super")
 	if not kit.is_empty():
@@ -882,6 +884,8 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		return "hit"
 	var scale := pow(0.88, maxi(combo_taken - 1, 0))
 	var dmg := float(a.dmg) * scale * float(attacker.data.get("power", 1.0))
+	if vidas > 1:
+		dmg *= 2.5   # cada vida do chefe dura menos que uma barra inteira
 	if training_dummy:
 		dmg = minf(dmg, hp - 1.0)
 	# espinhos: quem bate de perto também se machuca
@@ -920,7 +924,9 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	if a.has("mix") and hp > 0:
 		mix_t = float(a.mix)
 		emit_signal("power_event", self, "mix", "")
-	if hp <= 0:
+	if hp <= 0 and _vida_extra():
+		set_state("knockdown"); vel = Vector2(dirx * 6.5, 7.0)
+	elif hp <= 0:
 		hp = 0; ko = true
 		set_state("knockdown"); vel = Vector2(dirx * 6.5, 7.0)
 	elif a.has("cap"):
@@ -1001,7 +1007,9 @@ func _cap_release() -> void:
 		if dirx == 0.0: dirx = -float(facing)
 	hp -= cap_dmg
 	emit_signal("power_event", self, "cap_end", k)
-	if hp <= 0:
+	if hp <= 0 and _vida_extra():
+		set_state("knockdown"); vel = Vector2(dirx * 5.0, 7.0)
+	elif hp <= 0:
 		hp = 0; ko = true
 		set_state("knockdown"); vel = Vector2(dirx * 5.0, 7.0)
 	elif k in ["coqueteleira", "vinil", "alma"]:
@@ -1184,7 +1192,7 @@ func _super_update(dt: float) -> void:
 	var n := super_step - 1
 	if n < times.size() and t >= times[n]:
 		var final := n == times.size() - 1
-		var dmg := float(a.dmg) / times.size()
+		var dmg := float(a.dmg) / times.size() * (2.5 if opponent.vidas > 1 else 1.0)
 		if opponent.training_dummy:
 			dmg = minf(dmg, opponent.hp - 1.0)
 		opponent.hp -= dmg
@@ -1196,7 +1204,7 @@ func _super_update(dt: float) -> void:
 		if final:
 			opponent.super_victim = false
 			var dirx := float(facing)
-			if opponent.hp <= 0:
+			if opponent.hp <= 0 and not opponent._vida_extra():
 				opponent.hp = 0; opponent.ko = true
 			opponent.set_state("knockdown"); opponent.vel = Vector2(dirx * 7.0, 10.0)
 			if String(kit.get("ult", {}).get("finish", "")) == "alma" and not opponent.ko:
@@ -1226,10 +1234,31 @@ func _power_timers(dt: float) -> void:
 			hp = minf(hp + 40.0 * dt, MAX_HP)
 		if def_t <= 0.0:
 			def_type = ""
+	if transformed and forma_fixa:
+		tr_t = 999.0
 	if transformed and not cinematic:
 		tr_t -= dt
 		if tr_t <= 0.0 or ko:
 			_end_transform()
+
+
+## Chefe com vidas: em vez de cair nocauteado, perde uma vida e volta com a vida cheia.
+func _vida_extra() -> bool:
+	if vidas <= 1:
+		return false
+	vidas -= 1
+	hp = MAX_HP
+	invuln = 1.2
+	emit_signal("power_event", self, "vida", str(vidas))
+	return true
+
+
+## Entra na forma transformada sem gastar energia e sem acabar (chefe do Arcade).
+func forma_de_chefe() -> void:
+	energy += ClanSuperPowerSystem.TR_COST
+	_start_transform()
+	forma_fixa = true
+	tr_t = 999.0
 
 
 func _start_transform() -> void:

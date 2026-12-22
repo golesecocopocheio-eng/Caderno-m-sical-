@@ -2,7 +2,7 @@ extends Node
 ## Sons e músicas embutidos no APK (sem downloads).
 
 const SOUNDS := ["punch", "kick", "block", "whoosh", "special", "ko", "bell", "click",
-	"thunder", "crowd", "meow", "screech", "jingle_win", "jingle_lose", "alexandre", "chatgpt", "bottle", "scratch", "freeze"]
+	"thunder", "crowd", "meow", "screech", "jingle_win", "jingle_lose", "alexandre", "chatgpt", "bottle", "scratch", "freeze", "beat"]
 const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha", "music_capoeira"]
 
 ## Ajuste de cada música (dB) para todas soarem no mesmo nível (-12,5 LUFS). Os arquivos não mudam.

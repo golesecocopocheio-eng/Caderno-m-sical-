@@ -4,6 +4,8 @@ extends Node3D
 const ROUND_TIME := 60.0
 const WINS_NEEDED := 2
 
+var chefe_gato := false
+var vidas_lbl: Label
 var arena_music := ""
 var musica_super_t := 0.0
 var musica_super := ""
@@ -97,6 +99,12 @@ func _ready() -> void:
 	p2 = Fighter.new(); add_child(p2); p2.setup(cfg.opponent)
 	p1.opponent = p2; p2.opponent = p1
 	p2.is_cpu = true
+	# chefão final do Arcade: o Gato Negro, com sete vidas
+	chefe_gato = String(cfg.get("mode", "")) == "arcade" and String(cfg.opponent) == "fujango" \
+		and cfg.has("ladder") and int(cfg.get("arcade_stage", 0)) == (cfg.ladder as Array).size() - 1
+	if chefe_gato:
+		p2.vidas = 7
+		p2.data = p2.data.duplicate(); p2.data.name = "GATO NEGRO"
 	p2.training_dummy = training
 	for f in [p1, p2]:
 		f.struck.connect(_on_struck)
@@ -167,6 +175,13 @@ func _build_hud() -> void:
 		if touch2: touch2.modulate.a = 0.0
 	if sim_mode:
 		touch.visible = false
+	if chefe_gato:
+		vidas_lbl = UI.label("", 34, Color(0.6, 1.0, 0.55), true, 8)
+		vidas_lbl.anchor_left = 1.0; vidas_lbl.anchor_right = 1.0
+		vidas_lbl.offset_left = -520; vidas_lbl.offset_right = -40; vidas_lbl.offset_top = 128; vidas_lbl.offset_bottom = 176
+		vidas_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		vidas_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(vidas_lbl)
 	announcer = UI.label("", 96, UI.ORANGE, true, 16)
 	announcer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	announcer.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -245,6 +260,8 @@ func _build_training_panel() -> void:
 func _start_round() -> void:
 	p1.reset_round(-2.6)
 	p2.reset_round(2.6)
+	if chefe_gato:
+		p2.forma_de_chefe()   # o Gato Negro luta sempre transformado
 	if round_n == 1:
 		p1.energy = 0; p2.energy = 0
 	if training:
@@ -892,10 +909,20 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 	var col := ClanSuperPowerSystem.color(f.char_id)
 	var mid := Vector3(f.pos.x, f.pos.y + 1.0, 0.3)
 	match kind:
+		"vida":
+			# o Gato Negro perde uma vida e volta
+			_popup("%s VIDA%s!" % [text, "S" if int(text) > 1 else ""], Color(0.55, 1.0, 0.5))
+			_screen_flash(0.35)
+			Sfx.play("meow", 0.7, 1.0); Sfx.play("thunder", 1.2, 0.6)
+			_power_burst(mid, Color(0.45, 1.0, 0.4), "ring", 2.8, f.facing)
+			shake = maxf(shake, 0.35)
+			if not sim_mode:
+				slow = 0.4; slow_t = 0.5
 		"tr_in":
 			_popup(text.to_upper(), col.lightened(0.2))
 			_screen_flash(0.3)
 			Sfx.play("special", 0.7); Sfx.play(f.data.get("voice", "meow"), 0.9)
+			Sfx.voice(f.char_id, "transforma", 1.0, true)
 			Sfx.play("thunder", 1.4, 0.5)
 			_power_burst(mid, col, "ring", 2.6, f.facing)
 			get_tree().create_timer(0.45).timeout.connect(func():
@@ -1375,6 +1402,8 @@ func _update_effects(dt: float) -> void:
 		combo_show_t -= dt
 		if combo_show_t <= 0:
 			combo_label.text = ""
+	if vidas_lbl:
+		vidas_lbl.text = "GATO NEGRO — %d VIDA%s" % [maxi(p2.vidas, 1), "S" if p2.vidas > 1 else ""]
 	# música própria do super (ex.: o Evilásio joga capoeira e entra a roda de capoeira)
 	for f in [p1, p2]:
 		var mu := String(f.kit.get("ult", {}).get("musica", ""))
@@ -1568,6 +1597,8 @@ func _show_result() -> void:
 				Game.progress.arcade_best = maxi(int(Game.progress.arcade_best), st)
 			if st < ladder.size():
 				var stage_name := "Próxima luta (%d/%d)" % [st + 1, ladder.size()]
+				if mode == "arcade" and st == ladder.size() - 1 and String(ladder[st]) == "fujango":
+					stage_name = "Chefão final: GATO NEGRO"
 				if mode == "tournament":
 					stage_name = ["Quartas de final", "Semifinal", "Final"][mini(st, 2)]
 				next_label = stage_name
@@ -1813,8 +1844,16 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 			tw.tween_callback(tm.queue_free)
 			Sfx.play("bottle", 1.5, 0.8); Sfx.play("punch", 0.8)
 		"vinil":
-			_power_burst(mid, Color(0.85, 0.3, 1.0), "vinil", 1.6, f.facing)
-			Sfx.play("scratch", 1.4, 0.9)
+			# fim da mixagem: o disco explode e solta o adversário
+			_popup("MIXAGEM FINAL!", Color(1.0, 0.5, 1.0))
+			_power_burst(mid, Color(0.85, 0.3, 1.0), "vinil", 2.2, f.facing)
+			_power_burst(mid, Color(1.0, 0.85, 0.4), "fire", 2.4, f.facing)
+			_power_burst(mid, Color(0.35, 0.85, 1.0), "ring", 3.0, f.facing)
+			_screen_flash(0.4)
+			Sfx.play("scratch", 1.4, 0.9); Sfx.play("beat", 0.7, 1.0); Sfx.play("thunder", 1.3, 0.7)
+			shake = maxf(shake, 0.45)
+			if not sim_mode:
+				cam_punch = 0.4; slow = 0.45; slow_t = 0.35
 		"alma":
 			# a alma desenhada volta para o corpo
 			_power_burst(mid, Color(0.85, 0.95, 1.0), "ring", 2.0, f.facing)
@@ -1955,13 +1994,30 @@ func _update_status_fx(dt: float) -> void:
 						Sfx.play("punch", 1.3, 0.5)
 						shake = maxf(shake, 0.08)
 				"vinil":
-					c.spr.rotation.z -= dt * 9.0
-					var sc := lerpf(1.0, 0.45, clampf(t / 0.4, 0, 1))
-					_spin_model(f, -t * 7.0, sc, 1.1)
+					# RAINHA DO VINIL: o adversário vira o selo do disco (gira junto, roxo) e a Milly
+					# mixa: batida a cada tempo, scratch, o disco pulsa e solta ondas de choque
+					var bpm_t := 0.32
+					var beat_ph := fmod(t, bpm_t) / bpm_t
+					var pump := 1.0 + 0.14 * exp(-beat_ph * 6.0)
+					c.spr.rotation.z -= dt * (9.0 + 8.0 * clampf(t / 2.0, 0.0, 1.0))
+					c.spr.scale = Vector3.ONE * pump * lerpf(1.0, 1.25, clampf(t / 2.4, 0, 1))
+					var sc := lerpf(1.0, 0.42, clampf(t / 0.4, 0, 1)) * pump
+					_spin_model(f, c.spr.rotation.z, sc, 1.1)
+					f.model.set_flash(0.35 + 0.25 * exp(-beat_ph * 5.0), Color(0.85, 0.3, 1.0))
 					c.pulse -= dt
 					if c.pulse <= 0.0:
-						c.pulse = 0.35
-						_power_burst(Vector3(f.pos.x, 1.1, 0.1), Color(0.8, 0.35, 1.0), "ring", 1.2, f.facing)
+						c.pulse = bpm_t
+						c["beats"] = int(c.get("beats", 0)) + 1
+						var bt: int = c.beats
+						Sfx.play("beat", 1.0 + 0.05 * float(bt % 4 == 0), 0.95)
+						if bt % 2 == 0:
+							Sfx.play("scratch", 0.9 + 0.25 * float(bt % 4 == 2), 0.55)
+						_power_burst(Vector3(f.pos.x, 1.1, 0.1), Color(0.8, 0.35, 1.0) if bt % 2 else Color(0.35, 0.85, 1.0), "ring", 1.2 + 0.15 * float(bt), f.facing)
+						if bt % 4 == 0:
+							_power_burst(Vector3(f.pos.x, 1.1, 0.2), Color(1.0, 0.85, 0.35), "note", 1.4, f.facing)
+						shake = maxf(shake, 0.06 + 0.02 * float(bt % 4 == 0))
+						if is_instance_valid(f.cap_by) and f.cap_by.model:
+							f.cap_by.model.set_flash(0.25, Color(0.9, 0.5, 1.0))
 				"gelo":
 					f.model.set_flash(0.55, Color(0.6, 0.85, 1.0))
 				"alma":

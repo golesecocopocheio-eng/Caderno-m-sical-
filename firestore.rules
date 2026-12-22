@@ -213,8 +213,25 @@ service cloud.firestore {
           && request.resource.data.vendas[0:resource.data.vendas.size()] == resource.data.vendas
           && ruaVendaOk(request.resource.data.vendas[resource.data.vendas.size()]);
       }
+      // 💬 Chat da venda na rua: cada vendedor conversa só com o dono (conv = uid do vendedor).
+      // O vendedor lê e escreve só a própria conversa; o dono e o gerente leem e respondem todas.
+      match /portaria_chat/{id} {
+        allow read: if chefe(codigo) || (porteiro(codigo) && resource.data.conv == eu());
+        allow create: if logado() && request.resource.data.de == eu()
+          && request.resource.data.keys().hasOnly(['conv', 'vnome', 'vid', 'de', 'quem', 'txt', 'tipo', 'sinal', 't', 'lido'])
+          && request.resource.data.txt is string && request.resource.data.txt.size() <= 500
+          && request.resource.data.tipo in ['msg', 'sinal'] && request.resource.data.lido == false
+          && request.resource.data.t is number
+          && ((chefe(codigo) && request.resource.data.quem == 'dono')
+              || (porteiro(codigo) && request.resource.data.quem == 'vend' && request.resource.data.conv == eu()));
+        allow update: if (chefe(codigo) || (porteiro(codigo) && resource.data.conv == eu()))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lido'])
+          && request.resource.data.lido == true;
+        allow delete: if dono(codigo);
+      }
       function ruaVendaOk(v) {
-        return v.keys().hasOnly(['id', 'nome', 'cat', 'valor', 'pg', 't', 'vend', 'vid', 'pb', 'u'])
+        return v.keys().hasOnly(['id', 'nome', 'cat', 'valor', 'pg', 't', 'vend', 'vid', 'pb', 'u', 'qtd'])
+          && (!('qtd' in v) || (v.qtd is int && v.qtd >= 1 && v.qtd <= 50))
           && v.u == eu() && v.get('ok', null) == null
           && v.nome is string && v.nome.size() >= 1 && v.nome.size() <= 30
           && v.cat in ['turista', 'morador'] && v.valor is number && v.valor > 0

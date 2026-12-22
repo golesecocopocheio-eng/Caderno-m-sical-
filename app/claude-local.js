@@ -175,6 +175,17 @@
     })();
     return base;
   }
+  // Lê do servidor; se não responder em 4 s (sem internet ou Wi-Fi sem sinal), usa a cópia guardada no celular.
+  function rapido(ref, op) {
+    const srv = ref.get(op);
+    const cache = new Promise((ok) => setTimeout(ok, 4000)).then(() => ref.get({ source: 'cache' }));
+    return Promise.race([srv, cache.catch(() => srv)]).catch(() => ref.get({ source: 'cache' }));
+  }
+  // Wi-Fi ligado nem sempre é internet: testa de verdade (5 s).
+  async function temInternet() {
+    if (navigator.onLine === false) return false;
+    try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 5000); await fetch('https://firestore.googleapis.com/', { mode: 'no-cors', cache: 'no-store', signal: c.signal }); clearTimeout(t); return true; } catch (e) { return false; }
+  }
   function iniciarCore() {
     if (core) return core;
     core = (async () => {
@@ -196,14 +207,16 @@
       const meus = () => { let l = []; try { l = JSON.parse(localStorage.getItem('bar-meus') || '[]'); } catch (e) {} for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.indexOf('bar-espaco:') === 0) l.push(k.slice(11)); } return [...new Set(l)].filter((x) => x && x !== codigo() && x !== '_sem_codigo'); };
       // Proteção: se o Firebase do aparelho travar (cópia local antiga, de antes de uma mudança de
       // acesso), limpa a cópia local e abre de novo, uma vez por sessão.
+      // Sem internet não limpa nada: a cópia local é justamente o que deixa o app abrir sem sinal.
       const vigia = setTimeout(async () => {
         if (sessionStorage.getItem('bar-fb-limpo')) return;
+        if (!(await temInternet())) return;
         sessionStorage.setItem('bar-fb-limpo', '1');
         try { await fs.terminate(); await fs.clearPersistence(); } catch (e) {}
         location.reload();
       }, 25000);
       try {
-        const snap = await bar.get({ source: 'server' }).catch(() => bar.get());
+        const snap = await rapido(bar, { source: 'server' });
         if (snap.exists) info = snap.data();
         else {
           for (const de of meus()) {
@@ -212,24 +225,27 @@
           if (!info) naoExiste = true;
         }
       } catch (e) {
-        try { const snap = await bar.get(); info = snap.exists ? snap.data() : null; } catch (e2) {}
+        try { const snap = await bar.get({ source: 'cache' }); info = snap.exists ? snap.data() : null; } catch (e2) {}
       }
       clearTimeout(vigia);
       if (naoExiste) { const mostra = () => { if (!document.body) return setTimeout(mostra, 100); telaNaoExiste(); }; mostra(); return null; }
       if (nome()) bar.collection('pessoas').doc(user.uid).set({ nome: nome(), t: Date.now() }).catch(() => {});
       // Dono: quem criou o código do bar OU quem liberou este celular com o PIN do dono
       // (bares/{codigo}/acesso/donos: { pin: hash, uids: [...] }).
+      // As leituras de acesso vão juntas e, sem resposta em 4 s (sem internet), usam a cópia do celular.
+      const [pA, pD, pT, pF] = [rapido(bar.collection('acesso').doc('donos')), rapido(bar.collection('donos').doc(user.uid)), rapido(bar.collection('equipe_turno').doc('atual')), rapido(bar.collection('funcoes').doc(user.uid))];
+      [pA, pD, pT, pF].forEach((x) => x.catch(() => {}));
       let acesso = {};
-      try { const a = await bar.collection('acesso').doc('donos').get(); if (a.exists) acesso = a.data() || {}; } catch (e) {}
+      try { const a = await pA; if (a.exists) acesso = a.data() || {}; } catch (e) {}
       let liberado = false;
-      try { const d = await bar.collection('donos').doc(user.uid).get(); liberado = d.exists; } catch (e) {}
+      try { const d = await pD; liberado = d.exists; } catch (e) {}
       const donoReal = (!!info && info.dono === user.uid) || liberado || (Array.isArray(acesso.uids) && acesso.uids.includes(user.uid));
       // 👥 Função da pessoa (Gerente, Caixa, Estoque, Portaria), liberada com o PIN daquela função.
       let funcao = donoReal ? 'dono' : '';
       let fixo = false, turno = 0;
       // número do expediente: o 🔒 Trancar o dia aumenta e o acesso temporário acaba (também no servidor)
-      try { const t = await bar.collection('equipe_turno').doc('atual').get(); if (t.exists) turno = (t.data() || {}).n || 0; } catch (e) {}
-      if (!donoReal) { try { const f = await bar.collection('funcoes').doc(user.uid).get(); if (f.exists) { const d = f.data() || {}; if (d.fixo || (d.turno || 0) === turno) { funcao = d.f || ''; fixo = !!d.fixo; } } }
+      try { const t = await pT; if (t.exists) turno = (t.data() || {}).n || 0; } catch (e) {}
+      if (!donoReal) { try { const f = await pF; if (f.exists) { const d = f.data() || {}; if (d.fixo || (d.turno || 0) === turno) { funcao = d.f || ''; fixo = !!d.fixo; } } }
         catch (e) { if (/permission/.test((e && e.code) || '')) { const l = liberadoLocal(); if (l) funcao = l; } } }
       // o gerente mexe em tudo, como o dono (só não abre o Caixa, não troca PINs nem libera pessoas)
       const dono = donoReal || funcao === 'gerente';
@@ -723,6 +739,12 @@
       update: (v) => ref.update(copiar(v)).then((r) => { depois(ref, 'update'); return r; }),
       delete: async () => { let antes = null; try { const s = await ref.get(); antes = s.exists ? s.data() : null; } catch (e) {} await ref.delete(); hist(ref, 'delete', antes); },
       onSnapshot: (...a) => ref.onSnapshot(...a),
+      // Acrescenta um item numa lista (arrayUnion): sem internet fica guardado e sobe depois, sem apagar o que outros gravaram.
+      anexar: (campo, item, extra) => {
+        const F = (window.parent !== window ? window.parent : window).firebase.firestore.FieldValue;
+        const v = copiar(Object.assign({}, extra || {})); v[campo] = F.arrayUnion(copiar(item));
+        return ref.set(v, { merge: true }).then((r) => { depois(ref, 'update'); return r; });
+      },
     });
     const query = (q) => ({
       where: (...a) => query(q.where(...a)),

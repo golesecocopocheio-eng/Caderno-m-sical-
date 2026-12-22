@@ -20,7 +20,7 @@ const INFO := {
 		"spin": "Rodada de Resenha",
 		"sweep": "Brinde do Rei",
 		"dash": "Chama pra Resenha",
-		"super": "Paredão do Rei",
+		"super": "Roda de Capoeira do Rei",
 	},
 	"win_quotes": [
 		"Chegou o Rei da Resenha!",
@@ -70,7 +70,9 @@ const KIT := {
 		## o hang loose fica parado na frente do peito; os golpes saem da mão da caixa de som
 		"forma": {"postura": {"guard": 0.15}},
 	},
-	"ult": {"name": "Paredão do Rei", "fx": "note", "finish": "explode"},
+	## Roda de Capoeira do Rei: joga capoeira (ginga, meia-lua, armada, martelo e meia-lua de compasso)
+	## ao som do berimbau
+	"ult": {"name": "Roda de Capoeira do Rei", "fx": "note", "finish": "spin", "estilo": "capoeira", "musica": "music_capoeira"},
 	"combo": {"seq": ["punch", "punch_h", "kick_h"], "name": "Resenha Completa"},
 	"win": {"pose": "dance", "fx": "coin"},
 	"names": {"projectile": "Grave Pesado", "spin": "Rodada de Resenha", "dash": "Chama pra Resenha", "sweep": "Brinde do Rei"},

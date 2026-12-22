@@ -1264,9 +1264,12 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 					g.kick = 1.0; g.kang = 86.0; g.hy = -0.26 * hs; g.lean = 28.0
 					g.bhy = -0.18 * hs; g.guard = 0.2
 		"super":
-			var even: bool = f.super_step % 2 == 0
-			g.fpunch = 1.0 if even else 0.0; g.bpunch = 0.0 if even else 0.6; g.kick = 0.0 if even else 1.0; g.kang = 95.0
-			g.lean = 12.0 if even else -10.0; g.hy = -0.05 * hs; g.hip = 15.0 if even else -12.0
+			if String(f.kit.get("ult", {}).get("estilo", "")) == "capoeira":
+				_capoeira(g, f, t, hs)
+			else:
+				var even: bool = f.super_step % 2 == 0
+				g.fpunch = 1.0 if even else 0.0; g.bpunch = 0.0 if even else 0.6; g.kick = 0.0 if even else 1.0; g.kang = 95.0
+				g.lean = 12.0 if even else -10.0; g.hy = -0.05 * hs; g.hip = 15.0 if even else -12.0
 		"captured":
 			# preso: encolhido, braços para cima batendo no vidro / tentando sair
 			g.fpunch = 0.5 + 0.5 * sin(t * 9.0); g.bpunch = 0.5 + 0.5 * sin(t * 9.0 + 1.6)
@@ -1606,6 +1609,9 @@ func sprite_update(f, dt: float) -> void:
 			speed = maxf(speed, 24.0)
 		"super":
 			tg.tint = 1.2 + 0.3 * sin(t * 40.0)
+			if String(f.kit.get("ult", {}).get("estilo", "")) == "capoeira" and f.super_step in [2, 6]:
+				# armada: gira o corpo inteiro no chute
+				tg.sx = cos(clampf(fmod(f.state_t, 0.25) / 0.25, 0.0, 1.0) * TAU)
 			tg.shear = 0.18 if (f.super_step % 2 == 0) else 0.05
 			tg.ox = 0.1; tg.sx = 1.06
 			speed = 30.0
@@ -1910,3 +1916,29 @@ func set_flash(v: float, col := Color.WHITE) -> void:
 	if smat:
 		_sp("flash", v)
 		_sp("flash_color", Vector3(col.r, col.g, col.b))
+
+
+## Capoeira (super do Evilásio): ginga na entrada e, a cada pancada, um golpe da roda:
+## meia-lua de frente, armada (com giro), martelo, queixada e, no fim, a meia-lua de compasso
+## com a mão no chão.
+func _capoeira(g: Dictionary, f, t: float, hs: float) -> void:
+	var n: int = f.super_step
+	if n == 0:
+		# ginga: vai e volta, braço da frente protegendo o rosto
+		var w := sin(t * 5.5)
+		g.hip = w * 16.0; g.lean = 8.0 + w * 6.0; g.hy = -0.1 * hs
+		g.fhx = w * 0.1 * hs; g.bhx = -w * 0.08 * hs; g.fhy = 0.12 * hs; g.bhy = -0.04 * hs
+		g.guard = 0.4
+		return
+	match 3 if n >= 7 else (n - 1) % 6:
+		0, 4:   # meia-lua de frente / queixada: perna sobe em arco por fora
+			g.kick = 1.0; g.kang = 118.0; g.lean = -16.0; g.hip = -22.0; g.hy = -0.03 * hs
+			g.fhy = 0.1 * hs; g.bhy = -0.06 * hs
+		1, 5:   # armada: corpo gira e a perna passa alta
+			g.kick = 1.0; g.kang = 100.0; g.lean = -8.0; g.hip = 26.0; g.hy = -0.02 * hs
+			g.fhx = -0.1 * hs; g.bhx = 0.1 * hs
+		2:      # martelo: chute reto de peito do pé
+			g.kick = 1.0; g.kang = 86.0; g.lean = -12.0; g.hip = 10.0; g.guard = 0.5
+		3:      # meia-lua de compasso: tronco desce, mão no chão, perna de trás varre alto
+			g.kick = 1.0; g.kang = 128.0; g.lean = 42.0; g.hy = -0.22 * hs
+			g.fhy = -0.3 * hs; g.fhx = 0.12 * hs; g.bhy = 0.05 * hs; g.nod = 14.0

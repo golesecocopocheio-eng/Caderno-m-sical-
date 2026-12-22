@@ -10,6 +10,11 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.9.5 — Capoeira do Evilásio
+
+- **Super do Evilásio** agora é a **Roda de Capoeira do Rei**: ginga na entrada e, a cada pancada, um golpe de capoeira (meia-lua de frente, armada com giro, martelo, queixada) até fechar com a meia-lua de compasso, com a mão no chão.
+- Durante o super entra uma **música de capoeira** própria (berimbau no toque de São Bento, caxixi, atabaque, pandeiro, agogô e palmas), feita para o jogo. Depois de alguns segundos volta a música do cenário.
+
 ## Versão 5.9.4 — Bordão do Evilásio
 
 - **Evilásio** agora fala "Me chama de Evilásio Madeira!" na sequência de golpes (bordão, como o Barolo e o Kelvin).

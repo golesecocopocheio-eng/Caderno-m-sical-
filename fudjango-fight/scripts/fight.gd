@@ -4,6 +4,9 @@ extends Node3D
 const ROUND_TIME := 60.0
 const WINS_NEEDED := 2
 
+var arena_music := ""
+var musica_super_t := 0.0
+var musica_super := ""
 var cfg := {}
 var arena: Arena
 var p1: Fighter
@@ -122,7 +125,8 @@ func _ready() -> void:
 	# cada país tem a sua música; os outros cenários usam a música de luta
 	var ar := String(cfg.get("arena", ""))
 	var mus := "music_" + String(Arena.THEMES.get(ar, {}).get("music", ar))
-	Sfx.music(mus if Sfx.streams.has(mus) else "music_fight")
+	arena_music = mus if Sfx.streams.has(mus) else "music_fight"
+	Sfx.music(arena_music)
 
 
 # ================================================================ HUD
@@ -1351,6 +1355,18 @@ func _update_effects(dt: float) -> void:
 		combo_show_t -= dt
 		if combo_show_t <= 0:
 			combo_label.text = ""
+	# música própria do super (ex.: o Evilásio joga capoeira e entra a roda de capoeira)
+	for f in [p1, p2]:
+		var mu := String(f.kit.get("ult", {}).get("musica", ""))
+		if mu != "" and f.state == "super" and Sfx.streams.has(mu):
+			if Sfx.current_music != mu and Sfx.current_music != "":
+				Sfx.music(mu)
+			musica_super_t = 7.0; musica_super = mu
+	if musica_super_t > 0.0:
+		musica_super_t -= dt
+		# volta a música do cenário (só se ainda estiver tocando a do super)
+		if musica_super_t <= 0.0 and arena_music != "" and Sfx.current_music == musica_super:
+			Sfx.music(arena_music)
 	# escurece a tela na Fúria
 	var cine := p1.cinematic or p2.cinematic or (p1.state == "super" and p1.super_step == 0) or (p2.state == "super" and p2.super_step == 0)
 	darken.color.a = lerpf(darken.color.a, 0.55 if cine else 0.0, 1.0 - exp(-8.0 * dt))

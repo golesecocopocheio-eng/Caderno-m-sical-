@@ -3,7 +3,7 @@ extends Node
 
 const SOUNDS := ["punch", "kick", "block", "whoosh", "special", "ko", "bell", "click",
 	"thunder", "crowd", "meow", "screech", "jingle_win", "jingle_lose", "alexandre", "chatgpt", "bottle", "scratch", "freeze"]
-const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha"]
+const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha", "music_capoeira"]
 
 var streams := {}
 var players: Array[AudioStreamPlayer] = []

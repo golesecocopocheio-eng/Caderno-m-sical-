@@ -142,7 +142,7 @@ func _attack(i: Fighter.FInput, toward: int, d: float) -> void:
 	if r2 < 0.15:
 		i.down = true; i.kick = true          # chute baixo
 	elif r2 < 0.3:
-		i.x = toward; i.punch = true          # soco forte
+		i.x = toward; i.punch_h = true        # soco forte
 	elif r < 0.55:
 		i.punch = true
 	else:

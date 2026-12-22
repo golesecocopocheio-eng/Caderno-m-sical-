@@ -264,7 +264,10 @@ window.addEventListener("online",()=>render());window.addEventListener("offline"
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="chTxt"){e.preventDefault();const b=document.querySelector('[data-va="envia"]');if(b)b.click()}});
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="claBusca")filtraCla();if(e.target&&(e.target.id==="ruaValor"||e.target.id==="ruaQtd"))ruaPixDesenhar();if(e.target&&e.target.id==="vVal"&&vs&&vs.pg==="pix"){clearTimeout(window.__vvT);window.__vvT=setTimeout(()=>{const el=$("#vVal"),pos=el.selectionStart;vs.nome=$("#vNome").value;vs.valor=cent(el.value)/100;renderVenda();const n=$("#vVal");n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}},500)}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="claNome"){e.preventDefault();const b=document.getElementById("claAdd");if(b)b.click()}});
-let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro",pul=[],pulAbre="",chat=[],chatConv=null,vs=null,pixContas=[],pixConta="";
+let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro",pul=[],pulAbre="",chat=[],chatConv=null,vs=null,pixContas=[],pixConta="",ruaNuvem=true;
+const pendL=()=>{try{return JSON.parse(localStorage.getItem("vend-pend")||"[]")}catch(e){return[]}},pendS=l=>localStorage.setItem("vend-pend",JSON.stringify(l.slice(-200)));
+// espera a nuvem só 4 s: sem internet o Firebase guarda no celular e envia sozinho quando voltar
+const espera=p=>Promise.race([p.then(()=>"ok"),new Promise(r=>setTimeout(()=>r("fila"),4000))]);
 const rQ=v=>Math.max(1,parseInt(v&&v.qtd,10)||1),rCheg=v=>ents.filter(e=>e.rua===v.id).length,rFalta=v=>v.ok?0:Math.max(0,rQ(v)-rCheg(v));
 const pulPend=id=>rua.filter(x=>x.vid===id&&x.pb===false).reduce((a,x)=>a+rQ(x),0);
 const pulVend=v=>(+v.vend||0)+pulPend(v.id);
@@ -392,15 +395,16 @@ function renderVend(){
     +(v&&completa?`<button class="vaCta" data-va="painel" style="margin:0 0 12px;width:100%">🎟️ Voltar ao meu painel de vendas</button>`:"");
   if(!v||completa)return;
   const hoje=rua.filter(x=>x.vid===v.id&&noiteDe(x.t)===noite).sort((a,b)=>b.t-a.t),tot=hoje.reduce((a,x)=>a+(Number(x.valor)||0)*rQ(x),0),din=hoje.filter(x=>x.pg==="dinheiro").reduce((a,x)=>a+(Number(x.valor)||0)*rQ(x),0);
-  const sd=pulSaldo(v),ent=+v.ent||0,nl=naoLidas(),on=navigator.onLine!==false;
+  const sd=pulSaldo(v),ent=+v.ent||0,nl=naoLidas(),on=navigator.onLine!==false&&ruaNuvem,pend=pendL();
   app.innerHTML=`<div class="vaTop"><div class="vaBar"><div class="vaAv">${escN((v.nome||"?").trim()[0]||"?").toUpperCase()}</div><div><small>Vendas na rua</small><b>${escN(v.nome)}</b></div><span class="vaOn ${on?"":"off"}"><i></i>${on?"Online":"Sem internet"}</span></div></div>
    <div class="vaHero"><div class="vaLab">Pulseiras na mão</div><div class="vaBig">${sd} <span>de ${ent} recebidas</span></div><div class="vaProg"><i style="width:${ent?Math.max(0,Math.min(100,sd/ent*100)):0}%"></i></div><div class="vaMini"><span>${pulVend(v)} vendidas</span><span>${+v.dev||0} devolvidas</span></div></div>
+   ${!on?`<div style="margin:12px 14px 0;padding:10px 12px;border-radius:14px;background:#fef3c7;color:#92400e;font-size:13.5px;font-weight:600">📴 Sem internet. Pode vender normal: as vendas ficam guardadas neste celular e vão sozinhas para o dono quando o sinal voltar${pend.length?` (${pend.length} aguardando)`:""}.</div>`:""}
    <button class="vaCta" data-va="nova" ${sd<1?"disabled style=\"opacity:.5\"":""}>${IC.plus}Nova venda</button>
    ${sd<1?`<p class="sub" style="text-align:center;margin:8px 14px 0">Sem pulseira na mão. Toque em <b>Pedir reposição</b>.</p>`:""}
    <div class="vaGrid"><div class="vaSt"><div class="vaLab">Vendido hoje</div><b>${brl(tot)}</b></div><div class="vaSt"><div class="vaLab">Dinheiro a entregar</div><b>${brl(din)}</b></div></div>
    <div class="vaQa"><button data-sinal="acabando">${IC.rep}Acabando pulseiras</button><button data-sinal="grupo">${IC.grp}Grupo chegando</button><button data-sinal="ajuda" class="r">${IC.warn}Preciso de ajuda</button></div>
    <div class="vaSec"><span class="vaLab">Vendas de hoje (${hoje.reduce((a,x)=>a+rQ(x),0)})</span></div>
-   ${hoje.map(x=>`<div class="vaIt"><div class="vaIc">${rQ(x)>1?IC.grp:IC.user}</div><div class="tx"><b>${escN(x.nome)}${rQ(x)>1?" · "+rQ(x)+" pessoas":""}</b><small>${x.cat==="morador"?"Morador":"Turista"} · ${({dinheiro:"Dinheiro",pix:"Pix",cartao:"Cartão"})[x.pg]||""} · ${hm(x.t)}</small></div><div class="vl">${brl((Number(x.valor)||0)*rQ(x))}<br><span class="vaTag ${x.ok?"ok":"wt"}">${x.ok?"Entrou"+(x.okt?" "+hm(x.okt):""):"Aguardando chegada"}</span></div></div>`).join("")||`<p class="sub" style="margin:4px 18px">Nenhuma venda hoje ainda.</p>`}
+   ${hoje.map(x=>`<div class="vaIt"><div class="vaIc">${rQ(x)>1?IC.grp:IC.user}</div><div class="tx"><b>${escN(x.nome)}${rQ(x)>1?" · "+rQ(x)+" pessoas":""}</b><small>${x.cat==="morador"?"Morador":"Turista"} · ${({dinheiro:"Dinheiro",pix:"Pix",cartao:"Cartão"})[x.pg]||""} · ${hm(x.t)}</small></div><div class="vl">${brl((Number(x.valor)||0)*rQ(x))}<br><span class="vaTag ${x.ok?"ok":"wt"}">${pend.includes(x.id)?"⏳ Aguardando internet":x.ok?"Entrou"+(x.okt?" "+hm(x.okt):""):"Aguardando chegada"}</span></div></div>`).join("")||`<p class="sub" style="margin:4px 18px">Nenhuma venda hoje ainda.</p>`}
    <div class="vaFoot"><button class="vaGh" data-sinal="repor">${IC.rep}Pedir reposição</button><button class="vaGh" data-va="completa">${IC.menu}Portaria completa</button></div>
    <button class="vaFab" data-va="chat" aria-label="Chat com o dono">${IC.chat}${nl?`<em>${nl}</em>`:""}</button>`;
 }
@@ -434,7 +438,7 @@ function renderChat(){const sh=$("#cSheet");if(chatConv===null){sh.hidden=true;r
 }
 async function chatEnviar(o){if(!db)return false;const v=meuVend();const d={conv:owner?o.conv:me,de:me,quem:owner?"dono":"vend",tipo:o.tipo||"msg",txt:(o.txt||"").slice(0,500),t:Date.now(),lido:false};
   if(owner){d.vnome=o.vnome||""}else{if(!me)return false;d.vnome=v?v.nome:(localStorage.getItem("bar-nome")||"").trim().slice(0,30);if(v)d.vid=v.id}if(o.sinal)d.sinal=o.sinal;
-  try{await db.collection("chat").add(d);return true}catch(e){$("#status").textContent=/permission/i.test((e&&(e.code||e.message))||"")?"O chat ainda não foi liberado: o dono precisa colar as regras novas do Firebase.":"Sem internet: a mensagem não foi.";return false}}
+  try{const pr=db.collection("chat").add(d);pr.catch(()=>{});if(await espera(pr)==="fila")$("#status").textContent="⏳ Sem internet: a mensagem vai sozinha quando a internet voltar.";return true}catch(e){$("#status").textContent=/permission/i.test((e&&(e.code||e.message))||"")?"O chat ainda não foi liberado: o dono precisa colar as regras novas do Firebase.":"Sem internet: a mensagem não foi.";return false}}
 async function vendClick(t){
   const va=t.dataset.va;
   if(t.dataset.sinal){const k=t.dataset.sinal,v=meuVend();if(!conf("sin"+k,(SIN[k]||[k])[0]+": avisar o dono?"))return true;
@@ -488,9 +492,16 @@ async function salvarRua(o,erro){if(!db)return false;
   const pv=o.vid?pul.find(x=>x.id===o.vid):null,vd=(o.vend||"").trim().slice(0,30);
   if(pv){if(pulSaldo(pv)<q){erro(pv.nome+(pulSaldo(pv)?" só tem "+pulSaldo(pv)+" pulseira(s) na mão. ":" está sem pulseira. ")+(owner?"Toque em ➕ Entregar mais antes.":"Peça reposição ao dono."));return false}nv.vend=pv.nome;nv.vid=pv.id;if(!owner)nv.pb=false}else if(vd&&!pul.length)nv.vend=vd;
   if(!owner&&me)nv.u=me;
-  try{const bt=db.batch();bt.set(db.doc("config/rua"),{vendas:[...rua,nv],t:Date.now()});
-    if(pv&&owner)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:(+x.vend||0)+q,mov:[...(x.mov||[]),{t:Date.now(),tipo:"vend",q,rua:nv.id}].slice(-100)}:x),t:Date.now()});
-    await bt.commit();$("#status").textContent="🛣️ Venda na rua salva: "+n+(q>1?" · "+q+" pessoas":"")+" · "+brl(v*q);return true}
+  try{const rd=db.doc("config/rua");
+    if(rd.anexar){// acrescenta na lista: com ou sem internet, nunca apaga o que outro celular vendeu
+      const pr=rd.anexar("vendas",nv,{t:Date.now()});
+      pr.catch(e=>{pendS(pendL().filter(x=>x!==nv.id));$("#status").textContent=/permission/i.test((e&&(e.code||e.message))||"")?"⚠️ A venda de "+n+" foi recusada pelo Firebase: sem permissão.":"⚠️ A venda de "+n+" não subiu: "+(e.message||e)});
+      if(pv&&owner)db.doc("config/pulseiras").set({vend:pul.map(x=>x.id===pv.id?{...x,vend:(+x.vend||0)+q,mov:[...(x.mov||[]),{t:Date.now(),tipo:"vend",q,rua:nv.id}].slice(-100)}:x),t:Date.now()}).catch(()=>{});
+      if(await espera(pr)==="fila"){pendS([...pendL(),nv.id]);$("#status").textContent="⏳ Sem internet: a venda de "+n+" ficou guardada neste celular e vai sozinha quando a internet voltar.";return true}}
+    else{const bt=db.batch();bt.set(rd,{vendas:[...rua,nv],t:Date.now()});
+      if(pv&&owner)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:(+x.vend||0)+q,mov:[...(x.mov||[]),{t:Date.now(),tipo:"vend",q,rua:nv.id}].slice(-100)}:x),t:Date.now()});
+      await bt.commit()}
+    $("#status").textContent="🛣️ Venda na rua salva: "+n+(q>1?" · "+q+" pessoas":"")+" · "+brl(v*q);return true}
   catch(e){erro(/permission/i.test((e&&(e.code||e.message))||"")?"Sem permissão para vender na rua. Peça ao dono a função 🚪 Portaria e as regras novas do Firebase.":"Não salvou: confira a internet e tente de novo.");return false}}
 function conf(key,msg){
   if(armed===key){armed=null;return true}
@@ -728,7 +739,8 @@ document.addEventListener("click",async ev=>{
     unsubCfg=db.doc("config/precos").onSnapshot(s=>{const d=s.exists&&s.data();if(d)precos={turista:d.turista||0,morador:d.morador||0,clan:d.clan||0,lista:d.lista||0};window.__precosPortaria=precos;
       if(doLink&&(doLink.turista!==precos.turista||doLink.morador!==precos.morador||(doLink.lista||0)!==precos.lista)){const v={turista:doLink.turista,morador:doLink.morador,clan:0,lista:doLink.lista||0};doLink=null;db.doc("config/precos").set(v).catch(()=>{})}
       render()},falhou);
-    if(unsubRua)unsubRua();unsubRua=db.doc("config/rua").onSnapshot(s=>{rua=(s.exists&&Array.isArray(s.data().vendas))?s.data().vendas:[];render()},e=>{});
+    if(unsubRua)unsubRua();unsubRua=db.doc("config/rua").onSnapshot(...(NUVEM_BAR?[{includeMetadataChanges:true}]:[]),s=>{rua=(s.exists&&Array.isArray(s.data().vendas))?s.data().vendas:[];
+      if(s.metadata){ruaNuvem=!s.metadata.fromCache;if(ruaNuvem&&!s.metadata.hasPendingWrites){const l=pendL();if(l.length){const f=l.filter(id=>!rua.some(v=>v.id===id));pendS(f)}}}render()},e=>{});
     if(unsubPul)unsubPul();unsubPul=db.doc("config/pulseiras").onSnapshot(s=>{pul=(s.exists&&Array.isArray(s.data().vend))?s.data().vend:[];render()},e=>{});
     if(unsubPix)unsubPix();unsubPix=db.docDe?db.docDe("cardapio","config/pagamento").onSnapshot(s=>{pixContas=((s.exists&&s.data().contas)||[]).filter(c=>c&&String(c.chave||"").trim());if(vs)renderVenda();ruaPixDesenhar()},e=>{}):null;
     if(unsubChat)unsubChat();const cq=owner?db.collection("chat"):db.collection("chat").where("conv","==",me||"-");

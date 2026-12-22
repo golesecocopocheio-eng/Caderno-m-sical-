@@ -366,6 +366,8 @@ func _apply_remote(f: Fighter) -> void:
 	var i := f.inp
 	i.clear_presses()
 	i.x = h_held[0]; i.down = h_held[1]; i.up = h_held[2]; i.block = h_held[3]
+	if f.mix_t > 0.0:
+		i.x = -i.x   # Mixagem Corporal: esquerda e direita trocadas também no outro celular
 	i.jump = h_press[0]; i.punch = h_press[1]; i.punch_h = h_press[2]; i.kick = h_press[3]
 	i.kick_h = h_press[4]; i.special = h_press[5]; i.super_ = h_press[6]; i.block_pressed = h_press[7]
 	i.transform = h_press[8]
@@ -383,6 +385,10 @@ func _guest_tick(dt: float) -> void:
 		g_inp.special = k == 7 and p2.energy >= 25
 	else:
 		_read_input_into(g_inp, touch, p2.energy)
+	# nomes dos golpes nos botões de quem entrou na sala (o p2 daqui só recebe o estado pela rede)
+	p2.inp.x = -g_inp.x if p2.mix_t > 0.0 else g_inp.x
+	p2.inp.down = g_inp.down; p2.inp.up = g_inp.up; p2.inp.block = g_inp.block
+	_update_buttons(p2, touch)
 	var pr := [g_inp.jump, g_inp.punch, g_inp.punch_h, g_inp.kick, g_inp.kick_h, g_inp.special, g_inp.super_, g_inp.block_pressed, g_inp.transform]
 	for k in 9:
 		if pr[k]: g_counts[k] += 1
@@ -490,12 +496,17 @@ func _read_from(f: Fighter, tc: TouchControls) -> void:
 	i.special = tc.was_pressed("sp")
 	i.super_ = tc.was_pressed("ult")
 	i.transform = tc.was_pressed("tr")
+	_update_buttons(f, tc)
+
+
+func _update_buttons(f: Fighter, tc: TouchControls) -> void:
 	tc.furia_ready = f.energy >= Fighter.MAX_EN
 	# cada botão mostra o nome do golpe deste lutador; o SP mostra, ao vivo, o especial que vai sair
 	# com a direção que está sendo apertada (nada / frente / trás / baixo / DEF)
 	if tc.moves_for != f.char_id + str(f.transformed):
 		tc.moves_for = f.char_id + str(f.transformed)
 		tc.moves = f.button_names()
+		tc.queue_redraw()
 	var spn := f.preview_special()
 	if String(tc.moves.get("sp", "")) != spn:
 		tc.moves["sp"] = spn

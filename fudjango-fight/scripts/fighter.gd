@@ -324,7 +324,7 @@ func net_pack() -> Array:
 	var tim := [float(cur_atk.get("startup", 0.1)), float(cur_atk.get("active", 0.1)), float(cur_atk.get("recovery", 0.1))] if not cur_atk.is_empty() else [0.1, 0.1, 0.1]
 	return [pos.x, pos.y, vel.x, vel.y, facing, hp, energy, state, state_t, cur_name, String(cur_atk.get("kind", "")),
 		tim, stun_t, dodge_z, spin_angle, cinematic, super_step, flash_t, ko, running, jump_dir, low_guard,
-		last_hit_y, last_hit_kind, hypno_t, combo_taken, invuln, transformed, tr_t, def_t, def_type, supreme]
+		last_hit_y, last_hit_kind, hypno_t, combo_taken, invuln, transformed, tr_t, def_t, def_type, supreme, mix_t]
 
 
 func net_apply(a: Array) -> void:
@@ -356,6 +356,8 @@ func net_apply(a: Array) -> void:
 			supreme = bool(a[31])
 			if transformed:
 				model.set_power_mode(true, kit.get("tr2", {}) if supreme else kit.get("tr", {}))
+		if a.size() > 32:
+			mix_t = float(a[32])   # Mixagem Corporal: aparece também para quem entrou na sala
 
 
 func net_visual(dt: float) -> void:
@@ -498,7 +500,6 @@ func _ground_control(_dt: float) -> void:
 		combo_done = ["punch"]
 		if inp.down: _start_attack("cp")
 		elif dir_rel() > 0 and _close(): _start_attack("el")   # colado no adversário: cotovelada
-		elif dir_rel() > 0 and not running: _start_attack("hp")
 		else: _start_attack("p1")
 		return
 	if buffer == "kick":
@@ -506,7 +507,6 @@ func _ground_control(_dt: float) -> void:
 		combo_done = ["kick"]
 		if inp.down: _start_attack("lk")
 		elif dir_rel() > 0 and _close(): _start_attack("kn")   # colado no adversário: joelhada
-		elif dir_rel() > 0 and not running: _start_attack("k2")
 		else: _start_attack("k1")
 		return
 	if buffer == "punch_h":

@@ -344,8 +344,11 @@ func _draw() -> void:
 		var fs := int(r * (0.62 if String(d.label).length() == 1 else 0.44))
 		if n == "pause": fs = int(r * 0.6)
 		var txt: String = d.label
-		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
 		var ty := fs * 0.2 if d.sub != "" else fs * 0.35
+		if n in ["a", "b", "x", "y"]:
+			# a letra sobe e diminui um pouco para o nome do golpe ficar grande
+			fs = int(r * 0.5); ty = -r * 0.36
+		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
 		draw_string_outline(font, b.pos + Vector2(-tw * 0.5, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.7))
 		draw_string(font, b.pos + Vector2(-tw * 0.5, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 		var sub: String = String(moves.get(n, d.sub))
@@ -353,30 +356,46 @@ func _draw() -> void:
 			_draw_sub(sub, b.pos, r, n in ["sp", "ult", "tr"])
 
 
-## Nome do golpe embaixo da letra; nos botões de poder (SP, ULT, TRF) o nome vai numa etiqueta
-## logo abaixo do botão, em até duas linhas, para ler mesmo quando é comprido.
+## Nome do golpe. Nos botões A, B, X e Y ele ocupa a maior parte do círculo, em até 3 linhas, na maior
+## letra que couber; nos botões de poder (SP, ULT, TRF) vai numa etiqueta logo abaixo do botão.
+const SUB_MAX := 0.36       # tamanho máximo da letra do nome (× raio do botão)
+const SUB_W := 1.9          # largura máxima do nome (× raio)
+const SUB_OUT := 0.31       # letra das etiquetas de fora (× raio)
+
+
+## Melhor quebra de linhas: [linhas, tamanho da letra].
+func fit_name(sub: String, r: float, outside: bool) -> Array:
+	var maxw := r * (2.6 if outside else SUB_W)
+	var top := int(r * (SUB_OUT if outside else SUB_MAX))
+	var words := sub.split(" ", false)
+	var best: Array = [[sub], 1]
+	var cortes := maxi(words.size() - 1, 0)
+	for mask in (1 << mini(cortes, 6)):
+		var lines := [String(words[0])]
+		for k in range(1, words.size()):
+			if mask & (1 << (k - 1)): lines.append(String(words[k]))
+			else: lines[-1] += " " + words[k]
+		if lines.size() > (2 if outside else 3): continue
+		var widest := 1.0
+		for l in lines:
+			widest = maxf(widest, font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x)
+		var fs := mini(top, int(100.0 * maxw / widest))
+		if not outside and lines.size() == 3: fs = mini(fs, int(r * 0.31))   # três linhas ainda cabem no círculo
+		if fs > int(best[1]) or (fs == int(best[1]) and lines.size() < best[0].size()):
+			best = [lines, fs]
+	return best
+
+
 func _draw_sub(sub: String, c: Vector2, r: float, outside: bool) -> void:
-	var maxw := r * (2.6 if outside else 1.75)
-	var fs2 := int(r * (0.27 if outside else 0.22))
-	var lines: Array = [sub]
-	if font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x > maxw:
-		# quebra em duas linhas no espaço mais perto do meio
-		var mid := sub.length() / 2
-		var best := -1
-		for i in sub.length():
-			if sub[i] == " " and (best < 0 or absi(i - mid) < absi(best - mid)):
-				best = i
-		if best > 0:
-			lines = [sub.substr(0, best), sub.substr(best + 1)]
-	var widest := 0.0
-	for l in lines:
-		widest = maxf(widest, font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x)
-	if widest > maxw:
-		fs2 = maxi(int(fs2 * maxw / widest), int(r * 0.15))
-	var y0 := c.y + (r * 1.0 + fs2 * 0.95 if outside else r * 0.52 - (lines.size() - 1) * fs2 * 0.5)
+	var fit := fit_name(sub, r, outside)
+	var lines: Array = fit[0]
+	var fs2: int = fit[1]
+	var y0 := c.y + r + fs2 * 0.95
+	if not outside:
+		y0 = c.y + r * 0.27 - (lines.size() - 1) * fs2 * 0.46 + fs2 * 0.35
 	for k in lines.size():
 		var l: String = lines[k]
 		var tw := font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x
-		var p := Vector2(c.x - tw * 0.5, y0 + k * fs2 * 1.0)
-		draw_string_outline(font, p, l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, 4, Color(0, 0, 0, 0.8))
-		draw_string(font, p, l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color(1, 1, 0.85) if outside else Color(1, 1, 1, 0.9))
+		var p := Vector2(c.x - tw * 0.5, y0 + k * fs2 * 0.95)
+		draw_string_outline(font, p, l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, 5, Color(0, 0, 0, 0.9))
+		draw_string(font, p, l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color(1, 1, 0.85) if outside else Color.WHITE)

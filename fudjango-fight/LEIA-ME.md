@@ -10,6 +10,14 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.9.9 — Etapa 2: controles e rede
+
+- **Botões fiéis ao nome**: A e X soltam sempre o golpe que mostram, também andando para a frente. Colado no adversário, → + A é a cotovelada e → + X a joelhada, como antes.
+- **Letras maiores** nos nomes dos golpes dentro de A, B, X e Y (`TouchControls.fit_name`: até 3 linhas, na maior letra que couber).
+- **Jogo em 2 celulares**: a Mixagem Corporal da Milly inverte os lados também de quem entrou na sala e aparece nos dois celulares; quem entrou vê os nomes dos golpes nos botões. O protocolo da rede mudou (PROTO 3): os dois celulares precisam da mesma versão.
+- Teste: `godot --headless --path . --fixed-fps 60 tools/testes/_etapa2.tscn` (27 lutadores).
+- Versão anterior guardada na branch `backup-fudjango-5.9.8`.
+
 ## Versão 5.9.8 — Etapa 1: combate justo
 
 - **Golpe sem saída**: repetir o mesmo golpe na mesma sequência segura cada vez menos o adversário (STALE_MUL) e empurra mais; no máximo 12 acertos seguidos (COMBO_MAX), depois ele cai. Os combos exclusivos não perdem força.

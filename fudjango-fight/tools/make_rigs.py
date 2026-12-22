@@ -165,17 +165,21 @@ OVERRIDE = {
            "attach": {"bfa": [(0.15, 0.0, 0.40, 0.135), (0.11, 0.27, 0.215, 0.37)], "hips": [(0.24, 0.38, 0.36, 0.60), (0.60, 0.44, 0.71, 0.60)]}},
     "ratoneon": {"joints": {'fsh': (0.731, 0.314), 'fel': (0.846, 0.479), 'fhand': (0.923, 0.622), 'bsh': (0.327, 0.314), 'bel': (0.231, 0.465), 'bhand': (0.188, 0.615), 'fhip': (0.635, 0.602), 'fknee': (0.76, 0.779), 'fankle': (0.76, 0.943), 'bhip': (0.452, 0.602), 'bknee': (0.433, 0.779), 'bankle': (0.427, 0.943)}},
     # elenco novo (dez/2026): desenhos aprovados de corpo inteiro, de frente
-    # Gaston mais forte (tools/corpo_forte.py: ID=gaston LARG=1.14; rosto intacto; juntas convertidas)
+    # Gaston com o corpo do pôster e os dois braços soltos ao lado, punhos fechados (dez/2026):
+    # o punho é o do desenho do chute no pôster; o braço de trás é o da frente espelhado
     "gaston": {"neck": 0.15, "shoulder": 0.20, "hip": 0.50,
-               "joints": {"fsh": (0.776, 0.22), "fel": (0.855, 0.45), "fhand": (0.836, 0.58),
-                          "bsh": (0.209, 0.21), "bel": (0.118, 0.35), "bhand": (0.384, 0.21),
-                          "fhip": (0.609, 0.52), "fknee": (0.672, 0.72), "fankle": (0.724, 0.92),
-                          "bhip": (0.374, 0.52), "bknee": (0.285, 0.72), "bankle": (0.207, 0.92)},
+               "joints": {"fsh": (0.719, 0.22), "fel": (0.819, 0.416), "fhand": (0.912, 0.543),
+                          "bsh": (0.301, 0.217), "bel": (0.2, 0.413), "bhand": (0.108, 0.54),
+                          "fhip": (0.594, 0.52), "fknee": (0.656, 0.72), "fankle": (0.703, 0.92),
+                          "bhip": (0.391, 0.52), "bknee": (0.304, 0.72), "bankle": (0.234, 0.92)},
                "arm_polys": {
-                   "bua": [(17.9, 18), (26.8, 18), (26.5, 22), (22.6, 26), (16.7, 30), (12.8, 34), (9.8, 35), (7.9, 31), (9.8, 24), (13.0, 20)],
-                   "bfa": [(29.3, 14), (32.8, 14), (32.5, 19), (39.0, 19), (42.3, 21), (51.1, 22), (51.1, 24), (44.2, 25), (36.4, 27), (31.5, 30), (24.6, 33), (18.7, 37), (12.8, 38), (9.8, 34), (14.7, 30), (20.6, 26), (25.6, 22), (28.2, 17)],
-                   "fua": [(71.5, 18), (77.7, 19), (85.5, 23), (89.4, 31), (92.4, 38), (94.3, 45), (83.5, 46), (79.6, 42), (77.6, 36), (76.6, 31), (74.7, 25)],
-                   "ffa": [(79.6, 44), (94.3, 44), (94.3, 50), (92.2, 56), (92.2, 62), (85.3, 64), (81.0, 62), (78.4, 58), (79.0, 52)]}},
+                   "fua": [(68.1, 18.2), (72.9, 18.9), (78.3, 22.7), (82.8, 30.5), (86.3, 37.4), (89.1, 44.3), (80.7, 45.7), (76.1, 41.9), (72.7, 38.0), (71.5, 33.6), (72.7, 31.0), (70.1, 25.1)],
+                   "bua": [(33.9, 17.9), (29.0, 18.6), (23.7, 22.4), (19.2, 30.2), (15.6, 37.1), (12.9, 44.0), (21.3, 45.4), (25.9, 41.6), (29.3, 37.7), (30.4, 33.3), (29.3, 30.7), (31.9, 24.8)],
+                   "ffa": [(77.1, 43.3), (88.8, 42.8), (92.3, 49.2), (100.6, 51.8), (101.9, 59.8), (96.0, 61.6), (83.3, 61.1), (81.2, 55.7), (81.9, 50.7)],
+                   "bfa": [(24.8, 43.0), (13.1, 42.5), (9.7, 48.9), (1.4, 51.5), (0.0, 59.5), (6.0, 61.3), (18.6, 60.8), (20.7, 55.4), (20.0, 50.4)]},
+               "ombro_cap": 0.05, "sem_sec": True,
+               # a camiseta continua por baixo dos braços
+               "corpo_sob_braco": [(29.7, 18), (46.1, 16.5), (53.1, 22), (45.3, 28), (36.7, 34), (34.4, 39), (31.6, 34.5), (28.9, 28.5), (29.3, 21)]},
     # Kelvin musculoso (tools/corpo_forte.py: ID=kelvin LARG=1.18 CX=0.5 Y0=0.6 Y1=0.7; rosto intacto; juntas convertidas)
     "kelvin": {"neck": 0.14, "shoulder": 0.19, "hip": 0.50,
                "joints": {"fsh": (0.800, 0.245), "fel": (0.874, 0.44), "fhand": (0.855, 0.57),
@@ -571,6 +575,9 @@ def rig(id_, face):
             k2 = max(3, int(h * 0.02)) | 1
             core = cv2.morphologyEx(own["body"].astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k2, k2))) > 0
             reach = h * 0.06
+    if "corpo_sob_braco" in o:
+        core = core | (poly_mask(o["corpo_sob_braco"], W, H) & a)
+        reach = h * 0.12
     # o corpo também tem preenchimento por baixo do alto das coxas (não abre buraco na virilha)
     yy_, xx_ = np.mgrid[0:H, 0:W]
     legtop = (own["fleg"] | own["bleg"]) & (yy_ < hip_y + h * 0.08) & ~rabo

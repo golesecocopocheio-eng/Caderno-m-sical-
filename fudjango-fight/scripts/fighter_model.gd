@@ -1159,6 +1159,13 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			if f.char_id in Fighter.CLAW_USERS and n in ["p1", "p2", "hp", "jp"]:
 				_claw_targets(g, n, ph, a, ap, wind, hs)
 				return g
+			if mset.get("soco_reto", false) and n in ["p1", "p2", "hp"]:
+				# soco reto (POSTURA "soco_reto"): o braço da frente estica na horizontal e volta; o tronco
+				# quase não inclina. O soco forte avança mais o corpo.
+				var fv := 1.0 if n == "hp" else 0.6
+				g.fpunch = ap; g.lean = 6.0 * fv * a; g.hip = 6.0 * fv * a; g.hx = 0.08 * fv * a * hs
+				g.fpang = g.lean   # desfaz a inclinação do tronco: o braço fica paralelo ao chão
+				return g
 			match String(f.cur_atk.get("anim", "")):
 				"grab":
 					# agarrão: abre os dois braços, avança o tronco, fecha e puxa
@@ -1208,6 +1215,8 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 				"k2":  # chute alto: giro do quadril, braços equilibram
 					g.kick = ap; g.kang = 118.0; g.lean = -20.0 * ap + 8.0 * wind; g.hip = -14.0 * ap
 					g.fhx = -0.1 * hs * ap; g.bhx = 0.12 * hs * ap; g.bhy = 0.12 * hs * ap; g.hy = -0.03 * hs * ap
+					if mset.get("soco_reto", false):
+						g.fhx = 0.0; g.bhx = 0.0; g.bhy = 0.0   # chute sem erguer as mãos
 				"lk":  # rasteira de frente (estilo Street Fighter): agacha fundo, perna esticada rente ao chão
 					g.kick = ap; g.kang = 84.0; g.lean = 26.0 * ap; g.hy = -0.24 * hs; g.guard = 0.35
 					g.bhy = -0.16 * hs * ap; g.bhx = -0.04 * hs * ap; g.tuck = 0.0

@@ -10,6 +10,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.9.6 — Gaston reto, com os braços soltos
+
+- **Gaston**: corpo nas proporções do pôster (sem o alargamento), postura reta e os dois braços para baixo, com punhos fechados (o punho é o do desenho do chute no pôster). Sem "hang loose" no boneco; na defesa e nos chutes a mão não sobe. Capa, rosto e máscara iguais.
+- **Soco reto** (POSTURA "soco_reto"): o braço estica na horizontal e volta, com o tronco quase sem inclinar. Só o Gaston usa.
+- Ombro de trás inteiro e pé da frente recuperado do pôster.
+- Não rodar `tools/corpo_forte.py` no Gaston: o desenho novo já é o definitivo.
+
 ## Versão 5.9.5 — Capoeira do Evilásio
 
 - **Super do Evilásio** agora é a **Roda de Capoeira do Rei**: ginga na entrada e, a cada pancada, um golpe de capoeira (meia-lua de frente, armada com giro, martelo, queixada) até fechar com a meia-lua de compasso, com a mão no chão.

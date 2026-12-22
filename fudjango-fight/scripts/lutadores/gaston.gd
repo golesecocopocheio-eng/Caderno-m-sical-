@@ -34,8 +34,9 @@ const ESTILO := "imprevisivel"
 ## Pizza Faminta: pizza gigante girando em direção ao adversário
 const PODER := {"shape": "img:pizza", "color": Color(1.0, 0.7, 0.2), "motion": "straight"}
 
-## "descanso": o braço desenhado num gesto (hang loose / pincel esticado) fica em posição natural parado
-const POSTURA := {"stance": 0.05, "lean": 5.0, "guard": 0.45, "bounce": 0.8, "swag": 0.6, "v": "hop_punch", "d": "head_shake", "descanso": {"b": [0.12, -0.9]}}
+## corpo reto, braços sempre para baixo ao lado do corpo (também na defesa); só saem no soco, que estica
+## reto para a frente ("soco_reto") e volta
+const POSTURA := {"stance": 0.004, "lean": 0.0, "guard": 0.0, "base": 1.0, "bounce": 0.6, "swag": 0.2, "v": "hop_punch", "d": "head_shake", "guarda": {"f": [0.297, -0.975], "b": [-0.297, -0.975]}, "alcance": 1.03, "soco_reto": true}
 
 const KIT := {
 	"n": [

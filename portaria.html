@@ -135,6 +135,7 @@ body.vmode main>*:not(#vendApp):not(.sheet){display:none!important}
       <div class="row" style="gap:6px;margin-top:8px;align-items:center"><span>R$</span><input id="ruaValor" inputmode="decimal" placeholder="0,00" style="flex:1;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx)"></div>
       <div class="row" style="gap:6px;margin-top:8px;align-items:center"><span>Pessoas</span><input id="ruaQtd" inputmode="numeric" value="1" style="width:80px;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx);text-align:center"><small class="sub">valor acima é por pessoa</small></div>
       <div id="ruaPgs" class="row" style="gap:6px;margin-top:8px"></div>
+      <div id="ruaPix"></div>
       <select id="ruaVid" hidden style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;font-size:15px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx)"></select>
       <input id="ruaVend" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Quem vendeu (opcional)" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;font-size:15px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx)">
       <div class="row" style="margin-top:8px"><button class="btn" id="ruaSalvar" style="margin-top:0">✅ Salvar venda</button><button class="btn" id="ruaCancela" style="margin-top:0;background:var(--bd);color:var(--tx)">Cancelar</button></div>
@@ -261,9 +262,9 @@ const semAcN=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").to
 function filtraCla(){const i=document.getElementById("claBusca");const q=i&&!document.getElementById("claTop").hidden?semAcN(i.value.trim()):"";document.querySelectorAll("#claLista [data-busca]").forEach(b=>{b.style.display=!q||b.dataset.busca.includes(q)?"":"none"})}
 window.addEventListener("online",()=>render());window.addEventListener("offline",()=>render());
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="chTxt"){e.preventDefault();const b=document.querySelector('[data-va="envia"]');if(b)b.click()}});
-document.addEventListener("input",e=>{if(e.target&&e.target.id==="claBusca")filtraCla()});
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="claBusca")filtraCla();if(e.target&&(e.target.id==="ruaValor"||e.target.id==="ruaQtd"))ruaPixDesenhar();if(e.target&&e.target.id==="vVal"&&vs&&vs.pg==="pix"){clearTimeout(window.__vvT);window.__vvT=setTimeout(()=>{const el=$("#vVal"),pos=el.selectionStart;vs.nome=$("#vNome").value;vs.valor=cent(el.value)/100;renderVenda();const n=$("#vVal");n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}},500)}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="claNome"){e.preventDefault();const b=document.getElementById("claAdd");if(b)b.click()}});
-let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro",pul=[],pulAbre="",chat=[],chatConv=null,vs=null;
+let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro",pul=[],pulAbre="",chat=[],chatConv=null,vs=null,pixContas=[],pixConta="";
 const rQ=v=>Math.max(1,parseInt(v&&v.qtd,10)||1),rCheg=v=>ents.filter(e=>e.rua===v.id).length,rFalta=v=>v.ok?0:Math.max(0,rQ(v)-rCheg(v));
 const pulPend=id=>rua.filter(x=>x.vid===id&&x.pb===false).reduce((a,x)=>a+rQ(x),0);
 const pulVend=v=>(+v.vend||0)+pulPend(v.id);
@@ -297,7 +298,7 @@ function render(){
     $("#ruaNova").hidden=!db;$("#ruaForm").hidden=!ruaForm;
     $("#ruaResumo").innerHTML=rua.length||hoje.length?`Faltam chegar: <b>${pend.reduce((a,v)=>a+rFalta(v),0)}</b> · ${brl(pend.reduce((t,v)=>t+(Number(v.valor)||0)*rFalta(v),0))} &nbsp;|&nbsp; Já entraram hoje: <b>${hoje.length}</b> · ${brl(soma(hoje))}`:(owner?"Ingresso vendido na rua: cadastre aqui. Quando a pessoa chegar, a portaria só confirma e entra no lançamento do dia.":"Nenhuma venda na rua.");
     if(ruaForm){$("#ruaCats").innerHTML=[["turista","Turista"],["morador","Morador"]].map(([k,n])=>`<button data-ruacat="${k}" class="btn" style="width:auto;margin:0;padding:8px 12px;${ruaCat===k?"":"background:var(--bd);color:var(--tx)"}">${n}</button>`).join("");
-      $("#ruaPgs").innerHTML=PGS.filter(x=>x[0]!=="cortesia").map(([k,n])=>`<button data-ruapg="${k}" class="btn" style="width:auto;margin:0;padding:8px 12px;${ruaPg===k?"":"background:var(--bd);color:var(--tx)"}">${PGI[k]} ${n}</button>`).join("")}
+      $("#ruaPgs").innerHTML=PGS.filter(x=>x[0]!=="cortesia").map(([k,n])=>`<button data-ruapg="${k}" class="btn" style="width:auto;margin:0;padding:8px 12px;${ruaPg===k?"":"background:var(--bd);color:var(--tx)"}">${PGI[k]} ${n}</button>`).join("");ruaPixDesenhar()}
     {// 🎟️ pulseiras com os vendedores: entregues − vendidas − devolvidas = saldo (baixa sozinha a cada venda na rua)
       const sel=$("#ruaVid");sel.hidden=!pul.length;$("#ruaVend").hidden=!!pul.length;
       if(ruaForm&&pul.length){const atual=sel.value;sel.innerHTML=`<option value="">Quem vendeu? (sem pulseira de vendedor)</option>`+pul.map(v=>`<option value="${v.id}">${escN(v.nome)} · ${pulSaldo(v)} na mão</option>`).join("");if(pul.some(v=>v.id===atual))sel.value=atual}
@@ -412,6 +413,7 @@ function renderVenda(){const sh=$("#vSheet");if(!vs){sh.hidden=true;return}const
    <div class="vFld"><label>Pagamento</label><div class="vPay"><button data-vpg="dinheiro" class="${vs.pg==="dinheiro"?"on":""}">${IC.cash}Dinheiro</button><button data-vpg="pix" class="${vs.pg==="pix"?"on":""}">${IC.pix}Pix</button><button data-vpg="cartao" class="${vs.pg==="cartao"?"on":""}">${IC.card}Cartão</button></div></div>
    <div class="vFld"><label for="vVal">Valor por pessoa (R$)</label><input class="vInp" id="vVal" inputmode="decimal" value="${vs.valor?String(vs.valor).replace(".",","):""}" placeholder="0,00"></div>
    <div class="vTot">${vs.qtd>1?`<div><span>${vs.qtd} × ${brl(Number(vs.valor)||0)}</span><span>${brl(tot)}</span></div>`:""}<div class="g"><span>Total</span><span id="vTotal">${brl(tot)}</span></div></div>
+   ${vs.pg==="pix"?pixBloco(tot):""}
    <div class="vRs"><span>Depois desta venda</span><b>${Math.max(0,sd-vs.qtd)} pulseiras na mão</b></div>
    <div class="msg" id="vMsg" style="color:#dc2626;margin-top:8px"></div></div>
    <div class="shFt"><button class="vaCta" data-va="confirma" ${vs.qtd>sd?"disabled style=\"opacity:.5\"":""}>Confirmar venda</button></div>`;
@@ -439,9 +441,11 @@ async function vendClick(t){
     const ok=await chatEnviar({tipo:"sinal",sinal:k,txt:k==="repor"||k==="acabando"?"restam "+(v?pulSaldo(v):"?"):""});if(ok)$("#status").textContent="✅ Aviso enviado ao dono: "+(SIN[k]||[k])[0];render();return true}
   if(t.dataset.sgok){const m=chat.find(x=>x.id===t.dataset.sgok);if(m){m.lido=true;db.collection("chat").doc(m.id).update({lido:true}).catch(()=>{})}render();return true}
   if(t.dataset.sgent){const m=chat.find(x=>x.id===t.dataset.sgid);if(m){m.lido=true;db.collection("chat").doc(m.id).update({lido:true}).catch(()=>{})}pulAbre="ent|"+t.dataset.sgent;render();setTimeout(()=>{const b=$("#pulBox");if(b)b.scrollIntoView({behavior:"smooth",block:"center"});const i=$("#pulQtd");if(i)i.focus()},60);return true}
+  if(t.dataset.pixc){pixConta=t.dataset.pixc;if(vs){vs.nome=$("#vNome").value;vs.valor=cent($("#vVal").value)/100;renderVenda()}ruaPixDesenhar();return true}
+  if(t.dataset.pixcopia){const x=t.dataset.pixcopia;try{await navigator.clipboard.writeText(x);t.textContent="✅ Copiado"}catch(e){prompt("Copie o Pix:",x)}return true}
   if(t.dataset.vcat){vs.nome=$("#vNome").value;vs.cat=t.dataset.vcat;const pr=preco(vs.cat);if(pr)vs.valor=pr;renderVenda();return true}
   if(t.dataset.vq){vs.nome=$("#vNome").value;vs.valor=cent($("#vVal").value)/100;vs.qtd=Math.max(1,Math.min(50,vs.qtd+(+t.dataset.vq)));renderVenda();return true}
-  if(t.dataset.vpg){vs.nome=$("#vNome").value;vs.valor=cent($("#vVal").value)/100;vs.pg=t.dataset.vpg;renderVenda();return true}
+  if(t.dataset.vpg){vs.nome=$("#vNome").value;vs.valor=cent($("#vVal").value)/100;vs.pg=t.dataset.vpg;renderVenda();if(vs.pg==="pix")setTimeout(()=>{const q=document.querySelector("#vSheet .pixQr")||document.querySelector("#vSheet [data-pixc]");if(q)q.scrollIntoView({behavior:"smooth",block:"center"})},80);return true}
   if(!va)return false;
   if(va==="nova"){vs={nome:"",cat:"turista",qtd:1,pg:"dinheiro",valor:preco("turista")||0};renderVenda();setTimeout(()=>{const i=$("#vNome");if(i)i.focus()},60);return true}
   if(va==="fecha"){vs=null;renderVenda();return true}
@@ -456,6 +460,27 @@ async function vendClick(t){
   if(va==="envia"){const i=$("#chTxt"),x=(i.value||"").trim();if(!x)return true;const conv=owner?chatConv:me,ms=chat.filter(m=>m.conv===conv),vn=(ms.find(m=>m.quem==="vend")||{}).vnome||"";
     i.value="";const ok=await chatEnviar({txt:x,conv,vnome:vn});if(!ok)i.value=x;return true}
   return false}
+
+/* ===== ⚡ Pix na venda da rua: QR Code com o valor, na mesma conta do Cardápio → 💳 Receber ===== */
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
+const tlv=(id,v)=>id+String(v.length).padStart(2,"0")+v,semAc=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ]/g,"").trim();
+function pixCodigo(conta,valor){const chave=String(conta.chave||"").trim();if(!chave)return"";
+  const nome=(semAc(conta.nome)||"BAR").toUpperCase().slice(0,25),cid=(semAc(conta.cidade)||"BRASIL").toUpperCase().slice(0,15);
+  let p=tlv("00","01")+tlv("26",tlv("00","br.gov.bcb.pix")+tlv("01",chave))+tlv("52","0000")+tlv("53","986");if(valor>0)p+=tlv("54",valor.toFixed(2));
+  p+=tlv("58","BR")+tlv("59",nome)+tlv("60",cid)+tlv("62",tlv("05","***"))+"6304";return p+crc16(p)}
+function pixBloco(total){
+  if(!pixContas.length)return `<div class="msg" style="text-align:left;color:#b45309;font-weight:600">⚡ Sem chave Pix cadastrada. ${owner?"Cadastre em <b>Cardápio → 💳 Receber → Contas (Pix)</b>.":"Peça ao dono para cadastrar a chave Pix."} A venda pode ser salva assim mesmo.</div>`;
+  const c=pixContas.find(x=>x.id===pixConta)||pixContas.find(x=>/mercado/i.test(x.n||""))||pixContas[0];
+  if(!(total>0))return `<div class="sub" style="text-align:center">Digite o valor para aparecer o QR Code do Pix.</div>`;
+  const cod=pixCodigo(c,total);let img="";try{const q=qrcode(0,"M");q.addData(cod);q.make();img=q.createImgTag(5,10)}catch(e){img="(não consegui gerar o QR)"}
+  return `<div style="text-align:center;margin-top:12px;background:#fff;border:1px solid var(--bd);border-radius:16px;padding:12px;color:#111">
+    ${pixContas.length>1?`<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px">${pixContas.map(x=>`<button data-pixc="${escN(x.id)}" style="border:1.5px solid ${x.id===c.id?"#7c3aed":"#ddd"};background:${x.id===c.id?"#7c3aed1a":"#fff"};color:#111;border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px">${escN(x.n||"Conta")}</button>`).join("")}</div>`:""}
+    <div class="pixQr" style="display:inline-block">${img}</div>
+    <div style="font-size:14px;margin-top:6px">⚡ Pix de <b>${brl(total)}</b> para <b>${escN(c.n||"conta")}</b></div>
+    <div style="font-size:12.5px;color:#555;margin-top:2px">O cliente lê o QR no app do banco e paga. Veja se caiu e depois confirme a venda.</div>
+    <button data-pixcopia="${escN(cod)}" style="margin-top:8px;border:1px solid #ddd;background:#f5f5f5;color:#111;border-radius:10px;padding:8px 12px;font-weight:700">📋 Copiar Pix copia e cola</button></div>`}
+function ruaPixDesenhar(){const b=$("#ruaPix");if(!b)return;if(!ruaForm||ruaPg!=="pix"){b.innerHTML="";return}
+  const v=cent($("#ruaValor").value)/100,q=Math.max(1,Math.min(50,parseInt($("#ruaQtd").value,10)||1));b.innerHTML=pixBloco(v*q)}
 async function salvarRua(o,erro){if(!db)return false;
   const n=(o.nome||"").trim().replace(/\s+/g," ").slice(0,30),v=Number(o.valor)||0,q=Math.max(1,Math.min(50,parseInt(o.qtd,10)||1));
   if(!n){erro("Digite o nome de quem comprou.");return false}if(!(v>0)){erro("Digite o valor.");return false}
@@ -680,7 +705,7 @@ document.addEventListener("click",async ev=>{
   // ---------- 🔴 AO VIVO que não cai ----------
   // Se a ligação cair (internet oscilando, app em segundo plano), religa sozinho e tenta de novo
   // em alguns segundos. Ao voltar para o app ou a internet voltar, religa na hora.
-  let unsubCfg=null,unsubAc=null,unsubCla=null,unsubRua=null,unsubPul=null,unsubChat=null,tentativa=0,religaT=null,tudoNegado=false,ultimoAoVivo=0;
+  let unsubCfg=null,unsubAc=null,unsubCla=null,unsubRua=null,unsubPul=null,unsubChat=null,unsubPix=null,tentativa=0,religaT=null,tudoNegado=false,ultimoAoVivo=0;
   const aoVivo=()=>{tentativa=0;ultimoAoVivo=Date.now();clearTimeout(timer);$("#status").textContent=NUVEM_BAR?"● Ao vivo · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"📱 Salvo neste celular"};
   const falhou=e=>{
     // equipe com "vê tudo" ligado mas o Firebase ainda não deixa (regras não publicadas): volta a ver só o que lançou
@@ -705,6 +730,7 @@ document.addEventListener("click",async ev=>{
       render()},falhou);
     if(unsubRua)unsubRua();unsubRua=db.doc("config/rua").onSnapshot(s=>{rua=(s.exists&&Array.isArray(s.data().vendas))?s.data().vendas:[];render()},e=>{});
     if(unsubPul)unsubPul();unsubPul=db.doc("config/pulseiras").onSnapshot(s=>{pul=(s.exists&&Array.isArray(s.data().vend))?s.data().vend:[];render()},e=>{});
+    if(unsubPix)unsubPix();unsubPix=db.docDe?db.docDe("cardapio","config/pagamento").onSnapshot(s=>{pixContas=((s.exists&&s.data().contas)||[]).filter(c=>c&&String(c.chave||"").trim());if(vs)renderVenda();ruaPixDesenhar()},e=>{}):null;
     if(unsubChat)unsubChat();const cq=owner?db.collection("chat"):db.collection("chat").where("conv","==",me||"-");
     unsubChat=cq.onSnapshot(s=>{chat=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>Date.now()-(m.t||0)<7*864e5);render();if(chatConv!==null)renderChat()},e=>{});
     if(unsubCla)unsubCla();unsubCla=db.doc("config/cla").onSnapshot(s=>{cla=(s.exists&&Array.isArray(s.data().nomes))?s.data().nomes:[];render()},e=>{});

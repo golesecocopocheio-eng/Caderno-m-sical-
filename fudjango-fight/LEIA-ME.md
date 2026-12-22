@@ -10,6 +10,16 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.9.8 — Etapa 1: combate justo
+
+- **Golpe sem saída**: repetir o mesmo golpe na mesma sequência segura cada vez menos o adversário (STALE_MUL) e empurra mais; no máximo 12 acertos seguidos (COMBO_MAX), depois ele cai. Os combos exclusivos não perdem força.
+- **ULT e SP** só interrompem um golpe se o poder puder sair (energia e tempo de espera): `Fighter.can_pay`.
+- **Defesa andando**: DEF andando defende na hora. A esquiva continua com DEF e direção apertadas juntas (até 0,15 s de diferença).
+- **Alcance**: o "reach" de cada golpe do kit agora vale na área de impacto (`Fighter.reach_bonus`), para mais ou para menos.
+- **Pulo** apertado durante um golpe fica guardado e sai quando o golpe termina; apertar outro golpe depois cancela.
+- Teste: `godot --headless --path . --fixed-fps 60 tools/testes/_etapa1.tscn` (27 lutadores).
+- Versão anterior guardada nas branches `backup-fudjango-5.9.7` (código) e `backup-fudjango-apk-5.9.7` (jogos prontos).
+
 ## Versão 5.9.7 — Botões com o nome do golpe, Evilásio capoeirista e supremos por estilo
 
 - **Botões mostram o golpe**: A, B, X e Y mostram o nome do golpe do lutador escolhido; ULT mostra o nome do supremo e TRF o da transformação.
@@ -188,7 +198,7 @@ por isso o APK tem a permissão de rede além da de vibração.
 |---|---|
 | Andar / pular / agachar | Direcional ou botão de pulo |
 | Golpes | A soco, B soco forte, X chute, Y chute forte (cada lutador tem os seus) |
-| Defesa / contra-ataque / esquiva | Segurar DEF / DEF na hora do golpe / DEF + direção |
+| Defesa / contra-ataque / esquiva | Segurar DEF / DEF na hora do golpe / DEF e direção juntas |
 | Especiais | SP parado ou ↓↘→ + SP, → + SP, ← + SP, ↓ + SP |
 | Defesa especial | DEF + SP |
 | Transformação | TRF (metade da barra; no Fudjango, TRF de novo = Supremo) |

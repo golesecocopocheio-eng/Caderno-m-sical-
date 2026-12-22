@@ -148,6 +148,19 @@ const GETUP_T := 0.55
 var burst_cd := 0.0      # espera da explosão em área (não pode repetir sem parar)
 var supreme := false     # 2º nível da transformação (kit "tr2", ex.: Fudjango Supremo)
 const BURST_CD := 4.0
+# ---- proteção contra golpe sem saída: repetir o mesmo golpe na mesma sequência segura cada vez menos
+const STALE_MUL := 0.45      # quanto sobra do atordoamento a cada golpe repetido
+const COMBO_MAX := 12        # sequência máxima: depois disso o adversário cai e pode se levantar
+var combo_log := {}          # golpes já recebidos na sequência atual
+var combo_uid := -1          # último golpe contado (golpes de vários acertos contam uma vez)
+var stale := 0               # quantos golpes repetidos já vieram na sequência atual
+static var _uid := 0
+# ---- pulo e esquiva
+const JUMP_BUF_T := 0.25     # pulo apertado durante um golpe fica guardado e sai assim que o golpe termina
+const DODGE_TAP_T := 0.15    # esquiva: DEF e direção apertados juntos (quem já vinha andando defende)
+var jump_buf := 0.0
+var dir_t := 9.0             # tempo desde que a direção atual foi apertada
+var held_x := 0
 
 
 func setup(id: String) -> void:
@@ -177,6 +190,7 @@ func reset_round(x: float) -> void:
 		model.set_power_mode(false, {})
 	supreme = false
 	tr_t = 0.0; def_t = 0.0; def_cd = 0.0; def_type = ""; speed_mul = base_speed; combo_done = []; burst_cd = 0.0
+	combo_log = {}; combo_uid = -1; stale = 0; jump_buf = 0.0
 	facing = 1 if x < 0 else -1
 	_update_transform()
 
@@ -210,6 +224,10 @@ func step(dt: float) -> void:
 	invuln -= dt
 	dodge_cd -= dt
 	flash_t -= dt
+	dir_t += dt
+	if inp.x != held_x:
+		held_x = inp.x; dir_t = 0.0
+	if state != "attack": jump_buf -= dt
 	if inp.block_pressed:
 		block_press_t = 0.0
 	if state in ["idle", "walk", "block", "jump", "crouch"]:
@@ -417,6 +435,10 @@ func button_names() -> Dictionary:
 
 ## Guarda o botão apertado (também chamado durante a pausa de impacto, para não perder o toque).
 func feed_input() -> void:
+	if inp.jump and state not in ["jump", "prejump"] and on_ground():
+		jump_buf = JUMP_BUF_T
+	elif inp.punch or inp.punch_h or inp.kick or inp.kick_h or inp.special or inp.super_ or inp.transform:
+		jump_buf = 0.0   # vale o último botão apertado
 	if inp.punch: _buffer("punch")
 	elif inp.punch_h: _buffer("punch_h")
 	elif inp.kick: _buffer("kick")
@@ -442,8 +464,8 @@ func _face_opponent() -> void:
 
 func _ground_control(_dt: float) -> void:
 	_face_opponent()
-	# esquiva 3D: DEFESA + direção
-	if inp.block and inp.x != 0 and inp.block_pressed and dodge_cd <= 0:
+	# esquiva 3D: DEFESA e direção apertadas juntas. Quem já vinha andando e aperta DEF defende.
+	if inp.block and inp.x != 0 and block_press_t <= DODGE_TAP_T and dir_t <= DODGE_TAP_T and dodge_cd <= 0:
 		set_state("dodge"); invuln = 0.36; dodge_cd = 0.7
 		Sfx.play("whoosh", 1.3)
 		return
@@ -497,7 +519,8 @@ func _ground_control(_dt: float) -> void:
 		combo_done = ["kick_h"]
 		_start_attack("lk" if inp.down else "k2")
 		return
-	if inp.jump:
+	if inp.jump or jump_buf > 0.0:
+		jump_buf = 0.0
 		running = false
 		set_state("prejump"); jump_dir = inp.x
 		vel.x = 0
@@ -560,6 +583,7 @@ func _start_attack(nm: String, air := false) -> void:
 				cur_atk["sound"] = ATK[pz].get("sound", cur_atk.get("sound", ""))
 				cur_atk["hy"] = ATK[pz].get("hy", cur_atk.get("hy", 1.0))
 	cur_atk.dmg = float(cur_atk.dmg) * _supreme_mul()
+	_tag_attack(nm)
 	# no meio do combo exclusivo o golpe não derruba (senão o combo quebra); só o finalizador derruba
 	var cl := ClanSuperPowerSystem.combo_len(char_id)
 	if cl > 0 and combo_done.size() >= 2 and combo_done.size() < cl and ClanSuperPowerSystem.combo_prefix(char_id, combo_done):
@@ -573,6 +597,13 @@ func _start_attack(nm: String, air := false) -> void:
 	if not air:
 		vel.x = 0.0   # o avanço do golpe vem do root motion (curva própria de cada golpe)
 	Sfx.play("whoosh", 1.2 + randf() * 0.3, 0.6)
+
+
+## Marca o golpe para a contagem de repetição do adversário.
+func _tag_attack(nm: String) -> void:
+	_uid += 1
+	cur_atk["uid"] = _uid
+	cur_atk["mid"] = nm
 
 
 ## root motion: quanto cada golpe avança o corpo (metros), distribuído por uma curva suave
@@ -619,6 +650,7 @@ func _attack_update(dt: float) -> void:
 				# dentro do combo exclusivo o golpe avança um pouco para não perder o contato
 				cur_atk["lunge"] = float(cur_atk.get("lunge", 0.0)) + 0.18
 				cur_atk.reach = float(cur_atk.get("reach", 1.3)) + 0.15
+				cur_atk["combo_ex"] = true   # o combo exclusivo pode repetir golpe
 				if combo_done.size() == ClanSuperPowerSystem.combo_len(char_id):
 					cur_atk.dmg = float(cur_atk.dmg) * ClanSuperPowerSystem.COMBO_BONUS
 					cur_atk["knockdown"] = true
@@ -636,7 +668,8 @@ func _attack_update(dt: float) -> void:
 			_start_attack(nxt, not on_ground())
 			return
 		if buffer == "special" or buffer == "super":
-			if can_cancel_special():
+			# só interrompe o golpe se o poder puder mesmo sair (energia e tempo de espera)
+			if can_cancel_special() and can_pay(buffer):
 				set_state("idle"); _ground_control(0); return
 	if state_t >= act_end + a.recovery:
 		set_state("idle" if on_ground() else "jump")
@@ -644,6 +677,18 @@ func _attack_update(dt: float) -> void:
 
 func can_cancel_special() -> bool:
 	return on_ground()
+
+
+## O poder do botão SP ou ULT pode sair agora?
+func can_pay(b: String) -> bool:
+	if b == "super":
+		return energy >= MAX_EN
+	if inp.block and not kit.is_empty():
+		return def_cd <= 0.0 and energy >= ClanSuperPowerSystem.DEF_COST
+	var kind := ClanSuperPowerSystem.remap_special(char_id, _special_from_motion())
+	if kind == "burst" and burst_cd > 0.0:
+		return false
+	return energy >= ClanSuperPowerSystem.special_cost(char_id, kind, CharDB.SPECIAL_INFO[kind].cost, transformed)
 
 
 func _close() -> bool:
@@ -715,6 +760,14 @@ func touches(p: Vector3, r: float, other: Fighter) -> bool:
 	return false
 
 
+## Quanto o alcance do golpe foi aumentado (+) ou encurtado (-) em relação ao golpe básico, em metros.
+func reach_bonus(a: Dictionary) -> float:
+	var base: Dictionary = SPC.get(String(a.kind), {}) if a.has("kind") else ATK.get(cur_name, {})
+	if not base.has("reach") or not a.has("reach"):
+		return 0.0
+	return float(a.reach) - float(base.reach)
+
+
 func _try_hit(a: Dictionary) -> String:
 	if opponent == null:
 		return "miss"
@@ -729,7 +782,18 @@ func _try_hit(a: Dictionary) -> String:
 		# colado no adversário a ponta da mão/pé pode passar do desenho: o contato dos corpos também vale
 		var dxc := (opponent.pos.x - pos.x) * facing
 		var colado := dxc > -0.2 and dxc < model.body_radius() + opponent.model.body_radius() + 0.25 and absf(opponent.pos.y - pos.y) < 0.9
-		if absf(opponent.dodge_z) > 0.4 or not (touches(lp, r, opponent) or colado):
+		# alcance próprio do golpe: a área de impacto vai além do punho/pé (ou fica antes dele)
+		var extra := reach_bonus(a)
+		if extra < 0.0:
+			lp.x += facing * extra
+		var tocou := touches(lp, r, opponent)
+		var ext := 0.0
+		while not tocou and ext < extra - 0.001:
+			ext = minf(ext + 0.1, extra)
+			tocou = touches(lp + Vector3(facing * ext, 0, 0), r, opponent)
+		lp.x += facing * ext
+		last_hit_pos = lp
+		if absf(opponent.dodge_z) > 0.4 or not (tocou or colado):
 			if OS.has_environment("HITDBG"):
 				var best := 99.0
 				for c in opponent.hurt_capsules(): best = minf(best, _seg_dist2d(lp, c[0], c[1]) - r - float(c[2]))
@@ -840,6 +904,8 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		return "hit"
 	hp -= dmg
 	combo_taken += 1
+	jump_buf = 0.0
+	_count_repeat(a)
 	gain(4)
 	attacker.gain(6)
 	model.set_flash(0.9, Color(1, 0.9, 0.7))
@@ -865,7 +931,7 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		set_state("knockdown"); vel = Vector2(-dirx * 5.5, 7.5)
 	elif a.get("launch", false):
 		set_state("knockdown"); vel = Vector2(dirx * 2.6, 9.5)
-	elif a.get("knockdown", false) or not on_ground():
+	elif a.get("knockdown", false) or not on_ground() or combo_taken >= COMBO_MAX:
 		set_state("knockdown"); vel = Vector2(dirx * 5.0 * float(a.get("kb", 1.0)), 6.0 + 1.5 * (float(a.get("kb", 1.0)) - 1.0))
 	elif a.get("hypno", false):
 		# canto hipnótico: fica tonto, sem atacar nem defender
@@ -890,8 +956,28 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		if int(a.get("hits", 1)) > 1:
 			stun_t = maxf(stun_t, float(a.get("active", 0.2)) + 0.12)   # segura para os próximos acertos
 			vel.x *= 0.3
+	if stale > 0 and state in ["hitstun", "stagger"]:
+		# golpe repetido: segura menos tempo e empurra mais, para dar chance de defender
+		stun_t = maxf(stun_t * pow(STALE_MUL, stale), 0.06)
+		hypno_t = minf(hypno_t, stun_t)
+		if not a.get("pull", false):
+			vel.x = dirx * maxf(absf(vel.x), 2.6)
 	cur_atk = {}
 	return "hit"
+
+
+## Conta os golpes repetidos dentro da mesma sequência (cada golpe conta uma vez, mesmo com vários acertos).
+func _count_repeat(a: Dictionary) -> void:
+	if combo_taken <= 1:
+		combo_log = {}; stale = 0; combo_uid = -1
+	var uid := int(a.get("uid", -1))
+	if uid < 0 or uid == combo_uid:
+		return
+	combo_uid = uid
+	var m := String(a.get("mid", ""))
+	if combo_log.has(m) and not a.get("combo_ex", false):
+		stale += 1
+	combo_log[m] = true
 
 
 ## preso dentro de um poder (o visual da garrafa/coqueteleira/vinil/gelo fica na luta)
@@ -940,6 +1026,7 @@ func _start_special(kind: String) -> void:
 	cur_atk = ClanSuperPowerSystem.mod_special(char_id, kind, cur_atk, transformed)
 	cur_atk.dmg = float(cur_atk.dmg) * _supreme_mul()
 	cur_atk["kind"] = kind
+	_tag_attack(kind)
 	cur_atk["name"] = ClanSuperPowerSystem.special_name(char_id, kind, transformed)
 	if supreme and kind == String(kit.sig.kind):
 		cur_atk["name"] = String(kit.tr2.sp)

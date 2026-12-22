@@ -220,7 +220,7 @@ func _build_training_panel() -> void:
 	for mv in ClanSuperPowerSystem.move_list(cfg.player):
 		v.add_child(UI.label("%s: %s" % [mv[0], mv[1]], 17))
 	v.add_child(UI.label("Contra-ataque: DEFESA no momento do golpe", 17))
-	v.add_child(UI.label("Esquiva: DEFESA + direção", 17))
+	v.add_child(UI.label("Esquiva: DEFESA e direção juntas", 17))
 	var b := UI.button("Boneco: PARADO", 20, 250)
 	b.pressed.connect(func():
 		var modes := ["idle", "block", "attack", "fight"]
@@ -1499,7 +1499,7 @@ func _make_pause() -> Control:
 	var moves := "Combos: A-A-X  |  A-B-Y  |  A-X-X  |  ↓X-A  |  no ar A-X\n"
 	for mv in ClanSuperPowerSystem.move_list(cfg.player):
 		moves += "%s: %s\n" % [mv[0], mv[1]]
-	moves += "Contra-ataque: DEFESA no momento do golpe\nEsquiva: DEFESA + direção"
+	moves += "Contra-ataque: DEFESA no momento do golpe\nEsquiva: DEFESA e direção juntas"
 	var ml := UI.label(moves, 20)
 	v.add_child(ml)
 	var b1 := UI.button("Continuar"); b1.pressed.connect(_toggle_pause); v.add_child(b1)

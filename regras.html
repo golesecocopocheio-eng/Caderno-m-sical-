@@ -206,6 +206,24 @@ service cloud.firestore {
       match /portaria_config/{doc} {
         allow read: if membro(codigo);
         allow write: if chefe(codigo);
+        // 🛣️ Vendas na rua: a equipe da Portaria só ACRESCENTA a própria venda no fim da lista.
+        // Não apaga nem muda as vendas que já estão lá; a baixa da pulseira fica para o dono (pb == false).
+        allow create: if doc == &#x27;rua&#x27; &amp;&amp; porteiro(codigo)
+          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;vendas&#x27;, &#x27;t&#x27;])
+          &amp;&amp; request.resource.data.vendas.size() == 1
+          &amp;&amp; ruaVendaOk(request.resource.data.vendas[0]);
+        allow update: if doc == &#x27;rua&#x27; &amp;&amp; porteiro(codigo)
+          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;vendas&#x27;, &#x27;t&#x27;])
+          &amp;&amp; request.resource.data.vendas.size() == resource.data.vendas.size() + 1
+          &amp;&amp; request.resource.data.vendas[0:resource.data.vendas.size()] == resource.data.vendas
+          &amp;&amp; ruaVendaOk(request.resource.data.vendas[resource.data.vendas.size()]);
+      }
+      function ruaVendaOk(v) {
+        return v.keys().hasOnly([&#x27;id&#x27;, &#x27;nome&#x27;, &#x27;cat&#x27;, &#x27;valor&#x27;, &#x27;pg&#x27;, &#x27;t&#x27;, &#x27;vend&#x27;, &#x27;vid&#x27;, &#x27;pb&#x27;, &#x27;u&#x27;])
+          &amp;&amp; v.u == eu() &amp;&amp; v.get(&#x27;ok&#x27;, null) == null
+          &amp;&amp; v.nome is string &amp;&amp; v.nome.size() &gt;= 1 &amp;&amp; v.nome.size() &lt;= 30
+          &amp;&amp; v.cat in [&#x27;turista&#x27;, &#x27;morador&#x27;] &amp;&amp; v.valor is number &amp;&amp; v.valor &gt; 0
+          &amp;&amp; (!(&#x27;vid&#x27; in v) || v.get(&#x27;pb&#x27;, true) == false);
       }
 
       // Portaria: entradas e saídas. A equipe só vê, lança e desfaz as próprias.

@@ -218,8 +218,25 @@ service cloud.firestore {
           &amp;&amp; request.resource.data.vendas[0:resource.data.vendas.size()] == resource.data.vendas
           &amp;&amp; ruaVendaOk(request.resource.data.vendas[resource.data.vendas.size()]);
       }
+      // 💬 Chat da venda na rua: cada vendedor conversa só com o dono (conv = uid do vendedor).
+      // O vendedor lê e escreve só a própria conversa; o dono e o gerente leem e respondem todas.
+      match /portaria_chat/{id} {
+        allow read: if chefe(codigo) || (porteiro(codigo) &amp;&amp; resource.data.conv == eu());
+        allow create: if logado() &amp;&amp; request.resource.data.de == eu()
+          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;conv&#x27;, &#x27;vnome&#x27;, &#x27;vid&#x27;, &#x27;de&#x27;, &#x27;quem&#x27;, &#x27;txt&#x27;, &#x27;tipo&#x27;, &#x27;sinal&#x27;, &#x27;t&#x27;, &#x27;lido&#x27;])
+          &amp;&amp; request.resource.data.txt is string &amp;&amp; request.resource.data.txt.size() &lt;= 500
+          &amp;&amp; request.resource.data.tipo in [&#x27;msg&#x27;, &#x27;sinal&#x27;] &amp;&amp; request.resource.data.lido == false
+          &amp;&amp; request.resource.data.t is number
+          &amp;&amp; ((chefe(codigo) &amp;&amp; request.resource.data.quem == &#x27;dono&#x27;)
+              || (porteiro(codigo) &amp;&amp; request.resource.data.quem == &#x27;vend&#x27; &amp;&amp; request.resource.data.conv == eu()));
+        allow update: if (chefe(codigo) || (porteiro(codigo) &amp;&amp; resource.data.conv == eu()))
+          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([&#x27;lido&#x27;])
+          &amp;&amp; request.resource.data.lido == true;
+        allow delete: if dono(codigo);
+      }
       function ruaVendaOk(v) {
-        return v.keys().hasOnly([&#x27;id&#x27;, &#x27;nome&#x27;, &#x27;cat&#x27;, &#x27;valor&#x27;, &#x27;pg&#x27;, &#x27;t&#x27;, &#x27;vend&#x27;, &#x27;vid&#x27;, &#x27;pb&#x27;, &#x27;u&#x27;])
+        return v.keys().hasOnly([&#x27;id&#x27;, &#x27;nome&#x27;, &#x27;cat&#x27;, &#x27;valor&#x27;, &#x27;pg&#x27;, &#x27;t&#x27;, &#x27;vend&#x27;, &#x27;vid&#x27;, &#x27;pb&#x27;, &#x27;u&#x27;, &#x27;qtd&#x27;])
+          &amp;&amp; (!(&#x27;qtd&#x27; in v) || (v.qtd is int &amp;&amp; v.qtd &gt;= 1 &amp;&amp; v.qtd &lt;= 50))
           &amp;&amp; v.u == eu() &amp;&amp; v.get(&#x27;ok&#x27;, null) == null
           &amp;&amp; v.nome is string &amp;&amp; v.nome.size() &gt;= 1 &amp;&amp; v.nome.size() &lt;= 30
           &amp;&amp; v.cat in [&#x27;turista&#x27;, &#x27;morador&#x27;] &amp;&amp; v.valor is number &amp;&amp; v.valor &gt; 0

@@ -48,14 +48,56 @@ label{font-size:13px;color:var(--mut);flex:1}
 @media (min-width:760px){main{max-width:1400px!important;column-count:2;column-gap:26px;column-fill:balance}main>*{break-inside:avoid;-webkit-column-break-inside:avoid}main>h2{break-after:avoid}}
 /* computador: tudo um pouco mais compacto, com cara de programa e não de celular */
 @media (min-width:760px) and (pointer:fine){html{zoom:.9}}
+
+/* 🎟️ Modo vendedora da rua + chat */
+body.vmode main>*:not(#vendApp):not(.sheet){display:none!important}
+#vendApp{--va:#7c3aed;margin:-12px -12px 0;padding-bottom:90px}
+.vaTop{background:linear-gradient(160deg,#1c1230,#3b1d6e);color:#fff;padding:18px 18px 64px;border-radius:0 0 22px 22px}
+.vaBar{display:flex;align-items:center;gap:12px}.vaAv{width:44px;height:44px;border-radius:50%;background:#f5c84c;color:#3b1d6e;display:grid;place-items:center;font-weight:800;flex:none}
+.vaBar small{display:block;color:#cbbcf0;font-size:12.5px}.vaBar b{font-size:17px}.vaOn{margin-left:auto;font-size:11.5px;background:#ffffff1f;padding:5px 10px;border-radius:999px;display:flex;align-items:center;gap:6px;white-space:nowrap}.vaOn i{width:7px;height:7px;border-radius:50%;background:#4ade80}.vaOn.off i{background:#f87171}
+.vaHero{background:var(--card);margin:-50px 14px 0;border-radius:22px;padding:16px 18px;box-shadow:0 12px 30px -12px #2a184d55;position:relative}
+.vaLab{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+.vaBig{font-size:50px;font-weight:800;letter-spacing:-.02em;line-height:1;margin:6px 0 2px}.vaBig span{font-size:15px;font-weight:600;color:var(--mut);letter-spacing:0}
+.vaProg{height:8px;border-radius:99px;background:var(--bd);margin:12px 0 6px;overflow:hidden}.vaProg i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#a855f7);border-radius:99px}
+.vaMini{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
+.vaCta{display:flex;width:calc(100% - 28px);margin:14px 14px 0;height:56px;border:0;border-radius:16px;background:#7c3aed;color:#fff;font-weight:700;font-size:17px;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 24px -10px #7c3aedaa;cursor:pointer}
+.vaGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 14px 0}.vaSt{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 14px}.vaSt b{display:block;font-size:19px;margin-top:2px}
+.vaQa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 14px 0}.vaQa button{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 4px;font-size:12px;font-weight:700;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}.vaQa .r{color:#dc2626;border-color:#fecaca}
+.vaSec{margin:18px 18px 6px;display:flex;justify-content:space-between;align-items:center}
+.vaIt{display:flex;align-items:center;gap:12px;margin:0 14px;padding:11px 4px;border-bottom:1px solid var(--bd)}.vaIc{width:36px;height:36px;border-radius:12px;background:#7c3aed1f;display:grid;place-items:center;color:#7c3aed;flex:none}
+.vaIt .tx{flex:1;min-width:0}.vaIt .tx b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vaIt .tx small{color:var(--mut);font-size:12px}.vaIt .vl{text-align:right;font-weight:700;font-size:14.5px;white-space:nowrap}
+.vaTag{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}.vaTag.ok{background:#dcfce7;color:#15803d}.vaTag.wt{background:#fef3c7;color:#b45309}
+.vaFoot{display:flex;gap:10px;margin:16px 14px 0}.vaGh{flex:1;height:46px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);font-weight:700;color:var(--tx);display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;cursor:pointer}
+.vaFab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:#7c3aed;color:#fff;display:grid;place-items:center;border:0;box-shadow:0 10px 24px -8px #7c3aedcc;cursor:pointer;z-index:5}.vaFab em{position:absolute;top:-2px;right:-2px;background:#ef4444;color:#fff;font-style:normal;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;border:2px solid var(--bg);padding:0 4px}
+#vendApp svg,.sheet svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.sheet[hidden]{display:none}
+.shHd{padding:16px 16px 10px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--bd);background:var(--card)}.shX{width:38px;height:38px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);display:grid;place-items:center;color:var(--tx);cursor:pointer;flex:none}.shHd b{font-size:18px}.shHd small{display:block;color:#16a34a;font-size:12px;font-weight:600}
+.shBd{flex:1;overflow:auto;padding:4px 18px 18px}.vFld{margin-top:14px}.vFld>label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:6px}
+.vInp{width:100%;box-sizing:border-box;height:50px;border:1.5px solid var(--bd);border-radius:14px;padding:0 14px;font-size:16px;background:var(--card);color:var(--tx)}.vInp:focus{outline:0;border-color:#7c3aed;box-shadow:0 0 0 4px #7c3aed22}
+.vSeg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;gap:4px}.vSeg button{height:42px;border-radius:11px;border:0;background:transparent;font-weight:700;color:var(--mut);font-size:15px;cursor:pointer}.vSeg button.on{background:#7c3aed;color:#fff}
+.vStp{display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--bd);border-radius:14px;height:56px;padding:0 6px;background:var(--card)}.vStp b{font-size:22px}.vStp button{width:44px;height:44px;border-radius:11px;background:var(--bg);border:1px solid var(--bd);font-size:22px;font-weight:700;color:var(--tx);cursor:pointer}
+.vPay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vPay button{height:62px;border:1.5px solid var(--bd);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:13px;color:var(--tx);background:var(--card);cursor:pointer}.vPay button.on{border-color:#7c3aed;background:#7c3aed1a;color:#7c3aed}
+.vTot{margin-top:14px;font-size:13.5px;color:var(--mut)}.vTot div{display:flex;justify-content:space-between;padding:3px 0}.vTot .g{font-size:21px;font-weight:800;color:var(--tx);border-top:1px dashed var(--bd);margin-top:4px;padding-top:8px}
+.vRs{margin-top:12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--mut);display:flex;justify-content:space-between}.vRs b{color:var(--tx)}
+.shFt{padding:12px 18px 18px}.shFt .vaCta{width:100%;margin:0}
+.chBd{flex:1;overflow:auto;padding:14px 14px;display:flex;flex-direction:column;gap:9px}.chM{max-width:80%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}.chM small{display:block;font-size:10.5px;opacity:.65;margin-top:3px;text-align:right}
+.chM.eu{align-self:flex-end;background:#7c3aed;color:#fff;border-bottom-right-radius:5px}.chM.ou{align-self:flex-start;background:var(--card);border:1px solid var(--bd);border-bottom-left-radius:5px}
+.chS{align-self:center;font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;background:#fef3c7;color:#b45309;text-align:center}.chS.ajuda{background:#fef2f2;color:#b91c1c}
+.chIn{display:flex;gap:8px;padding:10px 12px;background:var(--card);border-top:1px solid var(--bd)}.chIn input{flex:1;height:46px;border-radius:23px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:0 16px;font-size:16px}.chIn button{width:46px;height:46px;border-radius:50%;background:#7c3aed;color:#fff;border:0;display:grid;place-items:center;cursor:pointer;flex:none}
+.chL{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--bd);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;color:var(--tx);text-align:left}.chL .tx{flex:1;min-width:0}.chL small{display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chL em{background:#ef4444;color:#fff;font-style:normal;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
+.sgB{display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14px;background:#fef3c7;color:#92400e}.sgB.ajuda{background:#fee2e2;color:#991b1b}.sgB b{flex:1}.sgB button{border:0;border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px;background:#ffffffcc;color:inherit;cursor:pointer}
 </style>
 </head>
 <body>
 <main>
+  <section id="vendApp" hidden></section>
+  <div class="sheet" id="vSheet" hidden></div>
+  <div class="sheet" id="cSheet" hidden></div>
   <h1>🚪 Portaria do Bar</h1>
   <div class="sub" id="noite"></div>
   <input type="date" id="dia" class="dono" hidden style="margin-bottom:10px" aria-label="Escolher data">
   <div class="msg" id="status">Conectando…</div>
+  <div id="sinalBox"></div>
   <div class="msg" id="msgDono" hidden>Você lança as entradas e pode desfazer as suas. Totais e lançamentos da noite ficam só com o dono.</div>
 
   <div class="card">
@@ -85,12 +127,13 @@ label{font-size:13px;color:var(--mut);flex:1}
     <div id="claLista"></div>
   </div>
   <div class="card" id="ruaBox" style="border:2px solid #f59e0b">
-    <div class="row" style="justify-content:space-between;align-items:center"><b>🛣️ Vendas na rua</b><button class="link" id="ruaNova" hidden>➕ Vender</button></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><b>🛣️ Vendas na rua</b><span><button class="link" data-va="chat" id="ruaChat" hidden style="margin-right:12px">💬 Chat</button><button class="link" id="ruaNova" hidden>➕ Vender</button></span></div>
     <div class="sub" id="ruaResumo" style="margin:4px 0 8px"></div>
     <div id="ruaForm" hidden style="background:var(--bg);border-radius:12px;padding:10px;margin-bottom:10px">
       <input id="ruaNome" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Nome de quem comprou" style="width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx)">
       <div id="ruaCats" class="row" style="gap:6px;margin-top:8px"></div>
       <div class="row" style="gap:6px;margin-top:8px;align-items:center"><span>R$</span><input id="ruaValor" inputmode="decimal" placeholder="0,00" style="flex:1;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx)"></div>
+      <div class="row" style="gap:6px;margin-top:8px;align-items:center"><span>Pessoas</span><input id="ruaQtd" inputmode="numeric" value="1" style="width:80px;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx);text-align:center"><small class="sub">valor acima é por pessoa</small></div>
       <div id="ruaPgs" class="row" style="gap:6px;margin-top:8px"></div>
       <select id="ruaVid" hidden style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;font-size:15px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx)"></select>
       <input id="ruaVend" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Quem vendeu (opcional)" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;font-size:15px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx)">
@@ -216,10 +259,13 @@ const soma=a=>a.reduce((s,e)=>s+cent(e.valor),0)/100;
 const noiteDe=t=>new Date(t-6*3600e3).toLocaleDateString("sv-SE");
 const semAcN=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function filtraCla(){const i=document.getElementById("claBusca");const q=i&&!document.getElementById("claTop").hidden?semAcN(i.value.trim()):"";document.querySelectorAll("#claLista [data-busca]").forEach(b=>{b.style.display=!q||b.dataset.busca.includes(q)?"":"none"})}
+window.addEventListener("online",()=>render());window.addEventListener("offline",()=>render());
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="chTxt"){e.preventDefault();const b=document.querySelector('[data-va="envia"]');if(b)b.click()}});
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="claBusca")filtraCla()});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="claNome"){e.preventDefault();const b=document.getElementById("claAdd");if(b)b.click()}});
-let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro",pul=[],pulAbre="";
-const pulPend=id=>rua.filter(x=>x.vid===id&&x.pb===false).length;
+let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro",pul=[],pulAbre="",chat=[],chatConv=null,vs=null;
+const rQ=v=>Math.max(1,parseInt(v&&v.qtd,10)||1),rCheg=v=>ents.filter(e=>e.rua===v.id).length,rFalta=v=>v.ok?0:Math.max(0,rQ(v)-rCheg(v));
+const pulPend=id=>rua.filter(x=>x.vid===id&&x.pb===false).reduce((a,x)=>a+rQ(x),0);
 const pulVend=v=>(+v.vend||0)+pulPend(v.id);
 const pulSaldo=v=>(+v.ent||0)-pulVend(v)-(+v.dev||0);
 let db=null,precos={turista:0,morador:0,clan:0,lista:0},ents=[],pg="dinheiro",noite=noiteDe(Date.now()),ver=noiteDe(Date.now()),unsub=null,unsubLog=null,logs=[],owner=false,me='',saidas=[],unsubSai=null,tudo=false;
@@ -245,33 +291,35 @@ function render(){
       :(fora.length?`<div class="claGrade">${fora.map(n=>tile(n,false)).join("")}</div>`:`<p class="sub" style="margin:0">🎉 Todo o Clã já entrou.</p>`)
        +(ja.length?`<div class="claSec">✅ Já entraram (${ja.length})</div><div class="claGrade">${ja.map(n=>tile(n,true)).join("")}</div>`:"");
     filtraCla()}
+  try{renderVend();if(chatConv!==null&&!document.activeElement?.closest?.("#cSheet"))renderChat();if(vs&&!meuVend()){vs=null;renderVenda()}}catch(e){console.error(e)}
   {// 🛣️ vendas na rua: vendida antes, entra na noite quando a pessoa chega e a portaria confirma
-    const conf_=v=>v.ok||ents.some(e=>e.rua===v.id);const pend=rua.filter(v=>!conf_(v)),hoje=ents.filter(e=>e.rua);
+    const conf_=v=>rFalta(v)===0;const pend=rua.filter(v=>!conf_(v)),hoje=ents.filter(e=>e.rua);
     $("#ruaNova").hidden=!db;$("#ruaForm").hidden=!ruaForm;
-    $("#ruaResumo").innerHTML=rua.length||hoje.length?`Faltam chegar: <b>${pend.length}</b> · ${brl(pend.reduce((t,v)=>t+(Number(v.valor)||0),0))} &nbsp;|&nbsp; Já entraram hoje: <b>${hoje.length}</b> · ${brl(soma(hoje))}`:(owner?"Ingresso vendido na rua: cadastre aqui. Quando a pessoa chegar, a portaria só confirma e entra no lançamento do dia.":"Nenhuma venda na rua.");
+    $("#ruaResumo").innerHTML=rua.length||hoje.length?`Faltam chegar: <b>${pend.reduce((a,v)=>a+rFalta(v),0)}</b> · ${brl(pend.reduce((t,v)=>t+(Number(v.valor)||0)*rFalta(v),0))} &nbsp;|&nbsp; Já entraram hoje: <b>${hoje.length}</b> · ${brl(soma(hoje))}`:(owner?"Ingresso vendido na rua: cadastre aqui. Quando a pessoa chegar, a portaria só confirma e entra no lançamento do dia.":"Nenhuma venda na rua.");
     if(ruaForm){$("#ruaCats").innerHTML=[["turista","Turista"],["morador","Morador"]].map(([k,n])=>`<button data-ruacat="${k}" class="btn" style="width:auto;margin:0;padding:8px 12px;${ruaCat===k?"":"background:var(--bd);color:var(--tx)"}">${n}</button>`).join("");
       $("#ruaPgs").innerHTML=PGS.filter(x=>x[0]!=="cortesia").map(([k,n])=>`<button data-ruapg="${k}" class="btn" style="width:auto;margin:0;padding:8px 12px;${ruaPg===k?"":"background:var(--bd);color:var(--tx)"}">${PGI[k]} ${n}</button>`).join("")}
     {// 🎟️ pulseiras com os vendedores: entregues − vendidas − devolvidas = saldo (baixa sozinha a cada venda na rua)
       const sel=$("#ruaVid");sel.hidden=!pul.length;$("#ruaVend").hidden=!!pul.length;
-      if(ruaForm&&pul.length){const atual=sel.value;sel.innerHTML=`<option value="">Quem vendeu? (sem pulseira de vendedor)</option>`+pul.map(v=>`<option value="${v.id}">${escN(v.nome)} · ${pulSaldo(v)} pulseira${pulSaldo(v)===1?"":"s"}</option>`).join("");if(pul.some(v=>v.id===atual))sel.value=atual}
+      if(ruaForm&&pul.length){const atual=sel.value;sel.innerHTML=`<option value="">Quem vendeu? (sem pulseira de vendedor)</option>`+pul.map(v=>`<option value="${v.id}">${escN(v.nome)} · ${pulSaldo(v)} na mão</option>`).join("");if(pul.some(v=>v.id===atual))sel.value=atual}
       const tot=pul.reduce((a,v)=>a+pulSaldo(v),0);
       $("#pulBox").innerHTML=!pul.length&&!owner?"":`<div class="row" style="justify-content:space-between;align-items:center"><b>🎟️ Pulseiras com vendedores</b>${owner?`<button class="link" data-pulabre="novo">➕ Vendedor</button>`:""}</div>
         <div class="sub" style="margin:2px 0 6px">${pul.length?`Na rua agora: <b>${tot}</b> pulseira${tot===1?"":"s"} · a cada venda salva, baixa 1 do vendedor.`:"Cadastre o vendedor e quantas pulseiras ele levou. Cada venda na rua dá baixa sozinha."}</div>
         ${pulAbre==="novo"?`<div class="row" style="gap:6px;margin-bottom:8px"><input id="pulNome" maxlength="30" autocapitalize="words" placeholder="Nome do vendedor" style="flex:2;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><input id="pulQtd" inputmode="numeric" placeholder="Qtd" style="flex:1;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" data-pulok="novo" style="width:auto;margin:0;padding:8px 12px">✅</button></div>`:""}
-        ${pul.map(v=>{const sd=pulSaldo(v);return `<div class="item" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><b>${escN(v.nome)}</b><span style="font-size:20px;font-weight:800;color:${sd>0?"#b45309":"var(--ok)"}">${sd} <small style="font-size:12px;font-weight:600">com ele</small></span></div>
+        ${pul.map(v=>{const sd=pulSaldo(v);return `<div class="item" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><b>${escN(v.nome)}</b><span style="font-size:20px;font-weight:800;color:${sd>0?"#b45309":"var(--ok)"}">${sd} <small style="font-size:12px;font-weight:600">na mão</small></span></div>
           <small class="sub">Entregues ${+v.ent||0} · Vendidas ${pulVend(v)} · Devolvidas ${+v.dev||0}</small>
+          ${!owner&&!meuVend()?`<button class="link" data-souvend="${v.id}" style="font-size:14px;margin-top:4px">🎟️ Sou eu: abrir meu painel</button>`:""}
           ${owner?`<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px;font-size:14px"><button class="link" data-pulabre="ent|${v.id}" style="font-size:14px">➕ Entregar mais</button><button class="link" data-pulabre="dev|${v.id}" style="font-size:14px">↩️ Devolveu</button>${sd===0?`<button class="link" data-puldel="${v.id}" style="color:#dc2626;font-size:14px">✕ Tirar</button>`:""}</div>`:""}
           ${pulAbre==="ent|"+v.id||pulAbre==="dev|"+v.id?`<div class="row" style="gap:6px;margin-top:6px"><input id="pulQtd" inputmode="numeric" placeholder="${pulAbre.startsWith("ent")?"Quantas entregou agora":"Quantas devolveu"}" style="flex:1;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" data-pulok="${pulAbre}" style="width:auto;margin:0;padding:8px 12px">✅</button></div>`:""}</div>`}).join("")}<div class="msg" id="pulMsg"></div>`;
     }
     const dt=t=>new Date(t).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
-    $("#ruaLista").innerHTML=pend.map(v=>`<div class="item" style="align-items:center"><span>🎟️ <b>${escN(v.nome)}</b> · ${v.cat==="morador"?"Morador":"Turista"} · ${PGI[v.pg]||""} ${brl(v.valor)}<br><small class="sub">vendido ${dt(v.t)}${v.vend?" por "+escN(v.vend):""}</small></span><span style="white-space:nowrap"><button class="btn" data-ruaok="${v.id}" style="width:auto;margin:0;padding:8px 12px;background:#16a34a;color:#fff">✅ Chegou</button>${owner?` <button class="link" data-ruadel="${v.id}" style="color:#dc2626">✕</button>`:""}</span></div>`).join("")
+    $("#ruaLista").innerHTML=pend.map(v=>`<div class="item" style="align-items:center"><span>🎟️ <b>${escN(v.nome)}</b>${rQ(v)>1?` · <b>${rQ(v)} pessoas</b>`:""} · ${v.cat==="morador"?"Morador":"Turista"} · ${PGI[v.pg]||""} ${brl(v.valor)}${rQ(v)>1?" cada":""}<br><small class="sub">vendido ${dt(v.t)}${v.vend?" por "+escN(v.vend):""}${rQ(v)>1?` · chegaram ${rCheg(v)} de ${rQ(v)}`:""}</small></span><span style="white-space:nowrap;display:flex;flex-direction:column;gap:4px;align-items:flex-end"><button class="btn" data-ruaok="${v.id}" data-ruan="1" style="width:auto;margin:0;padding:8px 12px;background:#16a34a;color:#fff">✅ Chegou${rQ(v)>1?" 1":""}</button>${rFalta(v)>1?`<button class="btn" data-ruaok="${v.id}" data-ruan="${rFalta(v)}" style="width:auto;margin:0;padding:6px 10px;background:#15803d;color:#fff;font-size:13px">✅ Todos (${rFalta(v)})</button>`:""}${owner?` <button class="link" data-ruadel="${v.id}" style="color:#dc2626">✕</button>`:""}</span></div>`).join("")
       +(hoje.length?`<div class="sub" style="margin-top:8px">✅ Já entraram hoje: ${hoje.map(e=>escN(e.nome||"")).join(", ")}</div>`:"");
     // dono: marca no cadastro quem já entrou (e limpa o que já entrou há mais de 7 dias)
     if(owner&&db&&!window.__pulLanc){const pb=rua.filter(v=>v.pb===false&&v.vid&&pul.some(x=>x.id===v.vid));
       if(pb.length){window.__pulLanc=1;const bt=db.batch();bt.set(db.doc("config/rua"),{vendas:rua.map(v=>pb.includes(v)?{...v,pb:true}:v),t:Date.now()});
-        bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>{const n=pb.filter(v=>v.vid===x.id);return n.length?{...x,vend:(+x.vend||0)+n.length,mov:[...(x.mov||[]),...n.map(v=>({t:Date.now(),tipo:"vend",q:1,rua:v.id,por:v.u||""}))].slice(-100)}:x}),t:Date.now()});
+        bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>{const n=pb.filter(v=>v.vid===x.id);return n.length?{...x,vend:(+x.vend||0)+n.reduce((a,v)=>a+rQ(v),0),mov:[...(x.mov||[]),...n.map(v=>({t:Date.now(),tipo:"vend",q:rQ(v),rua:v.id,por:v.u||""}))].slice(-100)}:x}),t:Date.now()});
         bt.commit().catch(()=>{}).finally(()=>{window.__pulLanc=0})}}
-    if(owner&&ver===noite){const novos=rua.filter(v=>!v.ok&&ents.some(e=>e.rua===v.id)),velhos=rua.filter(v=>v.ok&&v.pb!==false&&Date.now()-(v.okt||0)>7*864e5);
+    if(owner&&ver===noite){const novos=rua.filter(v=>!v.ok&&rCheg(v)>=rQ(v)),velhos=rua.filter(v=>v.ok&&v.pb!==false&&Date.now()-(v.okt||0)>7*864e5);
       if((novos.length||velhos.length)&&db){const l=rua.filter(v=>!velhos.includes(v)).map(v=>novos.includes(v)?{...v,ok:noite,okt:Date.now()}:v);db.doc("config/rua").set({vendas:l,t:Date.now()}).catch(()=>{})}}
   }
   const tot=soma(ents);
@@ -279,9 +327,9 @@ function render(){
   {const sa=saidas.length;$("#cEnt").textContent=ents.length;$("#cSai").textContent=sa;$("#cDentro").textContent=Math.max(0,ents.length-sa);
    $("#saida").disabled=ver!==noite;$("#saidaDesf").hidden=!sa||ver!==noite}
   const doCat=k=>ents.filter(e=>e.cat===k&&!e.rua),daRua=ents.filter(e=>e.rua);
-  const ruaPend=rua.filter(v=>!v.ok&&!ents.some(e=>e.rua===v.id)),ruaPendV=ruaPend.reduce((t,v)=>t+(Number(v.valor)||0),0);
+  const ruaPend=rua.filter(v=>rFalta(v)>0),ruaPendV=ruaPend.reduce((t,v)=>t+(Number(v.valor)||0)*rFalta(v),0),ruaPendN=ruaPend.reduce((a,v)=>a+rFalta(v),0);
   $("#resumo").style.gridTemplateColumns="1fr 1fr";$("#resumo").innerHTML=CATS.map(([k,n])=>{const l=doCat(k),cz=k!=="clan"?l.filter(e=>e.pg==="cortesia").length:0;return `<div><b>${l.length}</b><span>${n} · ${brl(soma(l))}${cz?`<br><small style="color:#b45309">🎁 ${cz} cortesia${cz>1?"s":""}</small>`:""}</span></div>`}).join("")
-    +(daRua.length||ruaPend.length?`<div style="grid-column:1/-1"><b>${daRua.length}</b><span>🛣️ Vendas na rua · ${brl(soma(daRua))} já entraram<br><small>Arrecadado na rua: <span style="font-weight:800">${brl(soma(daRua)+ruaPendV)}</span> · ⏳ faltam chegar ${ruaPend.length} · ${brl(ruaPendV)}</small></span></div>`:"");
+    +(daRua.length||ruaPend.length?`<div style="grid-column:1/-1"><b>${daRua.length}</b><span>🛣️ Vendas na rua · ${brl(soma(daRua))} já entraram<br><small>Arrecadado na rua: <span style="font-weight:800">${brl(soma(daRua)+ruaPendV)}</span> · ⏳ faltam chegar ${ruaPendN} · ${brl(ruaPendV)}</small></span></div>`:"");
   $("#resumoPg").innerHTML=PGS.slice(0,3).map(([k,n])=>`<div><b>${brl(soma(ents.filter(e=>e.pg===k)))}</b><span>${PGI[k]} ${n}</span></div>`).join("");
   {// ✅ conferência: total = categorias = formas de pagamento; pessoas = categorias
    const tc=cent(tot),porCat=CATS.reduce((s,[k])=>s+Math.round(soma(doCat(k))*100),0)+Math.round(soma(daRua)*100),porPg=PGS.reduce((s,[k])=>s+Math.round(soma(ents.filter(e=>e.pg===k))*100),0);
@@ -320,6 +368,105 @@ async function apagarEntrada(e,motivo){
   try{await db.apagarComRegistro("entradas",e.id,"log","del_"+e.id,reg)}
   catch(x){$("#status").textContent="❌ Não apagou: "+(/permission/i.test((x&&x.code)||String(x))?"o servidor não aceitou (só o dono ou quem lançou pode apagar, sempre com motivo).":(x.message||x));throw x}
 }
+
+/* ===== 🎟️ Modo vendedora da rua e 💬 chat com o dono ===== */
+const normN=x=>(x||"").trim().toLowerCase();
+function meuVend(){if(owner||!pul.length)return null;const id=localStorage.getItem("vend-id");return pul.find(x=>x.id===id)||pul.find(x=>normN(x.nome)===normN(localStorage.getItem("bar-nome")))||null}
+const SIN={acabando:["Acabando pulseiras","⏳"],grupo:["Grupo chegando","👥"],ajuda:["Preciso de ajuda","🚨"],repor:["Pediu reposição de pulseiras","🔁"]};
+const hm=t=>new Date(t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+const IC={plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',chat:'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',user:'<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  rep:'<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',grp:'<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
+  warn:'<svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',menu:'<svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',send:'<svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>',
+  cash:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>',pix:'<svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',card:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>'};
+const naoLidas=conv=>chat.filter(m=>!m.lido&&(owner?m.quem==="vend"&&(!conv||m.conv===conv):m.quem==="dono")).length;
+function renderVend(){
+  const v=meuVend(),app=$("#vendApp");$("#ruaChat").hidden=!db||!(owner||v);
+  if($("#ruaChat")&&!$("#ruaChat").hidden){const n=naoLidas();$("#ruaChat").textContent="💬 Chat"+(n?" ("+n+")":"")}
+  const completa=localStorage.getItem("vend-completa")==="1";
+  document.body.classList.toggle("vmode",!!v&&!completa);app.hidden=!v||completa;
+  // dono: avisos dos vendedores no alto da portaria · vendedora na portaria completa: voltar ao painel
+  const sg=owner?chat.filter(m=>m.tipo==="sinal"&&!m.lido).sort((a,b)=>b.t-a.t):[];
+  $("#sinalBox").innerHTML=sg.map(m=>`<div class="sgB ${m.sinal==="ajuda"?"ajuda":""}"><span>${(SIN[m.sinal]||["",""])[1]}</span><b>${escN(m.vnome||"Vendedor")}: ${escN((SIN[m.sinal]||[m.txt])[0])} · ${hm(m.t)}</b>${m.sinal==="repor"&&m.vid?`<button data-sgent="${escN(m.vid)}" data-sgid="${m.id}">➕ Entregar</button>`:""}<button data-va="abrir" data-conv="${escN(m.conv)}">💬</button><button data-sgok="${m.id}">✓</button></div>`).join("")
+    +(v&&completa?`<button class="vaCta" data-va="painel" style="margin:0 0 12px;width:100%">🎟️ Voltar ao meu painel de vendas</button>`:"");
+  if(!v||completa)return;
+  const hoje=rua.filter(x=>x.vid===v.id&&noiteDe(x.t)===noite).sort((a,b)=>b.t-a.t),tot=hoje.reduce((a,x)=>a+(Number(x.valor)||0)*rQ(x),0),din=hoje.filter(x=>x.pg==="dinheiro").reduce((a,x)=>a+(Number(x.valor)||0)*rQ(x),0);
+  const sd=pulSaldo(v),ent=+v.ent||0,nl=naoLidas(),on=navigator.onLine!==false;
+  app.innerHTML=`<div class="vaTop"><div class="vaBar"><div class="vaAv">${escN((v.nome||"?").trim()[0]||"?").toUpperCase()}</div><div><small>Vendas na rua</small><b>${escN(v.nome)}</b></div><span class="vaOn ${on?"":"off"}"><i></i>${on?"Online":"Sem internet"}</span></div></div>
+   <div class="vaHero"><div class="vaLab">Pulseiras na mão</div><div class="vaBig">${sd} <span>de ${ent} recebidas</span></div><div class="vaProg"><i style="width:${ent?Math.max(0,Math.min(100,sd/ent*100)):0}%"></i></div><div class="vaMini"><span>${pulVend(v)} vendidas</span><span>${+v.dev||0} devolvidas</span></div></div>
+   <button class="vaCta" data-va="nova" ${sd<1?"disabled style=\"opacity:.5\"":""}>${IC.plus}Nova venda</button>
+   ${sd<1?`<p class="sub" style="text-align:center;margin:8px 14px 0">Sem pulseira na mão. Toque em <b>Pedir reposição</b>.</p>`:""}
+   <div class="vaGrid"><div class="vaSt"><div class="vaLab">Vendido hoje</div><b>${brl(tot)}</b></div><div class="vaSt"><div class="vaLab">Dinheiro a entregar</div><b>${brl(din)}</b></div></div>
+   <div class="vaQa"><button data-sinal="acabando">${IC.rep}Acabando pulseiras</button><button data-sinal="grupo">${IC.grp}Grupo chegando</button><button data-sinal="ajuda" class="r">${IC.warn}Preciso de ajuda</button></div>
+   <div class="vaSec"><span class="vaLab">Vendas de hoje (${hoje.reduce((a,x)=>a+rQ(x),0)})</span></div>
+   ${hoje.map(x=>`<div class="vaIt"><div class="vaIc">${rQ(x)>1?IC.grp:IC.user}</div><div class="tx"><b>${escN(x.nome)}${rQ(x)>1?" · "+rQ(x)+" pessoas":""}</b><small>${x.cat==="morador"?"Morador":"Turista"} · ${({dinheiro:"Dinheiro",pix:"Pix",cartao:"Cartão"})[x.pg]||""} · ${hm(x.t)}</small></div><div class="vl">${brl((Number(x.valor)||0)*rQ(x))}<br><span class="vaTag ${x.ok?"ok":"wt"}">${x.ok?"Entrou"+(x.okt?" "+hm(x.okt):""):"Aguardando chegada"}</span></div></div>`).join("")||`<p class="sub" style="margin:4px 18px">Nenhuma venda hoje ainda.</p>`}
+   <div class="vaFoot"><button class="vaGh" data-sinal="repor">${IC.rep}Pedir reposição</button><button class="vaGh" data-va="completa">${IC.menu}Portaria completa</button></div>
+   <button class="vaFab" data-va="chat" aria-label="Chat com o dono">${IC.chat}${nl?`<em>${nl}</em>`:""}</button>`;
+}
+function renderVenda(){const sh=$("#vSheet");if(!vs){sh.hidden=true;return}const v=meuVend();if(!v){vs=null;sh.hidden=true;return}
+  const tot=(Number(vs.valor)||0)*vs.qtd,sd=pulSaldo(v);sh.hidden=false;
+  sh.innerHTML=`<div class="shHd"><button class="shX" data-va="fecha" aria-label="Fechar">${IC.x}</button><b>Nova venda</b></div><div class="shBd">
+   <div class="vFld"><label for="vNome">Nome do cliente ou do grupo</label><input class="vInp" id="vNome" maxlength="30" autocomplete="off" autocapitalize="words" value="${escN(vs.nome)}" placeholder="Ex.: João ou Grupo Argentina"></div>
+   <div class="vFld"><label>Tipo de entrada</label><div class="vSeg"><button data-vcat="turista" class="${vs.cat==="turista"?"on":""}">Turista</button><button data-vcat="morador" class="${vs.cat==="morador"?"on":""}">Morador</button></div></div>
+   <div class="vFld"><label>Quantas pessoas</label><div class="vStp"><button data-vq="-1" aria-label="Menos">−</button><b>${vs.qtd}</b><button data-vq="1" aria-label="Mais">+</button></div></div>
+   <div class="vFld"><label>Pagamento</label><div class="vPay"><button data-vpg="dinheiro" class="${vs.pg==="dinheiro"?"on":""}">${IC.cash}Dinheiro</button><button data-vpg="pix" class="${vs.pg==="pix"?"on":""}">${IC.pix}Pix</button><button data-vpg="cartao" class="${vs.pg==="cartao"?"on":""}">${IC.card}Cartão</button></div></div>
+   <div class="vFld"><label for="vVal">Valor por pessoa (R$)</label><input class="vInp" id="vVal" inputmode="decimal" value="${vs.valor?String(vs.valor).replace(".",","):""}" placeholder="0,00"></div>
+   <div class="vTot">${vs.qtd>1?`<div><span>${vs.qtd} × ${brl(Number(vs.valor)||0)}</span><span>${brl(tot)}</span></div>`:""}<div class="g"><span>Total</span><span id="vTotal">${brl(tot)}</span></div></div>
+   <div class="vRs"><span>Depois desta venda</span><b>${Math.max(0,sd-vs.qtd)} pulseiras na mão</b></div>
+   <div class="msg" id="vMsg" style="color:#dc2626;margin-top:8px"></div></div>
+   <div class="shFt"><button class="vaCta" data-va="confirma" ${vs.qtd>sd?"disabled style=\"opacity:.5\"":""}>Confirmar venda</button></div>`;
+}
+function renderChat(){const sh=$("#cSheet");if(chatConv===null){sh.hidden=true;return}sh.hidden=false;
+  if(owner&&chatConv===""){// lista de conversas
+    const cv={};chat.forEach(m=>{const c=cv[m.conv]=cv[m.conv]||{conv:m.conv,nome:m.vnome||"Vendedor",ult:m};if(m.t>c.ult.t)c.ult=m;if(m.quem==="vend"&&m.vnome)c.nome=m.vnome});
+    const l=Object.values(cv).sort((a,b)=>b.ult.t-a.ult.t);
+    sh.innerHTML=`<div class="shHd"><button class="shX" data-va="fechachat" aria-label="Fechar">${IC.x}</button><b>Chat com os vendedores</b></div><div class="shBd">${l.map(c=>{const n=naoLidas(c.conv);return `<button class="chL" data-va="abrir" data-conv="${escN(c.conv)}"><div class="vaAv" style="width:40px;height:40px">${escN(c.nome[0]||"?").toUpperCase()}</div><div class="tx"><b>${escN(c.nome)}</b><small>${c.ult.tipo==="sinal"?"⚠️ ":""}${escN(c.ult.tipo==="sinal"?(SIN[c.ult.sinal]||[c.ult.txt])[0]:c.ult.txt)} · ${hm(c.ult.t)}</small></div>${n?`<em>${n}</em>`:""}</button>`}).join("")||`<p class="sub" style="margin-top:14px">Nenhuma conversa ainda. Quando um vendedor mandar mensagem ou um aviso, a conversa aparece aqui.</p>`}</div>`;return}
+  const conv=owner?chatConv:me,ms=chat.filter(m=>m.conv===conv).sort((a,b)=>a.t-b.t),nome=owner?((ms.find(m=>m.quem==="vend")||ms[0]||{}).vnome||"Vendedor"):"Bar · Dono";
+  const ant=sh.querySelector("#chTxt"),txt=ant?ant.value:"";
+  sh.innerHTML=`<div class="shHd"><button class="shX" data-va="${owner?"listachat":"fechachat"}" aria-label="Voltar">${IC.back}</button><div class="vaAv" style="width:40px;height:40px;background:#3b1d6e;color:#fff">${escN(nome[0]||"?").toUpperCase()}</div><div><b>${escN(nome)}</b><small>${navigator.onLine!==false?"● Online":""}</small></div></div>
+   <div class="chBd" id="chBd">${ms.map(m=>m.tipo==="sinal"?`<div class="chS ${m.sinal==="ajuda"?"ajuda":""}">${(SIN[m.sinal]||["","⚠️"])[1]} ${escN(m.vnome||"")} sinalizou: ${escN((SIN[m.sinal]||[m.txt])[0])}${m.sinal!=="repor"||!m.txt?"":" · "+escN(m.txt)} · ${hm(m.t)}</div>`:`<div class="chM ${(m.quem==="dono")===owner?"eu":"ou"}">${escN(m.txt)}<small>${hm(m.t)}</small></div>`).join("")||`<p class="sub" style="text-align:center;margin-top:20px">Mande uma mensagem${owner?"":" para o dono"}.</p>`}</div>
+   <div class="chIn"><input id="chTxt" maxlength="500" placeholder="Mensagem…" autocomplete="off" enterkeyhint="send"><button data-va="envia" aria-label="Enviar">${IC.send}</button></div>`;
+  $("#chTxt").value=txt;const bd=$("#chBd");bd.scrollTop=bd.scrollHeight;
+  // marca como lidas as mensagens do outro lado
+  if(db&&!document.hidden)ms.filter(m=>!m.lido&&m.quem===(owner?"vend":"dono")).forEach(m=>{m.lido=true;db.collection("chat").doc(m.id).update({lido:true}).catch(()=>{})});
+}
+async function chatEnviar(o){if(!db)return false;const v=meuVend();const d={conv:owner?o.conv:me,de:me,quem:owner?"dono":"vend",tipo:o.tipo||"msg",txt:(o.txt||"").slice(0,500),t:Date.now(),lido:false};
+  if(owner){d.vnome=o.vnome||""}else{if(!me)return false;d.vnome=v?v.nome:(localStorage.getItem("bar-nome")||"").trim().slice(0,30);if(v)d.vid=v.id}if(o.sinal)d.sinal=o.sinal;
+  try{await db.collection("chat").add(d);return true}catch(e){$("#status").textContent=/permission/i.test((e&&(e.code||e.message))||"")?"O chat ainda não foi liberado: o dono precisa colar as regras novas do Firebase.":"Sem internet: a mensagem não foi.";return false}}
+async function vendClick(t){
+  const va=t.dataset.va;
+  if(t.dataset.sinal){const k=t.dataset.sinal,v=meuVend();if(!conf("sin"+k,(SIN[k]||[k])[0]+": avisar o dono?"))return true;
+    const ok=await chatEnviar({tipo:"sinal",sinal:k,txt:k==="repor"||k==="acabando"?"restam "+(v?pulSaldo(v):"?"):""});if(ok)$("#status").textContent="✅ Aviso enviado ao dono: "+(SIN[k]||[k])[0];render();return true}
+  if(t.dataset.sgok){const m=chat.find(x=>x.id===t.dataset.sgok);if(m){m.lido=true;db.collection("chat").doc(m.id).update({lido:true}).catch(()=>{})}render();return true}
+  if(t.dataset.sgent){const m=chat.find(x=>x.id===t.dataset.sgid);if(m){m.lido=true;db.collection("chat").doc(m.id).update({lido:true}).catch(()=>{})}pulAbre="ent|"+t.dataset.sgent;render();setTimeout(()=>{const b=$("#pulBox");if(b)b.scrollIntoView({behavior:"smooth",block:"center"});const i=$("#pulQtd");if(i)i.focus()},60);return true}
+  if(t.dataset.vcat){vs.nome=$("#vNome").value;vs.cat=t.dataset.vcat;const pr=preco(vs.cat);if(pr)vs.valor=pr;renderVenda();return true}
+  if(t.dataset.vq){vs.nome=$("#vNome").value;vs.valor=cent($("#vVal").value)/100;vs.qtd=Math.max(1,Math.min(50,vs.qtd+(+t.dataset.vq)));renderVenda();return true}
+  if(t.dataset.vpg){vs.nome=$("#vNome").value;vs.valor=cent($("#vVal").value)/100;vs.pg=t.dataset.vpg;renderVenda();return true}
+  if(!va)return false;
+  if(va==="nova"){vs={nome:"",cat:"turista",qtd:1,pg:"dinheiro",valor:preco("turista")||0};renderVenda();setTimeout(()=>{const i=$("#vNome");if(i)i.focus()},60);return true}
+  if(va==="fecha"){vs=null;renderVenda();return true}
+  if(va==="confirma"){const v=meuVend();if(!v)return true;vs.nome=$("#vNome").value;vs.valor=cent($("#vVal").value)/100;t.disabled=true;
+    const ok=await salvarRua({nome:vs.nome,valor:vs.valor,cat:vs.cat,pg:vs.pg,vid:v.id,qtd:vs.qtd},m=>{$("#vMsg").textContent=m});t.disabled=false;if(ok){vs=null;renderVenda();render()}return true}
+  if(va==="completa"){localStorage.setItem("vend-completa","1");render();scrollTo(0,0);return true}
+  if(va==="painel"){localStorage.setItem("vend-completa","0");render();scrollTo(0,0);return true}
+  if(va==="chat"){chatConv=owner?"":me;renderChat();return true}
+  if(va==="listachat"){chatConv="";renderChat();return true}
+  if(va==="abrir"){chatConv=t.dataset.conv||"";renderChat();return true}
+  if(va==="fechachat"){chatConv=null;renderChat();render();return true}
+  if(va==="envia"){const i=$("#chTxt"),x=(i.value||"").trim();if(!x)return true;const conv=owner?chatConv:me,ms=chat.filter(m=>m.conv===conv),vn=(ms.find(m=>m.quem==="vend")||{}).vnome||"";
+    i.value="";const ok=await chatEnviar({txt:x,conv,vnome:vn});if(!ok)i.value=x;return true}
+  return false}
+async function salvarRua(o,erro){if(!db)return false;
+  const n=(o.nome||"").trim().replace(/\s+/g," ").slice(0,30),v=Number(o.valor)||0,q=Math.max(1,Math.min(50,parseInt(o.qtd,10)||1));
+  if(!n){erro("Digite o nome de quem comprou.");return false}if(!(v>0)){erro("Digite o valor.");return false}
+  const nv={id:"r"+Date.now().toString(36),nome:n,cat:o.cat==="morador"?"morador":"turista",valor:v,pg:o.pg||"dinheiro",t:Date.now()};if(q>1)nv.qtd=q;
+  const pv=o.vid?pul.find(x=>x.id===o.vid):null,vd=(o.vend||"").trim().slice(0,30);
+  if(pv){if(pulSaldo(pv)<q){erro(pv.nome+(pulSaldo(pv)?" só tem "+pulSaldo(pv)+" pulseira(s) na mão. ":" está sem pulseira. ")+(owner?"Toque em ➕ Entregar mais antes.":"Peça reposição ao dono."));return false}nv.vend=pv.nome;nv.vid=pv.id;if(!owner)nv.pb=false}else if(vd&&!pul.length)nv.vend=vd;
+  if(!owner&&me)nv.u=me;
+  try{const bt=db.batch();bt.set(db.doc("config/rua"),{vendas:[...rua,nv],t:Date.now()});
+    if(pv&&owner)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:(+x.vend||0)+q,mov:[...(x.mov||[]),{t:Date.now(),tipo:"vend",q,rua:nv.id}].slice(-100)}:x),t:Date.now()});
+    await bt.commit();$("#status").textContent="🛣️ Venda na rua salva: "+n+(q>1?" · "+q+" pessoas":"")+" · "+brl(v*q);return true}
+  catch(e){erro(/permission/i.test((e&&(e.code||e.message))||"")?"Sem permissão para vender na rua. Peça ao dono a função 🚪 Portaria e as regras novas do Firebase.":"Não salvou: confira a internet e tente de novo.");return false}}
 function conf(key,msg){
   if(armed===key){armed=null;return true}
   armed=key;$("#status").textContent=msg+" Toque de novo para confirmar.";
@@ -430,9 +577,11 @@ document.addEventListener("click",async ev=>{
   }}
 
   const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.souvend){localStorage.setItem("vend-id",t.dataset.souvend);localStorage.setItem("vend-completa","0");render();scrollTo(0,0);return}
+  if(await vendClick(t))return;
   if(t.dataset.pg){pg=t.dataset.pg;render();return}
   if(t.id==="listaCancela"){$("#listaBox").hidden=true;return}
-  if(t.id==="ruaNova"){ruaForm=!ruaForm;if(ruaForm){setTimeout(()=>{const eu_=(localStorage.getItem("bar-nome")||"").trim().toLowerCase(),v=pul.find(x=>x.nome.toLowerCase()===eu_);if(v&&$("#ruaVid"))$("#ruaVid").value=v.id},0);$("#ruaNome").value="";$("#ruaVend").value=(localStorage.getItem("bar-nome")||"").trim();$("#ruaValor").value=preco(ruaCat)?String(preco(ruaCat)).replace(".",","):"";$("#ruaMsg").textContent=""}render();if(ruaForm)setTimeout(()=>$("#ruaNome").focus(),50);return}
+  if(t.id==="ruaNova"){ruaForm=!ruaForm;if(ruaForm){setTimeout(()=>{const eu_=(localStorage.getItem("bar-nome")||"").trim().toLowerCase(),v=pul.find(x=>x.nome.toLowerCase()===eu_);if(v&&$("#ruaVid"))$("#ruaVid").value=v.id},0);$("#ruaNome").value="";$("#ruaQtd").value="1";$("#ruaVend").value=(localStorage.getItem("bar-nome")||"").trim();$("#ruaValor").value=preco(ruaCat)?String(preco(ruaCat)).replace(".",","):"";$("#ruaMsg").textContent=""}render();if(ruaForm)setTimeout(()=>$("#ruaNome").focus(),50);return}
   if(t.id==="ruaCancela"){ruaForm=false;render();return}
   if(t.dataset.pulabre){pulAbre=pulAbre===t.dataset.pulabre?"":t.dataset.pulabre;render();setTimeout(()=>{const i=$("#pulNome")||$("#pulQtd");if(i)i.focus()},50);return}
   if(t.dataset.pulok){if(!db)return;const q=parseInt(($("#pulQtd").value||"").replace(/\D/g,""),10)||0,[tp,id]=t.dataset.pulok.split("|");let l=pul.map(v=>({...v}));
@@ -445,18 +594,12 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.puldel){const v=pul.find(x=>x.id===t.dataset.puldel);if(!v||!conf("puldel"+v.id,"Tirar "+v.nome+" da lista de vendedores?"))return;try{await db.doc("config/pulseiras").set({vend:pul.filter(x=>x.id!==v.id),t:Date.now()})}catch(e){}return}
   if(t.dataset.ruacat){ruaCat=t.dataset.ruacat;if(preco(ruaCat))$("#ruaValor").value=String(preco(ruaCat)).replace(".",",");render();return}
   if(t.dataset.ruapg){ruaPg=t.dataset.ruapg;render();return}
-  if(t.id==="ruaSalvar"){if(!db)return;const n=$("#ruaNome").value.trim().replace(/\s+/g," ").slice(0,30),v=cent($("#ruaValor").value)/100;
-    if(!n){$("#ruaMsg").textContent="Digite o nome de quem comprou.";$("#ruaNome").focus();return}if(!(v>0)){$("#ruaMsg").textContent="Digite o valor.";$("#ruaValor").focus();return}
-    const nv={id:"r"+Date.now().toString(36),nome:n,cat:ruaCat,valor:v,pg:ruaPg,t:Date.now()};const vd=$("#ruaVend").value.trim().slice(0,30);
-    const pv=pul.length?pul.find(x=>x.id===$("#ruaVid").value):null;
-    if(pv){if(pulSaldo(pv)<1){$("#ruaMsg").textContent=pv.nome+" está sem pulseira. "+(owner?"Toque em ➕ Entregar mais antes.":"Peça ao dono para entregar mais.");return}nv.vend=pv.nome;nv.vid=pv.id;if(!owner)nv.pb=false}else if(vd&&!pul.length)nv.vend=vd;
-    if(!owner&&me)nv.u=me;
-    try{const bt=db.batch();bt.set(db.doc("config/rua"),{vendas:[...rua,nv],t:Date.now()});
-      if(pv&&owner)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:(+x.vend||0)+1,mov:[...(x.mov||[]),{t:Date.now(),tipo:"vend",q:1,rua:nv.id}].slice(-100)}:x),t:Date.now()});
-      await bt.commit();ruaForm=false;render();$("#status").textContent="🛣️ Venda na rua salva: "+n+" · "+brl(v)}catch(e){$("#ruaMsg").textContent=/permission/i.test((e&&(e.code||e.message))||"")?"Sem permissão para vender na rua. Peça ao dono a função 🚪 Portaria e as regras novas do Firebase.":"Não salvou: confira a internet e tente de novo."}return}
+  if(t.id==="ruaSalvar"){const q=Math.max(1,Math.min(50,parseInt($("#ruaQtd").value,10)||1));
+    const r_=await salvarRua({nome:$("#ruaNome").value,valor:cent($("#ruaValor").value)/100,cat:ruaCat,pg:ruaPg,vid:pul.length?$("#ruaVid").value:"",vend:$("#ruaVend").value,qtd:q},m=>{$("#ruaMsg").textContent=m});
+    if(r_){ruaForm=false;render()}return}
   if(t.dataset.ruadel){const v=rua.find(x=>x.id===t.dataset.ruadel);if(!v||!conf("ruadel"+v.id,"Apagar a venda na rua de "+v.nome+"?"+(v.vid?" A pulseira volta para "+(v.vend||"o vendedor")+".":"")))return;
     try{const bt=db.batch();bt.set(db.doc("config/rua"),{vendas:rua.filter(x=>x.id!==v.id),t:Date.now()});const pv=v.vid&&v.pb!==false&&pul.find(x=>x.id===v.vid);
-      if(pv)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:Math.max(0,(+x.vend||0)-1),mov:[...(x.mov||[]),{t:Date.now(),tipo:"volta",q:1,rua:v.id}].slice(-100)}:x),t:Date.now()});
+      if(pv)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:Math.max(0,(+x.vend||0)-rQ(v)),mov:[...(x.mov||[]),{t:Date.now(),tipo:"volta",q:rQ(v),rua:v.id}].slice(-100)}:x),t:Date.now()});
       await bt.commit()}catch(e){}return}
   if(t.id==="claEditar"){claCad=!claCad;render();if(claCad)setTimeout(()=>$("#claNome").focus(),50);return}
   if(t.id==="claAdd"||t.dataset.clatira){if(!db)return;
@@ -487,11 +630,11 @@ document.addEventListener("click",async ev=>{
       if(pg==="cortesia"&&cat!=="clan"){pg="dinheiro";render();$("#status").textContent="🎁 Cortesia lançada. Pagamento voltou para 💵 Dinheiro."}
     }else if(t.dataset.ruaok){
       if(ver!==noite){$("#status").textContent="Você está vendo outra noite. Escolha a data de hoje para confirmar.";return}
-      const v=rua.find(x=>x.id===t.dataset.ruaok);if(!v||ents.some(e=>e.rua===v.id))return;
-      if(!conf("ruaok"+v.id,"Confirmar a entrada de "+v.nome+" ("+brl(v.valor)+", vendido na rua)?"))return;
-      const en={cat:v.cat||"turista",pg:v.pg||"dinheiro",valor:Number(v.valor)||0,noite,ts:Date.now(),nome:v.nome,rua:v.id};if(v.vend)en.vend=v.vend;if(me)en.u=me;{const q=(localStorage.getItem("bar-nome")||"").trim();if(q)en.quem=q.slice(0,30)}
-      await db.collection("entradas").add(en);await db.collection("log").add({...en,tipo:"lancou"});
-      $("#status").textContent="✅ "+v.nome+" entrou (venda na rua · "+brl(v.valor)+")";
+      const v=rua.find(x=>x.id===t.dataset.ruaok);if(!v||rFalta(v)<1)return;const nn=Math.min(rFalta(v),Math.max(1,parseInt(t.dataset.ruan,10)||1));
+      if(!conf("ruaok"+v.id+"_"+nn,"Confirmar a entrada de "+(nn>1?nn+" pessoas de ":"")+v.nome+" ("+brl(v.valor*nn)+", vendido na rua)?"))return;
+      for(let k=0;k<nn;k++){const en={cat:v.cat||"turista",pg:v.pg||"dinheiro",valor:Number(v.valor)||0,noite,ts:Date.now()+k,nome:v.nome+(rQ(v)>1?" ("+(rCheg(v)+k+1)+"/"+rQ(v)+")":""),rua:v.id};if(v.vend)en.vend=v.vend;if(me)en.u=me;{const q=(localStorage.getItem("bar-nome")||"").trim();if(q)en.quem=q.slice(0,30)}
+        await db.collection("entradas").add(en);await db.collection("log").add({...en,tipo:"lancou"})}
+      $("#status").textContent="✅ "+(nn>1?nn+" pessoas de ":"")+v.nome+" entr"+(nn>1?"aram":"ou")+" (venda na rua · "+brl(v.valor*nn)+")";
     }else if(t.id==="saida"){
       if(ver!==noite){$("#status").textContent="Você está vendo outra noite. Escolha a data de hoje para lançar saídas.";return}
       if(navigator.vibrate)navigator.vibrate(15);
@@ -537,7 +680,7 @@ document.addEventListener("click",async ev=>{
   // ---------- 🔴 AO VIVO que não cai ----------
   // Se a ligação cair (internet oscilando, app em segundo plano), religa sozinho e tenta de novo
   // em alguns segundos. Ao voltar para o app ou a internet voltar, religa na hora.
-  let unsubCfg=null,unsubAc=null,unsubCla=null,unsubRua=null,unsubPul=null,tentativa=0,religaT=null,tudoNegado=false,ultimoAoVivo=0;
+  let unsubCfg=null,unsubAc=null,unsubCla=null,unsubRua=null,unsubPul=null,unsubChat=null,tentativa=0,religaT=null,tudoNegado=false,ultimoAoVivo=0;
   const aoVivo=()=>{tentativa=0;ultimoAoVivo=Date.now();clearTimeout(timer);$("#status").textContent=NUVEM_BAR?"● Ao vivo · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"📱 Salvo neste celular"};
   const falhou=e=>{
     // equipe com "vê tudo" ligado mas o Firebase ainda não deixa (regras não publicadas): volta a ver só o que lançou
@@ -562,6 +705,8 @@ document.addEventListener("click",async ev=>{
       render()},falhou);
     if(unsubRua)unsubRua();unsubRua=db.doc("config/rua").onSnapshot(s=>{rua=(s.exists&&Array.isArray(s.data().vendas))?s.data().vendas:[];render()},e=>{});
     if(unsubPul)unsubPul();unsubPul=db.doc("config/pulseiras").onSnapshot(s=>{pul=(s.exists&&Array.isArray(s.data().vend))?s.data().vend:[];render()},e=>{});
+    if(unsubChat)unsubChat();const cq=owner?db.collection("chat"):db.collection("chat").where("conv","==",me||"-");
+    unsubChat=cq.onSnapshot(s=>{chat=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>Date.now()-(m.t||0)<7*864e5);render();if(chatConv!==null)renderChat()},e=>{});
     if(unsubCla)unsubCla();unsubCla=db.doc("config/cla").onSnapshot(s=>{cla=(s.exists&&Array.isArray(s.data().nomes))?s.data().nomes:[];render()},e=>{});
     // 👥 chave do dono: equipe vê a portaria toda
     unsubAc=db.doc("config/acesso").onSnapshot(s=>{const t=!!(s.exists&&s.data().tudo);if(t!==tudo){tudo=t;tudoNegado=false;if(!owner){ents=[];saidas=[];sub()}render()}},e=>{});

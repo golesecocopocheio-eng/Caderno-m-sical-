@@ -219,7 +219,9 @@ function filtraCla(){const i=document.getElementById("claBusca");const q=i&&!doc
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="claBusca")filtraCla()});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="claNome"){e.preventDefault();const b=document.getElementById("claAdd");if(b)b.click()}});
 let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro",pul=[],pulAbre="";
-const pulSaldo=v=>(+v.ent||0)-(+v.vend||0)-(+v.dev||0);
+const pulPend=id=>rua.filter(x=>x.vid===id&&x.pb===false).length;
+const pulVend=v=>(+v.vend||0)+pulPend(v.id);
+const pulSaldo=v=>(+v.ent||0)-pulVend(v)-(+v.dev||0);
 let db=null,precos={turista:0,morador:0,clan:0,lista:0},ents=[],pg="dinheiro",noite=noiteDe(Date.now()),ver=noiteDe(Date.now()),unsub=null,unsubLog=null,logs=[],owner=false,me='',saidas=[],unsubSai=null,tudo=false;
 const vt=()=>owner||tudo; // vê a portaria toda (dono, ou equipe quando o dono libera)
 const preco=k=>k==="clan"?0:(Number(precos[k])||0);
@@ -245,7 +247,7 @@ function render(){
     filtraCla()}
   {// 🛣️ vendas na rua: vendida antes, entra na noite quando a pessoa chega e a portaria confirma
     const conf_=v=>v.ok||ents.some(e=>e.rua===v.id);const pend=rua.filter(v=>!conf_(v)),hoje=ents.filter(e=>e.rua);
-    $("#ruaNova").hidden=!owner;$("#ruaForm").hidden=!ruaForm;
+    $("#ruaNova").hidden=!db;$("#ruaForm").hidden=!ruaForm;
     $("#ruaResumo").innerHTML=rua.length||hoje.length?`Faltam chegar: <b>${pend.length}</b> · ${brl(pend.reduce((t,v)=>t+(Number(v.valor)||0),0))} &nbsp;|&nbsp; Já entraram hoje: <b>${hoje.length}</b> · ${brl(soma(hoje))}`:(owner?"Ingresso vendido na rua: cadastre aqui. Quando a pessoa chegar, a portaria só confirma e entra no lançamento do dia.":"Nenhuma venda na rua.");
     if(ruaForm){$("#ruaCats").innerHTML=[["turista","Turista"],["morador","Morador"]].map(([k,n])=>`<button data-ruacat="${k}" class="btn" style="width:auto;margin:0;padding:8px 12px;${ruaCat===k?"":"background:var(--bd);color:var(--tx)"}">${n}</button>`).join("");
       $("#ruaPgs").innerHTML=PGS.filter(x=>x[0]!=="cortesia").map(([k,n])=>`<button data-ruapg="${k}" class="btn" style="width:auto;margin:0;padding:8px 12px;${ruaPg===k?"":"background:var(--bd);color:var(--tx)"}">${PGI[k]} ${n}</button>`).join("")}
@@ -257,7 +259,7 @@ function render(){
         <div class="sub" style="margin:2px 0 6px">${pul.length?`Na rua agora: <b>${tot}</b> pulseira${tot===1?"":"s"} · a cada venda salva, baixa 1 do vendedor.`:"Cadastre o vendedor e quantas pulseiras ele levou. Cada venda na rua dá baixa sozinha."}</div>
         ${pulAbre==="novo"?`<div class="row" style="gap:6px;margin-bottom:8px"><input id="pulNome" maxlength="30" autocapitalize="words" placeholder="Nome do vendedor" style="flex:2;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><input id="pulQtd" inputmode="numeric" placeholder="Qtd" style="flex:1;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" data-pulok="novo" style="width:auto;margin:0;padding:8px 12px">✅</button></div>`:""}
         ${pul.map(v=>{const sd=pulSaldo(v);return `<div class="item" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><b>${escN(v.nome)}</b><span style="font-size:20px;font-weight:800;color:${sd>0?"#b45309":"var(--ok)"}">${sd} <small style="font-size:12px;font-weight:600">com ele</small></span></div>
-          <small class="sub">Entregues ${+v.ent||0} · Vendidas ${+v.vend||0} · Devolvidas ${+v.dev||0}</small>
+          <small class="sub">Entregues ${+v.ent||0} · Vendidas ${pulVend(v)} · Devolvidas ${+v.dev||0}</small>
           ${owner?`<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px;font-size:14px"><button class="link" data-pulabre="ent|${v.id}" style="font-size:14px">➕ Entregar mais</button><button class="link" data-pulabre="dev|${v.id}" style="font-size:14px">↩️ Devolveu</button>${sd===0?`<button class="link" data-puldel="${v.id}" style="color:#dc2626;font-size:14px">✕ Tirar</button>`:""}</div>`:""}
           ${pulAbre==="ent|"+v.id||pulAbre==="dev|"+v.id?`<div class="row" style="gap:6px;margin-top:6px"><input id="pulQtd" inputmode="numeric" placeholder="${pulAbre.startsWith("ent")?"Quantas entregou agora":"Quantas devolveu"}" style="flex:1;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" data-pulok="${pulAbre}" style="width:auto;margin:0;padding:8px 12px">✅</button></div>`:""}</div>`}).join("")}<div class="msg" id="pulMsg"></div>`;
     }
@@ -265,7 +267,11 @@ function render(){
     $("#ruaLista").innerHTML=pend.map(v=>`<div class="item" style="align-items:center"><span>🎟️ <b>${escN(v.nome)}</b> · ${v.cat==="morador"?"Morador":"Turista"} · ${PGI[v.pg]||""} ${brl(v.valor)}<br><small class="sub">vendido ${dt(v.t)}${v.vend?" por "+escN(v.vend):""}</small></span><span style="white-space:nowrap"><button class="btn" data-ruaok="${v.id}" style="width:auto;margin:0;padding:8px 12px;background:#16a34a;color:#fff">✅ Chegou</button>${owner?` <button class="link" data-ruadel="${v.id}" style="color:#dc2626">✕</button>`:""}</span></div>`).join("")
       +(hoje.length?`<div class="sub" style="margin-top:8px">✅ Já entraram hoje: ${hoje.map(e=>escN(e.nome||"")).join(", ")}</div>`:"");
     // dono: marca no cadastro quem já entrou (e limpa o que já entrou há mais de 7 dias)
-    if(owner&&ver===noite){const novos=rua.filter(v=>!v.ok&&ents.some(e=>e.rua===v.id)),velhos=rua.filter(v=>v.ok&&Date.now()-(v.okt||0)>7*864e5);
+    if(owner&&db&&!window.__pulLanc){const pb=rua.filter(v=>v.pb===false&&v.vid&&pul.some(x=>x.id===v.vid));
+      if(pb.length){window.__pulLanc=1;const bt=db.batch();bt.set(db.doc("config/rua"),{vendas:rua.map(v=>pb.includes(v)?{...v,pb:true}:v),t:Date.now()});
+        bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>{const n=pb.filter(v=>v.vid===x.id);return n.length?{...x,vend:(+x.vend||0)+n.length,mov:[...(x.mov||[]),...n.map(v=>({t:Date.now(),tipo:"vend",q:1,rua:v.id,por:v.u||""}))].slice(-100)}:x}),t:Date.now()});
+        bt.commit().catch(()=>{}).finally(()=>{window.__pulLanc=0})}}
+    if(owner&&ver===noite){const novos=rua.filter(v=>!v.ok&&ents.some(e=>e.rua===v.id)),velhos=rua.filter(v=>v.ok&&v.pb!==false&&Date.now()-(v.okt||0)>7*864e5);
       if((novos.length||velhos.length)&&db){const l=rua.filter(v=>!velhos.includes(v)).map(v=>novos.includes(v)?{...v,ok:noite,okt:Date.now()}:v);db.doc("config/rua").set({vendas:l,t:Date.now()}).catch(()=>{})}}
   }
   const tot=soma(ents);
@@ -426,7 +432,7 @@ document.addEventListener("click",async ev=>{
   const t=ev.target.closest("button");if(!t)return;
   if(t.dataset.pg){pg=t.dataset.pg;render();return}
   if(t.id==="listaCancela"){$("#listaBox").hidden=true;return}
-  if(t.id==="ruaNova"){ruaForm=!ruaForm;if(ruaForm){$("#ruaNome").value="";$("#ruaVend").value=(localStorage.getItem("bar-nome")||"").trim();$("#ruaValor").value=preco(ruaCat)?String(preco(ruaCat)).replace(".",","):"";$("#ruaMsg").textContent=""}render();if(ruaForm)setTimeout(()=>$("#ruaNome").focus(),50);return}
+  if(t.id==="ruaNova"){ruaForm=!ruaForm;if(ruaForm){setTimeout(()=>{const eu_=(localStorage.getItem("bar-nome")||"").trim().toLowerCase(),v=pul.find(x=>x.nome.toLowerCase()===eu_);if(v&&$("#ruaVid"))$("#ruaVid").value=v.id},0);$("#ruaNome").value="";$("#ruaVend").value=(localStorage.getItem("bar-nome")||"").trim();$("#ruaValor").value=preco(ruaCat)?String(preco(ruaCat)).replace(".",","):"";$("#ruaMsg").textContent=""}render();if(ruaForm)setTimeout(()=>$("#ruaNome").focus(),50);return}
   if(t.id==="ruaCancela"){ruaForm=false;render();return}
   if(t.dataset.pulabre){pulAbre=pulAbre===t.dataset.pulabre?"":t.dataset.pulabre;render();setTimeout(()=>{const i=$("#pulNome")||$("#pulQtd");if(i)i.focus()},50);return}
   if(t.dataset.pulok){if(!db)return;const q=parseInt(($("#pulQtd").value||"").replace(/\D/g,""),10)||0,[tp,id]=t.dataset.pulok.split("|");let l=pul.map(v=>({...v}));
@@ -443,12 +449,13 @@ document.addEventListener("click",async ev=>{
     if(!n){$("#ruaMsg").textContent="Digite o nome de quem comprou.";$("#ruaNome").focus();return}if(!(v>0)){$("#ruaMsg").textContent="Digite o valor.";$("#ruaValor").focus();return}
     const nv={id:"r"+Date.now().toString(36),nome:n,cat:ruaCat,valor:v,pg:ruaPg,t:Date.now()};const vd=$("#ruaVend").value.trim().slice(0,30);
     const pv=pul.length?pul.find(x=>x.id===$("#ruaVid").value):null;
-    if(pv){if(pulSaldo(pv)<1){$("#ruaMsg").textContent=pv.nome+" está sem pulseira. Toque em ➕ Entregar mais antes.";return}nv.vend=pv.nome;nv.vid=pv.id}else if(vd&&!pul.length)nv.vend=vd;
+    if(pv){if(pulSaldo(pv)<1){$("#ruaMsg").textContent=pv.nome+" está sem pulseira. "+(owner?"Toque em ➕ Entregar mais antes.":"Peça ao dono para entregar mais.");return}nv.vend=pv.nome;nv.vid=pv.id;if(!owner)nv.pb=false}else if(vd&&!pul.length)nv.vend=vd;
+    if(!owner&&me)nv.u=me;
     try{const bt=db.batch();bt.set(db.doc("config/rua"),{vendas:[...rua,nv],t:Date.now()});
-      if(pv)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:(+x.vend||0)+1,mov:[...(x.mov||[]),{t:Date.now(),tipo:"vend",q:1,rua:nv.id}].slice(-100)}:x),t:Date.now()});
-      await bt.commit();ruaForm=false;render();$("#status").textContent="🛣️ Venda na rua salva: "+n+" · "+brl(v)}catch(e){$("#ruaMsg").textContent="Só o dono cadastra vendas na rua."}return}
+      if(pv&&owner)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:(+x.vend||0)+1,mov:[...(x.mov||[]),{t:Date.now(),tipo:"vend",q:1,rua:nv.id}].slice(-100)}:x),t:Date.now()});
+      await bt.commit();ruaForm=false;render();$("#status").textContent="🛣️ Venda na rua salva: "+n+" · "+brl(v)}catch(e){$("#ruaMsg").textContent=/permission/i.test((e&&(e.code||e.message))||"")?"Sem permissão para vender na rua. Peça ao dono a função 🚪 Portaria e as regras novas do Firebase.":"Não salvou: confira a internet e tente de novo."}return}
   if(t.dataset.ruadel){const v=rua.find(x=>x.id===t.dataset.ruadel);if(!v||!conf("ruadel"+v.id,"Apagar a venda na rua de "+v.nome+"?"+(v.vid?" A pulseira volta para "+(v.vend||"o vendedor")+".":"")))return;
-    try{const bt=db.batch();bt.set(db.doc("config/rua"),{vendas:rua.filter(x=>x.id!==v.id),t:Date.now()});const pv=v.vid&&pul.find(x=>x.id===v.vid);
+    try{const bt=db.batch();bt.set(db.doc("config/rua"),{vendas:rua.filter(x=>x.id!==v.id),t:Date.now()});const pv=v.vid&&v.pb!==false&&pul.find(x=>x.id===v.vid);
       if(pv)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:Math.max(0,(+x.vend||0)-1),mov:[...(x.mov||[]),{t:Date.now(),tipo:"volta",q:1,rua:v.id}].slice(-100)}:x),t:Date.now()});
       await bt.commit()}catch(e){}return}
   if(t.id==="claEditar"){claCad=!claCad;render();if(claCad)setTimeout(()=>$("#claNome").focus(),50);return}

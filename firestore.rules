@@ -201,6 +201,24 @@ service cloud.firestore {
       match /portaria_config/{doc} {
         allow read: if membro(codigo);
         allow write: if chefe(codigo);
+        // 🛣️ Vendas na rua: a equipe da Portaria só ACRESCENTA a própria venda no fim da lista.
+        // Não apaga nem muda as vendas que já estão lá; a baixa da pulseira fica para o dono (pb == false).
+        allow create: if doc == 'rua' && porteiro(codigo)
+          && request.resource.data.keys().hasOnly(['vendas', 't'])
+          && request.resource.data.vendas.size() == 1
+          && ruaVendaOk(request.resource.data.vendas[0]);
+        allow update: if doc == 'rua' && porteiro(codigo)
+          && request.resource.data.keys().hasOnly(['vendas', 't'])
+          && request.resource.data.vendas.size() == resource.data.vendas.size() + 1
+          && request.resource.data.vendas[0:resource.data.vendas.size()] == resource.data.vendas
+          && ruaVendaOk(request.resource.data.vendas[resource.data.vendas.size()]);
+      }
+      function ruaVendaOk(v) {
+        return v.keys().hasOnly(['id', 'nome', 'cat', 'valor', 'pg', 't', 'vend', 'vid', 'pb', 'u'])
+          && v.u == eu() && v.get('ok', null) == null
+          && v.nome is string && v.nome.size() >= 1 && v.nome.size() <= 30
+          && v.cat in ['turista', 'morador'] && v.valor is number && v.valor > 0
+          && (!('vid' in v) || v.get('pb', true) == false);
       }
 
       // Portaria: entradas e saídas. A equipe só vê, lança e desfaz as próprias.

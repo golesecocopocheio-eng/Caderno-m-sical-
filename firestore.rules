@@ -215,6 +215,11 @@ service cloud.firestore {
       }
       // 💬 Chat da venda na rua: cada vendedor conversa só com o dono (conv = uid do vendedor).
       // O vendedor lê e escreve só a própria conversa; o dono e o gerente leem e respondem todas.
+      // Pix na venda da rua: a Portaria lê só as contas Pix cadastradas no Cardápio → 💳 Receber
+      // (a chave Pix é a mesma que o cliente vê no QR Code), para mostrar o QR com o valor.
+      match /cardapio_config/{doc} {
+        allow read: if doc == 'pagamento' && porteiro(codigo);
+      }
       match /portaria_chat/{id} {
         allow read: if chefe(codigo) || (porteiro(codigo) && resource.data.conv == eu());
         allow create: if logado() && request.resource.data.de == eu()

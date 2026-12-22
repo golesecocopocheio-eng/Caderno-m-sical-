@@ -105,7 +105,7 @@ OVERRIDE = {
                      "attach_poly": {"torso": [
                          {"cor": "capa", "poly": [(28, 24), (34, 24), (36, 38), (38, 45), (37, 55), (36, 62), (30, 68), (20, 70), (4, 64), (2, 58), (12, 46), (22, 32)]},
                          {"cor": "capa", "poly": [(70, 36), (76, 34), (80, 45), (84, 60), (86, 75), (87, 88), (82, 90), (78, 80), (76, 66), (73, 52)]}]}},
-    # Fábio Mirabelle (dez/2026): kitesurfista em cima da prancha; a perna visível e a prancha
+    # Fábio Mirabelli (dez/2026): kitesurfista em cima da prancha; a perna visível e a prancha
     # andam com o quadril (ele flutua, POSTURA "flutua"); a barra do kite vai com a mão de trás
     # Fábio em pé (forma normal, dez/2026): sem prancha; a prancha e o kite são a forma de poder
     "fabio": {"neck": 0.14, "shoulder": 0.19, "hip": 0.50,

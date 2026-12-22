@@ -1,5 +1,5 @@
 extends RefCounted
-## FÁBIO MIRABELLE — O Senhor das Ondas
+## FÁBIO MIRABELLI — O Senhor das Ondas
 ## Arte oficial: kitesurfista de roupa de neoprene preta e azul ("KITESURF"), em pé, fazendo o
 ## "hang loose". Anda, corre e pula normal; só na forma de poder sobe na prancha com o kite.
 ## Superpoderes: voa com o kite em velocidade absurda, cria ondas gigantes com a prancha, lança
@@ -7,7 +7,7 @@ extends RefCounted
 ## Frase de efeito: "Quando o vento chama, o oceano obedece!"
 
 const INFO := {
-	"name": "FÁBIO MIRABELLE",
+	"name": "FÁBIO MIRABELLI",
 	"title": "O Senhor das Ondas",
 	"height": 1.84,
 	"face": 1,
@@ -21,7 +21,7 @@ const INFO := {
 		"spin": "Rodopio do Kite",
 		"sweep": "Onda Gigante",
 		"dash": "Voo do Kite",
-		"super": "Tsunami Mirabelle",
+		"super": "Tsunami Mirabelli",
 	},
 	"win_quotes": [
 		"Quando o vento chama, o oceano obedece!",
@@ -73,7 +73,7 @@ const KIT := {
 		"arte": "fabio_kite",
 		"forma": {"altura": 1.88, "face": -1, "postura": {"flutua": 0.12, "lean": -6.0, "stance": 0.02, "guard": 0.3}},
 	},
-	"ult": {"name": "Tsunami Mirabelle", "fx": "splash", "finish": "launch"},
+	"ult": {"name": "Tsunami Mirabelli", "fx": "splash", "finish": "launch"},
 	"combo": {"seq": ["punch", "kick", "kick_h"], "name": "Manobra Radical"},
 	"win": {"pose": "float", "fx": "splash"},
 	"names": {"projectile": "Onda de Energia", "spin": "Rodopio do Kite", "dash": "Voo do Kite", "sweep": "Onda Gigante"},

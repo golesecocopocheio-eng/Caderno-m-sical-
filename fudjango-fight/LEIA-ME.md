@@ -10,6 +10,10 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.9.12 — Sobrenome do Fábio
+
+- O sobrenome do Fábio agora está certo: **Fábio Mirabelli** (com I no final) no nome, no supremo "Tsunami Mirabelli", na história e nas falas.
+
 ## Versão 5.9.11 — Camisa do Gaston e força do Evilásio
 
 - **Gaston**: a marca registrada da camisa saiu e no lugar entrou um rato desenhado para o jogo (`tools/estampa_gaston.py`). Só a área da estampa mudou; rosto, máscara, corpo e capa iguais.

@@ -71,7 +71,7 @@ const WORLDS := [
 		"map_pos": Vector2(0.330, 0.16), "color": Color(0.85, 0.65, 0.2),
 		"mission": "specials:1", "mission_text": "Acertar 1 golpe especial e vencer",
 		"before": "Atrás do balcão do Clandestino, o Kelvin gira a coqueteleira: \"Mistura, serve e faz a festa! Hoje o drinque é você, gatinho.\"",
-		"after": "O Kelvin seca o balcão: \"Quem chamou todos nós para a Liga foi o Fábio Mirabelle. Lá no porto o Nikoloco te espera no barco pirata.\"",
+		"after": "O Kelvin seca o balcão: \"Quem chamou todos nós para a Liga foi o Fábio Mirabelli. Lá no porto o Nikoloco te espera no barco pirata.\"",
 	},
 	{
 		"saga": 1, "id": "baia", "icon": "submarino", "name": "Barco Pirata", "arena": "praia", "boss": "nikoloco", "difficulty": 1,
@@ -195,8 +195,8 @@ const WORLDS := [
 	{
 		"saga": 1, "id": "morro", "icon": "torre", "name": "Ventania do Morro", "arena": "torre", "boss": "fabio", "difficulty": 2,
 		"map_pos": Vector2(0.890, 0.84), "color": Color(0.45, 0.35, 0.35),
-		"mission": "boss", "mission_text": "Derrotar o Fábio Mirabelle e vencer a Liga",
-		"before": "No topo do morro, no meio da ventania, o Fábio Mirabelle desce do céu com o kite: \"Vinte caíram. Eu sou o último. Quando o vento chama, o oceano obedece!\"",
+		"mission": "boss", "mission_text": "Derrotar o Fábio Mirabelli e vencer a Liga",
+		"before": "No topo do morro, no meio da ventania, o Fábio Mirabelli desce do céu com o kite: \"Vinte caíram. Eu sou o último. Quando o vento chama, o oceano obedece!\"",
 		"after": "O gigante cai. Os vinte e um campeões erguem Fudjango nos ombros: ele é o campeão da Liga dos Bichos!",
 	},
 ]
@@ -212,7 +212,7 @@ const SAGA1_LAST := 4
 
 const ENDING2 := [
 	"Os vinte e um campeões da Liga dos Bichos se curvaram diante do gato do sertão.",
-	"O Fábio Mirabelle aprendeu que vento sem coração não leva a lugar nenhum, e virou amigo de Fudjango.",
+	"O Fábio Mirabelli aprendeu que vento sem coração não leva a lugar nenhum, e virou amigo de Fudjango.",
 	"No São João seguinte, a vila recebeu bichos de todos os mundos para a maior festa já vista.",
 	"FUDJANGO, CAMPEÃO DA LIGA DOS BICHOS!",
 ]

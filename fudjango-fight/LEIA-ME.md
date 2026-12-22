@@ -10,6 +10,15 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.9.10 — Etapa 3, parte 1: volumes
+
+- **Falas mais claras**: cada fala tem seu ajuste de volume (`scripts/ganhos_voz.gd`, gerado por `tools/medir_vozes.py`; rode de novo ao trocar ou incluir vozes).
+- **Música abaixa quando alguém fala** (8 dB na fala inteira, 3 dB no grito curto) e volta sozinha; os efeitos abaixam 5 dB na fala inteira.
+- **Músicas no mesmo nível** (`Sfx.MUSIC_DB`), inclusive a capoeira do supremo do Evilásio.
+- Limitador no volume geral (Android e PC) para não chiar quando muitos sons tocam juntos.
+- Nenhum arquivo de som foi alterado. Teste: `tools/testes/_etapa3.tscn` e `tools/testes/etapa3_mede.py`.
+- Versão anterior guardada na branch `backup-fudjango-5.9.9`.
+
 ## Versão 5.9.9 — Etapa 2: controles e rede
 
 - **Botões fiéis ao nome**: A e X soltam sempre o golpe que mostram, também andando para a frente. Colado no adversário, → + A é a cotovelada e → + X a joelhada, como antes.

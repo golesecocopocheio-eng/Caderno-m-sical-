@@ -5,6 +5,17 @@ const SOUNDS := ["punch", "kick", "block", "whoosh", "special", "ko", "bell", "c
 	"thunder", "crowd", "meow", "screech", "jingle_win", "jingle_lose", "alexandre", "chatgpt", "bottle", "scratch", "freeze"]
 const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha", "music_capoeira"]
 
+## Ajuste de cada música (dB) para todas soarem no mesmo nível (-12,5 LUFS). Os arquivos não mudam.
+const MUSIC_DB := {"music_title": 0.8, "music_menu": 0.2, "music_fight": 0.4, "music_china": -1.7, "music_japao": -2.4,
+	"music_brasil": 0.0, "music_eua": -3.4, "music_canada": -3.3, "music_alemanha": -3.3, "music_capoeira": 7.0}
+## Sons que são fala (gritos gravados do Alexandre): entram no mesmo nível das vozes.
+const FALA_DB := {"chatgpt": 5.0, "alexandre": 0.4}
+## Quanto a música e os efeitos abaixam (dB) enquanto alguém fala: fala inteira e grito curto de golpe.
+const ABAIXA_MUSICA := {"fala": -8.0, "grito": -3.0}
+const ABAIXA_EFEITOS := {"fala": -5.0, "grito": 0.0}
+var bus_musica := 0
+var bus_efeitos := 0
+var falando := {}          # tocador -> "fala" ou "grito"
 var streams := {}
 var players: Array[AudioStreamPlayer] = []
 var music_player: AudioStreamPlayer
@@ -16,6 +27,16 @@ var next := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	for b in ["Musica", "Efeitos", "Vozes"]:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
+		AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	bus_musica = AudioServer.get_bus_index("Musica")
+	bus_efeitos = AudioServer.get_bus_index("Efeitos")
+	if not OS.has_feature("web"):
+		# segura os picos quando muitos sons tocam juntos, para não chiar no alto-falante
+		var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -0.5
+		AudioServer.add_bus_effect(0, lim)
 	for s in SOUNDS:
 		var st = load("res://assets/audio/%s.wav" % s)
 		if st:
@@ -29,17 +50,42 @@ func _ready() -> void:
 			streams[m] = o
 	for i in 10:
 		var p := AudioStreamPlayer.new()
+		p.bus = "Efeitos"
 		add_child(p)
 		players.append(p)
 	music_player = AudioStreamPlayer.new()
+	music_player.bus = "Musica"
 	add_child(music_player)
+
+
+func _process(dt: float) -> void:
+	# a música (e um pouco os efeitos) abaixa rápido quando alguém fala e volta devagar
+	var alvo_m := 0.0; var alvo_e := 0.0
+	for p in falando.keys():
+		if not p.playing:
+			falando.erase(p)
+			continue
+		alvo_m = minf(alvo_m, ABAIXA_MUSICA[falando[p]])
+		alvo_e = minf(alvo_e, ABAIXA_EFEITOS[falando[p]])
+	_vai(bus_musica, alvo_m, dt)
+	_vai(bus_efeitos, alvo_e, dt)
+
+
+func _vai(bus: int, alvo: float, dt: float) -> void:
+	var v := AudioServer.get_bus_volume_db(bus)
+	if v != alvo:
+		AudioServer.set_bus_volume_db(bus, move_toward(v, alvo, (90.0 if alvo < v else 14.0) * dt))
+
+
+func _music_db() -> float:
+	return linear_to_db(max(music_vol, 0.0001)) - 6.0 + float(MUSIC_DB.get(current_music, 0.0))
 
 
 func set_volumes(music: float, sfx: float) -> void:
 	music_vol = music
 	sfx_vol = sfx
 	if music_player:
-		music_player.volume_db = linear_to_db(max(music_vol, 0.0001)) - 6.0
+		music_player.volume_db = _music_db()
 
 
 func play(name: String, pitch := 1.0, vol := 1.0) -> void:
@@ -49,8 +95,12 @@ func play(name: String, pitch := 1.0, vol := 1.0) -> void:
 	next = (next + 1) % players.size()
 	p.stream = streams[name]
 	p.pitch_scale = pitch * randf_range(0.95, 1.05)
-	p.volume_db = linear_to_db(max(sfx_vol * vol, 0.0001))
+	p.volume_db = linear_to_db(max(sfx_vol * vol, 0.0001)) + float(FALA_DB.get(name, 0.0))
+	falando.erase(p)
+	p.bus = "Vozes" if FALA_DB.has(name) else "Efeitos"
 	p.play()
+	if FALA_DB.has(name):
+		falando[p] = "fala"
 
 
 ## Voz do lutador (assets/audio/voz/<id>_<tipo>.ogg): especial, ult, golpe, vitoria, fatal.
@@ -81,13 +131,14 @@ func voice(id: String, tipo: String, vol := 1.0, exact := false) -> void:
 		return
 	var p: AudioStreamPlayer = voice_players.get(id)
 	if p == null:
-		p = AudioStreamPlayer.new(); add_child(p); voice_players[id] = p
+		p = AudioStreamPlayer.new(); p.bus = "Vozes"; add_child(p); voice_players[id] = p
 	if p.playing and tipo.begins_with("golpe"):
 		return   # grito curto não corta uma fala maior
 	p.stream = streams[key]
 	p.pitch_scale = 1.0
-	p.volume_db = linear_to_db(max(sfx_vol * vol, 0.0001))
+	p.volume_db = linear_to_db(max(sfx_vol * vol, 0.0001)) + float(GanhosVoz.DB.get("%s_%s" % [id, tipo], 0.0))
 	p.play()
+	falando[p] = "grito" if tipo.begins_with("golpe") else "fala"
 
 
 func music(name: String) -> void:
@@ -98,5 +149,5 @@ func music(name: String) -> void:
 		music_player.stop()
 		return
 	music_player.stream = streams[name]
-	music_player.volume_db = linear_to_db(max(music_vol, 0.0001)) - 6.0
+	music_player.volume_db = _music_db()
 	music_player.play()

@@ -1153,6 +1153,10 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 		"attack":
 			var ph: float = f._phase()
 			var n: String = f.cur_name
+			# o kit pode trocar a animação do golpe (ex.: o Evilásio capoeirista chuta nos botões de soco)
+			var pz := _pose_override(f, n)
+			if pz != "":
+				n = pz
 			var a := _strike(ph)
 			var ap := maxf(a, 0.0)
 			var wind := maxf(-a, 0.0) / 0.45
@@ -1273,8 +1277,11 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 					g.kick = 1.0; g.kang = 86.0; g.hy = -0.26 * hs; g.lean = 28.0
 					g.bhy = -0.18 * hs; g.guard = 0.2
 		"super":
-			if String(f.kit.get("ult", {}).get("estilo", "")) == "capoeira":
+			var es := _ult_estilo(f)
+			if es == "capoeira":
 				_capoeira(g, f, t, hs)
+			elif es != "tecnico":
+				_super_estilo(g, f, es, t, hs)
 			else:
 				var even: bool = f.super_step % 2 == 0
 				g.fpunch = 1.0 if even else 0.0; g.bpunch = 0.0 if even else 0.6; g.kick = 0.0 if even else 1.0; g.kang = 95.0
@@ -1618,7 +1625,9 @@ func sprite_update(f, dt: float) -> void:
 			speed = maxf(speed, 24.0)
 		"super":
 			tg.tint = 1.2 + 0.3 * sin(t * 40.0)
-			if String(f.kit.get("ult", {}).get("estilo", "")) == "capoeira" and f.super_step in [2, 6]:
+			if _ult_estilo(f) == "giro" and f.super_step in [2, 4, 6]:
+				tg.sx = cos(clampf(fmod(f.state_t, 0.25) / 0.25, 0.0, 1.0) * TAU)
+			if _ult_estilo(f) == "capoeira" and f.super_step in [2, 6]:
 				# armada: gira o corpo inteiro no chute
 				tg.sx = cos(clampf(fmod(f.state_t, 0.25) / 0.25, 0.0, 1.0) * TAU)
 			tg.shear = 0.18 if (f.super_step % 2 == 0) else 0.05
@@ -1733,6 +1742,15 @@ func sprite_update(f, dt: float) -> void:
 			# tronco gira menos (o objeto da mão fixa não atravessa para o outro lado do corpo)
 			rg.chest = float(rg.chest) * float(mset.giro)
 			rg.hip = float(rg.hip) * float(mset.giro)
+		if mset.has("ginga") and st in ["idle", "walk", "intro"]:
+			# ginga da capoeira: o corpo vai e volta, quadril gira e os braços trocam de lado
+			var hs_g := sprite_h / 1.9
+			var gw := sin(t * 3.4) * float(mset.ginga)
+			rg.hip = float(rg.hip) + gw * 16.0
+			rg.hx = float(rg.hx) + gw * 0.07 * hs_g
+			rg.lean = float(rg.lean) + 4.0 + absf(gw) * 6.0
+			rg.hy = float(rg.hy) - (0.05 + 0.03 * absf(gw)) * hs_g
+			rg.fhx = float(rg.fhx) - gw * 0.06 * hs_g
 		if mset.has("flutua") and st not in ["knockdown", "getup", "dead", "ko", "captured", "fatal"]:
 			# flutua em cima da prancha (Fábio): sobe um pouco e balança no vento, sem dar passos
 			var hs_ := sprite_h / 1.9
@@ -1951,3 +1969,70 @@ func _capoeira(g: Dictionary, f, t: float, hs: float) -> void:
 		3:      # meia-lua de compasso: tronco desce, mão no chão, perna de trás varre alto
 			g.kick = 1.0; g.kang = 128.0; g.lean = 42.0; g.hy = -0.22 * hs
 			g.fhy = -0.3 * hs; g.fhx = 0.12 * hs; g.bhy = 0.05 * hs; g.nod = 14.0
+
+
+## Animação trocada pelo kit: {"pose": "k2"} no golpe normal faz o botão usar a animação de outro golpe.
+func _pose_override(f, n: String) -> String:
+	if f.kit.is_empty():
+		return ""
+	var i := ["p1", "hp", "k1", "k2"].find("p1" if n == "p2" else n)
+	if i < 0 or i >= f.kit.n.size():
+		return ""
+	return String(f.kit.n[i][1].get("pose", ""))
+
+
+## Estilo da sequência do supremo: o kit pode escolher ("estilo"); senão vem do jeito de lutar.
+const ULT_POR_ESTILO := {"rapido": "boxe", "pesado": "pancada", "acrobatico": "chutes", "imprevisivel": "giro", "tecnico": "tecnico"}
+
+func _ult_estilo(f) -> String:
+	if f.kit.is_empty() or mset.get("soco_reto", false):
+		return "tecnico"   # braços aprovados (ex.: Gaston) ficam com a sequência de sempre
+	var e := String(f.kit.get("ult", {}).get("estilo", ""))
+	if e != "":
+		return e
+	return String(ULT_POR_ESTILO.get(Elenco.estilo(f.char_id), "tecnico"))
+
+
+## Sequências do supremo por estilo de luta (cada pancada da cena cinematográfica é um golpe):
+##   boxe: jabs alternados bem rápidos e um uppercut no fim
+##   pancada: martela com as duas mãos de cima para baixo e fecha com um pulo e pancada no chão
+##   chutes: chutes em alturas diferentes e uma voadora no fim
+##   giro: gira o corpo entre os golpes (soco, chute, soco...) e fecha com um giro alto
+func _super_estilo(g: Dictionary, f, es: String, t: float, hs: float) -> void:
+	var n: int = f.super_step
+	var fin: bool = n >= 7
+	if n == 0:
+		# investida: corpo baixo, vai para cima
+		g.lean = 18.0; g.hy = -0.08 * hs; g.guard = 0.8; g.hx = 0.05 * hs
+		return
+	var even := n % 2 == 0
+	match es:
+		"boxe":
+			if fin:
+				g.fpunch = 1.0; g.fpang = 75.0; g.hy = 0.04 * hs; g.lean = -6.0; g.hip = 14.0
+			else:
+				g.fpunch = 1.0 if even else 0.0; g.bpunch = 0.0 if even else 1.0
+				g.fpang = 4.0; g.hip = 14.0 if even else -14.0; g.chest = -10.0 if even else 10.0
+				g.lean = 8.0; g.hx = 0.05 * hs; g.hy = -0.06 * hs; g.guard = 0.6
+		"pancada":
+			if fin:
+				g.fpunch = 1.0; g.bpunch = 1.0; g.fpang = -45.0; g.lean = 30.0; g.hy = -0.18 * hs; g.nod = 12.0
+			else:
+				var cima := sin(t * 18.0) > 0.0
+				g.fpunch = 0.7; g.bpunch = 0.7
+				g.fpang = 70.0 if cima else -30.0
+				g.lean = -6.0 if cima else 22.0; g.hy = (-0.02 if cima else -0.12) * hs; g.hip = 6.0
+		"chutes":
+			if fin:
+				g.kick = 1.0; g.kang = 95.0; g.tuck = 0.6; g.lean = -22.0; g.hy = 0.22 * hs; g.guard = 0.5
+			else:
+				g.kick = 1.0; g.kang = [70.0, 118.0, 92.0, 130.0, 80.0, 110.0][n % 6]
+				g.lean = -10.0 - g.kang * 0.08; g.hip = -10.0 if even else 12.0
+				g.bhx = 0.08 * hs; g.bhy = 0.08 * hs; g.guard = 0.5
+		"giro":
+			if fin:
+				g.kick = 1.0; g.kang = 125.0; g.lean = -18.0; g.hy = 0.06 * hs; g.hip = -24.0
+			elif even:
+				g.kick = 1.0; g.kang = 100.0; g.lean = -12.0; g.hip = 24.0
+			else:
+				g.fpunch = 1.0; g.bpunch = 0.5; g.lean = 12.0; g.hip = -16.0; g.hx = 0.06 * hs

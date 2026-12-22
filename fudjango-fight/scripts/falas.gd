@@ -13,7 +13,7 @@ const FALAS := {
 	"curumim": {"golpe": ["Oxe!", "Axé!"], "provoca": ["Oxe, tá com medo, é?", "A floresta tá comigo!"]},
 	"fujango": {"golpe": ["Miau!", "Arretado!"], "provoca": ["Gato sou eu, visse?", "Vem, cabra, vem!"]},
 	"gaston": {"golpe": ["Dale!", "Ándale!"], "provoca": ["¡Dale, dale, arriba muchacho!", "Rato pequeno, mordida grande!"]},
-	"fabio": {"golpe": ["Onda!", "Vento!"], "provoca": ["Quando o vento chama, o oceano obedece!", "Vem pegar onda comigo!"]},
+	"fabio": {"golpe": ["Olha a onda, tá de boa na Gamboa!", "Onda!"], "provoca": ["Olha a onda, tá de boa na Gamboa!", "Quando o vento chama, o oceano obedece!", "Vem pegar onda comigo!"]},
 	"jacare": {"golpe": ["Nhac!", "Morde!"], "provoca": ["Calma... vem cá.", "Eu espero, eu tenho tempo."]},
 	"jaguar": {"golpe": ["Grrr!", "Rei!"], "provoca": ["O rei da selva sou eu!", "Ajoelha, súdito!"]},
 	"javali": {"golpe": ["Ronc!", "Sai!"], "provoca": ["Sai da frente!", "Vou passar por cima!"]},

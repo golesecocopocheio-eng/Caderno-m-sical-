@@ -25,7 +25,7 @@ VOZ = {
     "kelvin":    ("br1", 0.95, 150, "Mistura, serve e faz a festa!", "Shake!"),
     "milly":     ("br4", 1.02, 160, "Dois passinhos pra lá, dois pra cá!", "Dois pra lá!"),
     "nikoloco":  ("br3", 0.98, 155, "Dentro da garrafa até o poder acabar!", "Fernet!"),
-    "fabio":     ("br1", 1.0, 160, "Quando o vento chama, o oceano obedece!", "Onda!"),
+    "fabio":     ("br1", 1.0, 160, "Quando o vento chama, o oceano obedece!", "Olha a onda, tá de boa na Gamboa!"),
     "jacare":    ("br1", 0.80, 120, "Calma... eu tenho todo o tempo do mundo.", "Nhac!"),
     "jaguar":    ("br1", 0.86, 145, "O rei da selva sou eu!", "Grrr!"),
     "javali":    ("br1", 0.82, 150, "Sai da frente que eu passo por cima!", "Ronc!"),

@@ -22,6 +22,8 @@ var show_furia := true
 var pulse := 0.0
 var side := -1            # -1 tela toda; 0 metade esquerda (J1); 1 metade direita (J2)
 var last_jump_stick := false
+var moves := {}            # nome do golpe de cada botão para o lutador atual (mostrado embaixo da letra)
+var moves_for := ""
 
 const BTN_DEF := {
 	"a": {"label": "A", "sub": "soco", "color": Color(0.95, 0.3, 0.2)},
@@ -346,7 +348,35 @@ func _draw() -> void:
 		var ty := fs * 0.2 if d.sub != "" else fs * 0.35
 		draw_string_outline(font, b.pos + Vector2(-tw * 0.5, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.7))
 		draw_string(font, b.pos + Vector2(-tw * 0.5, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
-		if d.sub != "":
-			var fs2 := int(r * 0.24)
-			var tw2 := font.get_string_size(d.sub, HORIZONTAL_ALIGNMENT_CENTER, -1, fs2).x
-			draw_string(font, b.pos + Vector2(-tw2 * 0.5, r * 0.55), d.sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color(1, 1, 1, 0.85))
+		var sub: String = String(moves.get(n, d.sub))
+		if sub != "":
+			_draw_sub(sub, b.pos, r, n in ["sp", "ult", "tr"])
+
+
+## Nome do golpe embaixo da letra; nos botões de poder (SP, ULT, TRF) o nome vai numa etiqueta
+## logo abaixo do botão, em até duas linhas, para ler mesmo quando é comprido.
+func _draw_sub(sub: String, c: Vector2, r: float, outside: bool) -> void:
+	var maxw := r * (2.6 if outside else 1.75)
+	var fs2 := int(r * (0.27 if outside else 0.22))
+	var lines: Array = [sub]
+	if font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x > maxw:
+		# quebra em duas linhas no espaço mais perto do meio
+		var mid := sub.length() / 2
+		var best := -1
+		for i in sub.length():
+			if sub[i] == " " and (best < 0 or absi(i - mid) < absi(best - mid)):
+				best = i
+		if best > 0:
+			lines = [sub.substr(0, best), sub.substr(best + 1)]
+	var widest := 0.0
+	for l in lines:
+		widest = maxf(widest, font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x)
+	if widest > maxw:
+		fs2 = maxi(int(fs2 * maxw / widest), int(r * 0.15))
+	var y0 := c.y + (r * 1.0 + fs2 * 0.95 if outside else r * 0.52 - (lines.size() - 1) * fs2 * 0.5)
+	for k in lines.size():
+		var l: String = lines[k]
+		var tw := font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x
+		var p := Vector2(c.x - tw * 0.5, y0 + k * fs2 * 1.0)
+		draw_string_outline(font, p, l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, 4, Color(0, 0, 0, 0.8))
+		draw_string(font, p, l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color(1, 1, 0.85) if outside else Color(1, 1, 1, 0.9))

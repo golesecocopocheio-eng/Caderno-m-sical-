@@ -10,6 +10,14 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.9.7 — Botões com o nome do golpe, Evilásio capoeirista e supremos por estilo
+
+- **Botões mostram o golpe**: A, B, X e Y mostram o nome do golpe do lutador escolhido; ULT mostra o nome do supremo e TRF o da transformação.
+- **SP ao vivo**: o nome embaixo do SP muda conforme a direção apertada (nada, frente, trás, baixo ou segurando DEF), para saber qual especial vai sair antes de apertar.
+- **Evilásio capoeirista**: fica na ginga; Bênção (A), Meia-lua de Frente (B), Rasteira (X), Armada (Y), Armada Rodada, Rasteira do Rei, Chama pra Roda e a Esquiva da Ginga (DEF+SP). O berimbau só toca no supremo (Roda de Capoeira do Rei); os golpes normais não usam mais o efeito de nota musical.
+- **Supremos com sequência própria por estilo de luta**: boxe (jabs rápidos e uppercut), pancada (marteladas com as duas mãos e pancada no chão), chutes (chutes em alturas diferentes e voadora), giro (gira entre os golpes) e capoeira. O Gaston fica com a sequência de sempre.
+- **Fábio** agora diz "Olha a onda, tá de boa na Gamboa!" na sequência de golpes.
+
 ## Versão 5.9.6 — Gaston reto, com os braços soltos
 
 - **Gaston**: corpo nas proporções do pôster (sem o alargamento), postura reta e os dois braços para baixo, com punhos fechados (o punho é o do desenho do chute no pôster). Sem "hang loose" no boneco; na defesa e nos chutes a mão não sobe. Capa, rosto e máscara iguais.

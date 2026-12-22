@@ -392,6 +392,29 @@ func _special_from_motion() -> String:
 	return "projectile"
 
 
+## Nome do especial que o botão SP soltaria agora (direção + DEF), para mostrar no botão.
+func preview_special() -> String:
+	if not kit.is_empty() and inp.block:
+		return String(kit.get("def", {}).get("name", "Defesa"))
+	var k := "projectile"
+	if inp.down: k = "sweep"
+	elif dir_rel() > 0: k = "dash"
+	elif dir_rel() < 0: k = "spin"
+	return ClanSuperPowerSystem.special_name(char_id, ClanSuperPowerSystem.remap_special(char_id, k), transformed)
+
+
+## Nomes fixos de cada botão para este lutador (A, B, X, Y, ULT, TRF).
+func button_names() -> Dictionary:
+	var d := {}
+	for pair in [["a", "p1"], ["b", "hp"], ["x", "k1"], ["y", "k2"]]:
+		var nm := ClanSuperPowerSystem.normal_name(char_id, pair[1])
+		if nm != "": d[pair[0]] = nm
+	d["ult"] = ClanSuperPowerSystem.special_name(char_id, "super")
+	if not kit.is_empty():
+		d["tr"] = String(kit.get("tr", {}).get("name", "transformar"))
+	return d
+
+
 ## Guarda o botão apertado (também chamado durante a pausa de impacto, para não perder o toque).
 func feed_input() -> void:
 	if inp.punch: _buffer("punch")
@@ -526,6 +549,16 @@ func _start_attack(nm: String, air := false) -> void:
 	cur_name = nm
 	cur_atk = CombatData.mod_attack(cd, ATK[nm]) if not cd.is_empty() else ATK[nm].duplicate()
 	cur_atk = ClanSuperPowerSystem.mod_normal(char_id, nm, cur_atk, transformed)
+	# golpe com animação trocada pelo kit (ex.: chute no botão de soco): o acerto sai do membro
+	# certo (pé) e com o som certo
+	if not kit.is_empty():
+		var ki := ["p1", "hp", "k1", "k2"].find("p1" if nm == "p2" else nm)
+		if ki >= 0 and ki < kit.n.size():
+			var pz := String(kit.n[ki][1].get("pose", ""))
+			if pz != "" and ATK.has(pz):
+				cur_atk["limb"] = ATK[pz].get("limb", cur_atk.get("limb", ""))
+				cur_atk["sound"] = ATK[pz].get("sound", cur_atk.get("sound", ""))
+				cur_atk["hy"] = ATK[pz].get("hy", cur_atk.get("hy", 1.0))
 	cur_atk.dmg = float(cur_atk.dmg) * _supreme_mul()
 	# no meio do combo exclusivo o golpe não derruba (senão o combo quebra); só o finalizador derruba
 	var cl := ClanSuperPowerSystem.combo_len(char_id)

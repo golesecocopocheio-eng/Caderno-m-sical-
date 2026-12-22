@@ -491,6 +491,15 @@ func _read_from(f: Fighter, tc: TouchControls) -> void:
 	i.super_ = tc.was_pressed("ult")
 	i.transform = tc.was_pressed("tr")
 	tc.furia_ready = f.energy >= Fighter.MAX_EN
+	# cada botão mostra o nome do golpe deste lutador; o SP mostra, ao vivo, o especial que vai sair
+	# com a direção que está sendo apertada (nada / frente / trás / baixo / DEF)
+	if tc.moves_for != f.char_id + str(f.transformed):
+		tc.moves_for = f.char_id + str(f.transformed)
+		tc.moves = f.button_names()
+	var spn := f.preview_special()
+	if String(tc.moves.get("sp", "")) != spn:
+		tc.moves["sp"] = spn
+		tc.queue_redraw()
 	tc.tr_ready = f.energy >= ClanSuperPowerSystem.TR_COST and (not f.transformed or (f.kit.has("tr2") and not f.supreme))
 	tc.tr_active = f.transformed and not tc.tr_ready
 
@@ -641,7 +650,7 @@ func _phase_logic(dt: float) -> void:
 				_show_result()
 
 
-const BORDAO := ["alexandre", "curumim", "mathias", "gaston", "milly", "kelvin", "nikoloco", "leo", "fujango", "evilasio"]
+const BORDAO := ["alexandre", "curumim", "mathias", "gaston", "milly", "kelvin", "nikoloco", "leo", "fujango", "evilasio", "fabio"]
 var fatal_w := -1          # quem venceu a luta e pode dar o fatality
 var fatal_started := false
 

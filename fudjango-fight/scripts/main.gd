@@ -75,6 +75,33 @@ func _shots(parts: Array) -> void:
 	get_tree().quit()
 
 
+## botão voltar do celular (Android) e tecla Esc: volta uma tela
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		voltar()
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
+		if current and str(current.name) == "fight":
+			return   # na luta o Esc já abre e fecha a pausa
+		get_viewport().set_input_as_handled()
+		voltar()
+
+
+func voltar() -> void:
+	if current == null:
+		return
+	if current.has_method("voltar"):
+		current.voltar()
+		return
+	match str(current.name):
+		"menu", "splash":
+			return
+		_:
+			Game.goto("menu")
+
+
 func show_screen(name: String, args := {}) -> void:
 	get_tree().paused = false
 	var tw := create_tween()

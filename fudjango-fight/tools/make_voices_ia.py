@@ -5,16 +5,17 @@ assets/audio/voz/<id>_<tipo>.ogg), mas com o Kokoro, um gerador de voz gratuito 
 código aberto (modelo Kokoro-82M, licença Apache-2.0; biblioteca kokoro-onnx, licença MIT).
 O jogo continua 100% offline: as falas viram arquivos .ogg dentro do jogo.
 
-Mathias e Gaston NÃO passam por aqui: eles ficam com as vozes deles (vozes oficiais do
-Sanka quando forem integradas). O tools/make_voices.py (voz de computador espeak) continua
+Mathias, Gaston e Alexandre NÃO passam por aqui: ficam com as vozes deles (Mathias e Gaston
+terão as vozes oficiais do Sanka; o Alexandre fica com a voz de antes, a pedido dele). O tools/make_voices.py (voz de computador espeak) continua
 no repositório para recuperar as vozes antigas, se for preciso.
 
 O Kokoro só tem três vozes em português do Brasil (pf_dora, pm_alex, pm_santa). Cada lutador
 ganha a sua mistura dessas vozes, velocidade e tom próprios (o tom muda com o rubberband do
-ffmpeg). O Barolo grita em italiano com a mesma voz.
+ffmpeg). O Barolo é italiano: usa a voz italiana do Kokoro (im_nicola), grita em italiano
+e fala português com sotaque italiano (os sons do português trocados pelos do italiano).
 
   python3 -m pip install kokoro-onnx soundfile
-  python3 tools/make_voices_ia.py [id ...]       # sem id: todos menos Mathias e Gaston
+  python3 tools/make_voices_ia.py [id ...]       # sem id: todos menos Mathias, Gaston e Alexandre
   python3 tools/medir_vozes.py                   # depois: refaz o ajuste de volume
 
 O modelo (cerca de 350 MB) não vai para o repositório: fica em ~/.cache/fudjango-kokoro
@@ -35,8 +36,7 @@ ARQ = ("kokoro-v1.0.onnx", "voices-v1.0.bin")
 # formantes "shifted" muda o corpo da voz junto com o tom (bicho grande ou pequeno);
 # "preserved" só muda a altura e mantém o timbre natural.
 VOZ = {
-    "alexandre": ({"pm_santa": 0.7, "pm_alex": 0.3}, 1.00, -1.5, "preserved"),
-    "barolo":    ({"pm_alex": 0.5, "pm_santa": 0.5}, 1.08, -0.5, "preserved"),
+    "barolo":    ({"im_nicola": 0.8, "pm_santa": 0.2}, 1.05, -0.5, "preserved"),  # italiano
     "carneiro":  ({"pm_alex": 1.0}, 0.90, -1.0, "preserved"),
     "curumim":   ({"pm_alex": 0.7, "pf_dora": 0.3}, 1.08, 2.5, "shifted"),      # amostra aprovada
     "evilasio":  ({"pm_alex": 0.6, "pm_santa": 0.4}, 1.05, -1.0, "preserved"),
@@ -61,7 +61,7 @@ VOZ = {
     "touro":     ({"pm_santa": 1.0}, 0.90, -4.5, "shifted"),
     "ze":        ({"pm_santa": 0.7, "pm_alex": 0.3}, 1.00, -1.0, "preserved"),
 }
-FICAM = ("mathias", "gaston")  # vozes próprias: este gerador nunca mexe nelas
+FICAM = ("mathias", "gaston", "alexandre")  # vozes próprias: este gerador nunca mexe nelas
 
 # Só a pronúncia muda (o texto que aparece no jogo continua igual).
 PRON = [
@@ -74,6 +74,20 @@ PRON = [
 
 # Barolo é italiano: estas falas saem em italiano, com a mesma voz dele.
 ITALIANO = {"barolo": {"golpe", "golpe_2", "golpe_3", "provoca", "provoca_2"}}
+# Sotaque italiano no português: os sons que o italiano não tem viram os mais parecidos dele
+# (sem nasal, "rr" vibrado, "de" e "te" sem chiado, final "e" e "o" abertos).
+SOTAQUE = {"barolo"}
+ITALIANIZA = [("ˈaʊ ", "ˈal "), ("ɐ̃ʊ̃", "ao"), ("ɐ̃ŋ", "an"), ("ũŋ", "un"), ("eɪŋ", "en"), ("ĩŋ", "in"),
+              ("õŋ", "on"), ("ɐ̃", "a"), ("\u0303", ""), ("tʃ", "t"), ("dʒ", "d"), ("x", "r"), ("ɾə", "ɾ"),
+              ("ow", "o"), ("ʊ", "o"), ("y", "e"), ("æ", "a"), ("sw", "so"), ("ɐ", "a")]
+
+
+def italianiza(fon):
+    for a, b in ITALIANIZA:
+        fon = fon.replace(a, b)
+    return re.sub(r"(?<= )i(?= )", "e", fon)  # "e" sozinho: "e", não "i"
+
+
 # fala que mistura as duas línguas: pedaços (língua, texto)
 MISTA = {("barolo", "entrada"): [("it", "Diocan!"), ("pt-br", "Chegou o Barolo!")]}
 
@@ -125,8 +139,12 @@ def gera(k, id_):
         uivo = id_ == "leo" and (tipo in ("golpe", "entrada") or "Auuu" in txt)
         audio, sr = [], 24000
         for lang, t in partes:
-            s, sr = k.create(pron(t) if lang == "pt-br" else t, voice=estilo,
-                             speed=0.7 if uivo else vel, lang=lang)
+            vv = 0.7 if uivo else vel
+            if lang == "pt-br" and id_ in SOTAQUE:
+                fon = italianiza(k.tokenizer.phonemize(pron(t), "pt-br"))
+                s, sr = k.create(fon, voice=estilo, speed=vv, lang=lang, is_phonemes=True)
+            else:
+                s, sr = k.create(pron(t) if lang == "pt-br" else t, voice=estilo, speed=vv, lang=lang)
             audio += [s, np.zeros(int(sr * 0.12), dtype=s.dtype)]
         grito = not tipo.startswith("vitoria")
         with tempfile.TemporaryDirectory() as td:

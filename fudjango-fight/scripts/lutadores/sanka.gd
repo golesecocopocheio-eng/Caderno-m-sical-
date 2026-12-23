@@ -1,7 +1,8 @@
 extends RefCounted
 ## SANKA BRUNELLI — Boas Vibrações
-## Arte: o personagem do desenho "boas vibrações" que o Sanka escolheu, posto em pé (tools/sanka_desenho.py):
-## gorro rasta verde, amarelo e vermelho, camisa verde, violão, calça jeans e botas pretas.
+## Arte normal: cabeça do desenho "boas vibrações" (gorro rasta), camisa verde, calça jeans, botas e o violão
+## pendurado nas costas, com as mãos livres para lutar (tools/sanka_costas.py).
+## No poder (Modo Boas Vibrações) o violão vem para a frente e ele toca: arte sanka_toca (tools/sanka_desenho.py).
 ## Bartender mixologista, dono do Clandestino e compositor: luta no ritmo do violão.
 ## Rascunho para o Sanka aprovar: poderes, frase e voz ainda podem mudar.
 
@@ -10,7 +11,7 @@ const INFO := {
 	"title": "Boas Vibrações",
 	"height": 1.8,
 	"face": 1,
-	"bio": "Sanka Brunelli: bartender mixologista, dono do bar Clandestino em Morro de São Paulo e compositor. Gorro rasta, camisa verde e o violão sempre na mão: luta no ritmo das boas vibrações.",
+	"bio": "Sanka Brunelli: bartender mixologista, dono do bar Clandestino em Morro de São Paulo e compositor. Gorro rasta, camisa verde e o violão nas costas, que vem para a frente na hora do poder.",
 	"style": "Ginga de quem toca e serve: golpes no compasso, ondas de som do violão e um drinque que reanima.",
 	"color": Color(0.35, 0.8, 0.3),
 	"speed": 3.3,
@@ -36,8 +37,8 @@ const ESTILO := "tecnico"
 ## poder à distância: onda de som verde e amarela
 const PODER := {"shape": "orb", "color": Color(0.55, 0.9, 0.3), "motion": "wave"}
 
-## postura: em pé tocando o violão, joelhos quase retos
-const POSTURA := {"stance": 0.0, "lean": 0.0, "guard": 0.3, "bounce": 0.3, "swag": 0.35, "v": "point", "d": "head_shake"}
+## postura: parado natural, braços soltos (violão nas costas)
+const POSTURA := {"stance": 0.03, "lean": 2.0, "guard": 0.6, "bounce": 0.4, "swag": 0.4, "v": "point", "d": "head_shake", "bio": true}
 
 const KIT := {
 	"n": [
@@ -50,12 +51,13 @@ const KIT := {
 	"def": {"name": "Ginga Tranquila", "type": "counter"},
 	"tr": {
 		"name": "Modo Boas Vibrações",
+		## o violão sai das costas e vem para a frente: ele luta tocando
+		"arte": "sanka_toca",
 		"aura": "sound",
 		"col": Color(0.5, 0.9, 0.3),
 		"scale": 1.06,
 		"spd": 1.15,
 		"dmg": 1.15,
-		"pose": "tall",
 		"sp": "Acorde Hipnótico",
 	},
 	"ult": {"name": "Show no Clandestino", "fx": "note", "finish": "launch"},

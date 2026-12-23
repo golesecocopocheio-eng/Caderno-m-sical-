@@ -194,7 +194,7 @@ func _load_rig(id: String) -> void:
 ## permite: em quem foi pintado com o punho na frente do peito/rosto (Pantera, Onça, Touro...)
 ## ou com o hang loose/joinha (Milly, Niko, Fábio), abaixar o braço abre um buraco no peito e
 ## vira a mão de cabeça para baixo, porque o desenho não tem o que fica atrás do braço.
-const DESCANSO_AUTO := ["kelvin", "leo", "jacare", "carneiro", "raposa"]
+const DESCANSO_AUTO := ["kelvin", "sanka", "leo", "jacare", "carneiro", "raposa"]
 var desc_auto := {}       # braço -> true quando o descanso foi calculado aqui
 
 

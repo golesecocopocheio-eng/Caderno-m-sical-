@@ -663,13 +663,38 @@ func _update_bichos(dt: float) -> void:
 
 # ================================================================ FIGURANTES E ENFEITES ANIMADOS
 ## Gente do lugar no fundo dos cenários pintados (assistindo, acenando e vibrando com a luta, ou passando)
-## e coisas acontecendo (bandeirinhas, pipa, lanternas e pétalas, carros antigos, balões).
-## Desenhos em tools/make_figurantes.py. Não são lutadores. No gráfico "leve" há menos gente e sem pétalas.
+## e coisas acontecendo (bandeirinhas, pipa, lanternas, pétalas, neve, folhas, veículos, balões) nos 27 países.
+## Desenhos em tools/make_figurantes.py. Não são lutadores. No gráfico "leve" há menos gente e nada caindo do céu.
+## cada enfeite: [tipo, opção]. Cores das bandeirinhas e dos objetos que caem vêm na opção.
+const _BAND_FESTA := [Color(0.95, 0.2, 0.2), Color(0.98, 0.82, 0.15), Color(0.2, 0.5, 0.95), Color(0.25, 0.8, 0.35), Color(0.95, 0.45, 0.8), Color(1, 0.55, 0.1)]
 const FIGURANTES := {
-	"brasil": {"enfeites": ["bandeirinhas", "pipa"]},
-	"japao": {"enfeites": ["lanternas", "petalas"]},
-	"cuba": {"enfeites": ["carros"]},
-	"egito": {"enfeites": ["baloes"]},
+	"brasil": [["bandeirinhas", _BAND_FESTA], ["pipa"]],
+	"japao": [["lanternas", Color.WHITE], ["particulas", "petala"]],
+	"cuba": [["veiculos", [["carro_a", 1.55], ["carro_b", 1.55]]]],
+	"egito": [["baloes"]],
+	"china": [["lanternas", Color.WHITE], ["pipa"]],
+	"eua": [["veiculos", [["carroca", 2.6]]]],
+	"canada": [["particulas", "floco"]],
+	"alemanha": [["bandeirinhas", [Color(0.2, 0.45, 0.9), Color(0.96, 0.96, 0.96)]]],
+	"maldivas": [["pipa"]],
+	"grecia": [["bandeirinhas", [Color(0.15, 0.4, 0.85), Color(0.97, 0.97, 0.97)]]],
+	"tailandia": [["lanternas_ceu"], ["veiculos", [["tuktuk", 1.9]]]],
+	"bali": [["pipa"], ["particulas", "flor"]],
+	"mexico": [["bandeirinhas", [Color(0.95, 0.2, 0.5), Color(0.2, 0.75, 0.85), Color(0.98, 0.8, 0.15), Color(0.55, 0.3, 0.85), Color(0.3, 0.8, 0.35), Color(1, 0.5, 0.15)]]],
+	"taiti": [["particulas", "flor"], ["pipa"]],
+	"fiji": [["pipa"]],
+	"seychelles": [["pipa"], ["particulas", "folha_verde"]],
+	"jamaica": [["bandeirinhas", [Color(0.1, 0.6, 0.25), Color(0.98, 0.82, 0.1), Color(0.1, 0.1, 0.1)]]],
+	"marrocos": [["lanternas", Color(1.0, 0.8, 0.35)]],
+	"india": [["bandeirinhas", [Color(1.0, 0.55, 0.05), Color(0.98, 0.8, 0.1), Color(0.95, 0.35, 0.1)]], ["pipa"], ["veiculos", [["tuktuk", 1.9]]]],
+	"peru": [["bandeirinhas", [Color(0.9, 0.15, 0.15), Color(1, 0.55, 0.1), Color(0.98, 0.85, 0.15), Color(0.25, 0.7, 0.3), Color(0.2, 0.5, 0.9), Color(0.5, 0.25, 0.75)]]],
+	"australia": [["baloes"]],
+	"africa_sul": [["bandeirinhas", [Color(0.1, 0.55, 0.3), Color(0.98, 0.75, 0.1), Color(0.85, 0.15, 0.15), Color(0.1, 0.25, 0.65)]]],
+	"italia": [["veiculos", [["vespa", 1.75]]]],
+	"portugal": [["bandeirinhas", _BAND_FESTA], ["veiculos", [["bonde", 2.9]]]],
+	"filipinas": [["bandeirinhas", _BAND_FESTA], ["veiculos", [["jeepney", 2.1]]]],
+	"vietna": [["lanternas", Color(1.0, 0.85, 0.4)], ["lanternas_ceu"]],
+	"costa_rica": [["particulas", "folha_verde"], ["pipa"]],
 }
 const FIG_POSES := 5      # colunas da folha: parado, acena, vibra, anda A, anda B
 const FIG_PESSOAS := 6    # linhas da folha
@@ -731,9 +756,10 @@ func _figurantes() -> void:
 		var x := rng.randf_range(-24.0, 24.0)
 		figs.append({"node": sp, "pessoa": sp.frame / FIG_POSES, "tipo": "passa", "x": x, "z": -13.2 - k * 0.8, "dir": dir,
 			"vel": rng.randf_range(1.0, 1.5), "fase": rng.randf() * TAU})
-	for e in FIGURANTES[theme].enfeites:
-		match String(e):
-			"bandeirinhas": _bandeirinhas()
+	for e in FIGURANTES[theme]:
+		var op = e[1] if e.size() > 1 else null
+		match String(e[0]):
+			"bandeirinhas": _bandeirinhas(op)
 			"pipa":
 				var sp := _enfeite_sprite("pipa", 2.6, Vector3(rng.randf_range(-12, 12), 8.5, -30))
 				enfeites.append({"node": sp, "tipo": "pipa", "x0": sp.position.x})
@@ -741,29 +767,34 @@ func _figurantes() -> void:
 				var corda := BoxMesh.new(); corda.size = Vector3(36, 0.05, 0.05)
 				add(corda, mat(Color(0.2, 0.15, 0.12)), Vector3(0, 5.35, -15.5)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				for k in 7:
-					var sp := _enfeite_sprite("lanterna", 1.3, Vector3(-15.0 + k * 5.0, 4.75, -15.45))
+					var sp := _enfeite_sprite("lanterna", 1.3, Vector3(-15.0 + k * 5.0, 5.35, -15.45))
 					sp.offset = Vector2(0, -float(sp.texture.get_height()) * 0.5)   # pendurada pelo alto
-					sp.position.y = 5.35
+					sp.modulate = op
 					enfeites.append({"node": sp, "tipo": "lanterna", "fase": k * 1.3})
-			"petalas":
+			"particulas":
 				if not leve:
-					_petalas()
-			"carros":
-				for k in 2:
-					var sp := _enfeite_sprite("carro_a" if k == 0 else "carro_b", 1.55, Vector3(0, 0, -17.0 - k * 1.2))
+					_particulas(String(op))
+			"veiculos":
+				var lista: Array = op
+				for k in (1 if leve else 2):
+					var v: Array = lista[k % lista.size()]
+					var sp := _enfeite_sprite(String(v[0]), float(v[1]), Vector3(0, 0, -17.0 - k * 1.2))
 					sp.offset = Vector2(0, float(sp.texture.get_height()) * 0.5)
 					var dir := 1.0 if k == 0 else -1.0
 					sp.flip_h = dir < 0
-					enfeites.append({"node": sp, "tipo": "carro", "dir": dir, "x": -30.0 * dir + k * 18.0 * dir, "vel": rng.randf_range(4.0, 5.5), "espera": 0.0})
+					enfeites.append({"node": sp, "tipo": "veiculo", "dir": dir, "x": -30.0 * dir + k * 18.0 * dir, "vel": rng.randf_range(3.5, 5.0) * (0.55 if v[0] == "carroca" else 1.0), "espera": 0.0})
 			"baloes":
 				for k in (2 if leve else 3):
 					var sp := _enfeite_sprite("balao", rng.randf_range(3.2, 4.4), Vector3(rng.randf_range(-26, 26), rng.randf_range(6.5, 10.5), -38.0 - k * 3.0))
 					enfeites.append({"node": sp, "tipo": "balao", "fase": rng.randf() * TAU, "vel": rng.randf_range(0.25, 0.5)})
+			"lanternas_ceu":
+				for k in (5 if leve else 9):
+					var sp := _enfeite_sprite("lanterna_ceu", rng.randf_range(0.7, 1.0), Vector3(rng.randf_range(-24, 24), rng.randf_range(3.5, 11.0), -rng.randf_range(24.0, 34.0)))
+					enfeites.append({"node": sp, "tipo": "lanterna_ceu", "fase": rng.randf() * TAU, "vel": rng.randf_range(0.25, 0.45)})
 
 
 ## varais de bandeirinhas: uma única malha (MultiMesh) com todas as bandeirinhas balançando
-func _bandeirinhas() -> void:
-	var cores := [Color(0.95, 0.2, 0.2), Color(0.98, 0.82, 0.15), Color(0.2, 0.5, 0.95), Color(0.25, 0.8, 0.35), Color(0.95, 0.45, 0.8), Color(1, 0.55, 0.1)]
+func _bandeirinhas(cores: Array) -> void:
 	var tri := PrismMesh.new(); tri.size = Vector3(0.5, 0.55, 0.01)
 	var sm := ShaderMaterial.new(); sm.shader = BANDEIRINHAS_SHADER
 	tri.material = sm
@@ -788,13 +819,18 @@ func _bandeirinhas() -> void:
 	add_child(mi)
 
 
-## pétalas de cerejeira caindo devagar (uma malha só, partículas leves)
-func _petalas() -> void:
+## coisas caindo devagar (uma malha só, partículas leves): pétalas, flores, folhas ou neve
+func _particulas(nome: String) -> void:
 	var p := CPUParticles3D.new()
 	var q := QuadMesh.new(); q.size = Vector2(0.16, 0.16)
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_texture = load("res://assets/img/figurantes/petala.png")
+	var arq := "folha" if nome.begins_with("folha") else nome
+	m.albedo_texture = load("res://assets/img/figurantes/%s.png" % arq)
+	if nome == "folha_verde":
+		m.albedo_color = Color(0.45, 0.8, 0.35)
+	if nome == "flor":
+		q.size = Vector2(0.2, 0.2)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	q.material = m
@@ -812,6 +848,12 @@ func _petalas() -> void:
 	p.angular_velocity_min = -120.0; p.angular_velocity_max = 120.0
 	p.angle_min = 0.0; p.angle_max = 360.0
 	p.particle_flag_rotate_y = false
+	if nome == "floco":   # neve: mais flocos, caindo reto e devagar
+		q.size = Vector2(0.12, 0.12)
+		p.amount = 90
+		p.direction = Vector3(0, -1, 0); p.spread = 15.0
+		p.gravity = Vector3(0.1, -0.35, 0)
+		p.emission_box_extents = Vector3(20, 0.5, 7)
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(p)
 
@@ -855,7 +897,12 @@ func _update_figurantes(dt: float) -> void:
 				sp.rotation.z = sin(t * 1.3) * 0.25
 			"lanterna":
 				sp.rotation.z = sin(t * 1.4 + e.fase) * (0.08 + minf(susto, 1.0) * 0.25)
-			"carro":
+			"lanterna_ceu":
+				sp.position.y += e.vel * dt
+				sp.position.x += sin(t * 0.6 + e.fase) * 0.2 * dt
+				if sp.position.y > 14.0:
+					sp.position.y = 2.5; sp.position.x = randf_range(-24.0, 24.0)
+			"veiculo":
 				if e.espera > 0.0:
 					e.espera -= dt
 					sp.visible = false

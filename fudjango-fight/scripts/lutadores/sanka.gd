@@ -38,7 +38,7 @@ const ESTILO := "tecnico"
 const PODER := {"shape": "orb", "color": Color(0.55, 0.9, 0.3), "motion": "wave"}
 
 ## postura: parado natural, braços soltos (violão nas costas)
-const POSTURA := {"stance": 0.03, "lean": 2.0, "guard": 0.6, "bounce": 0.4, "swag": 0.4, "v": "point", "d": "head_shake", "bio": true}
+const POSTURA := {"stance": 0.0, "lean": 0.0, "guard": 0.6, "bounce": 0.2, "swag": 0.2, "v": "point", "d": "head_shake"}
 
 const KIT := {
 	"n": [

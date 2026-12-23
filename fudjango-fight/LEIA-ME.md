@@ -10,6 +10,20 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.9.15 — Transformações com corpo e golpes próprios
+
+- **Rato Poderoso (Gaston)**: corpo próprio na transformação (assets/sprites/gaston_rato.png, feito por tools/gaston_rato.py a partir do desenho aprovado): tronco largo, pelo cinza e cauda. Rosto, máscara, camiseta e capa iguais; o desenho normal do Gaston não mudou. Mordida, Investida, Rabada e Chicote de Cauda têm animação própria (KIT.tr.anim) e o impacto sai da boca e da cauda ("limb": "head" / "cauda"). Ao se transformar, os braços ficam baixos.
+- **Gato Negro (Fudjango)**: Rasteira Felina e Salto do Gato Negro com animação própria (antes eram chutes).
+- **Rainha do Vinil (Milly)**: a Milly mixa o disco enquanto ele toca, o vinil não afunda mais no chão e solta uma onda no chão a cada quatro batidas.
+- Teste novo: tools/testes/_formas.tscn (alcance dos dois lados, chão, volta ao desenho normal).
+
+## Versão 5.9.14 — Etapa 4, parte 1: manchas e rabos
+
+- **Jacaré, Carneiro, Raposa, Jaguar, Pantera e Alexandre**: braços recortados à mão (make_rigs.py, "ETAPA4"). O tronco escondido atrás dos braços foi pintado com a roupa do próprio desenho ("fundo"), sem a mancha lisa; o braço continua ligado ao ombro no soco.
+- **Jaguar**: a lateral do colete não balança mais junto com o rabo.
+- **Rato Neon e Jurema**: o rabo é uma peça só, da ponta até o quadril, também por trás das pernas ("rabo").
+- Desenhos originais (assets/sprites), rostos, vozes, golpes e fichas não mudaram. Os outros lutadores não mudaram.
+
 ## Versão 5.9.13 — Gato Negro, Rato Poderoso e Rainha do Vinil
 
 - **Fudjango — GATO NEGRO** (transformação): "Eu sou o Gato Negro!". O pelo fica negro, cinza e listrado (olhos verdes, chapéu e roupa ficam), garras com energia verde, mais rápido e mais forte. Golpes próprios da forma: Patada Sombria, Garra Energizada, Rasteira Felina, Salto do Gato Negro, Bote do Gato Negro, Garra de Energia e Redemoinho das Sete Vidas.

@@ -43,6 +43,8 @@ var land_t := 0.0
 var rig_style := ""
 var sec_a := 0.0     # ângulo do rabo/acessórios (mola)
 var sec_w := 0.0
+var mixa_t := 0.0       # Milly mixando o adversário dentro do vinil (a luta renova a cada quadro)
+var mixa_f := 0.0
 var hypno_fx: Node3D
 var sings := false
 const LAND_T := 0.22
@@ -150,6 +152,11 @@ func _load_rig(id: String) -> void:
 	hull.clear()
 	for hp in data.get("hull", []):
 		hull.append([Vector2((float(hp[0]) - 0.5) * sprite_w, (1.0 - float(hp[1])) * sprite_h), int(hp[2])])
+	# ponta da cauda: o ponto do rabo mais longe de onde ele nasce (impacto das rabadas)
+	rpiv.erase("cauda")
+	for hq in hull:
+		if int(hq[1]) == 13 and (not rpiv.has("cauda") or rpiv.sec.distance_to(hq[0]) > rpiv.sec.distance_to(rpiv.cauda)):
+			rpiv["cauda"] = hq[0]
 	if data.has("layers"):
 		_build_layers(data["layers"], id)
 	rig_style = CombatData.style_id(char_id)
@@ -836,6 +843,8 @@ func _apply_rig(f = null) -> void:
 		"sh_b": torso * rpiv.bsh, "el_b": arms[2] * rpiv.bel, "hand_b": arms[3] * rpiv.bhand,
 		"hip_f": root * rpiv.fhip, "kn_f": legs[0] * rpiv.fknee, "foot_f": legs[1] * rpiv.fankle,
 		"hip_b": root * rpiv.bhip, "kn_b": legs[3] * rpiv.bknee, "foot_b": legs[4] * rpiv.bankle}
+	if rpiv.has("cauda"):
+		pts["cauda"] = sec * (rpiv.cauda as Vector2)
 	# armas e instrumentos aumentam o alcance da mão que segura
 	var wr: Dictionary = WEAPON_REACH.get(char_id, {})
 	for k in ["f", "b"]:
@@ -996,6 +1005,11 @@ func _update_secondary(f, st: String, t: float, dt: float) -> void:
 	if st == "victory":
 		target += sin(t * 6.0) * 0.2
 	var k := 70.0; var c := 9.0
+	var arma := _cauda_alvo(f, st)
+	if arma != 0.0 or absf(sec_a) > 0.75:
+		# chicotada: a cauda vai direto para o golpe e volta, sem o limite do balanço
+		sec_a = lerpf(sec_a, arma, clampf(1.0 - exp(-34.0 * dt), 0, 1)); sec_w = 0.0
+		return
 	sec_w += (k * (target - sec_a) - c * sec_w) * dt
 	sec_a = clampf(sec_a + sec_w * dt, -0.7, 0.7)
 
@@ -1046,6 +1060,52 @@ func _claw_special(f, g: Dictionary, kind: String, ph: float, a: float, hs: floa
 				g.fpunch = 1.0; g.fpang = lerpf(70.0, -30.0, cu); g.bpunch = 0.2
 			else:
 				g.bpunch = 1.0; g.fpunch = 0.3; g.fpang = 20.0; g.bhy = lerpf(0.2, -0.05, cu) * hs
+
+
+## Animação própria do golpe durante a transformação (KIT.tr.anim: golpe -> nome). "" = a de sempre.
+static func forma_anim(f, n: String) -> String:
+	if f == null or not f.transformed or f.kit.is_empty():
+		return ""
+	return String(f.kit.tr.get("anim", {}).get("p1" if n == "p2" else n, ""))
+
+
+## Golpes de corpo inteiro das formas (Rato Poderoso e Gato Negro).
+func _forma_golpe(g: Dictionary, nome: String, ph: float, a: float, ap: float, wind: float, hs: float) -> void:
+	match nome:
+		"mordida":      # recua a cabeça, abocanha para a frente com o tronco inteiro e sacode
+			var sac := sin(ph * 26.0) * clampf(ph - 1.2, 0.0, 1.0) * ap
+			g.lean = -12.0 * wind + 34.0 * ap + 4.0 * sac; g.nod = -20.0 * wind + 16.0 * ap + 9.0 * sac
+			g.hx = (-0.05 * wind + 0.2 * ap) * hs; g.hy = (-0.05 * wind - 0.1 * ap) * hs; g.hip = 8.0 * a
+		"investida":    # ombro na frente, corpo baixo, como um touro
+			g.lean = 12.0 * wind + 30.0 * ap; g.nod = 12.0 * maxf(wind, ap); g.chest = -14.0 * ap + 8.0 * wind
+			g.hip = 14.0 * a; g.hx = (-0.08 * wind + 0.24 * ap) * hs; g.hy = (-0.12 * wind - 0.1 * ap) * hs
+		"rabada_baixa": # agacha e a cauda varre os pés do adversário
+			g.hy = -0.17 * hs * maxf(wind, ap); g.lean = 6.0 * wind - 12.0 * ap; g.hip = -12.0 * wind + 16.0 * ap
+			g.hx = 0.12 * ap * hs; g.nod = 8.0 * ap
+		"rabada_alta":  # gira o quadril e a cauda desce por cima como um chicote
+			g.hy = (-0.1 * wind + 0.02 * ap) * hs; g.lean = -8.0 * wind + 16.0 * ap; g.hip = -16.0 * wind + 20.0 * ap
+			g.hx = 0.14 * ap * hs; g.chest = 8.0 * wind - 10.0 * ap
+		"rasteira_felina":  # quase de quatro, desliza rente ao chão com a pata esticada
+			g.hy = (-0.16 * wind - 0.24 * ap) * hs; g.lean = 18.0 * wind + 30.0 * ap; g.nod = -16.0 * maxf(wind, ap)
+			g.fpunch = ap; g.fpang = -34.0; g.hx = 0.16 * ap * hs; g.bhy = -0.1 * hs * ap; g.hip = 10.0 * a
+		"bote":         # encolhe e salta com as duas garras
+			g.hy = (-0.2 * wind + 0.04 * ap) * hs; g.lean = 16.0 * wind + 20.0 * ap; g.nod = -10.0 * ap
+			g.fpunch = ap; g.bpunch = ap; g.fpang = lerpf(48.0, -12.0, clampf(ph - 1.0, 0.0, 1.0))
+			g.tuck = 0.55 * ap; g.hx = 0.18 * ap * hs
+
+
+## Cauda usada como arma: ângulo que ela deve ter agora (0 = solta, no balanço normal).
+func _cauda_alvo(f, st: String) -> float:
+	if not (st in ["attack", "special"]):
+		return 0.0
+	var nome := forma_anim(f, String(f.cur_name) if st == "attack" else String(f.cur_atk.get("kind", "")))
+	if not nome.begins_with("rabada"):
+		return 0.0
+	var ph: float = f._phase()
+	var cheio := deg_to_rad(205.0 if nome == "rabada_baixa" else 165.0)
+	if ph < 1.0: return -0.5 * sin(ph * PI * 0.5)
+	if ph < 2.0: return cheio * minf(1.0, 0.35 + (ph - 1.0) * 1.6)
+	return cheio * clampf(3.0 - ph, 0.0, 1.0)
 
 
 ## Mão da frente no cabelo (passa os dedos e joga para trás). w = quanto, sweep = 0..1 do gesto.
@@ -1166,6 +1226,10 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var a := _strike(ph)
 			var ap := maxf(a, 0.0)
 			var wind := maxf(-a, 0.0) / 0.45
+			var fa := forma_anim(f, n)
+			if fa != "":
+				_forma_golpe(g, fa, ph, a, ap, wind, hs)
+				return g
 			if f.char_id in Fighter.CLAW_USERS and n in ["p1", "p2", "hp", "jp"]:
 				_claw_targets(g, n, ph, a, ap, wind, hs)
 				return g
@@ -1238,6 +1302,10 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var kind: String = f.cur_atk.get("kind", "")
 			var ph2: float = f._phase()
 			var a2 := _strike(ph2)
+			var fe := forma_anim(f, kind)
+			if fe != "":
+				_forma_golpe(g, fe, ph2, a2, maxf(a2, 0.0), maxf(-a2, 0.0) / 0.45, hs)
+				return g
 			if f.kit.get("claw_trail", false) and kind in ["projectile", "spin", "dash"]:
 				_claw_special(f, g, kind, ph2, a2, hs, t)
 				return g
@@ -1363,6 +1431,8 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 				g.hy = lerpf(-0.12, 0.02, e) * hs; g.lean = lerpf(14.0, -8.0, e); g.nod = lerpf(12.0, -14.0, e)
 				g.fhy = 0.32 * hs * e; g.bhy = 0.36 * hs * e; g.fhx = -0.08 * hs * e; g.bhx = 0.06 * hs * e
 				g.chest = -6.0 * e
+				if mset.get("soco_reto", false):
+					g.fhy = 0.0; g.bhy = 0.0; g.fhx = 0.05 * hs * e; g.bhx = -0.05 * hs * e   # Gaston: peito abre, braços baixos
 		"transform_out":
 			g.hy = -0.08 * hs; g.lean = 10.0; g.guard = 0.6; g.nod = 8.0
 		"skill":
@@ -1372,6 +1442,11 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			_victory_pose(g, String(mset.get("v", "flex")), f.state_t, hs)
 		"defeat":
 			_defeat_pose(g, String(mset.get("d", "slump")), f.state_t, hs)
+	if mixa_t > 0.0 and st == "idle":
+		# Milly mixando o disco: uma mão no scratch (vai e volta), corpo pulsando na batida
+		var bt := sin(mixa_f * TAU / 0.64)
+		g.guard = 0.0; g.fpunch = 0.72 + 0.2 * bt; g.fpang = 4.0 + 10.0 * bt
+		g.hy = -0.05 * hs * absf(bt); g.nod = 14.0 * absf(bt); g.hip = 20.0 * bt; g.chest = -10.0 * bt
 	# postura reta: parado e andando o corpo fica de pé, sem curvar nem entortar
 	if st in ["idle", "intro", "walk"]:
 		var run: bool = st == "walk" and f.running
@@ -1766,6 +1841,7 @@ func sprite_update(f, dt: float) -> void:
 		for key in rg.keys():
 			rp[key] = lerpf(rp[key], rg[key], rk)
 		land_t = maxf(land_t - dt, 0.0)
+		mixa_t = maxf(mixa_t - dt, 0.0); mixa_f += dt
 		_update_secondary(f, st, t, dt)
 		_update_feet(f, st, dt)
 		_apply_rig(f)

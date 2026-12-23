@@ -18,6 +18,7 @@ var pressed_now := {}      # nome -> bool (neste quadro)
 var furia_ready := false
 var tr_ready := false     # energia para transformar
 var tr_active := false    # já transformado
+var tr_charging := false  # segurando TRF: carregando o turbo
 var show_furia := true
 var pulse := 0.0
 var side := -1            # -1 tela toda; 0 metade esquerda (J1); 1 metade direita (J2)
@@ -352,6 +353,8 @@ func _draw() -> void:
 		draw_string_outline(font, b.pos + Vector2(-tw * 0.5, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.7))
 		draw_string(font, b.pos + Vector2(-tw * 0.5, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 		var sub: String = String(moves.get(n, d.sub))
+		if n == "tr" and not tr_ready and not tr_active:
+			sub = "CARREGANDO..." if tr_charging else "segure: carregar"   # sem energia: ensina a carregar o turbo
 		if sub != "":
 			_draw_sub(sub, b.pos, r, n in ["sp", "ult", "tr"])
 

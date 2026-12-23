@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Imprevisível: avança, provoca e bate sem parar.",
 	"color": Color(0.95, 0.15, 0.6),
 	"speed": 3.1,
-	"power": 0.86,
+	"power": 1.014,
 	"specials": {
 		"projectile": "Espaguete do Poder",
 		"spin": "Rolo Giratório",

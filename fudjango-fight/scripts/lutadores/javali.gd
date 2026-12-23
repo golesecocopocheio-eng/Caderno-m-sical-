@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Avanços brutais e muita resistência.",
 	"color": Color(0.55, 0.3, 0.2),
 	"speed": 2.7,
-	"power": 0.94,
+	"power": 0.949,
 	"specials": {
 		"projectile": "Bufada Selvagem",
 		"spin": "Presas Giratórias",

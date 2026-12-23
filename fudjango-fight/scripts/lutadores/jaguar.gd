@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Equilíbrio entre força e velocidade, com garras certeiras.",
 	"color": Color(0.95, 0.75, 0.15),
 	"speed": 3.3,
-	"power": 0.976,
+	"power": 0.989,
 	"specials": {
 		"projectile": "Rugido da Mata",
 		"spin": "Garra Giratória",

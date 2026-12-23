@@ -14,7 +14,7 @@ const INFO := {
 	"style": "Luta no ritmo: passinhos, giros de quadril e o som que puxa e mistura o adversário.",
 	"color": Color(0.85, 0.3, 1.0),
 	"speed": 3.0,
-	"power": 1.0,
+	"power": 0.961,
 	"specials": {
 		"projectile": "Disco Onda Sonora",
 		"spin": "Giro do Baile",

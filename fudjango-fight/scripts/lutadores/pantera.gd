@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Muito rápida, chutes altos e combos longos.",
 	"color": Color(0.9, 0.2, 0.25),
 	"speed": 3.7,
-	"power": 1.063,
+	"power": 0.904,
 	"specials": {
 		"projectile": "Beijo Felino",
 		"spin": "Pirueta da Pantera",

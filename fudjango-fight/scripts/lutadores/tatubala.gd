@@ -11,8 +11,8 @@ const INFO := {
 	"bio": "Tatu de casca dura e roupa laranja. Vira uma bala quando enrola e ninguém consegue acompanhar.",
 	"style": "Muito rápido; rola, foge e volta acertando.",
 	"color": Color(0.85, 0.5, 0.2),
-	"speed": 3.7,
-	"power": 0.845,
+	"speed": 3.5,
+	"power": 0.72,
 	"specials": {
 		"projectile": "Bala de Casca",
 		"spin": "Rolamento Bala",

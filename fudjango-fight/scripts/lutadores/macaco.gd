@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Muito rápido e acrobático, golpes fracos mas sem parar.",
 	"color": Color(0.95, 0.8, 0.15),
 	"speed": 3.8,
-	"power": 1.139,
+	"power": 1.127,
 	"specials": {
 		"projectile": "Banana Certeira",
 		"spin": "Cambalhota Maluca",

@@ -13,7 +13,7 @@ const INFO := {
 	"style": "Malandro do convés: garrafa na mão, chute de chinelo e truques de pirata.",
 	"color": Color(0.35, 0.8, 0.3),
 	"speed": 3.1,
-	"power": 1.0,
+	"power": 0.966,
 	"specials": {
 		"projectile": "Jato de Fernet com Cola",
 		"spin": "Garrafa Congelada",

@@ -1,7 +1,7 @@
 """SANKA BRUNELLI, arte normal (dez/2026): rosto da selfie dele com o gorro rasta do desenho "boas vibrações", sobre uma
 cópia do corpo do Kelvin (o Kelvin não muda) com camisa verde, calça jeans desgastada (tools/sanka_jeans.py), botas, alça e o
 violão alto nas costas. Roda na pasta de trabalho com head_rgb.png/head_mask.png (recorte da selfie), d_fg.png e kelvin.png;
-a foto em si não fica no repositório."""
+a foto em si não fica no repositório. Também grava head_full.png (a cabeça), usada pelo tools/sanka_desenho.py."""
 import cv2, numpy as np
 from sanka_jeans import desgasta
 from PIL import Image
@@ -85,7 +85,7 @@ reg=hc[gy_:gy_+gor.shape[0], max(gx_,0):gx_+gor.shape[1]]
 gsrc=gor[:, max(0,-gx_):max(0,-gx_)+reg.shape[1]]; gmm=gm_[:, max(0,-gx_):max(0,-gx_)+reg.shape[1]]
 aa=(gmm/255.0)[...,None]; reg[...,:3]=(gsrc*aa+reg[...,:3]*(1-aa)).astype(np.uint8); reg[...,3]=np.maximum(reg[...,3],gmm)
 ys_,xs_=np.where(hc[...,3]>0); hc=hc[ys_.min():ys_.max()+1,xs_.min():xs_.max()+1]
-S=float(__import__('os').environ.get('HS','0.155'))
+S=float(__import__('os').environ.get('HS','0.175'))
 head=cv2.resize(hc,None,fx=S,fy=S,interpolation=cv2.INTER_AREA)
 head[...,:3]=cv2.bilateralFilter(np.ascontiguousarray(head[...,:3]),5,40,5)
 cv2.imwrite('/tmp/headnew.png',head); cv2.imwrite('head_full.png',hc)
@@ -123,7 +123,7 @@ edge=cv2.erode((al>128).astype(np.uint8),np.ones((5,5),np.uint8))==0
 COLLAR=0.172
 # tira cabeça e pescoço do Kelvin
 al[yf<0.125]=0
-al[(yf<0.128)]=0; al[(yf<0.15)&(np.abs(xx-W*0.5)<W*0.09)]=0; al[(yf<0.176)&skin&(np.abs(xx-W*0.5)<W*0.16)]=0
+al[(yf<0.128)]=0; al[(yf<0.15)&(np.abs(xx-W*0.5)<W*0.09)]=0; al[(yf<0.176)&skin&(np.abs(xx-W*0.5)<W*0.16)]=0; al[(yf<0.168)&(np.abs(xx-W*0.5)<W*0.13)]=0
 def paint(sel,base_bgr,v0,v1,src):
     v=src[sel]; v=np.clip(v0+(v1-v0)*v/255.0,0,1.6)
     rgb[sel]=np.clip(np.array(base_bgr,np.float32)[None,:]*v[:,None],0,255).astype(np.uint8)

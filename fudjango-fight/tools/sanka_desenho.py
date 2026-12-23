@@ -1,6 +1,6 @@
-"""SANKA tocando (forma de poder): o personagem do desenho "boas vibrações" em pé, com o violão na frente.
-Cabeça, tronco, braços e violão do desenho; fundo do violão completado; pernas de jeans desgastado (tools/sanka_jeans.py)
-e as botas do desenho viradas para baixo. Saída: sanka_desenho.png (vira assets/sprites/sanka_toca.png)."""
+"""SANKA tocando (forma de poder): o personagem do desenho "boas vibrações" em pé, com o violão na frente e a cabeça da arte
+normal (rosto da selfie do Sanka com o gorro rasta, head_full.png feito por tools/sanka_costas.py). Fundo do violão completado,
+pernas de jeans desgastado (tools/sanka_jeans.py) e as botas do desenho. Saída: sanka_desenho.png (vira assets/sprites/sanka_toca.png)."""
 import cv2, numpy as np
 from sanka_jeans import desgasta
 src=cv2.imread('/mnt/user-data/uploads/f1c363c1-image.jpg')
@@ -106,6 +106,14 @@ over(can,gimg,gm,0,0)
 cnt,_=cv2.findContours(gm,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); cv2.drawContours(can,cnt,-1,(30,45,90,255),int(1.5*S))
 # parte de cima por cima das pernas
 over(can,big,upa,0,0)
+OYMIN_KEEP=np.where(can[...,3]>10)[0].min()   # o topo continua o mesmo do desenho (o esqueleto não muda)
+# rosto da selfie do Sanka com o gorro rasta por cima da cabeça do desenho (mesma cabeça da arte normal)
+oldh=np.zeros(can.shape[:2],np.uint8)
+cv2.fillPoly(oldh,[(np.array([(92,74),(96,10),(198,8),(226,56),(232,108),(214,128),(160,126),(132,118),(104,100)],np.float32)*S).astype(np.int32)],255)
+can[oldh>0]=0
+hf=cv2.imread('head_full.png',cv2.IMREAD_UNCHANGED)
+kk=(112*S)/hf.shape[1]; hf=cv2.resize(hf,None,fx=kk,fy=kk,interpolation=cv2.INTER_AREA)
+over(can,np.ascontiguousarray(hf[...,:3]),np.ascontiguousarray(hf[...,3]),int(178*S-hf.shape[1]/2),int(OYMIN_KEEP))
 # contorno
 a=can[...,3]; ys,xs=np.where(a>10)
 OX,OY=xs.min(),ys.min(); can=can[ys.min():ys.max()+1, xs.min():xs.max()+1]

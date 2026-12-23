@@ -14,7 +14,7 @@ por isso o APK tem a permissão de rede além da de vibração.
 - Parado natural: ninguém fica mais com a guarda levantada mais alta que o desenho, pulando no lugar ou gingando; só a respiração. A guarda e os golpes saem quando o jogador manda.
 - Kelvin: parado com os braços soltos ao lado do corpo (antes mão na cintura) e sem balançar de um lado para o outro (de 8 cm para menos de 1 cm). Mesmo braço solto para Léo, Jacaré, Carneiro e Raposa.
 - Queda: o corpo deitado gira até ficar reto no chão, braços e pernas na linha do tronco, quique curto (9 cm em vez de 24 cm) e nada fica flutuando (antes até 12 cm acima do chão).
-- Kelvin mais musculoso (pedido do Sanka): ombros, peito e braços 12% mais largos com `tools/corpo_forte.py` (ID=kelvin LARG=1.12 CX=0.5 Y0=0.6 Y1=0.7) e esqueleto refeito com `tools/make_rigs.py kelvin`; a cabeça é copiada pixel por pixel, o rosto não muda.
+- Kelvin bem mais musculoso (pedidos do Sanka "mais músculo" e "arrumar as pernas"): ombros, peito e braços 28% mais largos (`tools/corpo_forte.py` ID=kelvin LARG=1.28 CX=0.5 Y0=0.6 Y1=0.7), pernas 28% mais grossas em volta da própria linha e músculos mais marcados na pele (`tools/pernas_fortes.py` LEG=1.28 DEF=0.65), pés mais juntos parado (pernas retas) e braços soltos colados ao corpo; esqueleto refeito com `tools/make_rigs.py kelvin`. A cabeça é copiada pixel por pixel: o rosto não muda.
 - Fora o Kelvin, rostos e artes não mudaram. Arquivo mudado: scripts/fighter_model.gd. Testes novos: tools/testes/_bonecos_mede.tscn (mede balanço e queda) e _bonecos_ver.tscn (gera as imagens).
 
 ## Versão 5.9.15 — Transformações com corpo e golpes próprios

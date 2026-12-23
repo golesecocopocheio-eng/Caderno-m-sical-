@@ -48,6 +48,10 @@ const doLink=decodeURIComponent((location.hash.match(/bar=([^&]+)/)||[])[1]||'')
 if(doLink&&doLink!==localStorage.getItem('bar-codigo')){localStorage.removeItem('bar-codigo')}
 // Valores da entrada vindos do QR Code (#p=turista,morador), quando o bar não sincroniza pela nuvem.
 {const m=location.hash.match(/p=([\d.]+),([\d.]+)(?:,([\d.]+))?/);if(m)localStorage.setItem('bar-porta-precos',JSON.stringify({turista:Number(m[1])||0,morador:Number(m[2])||0,lista:Number(m[3])||0}))}
+// Link da vendedora (#vend=…&n=…): abre só o painel de vendas na rua dela, sem o resto da portaria.
+{const v=(location.hash.match(/vend=([^&]+)/)||[])[1],n=(location.hash.match(/[#&]n=([^&]+)/)||[])[1];
+  if(v){localStorage.setItem('vend-id',decodeURIComponent(v));localStorage.setItem('vend-so','1');localStorage.setItem('vend-completa','0');if(n&&!localStorage.getItem('bar-nome'))localStorage.setItem('bar-nome',decodeURIComponent(n))}
+  else if(/bar=/.test(location.hash))localStorage.removeItem('vend-so')} // link normal da portaria: volta a portaria completa
 const codigo=()=>(localStorage.getItem('bar-codigo')||'').trim();
 function abrir(){
   const f=document.createElement('iframe');f.title='Portaria do Bar';f.addEventListener('load',()=>{try{f.contentDocument.documentElement.style.zoom=parseFloat(localStorage.getItem('bar-zoom')||'1.12')||1.12}catch(e){}});f.src='portaria.html';document.body.appendChild(f);

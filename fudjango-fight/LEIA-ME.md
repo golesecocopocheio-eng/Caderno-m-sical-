@@ -10,6 +10,16 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Equilíbrio dos lutadores (em teste, ainda não está na main)
+
+- Lutas automáticas computador x computador (nível 2, 1.404 lutas): antes iam de 24% (Barolo, Fábio) a 74% (Pantera);
+  agora todos ficam entre cerca de 38% e 62%. O Fudjango não foi mexido (vai virar o chefão final).
+- Só números mudaram: a força dos golpes ("power") de 25 lutadores; Jurema e Tatu Bala um pouco mais lentos (3,5),
+  Zé um pouco mais rápido (3,0) e a transformação da Jurema acelera menos (1,2). Golpes, poderes, visual e vozes iguais.
+- Lado esquerdo: o jogador da esquerda agia primeiro em cada quadro e ganhava toda troca de golpes no mesmo instante
+  (57% das lutas). Agora a vez alterna a cada quadro (`step_flip` em `scripts/fight.gd`) e fica em 50%.
+- A versão anterior continua na main.
+
 ## Versão 5.9.15 — Transformações com corpo e golpes próprios
 
 - **Rato Poderoso (Gaston)**: corpo próprio na transformação (assets/sprites/gaston_rato.png, feito por tools/gaston_rato.py a partir do desenho aprovado): tronco largo, pelo cinza e cauda. Rosto, máscara, camiseta e capa iguais; o desenho normal do Gaston não mudou. Mordida, Investida, Rabada e Chicote de Cauda têm animação própria (KIT.tr.anim) e o impacto sai da boca e da cauda ("limb": "head" / "cauda"). Ao se transformar, os braços ficam baixos.

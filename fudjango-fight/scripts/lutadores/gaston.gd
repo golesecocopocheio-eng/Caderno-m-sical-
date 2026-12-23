@@ -13,7 +13,7 @@ const INFO := {
 	"style": "Imprevisível: finta, provoca, morde e manda pizza gigante na cara do adversário.",
 	"color": Color(0.95, 0.55, 0.15),
 	"speed": 3.9,
-	"power": 1.06,
+	"power": 1.257,
 	"specials": {
 		"projectile": "Pizza Faminta",
 		"spin": "Rodopio do Rato",

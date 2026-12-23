@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Mão rápida de barman: sacudidas duplas, garrafas voando e a coqueteleira que prende o adversário.",
 	"color": Color(0.95, 0.8, 0.2),
 	"speed": 3.0,
-	"power": 1.03,
+	"power": 1.065,
 	"specials": {
 		"projectile": "Sequência de Garrafadas",
 		"spin": "Shake Duplo",

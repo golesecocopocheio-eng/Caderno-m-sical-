@@ -69,6 +69,7 @@ var cam_look := Vector3(0, 1.1, 0)
 var combo_show_t := 0.0
 var sim_mode := false    # usado em testes automáticos (IA x IA)
 var sim_dt := 1.0 / 30.0
+var step_flip := false  # alterna quem age primeiro em cada quadro (golpes trocados no mesmo instante não favorecem um lado)
 var p1_ai: AIBrain
 var flash_rect: ColorRect
 var vignette: TextureRect
@@ -334,7 +335,11 @@ func _tick(dt: float) -> void:
 		# na pausa de impacto o toque fica guardado para o próximo golpe do combo
 		p1.feed_input(); p2.feed_input()
 	if sdt > 0:
-		p1.step(sdt); p2.step(sdt)
+		step_flip = not step_flip
+		if step_flip:
+			p1.step(sdt); p2.step(sdt)
+		else:
+			p2.step(sdt); p1.step(sdt)
 		_separate()
 		_update_projectiles(sdt)
 	_update_status_fx(dt)

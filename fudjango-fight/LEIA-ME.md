@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.9.15 (código 74), pacote Android `com.clandestino.fujangofight`, 27 lutadores.
-Versão de teste: 5.10.0-teste (código 75), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,15 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.1-teste (2026-12-23) — músicas dos 21 países e Kelvin mais forte
+
+Segunda versão de teste, na mesma branch `claude/project-thread-me9dee`, por cima da 5.10.0-teste.
+- Entrou: música própria para cada um dos 21 países novos (branch `claude/project-thread-6t5vtk`) e o Kelvin
+  mais musculoso, com pernas mais grossas e retas (branch `fudjango-bonecos`, commit 7cf206f).
+- Kelvin: tirada a ponta que sobrava na lateral da bermuda, do lado de trás (`kelvin_Lbody.png`, linhas 399 a 471
+  na beira esquerda, e a ponta da barra em `kelvin_Lbleg.png`). Rosto e o resto do desenho não mudaram.
+- Mesmo pacote de teste e mesma chave de teste da 5.10.0-teste: instala por cima do TESTE anterior sem perder o progresso de teste.
 
 ## Versão 5.10.0-teste (2026-12-23) — tudo junto para testar no celular
 

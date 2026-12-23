@@ -107,25 +107,6 @@ body.vmode main>*:not(#vendApp):not(.sheet){display:none!important}
   </div>
 
   <div id="cats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"></div>
-  <div class="card" id="claBox" style="border:2px solid #a855f7">
-    <div class="row" style="justify-content:space-between;align-items:center"><b>👑 Sou do Clã</b><button class="link" id="claEditar" hidden>✏️ Cadastrar</button></div>
-    <div class="sub" id="claSub" style="margin:4px 0 8px">Toque no nome quando a pessoa chegar: lança +1 Clã (grátis) com o nome.</div>
-    <style>
-    .claTop{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 8px}.claTop input{flex-basis:100%!important}.claTop input{flex:1;min-width:0;padding:11px 12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
-    .claConta{font-size:13px;font-weight:700;color:#7e22ce;white-space:nowrap}
-    .claGrade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media (min-width:640px){.claGrade{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    .claP{display:flex;align-items:center;gap:7px;width:100%;min-height:58px;padding:8px 8px;border-radius:14px;border:2px solid #a855f7;background:var(--bg);color:var(--tx);text-align:left;font-weight:700;font-size:15px;line-height:1.2;cursor:pointer}
-    .claP i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#a855f7,#7e22ce)}
-    .claP span{flex:1;min-width:0;overflow-wrap:break-word}
-    .claP.ja{border-color:#22c55e;background:#dcfce7;color:#166534}.claP.ja i{background:#22c55e}
-    .claSec{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#6b7280);margin:12px 0 6px}
-    .claEd{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--bd)}.claEd:first-child{border-top:0}.claEd b{flex:1;min-width:0;overflow-wrap:anywhere}
-    .claEd button{flex:none;border:1px solid #fecaca;background:#fff1f2;color:#b91c1c;border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px;cursor:pointer}
-    </style>
-    <div id="claCad" hidden style="margin:0 0 10px"><div class="row"><input id="claNome" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Nome da pessoa do Clã" style="flex:1;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" id="claAdd" style="width:auto;margin:0;padding:10px 14px">➕</button></div><div class="msg" id="claMsg"></div></div>
-    <div class="claTop" id="claTop" hidden><input id="claBusca" type="search" placeholder="🔎 Procurar nome" autocomplete="off"><span class="claConta" id="claConta"></span></div>
-    <div id="claLista"></div>
-  </div>
   <div class="card" id="ruaBox" style="border:2px solid #f59e0b">
     <div class="row" style="justify-content:space-between;align-items:center"><b>🛣️ Vendas na rua</b><span><button class="link" data-va="chat" id="ruaChat" hidden style="margin-right:12px">💬 Chat</button><button class="link" id="ruaNova" hidden>➕ Vender</button></span></div>
     <div class="sub" id="ruaResumo" style="margin:4px 0 8px"></div>
@@ -222,6 +203,25 @@ body.vmode main>*:not(#vendApp):not(.sheet){display:none!important}
     <div id="bkBox"></div>
   </div>
 
+  <div class="card" id="claBox" style="border:2px solid #a855f7">
+    <div class="row" style="justify-content:space-between;align-items:center"><b>👑 Sou do Clã</b><button class="link" id="claEditar" hidden>✏️ Cadastrar</button></div>
+    <div class="sub" id="claSub" style="margin:4px 0 8px">Toque no nome quando a pessoa chegar: lança +1 Clã (grátis) com o nome.</div>
+    <style>
+    .claTop{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 8px}.claTop input{flex-basis:100%!important}.claTop input{flex:1;min-width:0;padding:11px 12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+    .claConta{font-size:13px;font-weight:700;color:#7e22ce;white-space:nowrap}
+    .claGrade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media (min-width:640px){.claGrade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .claP{display:flex;align-items:center;gap:7px;width:100%;min-height:58px;padding:8px 8px;border-radius:14px;border:2px solid #a855f7;background:var(--bg);color:var(--tx);text-align:left;font-weight:700;font-size:15px;line-height:1.2;cursor:pointer}
+    .claP i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#a855f7,#7e22ce)}
+    .claP span{flex:1;min-width:0;overflow-wrap:break-word}
+    .claP.ja{border-color:#22c55e;background:#dcfce7;color:#166534}.claP.ja i{background:#22c55e}
+    .claSec{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#6b7280);margin:12px 0 6px}
+    .claEd{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--bd)}.claEd:first-child{border-top:0}.claEd b{flex:1;min-width:0;overflow-wrap:anywhere}
+    .claEd button{flex:none;border:1px solid #fecaca;background:#fff1f2;color:#b91c1c;border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px;cursor:pointer}
+    </style>
+    <div id="claCad" hidden style="margin:0 0 10px"><div class="row"><input id="claNome" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Nome da pessoa do Clã" style="flex:1;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" id="claAdd" style="width:auto;margin:0;padding:10px 14px">➕</button></div><div class="msg" id="claMsg"></div></div>
+    <div class="claTop" id="claTop" hidden><input id="claBusca" type="search" placeholder="🔎 Procurar nome" autocomplete="off"><span class="claConta" id="claConta"></span></div>
+    <div id="claLista"></div>
+  </div>
   <div class="card dono" hidden style="text-align:center">
     <label style="display:flex;gap:10px;align-items:flex-start;text-align:left;margin:0 0 10px;font-size:14px;color:var(--tx)"><input type="checkbox" id="tudoChk" style="width:22px;height:22px;flex:none;margin-top:2px"><span><b>👥 Equipe vê a portaria toda</b><br><small style="color:var(--mut)">Quem você compartilhar vê todas as entradas da noite, quem saiu, quem está dentro, a lista e os totais. Desligado: cada um vê só o que lançou.</small></span></label>
     <button class="btn" id="qrBtn" style="margin-top:0">📱 QR Code para a equipe</button>
@@ -243,6 +243,7 @@ body.vmode main>*:not(#vendApp):not(.sheet){display:none!important}
 // Sem nuvem, o link leva os valores da entrada (#p=turista,morador) para o celular da pessoa já cobrar certo.
 window.NUVEM_BAR=(()=>{try{return !!(window.FIREBASE_CONFIG||window.parent.FIREBASE_CONFIG)}catch(e){return !!window.FIREBASE_CONFIG}})();
 window.MODO_PORTA=(()=>{try{return window.parent!==window&&/porta\.html/.test(window.parent.location.pathname)}catch(e){return false}})();
+window.linkVend=v=>linkPortaria().replace(/#.*$/,"")+"#bar="+encodeURIComponent((()=>{try{return localStorage.getItem("bar-codigo")||""}catch(e){return""}})())+"&vend="+encodeURIComponent(v.id)+"&n="+encodeURIComponent(v.nome||"");
 window.linkPortaria=()=>{const base="https://golesecocopocheio-eng.github.io/Caderno-m-sical-/porta.html";let c="";try{c=localStorage.getItem("bar-codigo")||""}catch(e){}
   if(c&&window.NUVEM_BAR)return base+"#bar="+encodeURIComponent(c);
   const p=window.__precosPortaria||{};return base+"#p="+(Number(p.turista)||0)+","+(Number(p.morador)||0)+","+(Number(p.lista)||0)};
@@ -312,7 +313,8 @@ function render(){
         ${pul.map(v=>{const sd=pulSaldo(v);return `<div class="item" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><b>${escN(v.nome)}</b><span style="font-size:20px;font-weight:800;color:${sd>0?"#b45309":"var(--ok)"}">${sd} <small style="font-size:12px;font-weight:600">na mão</small></span></div>
           <small class="sub">Entregues ${+v.ent||0} · Vendidas ${pulVend(v)} · Devolvidas ${+v.dev||0}</small>
           ${!owner&&!meuVend()?`<button class="link" data-souvend="${v.id}" style="font-size:14px;margin-top:4px">🎟️ Sou eu: abrir meu painel</button>`:""}
-          ${owner?`<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px;font-size:14px"><button class="link" data-pulabre="ent|${v.id}" style="font-size:14px">➕ Entregar mais</button><button class="link" data-pulabre="dev|${v.id}" style="font-size:14px">↩️ Devolveu</button>${sd===0?`<button class="link" data-puldel="${v.id}" style="color:#dc2626;font-size:14px">✕ Tirar</button>`:""}</div>`:""}
+          ${owner?`<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px;font-size:14px"><button class="link" data-pulabre="ent|${v.id}" style="font-size:14px">➕ Entregar mais</button><button class="link" data-pulabre="dev|${v.id}" style="font-size:14px">↩️ Devolveu</button><button class="link" data-pullink="${v.id}" style="font-size:14px">📤 Link de ${escN(v.nome)}</button>${sd===0?`<button class="link" data-puldel="${v.id}" style="color:#dc2626;font-size:14px">✕ Tirar</button>`:""}</div>`:""}
+          ${owner&&pulAbre==="link|"+v.id?(()=>{const L=linkVend(v);let img="";try{const q=qrcode(0,"M");q.addData(L);q.make();img=q.createImgTag(4,8)}catch(e){}return `<div style="text-align:center;margin-top:8px;padding:10px;border:1px dashed var(--bd);border-radius:12px"><div class="sub" style="margin:0 0 6px">Link só de vendas na rua de <b>${escN(v.nome)}</b>: abre o painel dela e esconde o resto da portaria.</div><div style="display:inline-block;background:#fff;padding:8px;border-radius:10px">${img}</div><div class="sub" style="word-break:break-all;margin:6px 0">${escN(L)}</div><button class="btn" data-pulshare="${v.id}" style="margin-top:0">📤 Compartilhar link</button><div class="sub" style="margin:6px 0 0;text-align:left">Na primeira vez ela toca em <b>Entrar</b> e pede acesso: você libera como <b>🚪 Portaria</b>.</div></div>`})():""}
           ${pulAbre==="ent|"+v.id||pulAbre==="dev|"+v.id?`<div class="row" style="gap:6px;margin-top:6px"><input id="pulQtd" inputmode="numeric" placeholder="${pulAbre.startsWith("ent")?"Quantas entregou agora":"Quantas devolveu"}" style="flex:1;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" data-pulok="${pulAbre}" style="width:auto;margin:0;padding:8px 12px">✅</button></div>`:""}</div>`}).join("")}<div class="msg" id="pulMsg"></div>`;
     }
     const dt=t=>new Date(t).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
@@ -387,7 +389,7 @@ const naoLidas=conv=>chat.filter(m=>!m.lido&&(owner?m.quem==="vend"&&(!conv||m.c
 function renderVend(){
   const v=meuVend(),app=$("#vendApp");$("#ruaChat").hidden=!db||!(owner||v);
   if($("#ruaChat")&&!$("#ruaChat").hidden){const n=naoLidas();$("#ruaChat").textContent="💬 Chat"+(n?" ("+n+")":"")}
-  const completa=localStorage.getItem("vend-completa")==="1";
+  const so=localStorage.getItem("vend-so")==="1",completa=!so&&localStorage.getItem("vend-completa")==="1";
   document.body.classList.toggle("vmode",!!v&&!completa);app.hidden=!v||completa;
   // dono: avisos dos vendedores no alto da portaria · vendedora na portaria completa: voltar ao painel
   const sg=owner?chat.filter(m=>m.tipo==="sinal"&&!m.lido).sort((a,b)=>b.t-a.t):[];
@@ -405,7 +407,7 @@ function renderVend(){
    <div class="vaQa"><button data-sinal="acabando">${IC.rep}Acabando pulseiras</button><button data-sinal="grupo">${IC.grp}Grupo chegando</button><button data-sinal="ajuda" class="r">${IC.warn}Preciso de ajuda</button></div>
    <div class="vaSec"><span class="vaLab">Vendas de hoje (${hoje.reduce((a,x)=>a+rQ(x),0)})</span></div>
    ${hoje.map(x=>`<div class="vaIt"><div class="vaIc">${rQ(x)>1?IC.grp:IC.user}</div><div class="tx"><b>${escN(x.nome)}${rQ(x)>1?" · "+rQ(x)+" pessoas":""}</b><small>${x.cat==="morador"?"Morador":"Turista"} · ${({dinheiro:"Dinheiro",pix:"Pix",cartao:"Cartão"})[x.pg]||""} · ${hm(x.t)}</small></div><div class="vl">${brl((Number(x.valor)||0)*rQ(x))}<br><span class="vaTag ${x.ok?"ok":"wt"}">${pend.includes(x.id)?"⏳ Aguardando internet":x.ok?"Entrou"+(x.okt?" "+hm(x.okt):""):"Aguardando chegada"}</span></div></div>`).join("")||`<p class="sub" style="margin:4px 18px">Nenhuma venda hoje ainda.</p>`}
-   <div class="vaFoot"><button class="vaGh" data-sinal="repor">${IC.rep}Pedir reposição</button><button class="vaGh" data-va="completa">${IC.menu}Portaria completa</button></div>
+   <div class="vaFoot"><button class="vaGh" data-sinal="repor">${IC.rep}Pedir reposição</button>${localStorage.getItem("vend-so")==="1"?"":`<button class="vaGh" data-va="completa">${IC.menu}Portaria completa</button>`}</div>
    <button class="vaFab" data-va="chat" aria-label="Chat com o dono">${IC.chat}${nl?`<em>${nl}</em>`:""}</button>`;
 }
 function renderVenda(){const sh=$("#vSheet");if(!vs){sh.hidden=true;return}const v=meuVend();if(!v){vs=null;sh.hidden=true;return}
@@ -613,6 +615,10 @@ document.addEventListener("click",async ev=>{
   }}
 
   const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.pullink){pulAbre=pulAbre==="link|"+t.dataset.pullink?"":"link|"+t.dataset.pullink;render();return}
+  if(t.dataset.pulshare){const v=pul.find(x=>x.id===t.dataset.pulshare);if(!v)return;const L=linkVend(v),txt="🎟️ "+v.nome+", este é o seu link de vendas na rua do bar: ";
+    try{if(navigator.share){await navigator.share({title:"Vendas na rua",text:txt,url:L});return}}catch(e){if(e&&e.name==="AbortError")return}
+    try{await navigator.clipboard.writeText(L);$("#status").textContent="📋 Link de "+v.nome+" copiado. Cole no WhatsApp dela."}catch(e){prompt("Copie o link:",L)}return}
   if(t.dataset.souvend){localStorage.setItem("vend-id",t.dataset.souvend);localStorage.setItem("vend-completa","0");render();scrollTo(0,0);return}
   if(await vendClick(t))return;
   if(t.dataset.pg){pg=t.dataset.pg;render();return}

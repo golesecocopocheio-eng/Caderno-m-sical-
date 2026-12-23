@@ -1,6 +1,7 @@
-"""SANKA BRUNELLI, arte normal (dez/2026): cabeça do desenho "boas vibrações" sobre uma cópia do corpo do Kelvin
-(o Kelvin não muda) com camisa verde, calça jeans desgastada (tools/sanka_jeans.py), botas, alça e o violão alto nas costas.
-Roda na pasta de trabalho com d_fg.png (recorte do desenho, tools/sanka_desenho.py) e kelvin.png."""
+"""SANKA BRUNELLI, arte normal (dez/2026): rosto da selfie dele com o gorro rasta do desenho "boas vibrações", sobre uma
+cópia do corpo do Kelvin (o Kelvin não muda) com camisa verde, calça jeans desgastada (tools/sanka_jeans.py), botas, alça e o
+violão alto nas costas. Roda na pasta de trabalho com head_rgb.png/head_mask.png (recorte da selfie), d_fg.png e kelvin.png;
+a foto em si não fica no repositório."""
 import cv2, numpy as np
 from sanka_jeans import desgasta
 from PIL import Image
@@ -10,19 +11,84 @@ S4=4
 big=cv2.resize(src,None,fx=S4,fy=S4,interpolation=cv2.INTER_CUBIC); bl=cv2.GaussianBlur(big,(0,0),2); big=cv2.addWeighted(big,1.6,bl,-0.6,0)
 fgb=cv2.resize(fgd,(big.shape[1],big.shape[0]))
 hm=np.zeros_like(fgb); 
-hp=np.array([(122,60),(128,25),(195,22),(222,60),(226,110),(222,140),(214,152),(188,158),(160,152),(140,138),(128,115)],np.float32)*S4
+hp=np.array([(124,60),(128,25),(195,22),(222,60),(226,110),(222,140),(214,154),(196,160),(176,160),(158,152),(146,136),(134,112)],np.float32)*S4
 cv2.fillPoly(hm,[hp.astype(np.int32)],255); hm=np.minimum(hm,fgb)
-bb_=big.astype(np.int32); orange_h=(bb_[...,2]>140)&(bb_[...,1]>80)&(bb_[...,1]<185)&(bb_[...,0]<135)&(bb_[...,2]-bb_[...,0]>70); hm[(bb_.min(2)>165)&((bb_.max(2)-bb_.min(2))<30)]=0
-orange_h=orange_h|((bb_[...,2]>170)&(bb_[...,1]>110)&(bb_[...,2]-bb_[...,0]>50)); orange_h[:138*S4]=False; hm[orange_h]=0
-wh_=(bb_.min(2)>140); wh_[:140*S4]=False; hm[wh_]=0
+bb_=big.astype(np.int32)
+light=(bb_.min(2)>165)&((bb_.max(2)-bb_.min(2))<30)
+orange_h=(bb_[...,2]>140)&(bb_[...,1]>80)&(bb_[...,0]<170)&(bb_[...,2]-bb_[...,0]>50)
+low=np.zeros_like(light); low[136*S4:,:]=True
+hm[light&~low]=0
+# queixo: o desenho esconde o queixo atrás do violão; pinta essa parte com a pele do rosto
+fix=((orange_h|light|(bb_.min(2)>140))&low&(hm>0))
+yy_,xx_=np.mgrid[0:big.shape[0],0:big.shape[1]]
+skin_c=np.array([38,62,95],np.float32)
+sh=np.clip(1.15-(yy_-136*S4)/(30*S4),0.7,1.15)[...,None]
+big=np.where(fix[...,None],np.clip(skin_c*sh,0,255).astype(np.uint8),big)
+big=np.where(fix[...,None],cv2.GaussianBlur(big,(0,0),3),big)
+# tira o pedaço do ombro (camisa verde) que ficava ao lado do rosto
+green=(bb_[...,1]>bb_[...,2]+10)&(bb_[...,1]>bb_[...,0]+20)&(yy_>112*S4)&(xx_<165*S4)
+hm[green]=0
+# queixo desenhado: oval de pele com sombra embaixo e contorno, ligando o rosto ao pescoço
+jaw=np.zeros(hm.shape,np.uint8); cv2.ellipse(jaw,(int(186*S4),int(146*S4)),(int(24*S4),int(15*S4)),-8,0,360,255,-1)
+jaw[:int(138*S4),:]=0
+jk=(jaw>0)&~((hm>0)&~fix&(yy_<146*S4))
+jy=np.clip((yy_-138*S4)/(22*S4),0,1)[...,None]
+jc=(np.array([52,80,118],np.float32)*(1-jy)+np.array([28,45,72],np.float32)*jy)
+big=np.where(jk[...,None],jc.astype(np.uint8),big)
+hm=np.maximum(hm,jaw)
+cj,_=cv2.findContours(jaw,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)
+for c in cj:
+    c=c[:,0,:]; c=c[c[:,1]>146*S4]
+    for p in c: cv2.circle(big,(int(p[0]),int(p[1])),int(S4*0.6),(18,22,30),-1)
+# boca: um traço curto
+cv2.ellipse(big,(int(188*S4),int(147*S4)),(int(6*S4),int(2*S4)),-8,10,170,(30,30,60),int(S4*0.8))
 hm=cv2.morphologyEx(hm,cv2.MORPH_OPEN,np.ones((5,5),np.uint8))
 ys,xs=np.where(hm>0); y0,y1,x0,x1=ys.min(),ys.max(),xs.min(),xs.max()
 sub=big[y0:y1+1,x0:x1+1]; m=hm[y0:y1+1,x0:x1+1]
-S=float(__import__('os').environ.get('HS','0.29'))
+S=float(__import__('os').environ.get('HS','0.33'))
 sub=cv2.resize(sub,None,fx=S,fy=S,interpolation=cv2.INTER_AREA); m=cv2.resize(m,(sub.shape[1],sub.shape[0]),interpolation=cv2.INTER_AREA)
 head=np.dstack([sub,m])
 skin_s=src[165:180,45:75].reshape(-1,3)
 tone=np.array([78.,145.,150.],np.float32)  # pele marrom escura do desenho (L, a, b do OpenCV)
+# ---------- cabeça nova: rosto da selfie do Sanka + gorro rasta do desenho ----------
+ssub=cv2.imread('head_rgb.png'); sm=cv2.imread('head_mask.png',0); SX0,SY0=150,650
+sm[:, :425-SX0]=0                      # sem a pena
+lab=cv2.cvtColor(ssub,cv2.COLOR_BGR2LAB); L_,a_,b_=cv2.split(lab)
+L_=cv2.createCLAHE(2.0,(8,8)).apply(L_); L_=np.clip((L_.astype(np.float32)-75)*1.5,0,255).astype(np.uint8)
+ssub=cv2.cvtColor(cv2.merge([L_,a_,b_]),cv2.COLOR_LAB2BGR)
+hsv_=cv2.cvtColor(ssub,cv2.COLOR_BGR2HSV).astype(np.float32); hsv_[...,1]=np.clip(hsv_[...,1]*1.5,0,255)
+ssub=cv2.cvtColor(hsv_.astype(np.uint8),cv2.COLOR_HSV2BGR)
+BEANIE_Y=1150-SY0                      # abaixo daqui é rosto; acima, o gorro listrado da foto (sai)
+sm2=sm.copy(); sm2[:BEANIE_Y,:]=0
+ys_,xs_=np.where(sm>0); hx0_,hx1_=xs_.min(),xs_.max(); hy0_=ys_.min()
+# gorro do desenho
+bp=np.array([(124,62),(128,25),(195,20),(222,58),(228,95),(214,110),(180,106),(150,102),(130,92)],np.float32)*S4
+bmask=np.zeros(fgb.shape,np.uint8); cv2.fillPoly(bmask,[bp.astype(np.int32)],255); bmask=np.minimum(bmask,fgb)
+bbb=big.astype(np.int32); bmask[(bbb.min(2)>165)&((bbb.max(2)-bbb.min(2))<30)]=0
+yb,xb=np.where(bmask>0); gor=big[yb.min():yb.max()+1,xb.min():xb.max()+1]; gm_=bmask[yb.min():yb.max()+1,xb.min():xb.max()+1]
+bw_target=(hx1_-hx0_)*1.22
+k_=bw_target/gor.shape[1]
+gor=cv2.resize(gor,None,fx=k_,fy=k_,interpolation=cv2.INTER_CUBIC); gm_=cv2.resize(gm_,(gor.shape[1],gor.shape[0]))
+GA_=float(__import__('os').environ.get('BA','14'))
+g4=np.dstack([gor,gm_]); hh4,ww4=g4.shape[:2]; R4=cv2.getRotationMatrix2D((ww4/2,hh4/2),GA_,1.0)
+c4,s4=abs(R4[0,0]),abs(R4[0,1]); nw4,nh4=int(hh4*s4+ww4*c4),int(hh4*c4+ww4*s4); R4[0,2]+=nw4/2-ww4/2; R4[1,2]+=nh4/2-hh4/2
+g4=cv2.warpAffine(g4,R4,(nw4,nh4),flags=cv2.INTER_LINEAR,borderValue=(0,0,0,0))
+yb4,xb4=np.where(g4[...,3]>20); g4=g4[yb4.min():yb4.max()+1,xb4.min():xb4.max()+1]
+gor=np.ascontiguousarray(g4[...,:3]); gm_=np.ascontiguousarray(g4[...,3])
+# tela da cabeça: espaço para o gorro alto em cima
+topad=max(0,gor.shape[0]-(BEANIE_Y+120))
+Hh=sm.shape[0]+topad; Wh=sm.shape[1]
+hc=np.zeros((Hh,Wh,4),np.uint8)
+hc[topad:,:,:3]=ssub; hc[topad:,:,3]=sm2
+gx_=int((hx0_+hx1_)/2-gor.shape[1]/2); gy_=topad+BEANIE_Y+120-gor.shape[0]
+reg=hc[gy_:gy_+gor.shape[0], max(gx_,0):gx_+gor.shape[1]]
+gsrc=gor[:, max(0,-gx_):max(0,-gx_)+reg.shape[1]]; gmm=gm_[:, max(0,-gx_):max(0,-gx_)+reg.shape[1]]
+aa=(gmm/255.0)[...,None]; reg[...,:3]=(gsrc*aa+reg[...,:3]*(1-aa)).astype(np.uint8); reg[...,3]=np.maximum(reg[...,3],gmm)
+ys_,xs_=np.where(hc[...,3]>0); hc=hc[ys_.min():ys_.max()+1,xs_.min():xs_.max()+1]
+S=float(__import__('os').environ.get('HS','0.155'))
+head=cv2.resize(hc,None,fx=S,fy=S,interpolation=cv2.INTER_AREA)
+head[...,:3]=cv2.bilateralFilter(np.ascontiguousarray(head[...,:3]),5,40,5)
+cv2.imwrite('/tmp/headnew.png',head); cv2.imwrite('head_full.png',hc)
 print('head',head.shape,'tone',tone)
 # ---------- violão (do desenho), vai pendurado nas costas ----------
 sb=big.astype(np.int32)
@@ -57,7 +123,7 @@ edge=cv2.erode((al>128).astype(np.uint8),np.ones((5,5),np.uint8))==0
 COLLAR=0.172
 # tira cabeça e pescoço do Kelvin
 al[yf<0.125]=0
-al[(yf<0.128)]=0; al[(yf<0.15)&(np.abs(xx-W*0.5)<W*0.09)]=0
+al[(yf<0.128)]=0; al[(yf<0.15)&(np.abs(xx-W*0.5)<W*0.09)]=0; al[(yf<0.176)&skin&(np.abs(xx-W*0.5)<W*0.16)]=0
 def paint(sel,base_bgr,v0,v1,src):
     v=src[sel]; v=np.clip(v0+(v1-v0)*v/255.0,0,1.6)
     rgb[sel]=np.clip(np.array(base_bgr,np.float32)[None,:]*v[:,None],0,255).astype(np.uint8)
@@ -139,7 +205,7 @@ SL=0.88
 body=cv2.resize(body,(int(W*SL),H),interpolation=cv2.INTER_AREA); W2=body.shape[1]
 # ---------- monta ----------
 hh,hw=head.shape[:2]
-neck_y=int(0.15*H)            # a base da cabeça do desenho cobre o alto do pescoço
+neck_y=int(0.182*H)            # a base da cabeça do desenho cobre o alto do pescoço
 top=max(0,hh-neck_y)
 CW=max(W2,hw)+260; CH=H+top
 can=np.zeros((CH,CW,4),np.uint8)

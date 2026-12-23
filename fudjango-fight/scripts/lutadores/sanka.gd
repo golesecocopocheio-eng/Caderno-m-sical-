@@ -1,6 +1,6 @@
 extends RefCounted
 ## SANKA BRUNELLI — Boas Vibrações
-## Arte normal: cabeça do desenho "boas vibrações" (gorro rasta), camisa verde, calça jeans, botas e o violão
+## Arte normal: rosto da selfie do Sanka com o gorro rasta do desenho "boas vibrações", camisa verde, calça jeans, botas e o violão
 ## pendurado nas costas, com as mãos livres para lutar (tools/sanka_costas.py).
 ## No poder (Modo Boas Vibrações) o violão vem para a frente e ele toca: arte sanka_toca (tools/sanka_desenho.py).
 ## Bartender mixologista, dono do Clandestino e compositor: luta no ritmo do violão.

@@ -1,5 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão 5.4.0 (código de versão 54). Pacote Android: `com.clandestino.fujangofight`
+Versão oficial: 5.9.15 (código 74), pacote Android `com.clandestino.fujangofight`, 27 lutadores.
+Versão de teste: 5.10.0-teste (código 75), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,7 +11,17 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Branch fudjango-historia (em teste, ainda sem APK) — Modo história no estilo Street Fighter
+## Versão 5.10.0-teste (2026-12-23) — tudo junto para testar no celular
+
+Versão só de teste, na branch `claude/project-thread-me9dee` (não está na main). Junta as partes abaixo, criadas
+separadas a partir da main 5.9.15 (`3140886`, versão de segurança): modo história e telas, equilíbrio e carga do
+turbo, bonecos, vozes naturais, figurantes nos 27 cenários e abertura nova. As músicas novas por país ainda não entraram.
+- APK de teste: preset "Android TESTE" em `export_presets.cfg`, pacote `com.clandestino.fujangofight.teste`,
+  nome "Fudjango TESTE". Instala AO LADO do jogo oficial (não por cima): progresso separado, assinado com uma chave
+  de teste só para isso. O preset "Android" oficial continua igual (5.9.15, código 74).
+- Vozes: Mathias, Gaston e Alexandre continuam com as vozes da main; os outros 24 com voz nova (Kokoro).
+
+### Modo história no estilo Street Fighter
 
 - **27 cenários pintados na história**: os 26 capítulos das Sagas 1 e 2 trocaram os 9 cenários antigos (feitos em código) por cenários pintados, um diferente para cada capítulo (ex.: Vila do Sertão = Brasil, Bar Clandestino = Velho Oeste/saloon, Rio do Jacaré = Tailândia, Fábio = México). Os números dos capítulos não mudaram, então o progresso salvo continua valendo.
 - **Fase bônus: destruir o carro**: depois da 4ª, 8ª, 12ª... luta de cada saga (e depois da 4ª luta do arcade) vem a fase bônus em Cuba: 30 segundos para destruir um carro. Ele quebra em 4 etapas (vidros, capô e porta, rodas e para-choque, destruído). Dá para pular o bônus.
@@ -23,7 +34,7 @@ por isso o APK tem a permissão de rede além da de vibração.
 - Testes novos: `tools/testes/_historia.tscn` (sem tela, `SAGAS_RESULT`) e `tools/testes/_telas.tscn` (com tela, toques de dedo, `TELAS_RESULT`).
 - Não mudou: lutadores, rostos, artes, vozes, músicas, golpes e equilíbrio.
 
-## Equilíbrio dos lutadores (em teste, ainda não está na main)
+### Equilíbrio dos lutadores e carga do turbo
 
 - Lutas automáticas computador x computador (nível 2, 1.404 lutas): antes iam de 24% (Barolo, Fábio) a 74% (Pantera);
   agora todos ficam entre cerca de 38% e 62%. O Fudjango não foi mexido (vai virar o chefão final).
@@ -39,13 +50,26 @@ por isso o APK tem a permissão de rede além da de vibração.
   segurado vai no fim da lista do controle (celular com versão antiga continua jogando). Teste:
   `tools/testes/_carga.tscn` (`CARGA_RESULT`; com tela, `-- --so=<id> --foto=/pasta` tira uma foto).
 - Lutas automáticas com a carga ligada: todos entre cerca de 38% e 64%; lado esquerdo 52%.
-- A versão anterior continua na main.
 
-## Branch fudjango-bonecos (revisão dos bonecos, ainda não está na main)
+### Revisão dos bonecos
 - Parado natural: ninguém fica mais com a guarda levantada mais alta que o desenho, pulando no lugar ou gingando; só a respiração. A guarda e os golpes saem quando o jogador manda.
 - Kelvin: parado com os braços soltos ao lado do corpo (antes mão na cintura) e sem balançar de um lado para o outro (de 8 cm para menos de 1 cm). Mesmo braço solto para Léo, Jacaré, Carneiro e Raposa.
 - Queda: o corpo deitado gira até ficar reto no chão, braços e pernas na linha do tronco, quique curto (9 cm em vez de 24 cm) e nada fica flutuando (antes até 12 cm acima do chão).
 - Rostos e artes não mudaram. Arquivo mudado: scripts/fighter_model.gd. Testes novos: tools/testes/_bonecos_mede.tscn (mede balanço e queda) e _bonecos_ver.tscn (gera as imagens).
+
+### Vozes naturais
+- 24 lutadores com voz nova gerada pelo Kokoro (modelo Apache-2.0, offline, `tools/make_voices_ia.py`), sem
+  mudar o tom e sem eco. Barolo grita em italiano. Mathias, Gaston e Alexandre ficaram com as vozes da main.
+  Volumes em `scripts/ganhos_voz.gd`.
+
+### Figurantes nos 27 cenários
+- Plateia e passantes de cada país no fundo, que acenam e vibram com os golpes, e enfeites que se mexem
+  (bandeirinhas, pipas, lanternas, pétalas, carros, balões...). Tudo em `Arena.FIGURANTES` (`scripts/arena.gd`),
+  desenhos feitos por `tools/make_figurantes.py`. No modo leve aparecem menos. Teste com tela: `tools/testes/_cenarios.tscn`.
+
+### Abertura nova
+- Abertura de fliperama (~13 s, original): "27 GUERREIROS / UM SÓ CAMPEÃO", cortes rápidos dos lutadores, VS,
+  silhueta do chefão Fudjango e o logotipo com os 27 retratos. Um toque pula. Só `scripts/screens/splash.gd` mudou.
 
 ## Versão 5.9.15 — Transformações com corpo e golpes próprios
 

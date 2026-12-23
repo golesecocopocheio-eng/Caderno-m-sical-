@@ -709,6 +709,8 @@ func _in_reach(a: Dictionary) -> bool:
 func limb_world(limb: String) -> Vector3:
 	if model == null or not model.has_bones():
 		return Vector3.INF
+	if limb in ["cauda", "head"]:
+		return model.sprite_point(limb)   # rabada e mordida (Rato Poderoso)
 	# desenho 2D: _n = braço/perna da frente, _f = de trás; a mão inclui a arma
 	# braço de trás fica longe do adversário no desenho: socos usam a mão da frente
 	var k := "f" if limb.ends_with("_n") or limb.begins_with("hand") else "b"

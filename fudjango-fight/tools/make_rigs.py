@@ -364,6 +364,12 @@ for _id, _e in ETAPA4.items():
         OVERRIDE[_id]["braco_tras_frente"] = True
 
 
+# Rato Poderoso (transformação do Gaston): mesma ficha do Gaston com as medidas da arte nova
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gaston_rato
+OVERRIDE["gaston_rato"] = gaston_rato.esqueleto(OVERRIDE["gaston"])
+
+
 def seg_dist(xx, yy, p, q):
     px, py = p; qx, qy = q
     vx, vy = qx - px, qy - py
@@ -1063,8 +1069,14 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             dentro = cv2.erode(mk.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
             layer[..., :3] = np.where(esc_[..., None], smooth_fill(arr[..., :3], dentro, esc_), arr[..., :3])
             mk = mk | esc_
+            if "desenho" in o["rabo"]:
+                # cauda com desenho próprio (Rato Poderoso): a peça já vem inteira
+                cor_, al_ = o["rabo"]["desenho"]()
+                layer[..., :3] = cor_.astype(np.uint8); mk = al_ > 0.5
             soft = cv2.GaussianBlur(cv2.dilate(mk.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
             alpha = soft * arr[..., 3] / 255.0
+            if "desenho" in o["rabo"]:
+                alpha = al_
         else:
             layer = arr.copy()
             soft = cv2.GaussianBlur(cv2.dilate(mk.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0

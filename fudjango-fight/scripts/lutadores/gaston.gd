@@ -52,6 +52,10 @@ const KIT := {
 	## "¡Dale, dale! ¡Ahora van a conocer al verdadero ratón!"
 	"tr": {
 		"name": "Rato Poderoso",
+		## corpo próprio (tools/gaston_rato.py): tronco largo, pelo cinza e cauda; rosto e máscara iguais
+		"arte": "gaston_rato",
+		"anim": {"p1": "mordida", "hp": "investida", "k1": "rabada_baixa", "k2": "rabada_alta",
+			"dash": "mordida", "sweep": "rabada_baixa", "spin": "rabada_alta"},
 		"aura": "pasta",
 		"col": Color(0.85, 0.65, 0.45),
 		"scale": 1.25,
@@ -63,10 +67,10 @@ const KIT := {
 	},
 	## golpes do rato gigante (A, B, X, Y)
 	"tr_n": [
-		["Mordida", {"drain": 6.0, "fx": "star"}],
+		["Mordida", {"limb": "head", "drain": 6.0, "fx": "star"}],
 		["Investida do Rato", {"lunge": 0.5, "kd": true, "dmg": 1.15, "fx": "rock"}],
-		["Rabada", {"low": true, "kd": true, "reach": 0.25, "fx": "spark"}],
-		["Chicote de Cauda", {"launch": true, "hits": 2, "reach": 0.3, "fx": "rock"}],
+		["Rabada", {"limb": "cauda", "low": true, "kd": true, "reach": 0.25, "fx": "spark"}],
+		["Chicote de Cauda", {"limb": "cauda", "launch": true, "hits": 2, "reach": 0.3, "fx": "rock"}],
 	],
 	"spc_tr": {
 		"spin": {"mech": "multi", "hits": 3, "fx": "rock", "dmg_mul": 1.2, "reach": 0.3},

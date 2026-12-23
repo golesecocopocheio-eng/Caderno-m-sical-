@@ -2000,10 +2000,15 @@ func _update_status_fx(dt: float) -> void:
 					var beat_ph := fmod(t, bpm_t) / bpm_t
 					var pump := 1.0 + 0.14 * exp(-beat_ph * 6.0)
 					c.spr.rotation.z -= dt * (9.0 + 8.0 * clampf(t / 2.0, 0.0, 1.0))
-					c.spr.scale = Vector3.ONE * pump * lerpf(1.0, 1.25, clampf(t / 2.4, 0, 1))
+					c.spr.scale = Vector3.ONE * pump * lerpf(1.0, 1.18, clampf(t / 2.4, 0, 1))
+					# o disco nunca entra no chão: o centro sobe junto com o tamanho
+					var cy: float = maxf(1.1, float(CAP_INFO.vinil.h) * 0.5 * c.spr.scale.y + 0.04 - f.pos.y)
+					c.spr.position.y = cy
 					var sc := lerpf(1.0, 0.42, clampf(t / 0.4, 0, 1)) * pump
-					_spin_model(f, c.spr.rotation.z, sc, 1.1)
+					_spin_model(f, c.spr.rotation.z, sc, cy)
 					f.model.set_flash(0.35 + 0.25 * exp(-beat_ph * 5.0), Color(0.85, 0.3, 1.0))
+					if is_instance_valid(f.cap_by) and f.cap_by.model:
+						f.cap_by.model.mixa_t = 0.12   # a Milly mixa enquanto o disco toca
 					c.pulse -= dt
 					if c.pulse <= 0.0:
 						c.pulse = bpm_t
@@ -2012,9 +2017,10 @@ func _update_status_fx(dt: float) -> void:
 						Sfx.play("beat", 1.0 + 0.05 * float(bt % 4 == 0), 0.95)
 						if bt % 2 == 0:
 							Sfx.play("scratch", 0.9 + 0.25 * float(bt % 4 == 2), 0.55)
-						_power_burst(Vector3(f.pos.x, 1.1, 0.1), Color(0.8, 0.35, 1.0) if bt % 2 else Color(0.35, 0.85, 1.0), "ring", 1.2 + 0.15 * float(bt), f.facing)
+						_power_burst(Vector3(f.pos.x, cy, 0.1), Color(0.8, 0.35, 1.0) if bt % 2 else Color(0.35, 0.85, 1.0), "ring", 1.2 + 0.15 * float(bt), f.facing)
 						if bt % 4 == 0:
-							_power_burst(Vector3(f.pos.x, 1.1, 0.2), Color(1.0, 0.85, 0.35), "note", 1.4, f.facing)
+							_power_burst(Vector3(f.pos.x, cy, 0.2), Color(1.0, 0.85, 0.35), "note", 1.4, f.facing)
+							_power_burst(Vector3(f.pos.x, 0.05, 0.1), Color(1.0, 0.5, 1.0), "ring", 2.6, f.facing)   # onda no chão
 						shake = maxf(shake, 0.06 + 0.02 * float(bt % 4 == 0))
 						if is_instance_valid(f.cap_by) and f.cap_by.model:
 							f.cap_by.model.set_flash(0.25, Color(0.9, 0.5, 1.0))

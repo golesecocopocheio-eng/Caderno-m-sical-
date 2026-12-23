@@ -66,6 +66,7 @@ const KIT := {
 		"dmg": 1.25,
 		"pose": "low",
 		"pele": "negro",
+		"anim": {"k1": "rasteira_felina", "k2": "bote"},
 		"sp": "Bote do Gato Negro",
 		"names": {"projectile": "Garra de Energia", "spin": "Redemoinho das Sete Vidas", "sweep": "Rasteira Felina"},
 	},
@@ -73,8 +74,8 @@ const KIT := {
 	"tr_n": [
 		["Patada Sombria", {"spd": 0.8, "fx": "slash"}],
 		["Garra Energizada", {"hits": 3, "fx": "cross", "dmg": 1.1}],
-		["Rasteira Felina", {"low": true, "kd": true, "fx": "slash"}],
-		["Salto do Gato Negro", {"launch": true, "lunge": 0.35, "reach": 0.2, "fx": "cross"}],
+		["Rasteira Felina", {"limb": "hand_n", "low": true, "kd": true, "fx": "slash"}],
+		["Salto do Gato Negro", {"limb": "hand_n", "launch": true, "lunge": 0.35, "reach": 0.2, "fx": "cross"}],
 	],
 	"spc_tr": {
 		"projectile": {"pcolor": Color(0.4, 1.0, 0.45), "psize": 1.3, "fx": "slash"},

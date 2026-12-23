@@ -198,13 +198,12 @@ OVERRIDE = {
                # "tampa" do ombro: o deltoide (com a manga) também fica no corpo, então ao levantar
                # o braço o ombro não some nem afina na axila (o braço desenha por cima dele)
                "ombro_cap": 0.055},
-    # SANKA BRUNELLI (dez/2026): rosto da foto dele em cima do corpo do desenho (tools/sanka_monta.py); juntas e braços
-    # convertidos das do Kelvin (mesmo corpo de base, mais fino e com outra roupa)
-    "sanka": {"neck": 0.197, "shoulder": 0.227, "hip": 0.523,
-              "joints": {'fsh': (0.794, 0.279), 'fel': (0.872, 0.465), 'fhand': (0.852, 0.589), 'bsh': (0.194, 0.279), 'bel': (0.152, 0.456), 'bhand': (0.089, 0.58), 'fhip': (0.611, 0.551), 'fknee': (0.679, 0.723), 'fankle': (0.706, 0.924), 'bhip': (0.329, 0.551), 'bknee': (0.272, 0.723), 'bankle': (0.245, 0.924)},
-              "arm_polys": {'bua': [(21.0, 22.2), (16.3, 24.1), (13.1, 28.4), (12.0, 33.2), (12.0, 38.9), (10.9, 46.5), (21.5, 45.6), (25.6, 40.8), (26.3, 36.0), (23.7, 32.2), (22.6, 27.4)], 'bfa': [(8.9, 44.6), (22.5, 44.6), (20.4, 50.3), (16.1, 56.1), (14.1, 59.9), (10.1, 62.8), (3.6, 61.8), (1.6, 57.0), (4.7, 51.3)], 'fua': [(75.7, 22.2), (81.5, 23.1), (87.9, 25.5), (93.5, 28.9), (96.7, 34.1), (96.7, 40.8), (95.6, 47.5), (81.0, 47.5), (79.0, 40.8), (76.7, 35.1), (75.4, 30.3), (74.9, 25.5)], 'ffa': [(81.0, 45.6), (95.6, 45.6), (94.6, 52.3), (92.5, 57.0), (88.3, 60.8), (84.6, 63.7), (78.2, 65.6), (74.1, 64.7), (72.8, 60.8), (72.8, 57.0), (76.7, 53.2), (79.9, 51.3)]},
-              "arm_skin": ["ffa", "bfa"],
-              "ombro_cap": 0.055},
+    # SANKA BRUNELLI (dez/2026): o personagem do desenho "boas vibrações" em pé (tools/sanka_desenho.py):
+    # cabeça, tronco, braços e violão do desenho; pernas de jeans e botas do desenho postas em pé.
+    # O violão inteiro vai com o tronco (como a guitarra do Curumim); as mãos ficam com os braços.
+    "sanka": {"neck": 0.22, "shoulder": 0.245, "hip": 0.412,
+              "joints": {'fsh': (0.561, 0.234), 'fel': (0.615, 0.34), 'fhand': (0.583, 0.319), 'bsh': (0.151, 0.238), 'bel': (0.038, 0.314), 'bhand': (0.254, 0.361), 'fhip': (0.48, 0.412), 'fknee': (0.483, 0.637), 'fankle': (0.48, 0.867), 'bhip': (0.318, 0.412), 'bknee': (0.316, 0.637), 'bankle': (0.316, 0.867)},
+              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(8.4, 37.2), (10.3, 28.7), (19.2, 25.5), (36.7, 25.1), (51.5, 27.6), (82.5, 25.5), (97.4, 23.4), (100.9, 25.5), (100.1, 32.3), (82.5, 32.9), (61.0, 34.4), (61.0, 43.5), (51.5, 49.3), (34.0, 50.6), (17.8, 49.3), (9.7, 44.6)]}}},
     # garrafa de Fernet Cola na mão da frente (vai junto com o antebraço)
     "nikoloco": {"neck": 0.14, "shoulder": 0.19, "hip": 0.48,
                  "joints": {"fsh": (0.80, 0.19), "fel": (0.97, 0.30), "fhand": (0.86, 0.37),

@@ -1,7 +1,7 @@
 extends RefCounted
 ## SANKA BRUNELLI — Boas Vibrações
-## Rosto da foto do Sanka (gorro listrado, óculos escuros, brinco), corpo do desenho "boas vibrações":
-## camisa verde, calça jeans e botas pretas (arte montada por tools/sanka_monta.py).
+## Arte: o personagem do desenho "boas vibrações" que o Sanka escolheu, posto em pé (tools/sanka_desenho.py):
+## gorro rasta verde, amarelo e vermelho, camisa verde, violão, calça jeans e botas pretas.
 ## Bartender mixologista, dono do Clandestino e compositor: luta no ritmo do violão.
 ## Rascunho para o Sanka aprovar: poderes, frase e voz ainda podem mudar.
 
@@ -10,7 +10,7 @@ const INFO := {
 	"title": "Boas Vibrações",
 	"height": 1.8,
 	"face": 1,
-	"bio": "Sanka Brunelli: bartender mixologista, dono do bar Clandestino em Morro de São Paulo e compositor. Gorro na cabeça, óculos escuros e violão nas costas: luta no ritmo das boas vibrações.",
+	"bio": "Sanka Brunelli: bartender mixologista, dono do bar Clandestino em Morro de São Paulo e compositor. Gorro rasta, camisa verde e o violão sempre na mão: luta no ritmo das boas vibrações.",
 	"style": "Ginga de quem toca e serve: golpes no compasso, ondas de som do violão e um drinque que reanima.",
 	"color": Color(0.35, 0.8, 0.3),
 	"speed": 3.3,
@@ -36,9 +36,8 @@ const ESTILO := "tecnico"
 ## poder à distância: onda de som verde e amarela
 const PODER := {"shape": "orb", "color": Color(0.55, 0.9, 0.3), "motion": "wave"}
 
-## postura: parado relaxado, braços soltos (mesmo corpo de base do Kelvin)
-const POSTURA := {"stance": 0.04, "lean": 2.0, "guard": 0.6, "bounce": 0.5, "swag": 0.45, "v": "point", "d": "head_shake",
-	"bio": true}
+## postura: em pé tocando o violão, joelhos quase retos
+const POSTURA := {"stance": 0.0, "lean": 0.0, "guard": 0.3, "bounce": 0.3, "swag": 0.35, "v": "point", "d": "head_shake"}
 
 const KIT := {
 	"n": [

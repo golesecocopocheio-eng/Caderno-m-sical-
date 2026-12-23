@@ -31,16 +31,27 @@ func _ready() -> void:
 	var v := VBoxContainer.new(); p.add_child(v)
 	if args.has("title"):
 		v.add_child(UI.label(args.title, 30, UI.ORANGE, true))
-	text = UI.label("", 26); text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text = UI.label("", 30); text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(text)
-	hint = UI.label("toque para continuar ▶", 18, Color(1, 0.85, 0.5)); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hint = UI.label("toque para continuar ▶", 24, Color(1, 0.85, 0.5)); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(hint)
 	UI.tap_catcher(root, _avancar)
-	var skip := UI.button("Pular", 18, 120)
-	skip.position = Vector2(16, 16)
+	# botões por cima da área de toque: voltar (esquerda), pular (direita) e continuar (embaixo)
+	var back := UI.button("◀ Voltar", 24, 180)
+	back.position = Vector2(16, 16)
+	back.pressed.connect(voltar)
+	root.add_child(back)
+	var skip := UI.button("Pular ▶▶", 24, 180)
+	skip.anchor_left = 1.0; skip.anchor_right = 1.0
+	skip.offset_left = -196; skip.offset_right = -16; skip.offset_top = 16; skip.offset_bottom = 62
 	skip.pressed.connect(_finish)
 	root.add_child(skip)
+	var cont := UI.button("CONTINUAR ▶", 26, 240, UI.RED)
+	cont.anchor_left = 1.0; cont.anchor_right = 1.0; cont.anchor_top = 0.66; cont.anchor_bottom = 0.66
+	cont.offset_left = -300; cont.offset_right = -60; cont.offset_top = -76; cont.offset_bottom = -12
+	cont.pressed.connect(_avancar)
+	root.add_child(cont)
 	_show_line()
 
 
@@ -59,8 +70,15 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode != KEY_ESCAPE:
 		_avancar()
+
+
+## voltar: sai da narração sem começar a luta (volta ao mapa da história)
+func voltar() -> void:
+	if done: return
+	done = true
+	Game.goto("menu" if args.get("next", "menu") == "menu" else "story_map")
 
 
 ## toque em qualquer lugar da tela (menos no botão Pular) avança o texto

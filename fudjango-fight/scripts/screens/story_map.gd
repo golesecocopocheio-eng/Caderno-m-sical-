@@ -17,7 +17,7 @@ func _ready() -> void:
 	UI.full_rect(map); layer.add_child(map)
 	var top := UI.label(StoryDB.TITLE.to_upper(), 40, UI.ORANGE, true, 12)
 	top.position = Vector2(24, 14); layer.add_child(top)
-	var back := UI.button("Menu", 20, 140); back.position = Vector2(24, 650)
+	var back := UI.button("◀ Menu", 22, 140); back.position = Vector2(24, 650)
 	back.anchor_top = 1.0; back.anchor_bottom = 1.0; back.offset_top = -70; back.offset_bottom = -16
 	back.pressed.connect(func(): Game.goto("menu"))
 	layer.add_child(back)
@@ -27,31 +27,33 @@ func _ready() -> void:
 	info_v = VBoxContainer.new(); info_v.add_theme_constant_override("separation", 10)
 	info_panel.add_child(info_v)
 	layer.add_child(info_panel)
+	# lutador livre: o jogador escolhe com quem joga a história
+	var who := UI.button("Lutador: %s (trocar)" % CharDB.get_char(StoryDB.player_id()).name, 18, 300)
+	who.anchor_top = 1.0; who.anchor_bottom = 1.0; who.offset_left = 180; who.offset_right = 520
+	who.offset_top = -70; who.offset_bottom = -16
+	who.pressed.connect(func(): Game.goto("select", {"mode": "story"}))
+	layer.add_child(who)
 	for k in StoryDB.SAGAS.size():
-		var tb := UI.button(StoryDB.SAGAS[k], 18, 300)
-		tb.position = Vector2(24 + k * 316, 70)
+		var tb := UI.button(StoryDB.SAGAS[k], 16, 280)
+		tb.position = Vector2(24 + k * 292, 70)
 		tb.pressed.connect(func(): _open_saga(k))
 		layer.add_child(tb); tabs.append(tb)
 	var cleared := int(Game.progress.story_chapter_cleared)
-	_select(mini(cleared, StoryDB.WORLDS.size() - 1))
+	var k0 := StoryDB.saga_of(mini(cleared, StoryDB.SAGA2_LAST))
+	if args.has("saga"): k0 = int(args.saga)
+	if args.has("just_cleared"): k0 = StoryDB.saga_of(int(args.just_cleared))
+	_select(StoryDB.current_of(k0))
 	if args.has("just_cleared"):
 		var jc := int(args.just_cleared)
 		if jc == StoryDB.SAGA1_LAST:
-			get_tree().create_timer(0.4).timeout.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING, "theme": "sertao", "chars": ["fujango"], "next": "story_map", "title": "FIM DA SAGA 1"}))
-		elif jc == StoryDB.WORLDS.size() - 1:
-			get_tree().create_timer(0.4).timeout.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING2, "theme": "torre", "chars": ["fujango", "fabio"], "next": "story_map", "title": "CAMPEÃO DA LIGA"}))
+			get_tree().create_timer(0.4).timeout.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING, "theme": "brasil", "chars": [StoryDB.player_id()], "next": "story_map", "title": "FIM DA SAGA 1"}))
+		elif jc == StoryDB.SAGA2_LAST:
+			get_tree().create_timer(0.4).timeout.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING2, "theme": "mexico", "chars": [StoryDB.player_id(), "fabio"], "next": "story_map", "title": "CAMPEÃO DA LIGA"}))
 
 
 func _open_saga(k: int) -> void:
 	Sfx.play("click")
-	for i in StoryDB.WORLDS.size():
-		if int(StoryDB.WORLDS[i].saga) == k:
-			var cleared := int(Game.progress.story_chapter_cleared)
-			var last := i
-			for j in StoryDB.WORLDS.size():
-				if int(StoryDB.WORLDS[j].saga) == k and j <= cleared: last = j
-			_select(last)
-			return
+	_select(StoryDB.current_of(k))
 
 
 func _select(i: int) -> void:
@@ -63,39 +65,59 @@ func _select(i: int) -> void:
 	for c in info_v.get_children():
 		c.queue_free()
 	var w: Dictionary = StoryDB.WORLDS[i]
-	var cleared := int(Game.progress.story_chapter_cleared)
-	var locked := i > cleared
-	var boss := CharDB.get_char(w.boss)
-	var num := i + 1 if saga == 0 else i - StoryDB.SAGA1_LAST
-	info_v.add_child(UI.label("%s - MUNDO %d" % ["SAGA 1" if saga == 0 else "SAGA 2", num], 20, Color(1, 0.85, 0.5)))
-	info_v.add_child(UI.label(w.name, 34, UI.ORANGE, true))
-	info_v.add_child(UI.label("Chefe: %s, %s" % [boss.name, boss.title], 20))
-	var mission := UI.label("Missão: " + w.mission_text, 20, Color(0.6, 1, 0.6) if i < cleared else UI.CREAM)
+	var locked := StoryDB.is_locked(i)
+	var done := StoryDB.is_done(i)
+	var breve := StoryDB.em_breve(i)
+	info_v.add_child(UI.label("SAGA %d - LUTA %d" % [saga + 1, StoryDB.pos_in_saga(i)], 20, Color(1, 0.85, 0.5)))
+	info_v.add_child(UI.label(w.name, 34 if w.name.length() < 22 else 26, UI.ORANGE, true))
+	if breve:
+		info_v.add_child(UI.label("Chefe: em criação", 20))
+	else:
+		var boss := CharDB.get_char(w.boss)
+		info_v.add_child(UI.label("Chefe: %s, %s" % [boss.name, boss.title], 20))
+	var mission := UI.label("Missão: " + w.mission_text, 20, Color(0.6, 1, 0.6) if done else UI.CREAM)
 	mission.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; mission.custom_minimum_size = Vector2(380, 0)
 	info_v.add_child(mission)
 	info_v.add_child(UI.label("Dificuldade: " + Game.DIFF_NAMES[w.difficulty], 18))
-	var status := "BLOQUEADO: vença o mundo anterior" if locked else ("✔ MISSÃO CUMPRIDA" if i < cleared else "Disponível!")
-	info_v.add_child(UI.label(status, 20, Color(0.7, 0.7, 0.7) if locked else UI.ORANGE))
+	if StoryDB.bonus_after(i):
+		info_v.add_child(UI.label("Depois desta luta: FASE BÔNUS (destruir o carro)", 17, Color(1, 0.85, 0.3)))
+	var status := "BLOQUEADO: vença a luta anterior" if locked else ("✔ MISSÃO CUMPRIDA" if done else "Disponível!")
+	if breve: status = "EM BREVE: o chefão ainda vai ser criado"
+	var st_l := UI.label(status, 20, Color(0.7, 0.7, 0.7) if locked else UI.ORANGE)
+	st_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; st_l.custom_minimum_size = Vector2(380, 0)
+	info_v.add_child(st_l)
+	_wrap_info()
 	if not locked:
-		var b := UI.button("JOGAR MISSÃO" if i >= cleared else "JOGAR DE NOVO", 24, 380, UI.RED)
+		var b := UI.button("JOGAR MISSÃO" if not done else "JOGAR DE NOVO", 24, 380, UI.RED)
 		b.pressed.connect(func(): _play(i))
 		info_v.add_child(b)
-	if cleared > StoryDB.SAGA1_LAST and saga == 0:
+	if StoryDB.is_done(StoryDB.SAGA1_LAST) and saga == 0:
 		var e := UI.button("Ver o final da Saga 1", 20, 380)
-		e.pressed.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING, "theme": "sertao", "chars": ["fujango"], "next": "story_map", "title": "FIM DA JORNADA"}))
+		e.pressed.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING, "theme": "brasil", "chars": [StoryDB.player_id()], "next": "story_map", "title": "FIM DA JORNADA"}))
 		info_v.add_child(e)
-	if cleared >= StoryDB.WORLDS.size() and saga == 1:
+	if StoryDB.is_done(StoryDB.SAGA2_LAST) and saga == 1:
 		var e2 := UI.button("Ver o final da Liga", 20, 380)
-		e2.pressed.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING2, "theme": "torre", "chars": ["fujango", "fabio"], "next": "story_map", "title": "CAMPEÃO DA LIGA"}))
+		e2.pressed.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING2, "theme": "mexico", "chars": [StoryDB.player_id(), "fabio"], "next": "story_map", "title": "CAMPEÃO DA LIGA"}))
 		info_v.add_child(e2)
+
+
+## textos do painel quebram linha dentro da largura (letra maior não corta mais)
+func _wrap_info() -> void:
+	for c in info_v.get_children():
+		if c is Label:
+			c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			c.custom_minimum_size.x = 380
 
 
 func _play(i: int) -> void:
 	var w: Dictionary = StoryDB.WORLDS[i]
 	var c := Game.match_cfg
-	c.mode = "story"; c.world = i; c.player = "fujango"; c.opponent = w.boss
+	if StoryDB.em_breve(i):
+		return
+	var pl := StoryDB.player_id()
+	c.mode = "story"; c.world = i; c.player = pl; c.opponent = w.boss
 	c.arena = w.arena; c.difficulty = w.difficulty
-	Game.goto("story_text", {"lines": [w.before, "MISSÃO: " + w.mission_text], "theme": w.arena, "chars": ["fujango", w.boss], "next": "fight", "title": w.name})
+	Game.goto("story_text", {"lines": [w.before, "MISSÃO: " + w.mission_text], "theme": w.arena, "chars": [pl, w.boss], "next": "fight", "title": w.name})
 
 
 func world_clicked(i: int) -> void:
@@ -106,6 +128,8 @@ func world_clicked(i: int) -> void:
 class MapDraw extends Control:
 	var screen
 	var t := 0.0
+	var rosto: Texture2D
+	var rosto_id := ""
 
 	func _process(delta: float) -> void:
 		t += delta
@@ -136,7 +160,6 @@ class MapDraw extends Control:
 			draw_line(Vector2(fmod(k * 97.0, size.x), y), Vector2(fmod(k * 97.0, size.x) + 30, y), Color(1, 1, 1, 0.12), 2)
 		# pergaminho
 		draw_rect(Rect2(Vector2(20, 80), Vector2(size.x - 470, size.y - 110)), Color(0.95, 0.85, 0.62, 0.18))
-		var cleared := int(Game.progress.story_chapter_cleared)
 		var worlds := StoryDB.WORLDS
 		for i in worlds.size() - 1:
 			if not (_vis(i) and _vis(i + 1)): continue
@@ -144,16 +167,17 @@ class MapDraw extends Control:
 			var n := int(a.distance_to(b) / 22)
 			for k in n:
 				if k % 2 == 0:
-					draw_line(a.lerp(b, float(k) / n), a.lerp(b, float(k + 1) / n), Color(1, 0.95, 0.8, 0.9 if i < cleared else 0.35), 5)
-		var big: bool = screen.saga == 0
-		var fs: int = 22 if big else 12
+					draw_line(a.lerp(b, float(k) / n), a.lerp(b, float(k + 1) / n), Color(1, 0.95, 0.8, 0.9 if StoryDB.is_done(i) else 0.35), 5)
+			if StoryDB.bonus_after(i):
+				_bonus_mark(a.lerp(b, 0.5))
+		var fs: int = [22, 12, 16][screen.saga]
 		for i in worlds.size():
 			if not _vis(i): continue
 			var w: Dictionary = worlds[i]
 			var p := _pt(w)
-			var locked := i > cleared
+			var locked := StoryDB.is_locked(i)
 			var col: Color = w.color if not locked else Color(0.4, 0.4, 0.45)
-			var r: float = (52.0 if big else 30.0) + (sin(t * 3.0) * 5.0 if i == screen.selected else 0.0)
+			var r: float = r_of() + (sin(t * 3.0) * 5.0 if i == screen.selected else 0.0)
 			draw_circle(p + Vector2(0, 10), r, Color(0, 0, 0, 0.3))
 			draw_circle(p, r, col.darkened(0.25))
 			draw_circle(p, r * 0.82, col)
@@ -165,12 +189,21 @@ class MapDraw extends Control:
 			var tw := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			draw_string_outline(f, p + Vector2(-tw * 0.5, r + 26), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0.1, 0.04, 0.0))
 			draw_string(f, p + Vector2(-tw * 0.5, r + 26), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UI.CREAM)
-			if i < cleared:
+			if StoryDB.is_done(i):
 				draw_string(f, p + Vector2(r * 0.5, -r * 0.6), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color(1, 0.85, 0.2))
-		# marcador do Fudjango (cabeça laranja, orelhas e olhos verdes)
-		var ci := mini(cleared, worlds.size() - 1)
-		if not _vis(ci): return
+		# marcador do jogador: o rosto do lutador escolhido (ou a cabeça do Fudjango)
+		var ci := StoryDB.current_of(screen.saga)
+		if ci < 0 or not _vis(ci): return
 		var cur := _pt(worlds[ci]) + Vector2(0, -(r_of() + 24) + sin(t * 4) * 6)
+		var pid := StoryDB.player_id()
+		if pid != rosto_id:
+			rosto_id = pid
+			var path := "res://assets/img/portrait_%s.png" % pid
+			rosto = load(path) if ResourceLoader.exists(path) else null
+		if rosto:
+			draw_circle(cur, 31, Color(0.82, 0.07, 0.05))
+			draw_texture_rect(rosto, Rect2(cur - Vector2(26, 26), Vector2(52, 52)), false)
+			return
 		var orange := Color(0.93, 0.5, 0.15)
 		draw_colored_polygon(PackedVector2Array([cur + Vector2(-24, -8), cur + Vector2(-18, -40), cur + Vector2(-4, -22)]), orange)
 		draw_colored_polygon(PackedVector2Array([cur + Vector2(24, -8), cur + Vector2(18, -40), cur + Vector2(4, -22)]), orange)
@@ -179,11 +212,26 @@ class MapDraw extends Control:
 		draw_rect(Rect2(cur + Vector2(-16, 22), Vector2(32, 8)), Color(0.82, 0.07, 0.05))
 
 	func r_of() -> float:
-		return 52.0 if screen.saga == 0 else 30.0
+		return [52.0, 30.0, 40.0][screen.saga]
+
+	## marca da fase bônus no caminho: um carrinho com "BÔNUS"
+	func _bonus_mark(p: Vector2) -> void:
+		var c := Color(0.95, 0.2, 0.15)
+		draw_rect(Rect2(p + Vector2(-20, -10), Vector2(40, 12)), c)
+		draw_rect(Rect2(p + Vector2(-11, -19), Vector2(22, 10)), c.lightened(0.2))
+		draw_circle(p + Vector2(-11, 3), 5, Color(0.1, 0.1, 0.1)); draw_circle(p + Vector2(11, 3), 5, Color(0.1, 0.1, 0.1))
+		var f := UI.BODY_FONT
+		var tw := f.get_string_size("BÔNUS", HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		draw_string_outline(f, p + Vector2(-tw * 0.5, 24), "BÔNUS", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.1, 0.04, 0.0))
+		draw_string(f, p + Vector2(-tw * 0.5, 24), "BÔNUS", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.9, 0.3))
 
 	func _icon(id: String, p: Vector2, locked: bool) -> void:
 		var c := Color(1, 1, 1, 0.85) if not locked else Color(0.25, 0.25, 0.28)
 		match id:
+			"chefao":
+				var f := UI.BODY_FONT
+				var tw := f.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
+				draw_string(f, p + Vector2(-tw * 0.5, 15), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 44, c)
 			"sertao":
 				draw_rect(Rect2(p + Vector2(-5, -24), Vector2(10, 40)), c)
 				draw_rect(Rect2(p + Vector2(-20, -8), Vector2(10, 6)), c); draw_rect(Rect2(p + Vector2(-20, -20), Vector2(6, 14)), c)

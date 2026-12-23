@@ -10,6 +10,19 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Branch fudjango-historia (em teste, ainda sem APK) — Modo história no estilo Street Fighter
+
+- **27 cenários pintados na história**: os 26 capítulos das Sagas 1 e 2 trocaram os 9 cenários antigos (feitos em código) por cenários pintados, um diferente para cada capítulo (ex.: Vila do Sertão = Brasil, Bar Clandestino = Velho Oeste/saloon, Rio do Jacaré = Tailândia, Fábio = México). Os números dos capítulos não mudaram, então o progresso salvo continua valendo.
+- **Fase bônus: destruir o carro**: depois da 4ª, 8ª, 12ª... luta de cada saga (e depois da 4ª luta do arcade) vem a fase bônus em Cuba: 30 segundos para destruir um carro. Ele quebra em 4 etapas (vidros, capô e porta, rodas e para-choque, destruído). Dá para pular o bônus.
+- **Saga 3: Torneio Mundial** (começa liberada, progresso próprio em `saga3_cleared`): 4 lutas, bônus, 4 lutas, bônus, SEMIFINAL (Rato Neon) e o CHEFÃO FINAL.
+- **Fudjango é o chefão final**: o mesmo chefão do arcade (Gato Negro, sempre transformado, sete vidas). Só aparece no fim do arcade e do Torneio Mundial e saiu de todas as telas de escolha (luta rápida, versus, treino, Wi-Fi, história, arcade e torneio). Ele continua na galeria de personagens.
+- **Lutador livre**: história, arcade e torneio abrem a tela de escolha antes (26 lutadores). A escolha fica salva (`lutador_escolhido`). Save antigo com o Fudjango escolhido passa para o Curumim.
+- **Voltar**: botão "◀ Voltar" fixo no alto das telas de escolha e da narração; o botão voltar do celular (e o Esc) volta uma tela (na luta abre e fecha a pausa) e não fecha mais o jogo (`quit_on_go_back=false`).
+- **Narração**: botão grande CONTINUAR, além de tocar em qualquer lugar.
+- **Letras maiores**: nenhuma letra de menu menor que 22 (`UI.MIN_LETRA`); narração e retratos da escolha maiores.
+- Testes novos: `tools/testes/_historia.tscn` (sem tela, `SAGAS_RESULT`) e `tools/testes/_telas.tscn` (com tela, toques de dedo, `TELAS_RESULT`).
+- Não mudou: lutadores, rostos, artes, vozes, músicas, golpes e equilíbrio.
+
 ## Versão 5.9.15 — Transformações com corpo e golpes próprios
 
 - **Rato Poderoso (Gaston)**: corpo próprio na transformação (assets/sprites/gaston_rato.png, feito por tools/gaston_rato.py a partir do desenho aprovado): tronco largo, pelo cinza e cauda. Rosto, máscara, camiseta e capa iguais; o desenho normal do Gaston não mudou. Mordida, Investida, Rabada e Chicote de Cauda têm animação própria (KIT.tr.anim) e o impacto sai da boca e da cauda ("limb": "head" / "cauda"). Ao se transformar, os braços ficam baixos.

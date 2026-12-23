@@ -5,6 +5,7 @@ const ROUND_TIME := 60.0
 const WINS_NEEDED := 2
 
 var chefe_gato := false
+var bonus := false        # fase bônus: destruir o carro (história e arcade, a cada 4 lutas)
 var vidas_lbl: Label
 var arena_music := ""
 var musica_super_t := 0.0
@@ -102,6 +103,9 @@ func _ready() -> void:
 	# chefão final do Arcade: o Gato Negro, com sete vidas
 	chefe_gato = String(cfg.get("mode", "")) == "arcade" and String(cfg.opponent) == "fujango" \
 		and cfg.has("ladder") and int(cfg.get("arcade_stage", 0)) == (cfg.ladder as Array).size() - 1
+	# chefão final do Torneio Mundial (modo história): o mesmo Fudjango de sete vidas
+	if String(cfg.get("mode", "")) == "story" and String(cfg.opponent) == CharDB.CHEFAO:
+		chefe_gato = true
 	if chefe_gato:
 		p2.vidas = 7
 		p2.data = p2.data.duplicate(); p2.data.name = "GATO NEGRO"
@@ -115,6 +119,9 @@ func _ready() -> void:
 	ai = AIBrain.new(p2, int(cfg.get("difficulty", 1)))
 	if training:
 		ai.mode = "idle"
+	bonus = String(cfg.get("mode", "")) == "bonus"
+	if bonus:
+		_bonus_setup()
 	if cfg.get("sim", false):
 		sim_mode = true
 		p1_ai = AIBrain.new(p1, 2)
@@ -266,6 +273,8 @@ func _start_round() -> void:
 		p1.energy = 0; p2.energy = 0
 	if training:
 		p1.energy = 100
+	if bonus:
+		p2.reset_round(BONUS_CAR_X); bonus_last_hp = p2.hp
 	for pr in projectiles:
 		pr.node.queue_free()
 	projectiles.clear()
@@ -283,6 +292,9 @@ func _start_round() -> void:
 		_announce("TREINO", "Teste seus golpes à vontade")
 		get_tree().create_timer(1.5).timeout.connect(func(): if announcer.text == "TREINO": announcer.text = ""; sub_announcer.text = "")
 		return
+	if bonus:
+		phase = "bonus_intro"; phase_t = 0.0; timer = BONUS_TIME
+		p1.set_state("intro")
 	Sfx.play("bell")
 
 
@@ -337,9 +349,14 @@ func _tick(dt: float) -> void:
 		p1.step(sdt); p2.step(sdt)
 		_separate()
 		_update_projectiles(sdt)
+	if bonus:
+		_bonus_pin(dt)
 	_update_status_fx(dt)
 	_update_effects(dt)
-	_phase_logic(dt)
+	if bonus:
+		_bonus_logic(dt)
+	else:
+		_phase_logic(dt)
 	_update_camera(dt)
 	_update_hud(dt)
 	if net_host:
@@ -1528,6 +1545,14 @@ func _toggle_pause() -> void:
 		pause_panel.queue_free(); pause_panel = null
 
 
+## botão voltar do celular: abre ou fecha a pausa (com o resultado na tela, volta ao menu)
+func voltar() -> void:
+	if result_panel:
+		Game.goto("menu")
+	else:
+		_toggle_pause()
+
+
 func _make_pause() -> Control:
 	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.6); UI.full_rect(bg)
 	var c := CenterContainer.new(); UI.full_rect(c); bg.add_child(c)
@@ -1573,16 +1598,24 @@ func _show_result() -> void:
 	msg = "\"%s\"" % quotes[randi() % quotes.size()]
 	var next_label := ""
 	var next_action := Callable()
+	var skip_label := ""
+	var skip_action := Callable()
 	if mode == "story":
 		var wi: int = cfg.world
 		var world: Dictionary = StoryDB.WORLDS[wi]
 		mission_ok = StoryDB.check_mission(world, stats)
 		if mission_ok:
-			Game.progress.story_chapter_cleared = maxi(int(Game.progress.story_chapter_cleared), wi + 1)
+			StoryDB.mark_done(wi)
 			title = "MISSÃO CUMPRIDA!"
 			msg += "\n\n" + world.after
 			next_label = "Voltar ao mapa"
 			next_action = func(): Game.goto("story_map", {"just_cleared": wi})
+			if StoryDB.bonus_after(wi):
+				# a cada 4 lutas: fase bônus antes de voltar ao mapa
+				next_label = "FASE BÔNUS: destrua o carro!"
+				next_action = func(): _go_bonus({"mode": "story", "wi": wi})
+				skip_label = "Pular o bônus"
+				skip_action = func(): Game.goto("story_map", {"just_cleared": wi})
 		else:
 			if won:
 				title = "MISSÃO FALHOU"
@@ -1602,12 +1635,13 @@ func _show_result() -> void:
 				if mode == "tournament":
 					stage_name = ["Quartas de final", "Semifinal", "Final"][mini(st, 2)]
 				next_label = stage_name
-				next_action = func():
-					Game.match_cfg.arcade_stage = st
-					Game.match_cfg.opponent = ladder[st]
-					Game.match_cfg.arena = Arena.WORLD[(st + int(cfg.get("arena_seed", 0))) % Arena.WORLD.size()]
-					Game.match_cfg.difficulty = mini(2, int(Game.settings.difficulty) + (1 if st >= ladder.size() - 2 else 0))
-					Game.goto("fight")
+				next_action = func(): _arcade_next(st)
+				if mode == "arcade" and st % StoryDB.BONUS_A_CADA == 0:
+					# depois da 4ª luta do arcade: fase bônus
+					next_label = "FASE BÔNUS: destrua o carro!"
+					next_action = func(): _go_bonus({"mode": "arcade", "st": st})
+					skip_label = "Pular o bônus"
+					skip_action = func(): _arcade_next(st)
 			else:
 				if mode == "tournament":
 					Game.progress.tournaments_won = int(Game.progress.get("tournaments_won", 0)) + 1
@@ -1633,9 +1667,248 @@ func _show_result() -> void:
 	v.add_child(ml)
 	if next_label != "":
 		var bn := UI.button(next_label); bn.pressed.connect(next_action); v.add_child(bn)
+	if skip_label != "":
+		var bs := UI.button(skip_label); bs.pressed.connect(skip_action); v.add_child(bs)
 	if mode != "story" or not mission_ok:
 		var br := UI.button("Revanche" if mode != "story" else "Revanche"); br.pressed.connect(func(): Game.goto("fight"))
 		if mode != "story": v.add_child(br)
+	var bm := UI.button("Menu principal"); bm.pressed.connect(func(): Game.goto("menu")); v.add_child(bm)
+	layer.add_child(result_panel)
+	announcer.text = ""; sub_announcer.text = ""
+
+
+# ================================================================ fase bônus: destruir o carro
+const BONUS_TIME := 30.0
+const BONUS_CAR_X := 1.2
+var bonus_last_hp := Fighter.MAX_HP
+var car: Node3D
+var car_parts := {}      # nome -> MeshInstance3D
+var car_stage := 0       # 0 inteiro, 1 vidros, 2 capô e porta, 3 rodas, 4 destruído
+var car_debris: Array = []   # {"n", "v", "r"}
+var car_shake := 0.0
+var bonus_destroyed := false
+
+
+## no fim de uma luta: guarda para onde voltar e abre a fase bônus
+func _go_bonus(ret: Dictionary) -> void:
+	var c := Game.match_cfg
+	ret.opponent = c.opponent; ret.arena = c.arena; ret.difficulty = c.get("difficulty", 1)
+	c.bonus_ret = ret
+	c.mode = "bonus"; c.arena = StoryDB.BONUS_ARENA; c.opponent = c.player
+	Game.goto("fight")
+
+
+## próxima luta do arcade (usada pelo resultado e pela volta do bônus)
+func _arcade_next(st: int) -> void:
+	var c := Game.match_cfg
+	var ladder: Array = c.ladder
+	c.mode = "arcade"
+	c.arcade_stage = st
+	c.opponent = ladder[st]
+	c.arena = Arena.WORLD[(st + int(c.get("arena_seed", 0))) % Arena.WORLD.size()]
+	c.difficulty = mini(2, int(Game.settings.difficulty) + (1 if st >= ladder.size() - 2 else 0))
+	Game.goto("fight")
+
+
+func _bonus_continue() -> void:
+	var c := Game.match_cfg
+	var r: Dictionary = c.get("bonus_ret", {})
+	c.erase("bonus_ret")
+	match String(r.get("mode", "")):
+		"story":
+			c.mode = "story"; c.opponent = r.opponent; c.arena = r.arena; c.difficulty = r.difficulty
+			Game.goto("story_map", {"just_cleared": int(r.wi)})
+		"arcade":
+			_arcade_next(int(r.st))
+		_:
+			c.mode = "quick"
+			Game.goto("menu")
+
+
+func _bonus_setup() -> void:
+	ai.mode = "idle"
+	presented = true
+	# o adversário é um boneco invisível preso no carro: cada golpe que acerta nele amassa o carro
+	p2.training_dummy = true
+	p2.visible = false
+	p2.data = p2.data.duplicate(); p2.data.name = "CARRO"
+	_build_car()
+
+
+func _car_box(nm: String, sz: Vector3, at: Vector3, col: Color, rough := 0.5) -> MeshInstance3D:
+	var bm := BoxMesh.new(); bm.size = sz
+	var mi := arena.add(bm, arena.mat(col, rough), at, Vector3.ZERO, Vector3.ONE, car)
+	car_parts[nm] = mi
+	return mi
+
+
+func _build_car() -> void:
+	car = Node3D.new(); add_child(car)
+	# o carro fica de lado, com a frente virada para o jogador
+	car.position = Vector3(BONUS_CAR_X + 0.75, 0, 0)
+	car.scale = Vector3(0.85, 0.85, 0.85)
+	var red := Color(0.82, 0.12, 0.1)
+	var glass := Color(0.55, 0.8, 0.95)
+	_car_box("body", Vector3(2.6, 0.62, 1.4), Vector3(0, 0.58, 0), red)
+	_car_box("cabin", Vector3(1.4, 0.5, 1.3), Vector3(0.15, 1.14, 0), red.darkened(0.1))
+	_car_box("glass_f", Vector3(0.06, 0.4, 1.2), Vector3(-0.56, 1.14, 0), glass, 0.1)
+	_car_box("glass_s", Vector3(1.2, 0.36, 1.34), Vector3(0.15, 1.16, 0), glass, 0.1)
+	_car_box("hood", Vector3(0.8, 0.08, 1.36), Vector3(-0.85, 0.92, 0), red.lightened(0.08))
+	_car_box("door_a", Vector3(0.9, 0.5, 0.06), Vector3(0.1, 0.6, 0.72), red.darkened(0.05))
+	_car_box("door_b", Vector3(0.9, 0.5, 0.06), Vector3(0.1, 0.6, -0.72), red.darkened(0.05))
+	_car_box("bumper", Vector3(0.12, 0.18, 1.44), Vector3(-1.32, 0.38, 0), Color(0.75, 0.75, 0.78), 0.3)
+	var lamp := arena.mat(Color(1, 0.95, 0.6), 0.3, 1.2)
+	for z in [-0.5, 0.5]:
+		car_parts["lamp%d" % int(z * 10)] = arena.add(SphereMesh.new(), lamp, Vector3(-1.3, 0.66, z), Vector3.ZERO, Vector3(0.18, 0.18, 0.18), car)
+	var k := 0
+	for x in [-0.8, 0.8]:
+		for z in [-0.62, 0.62]:
+			var cm := CylinderMesh.new(); cm.top_radius = 0.3; cm.bottom_radius = 0.3; cm.height = 0.22
+			car_parts["wheel%d" % k] = arena.add(cm, arena.mat(Color(0.08, 0.08, 0.08), 0.9), Vector3(x, 0.3, z), Vector3(90, 0, 0), Vector3.ONE, car)
+			k += 1
+
+
+## solta uma peça do carro e joga longe
+func _car_drop(nm: String, push: Vector3) -> void:
+	if not car_parts.has(nm): return
+	var n: MeshInstance3D = car_parts[nm]
+	car_parts.erase(nm)
+	var gp := n.global_position
+	n.get_parent().remove_child(n); add_child(n); n.global_position = gp
+	car_debris.append({"n": n, "v": push, "r": Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6))})
+
+
+func _car_tint(col: Color) -> void:
+	for nm in car_parts:
+		if String(nm).begins_with("glass") or String(nm).begins_with("wheel") or String(nm).begins_with("lamp"): continue
+		var mt: StandardMaterial3D = car_parts[nm].material_override
+		mt.albedo_color = mt.albedo_color.lerp(col, 0.35)
+
+
+func _car_stage_to(st: int) -> void:
+	while car_stage < st:
+		car_stage += 1
+		match car_stage:
+			1:   # vidros quebram
+				for nm in ["glass_f", "glass_s"]:
+					if car_parts.has(nm):
+						var mt: StandardMaterial3D = car_parts[nm].material_override
+						mt.albedo_color = Color(0.3, 0.38, 0.45)
+				_spark(car.global_position + Vector3(-0.5, 1.2, 0.4), Color(0.7, 0.9, 1.0), 1.2)
+				Sfx.play("bottle", 0.8)
+			2:   # capô e uma porta voam
+				_car_drop("hood", Vector3(2.5, 6.0, 0.5)); _car_drop("door_a", Vector3(1.5, 4.0, 3.0))
+				_car_tint(Color(0.35, 0.2, 0.15))
+				Sfx.play("kick", 0.7)
+			3:   # rodas, porta e para-choque saem, o carro afunda
+				_car_drop("bumper", Vector3(-1.0, 5.0, 1.5)); _car_drop("door_b", Vector3(1.5, 4.0, -3.0))
+				_car_drop("wheel0", Vector3(-2.0, 3.0, -2.0)); _car_drop("wheel1", Vector3(-2.0, 3.0, 2.0))
+				car.rotation_degrees.z = -6
+				car.scale.y = 0.72
+				_car_tint(Color(0.2, 0.15, 0.12))
+				Sfx.play("punch", 0.7)
+			4:   # destruído
+				for nm in car_parts.keys():
+					if nm == "body": continue
+					_car_drop(nm, Vector3(randf_range(1.5, 4.0), randf_range(4.0, 8.0), randf_range(-3.0, 3.0)))
+				car.scale.y = 0.47
+				_car_tint(Color(0.1, 0.08, 0.07))
+				_spark(car.global_position + Vector3(0, 0.8, 0), Color(1, 0.6, 0.15), 2.5)
+				_screen_flash(0.5)
+				Sfx.play("thunder", 1.1, 0.8); Sfx.play("ko")
+				shake = 0.6
+
+
+## a cada quadro: o boneco invisível fica preso no carro e o dano vira estrago no carro
+func _bonus_pin(dt: float) -> void:
+	p2.pos = Vector2(BONUS_CAR_X, 0); p2.vel = Vector2.ZERO
+	p2.ko = false
+	p2.energy = 0
+	var hit := bonus_last_hp - p2.hp
+	if hit > 0.01 and not bonus_destroyed:
+		# o carro tem a mesma lataria de um lutador (1000): cada golpe que acerta amassa
+		car_shake = 0.25
+		if phase == "fight" and p2.hp <= 1.5:
+			bonus_destroyed = true
+	bonus_last_hp = p2.hp
+	var frac := p2.hp / Fighter.MAX_HP
+	var st := 0
+	if frac < 0.75: st = 1
+	if frac < 0.5: st = 2
+	if frac < 0.25: st = 3
+	if bonus_destroyed: st = 4
+	_car_stage_to(st)
+	if car:
+		car_shake = maxf(0.0, car_shake - dt)
+		car.position.x = BONUS_CAR_X + 0.75 + sin(phase_t * 90.0) * 0.06 * car_shake / 0.25
+	for d in car_debris:
+		var n: Node3D = d.n
+		d.v.y -= 14.0 * dt
+		n.position += d.v * dt
+		n.rotation += d.r * dt
+		if n.position.y < 0.1 and d.v.y < 0:
+			n.position.y = 0.1
+			d.v = Vector3(d.v.x * 0.5, -d.v.y * 0.3, d.v.z * 0.5); d.r *= 0.5
+
+
+func _bonus_logic(dt: float) -> void:
+	match phase:
+		"bonus_intro":
+			if phase_t > 0.2 and announcer.text == "":
+				_announce("FASE BÔNUS!", "Destrua o carro em %d segundos!" % int(BONUS_TIME))
+			if phase_t > 2.4 and announcer.text == "FASE BÔNUS!":
+				_announce("VAI!", "", UI.RED)
+				Sfx.play("crowd", 1.0, 0.5)
+				arena.excite(0.6)
+			if phase_t > 3.0:
+				announcer.text = ""; sub_announcer.text = ""
+				p1.set_state("idle"); p2.set_state("idle")
+				phase = "fight"; phase_t = 0.0
+		"fight":
+			if not (p1.cinematic or p2.cinematic):
+				timer -= dt
+				stats.fight_time += dt
+			if bonus_destroyed:
+				phase = "bonus_end"; phase_t = 0.0
+				_announce("CARRO DESTRUÍDO!", "", UI.ORANGE)
+				Sfx.play("crowd", 1.1, 1.0); arena.excite(1.0)
+				Game.vibrate(200)
+			elif timer <= 0:
+				timer = 0
+				phase = "bonus_end"; phase_t = 0.0
+				_announce("TEMPO!")
+				Sfx.play("bell")
+		"bonus_end":
+			if phase_t > 0.3 and phase_t < 0.4:
+				p1.set_state("victory" if bonus_destroyed else "idle")
+			if phase_t > 2.6 and result_panel == null:
+				_bonus_result()
+
+
+func _bonus_result() -> void:
+	var msg := ""
+	if bonus_destroyed:
+		Game.progress.bonus_carros = int(Game.progress.get("bonus_carros", 0)) + 1
+		msg = "Carro destruído em %.1f segundos!" % stats.fight_time
+		Sfx.play("jingle_win")
+	else:
+		msg = "O tempo acabou! O carro ficou com %d%% de lataria." % int(round(p2.hp / Fighter.MAX_HP * 100.0))
+	if sim_mode or cfg.get("autoplay", false):
+		print("BONUS_RESULT destruido=%s tempo=%.1f estagio=%d lataria=%d pecas_voando=%d" % [bonus_destroyed, stats.fight_time, car_stage, int(p2.hp), car_debris.size()])
+	Game.save_data()
+	result_panel = Control.new(); UI.full_rect(result_panel)
+	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.35); UI.full_rect(bg); result_panel.add_child(bg)
+	var p := UI.panel(Color(0.12, 0.06, 0.02, 0.92), UI.ORANGE)
+	p.anchor_left = 0.5; p.anchor_right = 0.5; p.anchor_top = 0.5; p.anchor_bottom = 0.5
+	p.offset_left = -60; p.offset_right = 600; p.offset_top = -200; p.offset_bottom = 200
+	result_panel.add_child(p)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); p.add_child(v)
+	v.add_child(UI.label("FASE BÔNUS", 50, UI.ORANGE, true))
+	var ml := UI.label(msg, 24)
+	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ml.custom_minimum_size = Vector2(560, 0)
+	v.add_child(ml)
+	var bn := UI.button("Continuar"); bn.pressed.connect(_bonus_continue); v.add_child(bn)
 	var bm := UI.button("Menu principal"); bm.pressed.connect(func(): Game.goto("menu")); v.add_child(bm)
 	layer.add_child(result_panel)
 	announcer.text = ""; sub_announcer.text = ""
@@ -1715,7 +1988,7 @@ class HudDraw extends Control:
 		var col: Color = f.data.color
 		# retrato
 		draw_rect(Rect2(px - 3, py - 3, ps + 6, ps + 6), Color(0.06, 0.03, 0.01, 0.95))
-		var tex := _portrait(f.char_id)
+		var tex: Texture2D = null if (fight.bonus and f == fight.p2) else _portrait(f.char_id)
 		if tex:
 			draw_texture_rect(tex, Rect2(px, py, ps, ps), false)
 		if f.flash_t > 0:

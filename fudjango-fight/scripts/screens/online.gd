@@ -3,7 +3,7 @@ extends Control
 ## Um cria a sala e recebe um código; o outro digita o código ou toca na sala da lista.
 
 var args := {}
-var me := "fujango"
+var me := "curumim"
 var status: Label
 var code_lbl: Label
 var rooms_box: VBoxContainer
@@ -23,7 +23,9 @@ const ARENAS := Arena.ALL
 
 func _ready() -> void:
 	UI.full_rect(self)
-	me = Game.match_cfg.get("player", "fujango")
+	me = String(Game.match_cfg.get("player", "curumim"))
+	if not (me in CharDB.ESCOLHA):   # o Fudjango é o chefão: fora do Wi-Fi também
+		me = "curumim"; Game.match_cfg.player = me
 	var bg := ColorRect.new(); bg.color = Color(0.1, 0.05, 0.12); UI.full_rect(bg); add_child(bg)
 	var m := MarginContainer.new(); UI.full_rect(m)
 	for k in ["left", "right", "top", "bottom"]: m.add_theme_constant_override("margin_" + k, 28)
@@ -36,7 +38,7 @@ func _ready() -> void:
 	var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; left.add_child(sc)
 	var g := GridContainer.new(); g.columns = 8; g.add_theme_constant_override("h_separation", 6); g.add_theme_constant_override("v_separation", 6)
 	sc.add_child(g)
-	for id in CharDB.ROSTER:
+	for id in CharDB.ESCOLHA:
 		var b := Button.new(); b.custom_minimum_size = Vector2(66, 66)
 		var tr := TextureRect.new(); tr.texture = load("res://assets/img/portrait_%s.png" % id)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -219,3 +221,9 @@ func _on_start(cfg: Dictionary) -> void:
 	var c := cfg.duplicate()
 	Game.match_cfg = c
 	Game.goto("fight")
+
+
+## voltar (botão do celular ou Esc): fecha a sala e volta ao menu
+func voltar() -> void:
+	Net.stop()
+	Game.goto("menu")

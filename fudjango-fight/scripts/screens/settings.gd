@@ -86,3 +86,9 @@ func _toggle(v: VBoxContainer, label: String, key: String) -> void:
 	b.add_theme_font_size_override("font_size", 20)
 	b.toggled.connect(func(on): Game.settings[key] = on; Game.save_data())
 	v.add_child(b)
+
+
+## voltar (botão do celular ou Esc): guarda as opções e volta ao menu
+func voltar() -> void:
+	Game.save_data()
+	Game.goto("menu")

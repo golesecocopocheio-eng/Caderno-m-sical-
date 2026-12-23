@@ -3,6 +3,10 @@ class_name CharDB
 
 const ROSTER := Elenco.ROSTER
 const OPPONENTS := Elenco.OPPONENTS
+## Fudjango é o chefão final (sete vidas): só aparece no fim do arcade e do Torneio Mundial.
+## Os outros 26 ficam livres para escolher em todos os modos.
+const CHEFAO := "fujango"
+const ESCOLHA := Elenco.OPPONENTS
 
 const SPECIAL_INFO := {
 	"projectile": {"cmd": "↓↘→ + SP (ou SP parado)", "cost": 20},

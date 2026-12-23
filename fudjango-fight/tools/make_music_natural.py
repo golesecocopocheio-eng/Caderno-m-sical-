@@ -40,6 +40,7 @@ class Musica:
         self.rng = np.random.default_rng(seed)
         self.notas = []        # (inicio, canal, nota, forca, duracao)
         self.canais = {}       # canal -> (programa, volume, pan, reverb)
+        self.curvas = []       # (inicio, canal, valor do pitch bend)
 
     def canal(self, ch, prog, vol=100, pan=64, rev=40):
         self.canais[ch] = (prog, vol, pan, rev)
@@ -60,6 +61,21 @@ class Musica:
     def bateria(self, beat, nota, forca, solto=0.006):
         self.n(beat, 9, nota, forca, 0.2, solto)
 
+    def desliza(self, beat, ch, nota, forca, dur, de=-1.0, tempo=0.15):
+        """nota que começa um pouco abaixo (de = semitons) e escorrega até o lugar (pitch bend de +-2)"""
+        passos = 6
+        for i in range(passos + 1):
+            v = int(8191 * (de / 2) * (1 - i / passos))
+            self.curvas.append((beat - 0.01 + tempo * i / passos, ch, max(-8192, min(8191, v))))
+        self.n(beat, ch, nota, forca, dur, 0.004)
+
+    def tremolo(self, beat, ch, nota, forca, dur, passo=0.125):
+        """a mesma nota repetida rápido (bandolim, buzuki)"""
+        k = 0
+        while k * passo < dur - 0.01:
+            self.n(beat + k * passo, ch, nota, forca * (1.0 if k == 0 else 0.78), passo * 1.05, 0.006)
+            k += 1
+
     # ------------------------------------------------------------ gravação
     def _midi(self, path, vezes):
         mid = mido.MidiFile(ticks_per_beat=TPB)
@@ -77,6 +93,8 @@ class Musica:
                 t0 = max(0, int(round((b + off) * TPB)))
                 ev.append((t0, 2, mido.Message("note_on", channel=ch, note=nt, velocity=f)))
                 ev.append((t0 + int(d * TPB), 1, mido.Message("note_off", channel=ch, note=nt, velocity=0)))
+            for (b, ch, v) in self.curvas:
+                ev.append((max(0, int(round((b + off) * TPB))), 0, mido.Message("pitchwheel", channel=ch, pitch=v)))
         end = int((vezes * self.len + 8) * TPB)
         ev.append((end, 3, mido.Message("control_change", channel=0, control=121, value=0)))
         ev.sort(key=lambda e: (e[0], e[1]))
@@ -255,6 +273,424 @@ def jamaica():
 
 
 ALL = {"music_egito": egito, "music_india": india, "music_mexico": mexico, "music_jamaica": jamaica}
+
+
+# ------------------------------------------------------------------ mais instrumentos e ajudantes (5.9.16)
+PIANO, VIBRAFONE, MARIMBA, XILOFONE, SINOS, SALTERIO = 0, 11, 12, 13, 14, 15
+BANDONEON, GUIT_JAZZ, BAIXO_FRETLESS, VIOLONCELO, HARPA = 23, 26, 35, 42, 46
+CORO, TROMBONE, METAIS, CLARINETE, OBOE, FAGOTE = 52, 57, 61, 71, 68, 70
+FLAUTA_PA, APITO, OCARINA, BANJO, KOTO, KALIMBA, RABECA, AGOGO_MEL, TAIKO = 75, 78, 79, 105, 107, 108, 110, 113, 116
+PRATO, CONDUCAO, CHOCALHO_VACA, TIMBAL_AGUDO, TIMBAL_GRAVE = 49, 51, 56, 65, 66
+AGOGO_AGUDO, AGOGO_GRAVE, CABACA, GUIRO, BLOCO_AGUDO, BLOCO_GRAVE, TRIANGULO = 67, 68, 69, 73, 76, 77, 81
+SURDO_TOM, TOM_MEDIO = 41, 45
+
+
+def kit(s, B, forte=1.0, caixa=True, chimbal=True):
+    """bateria leve por baixo, para manter a energia de luta"""
+    s.bateria(B, BUMBO, 96 * forte); s.bateria(B + 2, BUMBO, 86 * forte)
+    if caixa:
+        s.bateria(B + 1, CAIXA, 84 * forte); s.bateria(B + 3, CAIXA, 88 * forte)
+    if chimbal:
+        for e in range(8): s.bateria(B + e * 0.5, CHIMBAL, (66 if e % 2 == 0 else 48) * forte)
+
+
+def mel(s, key, escala, prog, semente, dens, canais, inicio=0, alto=10, forca=92, orn=None, oitavas=None, terca=None):
+    """melodia original dividida em partes de 8 compassos (A A B A); cada parte num instrumento.
+    canais: lista de canais por parte; orn: canais que ganham apojatura/deslize; terca: canal que dobra em terça"""
+    oitavas = oitavas or {}
+    for deg, p, d in melody_from(escala, prog, s.bars, semente, density=dens, high=alto):
+        if p < inicio:
+            continue
+        ch = canais[int(p // 32) % len(canais)]
+        nota = key + 12 + deg + oitavas.get(ch, 0)
+        f = forca * (0.84 + 0.22 * (1 - abs(((p % 16) / 16) - 0.55)))
+        if orn and ch in orn and d >= 1 and s.rng.random() < 0.45:
+            if orn[ch] == "desliza":
+                s.desliza(p, ch, nota, f, d * 0.97, -1.0 if s.rng.random() < 0.6 else -2.0)
+                continue
+            s.n(p - 0.12, ch, nota + 2, f * 0.7, 0.12, 0.004)
+        if orn and ch in orn and orn[ch] == "tremolo" and d >= 1:
+            s.tremolo(p, ch, nota, f, d)
+        else:
+            s.n(p, ch, nota, f, d * 0.97)
+        if terca is not None and ch in terca:
+            s.n(p, terca[ch], nota + (4 if (deg % 12) in (0, 5, 7) else 3), f - 10, d * 0.95)
+
+
+def maldivas():
+    # boduberu: tambores grandes de mão que vão acelerando, palmas e coro
+    s = Musica("music_maldivas", 128, 32, 501); key = m("D", 3)
+    prog = [(key, "M"), (key + 5, "M"), (key + 7, "M"), (key + 5, "M")]
+    s.canal(0, FLAUTA_PA, 100, 56, 55); s.canal(1, MARIMBA, 92, 80, 45)
+    s.canal(2, CORO, 66, 64, 75); s.canal(3, BAIXO_ACUSTICO, 96, 64, 20); s.canal(4, TAIKO, 92, 64, 30)
+    s.canal(9, 0, 110, 64, 35)
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        intens = 0.75 + 0.25 * ((b % 8) / 7)
+        for e in range(8):
+            s.bateria(B + e * 0.5, CONGA_GRAVE if e in (0, 3, 6) else CONGA_AGUDA, (104 if e in (0, 3, 6) else 78) * intens)
+        for e in range(16):
+            if e % 4 == 2 or (b % 8 >= 6 and e % 2): s.bateria(B + e * 0.25, BONGO_AGUDO, 64 * intens)
+        s.n(B, 4, key - 12, 90 * intens, 1.5); s.n(B + 1.5, 4, key - 12, 70 * intens, 1)
+        for p in (1, 3): s.bateria(B + p, PALMA, 74)
+        if b % 2 == 0:
+            for nt in chord_notes(r + 12, k): s.n(B, 2, nt, 56, 7.8, 0.02)
+        s.n(B, 3, r - 12, 96, 1.4); s.n(B + 1.5, 3, r - 12, 76, 0.4); s.n(B + 2, 3, r - 5, 88, 1.4)
+        for e in range(4): s.n(B + e + 0.5, 1, chord_notes(r + 12, k)[e % 3], 66, 0.4)
+    mel(s, key, [0, 2, 4, 7, 9], prog, 61, 0.7, [0, 0, 1, 0], inicio=16, orn={0: "apoj"}, oitavas={1: 12})
+    s.render()
+
+
+def grecia():
+    # sirtaki: buzuki em trêmolo, saltério, clarinete grego, bum-tchá do baixo e acordes
+    s = Musica("music_grecia", 140, 32, 502); key = m("D", 3)
+    prog = [(key, "m"), (key, "m"), (key + 5, "m"), (key + 7, "7")]
+    harm = [0, 2, 3, 5, 7, 8, 11]
+    s.canal(0, STEEL, 108, 50, 45); s.canal(1, CLARINETE, 98, 78, 50); s.canal(2, SALTERIO, 84, 30, 50)
+    s.canal(3, BAIXO_ACUSTICO, 104, 64, 20); s.canal(4, NYLON, 84, 90, 35); s.canal(9, 0, 100, 64, 30)
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        for i in range(4):
+            if i % 2 == 0: s.n(B + i, 3, r - 12 if i == 0 else r - 5, 100, 0.8)
+            else: s.acorde(B + i, 4, chord_notes(r + 12, k), 82, 0.4, 0.012)
+        for e in range(8): s.n(B + e * 0.5, 2, chord_notes(r + 12, k)[(e * 2) % 3] + (12 if e > 4 else 0), 60, 0.4)
+        s.bateria(B, BUMBO, 90); s.bateria(B + 2, BUMBO, 80)
+        for p in (1, 3): s.bateria(B + p, PANDEIRO, 80)
+        for p in (0.5, 1.5, 2.5, 3.5): s.bateria(B + p, CHIMBAL, 52)
+    mel(s, key, harm, prog, 72, 0.8, [0, 1, 0, 1], alto=11, orn={0: "tremolo", 1: "apoj"})
+    s.render()
+
+
+def tailandia():
+    # piphat: ranat (xilofone), khim (saltério), pi (oboé), ching (pratinhos) e tambores
+    s = Musica("music_tailandia", 124, 32, 503); key = m("F", 3)
+    pent = [0, 2, 4, 7, 9]
+    prog = [(key, "5"), (key + 7, "5"), (key + 5, "5"), (key + 7, "5")]
+    s.canal(0, OBOE, 98, 70, 50); s.canal(1, XILOFONE, 92, 44, 45); s.canal(2, SALTERIO, 80, 86, 50)
+    s.canal(3, BAIXO_ACUSTICO, 84, 64, 20); s.canal(9, 0, 104, 64, 35)
+    for b in range(32):
+        r, _ = prog[b % 4]; B = b * 4
+        for p in (0, 1, 2, 3): s.bateria(B + p, TRIANGULO, 80 if p % 2 else 58)            # ching
+        for p in (0.5, 1.5, 2.5, 3.5): s.bateria(B + p, CHIMBAL_ABERTO if p == 3.5 else CHIMBAL, 50)   # chap
+        for p, nt, f in ((0, CONGA_GRAVE, 100), (1.5, CONGA_AGUDA, 80), (2, CONGA_GRAVE, 90), (2.75, CONGA_ABAFADA, 66), (3, CONGA_AGUDA, 84)):
+            s.bateria(B + p, nt, f)
+        for e in range(8):    # ranat: escala em colcheias, oitavada
+            nt = key + 12 + pent[(e + b) % 5] + (12 if (e // 4 + b) % 2 else 0)
+            s.n(B + e * 0.5, 1, nt, 70 if e % 2 else 82, 0.45)
+            s.n(B + e * 0.5, 1, nt + 12, 54, 0.45)
+        for e in range(4): s.n(B + e + 0.25, 2, key + 24 + pent[(e * 2 + b) % 5], 58, 0.7)
+        s.n(B, 3, r - 12, 90, 1.8); s.n(B + 2, 3, r - 12, 76, 1.6)
+        if b >= 4: kit(s, B, 0.6, chimbal=False)
+    mel(s, key, pent, prog, 83, 0.75, [0, 0, 1, 0], inicio=16, orn={0: "desliza"}, oitavas={1: 12})
+    s.render()
+
+
+def bali():
+    # gamelan: metalofones em pelog que se encaixam (kotekan), gongo grande e kendang
+    s = Musica("music_bali", 132, 32, 504); key = m("E", 3)
+    pelog = [0, 1, 3, 7, 8]
+    prog = [(key, "5"), (key + 3, "5"), (key + 1, "5"), (key, "5")]
+    s.canal(0, VIBRAFONE, 104, 64, 55); s.canal(1, MARIMBA, 86, 36, 45); s.canal(2, XILOFONE, 80, 92, 45)
+    s.canal(3, SINOS, 86, 64, 70); s.canal(4, FLAUTA, 84, 70, 60); s.canal(9, 0, 104, 64, 35)
+    pol = [0, 1, 0, 2, 1, 0, 1, 2]; sang = [2, 3, 2, 4, 3, 2, 3, 4]
+    for b in range(32):
+        r, _ = prog[b % 4]; B = b * 4
+        if b % 4 == 0: s.n(B, 3, key - 12, 104, 7.5)          # gongo
+        if b % 2 == 1: s.n(B + 2, 3, key - 5, 70, 3.5)        # kempur
+        for e in range(16):   # kotekan: polos e sangsih revezando
+            lst, ch = (pol, 1) if e % 2 == 0 else (sang, 2)
+            s.n(B + e * 0.25, ch, key + 24 + pelog[lst[(e // 2 + b) % 8] % 5], 62, 0.24, 0.004)
+        for p, nt, f in ((0, CONGA_GRAVE, 96), (0.75, CONGA_ABAFADA, 70), (1.5, CONGA_AGUDA, 80), (2, CONGA_GRAVE, 84),
+                         (2.5, BONGO_AGUDO, 66), (3, CONGA_AGUDA, 84), (3.5, CONGA_ABAFADA, 64)):
+            s.bateria(B + p, nt, f)
+        for p in (1, 3): s.bateria(B + p, CHIMBAL, 66)         # ceng-ceng
+        if b >= 8: s.bateria(B, BUMBO, 84); s.bateria(B + 2, BUMBO, 70)
+    mel(s, key, pelog, prog, 94, 0.55, [0, 0, 4, 0], inicio=16, oitavas={4: 12}, orn={4: "desliza"})
+    s.render()
+
+
+def taiti():
+    # tambores de tronco (to'ere) bem rápidos, ukulele, violão havaiano e pahu
+    s = Musica("music_taiti", 144, 32, 505); key = m("G", 3)
+    prog = [(key, "M"), (key + 5, "M"), (key + 7, "7"), (key, "M")]
+    s.canal(0, STEEL, 104, 60, 55); s.canal(1, NYLON, 92, 86, 35); s.canal(2, CORO, 60, 64, 75)
+    s.canal(3, BAIXO_ACUSTICO, 96, 64, 20); s.canal(4, TAIKO, 90, 64, 30); s.canal(9, 0, 112, 64, 30)
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        for e in range(16):
+            s.bateria(B + e * 0.25, BLOCO_AGUDO if e % 4 in (0, 3) else BLOCO_GRAVE, 92 if e % 4 == 0 else 66)
+        s.n(B, 4, key - 12, 96, 1.2); s.n(B + 2.5, 4, key - 12, 80, 1)
+        for p in (0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5):   # ukulele: pra baixo e pra cima
+            s.acorde(B + p, 1, chord_notes(r + 12, k) + [r + 24], 80 if p % 1 == 0 else 60, 0.4, 0.012, p % 1 == 0)
+        if b % 2 == 0:
+            for nt in chord_notes(r + 12, k): s.n(B, 2, nt, 52, 7.8, 0.02)
+        s.n(B, 3, r - 12, 96, 0.9); s.n(B + 1.5, 3, r - 5, 80, 0.4); s.n(B + 2, 3, r - 12, 88, 0.9); s.n(B + 3, 3, r - 8 if k == "M" else r - 9, 78, 0.9)
+    mel(s, key, [0, 2, 4, 7, 9], prog, 105, 0.6, [0, 0, 0, 0], inicio=16, orn={0: "desliza"}, alto=9)
+    s.render()
+
+
+def fiji():
+    # meke: tambor lali de madeira, vozes em harmonia, violão e baixo
+    s = Musica("music_fiji", 116, 32, 506); key = m("A", 3)
+    prog = [(key, "M"), (key + 5, "M"), (key, "M"), (key + 7, "7")]
+    s.canal(0, CORO, 104, 54, 60); s.canal(1, CORO, 88, 76, 60); s.canal(2, STEEL, 86, 88, 40)
+    s.canal(3, BAIXO_ACUSTICO, 100, 64, 20); s.canal(4, TAIKO, 96, 64, 35); s.canal(5, KALIMBA, 78, 40, 45)
+    s.canal(9, 0, 108, 64, 35)
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        for p, f in ((0, 104), (0.75, 70), (1.5, 88), (2, 96), (2.75, 68), (3.5, 84)):   # lali
+            s.n(B + p, 4, key - 12, f, 0.7)
+        for p in (0.5, 1.5, 2.5, 3.5): s.bateria(B + p, BLOCO_AGUDO, 70)
+        for p in (1, 3): s.bateria(B + p, PALMA, 80)
+        for p in (0, 1, 2, 3): s.acorde(B + p + 0.5, 2, chord_notes(r + 12, k), 72, 0.4, 0.015)
+        for e in range(8): s.n(B + e * 0.5, 5, chord_notes(r + 24, k)[e % 3], 56, 0.4)
+        s.n(B, 3, r - 12, 96, 1.4); s.n(B + 2, 3, r - 5, 86, 1.4)
+        if b >= 8: s.bateria(B, BUMBO, 80); s.bateria(B + 2, BUMBO, 72)
+    mel(s, key, [0, 2, 4, 5, 7, 9, 11], prog, 116, 0.55, [0, 0, 0, 0], inicio=16, terca={0: 1})
+    s.render()
+
+
+def seychelles():
+    # sega / moutya: tambor ravanne, triângulo, maravane (chocalho), acordeão e violão, balanço em três
+    s = Musica("music_seychelles", 112, 32, 507); key = m("C", 3)
+    prog = [(key, "M"), (key + 5, "M"), (key + 7, "7"), (key, "M")]
+    s.canal(0, ACORDEAO, 100, 58, 45); s.canal(1, NYLON, 90, 88, 35); s.canal(2, BANJO, 74, 40, 40)
+    s.canal(3, BAIXO_ACUSTICO, 104, 64, 20); s.canal(9, 0, 108, 64, 30)
+    T = 1 / 3
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        for i in range(4):
+            s.bateria(B + i, CONGA_GRAVE if i % 2 == 0 else CONGA_AGUDA, 100 if i % 2 == 0 else 84)   # ravanne
+            s.bateria(B + i + 2 * T, CONGA_ABAFADA, 66)
+            for t in range(3): s.bateria(B + i + t * T, MARACA, 74 if t == 0 else 52)
+            s.bateria(B + i + 2 * T, TRIANGULO, 60)
+            s.acorde(B + i + 2 * T, 1, chord_notes(r + 12, k), 72, 0.3, 0.012)
+            s.n(B + i + T, 2, chord_notes(r + 24, k)[i % 3], 60, 0.3)
+        s.n(B, 3, r - 12, 100, 0.9); s.n(B + 1 + 2 * T, 3, r - 5, 82, 0.3); s.n(B + 2, 3, r - 12, 92, 0.9); s.n(B + 3, 3, r - 5, 80, 0.9)
+    mel(s, key, [0, 2, 4, 5, 7, 9, 11], prog, 127, 0.75, [0, 0, 0, 0], inicio=16, orn={0: "apoj"})
+    s.render()
+
+
+def cuba():
+    # son cubano: clave 3-2, piano montuno, baixo tumbao, congas, bongô, cowbell e trompetes
+    s = Musica("music_cuba", 108, 32, 508); key = m("A", 3)
+    prog = [(key, "m"), (key + 5, "m"), (key + 7, "7"), (key, "m")]
+    s.canal(0, TROMPETE, 106, 52, 45); s.canal(1, TROMBONE, 92, 80, 45); s.canal(2, PIANO, 92, 74, 35)
+    s.canal(3, BAIXO_ACUSTICO, 112, 64, 15); s.canal(9, 0, 108, 64, 30)
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        for p in ((0, 1.5, 3) if b % 2 == 0 else (1, 2)): s.bateria(B + p, CLAVES, 92)       # clave 3-2
+        for p, nt, f in ((0, CONGA_ABAFADA, 70), (1, CONGA_ABAFADA, 66), (1.5, CONGA_AGUDA, 86), (2, CONGA_ABAFADA, 68),
+                         (3, CONGA_ABAFADA, 66), (3.5, CONGA_AGUDA, 90), (3.75, CONGA_GRAVE, 84)):
+            s.bateria(B + p, nt, f)                                                      # tumbao das congas
+        for e in range(8): s.bateria(B + e * 0.5, BONGO_AGUDO if e % 2 else BONGO_GRAVE, 70 if e % 4 == 0 else 54)
+        if b >= 8:
+            for p in (0, 1, 2, 3): s.bateria(B + p, CHOCALHO_VACA, 84)
+        for e in range(8): s.bateria(B + e * 0.5, GUIRO, 50 if e % 2 else 64)
+        s.n(B + 1.5, 3, r - 12 + 7, 104, 0.6); s.n(B + 3, 3, r - 12, 104, 0.9)          # tumbao do baixo (antecipa)
+        ch = chord_notes(r + 12, k)
+        for e, p in enumerate((0, 0.5, 1.5, 2, 2.5, 3.5)):                               # montuno
+            s.n(B + p, 2, ch[e % len(ch)] + (12 if e % 3 == 2 else 0), 78, 0.4)
+            s.n(B + p, 2, ch[0] + 12, 60, 0.4)
+    mel(s, key, [0, 2, 3, 5, 7, 8, 11], prog, 138, 0.75, [0, 0, 0, 0], inicio=16, terca={0: 1}, alto=10)
+    s.render()
+
+
+def marrocos():
+    # gnawa: guembri (baixo de três cordas), qraqeb (castanholas de ferro) em três, palmas, oud e violino
+    s = Musica("music_marrocos", 116, 32, 509); key = m("E", 3)
+    pent = [0, 3, 5, 7, 10]
+    prog = [(key, "m"), (key, "m"), (key + 3, "M"), (key - 2, "M")]
+    s.canal(0, VIOLINO, 100, 64, 55); s.canal(1, NYLON, 92, 40, 40); s.canal(3, BAIXO_DEDO, 118, 64, 15)
+    s.canal(9, 0, 110, 64, 35)
+    T = 1 / 3
+    riff = [(0, 0, 0.6), (2 * T, 0, 0.3), (1, 7, 0.6), (1 + 2 * T, 10, 0.3), (2, 0, 0.6), (2 + 2 * T, 3, 0.3), (3, 5, 0.6), (3 + 2 * T, 3, 0.3)]
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        for p, iv, d in riff: s.n(B + p, 3, key - 12 + iv, 108 if p % 1 == 0 else 84, d)
+        for i in range(4):
+            for t in (0, 1, 2): s.bateria(B + i + t * T, CABACA, 88 if t == 0 else (70 if t == 2 else 44))
+            for t in (0, 2): s.bateria(B + i + t * T, CLAVES, 58 if t else 72)
+        for p in (1, 3): s.bateria(B + p, PALMA, 86)
+        s.bateria(B, CONGA_GRAVE, 96); s.bateria(B + 2, CONGA_GRAVE, 86)
+        if b >= 8: s.bateria(B, BUMBO, 86); s.bateria(B + 2 + 2 * T, BUMBO, 70)
+        for i in range(4): s.n(B + i + T, 1, chord_notes(r + 12, k)[i % 3], 64, 0.4)
+    mel(s, key, pent, prog, 149, 0.65, [0, 1, 0, 0], inicio=16, orn={0: "desliza", 1: "apoj"}, oitavas={1: 0, 0: 12}, alto=9)
+    s.render()
+
+
+def peru():
+    # huayno andino: flauta de pã (siku), quena, charango, violão e bombo
+    s = Musica("music_peru", 124, 32, 510); key = m("A", 3)
+    prog = [(key, "m"), (key + 3, "M"), (key - 2, "M"), (key + 7, "7")]
+    s.canal(0, FLAUTA_PA, 106, 54, 60); s.canal(1, FLAUTA, 92, 76, 60); s.canal(2, STEEL, 88, 86, 40)
+    s.canal(4, NYLON, 82, 40, 35); s.canal(3, BAIXO_ACUSTICO, 96, 64, 20); s.canal(9, 0, 108, 64, 35)
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        for p, f in ((0, 104), (0.75, 70), (1, 92), (2, 100), (2.75, 70), (3, 90)):   # bombo: longo-curto-curto
+            s.bateria(B + p, SURDO_TOM, f); s.bateria(B + p, BUMBO, f * 0.6)
+        for e in range(8): s.bateria(B + e * 0.5, MARACA, 70 if e % 2 else 50)
+        for e in range(16):   # charango rasgueando rápido
+            s.acorde(B + e * 0.25, 2, chord_notes(r + 24, k), 70 if e % 4 == 0 else 50, 0.2, 0.006, e % 2 == 0)
+        for p in (0, 1, 2, 3): s.acorde(B + p + 0.5, 4, chord_notes(r + 12, k), 62, 0.4, 0.014)
+        s.n(B, 3, r - 12, 96, 0.7); s.n(B + 1, 3, r - 5, 80, 0.7); s.n(B + 2, 3, r - 12, 92, 0.7); s.n(B + 3, 3, r - 5, 80, 0.7)
+    mel(s, key, [0, 3, 5, 7, 10], prog, 150, 0.7, [0, 0, 1, 0], orn={0: "apoj", 1: "desliza"}, oitavas={1: 12}, terca={0: 1}, alto=9)
+    s.render()
+
+
+def australia():
+    # bush band: rabeca, banjo e violão, com didjeridu (bordão grave) e bastões de bater (clapsticks)
+    s = Musica("music_australia", 136, 32, 511); key = m("D", 3)
+    prog = [(key, "M"), (key + 5, "M"), (key, "M"), (key + 7, "7")]
+    s.canal(0, RABECA, 104, 60, 45); s.canal(1, BANJO, 86, 40, 35); s.canal(2, STEEL, 82, 88, 35)
+    s.canal(3, BAIXO_ACUSTICO, 98, 64, 20); s.canal(4, FAGOTE, 84, 64, 40); s.canal(9, 0, 104, 64, 30)
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        if b % 2 == 0:   # didjeridu: nota longa com pulsos
+            for e in range(16): s.n(B + e * 0.5, 4, key - 24, 70 + (24 if e % 3 == 0 else 0), 0.55, 0.004)
+        for e in range(8): s.bateria(B + e * 0.5, CLAVES, 80 if e % 2 == 0 else 54)
+        for e in range(8): s.n(B + e * 0.5, 1, chord_notes(r + 12, k)[(0, 1, 2, 1, 2, 0, 2, 1)[e]] + (12 if e in (2, 4) else 0), 66, 0.35)
+        for p in (1, 3): s.acorde(B + p, 2, chord_notes(r + 12, k), 76, 0.4, 0.015)
+        s.n(B, 3, r - 12, 98, 0.9); s.n(B + 2, 3, r - 5, 88, 0.9)
+        kit(s, B, 0.7 if b >= 4 else 0.45)
+    mel(s, key, [0, 2, 4, 5, 7, 9, 11], prog, 161, 0.85, [0, 0, 0, 0], orn={0: "apoj"})
+    s.render()
+
+
+def africa_sul():
+    # mbaqanga: guitarra brilhante dedilhada, baixo saltitante, marimba, coro e chimbal
+    s = Musica("music_africa_sul", 122, 32, 512); key = m("E", 3)
+    prog = [(key, "M"), (key + 5, "M"), (key, "M"), (key + 7, "M")]
+    s.canal(0, MARIMBA, 104, 56, 45); s.canal(1, CORO, 80, 70, 65); s.canal(2, GUIT_LIMPA, 88, 88, 35)
+    s.canal(3, BAIXO_DEDO, 116, 64, 15); s.canal(4, METAIS, 76, 40, 45); s.canal(9, 0, 106, 64, 30)
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        kit(s, B, 0.75, caixa=True)
+        for e in range(8): s.bateria(B + e * 0.5 + 0.25, CHIMBAL, 44)
+        ch = chord_notes(r + 12, k)
+        for e in range(8): s.n(B + e * 0.5, 2, ch[(0, 2, 1, 2, 0, 2, 1, 2)[e]] + 12, 72 if e % 2 == 0 else 58, 0.3)
+        for p, iv, d in ((0, 0, 0.4), (0.5, 7, 0.3), (1, 12, 0.3), (1.5, 7, 0.4), (2, 4, 0.4), (2.75, 7, 0.3), (3.5, 12, 0.3)):
+            s.n(B + p, 3, r - 12 + iv, 104, d)
+        if b % 2 == 0:
+            for nt in chord_notes(r + 12, k): s.n(B, 1, nt, 60, 7.6, 0.02)
+        if b % 4 == 3: s.acorde(B + 3, 4, ch, 84, 0.4, 0.0)
+    mel(s, key, [0, 2, 4, 7, 9], prog, 172, 0.75, [0, 0, 0, 0], oitavas={0: 12})
+    s.render()
+
+
+def italia():
+    # tarantela: bandolim em trêmolo, acordeão, pandeiro italiano (tamburello), em três por tempo
+    s = Musica("music_italia", 132, 32, 513); key = m("A", 3)
+    prog = [(key, "m"), (key + 5, "m"), (key + 7, "7"), (key, "m")]
+    harm = [0, 2, 3, 5, 7, 8, 11]
+    s.canal(0, ACORDEAO, 100, 72, 45); s.canal(1, STEEL, 96, 48, 45); s.canal(2, NYLON, 84, 90, 35)
+    s.canal(3, BAIXO_ACUSTICO, 104, 64, 20); s.canal(9, 0, 108, 64, 35)
+    T = 1 / 3
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        for i in range(4):
+            for t in range(3): s.bateria(B + i + t * T, PANDEIRO, 96 if t == 0 else 58)
+            s.n(B + i, 3, r - 12 if i % 2 == 0 else r - 5, 100, 0.5)
+            s.acorde(B + i + T, 2, chord_notes(r + 12, k), 70, 0.25, 0.01)
+            s.acorde(B + i + 2 * T, 2, chord_notes(r + 12, k), 60, 0.25, 0.01, False)
+        s.bateria(B, BUMBO, 86); s.bateria(B + 2, BUMBO, 78)
+    mel(s, key, harm, prog, 183, 0.85, [1, 0, 1, 0], orn={1: "tremolo", 0: "apoj"}, alto=10)
+    s.render()
+
+
+def portugal():
+    # fado animado: guitarra portuguesa, viola em arpejos e violoncelo no baixo
+    s = Musica("music_portugal", 112, 32, 514); key = m("D", 3)
+    prog = [(key, "m"), (key + 7, "7"), (key + 7, "7"), (key, "m"), (key + 5, "m"), (key, "m"), (key + 7, "7"), (key, "m")]
+    harm = [0, 2, 3, 5, 7, 8, 11]
+    s.canal(0, STEEL, 108, 58, 55); s.canal(1, NYLON, 88, 84, 40); s.canal(2, VIOLONCELO, 92, 50, 45)
+    s.canal(4, CORDAS, 60, 64, 70); s.canal(9, 0, 92, 64, 35)
+    for b in range(32):
+        r, k = prog[b % 8]; B = b * 4
+        ch = chord_notes(r + 12, k)
+        for e in range(8): s.n(B + e * 0.5, 1, [ch[0] - 12, ch[1], ch[2], ch[1] + 12, ch[0] - 12, ch[1], ch[2], ch[1]][e], 66 if e % 4 else 80, 0.45)
+        s.n(B, 2, r - 12, 96, 0.9); s.n(B + 1, 2, r - 5, 78, 0.9); s.n(B + 2, 2, r - 12, 92, 0.9); s.n(B + 3, 2, r - 8 if k != "m" else r - 9, 76, 0.9)
+        if b % 2 == 0:
+            for nt in ch: s.n(B, 4, nt, 48, 7.8, 0.02)
+        if b >= 8:
+            s.bateria(B, BUMBO, 70); s.bateria(B + 2, BUMBO, 62)
+            for p in (1, 3): s.bateria(B + p, PANDEIRO, 62)
+    mel(s, key, harm, prog, 194, 0.7, [0, 0, 0, 0], orn={0: "tremolo"}, alto=11)
+    s.render()
+
+
+def filipinas():
+    # kulintang (fileira de gongos), agung (gongo grande), dabakan (tambor), bambu e rondalla
+    s = Musica("music_filipinas", 124, 32, 515); key = m("G", 3)
+    pent = [0, 2, 4, 7, 9]
+    prog = [(key, "M"), (key + 5, "M"), (key + 7, "M"), (key, "M")]
+    s.canal(0, KALIMBA, 108, 56, 50); s.canal(1, AGOGO_MEL, 80, 80, 50); s.canal(2, NYLON, 86, 40, 40)
+    s.canal(4, STEEL, 84, 88, 45); s.canal(3, BAIXO_ACUSTICO, 92, 64, 20); s.canal(5, SINOS, 80, 64, 70)
+    s.canal(9, 0, 104, 64, 35)
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        if b % 2 == 0: s.n(B, 5, key - 12, 94, 3.8)                    # agung
+        for e in range(8): s.n(B + e * 0.5, 1, key + 12 + pent[(e * 3 + b) % 5], 70 if e % 2 else 86, 0.4)   # babandil/gongos
+        for p, nt, f in ((0, CONGA_GRAVE, 96), (0.5, CONGA_ABAFADA, 64), (1, CONGA_AGUDA, 80), (1.75, CONGA_ABAFADA, 62),
+                         (2, CONGA_GRAVE, 88), (3, CONGA_AGUDA, 82), (3.5, CONGA_AGUDA, 70)):
+            s.bateria(B + p, nt, f)
+        for e in range(8): s.bateria(B + e * 0.5, BLOCO_AGUDO if e % 2 else BLOCO_GRAVE, 60)
+        if b >= 16:   # rondalla entra na segunda metade
+            for p in (0, 1, 2, 3): s.acorde(B + p + 0.5, 2, chord_notes(r + 12, k), 66, 0.4, 0.014)
+            s.n(B, 3, r - 12, 92, 1.8); s.n(B + 2, 3, r - 5, 84, 1.8)
+    mel(s, key, pent, prog, 205, 0.7, [0, 0, 4, 0], orn={4: "tremolo"}, oitavas={0: 12}, alto=9)
+    s.render()
+
+
+def vietna():
+    # dan tranh (cítara), dan nhi (rabeca de duas cordas que escorrega), sáo (flauta de bambu) e tambores
+    s = Musica("music_vietna", 116, 32, 516); key = m("D", 3)
+    pent = [0, 2, 5, 7, 9]
+    prog = [(key, "5"), (key + 5, "5"), (key + 7, "5"), (key, "5")]
+    s.canal(0, VIOLINO, 100, 60, 55); s.canal(1, KOTO, 92, 40, 50); s.canal(2, FLAUTA, 92, 80, 60)
+    s.canal(3, BAIXO_ACUSTICO, 86, 64, 20); s.canal(4, HARPA, 70, 90, 55); s.canal(9, 0, 100, 64, 35)
+    for b in range(32):
+        r, _ = prog[b % 4]; B = b * 4
+        for e in range(8):   # dan tranh em arpejo
+            s.n(B + e * 0.5, 1, key + 12 + pent[(e + 2 * b) % 5] + (12 if e >= 4 else 0), 74 if e % 2 == 0 else 60, 0.9)
+        for e in range(4): s.n(B + e + 0.25, 4, key + 24 + pent[(3 * e + b) % 5], 50, 0.6)
+        for p, nt, f in ((0, CONGA_GRAVE, 92), (1, BLOCO_AGUDO, 70), (1.5, CONGA_AGUDA, 76), (2, CONGA_GRAVE, 84),
+                         (2.5, BLOCO_AGUDO, 60), (3, CONGA_AGUDA, 80), (3.5, BLOCO_GRAVE, 64)):
+            s.bateria(B + p, nt, f)
+        s.n(B, 3, r - 12, 88, 1.8); s.n(B + 2, 3, r - 5, 76, 1.8)
+        if b >= 8: kit(s, B, 0.5, chimbal=False)
+    mel(s, key, pent, prog, 216, 0.6, [0, 0, 2, 0], inicio=8, orn={0: "desliza"}, oitavas={2: 12}, alto=9)
+    s.render()
+
+
+def costa_rica():
+    # punto guanacasteco: marimba (instrumento nacional), violão, quijongo (baixo) e o balanço de 6/8 com 3/4
+    s = Musica("music_costa_rica", 120, 32, 517); key = m("F", 3)
+    prog = [(key, "M"), (key + 7, "7"), (key + 7, "7"), (key, "M")]
+    s.canal(0, MARIMBA, 110, 56, 45); s.canal(1, MARIMBA, 84, 80, 45); s.canal(2, NYLON, 88, 88, 35)
+    s.canal(3, BAIXO_ACUSTICO, 100, 64, 20); s.canal(9, 0, 104, 64, 30)
+    T = 1 / 3
+    for b in range(32):
+        r, k = prog[b % 4]; B = b * 4
+        ch = chord_notes(r + 12, k)
+        # 6/8 na primeira metade do compasso, 3/4 na segunda (hemíola)
+        for p in (0, 1.5): s.acorde(B + p, 2, ch, 80, 0.5, 0.014)
+        for p in (2, 2 + 2 / 3, 2 + 4 / 3): s.acorde(B + p, 2, ch, 70, 0.4, 0.014, False)
+        for p in (0, 1.5, 2, 3): s.n(B + p, 3, r - 12 if p in (0, 2) else r - 5, 96, 0.6)
+        for i in range(4):
+            for t in range(3): s.bateria(B + i + t * T, MARACA, 70 if t == 0 else 48)
+        for p in (0, 1.5, 2.67, 3.33): s.bateria(B + p, CONGA_AGUDA if p else CONGA_GRAVE, 84)
+        if b >= 8: s.bateria(B, BUMBO, 80); s.bateria(B + 2, BUMBO, 72)
+        for e in range(12): s.n(B + e * T, 1, ch[e % 3] + 12, 52, 0.3)   # marimba de acompanhamento
+    mel(s, key, [0, 2, 4, 5, 7, 9, 11], prog, 227, 0.75, [0, 0, 0, 0], orn={0: "tremolo"}, terca={0: 1}, oitavas={0: 12, 1: 12})
+    s.render()
+
+
+ALL.update({"music_maldivas": maldivas, "music_grecia": grecia, "music_tailandia": tailandia, "music_bali": bali,
+            "music_taiti": taiti, "music_fiji": fiji, "music_seychelles": seychelles, "music_cuba": cuba,
+            "music_marrocos": marrocos, "music_peru": peru, "music_australia": australia, "music_africa_sul": africa_sul,
+            "music_italia": italia, "music_portugal": portugal, "music_filipinas": filipinas, "music_vietna": vietna,
+            "music_costa_rica": costa_rica})
 
 if __name__ == "__main__":
     for nome in (sys.argv[1:] or ALL.keys()):

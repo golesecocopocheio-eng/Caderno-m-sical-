@@ -36,7 +36,10 @@ const PODER := {"shape": "img:garrafa_verde", "color": Color(0.3, 0.75, 0.3), "m
 const POSTURA := {"stance": 0.04, "lean": 4.0, "guard": 1.0, "bounce": 0.6, "swag": 0.3, "v": "bow", "d": "hands_knees",
 	## parado: braços como no desenho (o barman relaxado da referência); sem guarda cruzada
 	## biomecânica de luta: o corpo participa dos golpes (ver FighterModel._bio)
-	"bio": true}
+	"bio": true,
+	## parado (dez/2026): braços soltos colados ao corpo (a mão cobre a lateral da bermuda) e
+	## pés mais juntos, para as pernas ficarem retas, sem joelho para dentro
+	"descanso_lado": -0.02, "base": 0.7}
 
 const KIT := {
 	"n": [

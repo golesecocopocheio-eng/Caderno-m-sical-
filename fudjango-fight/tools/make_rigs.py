@@ -198,12 +198,12 @@ OVERRIDE = {
                # "tampa" do ombro: o deltoide (com a manga) também fica no corpo, então ao levantar
                # o braço o ombro não some nem afina na axila (o braço desenha por cima dele)
                "ombro_cap": 0.055},
-    # SANKA BRUNELLI (dez/2026): arte pintada que o Sanka mandou (em pé tocando o violão, dreads, óculos,
-    # camisa estampada, jeans e botas). O violão inteiro vai com o tronco, como a guitarra do Curumim;
-    # as duas mãos continuam com os braços.
-    "sanka": {"neck": 0.188, "shoulder": 0.256, "hip": 0.524,
-              "joints": {'fsh': (0.544, 0.261), 'fel': (0.615, 0.398), 'fhand': (0.742, 0.342), 'bsh': (0.107, 0.271), 'bel': (0.035, 0.357), 'bhand': (0.25, 0.438), 'fhip': (0.488, 0.529), 'fknee': (0.52, 0.705), 'fankle': (0.536, 0.877), 'bhip': (0.329, 0.529), 'bknee': (0.281, 0.71), 'bankle': (0.234, 0.882)},
-              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(3.2, 42.3), (6.7, 37.7), (13.8, 34.7), (25.0, 32.9), (36.1, 32.1), (45.6, 32.7), (51.7, 34.7), (61.5, 31.7), (83.8, 26.1), (96.5, 23.8), (100.0, 26.8), (94.1, 29.9), (82.2, 30.5), (61.5, 35.9), (52.3, 40.0), (51.5, 46.3), (47.2, 50.1), (39.3, 52.1), (30.0, 54.1), (23.7, 57.9), (15.4, 58.7), (7.8, 56.3), (3.7, 50.4)]}}},
+    # SANKA BRUNELLI (dez/2026): arte pintada que o Sanka mandou (em pé tocando o violão, dreads, óculos, camisa
+    # estampada, jeans e botas) com o turbante da foto dele (tools/sanka_turbante.py). O violão inteiro vai com o
+    # tronco, como a guitarra do Curumim; as duas mãos continuam com os braços.
+    "sanka": {"neck": 0.255, "shoulder": 0.318, "hip": 0.563,
+              "joints": {'fsh': (0.544, 0.322), 'fel': (0.615, 0.447), 'fhand': (0.742, 0.396), 'bsh': (0.107, 0.331), 'bel': (0.035, 0.41), 'bhand': (0.25, 0.484), 'fhip': (0.488, 0.568), 'fknee': (0.52, 0.73), 'fankle': (0.536, 0.887), 'bhip': (0.329, 0.568), 'bknee': (0.281, 0.734), 'bankle': (0.234, 0.892)},
+              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(3.2, 47.0), (6.7, 42.9), (13.8, 40.1), (25.0, 38.4), (36.1, 37.7), (45.6, 38.2), (51.7, 40.1), (61.5, 37.3), (83.8, 32.2), (96.5, 30.1), (100.0, 32.9), (94.1, 35.6), (82.2, 36.2), (61.5, 41.2), (52.3, 44.9), (51.5, 50.7), (47.2, 54.2), (39.3, 56.0), (30.0, 57.9), (23.7, 61.4), (15.4, 62.1), (7.8, 59.9), (3.7, 54.4)]}}},
     # garrafa de Fernet Cola na mão da frente (vai junto com o antebraço)
     "nikoloco": {"neck": 0.14, "shoulder": 0.19, "hip": 0.48,
                  "joints": {"fsh": (0.80, 0.19), "fel": (0.97, 0.30), "fhand": (0.86, 0.37),

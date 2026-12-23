@@ -3,11 +3,13 @@ extends Node
 
 const SOUNDS := ["punch", "kick", "block", "whoosh", "special", "ko", "bell", "click",
 	"thunder", "crowd", "meow", "screech", "jingle_win", "jingle_lose", "alexandre", "chatgpt", "bottle", "scratch", "freeze", "beat"]
-const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha", "music_capoeira"]
+const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha", "music_capoeira",
+	"music_egito", "music_india", "music_mexico", "music_jamaica"]
 
 ## Ajuste de cada música (dB) para todas soarem no mesmo nível (-12,5 LUFS). Os arquivos não mudam.
 const MUSIC_DB := {"music_title": 0.8, "music_menu": 0.2, "music_fight": 0.4, "music_china": -1.7, "music_japao": -2.4,
-	"music_brasil": 0.0, "music_eua": -3.4, "music_canada": -3.3, "music_alemanha": -3.3, "music_capoeira": 7.0}
+	"music_brasil": 0.0, "music_eua": -3.4, "music_canada": -3.3, "music_alemanha": -3.3, "music_capoeira": 7.0,
+	"music_egito": -0.2, "music_india": -1.5, "music_mexico": -0.8, "music_jamaica": -0.8}
 ## Sons que são fala (gritos gravados do Alexandre): entram no mesmo nível das vozes.
 const FALA_DB := {"chatgpt": 5.0, "alexandre": 0.4}
 ## Quanto a música e os efeitos abaixam (dB) enquanto alguém fala: fala inteira e grito curto de golpe.

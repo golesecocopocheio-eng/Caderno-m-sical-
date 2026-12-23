@@ -362,6 +362,167 @@ def fight():
 ALL = {"music_title": title, "music_menu": menu, "music_fight": fight, "music_china": china, "music_japao": japao,
        "music_brasil": brasil, "music_eua": eua, "music_canada": canada, "music_alemanha": alemanha}
 
+
+# ================================================================== países novos (5.9.16)
+# Cada país com a sua música, feita aqui por síntese, no clima de fliperama de luta.
+def doum(d=0.35):
+    """batida grave da darbuka / derbak"""
+    t = tt(d)
+    return np.sin(2 * np.pi * np.cumsum(95 * (1 + 0.5 * np.exp(-t * 30))) / SR) * np.exp(-t * 10) * 1.1
+
+
+def tek(d=0.09):
+    """batida seca na borda (darbuka, tabla, claves)"""
+    t = tt(d)
+    return (np.sin(2 * np.pi * 720 * t) * 0.6 + hp(noise(len(t)), 2500) * 0.6) * np.exp(-t * 55)
+
+
+def tabla_bayan(d=0.6):
+    """tambor grave da tabla, com o som que sobe ("gué")"""
+    t = tt(d)
+    f = 70 * (1 + 0.35 * (1 - np.exp(-t * 6)))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 5) * np.minimum(1, t / 0.004)
+
+
+def tabla_dayan(f=520, d=0.35):
+    """tambor agudo da tabla, que soa como sino"""
+    t = tt(d)
+    return (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 2.02 * t) + 0.3 * np.sin(2 * np.pi * f * 3.01 * t)) * np.exp(-t * 11) * 0.5
+
+
+def sitar(f, d, slide=0.0):
+    """corda com zumbido (jawari) e um leve deslize no começo"""
+    t = tt(d)
+    fr = f * (1 + slide * np.exp(-t * 14))
+    ph = 2 * np.pi * np.cumsum(fr) / SR
+    v = np.zeros_like(t)
+    for k in range(1, 12):
+        if f * k > SR / 2.2:
+            break
+        v += np.sin(k * ph + k * 0.7) / k ** 0.8 * np.exp(-t * (2.2 + 0.5 * k))
+    v = np.tanh(v * 2.2) * 0.55   # o zumbido
+    v[: int(0.002 * SR)] *= np.linspace(0, 1, int(0.002 * SR))
+    return v
+
+
+def drone(f, d):
+    """tanpura: nota longa que fica soando por baixo"""
+    t = tt(d)
+    v = sum(np.sin(2 * np.pi * f * k * t * (1 + 0.0015 * k)) / k for k in range(1, 7))
+    return lp(v, 1400) * adsr(len(t), 0.3, 0.2, 0.8, 0.3) * 0.4
+
+
+def clave(d=0.08):
+    t = tt(d)
+    return np.sin(2 * np.pi * 2300 * t) * np.exp(-t * 60) * 0.7
+
+
+def organ(f, d):
+    """órgão curtinho do reggae ("bubble")"""
+    t = tt(d)
+    v = np.sin(2 * np.pi * f * t) + 0.5 * np.sin(4 * np.pi * f * t) + 0.25 * np.sin(6 * np.pi * f * t)
+    return v * adsr(len(t), 0.004, 0.04, 0.7, 0.03) * 0.5
+
+
+def batida_luta(s, b, forte=0.55):
+    """bumbo e caixa por baixo, para dar a energia de fliperama de luta"""
+    for i in range(4):
+        s.add(kick(), b * 4 + i, forte if i in (0, 2) else forte * 0.55)
+        if i % 2:
+            s.add(snare(), b * 4 + i, forte * 0.8)
+
+
+def egito():
+    s = Song(140, 32); key = m("D", 3)
+    hijaz = [0, 1, 4, 5, 7, 8, 10]   # escala hijaz (árabe)
+    prog = [(key, "M"), (key, "M"), (key + 1, "M"), (key - 2, "m")]
+    for b in range(32):
+        r, k = prog[b % 4]
+        batida_luta(s, b, 0.45)
+        # ritmo maqsum na darbuka: D T . T D . T .
+        for p, kind in ((0, "D"), (0.5, "T"), (1.5, "T"), (2, "D"), (3, "T"), (3.5, "t")):
+            s.add(doum() if kind == "D" else tek(), b * 4 + p, 0.7 if kind != "t" else 0.35, 0.2 if kind != "D" else 0)
+        s.add(shaker(), b * 4 + 1, 0.3, -0.3); s.add(shaker(), b * 4 + 3, 0.3, -0.3)   # riq (pandeiro)
+        for e in range(8):   # oud repetindo a tônica e a escala
+            n = key + [0, 0, 7, 0, 8, 7, 5, 4][e] + (12 if b % 8 >= 4 else 0)
+            s.add(pluck(hz(n), s.beat * 0.6, 0.9, 5), b * 4 + e * 0.5, 0.11, -0.3)
+        s.add(lead(hz(r - 12), s.beat * 3.9, "sine", vib=0, cut=450), b * 4, 0.35)
+    for deg, p, d in melody_from(hijaz, prog, 32, 21, density=0.85, high=11):
+        if p >= 16:   # mizmar (flauta de palheta) entra depois da introdução
+            s.add(lead(hz(key + 12 + deg), d * s.beat, "reed", vib=0.012, rate=6.5, cut=2600, a=0.02, slide=-0.03), p, 0.17, 0.2)
+    s.render("music_egito")
+
+
+def india():
+    s = Song(128, 32); key = m("C#", 3)
+    bhairav = [0, 1, 4, 5, 7, 8, 11]   # raga Bhairav
+    prog = [(key, "5"), (key, "5"), (key + 1, "5"), (key, "5")]
+    for b in range(32):
+        r, _ = prog[b % 4]
+        if b % 2 == 0:
+            s.add(drone(hz(key - 12), s.beat * 8.2), b * 4, 0.35)
+            s.add(drone(hz(key - 5), s.beat * 8.2), b * 4, 0.22, 0.3)
+        batida_luta(s, b, 0.4)
+        # tabla: dha . dhin . na dhin dhin na
+        for e, (bay, f, v) in enumerate([(1, 520, 0.8), (0, 0, 0), (0, 620, 0.5), (1, 520, 0.6), (0, 700, 0.55), (1, 520, 0.6), (1, 620, 0.6), (0, 700, 0.45)]):
+            if bay: s.add(tabla_bayan(), b * 4 + e * 0.5, 0.55, -0.15)
+            if f: s.add(tabla_dayan(f), b * 4 + e * 0.5, v * 0.5, 0.25)
+        if b % 4 == 3:   # rufo rápido no fim da frase
+            for e in range(4): s.add(tabla_dayan(760), b * 4 + 3 + e * 0.25, 0.25, 0.25)
+    for deg, p, d in melody_from(bhairav, prog, 32, 33, density=0.8, high=11):
+        s.add(sitar(hz(key + 12 + deg), max(d, 1) * s.beat * 1.2, slide=-0.05 if d >= 1 else 0.0), p, 0.22, -0.25)
+    s.render("music_india")
+
+
+def mexico():
+    s = Song(150, 32); key = m("A", 3)
+    prog = [(key, "m"), (key - 2, "M"), (key - 4, "M"), (key - 5, "7")]   # acordes andaluzes (Am G F E)
+    harm = [0, 2, 3, 5, 7, 8, 11]   # menor harmônica
+    for b in range(32):
+        r, k = prog[b % 4]
+        batida_luta(s, b, 0.45)
+        for i in range(4):   # guitarrón (bum) e vihuela (tchá)
+            s.add(pluck(hz(r - 12 if i % 2 == 0 else r - 5), s.beat * 0.7, 0.8, 3), b * 4 + i, 0.4)
+            if i % 2 == 0: continue
+            for j, n in enumerate(chord_notes(r + 12, k)):
+                s.add(pluck(hz(n), s.beat * 0.3, 1.8, 12), b * 4 + i + j * 0.012, 0.08, 0.3)
+        for j, n in enumerate(chord_notes(r + 12, k)):   # rasgueado no meio do compasso
+            s.add(pluck(hz(n), s.beat * 0.3, 1.8, 12), b * 4 + 1.5 + j * 0.02, 0.07, 0.3)
+        for p in (0, 1, 1.5, 2.5, 3): s.add(clave(), b * 4 + p, 0.35, -0.4)
+    for deg, p, d in melody_from(harm, prog, 32, 44, density=0.75):
+        # dois trompetes em terças, como no mariachi
+        n = key + 12 + deg
+        s.add(lead(hz(n), d * s.beat, "brass", vib=0.01, rate=6, cut=3400), p, 0.15, -0.15)
+        s.add(lead(hz(n + (4 if (deg % 12) in (0, 5, 7) else 3)), d * s.beat, "brass", vib=0.01, rate=6.2, cut=3400), p, 0.11, 0.15)
+    s.render("music_mexico")
+
+
+def jamaica():
+    s = Song(96, 24); key = m("G", 3)
+    prog = [(key, "m"), (key + 5, "m"), (key + 3, "M"), (key + 5, "m")]
+    for b in range(24):
+        r, k = prog[b % 4]
+        # one drop: bumbo e aro juntos no tempo 3
+        s.add(kick(0.35, 90, 45), b * 4 + 2, 0.9)
+        s.add(tek(0.06), b * 4 + 2, 0.5, -0.2)
+        s.add(kick(0.25, 90, 45), b * 4 + 0.75, 0.35)
+        for e in range(8): s.add(hat(), b * 4 + e * 0.5 + (0.17 if e % 2 else 0), 0.3 if e % 2 else 0.18, 0.35)   # balanço
+        for p in (0.5, 1.5, 2.5, 3.5):   # guitarra "skank" no contratempo
+            for n in chord_notes(r + 12, k):
+                s.add(pluck(hz(n), s.beat * 0.18, 2.2, 18), b * 4 + p, 0.09, 0.35)
+        for p in (0.25, 0.75, 1.25, 1.75, 2.25, 2.75, 3.25, 3.75):   # órgão "bubble"
+            n = chord_notes(r, k)[int(p * 4) % 3]
+            s.add(organ(hz(n), s.beat * 0.2), b * 4 + p, 0.07, -0.35)
+        for p, off in ((0, 0), (1, 7), (1.5, 10), (2.5, 12), (3, 7)):   # baixo grave
+            s.add(lead(hz(r - 24 + off), s.beat * 0.45, "sine", vib=0, cut=300), b * 4 + p, 0.6)
+    for deg, p, d in melody_from([0, 3, 5, 7, 10], prog, 24, 55, density=0.6, high=9):
+        if p >= 16:   # escaleta (melódica)
+            s.add(lead(hz(key + 12 + deg), d * s.beat, "reed", vib=0.006, rate=5, cut=2400, a=0.02), p, 0.17, 0.15)
+    s.render("music_jamaica")
+
+
+ALL.update({"music_egito": egito, "music_india": india, "music_mexico": mexico, "music_jamaica": jamaica})
+
 if __name__ == "__main__":
     for n in (sys.argv[1:] or ALL.keys()):
         ALL[n](); print(n)

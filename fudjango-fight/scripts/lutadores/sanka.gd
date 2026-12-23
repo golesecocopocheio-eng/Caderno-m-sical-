@@ -53,6 +53,8 @@ const KIT := {
 		"name": "Modo Boas Vibrações",
 		## o violão sai das costas e vem para a frente: ele luta tocando
 		"arte": "sanka_toca",
+		## braços ficam como no desenho (abraçando o violão), sem o descanso de braço solto da forma normal
+		"forma": {"postura": {"sem_descanso": true, "guard": 0.0, "stance": 0.0, "lean": 0.0}, "sem": ["bio"]},
 		"aura": "sound",
 		"col": Color(0.5, 0.9, 0.3),
 		"scale": 1.06,

@@ -1,7 +1,8 @@
-"""SANKA BRUNELLI (dez/2026): o personagem do desenho "boas vibrações" (que o Sanka mandou) posto em pé.
-Cabeça, tronco, braços e violão vêm do desenho; o fundo do violão escondido pelas pernas cruzadas é completado;
-pernas de jeans desenhadas em pé e as botas do desenho viradas para baixo. Saída: sanka_desenho.png (vira assets/sprites/sanka.png)."""
+"""SANKA tocando (forma de poder): o personagem do desenho "boas vibrações" em pé, com o violão na frente.
+Cabeça, tronco, braços e violão do desenho; fundo do violão completado; pernas de jeans desgastado (tools/sanka_jeans.py)
+e as botas do desenho viradas para baixo. Saída: sanka_desenho.png (vira assets/sprites/sanka_toca.png)."""
 import cv2, numpy as np
+from sanka_jeans import desgasta
 src=cv2.imread('/mnt/user-data/uploads/f1c363c1-image.jpg')
 H0,W0=src.shape[:2]
 # 1) recorte da figura (fundo claro) com grabCut, sem as letras
@@ -110,6 +111,22 @@ a=can[...,3]; ys,xs=np.where(a>10)
 OX,OY=xs.min(),ys.min(); can=can[ys.min():ys.max()+1, xs.min():xs.max()+1]
 out=cv2.resize(can,(int(can.shape[1]*720/can.shape[0]),720),interpolation=cv2.INTER_AREA)
 out[...,3]=np.where(out[...,3]>40,out[...,3],0)
+# jeans de verdade, todo desgastado (nas pernas desenhadas em pé)
+sc_=720/can.shape[0]
+def P_(x,y): return ((x*S-OX)*sc_, (y*S-OY)*sc_)
+legsdef=[[(CX-60,222),(CX+2,222),(CX-4,440),(CX-58,440)],[(CX-2,222),(CX+62,222),(CX+60,440),(CX+4,440)]]
+lm=np.zeros(out.shape[:2],np.uint8); pernas=[]
+for L in legsdef:
+    pts=np.array([P_(*p) for p in L],np.float32); cv2.fillPoly(lm,[pts.astype(np.int32)],255)
+    pernas.append(([pts[0][0],pts[3][0]],[pts[1][0],pts[2][0]],pts[0][1],pts[2][1],pts[0][1]+(pts[2][1]-pts[0][1])*0.5))
+rgb_=np.ascontiguousarray(out[...,:3]); vis_=(lm>0)&(out[...,3]>0)
+# só onde a calça aparece (o violão e as mãos ficam por cima)
+cov=gm.copy(); cov[:upa.shape[0],:upa.shape[1]]=np.maximum(cov[:upa.shape[0],:upa.shape[1]],upa)
+cov=cov[OY:OY+can.shape[0],OX:OX+can.shape[1]]; cov=cv2.resize(cov,(out.shape[1],out.shape[0]),interpolation=cv2.INTER_AREA)
+vis_&=cov<60
+
+desgasta(rgb_,vis_,pernas); out[...,:3]=rgb_
+
 cv2.imwrite('sanka_desenho.png',out); print(out.shape)
 v=np.full(out.shape[:2]+(3,),(220,205,190),np.uint8); al=out[...,3:4]/255; v=(out[...,:3]*al+v*(1-al)).astype(np.uint8); cv2.imwrite('/tmp/sd.jpg',v)
 

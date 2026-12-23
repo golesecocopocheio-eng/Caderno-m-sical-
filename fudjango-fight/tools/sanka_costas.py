@@ -1,7 +1,8 @@
-"""SANKA BRUNELLI, arte normal (dez/2026): cabeça do desenho "boas vibrações" (assets do Sanka) sobre uma cópia do
-corpo do Kelvin (o Kelvin não muda) com camisa verde, calça jeans inteira, botas, alça e o violão pendurado nas costas.
+"""SANKA BRUNELLI, arte normal (dez/2026): cabeça do desenho "boas vibrações" sobre uma cópia do corpo do Kelvin
+(o Kelvin não muda) com camisa verde, calça jeans desgastada (tools/sanka_jeans.py), botas, alça e o violão alto nas costas.
 Roda na pasta de trabalho com d_fg.png (recorte do desenho, tools/sanka_desenho.py) e kelvin.png."""
 import cv2, numpy as np
+from sanka_jeans import desgasta
 from PIL import Image
 # ---------- cabeça (do desenho "boas vibrações") ----------
 src=cv2.imread('/mnt/user-data/uploads/f1c363c1-image.jpg'); fgd=cv2.imread('d_fg.png',0)
@@ -111,14 +112,10 @@ noise=cv2.GaussianBlur(np.random.RandomState(3).rand(H,W).astype(np.float32),(0,
 lum=lum+noise-0.09
 col=np.array([165,110,62],np.float32)[None,None,:]*lum[...,None]
 rgb[pmb]=np.clip(col[pmb],0,255).astype(np.uint8); al[pmb]=255
-# dobras e costuras
-for yy_ in np.linspace(0.70,0.85,4):
-    for cx_ in ((lx0[int(yy_*H),0]+lx1[int(yy_*H),0])/2, (rx0[int(yy_*H),0]+rx1[int(yy_*H),0])/2):
-        pass
-for side_x0,side_x1 in ((lx0,lx1),(rx0,rx1)):
-    for yy_ in (0.72,0.80,0.855):
-        y_=int(yy_*H); a_=side_x0[y_,0]; b_=side_x1[y_,0]; c_=(a_+b_)/2
-        cv2.ellipse(rgb,(int(c_),y_),(int((b_-a_)*0.35),4),0,200,340,(110,70,38),1)
+# jeans de verdade, todo desgastado
+kneey=int(0.765*H)
+pernas=[([LH[0],L1[0]-6],[W/2,L1[1]+4],ytop,ybot,kneey),([W/2,R1[0]-4],[RH[1],R1[1]+6],ytop,ybot,kneey)]
+desgasta(rgb,pmb,pernas)
 cv2.line(rgb,(int(LH[0]+3),ytop+2),(int(RH[1]-3),ytop+2),(40,40,55),3)   # cinto
 cv2.line(rgb,(W//2,ytop+4),(W//2,crotch-4),(110,70,38),1)
 cc,_=cv2.findContours(pm,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); cv2.drawContours(rgb,cc,-1,(35,22,15),2)
@@ -160,7 +157,7 @@ R[0,2]+=nw/2-ww2/2; R[1,2]+=nh/2-hh2/2
 g3=cv2.warpAffine(g2,R,(nw,nh),flags=cv2.INTER_LINEAR,borderValue=(0,0,0,0))
 cv2.imwrite('/tmp/g3.png',g3)
 c0=np.array([(125*S4-GOX)*gsz,(92*S4-GOY)*gsz,1.0]); cx_,cy_=R@c0
-tx,ty=bx+0.08*W2, top+0.60*H
+tx,ty=bx+0.12*W2, top+0.47*H
 over(can,g3,int(tx-cx_),int(ty-cy_))
 GPOS=(int(tx-cx_),int(ty-cy_))
 over(can,head,hx,top+neck_y-hh)

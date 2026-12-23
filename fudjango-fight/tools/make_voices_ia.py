@@ -1,0 +1,164 @@
+"""Vozes naturais dos lutadores com IA gratuita e offline (Kokoro).
+
+Gera as mesmas falas do tools/make_voices.py (mesmos textos e nomes de arquivo, em
+assets/audio/voz/<id>_<tipo>.ogg), mas com o Kokoro, um gerador de voz gratuito e de
+código aberto (modelo Kokoro-82M, licença Apache-2.0; biblioteca kokoro-onnx, licença MIT).
+O jogo continua 100% offline: as falas viram arquivos .ogg dentro do jogo.
+
+Mathias e Gaston NÃO passam por aqui: eles ficam com as vozes deles (vozes oficiais do
+Sanka quando forem integradas). O tools/make_voices.py (voz de computador espeak) continua
+no repositório para recuperar as vozes antigas, se for preciso.
+
+O Kokoro só tem três vozes em português do Brasil (pf_dora, pm_alex, pm_santa). Cada lutador
+ganha a sua mistura dessas vozes, velocidade e tom próprios (o tom muda com o rubberband do
+ffmpeg). O Barolo grita em italiano com a mesma voz.
+
+  python3 -m pip install kokoro-onnx soundfile
+  python3 tools/make_voices_ia.py [id ...]       # sem id: todos menos Mathias e Gaston
+  python3 tools/medir_vozes.py                   # depois: refaz o ajuste de volume
+
+O modelo (cerca de 350 MB) não vai para o repositório: fica em ~/.cache/fudjango-kokoro
+(ou na pasta da variável KOKORO_DIR) e é baixado do GitHub do kokoro-onnx se faltar.
+"""
+import os, re, subprocess, sys, tempfile, urllib.request
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_voices as mv  # noqa: E402  (textos das falas: uma fonte só para as duas versões)
+
+OUT = mv.OUT
+KDIR = os.environ.get("KOKORO_DIR", os.path.expanduser("~/.cache/fudjango-kokoro"))
+URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+ARQ = ("kokoro-v1.0.onnx", "voices-v1.0.bin")
+
+# lutador: (mistura de vozes, velocidade, tom em semitons, formantes)
+# formantes "shifted" muda o corpo da voz junto com o tom (bicho grande ou pequeno);
+# "preserved" só muda a altura e mantém o timbre natural.
+VOZ = {
+    "alexandre": ({"pm_santa": 0.7, "pm_alex": 0.3}, 1.00, -1.5, "preserved"),
+    "barolo":    ({"pm_alex": 0.5, "pm_santa": 0.5}, 1.08, -0.5, "preserved"),
+    "carneiro":  ({"pm_alex": 1.0}, 0.90, -1.0, "preserved"),
+    "curumim":   ({"pm_alex": 0.7, "pf_dora": 0.3}, 1.08, 2.5, "shifted"),      # amostra aprovada
+    "evilasio":  ({"pm_alex": 0.6, "pm_santa": 0.4}, 1.05, -1.0, "preserved"),
+    "fabio":     ({"pm_alex": 0.6, "pm_santa": 0.4}, 1.05, 0.0, "preserved"),   # amostra aprovada
+    "fujango":   ({"pm_alex": 0.8, "pf_dora": 0.2}, 1.08, 1.5, "shifted"),
+    "jacare":    ({"pm_santa": 1.0}, 0.82, -3.5, "shifted"),                     # amostra aprovada
+    "jaguar":    ({"pm_santa": 1.0}, 0.95, -2.5, "shifted"),
+    "javali":    ({"pm_santa": 0.6, "pm_alex": 0.4}, 1.05, -3.0, "shifted"),
+    "jurema":    ({"pf_dora": 1.0}, 1.08, 2.0, "shifted"),
+    "kelvin":    ({"pm_alex": 0.7, "pm_santa": 0.3}, 1.03, -1.0, "preserved"),
+    "leo":       ({"pm_alex": 0.5, "pm_santa": 0.5}, 0.97, -1.5, "shifted"),
+    "macaco":    ({"pm_alex": 0.6, "pf_dora": 0.4}, 1.15, 3.0, "shifted"),
+    "milly":     ({"pf_dora": 1.0}, 1.02, 0.5, "preserved"),                     # amostra aprovada
+    "nikoloco":  ({"pm_santa": 0.5, "pm_alex": 0.5}, 1.00, -0.5, "shifted"),
+    "onca":      ({"pf_dora": 0.85, "pm_alex": 0.15}, 0.95, -2.0, "preserved"),
+    "pantera":   ({"pf_dora": 1.0}, 0.98, 1.0, "shifted"),
+    "puma":      ({"pf_dora": 0.9, "pm_santa": 0.1}, 1.08, -1.0, "preserved"),
+    "raposa":    ({"pm_alex": 0.8, "pf_dora": 0.2}, 1.10, 1.0, "preserved"),
+    "ratoneon":  ({"pm_santa": 0.6, "pf_dora": 0.4}, 1.10, 3.0, "shifted"),
+    "roqueiro":  ({"pm_santa": 0.6, "pm_alex": 0.4}, 1.05, -1.5, "preserved"),
+    "tatubala":  ({"pm_alex": 0.5, "pm_santa": 0.5}, 1.10, 0.5, "shifted"),
+    "touro":     ({"pm_santa": 1.0}, 0.90, -4.5, "shifted"),
+    "ze":        ({"pm_santa": 0.7, "pm_alex": 0.3}, 1.00, -1.0, "preserved"),
+}
+FICAM = ("mathias", "gaston")  # vozes próprias: este gerador nunca mexe nelas
+
+# Só a pronúncia muda (o texto que aparece no jogo continua igual).
+PRON = [
+    (r"\bCHATGPT\b|\bChatGPT\b", "Tchat Gê Pê Tê"), (r"\bCHAT\b", "Tchat"),
+    (r"\bShake\b", "Xêiqui"), (r"\bRock and roll\b", "Róque en rôu"), (r"\bRock\b", "Róque"),
+    (r"\bHihihi\b", "Rirrirri"), (r"\bHihi\b", "Rirri"), (r"\bHahaha\b", "Rarrarrá"),
+    (r"\bGrrr\b", "Grâu"), (r"\bOxe\b", "Óchi"), (r", é\?", ", éh?"),
+    (r"\bTsunami\b", "Tsunâmi"), (r"\bMirabelli\b", "Mirabéli"), (r"\bCorporal\b", "Cor poral"),
+]
+
+# Barolo é italiano: estas falas saem em italiano, com a mesma voz dele.
+ITALIANO = {"barolo": {"golpe", "golpe_2", "golpe_3", "provoca", "provoca_2"}}
+# fala que mistura as duas línguas: pedaços (língua, texto)
+MISTA = {("barolo", "entrada"): [("it", "Diocan!"), ("pt-br", "Chegou o Barolo!")]}
+
+
+def pron(t):
+    for a, b in PRON:
+        t = re.sub(a, b, t)
+    return t
+
+
+def modelo():
+    os.makedirs(KDIR, exist_ok=True)
+    for a in ARQ:
+        p = os.path.join(KDIR, a)
+        if not os.path.exists(p):
+            print("baixando", a, "...", flush=True)
+            urllib.request.urlretrieve(URL + a, p + ".part")
+            os.replace(p + ".part", p)
+    from kokoro_onnx import Kokoro
+    return Kokoro(os.path.join(KDIR, ARQ[0]), os.path.join(KDIR, ARQ[1]))
+
+
+def falas(id_):
+    """As mesmas falas do make_voices.py: especial, ult, vitória, golpe, entrada, fatal e extras."""
+    _, _, _, vit, golpe = mv.VOZ[id_]
+    sig, ult = mv.kit_names(id_)
+    fat = mv.fatal_name(id_)
+    linhas = {"especial": sig + "!", "ult": ult + "!", "vitoria": vit, "golpe": golpe,
+              "entrada": mv.ENTRADA.get(id_, "")}
+    if fat:
+        linhas["fatal"] = fat + "!"
+    linhas.update(mv.falas_extras(id_))
+    if id_ in mv.TRANSFORMA:
+        linhas["transforma"] = mv.TRANSFORMA[id_]
+    return {k: v for k, v in linhas.items() if v.strip("!")}
+
+
+def gera(k, id_):
+    import numpy as np
+    import soundfile as sf
+    mix, vel, semi, form = VOZ[id_]
+    estilo = sum(k.get_voice_style(v) * w for v, w in mix.items())
+    os.makedirs(OUT, exist_ok=True)
+    for tipo, txt in falas(id_).items():
+        if (id_, tipo) in MISTA:
+            partes = MISTA[(id_, tipo)]
+        else:
+            partes = [("it" if tipo in ITALIANO.get(id_, ()) else "pt-br", txt)]
+        uivo = id_ == "leo" and (tipo in ("golpe", "entrada") or "Auuu" in txt)
+        audio, sr = [], 24000
+        for lang, t in partes:
+            s, sr = k.create(pron(t) if lang == "pt-br" else t, voice=estilo,
+                             speed=0.7 if uivo else vel, lang=lang)
+            audio += [s, np.zeros(int(sr * 0.12), dtype=s.dtype)]
+        grito = not tipo.startswith("vitoria")
+        with tempfile.TemporaryDirectory() as td:
+            raw = os.path.join(td, "r.wav")
+            sf.write(raw, np.concatenate(audio[:-1]), sr)
+            f = []
+            if semi:
+                f.append("rubberband=pitch=%.4f:formant=%s" % (2 ** (semi / 12), form))
+            f += ["silenceremove=start_periods=1:start_threshold=-50dB",
+                  "areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse",
+                  "highpass=f=80", "acompressor=threshold=0.1:ratio=4:attack=5:release=80",
+                  # uivo do lobo: tom que sobe e desce devagar e eco longo de noite
+                  # (o atrim tira um estalo que o vibrato solta no começo e baixava o volume da fala)
+                  "vibrato=f=5:d=0.35,atrim=start=0.03,aecho=0.8:0.7:300|600:0.4|0.2" if uivo else "anull",
+                  "aecho=0.8:0.4:40|80:0.18|0.08" if grito else "anull",
+                  "loudnorm=I=-16:TP=-1.5:LRA=11", "aresample=22050"]
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", ",".join(f),
+                            "-ac", "1", "-c:a", "libvorbis", "-q:a", "3",
+                            os.path.join(OUT, "%s_%s.ogg" % (id_, tipo))], check=True)
+    print(id_, "ok", flush=True)
+
+
+def main(ids):
+    for id_ in ids:
+        if id_ in FICAM:
+            sys.exit("%s fica com a voz própria: este gerador não mexe nela." % id_)
+        if id_ not in VOZ:
+            sys.exit("lutador desconhecido: %s" % id_)
+    k = modelo()
+    for id_ in ids:
+        gera(k, id_)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:] or sorted(VOZ))

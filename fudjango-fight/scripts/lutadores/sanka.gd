@@ -1,8 +1,7 @@
 extends RefCounted
 ## SANKA BRUNELLI — Boas Vibrações
-## Arte normal: rosto da selfie do Sanka com o gorro rasta do desenho "boas vibrações", camisa verde, calça jeans, botas e o violão
-## pendurado nas costas, com as mãos livres para lutar (tools/sanka_costas.py).
-## No poder (Modo Boas Vibrações) o violão vem para a frente e ele toca: arte sanka_toca (tools/sanka_desenho.py).
+## Arte: pintura de corpo inteiro que o Sanka mandou (dez/2026): em pé tocando o violão, dreads, óculos escuros,
+## camisa estampada com suspensório, jeans e botas pretas (recorte: tools/sanka_recorte.py).
 ## Bartender mixologista, dono do Clandestino e compositor: luta no ritmo do violão.
 ## Rascunho para o Sanka aprovar: poderes, frase e voz ainda podem mudar.
 
@@ -11,7 +10,7 @@ const INFO := {
 	"title": "Boas Vibrações",
 	"height": 1.8,
 	"face": 1,
-	"bio": "Sanka Brunelli: bartender mixologista, dono do bar Clandestino em Morro de São Paulo e compositor. Gorro rasta, camisa verde e o violão nas costas, que vem para a frente na hora do poder.",
+	"bio": "Sanka Brunelli: bartender mixologista, dono do bar Clandestino em Morro de São Paulo e compositor. Dreads, óculos escuros e o violão sempre na mão: luta no ritmo das boas vibrações.",
 	"style": "Ginga de quem toca e serve: golpes no compasso, ondas de som do violão e um drinque que reanima.",
 	"color": Color(0.35, 0.8, 0.3),
 	"speed": 3.3,
@@ -37,8 +36,8 @@ const ESTILO := "tecnico"
 ## poder à distância: onda de som verde e amarela
 const PODER := {"shape": "orb", "color": Color(0.55, 0.9, 0.3), "motion": "wave"}
 
-## postura: parado natural, braços soltos (violão nas costas)
-const POSTURA := {"stance": 0.0, "lean": 0.0, "guard": 0.6, "bounce": 0.2, "swag": 0.2, "v": "point", "d": "head_shake"}
+## postura: em pé tocando o violão (os braços ficam no violão, como no desenho)
+const POSTURA := {"stance": 0.03, "lean": 2.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "point", "d": "head_shake"}
 
 const KIT := {
 	"n": [
@@ -51,10 +50,6 @@ const KIT := {
 	"def": {"name": "Ginga Tranquila", "type": "counter"},
 	"tr": {
 		"name": "Modo Boas Vibrações",
-		## o violão sai das costas e vem para a frente: ele luta tocando
-		"arte": "sanka_toca",
-		## braços ficam como no desenho (abraçando o violão), sem o descanso de braço solto da forma normal
-		"forma": {"postura": {"sem_descanso": true, "guard": 0.0, "stance": 0.0, "lean": 0.0}, "sem": ["bio"]},
 		"aura": "sound",
 		"col": Color(0.5, 0.9, 0.3),
 		"scale": 1.06,

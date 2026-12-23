@@ -198,27 +198,12 @@ OVERRIDE = {
                # "tampa" do ombro: o deltoide (com a manga) também fica no corpo, então ao levantar
                # o braço o ombro não some nem afina na axila (o braço desenha por cima dele)
                "ombro_cap": 0.055},
-    # SANKA BRUNELLI (dez/2026): rosto da selfie dele com o gorro rasta do desenho e violão nas costas (tools/sanka_costas.py); juntas e braços
-    # convertidos das do Kelvin (mesmo corpo de base, mais fino e com outra roupa)
-    "sanka": {"neck": 0.216, "shoulder": 0.259, "hip": 0.61,
-              "joints": {'fsh': (0.837, 0.309), 'fel': (0.899, 0.488), 'fhand': (0.883, 0.607), 'bsh': (0.368, 0.309), 'bel': (0.334, 0.479), 'bhand': (0.285, 0.597), 'fhip': (np.float64(0.699), 0.62), 'fknee': (np.float64(0.726), 0.767), 'fankle': (np.float64(0.766), 0.927), 'bhip': (np.float64(0.479), 0.62), 'bknee': (np.float64(0.446), 0.767), 'bankle': (np.float64(0.387), 0.927)},
-              "arm_polys": {'bua': [(38.0, 25.4), (34.3, 27.3), (31.8, 31.4), (30.9, 36.0), (30.9, 41.4), (30.1, 48.8), (38.3, 47.9), (41.6, 43.3), (42.2, 38.7), (40.1, 35.0), (39.2, 30.5)], 'bfa': [(28.5, 46.9), (39.2, 46.9), (37.5, 52.4), (34.2, 57.9), (32.6, 61.6), (29.4, 64.3), (24.4, 63.4), (22.8, 58.8), (25.2, 53.3)], 'fua': [(80.8, 25.4), (85.4, 26.4), (90.4, 28.6), (94.8, 31.8), (97.3, 36.9), (97.3, 43.3), (96.4, 49.7), (85.0, 49.7), (83.4, 43.3), (81.6, 37.8), (80.6, 33.2), (80.2, 28.6)], 'ffa': [(85.0, 47.9), (96.4, 47.9), (95.6, 54.3), (94.0, 58.8), (90.7, 62.5), (87.8, 65.2), (82.8, 67.1), (79.6, 66.1), (78.6, 62.5), (78.6, 58.8), (81.6, 55.2), (84.1, 53.3)]},
-              "arm_skin": ["ffa", "bfa"],
-              "ombro_cap": 0.055,
-              # violão pendurado nas costas: o que aparece dele (corpo perto do quadril e braço/cabeça no ombro) vai com o tronco
-              "attach_poly": {"torso": [
-                  {"poly": [[27.4, 58.6], [27.4, 61.0], [30.0, 60.8], [30.3, 61.5], [31.8, 61.5], [31.8, 61.0], [30.3, 60.8], [30.0, 58.6]]},
-                  {"poly": [[33.8, 35.6], [32.4, 35.6], [30.9, 36.9], [26.5, 39.0], [19.1, 40.1], [10.3, 43.1], [5.9, 45.4], [1.5, 49.6], [0.3, 51.9], [0.3, 55.6], [2.6, 59.2], [5.9, 61.2], [9.1, 62.5], [16.2, 63.9], [28.8, 63.9], [35.0, 62.9], [41.2, 61.2], [40.9, 54.2], [38.5, 53.5], [39.7, 51.5], [41.2, 51.0], [40.9, 49.3], [42.4, 48.6], [42.1, 47.6], [43.8, 46.8], [43.2, 45.0], [44.7, 41.9], [43.2, 41.9], [39.7, 48.2], [30.9, 53.9], [30.6, 55.3], [32.4, 56.8], [32.1, 62.4], [29.1, 62.5], [25.9, 61.8], [22.9, 59.3], [25.0, 57.4], [25.9, 54.4], [27.6, 52.9], [27.6, 52.1], [26.8, 51.8], [29.1, 45.6], [34.1, 40.4], [34.1, 38.9], [31.8, 38.1]]},
-                  {"poly": [[93.8, 9.3], [92.4, 8.8], [84.7, 9.3], [80.9, 11.0], [80.9, 11.8], [77.6, 13.9], [75.3, 14.3], [74.1, 16.2], [70.0, 16.0], [64.7, 23.2], [64.7, 24.9], [70.0, 24.9], [72.1, 24.0], [71.8, 23.1], [73.2, 22.2], [74.7, 19.9], [94.1, 11.5]]}]}},
-    # SANKA tocando (poder do Sanka, dez/2026): o personagem do desenho "boas vibrações" em pé (tools/sanka_desenho.py):
-    # cabeça, tronco, braços e violão do desenho; pernas de jeans e botas do desenho postas em pé.
-    # O violão inteiro vai com o tronco (como a guitarra do Curumim); as mãos ficam com os braços.
-    "sanka_toca": {"neck": 0.22, "shoulder": 0.245, "hip": 0.412,
-              "joints": {'fsh': (0.561, 0.234), 'fel': (0.615, 0.34), 'fhand': (0.583, 0.319), 'bsh': (0.151, 0.238), 'bel': (0.038, 0.314), 'bhand': (0.254, 0.361), 'fhip': (0.48, 0.412), 'fknee': (0.483, 0.637), 'fankle': (0.48, 0.867), 'bhip': (0.318, 0.412), 'bknee': (0.316, 0.637), 'bankle': (0.316, 0.867)},
-              "attach_poly": {"torso": [{"poly": [(8.4, 37.2), (10.3, 28.7), (19.2, 25.5), (36.7, 25.1), (51.5, 27.6), (82.5, 25.5), (97.4, 23.4), (100.9, 25.5), (100.1, 32.3), (82.5, 32.9), (61.0, 34.4), (61.0, 43.5), (51.5, 49.3), (34.0, 50.6), (17.8, 49.3), (9.7, 44.6)]},
-                  # os braços abraçam o violão: ficam presos ao tronco (sem braço solto levantando no poder)
-                  {"poly": [(0, 20), (22, 18), (34, 28), (33, 43), (20, 46), (0, 38)]},
-                  {"poly": [(48, 16), (60, 14), (66, 22), (66, 36), (56, 38), (49, 28)]}]}},
+    # SANKA BRUNELLI (dez/2026): arte pintada que o Sanka mandou (em pé tocando o violão, dreads, óculos,
+    # camisa estampada, jeans e botas). O violão inteiro vai com o tronco, como a guitarra do Curumim;
+    # as duas mãos continuam com os braços.
+    "sanka": {"neck": 0.188, "shoulder": 0.256, "hip": 0.524,
+              "joints": {'fsh': (0.544, 0.261), 'fel': (0.615, 0.398), 'fhand': (0.742, 0.342), 'bsh': (0.107, 0.271), 'bel': (0.035, 0.357), 'bhand': (0.25, 0.438), 'fhip': (0.488, 0.529), 'fknee': (0.52, 0.705), 'fankle': (0.536, 0.877), 'bhip': (0.329, 0.529), 'bknee': (0.281, 0.71), 'bankle': (0.234, 0.882)},
+              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(3.2, 42.3), (6.7, 37.7), (13.8, 34.7), (25.0, 32.9), (36.1, 32.1), (45.6, 32.7), (51.7, 34.7), (61.5, 31.7), (83.8, 26.1), (96.5, 23.8), (100.0, 26.8), (94.1, 29.9), (82.2, 30.5), (61.5, 35.9), (52.3, 40.0), (51.5, 46.3), (47.2, 50.1), (39.3, 52.1), (30.0, 54.1), (23.7, 57.9), (15.4, 58.7), (7.8, 56.3), (3.7, 50.4)]}}},
     # garrafa de Fernet Cola na mão da frente (vai junto com o antebraço)
     "nikoloco": {"neck": 0.14, "shoulder": 0.19, "hip": 0.48,
                  "joints": {"fsh": (0.80, 0.19), "fel": (0.97, 0.30), "fhand": (0.86, 0.37),

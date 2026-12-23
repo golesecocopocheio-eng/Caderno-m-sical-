@@ -30,6 +30,7 @@ class FInput:
 	var special := false
 	var super_ := false
 	var transform := false   # botão TRF: transformação
+	var charge := false      # TRF segurado: carrega a energia (não é apagado a cada quadro)
 	func clear_presses() -> void:
 		jump = false; punch = false; kick = false; punch_h = false; kick_h = false; special = false; super_ = false; block_pressed = false
 		transform = false
@@ -98,6 +99,10 @@ var pos := Vector2.ZERO
 var vel := Vector2.ZERO
 var facing := 1
 var hp := MAX_HP
+## Carga do turbo: segurar TRF (sem energia para transformar) enche a barra com o poder do lutador.
+## Parado e sem defesa enquanto carrega: qualquer golpe interrompe.
+const CHARGE_RATE := 20.0   # energia por segundo
+var charge_tick := 0.0
 var energy := 0.0
 var state := "idle"
 var state_t := 0.0
@@ -211,6 +216,8 @@ func can_act() -> bool:
 
 
 func set_state(s: String) -> void:
+	if state == "charge" and s != "charge" and s != "idle":
+		_end_charge()
 	state = s
 	state_t = 0.0
 
@@ -285,6 +292,8 @@ func step(dt: float) -> void:
 			vel.x = 0
 			if state_t >= 0.8:
 				set_state("idle")
+		"charge":
+			_charge_update(dt)
 		"transform_out":
 			vel.x = move_toward(vel.x, 0, 20 * dt)
 			if state_t >= 0.35:
@@ -482,6 +491,10 @@ func _ground_control(_dt: float) -> void:
 			return
 		if transformed and not supreme and kit.has("tr2") and energy >= ClanSuperPowerSystem.TR_COST:
 			_start_supreme()
+			return
+		# sem energia para transformar: segurando TRF, carrega o turbo
+		if inp.charge and not kit.is_empty() and energy < MAX_EN:
+			_start_charge()
 			return
 	if buffer == "special" and inp.block and not kit.is_empty():
 		# DEF + SP: habilidade defensiva especial
@@ -1261,6 +1274,29 @@ func forma_de_chefe() -> void:
 	_start_transform()
 	forma_fixa = true
 	tr_t = 999.0
+
+
+func _start_charge() -> void:
+	set_state("charge"); vel = Vector2.ZERO
+	charge_tick = 0.45
+	emit_signal("power_event", self, "tr_charge", String(kit.tr.name))
+
+
+func _charge_update(dt: float) -> void:
+	vel.x = 0
+	gain(CHARGE_RATE * dt)
+	charge_tick -= dt
+	if charge_tick <= 0.0:
+		charge_tick = 0.45
+		emit_signal("power_event", self, "tr_charge_tick", "")
+	# soltou o TRF, encheu a barra ou apertou outro botão: para de carregar (o botão apertado sai em seguida)
+	if not inp.charge or energy >= MAX_EN or (buffer != "" and buffer != "transform") or inp.block or inp.jump:
+		_end_charge()
+		set_state("idle")
+
+
+func _end_charge() -> void:
+	emit_signal("power_event", self, "tr_charge_end", "")
 
 
 func _start_transform() -> void:

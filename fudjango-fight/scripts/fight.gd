@@ -27,7 +27,7 @@ var g_inp: Fighter.FInput
 var g_counts := [0, 0, 0, 0, 0, 0, 0, 0, 0]   # jump, punch, punch_h, kick, kick_h, special, super, block_pressed, transform
 var h_seen := [0, 0, 0, 0, 0, 0, 0, 0, 0]
 var h_press := [false, false, false, false, false, false, false, false, false]
-var h_held := [0, false, false, false]
+var h_held := [0, false, false, false, false]   # x, baixo, cima, defesa, TRF segurado
 var next_proj_id := 0
 var net_wait := 0.0
 var autotest := false
@@ -369,6 +369,7 @@ func _read_input_into(i: Fighter.FInput, tc: TouchControls, energy: float) -> vo
 	i.block = tc.is_held("def"); i.block_pressed = tc.was_pressed("def")
 	i.special = tc.was_pressed("sp"); i.super_ = tc.was_pressed("ult")
 	i.transform = tc.was_pressed("tr")
+	i.charge = tc.is_held("tr")
 	tc.furia_ready = energy >= Fighter.MAX_EN
 	tc.tr_ready = energy >= ClanSuperPowerSystem.TR_COST
 
@@ -376,7 +377,7 @@ func _read_input_into(i: Fighter.FInput, tc: TouchControls, energy: float) -> vo
 func net_input(arr: Array) -> void:
 	# chega do celular do amigo: direção/defesa seguradas + contadores de botões
 	if arr.size() < 13: return
-	h_held = [int(arr[0]), bool(arr[1]), bool(arr[2]), bool(arr[3])]
+	h_held = [int(arr[0]), bool(arr[1]), bool(arr[2]), bool(arr[3]), bool(arr[13]) if arr.size() > 13 else false]
 	for k in 9:
 		var c := int(arr[4 + k])
 		if c > h_seen[k]:
@@ -393,6 +394,7 @@ func _apply_remote(f: Fighter) -> void:
 	i.jump = h_press[0]; i.punch = h_press[1]; i.punch_h = h_press[2]; i.kick = h_press[3]
 	i.kick_h = h_press[4]; i.special = h_press[5]; i.super_ = h_press[6]; i.block_pressed = h_press[7]
 	i.transform = h_press[8]
+	i.charge = h_held[4] if h_held.size() > 4 else false
 	for k in 9: h_press[k] = false
 
 
@@ -414,7 +416,7 @@ func _guest_tick(dt: float) -> void:
 	var pr := [g_inp.jump, g_inp.punch, g_inp.punch_h, g_inp.kick, g_inp.kick_h, g_inp.special, g_inp.super_, g_inp.block_pressed, g_inp.transform]
 	for k in 9:
 		if pr[k]: g_counts[k] += 1
-	Net.send_input([g_inp.x, g_inp.down, g_inp.up, g_inp.block] + g_counts)
+	Net.send_input([g_inp.x, g_inp.down, g_inp.up, g_inp.block] + g_counts + [g_inp.charge])
 	touch.begin_frame()
 	net_wait += dt
 	p1.net_visual(dt); p2.net_visual(dt)
@@ -518,6 +520,7 @@ func _read_from(f: Fighter, tc: TouchControls) -> void:
 	i.special = tc.was_pressed("sp")
 	i.super_ = tc.was_pressed("ult")
 	i.transform = tc.was_pressed("tr")
+	i.charge = tc.is_held("tr")
 	_update_buttons(f, tc)
 
 
@@ -535,6 +538,9 @@ func _update_buttons(f: Fighter, tc: TouchControls) -> void:
 		tc.queue_redraw()
 	tc.tr_ready = f.energy >= ClanSuperPowerSystem.TR_COST and (not f.transformed or (f.kit.has("tr2") and not f.supreme))
 	tc.tr_active = f.transformed and not tc.tr_ready
+	if tc.tr_charging != (f.state == "charge"):
+		tc.tr_charging = f.state == "charge"
+		tc.queue_redraw()
 
 
 func _separate() -> void:
@@ -923,6 +929,23 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 			shake = maxf(shake, 0.35)
 			if not sim_mode:
 				slow = 0.4; slow_t = 0.5
+		"tr_charge":
+			# carrega o turbo com o próprio poder: aura e efeito da transformação, na cor dela
+			var tcol: Color = f.kit.get("tr", {}).get("col", col)
+			_popup("CARREGANDO: %s" % text.to_upper(), tcol.lightened(0.2))
+			f.model.show_fx("aura", true)
+			f.model.set_flash(0.3, tcol)
+			_power_burst(Vector3(f.pos.x, f.pos.y + 0.3, 0.3), tcol, _fx_da_aura(f), 1.2, f.facing)
+			Sfx.play("special", 0.6, 0.6)
+			_carga_prop(f)
+		"tr_charge_tick":
+			var tcol2: Color = f.kit.get("tr", {}).get("col", col)
+			_power_burst(Vector3(f.pos.x, f.pos.y + 0.2 + randf() * 1.2, 0.3), tcol2, _fx_da_aura(f), 0.8, f.facing)
+			f.model.set_flash(0.15 + 0.15 * randf(), tcol2)
+		"tr_charge_end":
+			if f.state != "super":
+				f.model.show_fx("aura", false)
+			f.model.set_flash(0.0)
 		"tr_in":
 			_popup(text.to_upper(), col.lightened(0.2))
 			_screen_flash(0.3)
@@ -1006,6 +1029,26 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 			if not sim_mode:
 				cam_punch = 0.35
 			_power_burst(mid, col, "ring", 2.0, f.facing)
+
+
+func _fx_da_aura(f: Fighter) -> String:
+	var au := String(f.kit.get("tr", {}).get("aura", ""))
+	return String(FX_FROM_AURA[au]) if FX_FROM_AURA.has(au) else "ring"
+
+
+## quem carrega o turbo bebendo (Alexandre, Barolo, Kelvin): a bebida aparece na mão durante a carga
+const CARGA_PROP := {"alexandre": "garrafa_fernet", "barolo": "campari", "kelvin": "martini"}
+
+
+func _carga_prop(f: Fighter) -> void:
+	var nome := String(CARGA_PROP.get(f.char_id, ""))
+	if nome == "" or sim_mode:
+		return
+	if props.has(f) and is_instance_valid(props[f].node):
+		props[f].node.queue_free()
+	var sp := Powers.sprite(nome, 0.5)
+	add_child(sp)
+	props[f] = {"node": sp, "t": 0.0, "st": "charge"}
 
 
 const FX_FROM_AURA := {"pasta": "pasta", "paint": "paint", "flame": "fire", "water": "bubble", "rock": "rock", "venom": "venom",
@@ -1943,7 +1986,7 @@ func _victory_prop(f: Fighter) -> void:
 		props[f].node.queue_free()
 	var sp := Powers.sprite(nome, 0.5)
 	add_child(sp)
-	props[f] = {"node": sp, "t": 0.0}
+	props[f] = {"node": sp, "t": 0.0, "st": "victory"}
 	if nome == "campari":
 		_popup("UM CAMPARI PRA COMEMORAR!", Color(1.0, 0.3, 0.25))
 
@@ -1952,7 +1995,7 @@ func _update_props(dt: float) -> void:
 	for fk in props.keys():
 		var f: Fighter = fk
 		var pr: Dictionary = props[fk]
-		if not is_instance_valid(f) or not is_instance_valid(pr.node) or f.state != "victory":
+		if not is_instance_valid(f) or not is_instance_valid(pr.node) or f.state != String(pr.get("st", "victory")):
 			if is_instance_valid(pr.node): pr.node.queue_free()
 			props.erase(fk)
 			continue

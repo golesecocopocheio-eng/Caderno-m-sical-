@@ -670,7 +670,7 @@ func _lead(f) -> float:
 func _update_feet(f, st: String, dt: float) -> void:
 	# passos: o pé fica preso no chão e só levanta quando precisa (sem deslizar)
 	var img2w := -1.0 if f.facing != art_face else 1.0
-	var ground_states := ["idle", "intro", "prejump", "walk", "block", "blockstun", "crouch", "hitstun", "stagger", "attack", "special", "getup", "victory", "defeat", "dodge", "super", "transform", "transform_out", "skill"]
+	var ground_states := ["idle", "intro", "prejump", "walk", "block", "blockstun", "crouch", "hitstun", "stagger", "attack", "special", "getup", "victory", "defeat", "dodge", "super", "transform", "transform_out", "skill", "charge"]
 	var on_ground: bool = f.on_ground() and st in ground_states
 	var lead := _lead(f)
 	for k in ["f", "b"]:
@@ -1435,6 +1435,12 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 					g.fhy = 0.0; g.bhy = 0.0; g.fhx = 0.05 * hs * e; g.bhx = -0.05 * hs * e   # Gaston: peito abre, braços baixos
 		"transform_out":
 			g.hy = -0.08 * hs; g.lean = 10.0; g.guard = 0.6; g.nod = 8.0
+		"charge":
+			# carregando o turbo: abaixa um pouco, punhos fechados junto ao corpo, respira forte
+			var c := clampf(f.state_t / 0.3, 0, 1)
+			var resp := sin(f.state_t * 9.0) * 0.5 + 0.5
+			g.hy = (-0.1 - 0.03 * resp) * hs * c; g.lean = 10.0 * c; g.guard = c; g.nod = (8.0 + 4.0 * resp) * c
+			g.chest = -4.0 * resp * c
 		"skill":
 			# postura da defesa especial: guarda fechada, firme
 			g.guard = 1.0; g.lean = -4.0; g.hy = -0.06 * hs; g.fhy = 0.05 * hs
@@ -1745,6 +1751,12 @@ func sprite_update(f, dt: float) -> void:
 			speed = 20.0
 		"transform_out":
 			tg.sy = 0.92; tg.tint = 0.85
+		"charge":
+			# treme de energia e brilha no ritmo da carga
+			tg.ox = sin(t * 55.0) * 0.012
+			tg.tint = 1.15 + 0.3 * (sin(t * 12.0) * 0.5 + 0.5)
+			tg.sy = 0.96 + 0.02 * sin(t * 9.0)
+			speed = 18.0
 		"skill":
 			tg.tint = 1.35 + 0.25 * sin(t * 30.0); tg.shear = -0.06
 		"victory":

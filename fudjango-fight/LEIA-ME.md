@@ -18,6 +18,14 @@ por isso o APK tem a permissão de rede além da de vibração.
   Zé um pouco mais rápido (3,0) e a transformação da Jurema acelera menos (1,2). Golpes, poderes, visual e vozes iguais.
 - Lado esquerdo: o jogador da esquerda agia primeiro em cada quadro e ganhava toda troca de golpes no mesmo instante
   (57% das lutas). Agora a vez alterna a cada quadro (`step_flip` em `scripts/fight.gd`) e fica em 50%.
+- **Carga do turbo (todos os 27)**: sem energia para transformar, segure **TRF** (teclado T) e o lutador carrega
+  parado, com a aura e o efeito da própria transformação na cor dela (20 de energia por segundo). Soltar, apertar
+  outro botão ou levar um golpe para a carga. Com meia barra, um toque no TRF transforma, como antes. Alexandre
+  carrega bebendo a garrafa, Barolo o Campari e Kelvin o martini (`CARGA_PROP` em `scripts/fight.gd`). O botão TRF
+  mostra "segure: carregar" e "CARREGANDO...". O computador também carrega quando está longe. Na rede, o TRF
+  segurado vai no fim da lista do controle (celular com versão antiga continua jogando). Teste:
+  `tools/testes/_carga.tscn` (`CARGA_RESULT`; com tela, `-- --so=<id> --foto=/pasta` tira uma foto).
+- Lutas automáticas com a carga ligada: todos entre cerca de 38% e 64%; lado esquerdo 52%.
 - A versão anterior continua na main.
 
 ## Versão 5.9.15 — Transformações com corpo e golpes próprios

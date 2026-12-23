@@ -5,6 +5,7 @@ class_name Fatalities
 ## Nada de sangue: é tudo no estilo desenho animado.
 
 const LISTA := {
+	"sanka": {"name": "Último Acorde", "kind": "launch", "fx": "note"},
 	"alexandre": {"name": "Saideira Final", "kind": "explode", "fx": "glass"},
 	"barolo": {"name": "Macarrão Estrangulador", "kind": "vanish", "fx": "pasta"},
 	"carneiro": {"name": "Chifrada Cósmica", "kind": "launch", "fx": "peace"},

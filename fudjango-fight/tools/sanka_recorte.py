@@ -22,6 +22,8 @@ for i in range(1,nh):
     if sh[i,4]<400: fg[lh==i]=255
 a=cv2.GaussianBlur(fg,(3,3),0)
 ys,xs=np.where(a>0); x0,x1,y0,y1=xs.min(),xs.max(),ys.min(),ys.max()
+if len(sys.argv)>3:   # enquadramento fixo (as artes do mesmo corpo ficam alinhadas pixel a pixel)
+    x0,y0,x1,y1=[int(v) for v in sys.argv[3].split(',')]
 rgba=np.dstack([im,a])[y0:y1+1,x0:x1+1]
 sc=720/rgba.shape[0]
 out=cv2.resize(rgba,(int(rgba.shape[1]*sc),720),interpolation=cv2.INTER_AREA)

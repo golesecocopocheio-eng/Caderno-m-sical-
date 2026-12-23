@@ -67,6 +67,8 @@ var fx_nodes := {}
 
 var art_id := ""        # arte em uso (a do lutador, ou a da forma de poder: kit.tr.arte)
 var forma := {}          # ajustes da forma de poder (altura, face, postura)
+var visual_id := ""      # figura trocada só durante um golpe (kit.visuais: arte com o mesmo corpo e enquadramento)
+var visual_t := 0.0
 
 
 func build(id: String, art := "", ajuste := {}) -> void:
@@ -77,6 +79,7 @@ func build(id: String, art := "", ajuste := {}) -> void:
 		c.free()
 	joints.clear()
 	# referências a nós que acabaram de ser apagados (troca de arte no meio da luta)
+	visual_id = ""; visual_t = 0.0
 	glow = null; glow_mat = null; aura_root = null; aura_bits.clear(); hypno_fx = null; cape = null
 	layer_mats.clear(); fx_nodes.clear(); hull.clear(); feet.clear(); trail_prev.clear()
 	var r := Node3D.new(); r.name = "rig"; add_child(r)
@@ -375,6 +378,57 @@ func set_power_mode(on: bool, tr: Dictionary) -> void:
 		for b in aura_bits:
 			b.node.queue_free()
 		aura_bits.clear()
+
+
+## Troca só a figura (textura e pesos do esqueleto) durante golpes especiais e super, para lutadores
+## com várias artes do mesmo corpo (kit.visuais, ex.: o Sanka). A figura fica pelo menos 1,4 s.
+func _update_visual(st: String, dt: float) -> void:
+	if not is_sprite or smat == null or art_id != char_id:
+		return
+	var vis: Dictionary = ClanSuperPowerSystem.kit(char_id).get("visuais", {})
+	if vis.is_empty():
+		return
+	var quer := String(vis.get(st, ""))
+	if quer != "":
+		visual_t = 1.4
+	else:
+		visual_t -= dt
+		quer = visual_id if visual_t > 0.0 else ""
+	var alvo := quer if quer != "" else char_id
+	if alvo == (visual_id if visual_id != "" else char_id):
+		return
+	var tp := "res://assets/sprites/%s.png" % alvo
+	if not ResourceLoader.exists(tp) or not ResourceLoader.exists("res://assets/rigs/%s_w4.png" % alvo):
+		return
+	var tx: Texture2D = load(tp)
+	smat.set_shader_parameter("tex", tx)
+	for i in 5:
+		smat.set_shader_parameter("wtex%d" % i, load("res://assets/rigs/%s_w%d.png" % [alvo, i]))
+	# lutador montado em peças (braços, pernas, corpo): cada peça troca a textura dela
+	var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/rigs/%s.json" % alvo))
+	var lys: Array = data.get("layers", []) if typeof(data) == TYPE_DICTIONARY else []
+	if lys.size() == layer_mats.size():
+		for i in lys.size():
+			var L: Dictionary = lys[i]
+			var lm: ShaderMaterial = layer_mats[i]
+			lm.set_shader_parameter("tex", load("res://assets/rigs/%s" % String(L["tex"])))
+			var cr: Array = L.get("crop", [0, 0, 1, 1])
+			lm.set_shader_parameter("crop", Vector4(float(cr[0]), float(cr[1]), float(cr[2]), float(cr[3])))
+			var mi := body.get_node_or_null("peca_" + String(L["name"])) as MeshInstance3D
+			if mi:
+				var qm := PlaneMesh.new(); qm.orientation = PlaneMesh.FACE_Z
+				qm.size = Vector2(sprite_w * float(cr[2]), sprite_h * float(cr[3]))
+				qm.center_offset = Vector3(0, sprite_h * float(cr[3]) * 0.5, 0)
+				qm.subdivide_width = maxi(3, int(round(40.0 * float(cr[2]))))
+				qm.subdivide_depth = maxi(4, int(round(72.0 * float(cr[3]))))
+				mi.mesh = qm
+			if L.has("wtex"):
+				lm.set_shader_parameter("lwtex", load("res://assets/rigs/%s" % String(L["wtex"])))
+	if glow_mat:
+		glow_mat.set_shader_parameter("tex", tx)
+		for i in 5:
+			glow_mat.set_shader_parameter("wtex%d" % i, load("res://assets/rigs/%s_w%d.png" % [alvo, i]))
+	visual_id = "" if alvo == char_id else alvo
 
 
 func _build_glow() -> void:
@@ -1698,6 +1752,7 @@ const MOVE_HEIGHT := {"p1": 0.66, "p2": 0.66, "hp": 0.62, "k1": 0.42, "k2": 0.62
 func sprite_update(f, dt: float) -> void:
 	var t: float = f.anim_t
 	var st: String = f.state
+	_update_visual(st, dt)
 	var tg := {"sx": 1.0, "sy": 1.0, "shear": 0.0, "rot": 0.0, "ox": 0.0, "oy": 0.0, "alpha": 1.0, "tint": 1.0}
 	var speed := 14.0
 	match st:

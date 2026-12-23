@@ -198,12 +198,26 @@ OVERRIDE = {
                # "tampa" do ombro: o deltoide (com a manga) também fica no corpo, então ao levantar
                # o braço o ombro não some nem afina na axila (o braço desenha por cima dele)
                "ombro_cap": 0.055},
-    # SANKA BRUNELLI (dez/2026): arte pintada que o Sanka mandou (em pé tocando o violão, dreads, óculos, camisa
-    # estampada, jeans e botas) com o turbante da foto dele (tools/sanka_turbante.py). O violão inteiro vai com o
-    # tronco, como a guitarra do Curumim; as duas mãos continuam com os braços.
-    "sanka": {"neck": 0.25, "shoulder": 0.314, "hip": 0.561,
-              "joints": {'fsh': (0.544, 0.318), 'fel': (0.615, 0.444), 'fhand': (0.742, 0.393), 'bsh': (0.107, 0.328), 'bel': (0.035, 0.407), 'bhand': (0.25, 0.481), 'fhip': (0.488, 0.565), 'fknee': (0.52, 0.728), 'fankle': (0.536, 0.886), 'bhip': (0.329, 0.565), 'bknee': (0.281, 0.733), 'bankle': (0.234, 0.891)},
-              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(3.2, 46.7), (6.7, 42.6), (13.8, 39.8), (25.0, 38.1), (36.1, 37.3), (45.6, 37.9), (51.7, 39.8), (61.5, 37.0), (83.8, 31.8), (96.5, 29.7), (100.0, 32.5), (94.1, 35.3), (82.2, 35.8), (61.5, 40.9), (52.3, 44.6), (51.5, 50.5), (47.2, 53.9), (39.3, 55.8), (30.0, 57.6), (23.7, 61.2), (15.4, 61.9), (7.8, 59.7), (3.7, 54.2)]}}},
+    # SANKA BRUNELLI (dez/2026): as artes pintadas que o Sanka mandou, todas tocando o violão. O violão inteiro
+    # vai com o tronco, como a guitarra do Curumim; as mãos continuam com os braços. A 1 (dreads) é o boneco
+    # normal; a 2 e a 3 têm o mesmo corpo e o mesmo enquadramento e só trocam a figura nos golpes especiais
+    # e no super; a 4 é o Modo Boas Vibrações (kit.tr.arte).
+    # arte 1: dreads e óculos
+    "sanka": {"neck": 0.213, "shoulder": 0.28, "hip": 0.539,
+              "joints": {'fsh': (0.544, 0.284), 'fel': (0.616, 0.416), 'fhand': (0.743, 0.363), 'bsh': (0.108, 0.294), 'bel': (0.037, 0.377), 'bhand': (0.251, 0.456), 'fhip': (0.489, 0.543), 'fknee': (0.521, 0.715), 'fankle': (0.537, 0.881), 'bhip': (0.33, 0.543), 'bknee': (0.283, 0.719), 'bankle': (0.235, 0.886)},
+              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(3.3, 44.1), (6.8, 39.7), (14.0, 36.8), (25.1, 35.0), (36.2, 34.2), (45.7, 34.8), (51.7, 36.8), (61.6, 33.8), (83.8, 28.4), (96.5, 26.2), (100.0, 29.1), (94.1, 32.1), (82.2, 32.6), (61.6, 37.9), (52.4, 41.8), (51.6, 48.0), (47.3, 51.6), (39.4, 53.6), (30.2, 55.5), (23.8, 59.2), (15.6, 60.0), (7.9, 57.7), (3.8, 51.9)]}}},
+    # arte 2: turbante e óculos
+    "sanka_2": {"neck": 0.213, "shoulder": 0.28, "hip": 0.539,
+              "joints": {'fsh': (0.544, 0.284), 'fel': (0.616, 0.416), 'fhand': (0.743, 0.363), 'bsh': (0.108, 0.294), 'bel': (0.037, 0.377), 'bhand': (0.251, 0.456), 'fhip': (0.489, 0.543), 'fknee': (0.521, 0.715), 'fankle': (0.537, 0.881), 'bhip': (0.33, 0.543), 'bknee': (0.283, 0.719), 'bankle': (0.235, 0.886)},
+              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(3.3, 44.1), (6.8, 39.7), (14.0, 36.8), (25.1, 35.0), (36.2, 34.2), (45.7, 34.8), (51.7, 36.8), (61.6, 33.8), (83.8, 28.4), (96.5, 26.2), (100.0, 29.1), (94.1, 32.1), (82.2, 32.6), (61.6, 37.9), (52.4, 41.8), (51.6, 48.0), (47.3, 51.6), (39.4, 53.6), (30.2, 55.5), (23.8, 59.2), (15.6, 60.0), (7.9, 57.7), (3.8, 51.9)]}}},
+    # arte 3: turbante sem óculos
+    "sanka_3": {"neck": 0.213, "shoulder": 0.28, "hip": 0.539,
+              "joints": {'fsh': (0.544, 0.284), 'fel': (0.616, 0.416), 'fhand': (0.743, 0.363), 'bsh': (0.108, 0.294), 'bel': (0.037, 0.377), 'bhand': (0.251, 0.456), 'fhip': (0.489, 0.543), 'fknee': (0.521, 0.715), 'fankle': (0.537, 0.881), 'bhip': (0.33, 0.543), 'bknee': (0.283, 0.719), 'bankle': (0.235, 0.886)},
+              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(3.3, 44.1), (6.8, 39.7), (14.0, 36.8), (25.1, 35.0), (36.2, 34.2), (45.7, 34.8), (51.7, 36.8), (61.6, 33.8), (83.8, 28.4), (96.5, 26.2), (100.0, 29.1), (94.1, 32.1), (82.2, 32.6), (61.6, 37.9), (52.4, 41.8), (51.6, 48.0), (47.3, 51.6), (39.4, 53.6), (30.2, 55.5), (23.8, 59.2), (15.6, 60.0), (7.9, 57.7), (3.8, 51.9)]}}},
+    # arte 4: turbante maior, barra da calça dobrada
+    "sanka_4": {"neck": 0.261, "shoulder": 0.31, "hip": 0.557,
+              "joints": {'fsh': (0.595, 0.324), 'fel': (0.652, 0.47), 'fhand': (0.726, 0.387), 'bsh': (0.128, 0.334), 'bel': (0.062, 0.421), 'bhand': (0.226, 0.474), 'fhip': (0.456, 0.566), 'fknee': (0.489, 0.731), 'fankle': (0.57, 0.895), 'bhip': (0.325, 0.566), 'bknee': (0.325, 0.731), 'bankle': (0.325, 0.895)},
+              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(0.5, 47.9), (3.8, 43.6), (11.1, 41.1), (22.6, 39.2), (34.1, 37.8), (42.3, 37.3), (47.2, 39.2), (60.3, 36.8), (83.3, 31.9), (96.4, 29.3), (100.0, 32.4), (93.9, 35.8), (81.6, 36.3), (60.3, 41.1), (50.5, 45.0), (49.7, 50.8), (45.6, 54.7), (37.4, 57.1), (27.5, 58.6), (21.0, 62.0), (12.0, 62.0), (4.6, 59.5), (0.7, 54.7)]}}},
     # garrafa de Fernet Cola na mão da frente (vai junto com o antebraço)
     "nikoloco": {"neck": 0.14, "shoulder": 0.19, "hip": 0.48,
                  "joints": {"fsh": (0.80, 0.19), "fel": (0.97, 0.30), "fhand": (0.86, 0.37),

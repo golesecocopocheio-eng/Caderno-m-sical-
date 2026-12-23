@@ -611,7 +611,14 @@ func _present_card(f: Fighter, left: bool) -> void:
 	var x0 := -w - 40.0 if left else vp.x + 40.0
 	var x1 := 40.0 if left else vp.x - w - 40.0
 	card.position = Vector2(x0, y)
-	# retrato do lutador no cartão e o bordão dele escrito
+	# retrato do lutador no cartão e o bordão dele escrito; quem tem arte de apresentação
+	# (assets/img/intro_<id>.png, ex.: o Sanka sentado tocando) mostra ela grande acima do cartão
+	var ip := "res://assets/img/intro_%s.png" % f.char_id
+	if ResourceLoader.exists(ip):
+		var it := TextureRect.new(); it.texture = load(ip)
+		it.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; it.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		it.size = Vector2(480, 360); it.position = Vector2(0 if left else w - 480, -370)
+		card.add_child(it)
 	var pt := "res://assets/img/portrait_%s.png" % f.char_id
 	if ResourceLoader.exists(pt):
 		var tr := TextureRect.new(); tr.texture = load(pt)

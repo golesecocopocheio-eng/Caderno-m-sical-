@@ -48,8 +48,12 @@ const KIT := {
 	],
 	"sig": {"kind": "sweep", "name": "Onda das Boas Vibrações", "mech": "wave", "fx": "ring"},
 	"def": {"name": "Ginga Tranquila", "type": "counter"},
+	# a figura do Sanka muda conforme ele solta os poderes (artes dele): golpe especial = arte 2,
+	# super = arte 3, Modo Boas Vibrações = arte 4. A arte 1 (dreads) é o boneco normal.
+	"visuais": {"special": "sanka_2", "skill": "sanka_2", "super": "sanka_3"},
 	"tr": {
 		"name": "Modo Boas Vibrações",
+		"arte": "sanka_4",
 		"aura": "sound",
 		"col": Color(0.5, 0.9, 0.3),
 		"scale": 1.06,

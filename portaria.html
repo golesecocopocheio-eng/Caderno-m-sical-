@@ -50,7 +50,7 @@ label{font-size:13px;color:var(--mut);flex:1}
 @media (min-width:760px) and (pointer:fine){html{zoom:.9}}
 
 /* 🎟️ Modo vendedora da rua + chat */
-body.vmode main>*:not(#vendApp):not(.sheet):not(#sinalBox){display:none!important}
+body.vmode main>*:not(#vendApp):not(.sheet):not(#sinalBox):not(#donoTabs){display:none!important}
 #vendApp{--va:#7c3aed;margin:-12px -12px 0;padding-bottom:90px}
 .vaTop{background:linear-gradient(160deg,#1c1230,#3b1d6e);color:#fff;padding:18px 18px 64px;border-radius:0 0 22px 22px}
 .vaBar{display:flex;align-items:center;gap:12px}.vaAv{width:44px;height:44px;border-radius:50%;background:#f5c84c;color:#3b1d6e;display:grid;place-items:center;font-weight:800;flex:none}
@@ -106,10 +106,15 @@ body.vmode main>*:not(#vendApp):not(.sheet):not(#sinalBox){display:none!importan
 .sosM{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sosM button{border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer}.sosM button.on{border-color:#dc2626;background:#fee2e2;color:#991b1b}
 .sosBig{width:200px;height:200px;border-radius:50%;border:0;margin:26px auto 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,#f87171,#b91c1c);color:#fff;box-shadow:0 0 0 10px #fecaca,0 20px 40px -14px #b91c1c;cursor:pointer;animation:sosP 1.6s infinite}.sosBig b{font-size:19px;line-height:1.2;max-width:150px}.sosBig small{opacity:.85;margin-top:4px}
 .sosOk{font-size:60px;margin-top:24px}.sos190{display:block;margin:22px auto 0;padding:12px;border-radius:14px;border:1px solid var(--bd);color:var(--tx);text-decoration:none;font-weight:600;max-width:320px}
+
+.dTabs{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 12px;padding:4px;background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:0 6px 16px -12px #0006}.dTabs button{height:44px;border:0;border-radius:12px;background:none;font-weight:800;font-size:15px;color:var(--mut);cursor:pointer}.dTabs button.on{background:#7c3aed;color:#fff}
+.dTabs:not([hidden])+#vendApp{margin-top:0}.dTabs:not([hidden])+#vendApp .vaTop{border-radius:22px}
+.vaDono{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#ede9fe;color:#4c1d95;font-size:13px}.vaDono div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.vaDono button{border:1.5px solid #c4b5fd;background:#fff;color:#4c1d95;border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer}.vaDono button.on{background:#7c3aed;border-color:#7c3aed;color:#fff}
 </style>
 </head>
 <body>
 <main>
+  <div id="donoTabs" class="dTabs" hidden><button data-dtab="porta">🚪 Portaria</button><button data-dtab="rua">🛣️ Modo rua</button></div>
   <section id="vendApp" hidden></section>
   <div class="sheet" id="vSheet" hidden></div>
   <div class="sheet" id="cSheet" hidden></div>
@@ -356,7 +361,7 @@ function render(){
   const doCat=k=>ents.filter(e=>e.cat===k&&!e.rua),daRua=ents.filter(e=>e.rua);
   const ruaPend=rua.filter(v=>rFalta(v)>0),ruaPendV=ruaPend.reduce((t,v)=>t+(Number(v.valor)||0)*rFalta(v),0),ruaPendN=ruaPend.reduce((a,v)=>a+rFalta(v),0),ruaHoje=rua.filter(v=>noiteDe(v.t)===noite),ruaHojeN=ruaHoje.reduce((a,v)=>a+rQ(v),0),ruaHojeV=ruaHoje.reduce((a,v)=>a+(Number(v.valor)||0)*rQ(v),0);
   $("#resumo").style.gridTemplateColumns="1fr 1fr";$("#resumo").innerHTML=CATS.map(([k,n])=>{const l=doCat(k),cz=k!=="clan"?l.filter(e=>e.pg==="cortesia").length:0;return `<div><b>${l.length}</b><span>${n} · ${brl(soma(l))}${cz?`<br><small style="color:#b45309">🎁 ${cz} cortesia${cz>1?"s":""}</small>`:""}</span></div>`}).join("")
-    +(daRua.length||ruaPend.length||pul.length||ruaHoje.length?`<div style="grid-column:1/-1"><b>${ruaHojeN}</b><span>🛣️ Pessoas vendidas na rua hoje · ${brl(ruaHojeV)}<br><small>✅ já entraram <b>${daRua.length}</b> · ${brl(soma(daRua))} · ⏳ faltam chegar ${ruaPendN} · ${brl(ruaPendV)}<br>Arrecadado na rua: <span style="font-weight:800">${brl(soma(daRua)+ruaPendV)}</span></small></span></div>`:"");
+    +(daRua.length||ruaPend.length||pul.length||ruaHoje.length?`<div style="grid-column:1/-1"><b>${ruaHojeN}</b><span>🛣️ Pessoas vendidas na rua hoje · ${brl(ruaHojeV)}<br><small>✅ já entraram <span style="font-weight:800">${daRua.length}</span> · ${brl(soma(daRua))} · ⏳ faltam chegar ${ruaPendN} · ${brl(ruaPendV)}<br>Arrecadado na rua: <span style="font-weight:800">${brl(soma(daRua)+ruaPendV)}</span></small></span></div>`:"");
   $("#resumoPg").innerHTML=PGS.slice(0,3).map(([k,n])=>`<div><b>${brl(soma(ents.filter(e=>e.pg===k)))}</b><span>${PGI[k]} ${n}</span></div>`).join("");
   {// ✅ conferência: total = categorias = formas de pagamento; pessoas = categorias
    const tc=cent(tot),porCat=CATS.reduce((s,[k])=>s+Math.round(soma(doCat(k))*100),0)+Math.round(soma(daRua)*100),porPg=PGS.reduce((s,[k])=>s+Math.round(soma(ents.filter(e=>e.pg===k))*100),0);
@@ -398,7 +403,8 @@ async function apagarEntrada(e,motivo){
 
 /* ===== 🎟️ Modo vendedora da rua e 💬 chat com o dono ===== */
 const normN=x=>(x||"").trim().toLowerCase();
-function meuVend(){if(owner||!pul.length)return null;const id=localStorage.getItem("vend-id");return pul.find(x=>x.id===id)||pul.find(x=>normN(x.nome)===normN(localStorage.getItem("bar-nome")))||null}
+const donoRua=()=>owner&&localStorage.getItem("dono-aba")==="rua";
+function meuVend(){if(owner)return donoRua()?(pul.find(x=>x.id===localStorage.getItem("dono-vend"))||pul[0]||null):null;if(!pul.length)return null;const id=localStorage.getItem("vend-id");return pul.find(x=>x.id===id)||pul.find(x=>normN(x.nome)===normN(localStorage.getItem("bar-nome")))||null}
 const RAP_V=["Tô levando um grupo pra porta","Preciso de troco","Tudo certo por aqui","Me liga"],RAP_D=["Ok, recebido!","Já estou indo","Manda pra porta","Aguarda um pouco"],SOS_M=["Cliente causando problema","Preciso de segurança","Problema com dinheiro","Me sinto em perigo","Outro"];
 const SIN={acabando:["Acabando pulseiras","⏳"],grupo:["Grupo chegando","👥"],ajuda:["Emergência","🚨"],repor:["Pediu reposição de pulseiras","🔁"]};
 const hm=t=>new Date(t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
@@ -411,8 +417,10 @@ const naoLidas=conv=>chat.filter(m=>!m.lido&&(owner?m.quem==="vend"&&(!conv||m.c
 function renderVend(){
   const v=meuVend(),app=$("#vendApp");$("#ruaChat").hidden=!db||!(owner||v);
   if($("#ruaChat")&&!$("#ruaChat").hidden){const n=naoLidas();$("#ruaChat").textContent="💬 Chat"+(n?" ("+n+")":"")}
-  const so=localStorage.getItem("vend-so")==="1",completa=!so&&localStorage.getItem("vend-completa")==="1";
-  document.body.classList.toggle("vmode",!!v&&!completa);app.hidden=!v||completa;
+  const so=localStorage.getItem("vend-so")==="1",completa=!owner&&!so&&localStorage.getItem("vend-completa")==="1",dR=donoRua();
+  const tb=$("#donoTabs");tb.hidden=!owner||!db;tb.querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.dtab==="rua")===dR));
+  document.body.classList.toggle("vmode",(!!v&&!completa)||dR);app.hidden=!(v||dR)||completa;
+  if(dR&&!v){app.innerHTML=`<div class="vaCard" style="text-align:center;margin-top:18px"><div style="font-size:40px">🎟️</div><b style="font-size:18px">Nenhum vendedor de rua ainda</b><p class="sub">Cadastre um vendedor em <b>🎟️ Pulseiras com vendedores</b>, na aba 🚪 Portaria. Aí o modo rua abre aqui, igual ao celular dele.</p><button class="vaCta2" data-dtab="porta" style="width:100%;margin:6px 0 0">🚪 Ir para a Portaria</button></div>`;return}
   // dono: avisos dos vendedores no alto da portaria · vendedora na portaria completa: voltar ao painel
   const sg=owner?chat.filter(m=>m.tipo==="sinal"&&!m.lido).sort((a,b)=>b.t-a.t):[];
   $("#sinalBox").innerHTML=sg.map(m=>`<div class="sgB ${m.sinal==="ajuda"?"ajuda":""}"><span>${(SIN[m.sinal]||["",""])[1]}</span><b>${escN(m.vnome||"Vendedor")}: ${escN((SIN[m.sinal]||[m.txt])[0])}${m.sinal==="ajuda"&&m.txt?" · "+escN(m.txt):""} · ${hm(m.t)}</b>${m.sinal==="repor"&&m.vid?`<button data-sgent="${escN(m.vid)}" data-sgid="${m.id}">➕ Entregar</button>`:""}<button data-va="abrir" data-conv="${escN(m.conv)}">💬</button><button data-sgok="${m.id}">✓</button></div>`).join("")
@@ -423,28 +431,29 @@ function renderVend(){
   const vpg=localStorage.getItem("vend-pg")||"dinheiro",soma_=l=>l.reduce((a,x)=>a+(Number(x.valor)||0)*rQ(x),0),pes=l=>l.reduce((a,x)=>a+rQ(x),0);
   const tur=hoje.filter(x=>x.cat!=="morador"),mor=hoje.filter(x=>x.cat==="morador"),nP=pes(hoje),cheg=hoje.reduce((a,x)=>a+(x.ok?rQ(x):Math.min(rQ(x),rCheg(x))),0);
   const porPg=k=>soma_(hoje.filter(x=>x.pg===k));
-  const conv=chat.filter(m=>m.conv===me).sort((a,b)=>a.t-b.t),ult=conv[conv.length-1];
+  const conv=owner?[]:chat.filter(m=>m.conv===me).sort((a,b)=>a.t-b.t),ult=conv[conv.length-1];
   const PGL={dinheiro:["Dinheiro",IC.cash],pix:["Pix",IC.pix],cartao:["Cartão",IC.card]};
-  app.innerHTML=`<div class="vaTop"><div class="vaBar"><div class="vaAv">${escN((v.nome||"?").trim()[0]||"?").toUpperCase()}</div><div><small>Vendas na rua · ${new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"})}</small><b>${escN(v.nome)}</b></div><span class="vaOn ${on?"":"off"}"><i></i>${on?"Online":"Sem internet"}</span><button class="vaHdB" data-va="chat" aria-label="Chat">${IC.chat}${nl?`<em>${nl}</em>`:""}</button></div></div>
+  app.innerHTML=`${owner?`<div class="vaDono"><span>👁️ Você está no <b>modo rua</b>, vendendo por:</span><div>${pul.map(x=>`<button data-dvend="${x.id}" class="${x.id===v.id?"on":""}">${escN(x.nome)} · ${pulSaldo(x)}</button>`).join("")}</div></div>`:""}
+   <div class="vaTop"><div class="vaBar"><div class="vaAv">${escN((v.nome||"?").trim()[0]||"?").toUpperCase()}</div><div><small>Vendas na rua · ${new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"})}</small><b>${escN(v.nome)}</b></div><span class="vaOn ${on?"":"off"}"><i></i>${on?"Online":"Sem internet"}</span><button class="vaHdB" data-va="chat" aria-label="Chat">${IC.chat}${nl?`<em>${nl}</em>`:""}</button></div></div>
    <div class="vaHero"><div class="vaLab">Pulseiras na mão</div><div class="vaBig">${sd} <span>de ${ent} recebidas</span></div><div class="vaProg"><i style="width:${ent?Math.max(0,Math.min(100,sd/ent*100)):0}%"></i></div><div class="vaMini"><span>${pulVend(v)} vendidas</span><span>${+v.dev||0} devolvidas</span></div>${sd>0&&sd<=5?`<div class="vaLow">⚠️ Só ${sd} na mão. Toque em <b>Pedir reposição</b>.</div>`:""}</div>
    ${!on?`<div class="vaOff">📴 Sem internet. Pode vender normal: as vendas ficam guardadas neste celular e vão sozinhas para o dono quando o sinal voltar${pend.length?` (${pend.length} aguardando)`:""}.</div>`:""}
    <div class="vaSec"><span class="vaLab">Vender agora</span><span class="vaPgR">${["dinheiro","pix","cartao"].map(k=>`<button data-vpgd="${k}" class="${vpg===k?"on":""}">${PGL[k][1]}${PGL[k][0]}</button>`).join("")}</span></div>
    <div class="vaQk"><button data-vquick="turista" ${sd<1?"disabled":""}><small>+1</small><b>Turista</b><span>${brl(preco("turista")||0)}</span></button><button data-vquick="morador" ${sd<1?"disabled":""}><small>+1</small><b>Morador</b><span>${brl(preco("morador")||0)}</span></button></div>
    <button class="vaCta2" data-va="nova" ${sd<1?"disabled":""}>${IC.grp}Venda de grupo ou com nome</button>
    ${sd<1?`<p class="sub" style="text-align:center;margin:8px 14px 0">Sem pulseira na mão. Toque em <b>Pedir reposição</b>.</p>`:""}
-   <button class="vaSos" data-va="sos"><span class="vaSosI">🚨</span><span><b>Emergência</b><small>Avisa o dono na hora</small></span></button>
+   ${owner?"":`<button class="vaSos" data-va="sos"><span class="vaSosI">🚨</span><span><b>Emergência</b><small>Avisa o dono na hora</small></span></button>`}
    <div class="vaCard"><div class="vaCardH"><span class="vaLab">Minha noite</span><b>${brl(soma_(hoje))}</b></div>
      <div class="vaRes"><div><b>${pes(tur)}</b><span>Turista · ${brl(soma_(tur))}</span></div><div><b>${pes(mor)}</b><span>Morador · ${brl(soma_(mor))}</span></div><div><b>${nP}</b><span>Pessoas vendidas</span></div><div><b>${cheg}<small>/${nP}</small></b><span>Já entraram</span></div></div>
      <div class="vaPgT">${["dinheiro","pix","cartao"].map(k=>`<div>${PGL[k][1]}<b>${brl(porPg(k))}</b><span>${PGL[k][0]}</span></div>`).join("")}</div>
      <div class="vaEnt"><span>💵 Dinheiro a entregar ao dono</span><b>${brl(din)}</b></div></div>
-   <div class="vaCard vaChat"><div class="vaCardH"><span class="vaLab">Chat com o dono</span>${nl?`<em class="vaBadge">${nl} nova${nl>1?"s":""}</em>`:""}</div>
+   ${owner?`<div class="vaCard vaChat"><div class="vaCardH"><span class="vaLab">Chat com os vendedores</span>${nl?`<em class="vaBadge">${nl} nova${nl>1?"s":""}</em>`:""}</div><button class="vaCta2" data-va="chat" style="width:100%;margin:0">💬 Abrir o chat</button></div>`:`<div class="vaCard vaChat"><div class="vaCardH"><span class="vaLab">Chat com o dono</span>${nl?`<em class="vaBadge">${nl} nova${nl>1?"s":""}</em>`:""}</div>
      <button class="vaUlt" data-va="chat">${ult?`<span class="vaUltT">${ult.tipo==="sinal"?"⚠️ "+escN((SIN[ult.sinal]||[ult.txt])[0]):escN(ult.txt)}</span><small>${ult.quem==="dono"?"Dono":"Você"} · ${hm(ult.t)}</small>`:`<span class="vaUltT">Nenhuma mensagem ainda</span><small>Toque para abrir o chat</small>`}</button>
      <div class="vaChips">${RAP_V.map(t=>`<button data-rap="${escN(t)}">${escN(t)}</button>`).join("")}</div></div>
    <div class="vaSec"><span class="vaLab">Avisos rápidos</span></div>
-   <div class="vaQa"><button data-sinal="acabando">${IC.rep}Acabando pulseiras</button><button data-sinal="grupo">${IC.grp}Grupo chegando</button><button data-sinal="repor">${IC.plus}Pedir reposição</button></div>
+   <div class="vaQa"><button data-sinal="acabando">${IC.rep}Acabando pulseiras</button><button data-sinal="grupo">${IC.grp}Grupo chegando</button><button data-sinal="repor">${IC.plus}Pedir reposição</button></div>`}
    <div class="vaSec"><span class="vaLab">Vendas de hoje (${nP})</span></div>
    ${hoje.map(x=>`<div class="vaIt"><div class="vaIc ${x.ok?"ok":""}">${rQ(x)>1?IC.grp:IC.user}</div><div class="tx"><b>${escN(x.nome)}${rQ(x)>1?" · "+rQ(x)+" pessoas":""}</b><small>${x.cat==="morador"?"Morador":"Turista"} · ${({dinheiro:"Dinheiro",pix:"Pix",cartao:"Cartão"})[x.pg]||""} · ${hm(x.t)}</small></div><div class="vl">${brl((Number(x.valor)||0)*rQ(x))}<br><span class="vaTag ${x.ok?"ok":"wt"}">${pend.includes(x.id)?"⏳ Aguardando internet":x.ok?"Entrou"+(x.okt?" "+hm(x.okt):""):rQ(x)>1&&rCheg(x)?"Chegaram "+rCheg(x)+"/"+rQ(x):"Aguardando chegada"}</span></div></div>`).join("")||`<p class="sub" style="margin:4px 18px">Nenhuma venda hoje ainda. Toque em <b>+1 Turista</b> ou <b>+1 Morador</b>.</p>`}
-   ${localStorage.getItem("vend-so")==="1"?"":`<div class="vaFoot"><button class="vaGh" data-va="completa">${IC.menu}Portaria completa</button></div>`}
+   ${owner||localStorage.getItem("vend-so")==="1"?"":`<div class="vaFoot"><button class="vaGh" data-va="completa">${IC.menu}Portaria completa</button></div>`}
    <button class="vaFab" data-va="chat" aria-label="Chat com o dono">${IC.chat}${nl?`<em>${nl}</em>`:""}</button>`;
 }
 function renderSos(){const sh=$("#eSheet");if(!sos){sh.hidden=true;return}sh.hidden=false;
@@ -498,6 +507,8 @@ async function vendClick(t){
   if(t.dataset.sgent){const m=chat.find(x=>x.id===t.dataset.sgid);if(m){m.lido=true;db.collection("chat").doc(m.id).update({lido:true}).catch(()=>{})}pulAbre="ent|"+t.dataset.sgent;render();setTimeout(()=>{const b=$("#pulBox");if(b)b.scrollIntoView({behavior:"smooth",block:"center"});const i=$("#pulQtd");if(i)i.focus()},60);return true}
   if(t.dataset.pixc){pixConta=t.dataset.pixc;if(vs){vs.nome=$("#vNome").value;vs.valor=cent($("#vVal").value)/100;renderVenda()}ruaPixDesenhar();return true}
   if(t.dataset.pixcopia){const x=t.dataset.pixcopia;try{await navigator.clipboard.writeText(x);t.textContent="✅ Copiado"}catch(e){prompt("Copie o Pix:",x)}return true}
+  if(t.dataset.dtab){localStorage.setItem("dono-aba",t.dataset.dtab);vs=null;renderVenda();render();scrollTo(0,0);return true}
+  if(t.dataset.dvend){localStorage.setItem("dono-vend",t.dataset.dvend);render();return true}
   if(t.dataset.vpgd){localStorage.setItem("vend-pg",t.dataset.vpgd);render();return true}
   if(t.dataset.vquick){const k=t.dataset.vquick;vs={nome:"",cat:k,qtd:1,pg:localStorage.getItem("vend-pg")||"dinheiro",valor:preco(k)||0};renderVenda();if(vs.pg==="pix")setTimeout(()=>{const q=document.querySelector("#vSheet .pixQr");if(q)q.scrollIntoView({block:"center"})},80);return true}
   if(t.dataset.rap){const x=t.dataset.rap;t.disabled=true;const ok=await chatEnviar({txt:x,conv:owner?chatConv:me,vnome:owner?((chat.find(m=>m.conv===chatConv&&m.quem==="vend")||{}).vnome||""):""});t.disabled=false;if(ok&&!owner&&chatConv===null)$("#status").textContent="✅ Mensagem enviada: "+x;render();return true}

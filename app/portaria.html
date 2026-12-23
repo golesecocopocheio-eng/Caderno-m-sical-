@@ -50,7 +50,7 @@ label{font-size:13px;color:var(--mut);flex:1}
 @media (min-width:760px) and (pointer:fine){html{zoom:.9}}
 
 /* 🎟️ Modo vendedora da rua + chat */
-body.vmode main>*:not(#vendApp):not(.sheet){display:none!important}
+body.vmode main>*:not(#vendApp):not(.sheet):not(#sinalBox){display:none!important}
 #vendApp{--va:#7c3aed;margin:-12px -12px 0;padding-bottom:90px}
 .vaTop{background:linear-gradient(160deg,#1c1230,#3b1d6e);color:#fff;padding:18px 18px 64px;border-radius:0 0 22px 22px}
 .vaBar{display:flex;align-items:center;gap:12px}.vaAv{width:44px;height:44px;border-radius:50%;background:#f5c84c;color:#3b1d6e;display:grid;place-items:center;font-weight:800;flex:none}
@@ -86,6 +86,26 @@ body.vmode main>*:not(#vendApp):not(.sheet){display:none!important}
 .chIn{display:flex;gap:8px;padding:10px 12px;background:var(--card);border-top:1px solid var(--bd)}.chIn input{flex:1;height:46px;border-radius:23px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:0 16px;font-size:16px}.chIn button{width:46px;height:46px;border-radius:50%;background:#7c3aed;color:#fff;border:0;display:grid;place-items:center;cursor:pointer;flex:none}
 .chL{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--bd);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;color:var(--tx);text-align:left}.chL .tx{flex:1;min-width:0}.chL small{display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chL em{background:#ef4444;color:#fff;font-style:normal;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
 .sgB{display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14px;background:#fef3c7;color:#92400e}.sgB.ajuda{background:#fee2e2;color:#991b1b}.sgB b{flex:1}.sgB button{border:0;border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px;background:#ffffffcc;color:inherit;cursor:pointer}
+
+.vaHdB{position:relative;width:40px;height:40px;border-radius:12px;border:0;background:#ffffff22;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}.vaHdB em{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-style:normal;font-size:10.5px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.vaLow{margin-top:10px;padding:8px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:13px}
+.vaOff{margin:12px 14px 0;padding:10px 12px;border-radius:14px;background:#fef3c7;color:#92400e;font-size:13.5px;font-weight:600}
+.vaPgR{display:flex;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:3px}.vaPgR button{border:0;background:none;border-radius:9px;padding:6px 8px;font-size:12px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:4px;cursor:pointer}.vaPgR button svg{width:15px;height:15px}.vaPgR button.on{background:#7c3aed;color:#fff}
+.vaQk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px}.vaQk button{height:96px;border-radius:20px;border:0;color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 16px;cursor:pointer;box-shadow:0 10px 22px -12px #0008;background:linear-gradient(140deg,#7c3aed,#a855f7)}.vaQk button+button{background:linear-gradient(140deg,#0e7490,#06b6d4)}.vaQk small{font-size:13px;font-weight:700;opacity:.85}.vaQk b{font-size:22px;line-height:1.1}.vaQk span{font-size:13px;opacity:.9;margin-top:2px}.vaQk button:disabled,.vaCta2:disabled{opacity:.45}.vaQk button:active{transform:scale(.97)}
+.vaCta2{display:flex;width:calc(100% - 28px);margin:10px 14px 0;height:48px;border-radius:14px;border:1.5px solid #7c3aed;background:var(--card);color:#7c3aed;font-weight:700;font-size:15px;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.vaSos{display:flex;align-items:center;gap:14px;width:calc(100% - 28px);margin:12px 14px 0;padding:12px 16px;border-radius:18px;border:0;background:linear-gradient(140deg,#dc2626,#991b1b);color:#fff;text-align:left;cursor:pointer;box-shadow:0 10px 22px -12px #dc2626}.vaSos b{display:block;font-size:17px}.vaSos small{font-size:12.5px;opacity:.9}.vaSosI{font-size:26px;width:46px;height:46px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;flex:none;animation:sosP 1.6s infinite}
+@keyframes sosP{0%{box-shadow:0 0 0 0 #ffffff66}70%{box-shadow:0 0 0 12px #ffffff00}100%{box-shadow:0 0 0 0 #ffffff00}}
+.vaCard{background:var(--card);border:1px solid var(--bd);border-radius:20px;margin:14px 14px 0;padding:14px}.vaCardH{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.vaCardH b{font-size:20px}
+.vaRes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vaRes div{background:var(--bg);border-radius:14px;padding:10px 12px}.vaRes b{display:block;font-size:24px;line-height:1.1}.vaRes b small{font-size:14px;color:var(--mut)}.vaRes span{font-size:12px;color:var(--mut)}
+.vaPgT{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.vaPgT div{border:1px solid var(--bd);border-radius:12px;padding:8px;text-align:center;color:var(--mut)}.vaPgT svg{width:16px;height:16px}.vaPgT b{display:block;color:var(--tx);font-size:14px}.vaPgT span{font-size:11px}
+.vaEnt{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:#dcfce7;color:#14532d;font-size:13.5px}.vaEnt b{font-size:17px}
+.vaBadge{background:#ef4444;color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:99px;padding:3px 8px}
+.vaUlt{width:100%;text-align:left;border:0;background:var(--bg);border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--tx)}.vaUltT{display:block;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vaUlt small{color:var(--mut);font-size:12px}
+.vaChips,.chQ{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.chQ{padding:8px 12px 0;background:var(--card);border-top:1px solid var(--bd)}.vaChips button,.chQ button{flex:none;border:1px solid #7c3aed55;background:#7c3aed12;color:#7c3aed;border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.vaIc.ok{background:#dcfce7;color:#15803d}
+.sosM{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sosM button{border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer}.sosM button.on{border-color:#dc2626;background:#fee2e2;color:#991b1b}
+.sosBig{width:200px;height:200px;border-radius:50%;border:0;margin:26px auto 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,#f87171,#b91c1c);color:#fff;box-shadow:0 0 0 10px #fecaca,0 20px 40px -14px #b91c1c;cursor:pointer;animation:sosP 1.6s infinite}.sosBig b{font-size:19px;line-height:1.2;max-width:150px}.sosBig small{opacity:.85;margin-top:4px}
+.sosOk{font-size:60px;margin-top:24px}.sos190{display:block;margin:22px auto 0;padding:12px;border-radius:14px;border:1px solid var(--bd);color:var(--tx);text-decoration:none;font-weight:600;max-width:320px}
 </style>
 </head>
 <body>
@@ -93,6 +113,7 @@ body.vmode main>*:not(#vendApp):not(.sheet){display:none!important}
   <section id="vendApp" hidden></section>
   <div class="sheet" id="vSheet" hidden></div>
   <div class="sheet" id="cSheet" hidden></div>
+  <div class="sheet" id="eSheet" hidden></div>
   <h1>🚪 Portaria do Bar</h1>
   <div class="sub" id="noite"></div>
   <input type="date" id="dia" class="dono" hidden style="margin-bottom:10px" aria-label="Escolher data">
@@ -265,7 +286,7 @@ window.addEventListener("online",()=>render());window.addEventListener("offline"
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="chTxt"){e.preventDefault();const b=document.querySelector('[data-va="envia"]');if(b)b.click()}});
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="claBusca")filtraCla();if(e.target&&(e.target.id==="ruaValor"||e.target.id==="ruaQtd"))ruaPixDesenhar();if(e.target&&e.target.id==="vVal"&&vs&&vs.pg==="pix"){clearTimeout(window.__vvT);window.__vvT=setTimeout(()=>{const el=$("#vVal"),pos=el.selectionStart;vs.nome=$("#vNome").value;vs.valor=cent(el.value)/100;renderVenda();const n=$("#vVal");n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}},500)}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="claNome"){e.preventDefault();const b=document.getElementById("claAdd");if(b)b.click()}});
-let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro",pul=[],pulAbre="",chat=[],chatConv=null,vs=null,pixContas=[],pixConta="",ruaNuvem=true;
+let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro",pul=[],pulAbre="",chat=[],chatConv=null,vs=null,sos=null,pixContas=[],pixConta="",ruaNuvem=true;
 const pendL=()=>{try{return JSON.parse(localStorage.getItem("vend-pend")||"[]")}catch(e){return[]}},pendS=l=>localStorage.setItem("vend-pend",JSON.stringify(l.slice(-200)));
 // espera a nuvem só 4 s: sem internet o Firebase guarda no celular e envia sozinho quando voltar
 const espera=p=>Promise.race([p.then(()=>"ok"),new Promise(r=>setTimeout(()=>r("fila"),4000))]);
@@ -333,9 +354,9 @@ function render(){
   {const sa=saidas.length;$("#cEnt").textContent=ents.length;$("#cSai").textContent=sa;$("#cDentro").textContent=Math.max(0,ents.length-sa);
    $("#saida").disabled=ver!==noite;$("#saidaDesf").hidden=!sa||ver!==noite}
   const doCat=k=>ents.filter(e=>e.cat===k&&!e.rua),daRua=ents.filter(e=>e.rua);
-  const ruaPend=rua.filter(v=>rFalta(v)>0),ruaPendV=ruaPend.reduce((t,v)=>t+(Number(v.valor)||0)*rFalta(v),0),ruaPendN=ruaPend.reduce((a,v)=>a+rFalta(v),0);
+  const ruaPend=rua.filter(v=>rFalta(v)>0),ruaPendV=ruaPend.reduce((t,v)=>t+(Number(v.valor)||0)*rFalta(v),0),ruaPendN=ruaPend.reduce((a,v)=>a+rFalta(v),0),ruaHoje=rua.filter(v=>noiteDe(v.t)===noite),ruaHojeN=ruaHoje.reduce((a,v)=>a+rQ(v),0),ruaHojeV=ruaHoje.reduce((a,v)=>a+(Number(v.valor)||0)*rQ(v),0);
   $("#resumo").style.gridTemplateColumns="1fr 1fr";$("#resumo").innerHTML=CATS.map(([k,n])=>{const l=doCat(k),cz=k!=="clan"?l.filter(e=>e.pg==="cortesia").length:0;return `<div><b>${l.length}</b><span>${n} · ${brl(soma(l))}${cz?`<br><small style="color:#b45309">🎁 ${cz} cortesia${cz>1?"s":""}</small>`:""}</span></div>`}).join("")
-    +(daRua.length||ruaPend.length?`<div style="grid-column:1/-1"><b>${daRua.length}</b><span>🛣️ Vendas na rua · ${brl(soma(daRua))} já entraram<br><small>Arrecadado na rua: <span style="font-weight:800">${brl(soma(daRua)+ruaPendV)}</span> · ⏳ faltam chegar ${ruaPendN} · ${brl(ruaPendV)}</small></span></div>`:"");
+    +(daRua.length||ruaPend.length||pul.length||ruaHoje.length?`<div style="grid-column:1/-1"><b>${ruaHojeN}</b><span>🛣️ Pessoas vendidas na rua hoje · ${brl(ruaHojeV)}<br><small>✅ já entraram <b>${daRua.length}</b> · ${brl(soma(daRua))} · ⏳ faltam chegar ${ruaPendN} · ${brl(ruaPendV)}<br>Arrecadado na rua: <span style="font-weight:800">${brl(soma(daRua)+ruaPendV)}</span></small></span></div>`:"");
   $("#resumoPg").innerHTML=PGS.slice(0,3).map(([k,n])=>`<div><b>${brl(soma(ents.filter(e=>e.pg===k)))}</b><span>${PGI[k]} ${n}</span></div>`).join("");
   {// ✅ conferência: total = categorias = formas de pagamento; pessoas = categorias
    const tc=cent(tot),porCat=CATS.reduce((s,[k])=>s+Math.round(soma(doCat(k))*100),0)+Math.round(soma(daRua)*100),porPg=PGS.reduce((s,[k])=>s+Math.round(soma(ents.filter(e=>e.pg===k))*100),0);
@@ -378,7 +399,8 @@ async function apagarEntrada(e,motivo){
 /* ===== 🎟️ Modo vendedora da rua e 💬 chat com o dono ===== */
 const normN=x=>(x||"").trim().toLowerCase();
 function meuVend(){if(owner||!pul.length)return null;const id=localStorage.getItem("vend-id");return pul.find(x=>x.id===id)||pul.find(x=>normN(x.nome)===normN(localStorage.getItem("bar-nome")))||null}
-const SIN={acabando:["Acabando pulseiras","⏳"],grupo:["Grupo chegando","👥"],ajuda:["Preciso de ajuda","🚨"],repor:["Pediu reposição de pulseiras","🔁"]};
+const RAP_V=["Tô levando um grupo pra porta","Preciso de troco","Tudo certo por aqui","Me liga"],RAP_D=["Ok, recebido!","Já estou indo","Manda pra porta","Aguarda um pouco"],SOS_M=["Cliente causando problema","Preciso de segurança","Problema com dinheiro","Me sinto em perigo","Outro"];
+const SIN={acabando:["Acabando pulseiras","⏳"],grupo:["Grupo chegando","👥"],ajuda:["Emergência","🚨"],repor:["Pediu reposição de pulseiras","🔁"]};
 const hm=t=>new Date(t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 const IC={plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',chat:'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',user:'<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
   rep:'<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',grp:'<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
@@ -393,27 +415,48 @@ function renderVend(){
   document.body.classList.toggle("vmode",!!v&&!completa);app.hidden=!v||completa;
   // dono: avisos dos vendedores no alto da portaria · vendedora na portaria completa: voltar ao painel
   const sg=owner?chat.filter(m=>m.tipo==="sinal"&&!m.lido).sort((a,b)=>b.t-a.t):[];
-  $("#sinalBox").innerHTML=sg.map(m=>`<div class="sgB ${m.sinal==="ajuda"?"ajuda":""}"><span>${(SIN[m.sinal]||["",""])[1]}</span><b>${escN(m.vnome||"Vendedor")}: ${escN((SIN[m.sinal]||[m.txt])[0])} · ${hm(m.t)}</b>${m.sinal==="repor"&&m.vid?`<button data-sgent="${escN(m.vid)}" data-sgid="${m.id}">➕ Entregar</button>`:""}<button data-va="abrir" data-conv="${escN(m.conv)}">💬</button><button data-sgok="${m.id}">✓</button></div>`).join("")
+  $("#sinalBox").innerHTML=sg.map(m=>`<div class="sgB ${m.sinal==="ajuda"?"ajuda":""}"><span>${(SIN[m.sinal]||["",""])[1]}</span><b>${escN(m.vnome||"Vendedor")}: ${escN((SIN[m.sinal]||[m.txt])[0])}${m.sinal==="ajuda"&&m.txt?" · "+escN(m.txt):""} · ${hm(m.t)}</b>${m.sinal==="repor"&&m.vid?`<button data-sgent="${escN(m.vid)}" data-sgid="${m.id}">➕ Entregar</button>`:""}<button data-va="abrir" data-conv="${escN(m.conv)}">💬</button><button data-sgok="${m.id}">✓</button></div>`).join("")
     +(v&&completa?`<button class="vaCta" data-va="painel" style="margin:0 0 12px;width:100%">🎟️ Voltar ao meu painel de vendas</button>`:"");
   if(!v||completa)return;
   const hoje=rua.filter(x=>x.vid===v.id&&noiteDe(x.t)===noite).sort((a,b)=>b.t-a.t),tot=hoje.reduce((a,x)=>a+(Number(x.valor)||0)*rQ(x),0),din=hoje.filter(x=>x.pg==="dinheiro").reduce((a,x)=>a+(Number(x.valor)||0)*rQ(x),0);
   const sd=pulSaldo(v),ent=+v.ent||0,nl=naoLidas(),on=navigator.onLine!==false&&ruaNuvem,pend=pendL();
-  app.innerHTML=`<div class="vaTop"><div class="vaBar"><div class="vaAv">${escN((v.nome||"?").trim()[0]||"?").toUpperCase()}</div><div><small>Vendas na rua</small><b>${escN(v.nome)}</b></div><span class="vaOn ${on?"":"off"}"><i></i>${on?"Online":"Sem internet"}</span></div></div>
-   <div class="vaHero"><div class="vaLab">Pulseiras na mão</div><div class="vaBig">${sd} <span>de ${ent} recebidas</span></div><div class="vaProg"><i style="width:${ent?Math.max(0,Math.min(100,sd/ent*100)):0}%"></i></div><div class="vaMini"><span>${pulVend(v)} vendidas</span><span>${+v.dev||0} devolvidas</span></div></div>
-   ${!on?`<div style="margin:12px 14px 0;padding:10px 12px;border-radius:14px;background:#fef3c7;color:#92400e;font-size:13.5px;font-weight:600">📴 Sem internet. Pode vender normal: as vendas ficam guardadas neste celular e vão sozinhas para o dono quando o sinal voltar${pend.length?` (${pend.length} aguardando)`:""}.</div>`:""}
-   <button class="vaCta" data-va="nova" ${sd<1?"disabled style=\"opacity:.5\"":""}>${IC.plus}Nova venda</button>
+  const vpg=localStorage.getItem("vend-pg")||"dinheiro",soma_=l=>l.reduce((a,x)=>a+(Number(x.valor)||0)*rQ(x),0),pes=l=>l.reduce((a,x)=>a+rQ(x),0);
+  const tur=hoje.filter(x=>x.cat!=="morador"),mor=hoje.filter(x=>x.cat==="morador"),nP=pes(hoje),cheg=hoje.reduce((a,x)=>a+(x.ok?rQ(x):Math.min(rQ(x),rCheg(x))),0);
+  const porPg=k=>soma_(hoje.filter(x=>x.pg===k));
+  const conv=chat.filter(m=>m.conv===me).sort((a,b)=>a.t-b.t),ult=conv[conv.length-1];
+  const PGL={dinheiro:["Dinheiro",IC.cash],pix:["Pix",IC.pix],cartao:["Cartão",IC.card]};
+  app.innerHTML=`<div class="vaTop"><div class="vaBar"><div class="vaAv">${escN((v.nome||"?").trim()[0]||"?").toUpperCase()}</div><div><small>Vendas na rua · ${new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"})}</small><b>${escN(v.nome)}</b></div><span class="vaOn ${on?"":"off"}"><i></i>${on?"Online":"Sem internet"}</span><button class="vaHdB" data-va="chat" aria-label="Chat">${IC.chat}${nl?`<em>${nl}</em>`:""}</button></div></div>
+   <div class="vaHero"><div class="vaLab">Pulseiras na mão</div><div class="vaBig">${sd} <span>de ${ent} recebidas</span></div><div class="vaProg"><i style="width:${ent?Math.max(0,Math.min(100,sd/ent*100)):0}%"></i></div><div class="vaMini"><span>${pulVend(v)} vendidas</span><span>${+v.dev||0} devolvidas</span></div>${sd>0&&sd<=5?`<div class="vaLow">⚠️ Só ${sd} na mão. Toque em <b>Pedir reposição</b>.</div>`:""}</div>
+   ${!on?`<div class="vaOff">📴 Sem internet. Pode vender normal: as vendas ficam guardadas neste celular e vão sozinhas para o dono quando o sinal voltar${pend.length?` (${pend.length} aguardando)`:""}.</div>`:""}
+   <div class="vaSec"><span class="vaLab">Vender agora</span><span class="vaPgR">${["dinheiro","pix","cartao"].map(k=>`<button data-vpgd="${k}" class="${vpg===k?"on":""}">${PGL[k][1]}${PGL[k][0]}</button>`).join("")}</span></div>
+   <div class="vaQk"><button data-vquick="turista" ${sd<1?"disabled":""}><small>+1</small><b>Turista</b><span>${brl(preco("turista")||0)}</span></button><button data-vquick="morador" ${sd<1?"disabled":""}><small>+1</small><b>Morador</b><span>${brl(preco("morador")||0)}</span></button></div>
+   <button class="vaCta2" data-va="nova" ${sd<1?"disabled":""}>${IC.grp}Venda de grupo ou com nome</button>
    ${sd<1?`<p class="sub" style="text-align:center;margin:8px 14px 0">Sem pulseira na mão. Toque em <b>Pedir reposição</b>.</p>`:""}
-   <div class="vaGrid"><div class="vaSt"><div class="vaLab">Vendido hoje</div><b>${brl(tot)}</b></div><div class="vaSt"><div class="vaLab">Dinheiro a entregar</div><b>${brl(din)}</b></div></div>
-   <div class="vaQa"><button data-sinal="acabando">${IC.rep}Acabando pulseiras</button><button data-sinal="grupo">${IC.grp}Grupo chegando</button><button data-sinal="ajuda" class="r">${IC.warn}Preciso de ajuda</button></div>
-   <div class="vaSec"><span class="vaLab">Vendas de hoje (${hoje.reduce((a,x)=>a+rQ(x),0)})</span></div>
-   ${hoje.map(x=>`<div class="vaIt"><div class="vaIc">${rQ(x)>1?IC.grp:IC.user}</div><div class="tx"><b>${escN(x.nome)}${rQ(x)>1?" · "+rQ(x)+" pessoas":""}</b><small>${x.cat==="morador"?"Morador":"Turista"} · ${({dinheiro:"Dinheiro",pix:"Pix",cartao:"Cartão"})[x.pg]||""} · ${hm(x.t)}</small></div><div class="vl">${brl((Number(x.valor)||0)*rQ(x))}<br><span class="vaTag ${x.ok?"ok":"wt"}">${pend.includes(x.id)?"⏳ Aguardando internet":x.ok?"Entrou"+(x.okt?" "+hm(x.okt):""):"Aguardando chegada"}</span></div></div>`).join("")||`<p class="sub" style="margin:4px 18px">Nenhuma venda hoje ainda.</p>`}
-   <div class="vaFoot"><button class="vaGh" data-sinal="repor">${IC.rep}Pedir reposição</button>${localStorage.getItem("vend-so")==="1"?"":`<button class="vaGh" data-va="completa">${IC.menu}Portaria completa</button>`}</div>
+   <button class="vaSos" data-va="sos"><span class="vaSosI">🚨</span><span><b>Emergência</b><small>Avisa o dono na hora</small></span></button>
+   <div class="vaCard"><div class="vaCardH"><span class="vaLab">Minha noite</span><b>${brl(soma_(hoje))}</b></div>
+     <div class="vaRes"><div><b>${pes(tur)}</b><span>Turista · ${brl(soma_(tur))}</span></div><div><b>${pes(mor)}</b><span>Morador · ${brl(soma_(mor))}</span></div><div><b>${nP}</b><span>Pessoas vendidas</span></div><div><b>${cheg}<small>/${nP}</small></b><span>Já entraram</span></div></div>
+     <div class="vaPgT">${["dinheiro","pix","cartao"].map(k=>`<div>${PGL[k][1]}<b>${brl(porPg(k))}</b><span>${PGL[k][0]}</span></div>`).join("")}</div>
+     <div class="vaEnt"><span>💵 Dinheiro a entregar ao dono</span><b>${brl(din)}</b></div></div>
+   <div class="vaCard vaChat"><div class="vaCardH"><span class="vaLab">Chat com o dono</span>${nl?`<em class="vaBadge">${nl} nova${nl>1?"s":""}</em>`:""}</div>
+     <button class="vaUlt" data-va="chat">${ult?`<span class="vaUltT">${ult.tipo==="sinal"?"⚠️ "+escN((SIN[ult.sinal]||[ult.txt])[0]):escN(ult.txt)}</span><small>${ult.quem==="dono"?"Dono":"Você"} · ${hm(ult.t)}</small>`:`<span class="vaUltT">Nenhuma mensagem ainda</span><small>Toque para abrir o chat</small>`}</button>
+     <div class="vaChips">${RAP_V.map(t=>`<button data-rap="${escN(t)}">${escN(t)}</button>`).join("")}</div></div>
+   <div class="vaSec"><span class="vaLab">Avisos rápidos</span></div>
+   <div class="vaQa"><button data-sinal="acabando">${IC.rep}Acabando pulseiras</button><button data-sinal="grupo">${IC.grp}Grupo chegando</button><button data-sinal="repor">${IC.plus}Pedir reposição</button></div>
+   <div class="vaSec"><span class="vaLab">Vendas de hoje (${nP})</span></div>
+   ${hoje.map(x=>`<div class="vaIt"><div class="vaIc ${x.ok?"ok":""}">${rQ(x)>1?IC.grp:IC.user}</div><div class="tx"><b>${escN(x.nome)}${rQ(x)>1?" · "+rQ(x)+" pessoas":""}</b><small>${x.cat==="morador"?"Morador":"Turista"} · ${({dinheiro:"Dinheiro",pix:"Pix",cartao:"Cartão"})[x.pg]||""} · ${hm(x.t)}</small></div><div class="vl">${brl((Number(x.valor)||0)*rQ(x))}<br><span class="vaTag ${x.ok?"ok":"wt"}">${pend.includes(x.id)?"⏳ Aguardando internet":x.ok?"Entrou"+(x.okt?" "+hm(x.okt):""):rQ(x)>1&&rCheg(x)?"Chegaram "+rCheg(x)+"/"+rQ(x):"Aguardando chegada"}</span></div></div>`).join("")||`<p class="sub" style="margin:4px 18px">Nenhuma venda hoje ainda. Toque em <b>+1 Turista</b> ou <b>+1 Morador</b>.</p>`}
+   ${localStorage.getItem("vend-so")==="1"?"":`<div class="vaFoot"><button class="vaGh" data-va="completa">${IC.menu}Portaria completa</button></div>`}
    <button class="vaFab" data-va="chat" aria-label="Chat com o dono">${IC.chat}${nl?`<em>${nl}</em>`:""}</button>`;
 }
+function renderSos(){const sh=$("#eSheet");if(!sos){sh.hidden=true;return}sh.hidden=false;
+  sh.innerHTML=`<div class="shHd" style="background:#7f1d1d;color:#fff;border:0"><button class="shX" data-va="sosx" aria-label="Fechar">${IC.x}</button><b>🚨 Emergência</b></div><div class="shBd" style="text-align:center">
+   ${sos.env?`<div class="sosOk">✅</div><h2 style="margin:6px 0">O dono foi avisado</h2><p class="sub">Às ${hm(sos.env)}. O aviso aparece em vermelho no celular dele, com som.</p><p class="sub">Fique num lugar seguro e com gente por perto.</p>`
+     :`<p class="sub" style="margin:14px 0 6px">O que está acontecendo? (opcional)</p><div class="sosM">${SOS_M.map(t=>`<button data-sosm="${escN(t)}" class="${sos.m===t?"on":""}">${escN(t)}</button>`).join("")}</div>
+     <button class="sosBig" data-va="sosenv"><b>AVISAR O DONO AGORA</b><small>um toque</small></button>`}
+   <a class="sos190" href="tel:190">📞 Perigo de verdade? Ligar 190 (Polícia)</a></div>`}
 function renderVenda(){const sh=$("#vSheet");if(!vs){sh.hidden=true;return}const v=meuVend();if(!v){vs=null;sh.hidden=true;return}
   const tot=(Number(vs.valor)||0)*vs.qtd,sd=pulSaldo(v);sh.hidden=false;
   sh.innerHTML=`<div class="shHd"><button class="shX" data-va="fecha" aria-label="Fechar">${IC.x}</button><b>Nova venda</b></div><div class="shBd">
-   <div class="vFld"><label for="vNome">Nome do cliente ou do grupo</label><input class="vInp" id="vNome" maxlength="30" autocomplete="off" autocapitalize="words" value="${escN(vs.nome)}" placeholder="Ex.: João ou Grupo Argentina"></div>
+   <div class="vFld"><label for="vNome">Nome do cliente ou do grupo <small style="font-weight:500">(opcional)</small></label><input class="vInp" id="vNome" maxlength="30" autocomplete="off" autocapitalize="words" value="${escN(vs.nome)}" placeholder="Opcional: João ou Grupo Argentina"></div>
    <div class="vFld"><label>Tipo de entrada</label><div class="vSeg"><button data-vcat="turista" class="${vs.cat==="turista"?"on":""}">Turista</button><button data-vcat="morador" class="${vs.cat==="morador"?"on":""}">Morador</button></div></div>
    <div class="vFld"><label>Quantas pessoas</label><div class="vStp"><button data-vq="-1" aria-label="Menos">−</button><b>${vs.qtd}</b><button data-vq="1" aria-label="Mais">+</button></div></div>
    <div class="vFld"><label>Pagamento</label><div class="vPay"><button data-vpg="dinheiro" class="${vs.pg==="dinheiro"?"on":""}">${IC.cash}Dinheiro</button><button data-vpg="pix" class="${vs.pg==="pix"?"on":""}">${IC.pix}Pix</button><button data-vpg="cartao" class="${vs.pg==="cartao"?"on":""}">${IC.card}Cartão</button></div></div>
@@ -432,12 +475,18 @@ function renderChat(){const sh=$("#cSheet");if(chatConv===null){sh.hidden=true;r
   const conv=owner?chatConv:me,ms=chat.filter(m=>m.conv===conv).sort((a,b)=>a.t-b.t),nome=owner?((ms.find(m=>m.quem==="vend")||ms[0]||{}).vnome||"Vendedor"):"Bar · Dono";
   const ant=sh.querySelector("#chTxt"),txt=ant?ant.value:"";
   sh.innerHTML=`<div class="shHd"><button class="shX" data-va="${owner?"listachat":"fechachat"}" aria-label="Voltar">${IC.back}</button><div class="vaAv" style="width:40px;height:40px;background:#3b1d6e;color:#fff">${escN(nome[0]||"?").toUpperCase()}</div><div><b>${escN(nome)}</b><small>${navigator.onLine!==false?"● Online":""}</small></div></div>
-   <div class="chBd" id="chBd">${ms.map(m=>m.tipo==="sinal"?`<div class="chS ${m.sinal==="ajuda"?"ajuda":""}">${(SIN[m.sinal]||["","⚠️"])[1]} ${escN(m.vnome||"")} sinalizou: ${escN((SIN[m.sinal]||[m.txt])[0])}${m.sinal!=="repor"||!m.txt?"":" · "+escN(m.txt)} · ${hm(m.t)}</div>`:`<div class="chM ${(m.quem==="dono")===owner?"eu":"ou"}">${escN(m.txt)}<small>${hm(m.t)}</small></div>`).join("")||`<p class="sub" style="text-align:center;margin-top:20px">Mande uma mensagem${owner?"":" para o dono"}.</p>`}</div>
+   <div class="chBd" id="chBd">${ms.map(m=>m.tipo==="sinal"?`<div class="chS ${m.sinal==="ajuda"?"ajuda":""}">${(SIN[m.sinal]||["","⚠️"])[1]} ${escN(m.vnome||"")} sinalizou: ${escN((SIN[m.sinal]||[m.txt])[0])}${m.txt&&(m.sinal==="ajuda"||m.sinal==="repor")?" · "+escN(m.txt):""} · ${hm(m.t)}</div>`:`<div class="chM ${(m.quem==="dono")===owner?"eu":"ou"}">${escN(m.txt)}<small>${hm(m.t)}</small></div>`).join("")||`<p class="sub" style="text-align:center;margin-top:20px">Mande uma mensagem${owner?"":" para o dono"}.</p>`}</div>
+   <div class="chQ">${(owner?RAP_D:RAP_V).map(t=>`<button data-rap="${escN(t)}">${escN(t)}</button>`).join("")}</div>
    <div class="chIn"><input id="chTxt" maxlength="500" placeholder="Mensagem…" autocomplete="off" enterkeyhint="send"><button data-va="envia" aria-label="Enviar">${IC.send}</button></div>`;
   $("#chTxt").value=txt;const bd=$("#chBd");bd.scrollTop=bd.scrollHeight;
   // marca como lidas as mensagens do outro lado
   if(db&&!document.hidden)ms.filter(m=>!m.lido&&m.quem===(owner?"vend":"dono")).forEach(m=>{m.lido=true;db.collection("chat").doc(m.id).update({lido:true}).catch(()=>{})});
 }
+// toca e vibra quando chega emergência (dono) ou mensagem nova do outro lado
+let vistos=null;function bip(n,f){try{const C=new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=C.createOscillator(),g=C.createGain();o.frequency.value=f;o.connect(g);g.connect(C.destination);g.gain.setValueAtTime(.25,C.currentTime+i*.35);g.gain.exponentialRampToValueAtTime(.001,C.currentTime+i*.35+.3);o.start(C.currentTime+i*.35);o.stop(C.currentTime+i*.35+.3)}}catch(e){}}
+function alerta(){const ids=new Set(chat.map(m=>m.id));if(!vistos){vistos=ids;return}
+  const novos=chat.filter(m=>!vistos.has(m.id)&&!m.lido&&m.quem===(owner?"vend":"dono"));vistos=ids;if(!novos.length)return;
+  const sosN=novos.some(m=>m.sinal==="ajuda");if(sosN){bip(4,880);try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}}else{bip(1,660);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}}
 async function chatEnviar(o){if(!db)return false;const v=meuVend();const d={conv:owner?o.conv:me,de:me,quem:owner?"dono":"vend",tipo:o.tipo||"msg",txt:(o.txt||"").slice(0,500),t:Date.now(),lido:false};
   if(owner){d.vnome=o.vnome||""}else{if(!me)return false;d.vnome=v?v.nome:(localStorage.getItem("bar-nome")||"").trim().slice(0,30);if(v)d.vid=v.id}if(o.sinal)d.sinal=o.sinal;
   try{const pr=db.collection("chat").add(d);pr.catch(()=>{});if(await espera(pr)==="fila")$("#status").textContent="⏳ Sem internet: a mensagem vai sozinha quando a internet voltar.";return true}catch(e){$("#status").textContent=/permission/i.test((e&&(e.code||e.message))||"")?"O chat ainda não foi liberado: o dono precisa colar as regras novas do Firebase.":"Sem internet: a mensagem não foi.";return false}}
@@ -449,13 +498,20 @@ async function vendClick(t){
   if(t.dataset.sgent){const m=chat.find(x=>x.id===t.dataset.sgid);if(m){m.lido=true;db.collection("chat").doc(m.id).update({lido:true}).catch(()=>{})}pulAbre="ent|"+t.dataset.sgent;render();setTimeout(()=>{const b=$("#pulBox");if(b)b.scrollIntoView({behavior:"smooth",block:"center"});const i=$("#pulQtd");if(i)i.focus()},60);return true}
   if(t.dataset.pixc){pixConta=t.dataset.pixc;if(vs){vs.nome=$("#vNome").value;vs.valor=cent($("#vVal").value)/100;renderVenda()}ruaPixDesenhar();return true}
   if(t.dataset.pixcopia){const x=t.dataset.pixcopia;try{await navigator.clipboard.writeText(x);t.textContent="✅ Copiado"}catch(e){prompt("Copie o Pix:",x)}return true}
+  if(t.dataset.vpgd){localStorage.setItem("vend-pg",t.dataset.vpgd);render();return true}
+  if(t.dataset.vquick){const k=t.dataset.vquick;vs={nome:"",cat:k,qtd:1,pg:localStorage.getItem("vend-pg")||"dinheiro",valor:preco(k)||0};renderVenda();if(vs.pg==="pix")setTimeout(()=>{const q=document.querySelector("#vSheet .pixQr");if(q)q.scrollIntoView({block:"center"})},80);return true}
+  if(t.dataset.rap){const x=t.dataset.rap;t.disabled=true;const ok=await chatEnviar({txt:x,conv:owner?chatConv:me,vnome:owner?((chat.find(m=>m.conv===chatConv&&m.quem==="vend")||{}).vnome||""):""});t.disabled=false;if(ok&&!owner&&chatConv===null)$("#status").textContent="✅ Mensagem enviada: "+x;render();return true}
+  if(t.dataset.sosm){sos.m=sos.m===t.dataset.sosm?"":t.dataset.sosm;renderSos();return true}
   if(t.dataset.vcat){vs.nome=$("#vNome").value;vs.cat=t.dataset.vcat;const pr=preco(vs.cat);if(pr)vs.valor=pr;renderVenda();return true}
   if(t.dataset.vq){vs.nome=$("#vNome").value;vs.valor=cent($("#vVal").value)/100;vs.qtd=Math.max(1,Math.min(50,vs.qtd+(+t.dataset.vq)));renderVenda();return true}
   if(t.dataset.vpg){vs.nome=$("#vNome").value;vs.valor=cent($("#vVal").value)/100;vs.pg=t.dataset.vpg;renderVenda();if(vs.pg==="pix")setTimeout(()=>{const q=document.querySelector("#vSheet .pixQr")||document.querySelector("#vSheet [data-pixc]");if(q)q.scrollIntoView({behavior:"smooth",block:"center"})},80);return true}
   if(!va)return false;
-  if(va==="nova"){vs={nome:"",cat:"turista",qtd:1,pg:"dinheiro",valor:preco("turista")||0};renderVenda();setTimeout(()=>{const i=$("#vNome");if(i)i.focus()},60);return true}
+  if(va==="sos"){sos={m:"",env:0};renderSos();return true}
+  if(va==="sosx"){sos=null;renderSos();return true}
+  if(va==="sosenv"){t.disabled=true;const ok=await chatEnviar({tipo:"sinal",sinal:"ajuda",txt:sos.m||""});t.disabled=false;if(ok){sos.env=Date.now();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}renderSos();render();return true}
+  if(va==="nova"){vs={nome:"",cat:"turista",qtd:1,pg:localStorage.getItem("vend-pg")||"dinheiro",valor:preco("turista")||0};renderVenda();setTimeout(()=>{const i=$("#vNome");if(i)i.focus()},60);return true}
   if(va==="fecha"){vs=null;renderVenda();return true}
-  if(va==="confirma"){const v=meuVend();if(!v)return true;vs.nome=$("#vNome").value;vs.valor=cent($("#vVal").value)/100;t.disabled=true;
+  if(va==="confirma"){const v=meuVend();if(!v)return true;vs.nome=$("#vNome").value.trim()||((vs.cat==="morador"?"Morador":"Turista")+(vs.qtd>1?" (grupo)":"")+" "+hm(Date.now()));vs.valor=cent($("#vVal").value)/100;t.disabled=true;
     const ok=await salvarRua({nome:vs.nome,valor:vs.valor,cat:vs.cat,pg:vs.pg,vid:v.id,qtd:vs.qtd},m=>{$("#vMsg").textContent=m});t.disabled=false;if(ok){vs=null;renderVenda();render()}return true}
   if(va==="completa"){localStorage.setItem("vend-completa","1");render();scrollTo(0,0);return true}
   if(va==="painel"){localStorage.setItem("vend-completa","0");render();scrollTo(0,0);return true}
@@ -750,7 +806,7 @@ document.addEventListener("click",async ev=>{
     if(unsubPul)unsubPul();unsubPul=db.doc("config/pulseiras").onSnapshot(s=>{pul=(s.exists&&Array.isArray(s.data().vend))?s.data().vend:[];render()},e=>{});
     if(unsubPix)unsubPix();unsubPix=db.docDe?db.docDe("cardapio","config/pagamento").onSnapshot(s=>{pixContas=((s.exists&&s.data().contas)||[]).filter(c=>c&&String(c.chave||"").trim());if(vs)renderVenda();ruaPixDesenhar()},e=>{}):null;
     if(unsubChat)unsubChat();const cq=owner?db.collection("chat"):db.collection("chat").where("conv","==",me||"-");
-    unsubChat=cq.onSnapshot(s=>{chat=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>Date.now()-(m.t||0)<7*864e5);render();if(chatConv!==null)renderChat()},e=>{});
+    unsubChat=cq.onSnapshot(s=>{chat=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>Date.now()-(m.t||0)<7*864e5);alerta();render();if(chatConv!==null)renderChat()},e=>{});
     if(unsubCla)unsubCla();unsubCla=db.doc("config/cla").onSnapshot(s=>{cla=(s.exists&&Array.isArray(s.data().nomes))?s.data().nomes:[];render()},e=>{});
     // 👥 chave do dono: equipe vê a portaria toda
     unsubAc=db.doc("config/acesso").onSnapshot(s=>{const t=!!(s.exists&&s.data().tudo);if(t!==tudo){tudo=t;tudoNegado=false;if(!owner){ents=[];saidas=[];sub()}render()}},e=>{});

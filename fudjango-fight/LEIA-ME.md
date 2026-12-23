@@ -10,6 +10,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Branch fudjango-bonecos (revisão dos bonecos, ainda não está na main)
+- Parado natural: ninguém fica mais com a guarda levantada mais alta que o desenho, pulando no lugar ou gingando; só a respiração. A guarda e os golpes saem quando o jogador manda.
+- Kelvin: parado com os braços soltos ao lado do corpo (antes mão na cintura) e sem balançar de um lado para o outro (de 8 cm para menos de 1 cm). Mesmo braço solto para Léo, Jacaré, Carneiro e Raposa.
+- Queda: o corpo deitado gira até ficar reto no chão, braços e pernas na linha do tronco, quique curto (9 cm em vez de 24 cm) e nada fica flutuando (antes até 12 cm acima do chão).
+- Rostos e artes não mudaram. Arquivo mudado: scripts/fighter_model.gd. Testes novos: tools/testes/_bonecos_mede.tscn (mede balanço e queda) e _bonecos_ver.tscn (gera as imagens).
+
 ## Versão 5.9.15 — Transformações com corpo e golpes próprios
 
 - **Rato Poderoso (Gaston)**: corpo próprio na transformação (assets/sprites/gaston_rato.png, feito por tools/gaston_rato.py a partir do desenho aprovado): tronco largo, pelo cinza e cauda. Rosto, máscara, camiseta e capa iguais; o desenho normal do Gaston não mudou. Mordida, Investida, Rabada e Chicote de Cauda têm animação própria (KIT.tr.anim) e o impacto sai da boca e da cauda ("limb": "head" / "cauda"). Ao se transformar, os braços ficam baixos.

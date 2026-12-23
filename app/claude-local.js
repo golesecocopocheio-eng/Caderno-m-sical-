@@ -741,7 +741,7 @@
       onSnapshot: (...a) => ref.onSnapshot(...a),
       // Acrescenta um item numa lista (arrayUnion): sem internet fica guardado e sobe depois, sem apagar o que outros gravaram.
       anexar: (campo, item, extra) => {
-        const F = (window.parent !== window ? window.parent : window).firebase.firestore.FieldValue;
+        let W = window; try { if (pai && window.parent.firebase) W = window.parent; } catch (e) {} const F = W.firebase.firestore.FieldValue;
         const v = copiar(Object.assign({}, extra || {})); v[campo] = F.arrayUnion(copiar(item));
         return ref.set(v, { merge: true }).then((r) => { depois(ref, 'update'); return r; });
       },

@@ -3,7 +3,7 @@
 <h2>Atualizar regras do Bar Conect</h2><ol><li>Toque em <b>1. COPIAR REGRAS</b>.</li><li>Toque em <b>2. ABRIR FIREBASE</b>.</li><li>Apague tudo que está lá, cole e toque em <b>Publicar</b>.</li></ol>
 <button id="c">1. COPIAR REGRAS</button><div id="ok"></div>
 <a class="b" href="https://console.firebase.google.com/project/bar-conect/firestore/rules" target="_blank">2. ABRIR FIREBASE</a>
-<textarea id="t" readonly>rules_version = &#x27;2&#x27;;
+<textarea id="t" readonly>rules_version = '2';
 // Regras do Firestore para o aplicativo do bar.
 // Cole este texto no Console do Firebase: Firestore Database → Regras → Publicar.
 //
@@ -31,11 +31,11 @@ service cloud.firestore {
         get(/databases/$(database)/documents/bares/$(codigo)).data.dono == eu()
         || exists(/databases/$(database)/documents/bares/$(codigo)/donos/$(eu()))
         || (exists(/databases/$(database)/documents/bares/$(codigo)/acesso/donos)
-            &amp;&amp; eu() in get(/databases/$(database)/documents/bares/$(codigo)/acesso/donos).data.get(&#x27;uids&#x27;, []))
+            &amp;&amp; eu() in get(/databases/$(database)/documents/bares/$(codigo)/acesso/donos).data.get('uids', []))
       );
     }
     // 👥 Equipe. Função da pessoa neste bar: bares/{codigo}/funcoes/{uid}
-    //   { f: &#x27;gerente&#x27; | &#x27;caixa&#x27; | &#x27;estoque&#x27; | &#x27;portaria&#x27;, fixo: bool, turno: número }
+    //   { f: 'gerente' | 'caixa' | 'estoque' | 'portaria', fixo: bool, turno: número }
     // Acesso TEMPORÁRIO vale só no expediente em que foi liberado: o 🔒 Trancar o dia aumenta o
     // número do expediente (equipe_turno/atual.n) e, na mesma hora, o servidor deixa de aceitar
     // quem é temporário. FIXO continua até o dono revogar.
@@ -45,35 +45,35 @@ service cloud.firestore {
         ? get(/databases/$(database)/documents/bares/$(codigo)/equipe_turno/atual).data.n : 0;
     }
     function ativo(codigo) {
-      return exists(fun(codigo)) &amp;&amp; (get(fun(codigo)).data.get(&#x27;fixo&#x27;, false) == true
-        || get(fun(codigo)).data.get(&#x27;turno&#x27;, 0) == turnoN(codigo));
+      return exists(fun(codigo)) &amp;&amp; (get(fun(codigo)).data.get('fixo', false) == true
+        || get(fun(codigo)).data.get('turno', 0) == turnoN(codigo));
     }
     function tem(codigo, lista) { return logado() &amp;&amp; ativo(codigo) &amp;&amp; get(fun(codigo)).data.f in lista; }
     // Dono ou gerente: mexe em tudo do bar (só o dono troca os PINs e libera pessoas)
-    function chefe(codigo) { return dono(codigo) || tem(codigo, [&#x27;gerente&#x27;]); }
+    function chefe(codigo) { return dono(codigo) || tem(codigo, ['gerente']); }
     // Qualquer pessoa liberada pelo dono (com função)
-    function membro(codigo) { return dono(codigo) || tem(codigo, [&#x27;gerente&#x27;, &#x27;caixa&#x27;, &#x27;estoque&#x27;, &#x27;portaria&#x27;]); }
-    function funcaoOk(f) { return f in [&#x27;gerente&#x27;, &#x27;caixa&#x27;, &#x27;estoque&#x27;, &#x27;portaria&#x27;]; }
+    function membro(codigo) { return dono(codigo) || tem(codigo, ['gerente', 'caixa', 'estoque', 'portaria']); }
+    function funcaoOk(f) { return f in ['gerente', 'caixa', 'estoque', 'portaria']; }
     // Convite (bares/{codigo}/convites/{token}): o token aleatório é o segredo do link/QR Code.
     // 🔢 PIN do dono: palpite registrado e espera entre tentativas (n = tentativas já feitas)
     function pinTent(codigo, uid) { return /databases/$(database)/documents/bares/$(codigo)/pin_tent/$(uid); }
     function pinEspera(n) { return n &lt; 5 ? 2000 : (n &lt; 10 ? 60000 : 1800000); }
     function convite(codigo, token) { return /databases/$(database)/documents/bares/$(codigo)/convites/$(token); }
-    function porteiro(codigo) { return tem(codigo, [&#x27;portaria&#x27;]); }
+    function porteiro(codigo) { return tem(codigo, ['portaria']); }
     function meuNovo() { return logado() &amp;&amp; request.resource.data.u == eu(); }
     function meu() { return logado() &amp;&amp; resource.data.u == eu(); }
-    // dono ligou &quot;👥 Equipe vê a portaria toda&quot;: todo mundo do bar lê as entradas e saídas da noite
+    // dono ligou "👥 Equipe vê a portaria toda": todo mundo do bar lê as entradas e saídas da noite
     function equipeTudo(codigo) {
       return logado()
         &amp;&amp; exists(/databases/$(database)/documents/bares/$(codigo)/portaria_config/acesso)
-        &amp;&amp; get(/databases/$(database)/documents/bares/$(codigo)/portaria_config/acesso).data.get(&#x27;tudo&#x27;, false) == true;
+        &amp;&amp; get(/databases/$(database)/documents/bares/$(codigo)/portaria_config/acesso).data.get('tudo', false) == true;
     }
 
     match /bares/{codigo} {
       // Quem sabe o código lê quem é o dono; o documento é criado uma vez e nunca alterado.
       allow get: if logado();
       // Bar novo: só o dono do aplicativo cria. Quem cria precisa já ser dono de outro bar
-      // (campo &quot;de&quot;), e o bar novo nasce com ele como dono.
+      // (campo "de"), e o bar novo nasce com ele como dono.
       allow create: if logado() &amp;&amp; request.resource.data.dono == eu()
         &amp;&amp; request.resource.data.de is string &amp;&amp; request.resource.data.de != codigo
         &amp;&amp; dono(request.resource.data.de);
@@ -110,12 +110,12 @@ service cloud.firestore {
       match /pin_trava/{doc} {
         allow get: if logado();
         allow read, write: if dono(codigo);
-        allow create: if logado() &amp;&amp; doc == &#x27;atual&#x27;
-          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;t&#x27;, &#x27;n&#x27;])
+        allow create: if logado() &amp;&amp; doc == 'atual'
+          &amp;&amp; request.resource.data.keys().hasOnly(['t', 'n'])
           &amp;&amp; request.resource.data.t == request.time &amp;&amp; request.resource.data.n == 1
           &amp;&amp; getAfter(pinTent(codigo, eu())).data.t == request.time;
-        allow update: if logado() &amp;&amp; doc == &#x27;atual&#x27;
-          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;t&#x27;, &#x27;n&#x27;])
+        allow update: if logado() &amp;&amp; doc == 'atual'
+          &amp;&amp; request.resource.data.keys().hasOnly(['t', 'n'])
           &amp;&amp; request.resource.data.t == request.time
           &amp;&amp; ((request.resource.data.n == 0 &amp;&amp; existsAfter(/databases/$(database)/documents/bares/$(codigo)/donos/$(eu())))
             || (request.time.toMillis() &gt;= resource.data.t.toMillis() + pinEspera(resource.data.n)
@@ -127,7 +127,7 @@ service cloud.firestore {
         allow get: if logado() &amp;&amp; uid == eu();
         allow read, delete: if dono(codigo);
         allow create, update: if logado() &amp;&amp; uid == eu()
-          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;pin&#x27;, &#x27;t&#x27;])
+          &amp;&amp; request.resource.data.keys().hasOnly(['pin', 't'])
           &amp;&amp; request.resource.data.pin is string &amp;&amp; request.resource.data.pin.size() == 64
           &amp;&amp; request.resource.data.t == request.time
           &amp;&amp; getAfter(/databases/$(database)/documents/bares/$(codigo)/pin_trava/atual).data.t == request.time;
@@ -141,16 +141,16 @@ service cloud.firestore {
         allow list, delete: if dono(codigo);
         allow create: if dono(codigo) &amp;&amp; token.size() &gt;= 20
           &amp;&amp; funcaoOk(request.resource.data.f)
-          &amp;&amp; request.resource.data.tipo in [&#x27;temp&#x27;, &#x27;fixo&#x27;]
+          &amp;&amp; request.resource.data.tipo in ['temp', 'fixo']
           &amp;&amp; request.resource.data.expira is int
-          &amp;&amp; request.resource.data.get(&#x27;reservado&#x27;, &#x27;&#x27;) == &#x27;&#x27;
+          &amp;&amp; request.resource.data.get('reservado', '') == ''
           &amp;&amp; request.resource.data.turno == turnoN(codigo);
         allow update: if dono(codigo)
           || (logado()
-            &amp;&amp; resource.data.get(&#x27;reservado&#x27;, &#x27;&#x27;) == &#x27;&#x27;
+            &amp;&amp; resource.data.get('reservado', '') == ''
             &amp;&amp; request.time.toMillis() &lt; resource.data.expira
-            &amp;&amp; (resource.data.tipo == &#x27;fixo&#x27; || resource.data.turno == turnoN(codigo))
-            &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([&#x27;reservado&#x27;, &#x27;rt&#x27;])
+            &amp;&amp; (resource.data.tipo == 'fixo' || resource.data.turno == turnoN(codigo))
+            &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reservado', 'rt'])
             &amp;&amp; request.resource.data.reservado == eu());
       }
 
@@ -159,13 +159,13 @@ service cloud.firestore {
       match /pedidos/{uid} {
         allow get: if logado() &amp;&amp; uid == eu();
         allow create, update: if logado() &amp;&amp; uid == eu() &amp;&amp; (
-          request.resource.data.get(&#x27;convite&#x27;, &#x27;&#x27;) == &#x27;&#x27;
-          || (getAfter(convite(codigo, request.resource.data.convite)).data.get(&#x27;reservado&#x27;, &#x27;&#x27;) == eu()
+          request.resource.data.get('convite', '') == ''
+          || (getAfter(convite(codigo, request.resource.data.convite)).data.get('reservado', '') == eu()
             &amp;&amp; request.resource.data.f == getAfter(convite(codigo, request.resource.data.convite)).data.f));
         allow read, delete: if chefe(codigo);
         allow delete: if logado() &amp;&amp; uid == eu();
       }
-      // Funções: só o dono dá (ou o próprio convite, se o dono o fez &quot;entrada automática&quot;).
+      // Funções: só o dono dá (ou o próprio convite, se o dono o fez "entrada automática").
       // Temporário nasce no expediente atual. No fechamento o dono (ou o gerente) tira todo mundo.
       match /funcoes/{uid} {
         allow get: if logado() &amp;&amp; uid == eu();
@@ -173,19 +173,19 @@ service cloud.firestore {
         allow delete: if logado() &amp;&amp; uid == eu();
         allow create, update: if dono(codigo)
           &amp;&amp; funcaoOk(request.resource.data.f)
-          &amp;&amp; (request.resource.data.get(&#x27;fixo&#x27;, false) == true || request.resource.data.get(&#x27;turno&#x27;, 0) == turnoN(codigo));
+          &amp;&amp; (request.resource.data.get('fixo', false) == true || request.resource.data.get('turno', 0) == turnoN(codigo));
         allow create: if logado() &amp;&amp; uid == eu()
-          &amp;&amp; getAfter(convite(codigo, request.resource.data.convite)).data.get(&#x27;auto&#x27;, false) == true
+          &amp;&amp; getAfter(convite(codigo, request.resource.data.convite)).data.get('auto', false) == true
           &amp;&amp; getAfter(convite(codigo, request.resource.data.convite)).data.reservado == eu()
           &amp;&amp; request.time.toMillis() &lt; getAfter(convite(codigo, request.resource.data.convite)).data.expira
           &amp;&amp; request.resource.data.f == getAfter(convite(codigo, request.resource.data.convite)).data.f
-          &amp;&amp; request.resource.data.get(&#x27;fixo&#x27;, false) == (getAfter(convite(codigo, request.resource.data.convite)).data.tipo == &#x27;fixo&#x27;)
-          &amp;&amp; (request.resource.data.get(&#x27;fixo&#x27;, false) == true || request.resource.data.get(&#x27;turno&#x27;, 0) == turnoN(codigo));
+          &amp;&amp; request.resource.data.get('fixo', false) == (getAfter(convite(codigo, request.resource.data.convite)).data.tipo == 'fixo')
+          &amp;&amp; (request.resource.data.get('fixo', false) == true || request.resource.data.get('turno', 0) == turnoN(codigo));
       }
       // Número do expediente: o 🔒 Trancar o dia aumenta e todo acesso temporário acaba no servidor.
       match /equipe_turno/{doc} {
         allow read: if logado();
-        allow create, update: if chefe(codigo) &amp;&amp; doc == &#x27;atual&#x27; &amp;&amp; request.resource.data.n is int
+        allow create, update: if chefe(codigo) &amp;&amp; doc == 'atual' &amp;&amp; request.resource.data.n is int
           &amp;&amp; request.resource.data.n &gt; (resource == null ? 0 : resource.data.n);
       }
       // Histórico de acessos (pedidos, liberações, revogações, fechamentos): cada um registra o
@@ -208,44 +208,63 @@ service cloud.firestore {
         allow write: if chefe(codigo);
         // 🛣️ Vendas na rua: a equipe da Portaria só ACRESCENTA a própria venda no fim da lista.
         // Não apaga nem muda as vendas que já estão lá; a baixa da pulseira fica para o dono (pb == false).
-        allow create: if doc == &#x27;rua&#x27; &amp;&amp; porteiro(codigo)
-          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;vendas&#x27;, &#x27;t&#x27;])
+        allow create: if doc == 'rua' &amp;&amp; porteiro(codigo)
+          &amp;&amp; request.resource.data.keys().hasOnly(['vendas', 't'])
           &amp;&amp; request.resource.data.vendas.size() == 1
           &amp;&amp; ruaVendaOk(request.resource.data.vendas[0]);
-        allow update: if doc == &#x27;rua&#x27; &amp;&amp; porteiro(codigo)
-          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;vendas&#x27;, &#x27;t&#x27;])
+        allow update: if doc == 'rua' &amp;&amp; porteiro(codigo)
+          &amp;&amp; request.resource.data.keys().hasOnly(['vendas', 't'])
           &amp;&amp; request.resource.data.vendas.size() == resource.data.vendas.size() + 1
           &amp;&amp; request.resource.data.vendas[0:resource.data.vendas.size()] == resource.data.vendas
           &amp;&amp; ruaVendaOk(request.resource.data.vendas[resource.data.vendas.size()]);
+        // 📝 Nome na lista: a equipe da Portaria só ACRESCENTA um nome por vez no fim da lista.
+        // Tirar ou mudar nomes continua só com o dono e o gerente.
+        allow create: if doc == 'lista' &amp;&amp; porteiro(codigo)
+          &amp;&amp; request.resource.data.keys().hasOnly(['nomes', 't'])
+          &amp;&amp; request.resource.data.nomes.size() == 1
+          &amp;&amp; listaNomeOk(request.resource.data.nomes[0]);
+        allow update: if doc == 'lista' &amp;&amp; porteiro(codigo)
+          &amp;&amp; request.resource.data.keys().hasOnly(['nomes', 't'])
+          &amp;&amp; request.resource.data.nomes.size() == resource.data.nomes.size() + 1
+          &amp;&amp; request.resource.data.nomes[0:resource.data.nomes.size()] == resource.data.nomes
+          &amp;&amp; listaNomeOk(request.resource.data.nomes[resource.data.nomes.size()]);
+      }
+      function listaNomeOk(x) {
+        return x.keys().hasOnly(['n', 'noite', 't', 'pg', 'v', 'por', 'u'])
+          &amp;&amp; x.n is string &amp;&amp; x.n.size() &gt; 0 &amp;&amp; x.n.size() &lt;= 60
+          &amp;&amp; x.noite is string &amp;&amp; x.noite.size() &lt;= 10
+          &amp;&amp; x.pg in ['porta', 'pix', 'dinheiro', 'cartao', 'cortesia']
+          &amp;&amp; (!('v' in x) || x.v is number)
+          &amp;&amp; (!('u' in x) || x.u == eu());
       }
       // 💬 Chat da venda na rua: cada vendedor conversa só com o dono (conv = uid do vendedor).
       // O vendedor lê e escreve só a própria conversa; o dono e o gerente leem e respondem todas.
       // Pix na venda da rua: a Portaria lê só as contas Pix cadastradas no Cardápio → 💳 Receber
       // (a chave Pix é a mesma que o cliente vê no QR Code), para mostrar o QR com o valor.
       match /cardapio_config/{doc} {
-        allow read: if doc == &#x27;pagamento&#x27; &amp;&amp; porteiro(codigo);
+        allow read: if doc == 'pagamento' &amp;&amp; porteiro(codigo);
       }
       match /portaria_chat/{id} {
         allow read: if chefe(codigo) || (porteiro(codigo) &amp;&amp; resource.data.conv == eu());
         allow create: if logado() &amp;&amp; request.resource.data.de == eu()
-          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;conv&#x27;, &#x27;vnome&#x27;, &#x27;vid&#x27;, &#x27;de&#x27;, &#x27;quem&#x27;, &#x27;txt&#x27;, &#x27;tipo&#x27;, &#x27;sinal&#x27;, &#x27;t&#x27;, &#x27;lido&#x27;])
+          &amp;&amp; request.resource.data.keys().hasOnly(['conv', 'vnome', 'vid', 'de', 'quem', 'txt', 'tipo', 'sinal', 't', 'lido'])
           &amp;&amp; request.resource.data.txt is string &amp;&amp; request.resource.data.txt.size() &lt;= 500
-          &amp;&amp; request.resource.data.tipo in [&#x27;msg&#x27;, &#x27;sinal&#x27;] &amp;&amp; request.resource.data.lido == false
+          &amp;&amp; request.resource.data.tipo in ['msg', 'sinal'] &amp;&amp; request.resource.data.lido == false
           &amp;&amp; request.resource.data.t is number
-          &amp;&amp; ((chefe(codigo) &amp;&amp; request.resource.data.quem == &#x27;dono&#x27;)
-              || (porteiro(codigo) &amp;&amp; request.resource.data.quem == &#x27;vend&#x27; &amp;&amp; request.resource.data.conv == eu()));
+          &amp;&amp; ((chefe(codigo) &amp;&amp; request.resource.data.quem == 'dono')
+              || (porteiro(codigo) &amp;&amp; request.resource.data.quem == 'vend' &amp;&amp; request.resource.data.conv == eu()));
         allow update: if (chefe(codigo) || (porteiro(codigo) &amp;&amp; resource.data.conv == eu()))
-          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([&#x27;lido&#x27;])
+          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lido'])
           &amp;&amp; request.resource.data.lido == true;
         allow delete: if dono(codigo);
       }
       function ruaVendaOk(v) {
-        return v.keys().hasOnly([&#x27;id&#x27;, &#x27;nome&#x27;, &#x27;cat&#x27;, &#x27;valor&#x27;, &#x27;pg&#x27;, &#x27;t&#x27;, &#x27;vend&#x27;, &#x27;vid&#x27;, &#x27;pb&#x27;, &#x27;u&#x27;, &#x27;qtd&#x27;])
-          &amp;&amp; (!(&#x27;qtd&#x27; in v) || (v.qtd is int &amp;&amp; v.qtd &gt;= 1 &amp;&amp; v.qtd &lt;= 50))
-          &amp;&amp; v.u == eu() &amp;&amp; v.get(&#x27;ok&#x27;, null) == null
+        return v.keys().hasOnly(['id', 'nome', 'cat', 'valor', 'pg', 't', 'vend', 'vid', 'pb', 'u', 'qtd'])
+          &amp;&amp; (!('qtd' in v) || (v.qtd is int &amp;&amp; v.qtd &gt;= 1 &amp;&amp; v.qtd &lt;= 50))
+          &amp;&amp; v.u == eu() &amp;&amp; v.get('ok', null) == null
           &amp;&amp; v.nome is string &amp;&amp; v.nome.size() &gt;= 1 &amp;&amp; v.nome.size() &lt;= 30
-          &amp;&amp; v.cat in [&#x27;turista&#x27;, &#x27;morador&#x27;] &amp;&amp; v.valor is number &amp;&amp; v.valor &gt; 0
-          &amp;&amp; (!(&#x27;vid&#x27; in v) || v.get(&#x27;pb&#x27;, true) == false);
+          &amp;&amp; v.cat in ['turista', 'morador'] &amp;&amp; v.valor is number &amp;&amp; v.valor &gt; 0
+          &amp;&amp; (!('vid' in v) || v.get('pb', true) == false);
       }
 
       // Portaria: entradas e saídas. A equipe só vê, lança e desfaz as próprias.
@@ -257,13 +276,13 @@ service cloud.firestore {
           &amp;&amp; getAfter(regApagou(codigo, col, idReg)).data.u == eu()
           &amp;&amp; getAfter(regApagou(codigo, col, idReg)).data.motivo is string
           &amp;&amp; getAfter(regApagou(codigo, col, idReg)).data.motivo.size() &gt;= 3
-          &amp;&amp; getAfter(regApagou(codigo, col, idReg)).data.get(&#x27;valor&#x27;, null) == valor;
+          &amp;&amp; getAfter(regApagou(codigo, col, idReg)).data.get('valor', null) == valor;
       }
       match /portaria_entradas/{doc} {
         allow read: if chefe(codigo) || (porteiro(codigo) &amp;&amp; (meu() || equipeTudo(codigo)));
         allow delete: if dono(codigo)
-          || ((tem(codigo, [&#x27;gerente&#x27;]) || (porteiro(codigo) &amp;&amp; meu()))
-              &amp;&amp; apagouComMotivo(codigo, &#x27;portaria_log&#x27;, &#x27;del_&#x27; + doc, resource.data.get(&#x27;valor&#x27;, null)));
+          || ((tem(codigo, ['gerente']) || (porteiro(codigo) &amp;&amp; meu()))
+              &amp;&amp; apagouComMotivo(codigo, 'portaria_log', 'del_' + doc, resource.data.get('valor', null)));
         allow create: if chefe(codigo) || (porteiro(codigo) &amp;&amp; meuNovo());
         allow update: if dono(codigo);
       }
@@ -287,25 +306,25 @@ service cloud.firestore {
       // registro em cardapio_log (quem, quando, motivo e cópia). Comanda fechada pela venda: o registro
       // aponta para a venda, que precisa existir.
       match /cardapio_vendas/{id} {
-        allow read, create: if chefe(codigo) || tem(codigo, [&#x27;caixa&#x27;]);
+        allow read, create: if chefe(codigo) || tem(codigo, ['caixa']);
         allow update: if dono(codigo);
         allow delete: if dono(codigo)
-          || (tem(codigo, [&#x27;gerente&#x27;]) &amp;&amp; apagouComMotivo(codigo, &#x27;cardapio_log&#x27;, &#x27;v_&#x27; + id, resource.data.get(&#x27;total&#x27;, null)));
+          || (tem(codigo, ['gerente']) &amp;&amp; apagouComMotivo(codigo, 'cardapio_log', 'v_' + id, resource.data.get('total', null)));
       }
       match /cardapio_comandas/{id} {
-        allow read, create, update: if chefe(codigo) || tem(codigo, [&#x27;caixa&#x27;]);
+        allow read, create, update: if chefe(codigo) || tem(codigo, ['caixa']);
         allow delete: if dono(codigo)
-          || ((tem(codigo, [&#x27;gerente&#x27;]) || tem(codigo, [&#x27;caixa&#x27;]))
-              &amp;&amp; existsAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id))
-              &amp;&amp; getAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id)).data.u == eu()
-              &amp;&amp; (getAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id)).data.tipo == &#x27;comanda_paga&#x27;
-                  ? existsAfter(/databases/$(database)/documents/bares/$(codigo)/cardapio_vendas/$(getAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id)).data.venda))
-                  : (getAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id)).data.tipo == &#x27;comanda_excluida&#x27;
-                     &amp;&amp; getAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id)).data.motivo is string
-                     &amp;&amp; getAfter(regApagou(codigo, &#x27;cardapio_log&#x27;, &#x27;c_&#x27; + id)).data.motivo.size() &gt;= 3)));
+          || ((tem(codigo, ['gerente']) || tem(codigo, ['caixa']))
+              &amp;&amp; existsAfter(regApagou(codigo, 'cardapio_log', 'c_' + id))
+              &amp;&amp; getAfter(regApagou(codigo, 'cardapio_log', 'c_' + id)).data.u == eu()
+              &amp;&amp; (getAfter(regApagou(codigo, 'cardapio_log', 'c_' + id)).data.tipo == 'comanda_paga'
+                  ? existsAfter(/databases/$(database)/documents/bares/$(codigo)/cardapio_vendas/$(getAfter(regApagou(codigo, 'cardapio_log', 'c_' + id)).data.venda))
+                  : (getAfter(regApagou(codigo, 'cardapio_log', 'c_' + id)).data.tipo == 'comanda_excluida'
+                     &amp;&amp; getAfter(regApagou(codigo, 'cardapio_log', 'c_' + id)).data.motivo is string
+                     &amp;&amp; getAfter(regApagou(codigo, 'cardapio_log', 'c_' + id)).data.motivo.size() &gt;= 3)));
       }
       match /cardapio_log/{id} {
-        allow create: if (chefe(codigo) || tem(codigo, [&#x27;caixa&#x27;])) &amp;&amp; request.resource.data.u == eu();
+        allow create: if (chefe(codigo) || tem(codigo, ['caixa'])) &amp;&amp; request.resource.data.u == eu();
         allow read: if chefe(codigo);
         allow update, delete: if dono(codigo);
       }
@@ -321,11 +340,11 @@ service cloud.firestore {
       function pLink(codigo, token) { return /databases/$(database)/documents/bares/$(codigo)/ponto_links/$(token); }
       function pFunc(codigo, fid) {
         return logado() &amp;&amp; exists(pAc(codigo)) &amp;&amp; get(pAc(codigo)).data.fid == fid
-          &amp;&amp; get(pLink(codigo, get(pAc(codigo)).data.token)).data.get(&#x27;uid&#x27;, &#x27;&#x27;) == eu()
-          &amp;&amp; get(pLink(codigo, get(pAc(codigo)).data.token)).data.get(&#x27;revogado&#x27;, false) == false
+          &amp;&amp; get(pLink(codigo, get(pAc(codigo)).data.token)).data.get('uid', '') == eu()
+          &amp;&amp; get(pLink(codigo, get(pAc(codigo)).data.token)).data.get('revogado', false) == false
           &amp;&amp; get(pLink(codigo, get(pAc(codigo)).data.token)).data.exp &gt; request.time.toMillis();
       }
-      // &quot;Só marcar dentro do bar&quot;: com ponto_cfg/geral.qr ligado, a marcação precisa trazer um
+      // "Só marcar dentro do bar": com ponto_cfg/geral.qr ligado, a marcação precisa trazer um
       // código do QR Code da tela DESTE bar (bares/{codigo}/ponto_qr — outro bar não tem o código).
       // A validade é do servidor: o código vale 6 minutos a partir de quando o servidor o gravou
       // (marcação online: conta pelo relógio do servidor; sem internet: pelo horário original da
@@ -334,25 +353,25 @@ service cloud.firestore {
       function pQrDoc(codigo, qr) { return /databases/$(database)/documents/bares/$(codigo)/ponto_qr/$(qr); }
       function pQrOk(codigo, id, d) {
         return !exists(/databases/$(database)/documents/bares/$(codigo)/ponto_cfg/geral)
-          || get(/databases/$(database)/documents/bares/$(codigo)/ponto_cfg/geral).data.get(&#x27;qr&#x27;, false) != true
-          || (d.get(&#x27;qr&#x27;, &#x27;&#x27;) is string &amp;&amp; d.get(&#x27;qr&#x27;, &#x27;&#x27;).matches(&#x27;[A-Za-z0-9]{20,40}&#x27;)
+          || get(/databases/$(database)/documents/bares/$(codigo)/ponto_cfg/geral).data.get('qr', false) != true
+          || (d.get('qr', '') is string &amp;&amp; d.get('qr', '').matches('[A-Za-z0-9]{20,40}')
               &amp;&amp; exists(pQrDoc(codigo, d.qr))
               &amp;&amp; (d.off == true
                   ? (get(pQrDoc(codigo, d.qr)).data.t.toMillis() &lt; d.tDisp + 60000
                      &amp;&amp; get(pQrDoc(codigo, d.qr)).data.t.toMillis() &gt; d.tDisp - 360000)
                   : (get(pQrDoc(codigo, d.qr)).data.t &lt; request.time
                      &amp;&amp; get(pQrDoc(codigo, d.qr)).data.t.toMillis() &gt; request.time.toMillis() - 360000))
-              &amp;&amp; getAfter(/databases/$(database)/documents/bares/$(codigo)/ponto_qruso/$(d.qr + &#x27;_&#x27; + d.fid)).data.marca == id);
+              &amp;&amp; getAfter(/databases/$(database)/documents/bares/$(codigo)/ponto_qruso/$(d.qr + '_' + d.fid)).data.marca == id);
       }
       match /ponto_qr/{cod} {
         allow read, delete: if chefe(codigo);
-        allow create: if chefe(codigo) &amp;&amp; cod.matches(&#x27;[A-Za-z0-9]{20,40}&#x27;) &amp;&amp; request.resource.data.t == request.time;
+        allow create: if chefe(codigo) &amp;&amp; cod.matches('[A-Za-z0-9]{20,40}') &amp;&amp; request.resource.data.t == request.time;
       }
       match /ponto_qruso/{uso} {
         allow read: if chefe(codigo);
         // só cria (nunca atualiza): o mesmo código não serve duas vezes para a mesma pessoa
         allow create: if pFunc(codigo, request.resource.data.fid)
-          &amp;&amp; uso == request.resource.data.qr + &#x27;_&#x27; + request.resource.data.fid
+          &amp;&amp; uso == request.resource.data.qr + '_' + request.resource.data.fid
           &amp;&amp; request.resource.data.t == request.time
           &amp;&amp; request.resource.data.marca is string
           &amp;&amp; getAfter(/databases/$(database)/documents/bares/$(codigo)/ponto_marcas/$(request.resource.data.marca)).data.qr == request.resource.data.qr
@@ -370,20 +389,20 @@ service cloud.firestore {
       }
       match /ponto_links/{token} {
         allow read, create, delete: if chefe(codigo);
-        allow update: if chefe(codigo) &amp;&amp; request.resource.data.uid == resource.data.get(&#x27;uid&#x27;, &#x27;&#x27;)
+        allow update: if chefe(codigo) &amp;&amp; request.resource.data.uid == resource.data.get('uid', '')
           &amp;&amp; request.resource.data.fid == resource.data.fid;
         allow get: if logado() &amp;&amp; token.size() &gt;= 24;
-        // o celular do funcionário &quot;pega&quot; o link uma vez (só grava o próprio uid)
-        allow update: if logado() &amp;&amp; token.size() &gt;= 24 &amp;&amp; resource.data.get(&#x27;uid&#x27;, &#x27;&#x27;) == &#x27;&#x27;
-          &amp;&amp; resource.data.get(&#x27;revogado&#x27;, false) == false &amp;&amp; resource.data.exp &gt; request.time.toMillis()
-          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([&#x27;uid&#x27;, &#x27;usado&#x27;])
+        // o celular do funcionário "pega" o link uma vez (só grava o próprio uid)
+        allow update: if logado() &amp;&amp; token.size() &gt;= 24 &amp;&amp; resource.data.get('uid', '') == ''
+          &amp;&amp; resource.data.get('revogado', false) == false &amp;&amp; resource.data.exp &gt; request.time.toMillis()
+          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'usado'])
           &amp;&amp; request.resource.data.uid == eu();
       }
       match /ponto_acesso/{uid} {
         allow get: if logado() &amp;&amp; uid == eu();
         allow read, delete: if chefe(codigo);
         allow create, update: if logado() &amp;&amp; uid == eu() &amp;&amp; request.resource.data.token is string
-          &amp;&amp; getAfter(pLink(codigo, request.resource.data.token)).data.get(&#x27;uid&#x27;, &#x27;&#x27;) == eu()
+          &amp;&amp; getAfter(pLink(codigo, request.resource.data.token)).data.get('uid', '') == eu()
           &amp;&amp; getAfter(pLink(codigo, request.resource.data.token)).data.fid == request.resource.data.fid;
       }
       // 🙋 Pedido de acesso pelo QR Code do bar: quem leu o QR da tela DESTE bar há menos de 10 minutos
@@ -393,10 +412,10 @@ service cloud.firestore {
         allow read, update, delete: if chefe(codigo);
         allow get, delete: if logado() &amp;&amp; uid == eu();
         allow create, update: if logado() &amp;&amp; uid == eu()
-          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;nome&#x27;, &#x27;qr&#x27;, &#x27;t&#x27;])
+          &amp;&amp; request.resource.data.keys().hasOnly(['nome', 'qr', 't'])
           &amp;&amp; request.resource.data.nome is string &amp;&amp; request.resource.data.nome.size() &gt;= 2 &amp;&amp; request.resource.data.nome.size() &lt;= 60
           &amp;&amp; request.resource.data.t == request.time
-          &amp;&amp; request.resource.data.qr is string &amp;&amp; request.resource.data.qr.matches(&#x27;[A-Za-z0-9]{20,40}&#x27;)
+          &amp;&amp; request.resource.data.qr is string &amp;&amp; request.resource.data.qr.matches('[A-Za-z0-9]{20,40}')
           &amp;&amp; exists(pQrDoc(codigo, request.resource.data.qr))
           &amp;&amp; get(pQrDoc(codigo, request.resource.data.qr)).data.t.toMillis() &gt; request.time.toMillis() - 600000;
       }
@@ -413,9 +432,9 @@ service cloud.firestore {
         allow read: if logado() &amp;&amp; pFunc(codigo, resource.data.fid);
         allow create: if pFunc(codigo, request.resource.data.fid) &amp;&amp; request.resource.data.uid == eu()
           &amp;&amp; request.resource.data.t == request.time
-          &amp;&amp; request.resource.data.tipo in [&#x27;entrada&#x27;, &#x27;ini_int&#x27;, &#x27;fim_int&#x27;, &#x27;saida&#x27;]
+          &amp;&amp; request.resource.data.tipo in ['entrada', 'ini_int', 'fim_int', 'saida']
           &amp;&amp; request.resource.data.tDisp is number
-          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;fid&#x27;, &#x27;nome&#x27;, &#x27;tipo&#x27;, &#x27;uid&#x27;, &#x27;tDisp&#x27;, &#x27;off&#x27;, &#x27;ym&#x27;, &#x27;disp&#x27;, &#x27;verif&#x27;, &#x27;geo&#x27;, &#x27;cod&#x27;, &#x27;qr&#x27;, &#x27;t&#x27;])
+          &amp;&amp; request.resource.data.keys().hasOnly(['fid', 'nome', 'tipo', 'uid', 'tDisp', 'off', 'ym', 'disp', 'verif', 'geo', 'cod', 'qr', 't'])
           &amp;&amp; request.resource.data.ym is string
           &amp;&amp; pQrOk(codigo, id, request.resource.data)
           &amp;&amp; (request.resource.data.off == true
@@ -443,15 +462,15 @@ service cloud.firestore {
       // O histórico fica de fora: nem o dono edita ou apaga registros dele.
       // O gerente nunca mexe em PINs, donos, funções nem nos nomes das pessoas.
       match /{colecao}/{document=**} {
-        allow read, write: if !(colecao in [&#x27;historico&#x27;, &#x27;acessos&#x27;, &#x27;equipe_turno&#x27;, &#x27;portaria_entradas&#x27;, &#x27;portaria_log&#x27;, &#x27;cardapio_vendas&#x27;, &#x27;cardapio_comandas&#x27;, &#x27;cardapio_log&#x27;, &#x27;pin_trava&#x27;, &#x27;pin_tent&#x27;]) &amp;&amp; !colecao.matches(&#x27;ponto_.*&#x27;) &amp;&amp; (dono(codigo)
-          || (!(colecao in [&#x27;acesso&#x27;, &#x27;donos&#x27;, &#x27;funcoes&#x27;, &#x27;pessoas&#x27;, &#x27;convites&#x27;, &#x27;acessos&#x27;, &#x27;equipe_turno&#x27;, &#x27;caixa_cxdays&#x27;, &#x27;caixa_cxmeta&#x27;]) &amp;&amp; tem(codigo, [&#x27;gerente&#x27;]))
-          || (colecao.matches(&#x27;cardapio_.*&#x27;) &amp;&amp; tem(codigo, [&#x27;caixa&#x27;]))
-          || (colecao.matches(&#x27;estoque_.*&#x27;) &amp;&amp; tem(codigo, [&#x27;estoque&#x27;]))
-          || (colecao.matches(&#x27;delivery_.*&#x27;) &amp;&amp; tem(codigo, [&#x27;portaria&#x27;, &#x27;caixa&#x27;])));
+        allow read, write: if !(colecao in ['historico', 'acessos', 'equipe_turno', 'portaria_entradas', 'portaria_log', 'cardapio_vendas', 'cardapio_comandas', 'cardapio_log', 'pin_trava', 'pin_tent']) &amp;&amp; !colecao.matches('ponto_.*') &amp;&amp; (dono(codigo)
+          || (!(colecao in ['acesso', 'donos', 'funcoes', 'pessoas', 'convites', 'acessos', 'equipe_turno', 'caixa_cxdays', 'caixa_cxmeta']) &amp;&amp; tem(codigo, ['gerente']))
+          || (colecao.matches('cardapio_.*') &amp;&amp; tem(codigo, ['caixa']))
+          || (colecao.matches('estoque_.*') &amp;&amp; tem(codigo, ['estoque']))
+          || (colecao.matches('delivery_.*') &amp;&amp; tem(codigo, ['portaria', 'caixa'])));
       }
-      // Caixa: a baixa do estoque de cada venda (registros &quot;vd_…&quot;)
+      // Caixa: a baixa do estoque de cada venda (registros "vd_…")
       match /estoque_mov/{doc} {
-        allow get, create, update: if doc.matches(&#x27;vd_.*&#x27;) &amp;&amp; tem(codigo, [&#x27;caixa&#x27;]);
+        allow get, create, update: if doc.matches('vd_.*') &amp;&amp; tem(codigo, ['caixa']);
       }
     }
 
@@ -463,14 +482,14 @@ service cloud.firestore {
     // Clã Speak (tradutor.html): quem sabe o código da sala lê e escreve as falas
     // e a lista de pessoas. Ninguém pode listar as salas.
     match /salas/{sala}/{colecao}/{doc} {
-      allow read, write: if request.auth != null &amp;&amp; colecao in [&#x27;falas&#x27;, &#x27;pessoas&#x27;];
+      allow read, write: if request.auth != null &amp;&amp; colecao in ['falas', 'pessoas'];
     }
 
     // Clã Speak: cópia da conversa por código de 12 letras (usada pelo tradutor)
     match /copias/{codigo} {
       allow get: if request.auth != null &amp;&amp; codigo.size() == 12;
       allow create, update: if request.auth != null &amp;&amp; codigo.size() == 12
-        &amp;&amp; request.resource.data.app == &#x27;claspeak&#x27; &amp;&amp; request.resource.data.dados is string;
+        &amp;&amp; request.resource.data.app == 'claspeak' &amp;&amp; request.resource.data.dados is string;
     }
   }
 }

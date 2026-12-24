@@ -161,8 +161,9 @@ body.vmode main>*:not(#vendApp):not(.sheet):not(#sinalBox):not(#donoTabs){displa
   <div class="card" id="listaBox" hidden style="border:2px solid var(--ac)">
     <b>📝 Nome na lista</b>
     <input id="listaNome" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Nome da pessoa" style="width:100%;box-sizing:border-box;margin-top:8px;padding:12px;font-size:17px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)">
+    <div id="listaPg" style="margin-top:10px"></div>
     <div class="msg" id="listaAviso"></div>
-    <div class="row" style="margin-top:6px"><button class="btn" id="listaOk" style="margin-top:0">✅ Lançar</button><button class="btn" id="listaCancela" style="margin-top:0;background:var(--bd);color:var(--tx)">Cancelar</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn" id="listaOk" style="margin-top:0">✅ Confirmar entrada</button><button class="btn" id="listaCancela" style="margin-top:0;background:var(--bd);color:var(--tx)">Cancelar</button></div>
   </div>
 
   <div class="card" id="mpBox" hidden style="border:2px solid #009ee3">
@@ -231,6 +232,15 @@ body.vmode main>*:not(#vendApp):not(.sheet):not(#sinalBox):not(#donoTabs){displa
     <div id="bkBox"></div>
   </div>
 
+  <div class="card" id="lstBox" style="border:2px solid var(--ac)">
+    <div class="row" style="justify-content:space-between;align-items:center"><b>📝 Nome na lista</b><button class="link" id="lstEditar" hidden>✏️ Cadastrar nomes</button></div>
+    <div class="sub" id="lstSub" style="margin:4px 0 8px"></div>
+    <div id="lstCad" hidden style="margin:0 0 10px"><textarea id="lstNovos" rows="4" placeholder="Um nome por linha&#10;Ex.: Ana Souza&#10;Bruno + 1" style="width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-family:inherit"></textarea><div class="sub" style="margin:8px 0 0">Pagamento desses nomes</div><div class="lPg" id="lstPgs" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div><button class="btn" id="lstAdd" style="margin-top:8px">➕ Pôr na lista de hoje</button><div class="msg" id="lstMsg"></div></div>
+    <div class="claTop" id="lstTop" hidden><input id="lstBusca" type="search" placeholder="🔎 Procurar nome" autocomplete="off"><span class="claConta" id="lstConta" style="color:var(--ac)"></span></div>
+    <div id="lstLista"></div>
+  </div>
+  <style>.lstP{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:left;padding:12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font-size:15px;font-weight:700;cursor:pointer;margin:0 0 6px}.lstP i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff;font-size:13px}.lstP span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lstP em{font-style:normal;font-size:12px;font-weight:800;color:var(--ac);white-space:nowrap}.lstP.ja{opacity:.75;cursor:default}.lstP.ja i{background:var(--ok)}.lstP.ja em{color:var(--ok)}
+  .lPg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.lPg button{padding:10px 2px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-weight:700;font-size:13px;cursor:pointer}.lPg button.on{border-color:var(--ac);background:var(--ac);color:#fff}.lPago{padding:12px;border-radius:12px;background:#dcfce7;color:#14532d;font-size:15px}.lPago small{display:block;margin-top:4px;font-size:12px;color:#166534}</style>
   <div class="card" id="claBox" style="border:2px solid #a855f7">
     <div class="row" style="justify-content:space-between;align-items:center"><b>👑 Sou do Clã</b><button class="link" id="claEditar" hidden>✏️ Cadastrar</button></div>
     <div class="sub" id="claSub" style="margin:4px 0 8px">Toque no nome quando a pessoa chegar: lança +1 Clã (grátis) com o nome.</div>
@@ -288,12 +298,13 @@ const soma=a=>a.reduce((s,e)=>s+cent(e.valor),0)/100;
 // A noite vira só às 6h da manhã, para o movimento depois da meia-noite contar na mesma noite
 const noiteDe=t=>new Date(t-6*3600e3).toLocaleDateString("sv-SE");
 const semAcN=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function filtraLst(){const i=document.getElementById("lstBusca");const q=i&&!document.getElementById("lstTop").hidden?semAcN(i.value.trim()):"";document.querySelectorAll("#lstLista [data-busca]").forEach(b=>{b.style.display=!q||b.dataset.busca.includes(q)?"":"none"})}
 function filtraCla(){const i=document.getElementById("claBusca");const q=i&&!document.getElementById("claTop").hidden?semAcN(i.value.trim()):"";document.querySelectorAll("#claLista [data-busca]").forEach(b=>{b.style.display=!q||b.dataset.busca.includes(q)?"":"none"})}
 window.addEventListener("online",()=>render());window.addEventListener("offline",()=>render());
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="chTxt"){e.preventDefault();const b=document.querySelector('[data-va="envia"]');if(b)b.click()}});
-document.addEventListener("input",e=>{if(e.target&&e.target.id==="claBusca")filtraCla();if(e.target&&(e.target.id==="ruaValor"||e.target.id==="ruaQtd"))ruaPixDesenhar();if(e.target&&e.target.id==="vVal"&&vs&&vs.pg==="pix"){clearTimeout(window.__vvT);window.__vvT=setTimeout(()=>{const el=$("#vVal"),pos=el.selectionStart;vs.nome=$("#vNome").value;vs.valor=cent(el.value)/100;renderVenda();const n=$("#vVal");n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}},500)}});
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="claBusca")filtraCla();if(e.target&&e.target.id==="lstBusca")filtraLst();if(e.target&&(e.target.id==="ruaValor"||e.target.id==="ruaQtd"))ruaPixDesenhar();if(e.target&&e.target.id==="vVal"&&vs&&vs.pg==="pix"){clearTimeout(window.__vvT);window.__vvT=setTimeout(()=>{const el=$("#vVal"),pos=el.selectionStart;vs.nome=$("#vNome").value;vs.valor=cent(el.value)/100;renderVenda();const n=$("#vVal");n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}},500)}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="claNome"){e.preventDefault();const b=document.getElementById("claAdd");if(b)b.click()}});
-let cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro",pul=[],pulAbre="",chat=[],chatConv=null,vs=null,sos=null,pixContas=[],pixConta="",ruaNuvem=true;
+let lst=[],lstCad=false,lstPg="porta",lstSel=null,unsubLst=null,cla=[],claCad=false,rua=[],ruaForm=false,ruaCat="turista",ruaPg="dinheiro",pul=[],pulAbre="",chat=[],chatConv=null,vs=null,sos=null,pixContas=[],pixConta="",ruaNuvem=true;
 const pendL=()=>{try{return JSON.parse(localStorage.getItem("vend-pend")||"[]")}catch(e){return[]}},pendS=l=>localStorage.setItem("vend-pend",JSON.stringify(l.slice(-200)));
 // espera a nuvem só 4 s: sem internet o Firebase guarda no celular e envia sozinho quando voltar
 const espera=p=>Promise.race([p.then(()=>"ok"),new Promise(r=>setTimeout(()=>r("fila"),4000))]);
@@ -312,6 +323,27 @@ function render(){
   $("#pgs").innerHTML=PGS.map(([k,n])=>`<button data-pg="${k}" class="${k===pg?"on":""}" aria-pressed="${k===pg}"><i>${PGI[k]}</i>${n}</button>`).join("");
   $("#pgSel").innerHTML="Próximas entradas em <b>"+PGI[pg]+" "+(PGS.find(x=>x[0]===pg)||[0,""])[1]+"</b>";
   $("#cats").innerHTML=CATS.map(([k,n])=>`<button class="big" data-cat="${k}">+1 ${n}<small>${(pg==="cortesia"||k==="clan"||(k==="lista"&&!preco(k)))?"Grátis":brl(preco(k))}${k==="lista"?" · com nome":""}</small></button>`).join("");
+  {// 📝 lista de nomes da noite: cadastra antes, a portaria confirma entrada e pagamento na chegada
+    const lv=k=>(PGS.find(x=>x[0]===k)||[0,k||""])[1];
+    const pre=pg==="cortesia"||!preco("lista");
+    const sel=lstSel&&lstSel.pg&&lstSel.pg!=="porta"?lstSel:null;
+    $("#listaPg").innerHTML=sel?`<div class="lPago">${sel.pg==="cortesia"?"🎁 <b>Cortesia</b> · grátis":`✅ <b>Já pagou</b> · ${PGI[sel.pg]||""} ${lv(sel.pg)} · ${brl(sel.v!=null?sel.v:preco("lista"))}`}<small>Não precisa cobrar. É só dar baixa na chegada.</small></div>`
+      :`<div class="sub" style="margin:0">Pagamento · <b>${pre?"Grátis":brl(preco("lista"))}</b></div><div class="lPg">${PGS.map(([k,n])=>`<button data-pg="${k}" class="${k===pg?"on":""}">${PGI[k]} ${n}</button>`).join("")}</div>`;
+    $("#listaOk").textContent=sel?"✅ Dar baixa (entrou)":"✅ Confirmar entrada";
+    const hoje=lst.filter(x=>x.noite===ver),ent=new Map(ents.filter(e=>e.cat==="lista"&&e.nome).map(e=>[e.nome.toLowerCase(),e]));
+    const fora=hoje.filter(x=>!ent.has(x.n.toLowerCase())),ja=hoje.filter(x=>ent.has(x.n.toLowerCase()));
+    const ini=n=>n.split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+    const LPG=[["porta","💰 Paga na porta"],["pix","⚡ Já pagou Pix"],["dinheiro","💵 Já pagou dinheiro"],["cartao","💳 Já pagou cartão"],["cortesia","🎁 Cortesia"]];
+    $("#lstPgs").innerHTML=LPG.map(([k,n])=>`<button data-lstpg="${k}" class="${k===lstPg?"on":""}">${n}</button>`).join("");
+    const etq=x=>!x.pg||x.pg==="porta"?`Paga na porta · ${pre&&pg!=="cortesia"?"Grátis":brl(preco("lista"))}`:x.pg==="cortesia"?"🎁 Cortesia":`✅ Já pagou ${PGI[x.pg]||""} ${lv(x.pg)} · ${brl(x.v!=null?x.v:preco("lista"))}`;
+    $("#lstEditar").hidden=!owner;$("#lstEditar").textContent=lstCad?"✅ Pronto":"✏️ Cadastrar nomes";$("#lstCad").hidden=!lstCad;
+    $("#lstSub").textContent=lstCad?"Escreva um nome por linha, escolha o pagamento e toque em ➕. Na portaria é só confirmar.":"Quando a pessoa chegar, toque no nome e confirme. Quem já pagou é só dar baixa.";
+    $("#lstTop").hidden=lstCad||hoje.length<7;$("#lstConta").textContent=hoje.length?ja.length+" de "+hoje.length+" já entraram":"";
+    $("#lstLista").innerHTML=!hoje.length?`<span class="sub">${owner?"Nenhum nome na lista de hoje. Toque em ✏️ Cadastrar nomes.":"Nenhum nome na lista de hoje."}</span>`
+      :lstCad?hoje.map(x=>`<div class="claEd"><b>📝 ${escN(x.n)} <small class="sub" style="font-weight:600">${etq(x)}</small></b>${ent.has(x.n.toLowerCase())?'<small class="sub">entrou</small>':""}<button data-lsttira="${escN(x.n)}">✕ Tirar</button></div>`).join("")
+      :(fora.length?fora.map(x=>`<button class="lstP" data-lst="${escN(x.n)}" data-busca="${escN(semAcN(x.n))}"><i>${escN(ini(x.n))}</i><span>${escN(x.n)}<small style="display:block;font-weight:600;font-size:12px;color:var(--mut)">${etq(x)}</small></span><em>${!x.pg||x.pg==="porta"?"Receber ›":"Dar baixa ›"}</em></button>`).join(""):`<p class="sub" style="margin:0">🎉 Todos da lista já entraram.</p>`)
+       +(ja.length?`<div class="claSec">✅ Já entraram (${ja.length})</div>`+ja.map(x=>{const e=ent.get(x.n.toLowerCase());return `<div class="lstP ja" data-busca="${escN(semAcN(x.n))}"><i>✓</i><span>${escN(x.n)}</span><em>${PGI[e.pg]||""} ${escN(lv(e.pg))} · ${brl(e.valor)}</em></div>`}).join(""):"");
+    filtraLst()}
   {const dentro=new Set(ents.filter(e=>e.cat==="clan"&&e.nome).map(e=>e.nome.toLowerCase()));
     $("#claEditar").hidden=!owner;$("#claEditar").textContent=claCad?"✅ Pronto":"✏️ Cadastrar";$("#claCad").hidden=!claCad;
     const ini=n=>n.split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
@@ -707,7 +739,7 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.souvend){localStorage.setItem("vend-id",t.dataset.souvend);localStorage.setItem("vend-completa","0");render();scrollTo(0,0);return}
   if(await vendClick(t))return;
   if(t.dataset.pg){pg=t.dataset.pg;render();return}
-  if(t.id==="listaCancela"){$("#listaBox").hidden=true;return}
+  if(t.id==="listaCancela"){$("#listaBox").hidden=true;lstSel=null;render();return}
   if(t.id==="ruaNova"){ruaForm=!ruaForm;if(ruaForm){setTimeout(()=>{const eu_=(localStorage.getItem("bar-nome")||"").trim().toLowerCase(),v=pul.find(x=>x.nome.toLowerCase()===eu_);if(v&&$("#ruaVid"))$("#ruaVid").value=v.id},0);$("#ruaNome").value="";$("#ruaQtd").value="1";$("#ruaVend").value=(localStorage.getItem("bar-nome")||"").trim();$("#ruaValor").value=preco(ruaCat)?String(preco(ruaCat)).replace(".",","):"";$("#ruaMsg").textContent=""}render();if(ruaForm)setTimeout(()=>$("#ruaNome").focus(),50);return}
   if(t.id==="ruaCancela"){ruaForm=false;render();return}
   if(t.dataset.pulabre){pulAbre=pulAbre===t.dataset.pulabre?"":t.dataset.pulabre;render();setTimeout(()=>{const i=$("#pulNome")||$("#pulQtd");if(i)i.focus()},50);return}
@@ -728,6 +760,18 @@ document.addEventListener("click",async ev=>{
     try{const bt=db.batch();bt.set(db.doc("config/rua"),{vendas:rua.filter(x=>x.id!==v.id),t:Date.now()});const pv=v.vid&&v.pb!==false&&pul.find(x=>x.id===v.vid);
       if(pv)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:Math.max(0,(+x.vend||0)-rQ(v)),mov:[...(x.mov||[]),{t:Date.now(),tipo:"volta",q:rQ(v),rua:v.id}].slice(-100)}:x),t:Date.now()});
       await bt.commit()}catch(e){}return}
+  if(t.dataset.lstpg){lstPg=t.dataset.lstpg;render();return}
+  if(t.id==="lstEditar"){lstCad=!lstCad;render();if(lstCad)setTimeout(()=>$("#lstNovos").focus(),50);return}
+  if(t.id==="lstAdd"||t.dataset.lsttira){if(!db)return;
+    const lim=noiteDe(Date.now()-3*864e5);let l=lst.filter(x=>x.noite>=lim);
+    if(t.id==="lstAdd"){const ns=$("#lstNovos").value.split(/\n|,|;/).map(x=>x.trim().replace(/\s+/g," ").slice(0,60)).filter(Boolean);if(!ns.length){$("#lstNovos").focus();return}
+      let n0=0;ns.forEach(n=>{if(!l.some(x=>x.noite===noite&&x.n.toLowerCase()===n.toLowerCase())){const it={n,noite,t:Date.now(),pg:lstPg};if(lstPg!=="porta"&&lstPg!=="cortesia")it.v=preco("lista");l.push(it);n0++}});
+      $("#lstNovos").value="";$("#lstMsg").textContent=n0?"✅ "+n0+" nome"+(n0>1?"s":"")+" na lista de hoje.":"Esses nomes já estavam na lista."}
+    else{const n=t.dataset.lsttira;if(!conf("lsttira"+n,"Tirar "+n+" da lista?"))return;l=l.filter(x=>!(x.noite===ver&&x.n===n))}
+    l.sort((a,b)=>a.n.localeCompare(b.n,"pt-BR"));try{await db.doc("config/lista").set({nomes:l,t:Date.now()})}catch(e){$("#lstMsg").textContent="Só o dono cadastra a lista."}return}
+  if(t.dataset.lst){if(lstCad)return;if(ver!==noite){$("#status").textContent="Você está vendo outra noite. Escolha a data de hoje para lançar entradas.";return}
+    lstSel=lst.find(x=>x.noite===noite&&x.n===t.dataset.lst)||null;
+    $("#listaBox").hidden=false;$("#listaNome").value=t.dataset.lst;$("#listaAviso").textContent="";render();$("#listaBox").scrollIntoView({behavior:"smooth",block:"center"});return}
   if(t.id==="claEditar"){claCad=!claCad;render();if(claCad)setTimeout(()=>$("#claNome").focus(),50);return}
   if(t.id==="claAdd"||t.dataset.clatira){if(!db)return;
     let l=[...cla];if(t.id==="claAdd"){const n=$("#claNome").value.trim().replace(/\s+/g," ").slice(0,40);if(!n){$("#claNome").focus();return}if(l.some(x=>x.toLowerCase()===n.toLowerCase())){$("#claMsg").textContent=n+" já está na lista.";return}l.push(n);$("#claNome").value="";$("#claMsg").textContent="✅ "+n+" cadastrado."}
@@ -743,15 +787,17 @@ document.addEventListener("click",async ev=>{
       const cat=t.dataset.cla?"clan":(t.dataset.cat||"lista");let nome=t.dataset.cla||"";
       if(t.dataset.cla&&ents.some(e=>e.cat==="clan"&&(e.nome||"").toLowerCase()===nome.toLowerCase())&&!conf("cla2"+nome,nome+" já entrou hoje. Lançar de novo?"))return;
       if(cat==="lista"){
-        if(t.dataset.cat){$("#listaBox").hidden=false;$("#listaNome").value="";$("#listaNome").focus();return}
+        if(t.dataset.cat){lstSel=null;render();$("#listaBox").hidden=false;$("#listaNome").value="";$("#listaNome").focus();return}
         nome=$("#listaNome").value.trim().replace(/\s+/g," ").slice(0,60);
         if(!nome){$("#listaNome").focus();$("#listaAviso").textContent="Digite o nome da pessoa.";return}
+        if(ents.some(e=>e.cat==="lista"&&(e.nome||"").toLowerCase()===nome.toLowerCase())&&!conf("lst2"+nome,nome+" já entrou hoje. Toque de novo para lançar mais uma vez."))return;
         $("#listaBox").hidden=true;$("#listaAviso").textContent="";
       }
-      const free=cat==="clan"||pg==="cortesia"||(cat==="lista"&&!preco(cat));
-      const en={cat,pg:free?"cortesia":pg,valor:free?0:cent(preco(cat))/100,noite,ts:Date.now()};if(nome)en.nome=nome;if(me)en.u=me;{const q=(localStorage.getItem("bar-nome")||"").trim();if(q)en.quem=q.slice(0,30)}
+      const pago=cat==="lista"&&lstSel&&lstSel.pg&&lstSel.pg!=="porta"&&lstSel.n.toLowerCase()===nome.toLowerCase()?lstSel:null;lstSel=null;
+      const free=pago?pago.pg==="cortesia":(cat==="clan"||pg==="cortesia"||(cat==="lista"&&!preco(cat)));
+      const en={cat,pg:free?"cortesia":(pago?pago.pg:pg),valor:free?0:cent(pago&&pago.v!=null?pago.v:preco(cat))/100,noite,ts:Date.now()};if(pago)en.prePago=true;if(nome)en.nome=nome;if(me)en.u=me;{const q=(localStorage.getItem("bar-nome")||"").trim();if(q)en.quem=q.slice(0,30)}
       // 💳 cartão com a maquininha da portaria ligada: manda o valor e só lança quando aprovar
-      if(!free&&pg==="cartao"&&en.valor>0&&mpPortaria()){if(mpCob){$("#status").textContent="Termine a cobrança aberta na maquininha primeiro.";return}mpCobrarEntrada(en);return}
+      if(!pago&&!free&&pg==="cartao"&&en.valor>0&&mpPortaria()){if(mpCob){$("#status").textContent="Termine a cobrança aberta na maquininha primeiro.";return}mpCobrarEntrada(en);return}
       await db.collection("entradas").add(en);
       await db.collection("log").add({...en,tipo:"lancou"});
       if(pg==="cortesia"&&cat!=="clan"){pg="dinheiro";render();$("#status").textContent="🎁 Cortesia lançada. Pagamento voltou para 💵 Dinheiro."}
@@ -836,6 +882,7 @@ document.addEventListener("click",async ev=>{
     if(unsubPix)unsubPix();unsubPix=db.docDe?db.docDe("cardapio","config/pagamento").onSnapshot(s=>{pixContas=((s.exists&&s.data().contas)||[]).filter(c=>c&&String(c.chave||"").trim());if(vs)renderVenda();ruaPixDesenhar()},e=>{}):null;
     if(unsubChat)unsubChat();const cq=owner?db.collection("chat"):db.collection("chat").where("conv","==",me||"-");
     unsubChat=cq.onSnapshot(s=>{chat=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>Date.now()-(m.t||0)<7*864e5);alerta();render();if(chatConv!==null)renderChat()},e=>{});
+    if(unsubLst)unsubLst();unsubLst=db.doc("config/lista").onSnapshot(s=>{lst=(s.exists&&Array.isArray(s.data().nomes))?s.data().nomes.filter(x=>x&&x.n&&x.noite):[];render()},e=>{});
     if(unsubCla)unsubCla();unsubCla=db.doc("config/cla").onSnapshot(s=>{cla=(s.exists&&Array.isArray(s.data().nomes))?s.data().nomes:[];render()},e=>{});
     // 👥 chave do dono: equipe vê a portaria toda
     unsubAc=db.doc("config/acesso").onSnapshot(s=>{const t=!!(s.exists&&s.data().tudo);if(t!==tudo){tudo=t;tudoNegado=false;if(!owner){ents=[];saidas=[];sub()}render()}},e=>{});

@@ -386,9 +386,101 @@ ETAPA4 = {
     "jurema": {"attach": {}, "rabo": {"raiz": (0.40, 0.58),
         "polys": [[(0, 53), (18.5, 53), (18.5, 60), (12, 62), (11, 65), (15, 67), (23.3, 66.6), (22.2, 68.9), (24.7, 70.6), (25, 71.7), (28.3, 72.8), (27, 74.7), (18, 76), (8, 74), (0, 67)]],
         "linha": [(20, 71.2, 3.2), (26, 70.6, 3.0), (32, 68.6, 2.8), (37, 65, 2.7), (40, 60.5, 2.6), (41, 56, 2.6)]}},
+    # 5.10.3 (dez/2026): corpos das artes novas de 24/12, recortados à mão (rostos e desenhos não mudam)
+    "kelvin": {
+        "corpo_fixo": True, "tirar": ["arm_skin"], "grossura": {"fua": 0.045}, "braco_de": {"fua": (48, 35.8, 88, 40)},
+        "joints": {"fsh": (0.82, 0.23), "fel": (0.89, 0.37), "fhand": (0.36, 0.355), "bsh": (0.19, 0.225), "bel": (0.08, 0.385), "bhand": (0.09, 0.28)},
+        "arm_polys": {
+            "bua": [(0, 0), (0.5, 0), (0, 0.5)],
+            "bfa": [(2.5, 24), (7, 21.8), (11.5, 21.8), (15, 22.4), (18, 24.6), (21, 23.9), (23.3, 25.2), (27.4, 26.4), (34, 32.8), (41.2, 40), (36.8, 41.8), (28, 42.7), (24.3, 40.7), (21, 38), (18, 37.6), (14, 40), (9, 40.6), (5, 39.6), (0, 36.2), (0, 34), (3.2, 32), (1.7, 29), (2.7, 27)],
+            "fua": [(75.5, 20), (82, 18.8), (88, 19.8), (91.5, 23), (93, 27), (97, 30.4), (94, 31), (94, 33.6), (90, 33.2), (85, 34.4), (80, 33.8), (75.5, 33.8), (71.7, 31), (70.8, 29.6), (72, 25), (73.5, 22)],
+            "ffa": [(18.4, 33), (22, 31.8), (27, 31.6), (33, 32.8), (31.6, 30.8), (36, 31.8), (41, 33.8), (46, 35.2), (60, 35.4), (66, 34.6), (72, 33.7), (80, 33.4), (85, 34), (90, 32.8), (94.2, 33), (94.2, 36), (92.3, 39), (89, 40.6), (80, 41.3), (72, 41.2), (60, 40.4), (50, 39.7), (40, 40), (34, 39.3), (24, 39.9), (21.6, 38.7), (18.8, 37.9), (16.6, 36.3), (16.8, 34.9), (19.5, 34.1)]},
+        # fiapo de fundo do pôster em cima do ombro
+        "apagar": [[(82.4, 17), (89.5, 17), (89.5, 19), (87.2, 18.9), (82.6, 18.3)]],
+        "fundo": [{"poly": [(13, 21), (22, 19.6), (80, 18.6), (87, 21), (85, 28), (79, 33), (77, 43), (21, 43), (20.5, 39), (16, 32)], "de": (42, 24, 67, 34)},
+                  {"linha": [(24, 38.6), (40, 40.4), (58, 39.6), (76, 41)], "cor": (12, 9, 10), "larg": 0.5},
+                  {"linha": [(74, 21), (72, 28), (74, 36)], "cor": (10, 8, 9), "larg": 0.5}],
+        # coqueteleira inteira por baixo dos dedos da mão da frente
+        "fundo_bfa": [{"poly": [(16, 30.6), (31, 30.2), (41, 39.9), (28.5, 41.8), (24, 39)], "passo": (2.75, 2.7), "vezes": 5, "ate": 31.0}]},
+    "barolo": {
+        "attach": {}, "sem_sec": True,
+        "joints": {"fsh": (0.405, 0.285), "fel": (0.345, 0.33), "fhand": (0.215, 0.43), "bsh": (0.67, 0.33), "bel": (0.70, 0.43), "bhand": (0.84, 0.43)},
+        "arm_polys": {
+            "bua": [(0, 0), (0.5, 0), (0, 0.5)],
+            "fua": [(36.5, 27.2), (38.5, 25), (41, 25), (42.6, 28), (42.2, 31), (42.2, 33.8), (38, 35.2), (34, 36.4), (33, 32), (34, 29.3)],
+            "ffa": [(35.3, 29), (35.3, 36), (31, 38.8), (30, 40.3), (26.3, 41.2), (31, 42.2), (35, 44.4), (38, 47.1), (40.7, 50.5), (40.7, 54.2), (37.3, 56.8), (35.5, 57.7), (30, 55.5), (29.5, 60), (28, 66), (25, 74.5), (19, 80), (8, 80), (0, 62), (0, 26), (12, 25), (20, 27), (23, 34), (28, 31.5), (33, 30.5)],
+            "bfa": [(0, 0), (0.5, 0), (0, 0.5)]}, "corpo_fixo": True,
+        # o braço de trás com o rolo de massa vai com o tronco (não sobe na frente do rosto)
+        "attach_poly": {"torso": [(69.4, 39.4), (72, 39.9), (75, 39.6), (80, 39.6), (79.8, 38), (82.3, 37.2), (80, 35.6), (81.8, 31), (89.7, 6), (93.3, 6.3), (94.5, 0), (100, 0), (100, 10), (94, 31), (89.2, 37.6), (89.3, 40), (89.2, 45), (87, 48.2), (84.2, 50), (83.6, 54.2), (79, 54.3), (78.3, 51), (80.3, 47.4), (76, 47.6), (74, 46.6), (69.4, 45.9)],
+                        # retalho da calça entre as pernas
+                        "bth": [(59.3, 64.5), (66, 67.5), (66, 72.5), (63, 75), (60.3, 75)]},
+        "fundo": [{"poly": [(38, 23), (44, 24), (45, 35), (40, 37), (37, 31)], "cor": (40, 33, 36), "cor2": (24, 20, 24)},
+                  {"poly": [(36, 41), (42, 41), (43, 55), (36, 54)], "cor": (44, 40, 52), "cor2": (24, 22, 30)}]},
+    "sanka": {"joints": {"fsh": (0.545, 0.275), "fel": (0.585, 0.395), "fhand": (0.74, 0.37)}, "corpo_fixo": True, "arm_skin": ["ffa"], "braco_baixo": {"r": 0.036, "de": (34, 26, 44, 34)}, "attach_poly": {"torso": [(3.3, 44.1), (0, 41), (0, 33), (12, 28), (45, 33), (51.7, 36.8), (54, 41.8), (53.5, 48), (52.6, 49.3), (47.3, 51.6), (39.4, 53.6), (30.2, 55.5), (23.8, 59.2), (15.6, 60.3), (7.9, 58), (3, 52)]},
+        "arm_polys": {
+            "bua": [(0, 0), (0.5, 0), (0, 0.5)], "bfa": [(0, 0), (0.5, 0), (0, 0.5)],
+            "fua": [(50.8, 23.5), (54, 24.8), (56, 28), (57.4, 30.2), (59.6, 33.2), (60.4, 34.9), (57, 36), (54.3, 36.8), (53.7, 35), (52.6, 31), (51.2, 27)],
+            "ffa": [(68.2, 35.4), (70, 34.2), (71.5, 33.9), (73.3, 32.7), (76, 33.8), (78.3, 36), (78.3, 38.7), (76, 41.2), (72, 42.7), (66, 44.1), (57.3, 44.4), (54.8, 42), (57.5, 40.7), (63, 39.3), (68.2, 39.9), (69.3, 38), (68.3, 37)]},
+        "fundo": [{"poly": [(47, 22), (54, 24), (57.5, 29), (60.6, 35.4), (54, 38), (49, 36)], "de": (34, 26, 44, 34)},
+                  {"poly": [(66, 34.6), (79, 31.2), (79, 35.2), (66, 38.9)], "passo": (12, -3.3), "vezes": 1}]},
+    "sanka_2": {"joints": {"fsh": (0.545, 0.275), "fel": (0.585, 0.395), "fhand": (0.74, 0.37)}, "corpo_fixo": True, "arm_skin": ["ffa"], "braco_baixo": {"r": 0.036, "de": (34, 26, 44, 34)}, "attach_poly": {"torso": [(3.3, 44.1), (0, 41), (0, 33), (12, 28), (45, 33), (51.7, 36.8), (54, 41.8), (53.5, 48), (52.6, 49.3), (47.3, 51.6), (39.4, 53.6), (30.2, 55.5), (23.8, 59.2), (15.6, 60.3), (7.9, 58), (3, 52)]},
+        "arm_polys": {
+            "bua": [(0, 0), (0.5, 0), (0, 0.5)], "bfa": [(0, 0), (0.5, 0), (0, 0.5)],
+            "fua": [(50.8, 23.5), (54, 24.8), (56, 28), (57.4, 30.2), (59.6, 33.2), (60.4, 34.9), (57, 36), (54.3, 36.8), (53.7, 35), (52.6, 31), (51.2, 27)],
+            "ffa": [(68.2, 35.4), (70, 34.2), (71.5, 33.9), (73.3, 32.7), (76, 33.8), (78.3, 36), (78.3, 38.7), (76, 41.2), (72, 42.7), (66, 44.1), (57.3, 44.4), (54.8, 42), (57.5, 40.7), (63, 39.3), (68.2, 39.9), (69.3, 38), (68.3, 37)]},
+        "fundo": [{"poly": [(47, 22), (54, 24), (57.5, 29), (60.6, 35.4), (54, 38), (49, 36)], "de": (34, 26, 44, 34)},
+                  {"poly": [(66, 34.6), (79, 31.2), (79, 35.2), (66, 38.9)], "passo": (12, -3.3), "vezes": 1}]},
+    "sanka_3": {"joints": {"fsh": (0.545, 0.275), "fel": (0.585, 0.395), "fhand": (0.74, 0.37)}, "corpo_fixo": True, "arm_skin": ["ffa"], "braco_baixo": {"r": 0.036, "de": (34, 26, 44, 34)}, "attach_poly": {"torso": [(3.3, 44.1), (0, 41), (0, 33), (12, 28), (45, 33), (51.7, 36.8), (54, 41.8), (53.5, 48), (52.6, 49.3), (47.3, 51.6), (39.4, 53.6), (30.2, 55.5), (23.8, 59.2), (15.6, 60.3), (7.9, 58), (3, 52)]},
+        "arm_polys": {
+            "bua": [(0, 0), (0.5, 0), (0, 0.5)], "bfa": [(0, 0), (0.5, 0), (0, 0.5)],
+            "fua": [(50.8, 23.5), (54, 24.8), (56, 28), (57.4, 30.2), (59.6, 33.2), (60.4, 34.9), (57, 36), (54.3, 36.8), (53.7, 35), (52.6, 31), (51.2, 27)],
+            "ffa": [(68.2, 35.4), (70, 34.2), (71.5, 33.9), (73.3, 32.7), (76, 33.8), (78.3, 36), (78.3, 38.7), (76, 41.2), (72, 42.7), (66, 44.1), (57.3, 44.4), (54.8, 42), (57.5, 40.7), (63, 39.3), (68.2, 39.9), (69.3, 38), (68.3, 37)]},
+        "fundo": [{"poly": [(47, 22), (54, 24), (57.5, 29), (60.6, 35.4), (54, 38), (49, 36)], "de": (34, 26, 44, 34)},
+                  {"poly": [(66, 34.6), (79, 31.2), (79, 35.2), (66, 38.9)], "passo": (12, -3.3), "vezes": 1}]},
+    "sanka_4": {"joints": {"fsh": (0.59, 0.305), "fel": (0.605, 0.43), "fhand": (0.73, 0.39)}, "corpo_fixo": True, "arm_skin": ["ffa"], "braco_baixo": {"r": 0.036, "de": (34, 30, 46, 36)}, "attach_poly": {"torso": [(0.3, 47.9), (2, 42), (4, 36), (15, 31), (42, 35), (48, 39.2), (52, 44), (52, 50.8), (45.6, 54.7), (37.4, 57.1), (27.5, 58.8), (21, 62.3), (12, 62.3), (4.6, 59.7), (0, 54.7)]},
+        "arm_polys": {
+            "bua": [(0, 0), (0.5, 0), (0, 0.5)], "bfa": [(0, 0), (0.5, 0), (0, 0.5)],
+            "fua": [(55.3, 27), (61, 28.8), (63.7, 32), (65.2, 35.5), (65.8, 36.3), (60, 38.6), (55, 40.4), (54.4, 38), (54.4, 32)],
+            "ffa": [(56.5, 43.7), (60, 42.6), (66, 40.2), (68.2, 41.5), (68.1, 39), (67, 37.7), (69, 37), (70.5, 36.3), (73, 34.9), (77.2, 37.4), (77.5, 40.6), (74, 44.6), (70, 48.2), (63.5, 49.8), (59.3, 48), (56.8, 45.2)]},
+        "fundo": [{"poly": [(53.5, 26), (61, 28), (64, 32), (66.5, 37), (60, 40), (53.5, 42)], "de": (34, 30, 46, 36)},
+                  {"poly": [(65, 36.6), (78.5, 33.2), (78.5, 37.6), (65, 41.2)], "passo": (12, -3.2), "vezes": 1}]},
+    "gaston": {
+        "preencher": [[(50.5, 49), (83.5, 49), (87.5, 60), (69, 61), (47.5, 62)]], "corpo_fixo": True,
+        # a perna da frente da bermuda vai inteira com a coxa
+        "attach_poly": {"fth": [(69, 58.5), (87.5, 58), (92.6, 66.8), (85, 69.2), (74, 70.4)],
+                        "bth": [(47.3, 58.5), (68, 58.5), (66.5, 62), (63.2, 71.2), (57, 71.3), (47, 69.8), (42.8, 68), (45.3, 63)]},
+        "joints": {"fsh": (0.83, 0.255), "fel": (0.88, 0.43), "fhand": (0.955, 0.56), "bsh": (0.455, 0.25), "bel": (0.375, 0.43), "bhand": (0.36, 0.56)},
+        "arm_polys": {
+            "bua": [(36.7, 31.3), (40, 26.5), (42, 23.8), (46, 20.8), (49, 22), (51.5, 26), (52, 29.5), (49.5, 35), (47.5, 35.6), (43.2, 38.5), (42.7, 43), (32.5, 42.5), (33, 38), (36.5, 34)],
+            "bfa": [(32.2, 40.5), (43, 41.3), (42.2, 45), (37.9, 49.5), (40.7, 53), (41.4, 57), (39.8, 58), (38, 55.3), (36.7, 56), (38.4, 60), (37.5, 61), (32, 59.3), (29.6, 55.5), (31.1, 50), (31.8, 44)],
+            "fua": [(80.8, 21.8), (84.5, 23.2), (86.3, 27.5), (89.2, 32.4), (87.7, 34), (89.2, 37), (92.3, 41), (92.8, 44), (84, 43.7), (81.3, 39), (80, 36.5), (80.3, 30), (80.3, 25)],
+            "ffa": [(83.3, 41.8), (92.5, 41.3), (95.2, 47), (99.2, 53), (100, 56), (97.6, 59.5), (91.3, 57.8), (91, 55.5), (91.8, 54), (91.2, 51), (86.8, 46.7)]},
+        "fundo": [{"poly": [(45, 20), (52, 21), (55, 34), (50, 37), (47, 30)], "cor": (50, 50, 53), "cor2": (34, 34, 37)},
+                  {"poly": [(77, 21), (84, 22.5), (84, 31), (80.5, 37), (77, 37)], "cor": (48, 48, 51), "cor2": (32, 32, 35)}],
+        # a capa é uma peça só atrás de tudo, inteira também por trás do corpo e das pernas; anda com o tronco
+        "rabo": {"raiz": (0.60, 0.24), "tronco": True, "linha": [],
+            "polys": [[(32.4, 41.8), (31.7, 44), (31, 50), (29.6, 55.5), (32, 59.4), (37.5, 61.1), (38.4, 60.1), (36.7, 56), (38, 55.3), (39.8, 58), (41.5, 57), (40.7, 53), (37.9, 49.5), (42.2, 45), (43.2, 38.5), (47.5, 35.6), (49.6, 34.8), (52, 40.5), (51.3, 44), (52, 46), (50, 48.5), (49.6, 53), (47, 60), (43, 67.7), (43.5, 69), (46.8, 69.8), (46, 72.4), (42.5, 74.8), (40.3, 78), (36.5, 77.9), (31, 80.6), (24, 79.7), (19, 77.2), (18.5, 74.2), (14, 73), (10.6, 73.6), (8.2, 85), (3, 81), (0, 76), (0, 67), (8, 60.5), (20, 54), (28, 47)],
+                      [(67.6, 60), (73.8, 69.6), (74.8, 70.2), (73.2, 78), (70, 81), (62.6, 83.2), (66, 78.8), (61, 77.6), (56, 79), (52, 79.3), (53, 75.5), (57, 71.3), (63, 71), (64, 68)]],
+            "inteira": [(46, 21), (60, 19), (80, 21.5), (82, 45), (81, 60), (76, 70), (73.2, 78), (70, 81), (62.6, 83.2), (66, 78.8), (61, 77.6), (56, 79), (51, 79), (40, 78), (30, 70), (32, 41)],
+            "dobras": [[(56, 35), (52, 55), (46, 77)], [(64, 35), (61, 58), (57, 78)], [(73, 35), (72, 58), (70, 79)]]}},
+    "alexandre": {
+        "attach": {"hips": [(0.16, 0.50, 0.28, 0.58), (0.58, 0.47, 0.71, 0.56)]},
+        "joints": {"fsh": (0.66, 0.205), "fel": (0.725, 0.285), "fhand": (0.87, 0.25), "bsh": (0.28, 0.225), "bel": (0.21, 0.37), "bhand": (0.09, 0.51)},
+        "arm_polys": {
+            "bua": [(22.7, 28), (24.7, 23), (28, 20.5), (32, 19.7), (31, 24), (28.6, 29), (27.6, 34), (26.6, 39.2), (22, 38.7), (16.8, 37), (16, 35), (18.5, 33), (19.8, 31.5)],
+            "bfa": [(16.2, 36), (20, 35.7), (26.4, 39.2), (24.2, 43), (17.7, 46.6), (15.2, 50), (12.6, 52.3), (12.2, 54), (13.7, 57.2), (9, 58.7), (5.7, 57.6), (4.7, 56.6), (0.7, 54.6), (0, 50), (2.3, 48), (0.7, 42.3), (4.5, 41.8), (7.2, 46.8), (8.7, 44), (13.7, 38.5)],
+            "fua": [(60, 17), (65, 15), (70, 15.2), (74.3, 18), (75.3, 20.4), (80.2, 23.5), (79, 24.4), (70, 24.6), (67.6, 28), (68.6, 30.5), (74.2, 32.8), (72, 33.9), (66, 31.7), (62.8, 28.6), (60, 25), (59.8, 20)],
+            "ffa": [(66.9, 28), (68.9, 24.7), (74, 23.1), (79.9, 23.5), (80.4, 21.4), (84.2, 19.4), (85.8, 16.4), (89, 15.6), (90.5, 16.5), (88.3, 20.5), (88.3, 22.8), (98, 21.5), (100, 22.8), (98.3, 24.7), (91.5, 25.2), (96.2, 25.2), (96.2, 27.1), (90.8, 28), (91.2, 29.6), (88, 30.5), (86.2, 31.7), (80, 32.2), (74, 33), (68.8, 31)]},
+        "fundo": [{"poly": [(24, 21), (34, 19), (34, 30), (30, 41), (25, 42), (25.5, 30)], "cor": (36, 29, 35), "cor2": (18, 13, 17)},
+                  {"linha": [(30, 21), (29, 30), (27, 40)], "cor": (78, 68, 80), "larg": 0.22},
+                  {"poly": [(57, 16), (67, 15), (71, 20), (67, 27), (65, 34), (60, 34)], "cor": (32, 26, 32), "cor2": (14, 10, 13)}]},
 }
 for _id, _e in ETAPA4.items():
     _e = dict(_e)
+    if "attach_poly" in _e:
+        _e["attach_poly"] = {_b: ({"poly": _v} if isinstance(_v[0], tuple) else _v) if isinstance(_v, list) else _v for _b, _v in _e["attach_poly"].items()}
+    for _k in _e.pop("tirar", []):
+        OVERRIDE.get(_id, {}).pop(_k, None)
     OVERRIDE.setdefault(_id, {}).setdefault("joints", {}).update(_e.pop("joints", {}))
     OVERRIDE[_id].update(_e)
     if "arm_polys" in _e:
@@ -646,6 +738,8 @@ def rig(id_, face):
             give &= (yy > ytop) | fora
         if o.get("braco_tras_frente"):
             give &= dmin < h * 0.01   # recorte já vai até a borda: só o fio de contorno colado no braço
+        if o.get("braco_baixo"):
+            give &= False   # Sanka: as cordas e a escala do violão são finas, mas não são do braço
         for i, k in enumerate(armsm):
             sel = give & (idx == i)
             for kk in NAMES:
@@ -716,6 +810,14 @@ def rig(id_, face):
         for k in NAMES:
             m[k] = m[k] & ~pm
         m[bone] = m[bone] | pm
+    if o.get("corpo_fixo"):
+        # o que os braços separam do tronco (barra da camiseta, ponta do violão) continua sendo do tronco
+        # (só pedaço grande; farelo continua indo para a peça em que encosta)
+        tr_ = m["torso"] | m["hips"] | m["head"]
+        lt_, nt_ = ndimage.label(tr_, structure=np.ones((3, 3), bool))
+        if nt_:
+            tam_ = ndimage.sum(np.ones_like(lt_), lt_, range(1, nt_ + 1))
+            fixo |= np.isin(lt_, [k_ + 1 for k_ in range(nt_) if tam_[k_] > (h * 0.04) ** 2])
     if "rabo" in o:
         # rabo inteiro numa peça só, girando em volta de onde nasce no quadril
         pm = np.zeros((H, W), bool)
@@ -726,6 +828,19 @@ def rig(id_, face):
             m[k] = m[k] & ~pm
         m["sec"] = pm; m["hips"] = m["hips"] | solto; fixo |= pm
         J["sec"] = (o["rabo"]["raiz"][0] * W, o["rabo"]["raiz"][1] * H)
+    if o.get("corpo_fixo"):
+        # farelo do tronco (fiapo de contorno, retalho) vai para a peça mais perto dele
+        tr_ = (m["torso"] | m["hips"] | m["head"]) & a
+        lt_, nt_ = ndimage.label(tr_, structure=np.ones((3, 3), bool))
+        peq_ = np.zeros((H, W), bool)
+        for k_ in range(1, nt_ + 1):
+            if (lt_ == k_).sum() <= (h * 0.04) ** 2: peq_ |= lt_ == k_
+        if peq_.any():
+            dono_ = np.full((H, W), -1, np.int32)
+            for i_, k_ in enumerate(NAMES): dono_[m[k_] & a & ~peq_] = i_
+            _, (iy_, ix_) = ndimage.distance_transform_edt(dono_ < 0, return_indices=True)
+            for i_, k_ in enumerate(NAMES): m[k_] = (m[k_] & ~peq_) | (peq_ & (dono_[iy_, ix_] == i_))
+            fixo |= peq_
     # rabo que nasce por trás da perna de trás (o desenho mostra ele em pedaços dos dois
     # lados da perna): anda junto com a coxa de trás, senão os pedaços se soltam
     rabo = m["sec"].copy()
@@ -911,7 +1026,7 @@ def layer_weights(own_mk, bones, m, sig, rw):
     return Image.fromarray(np.clip(np.dstack(ch) + 0.5, 0, 255).astype(np.uint8), "RGB")
 
 
-def pinta_fundo(arr, ops, W, H):
+def pinta_fundo(arr, ops, W, H, grao_=0.10):
     """Tronco por baixo dos braços: devolve (cor, máscara 0..1) pintadas com a roupa do lutador."""
     esc = 4   # pinta ampliado e reduz: borda lisa
     cor = arr[..., :3].astype(np.float32).copy(); masc = np.zeros((H, W), np.float32)
@@ -933,6 +1048,12 @@ def pinta_fundo(arr, ops, W, H):
             src = arr[int(v0 * H / 100):int(v1 * H / 100), int(u0 * W / 100):int(u1 * W / 100), :3]
             novo[y0:y1, x0:x1] = cv2.resize(src, (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC).astype(np.float32)
             novo *= 0.82   # um pouco mais escuro: fica atrás do braço
+        elif "passo" in op:
+            yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32)
+            n_ = np.full((H, W), float(op["vezes"]), np.float32)
+            if "ate" in op:
+                n_ = np.clip(np.ceil((yy_ * 100 / H - op["ate"]) / op["passo"][1]), 1, op["vezes"]).astype(np.float32)
+            novo = cv2.remap(arr[..., :3], xx_ - n_ * op["passo"][0] * W / 100, yy_ - n_ * op["passo"][1] * H / 100, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
         else:
             t = np.clip((np.arange(H) - y0) / max(1, y1 - y0), 0, 1)[:, None, None]
             novo[:] = np.array(op["cor"], np.float32) * (1 - t) + np.array(op.get("cor2", op["cor"]), np.float32) * t
@@ -941,7 +1062,7 @@ def pinta_fundo(arr, ops, W, H):
             masc = np.maximum(masc, mk)
     # grão leve de tinta, como no resto do desenho
     grao = cv2.GaussianBlur(np.random.default_rng(7).normal(0, 1, (H, W)).astype(np.float32), (0, 0), H * 0.0016)
-    cor = cor * (1 + 0.10 * (grao / max(grao.std(), 1e-6)))[..., None]
+    cor = cor * (1 + grao_ * (grao / max(grao.std(), 1e-6)))[..., None]
     return np.clip(cor, 0, 255).astype(np.uint8), masc
 
 
@@ -1020,7 +1141,26 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
     if o.get("braco_tras_frente"):
         bt = camadas.pop(0)
         camadas.insert([c[0] for c in camadas].index("bfa"), bt)
+    if o.get("braco_baixo"):
+        # braço da frente inteiro (do ombro ao cotovelo) desenhado ATRÁS do corpo: parado fica escondido;
+        # no soco liga a manga ao antebraço (o meio do braço estava atrás do violão no desenho)
+        camadas.insert(0, ("fua_baixo", [3], 3))
     for name, bones, main in camadas:
+        if name == "fua_baixo":
+            yy, xx = np.mgrid[0:H, 0:W].astype(float)
+            sj, ej = J["fsh"], J["fel"]; rb = o["braco_baixo"]["r"] * h
+            q_ = seg_dist(xx, yy, sj, ej) / rb
+            mk = a & (q_ < 1)
+            u0, v0, u1, v1 = o["braco_baixo"]["de"]
+            src = arr[int(v0 * H / 100):int(v1 * H / 100), int(u0 * W / 100):int(u1 * W / 100), :3]
+            ty, tx = np.where(q_ < 1); y0, y1, x0, x1 = ty.min(), ty.max() + 1, tx.min(), tx.max() + 1
+            layer = arr.copy(); tx_ = np.zeros((H, W, 3), np.float32)
+            tx_[y0:y1, x0:x1] = cv2.resize(src, (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC)
+            luz = 1.0 - 0.3 * q_ ** 3 - 0.55 * np.clip((q_ - 0.88) / 0.12, 0, 1)
+            layer[..., :3] = np.where(mk[..., None], np.clip(tx_ * luz[..., None], 0, 255), layer[..., :3]).astype(np.uint8)
+            layer[..., 3] = np.clip(np.clip((1 - q_) * rb, 0, 1) * mk * arr[..., 3], 0, 255).astype(np.uint8)
+            alpha = layer[..., 3] / 255.0
+            own[name] = mk
         mk = own[name]
         if not mk.any():
             continue   # peça que este lutador não tem (ex.: rabo)
@@ -1039,7 +1179,9 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
                 capfade = np.maximum(capfade, np.where(c_, np.clip((r_ - dd) / (r_ * 0.05), 0, 1), 0))
             capfade = np.where(mk, 1.0, capfade)
             mk = mk | capm
-        if name == "body":
+        if name == "fua_baixo":
+            pass   # já pintada acima
+        elif name == "body":
             # pinta (inpaint) o que estava escondido atrás dos braços, pernas e rabo, perto do corpo
             reach = int(reach)
             dist = cv2.distanceTransform((~mk).astype(np.uint8), cv2.DIST_L2, 5)
@@ -1143,6 +1285,12 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             cap = own[name[0] + "ua"] & (np.hypot(xx - ex, yy - ey) < h * 0.035)
             mk2 = mk | cap
             layer = arr.copy()
+            if name == "bfa" and o.get("fundo_bfa"):
+                # objeto da mão de trás inteiro por baixo da mão da frente
+                cb_, mb_ = pinta_fundo(arr, o["fundo_bfa"], W, H, 0.0)
+                pb_ = a & own["ffa"] & (mb_ > 0.5)
+                layer[..., :3] = np.where(pb_[..., None], cb_, layer[..., :3])
+                mk2 = mk2 | pb_
             soft = cv2.GaussianBlur(cv2.dilate(mk2.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
             alpha = soft * arr[..., 3] / 255.0
             mk = mk2
@@ -1153,10 +1301,16 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             for (x0, y0, r0), (x1, y1, r1) in zip(ln, ln[1:]):
                 for t in np.linspace(0, 1, 40):
                     tubo |= np.hypot(xx - (x0 + (x1 - x0) * t) * W / 100, yy - (y0 + (y1 - y0) * t) * H / 100) < (r0 + (r1 - r0) * t) * H / 100
+            if "inteira" in o["rabo"]:
+                tubo |= poly_mask(o["rabo"]["inteira"], W, H)
+                bones, main = [1], 1   # capa: anda com o tronco
             esc_ = tubo & a & ~mk
             layer = arr.copy()
             dentro = cv2.erode(mk.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
             layer[..., :3] = np.where(esc_[..., None], smooth_fill(arr[..., :3], dentro, esc_), arr[..., :3])
+            if o["rabo"].get("dobras"):
+                cd_, _ = pinta_fundo(layer, [{"linha": q_, "cor": (74, 12, 16), "larg": 0.7} for q_ in o["rabo"]["dobras"]], W, H, 0.0)
+                layer[..., :3] = np.where(esc_[..., None], cd_, layer[..., :3])
             mk = mk | esc_
             if "desenho" in o["rabo"]:
                 # cauda com desenho próprio (Rato Poderoso): a peça já vem inteira

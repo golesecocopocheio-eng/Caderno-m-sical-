@@ -11,6 +11,16 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.3 (2026-12-24) — corpos de Kelvin, Barolo, Sanka, Gaston e Alexandre
+
+Correção dos recortes das artes novas de 24/12 (`tools/make_rigs.py`, fichas no fim de `ETAPA4`). Desenhos (assets/sprites),
+rostos, vozes, golpes e números não mudaram.
+- Kelvin: sem buraco na barriga; o braço do soco fica ligado ao ombro; a coqueteleira aparece inteira quando a mão da frente sai.
+- Barolo: o rolo de massa não cobre mais o rosto (vai com o tronco, `mao_fixa: "b"`); sem manchas atrás do espaguete.
+- Sanka (as 4 artes): o violão fica inteiro com o corpo e a mão de trás tocando; o soco sai com o braço da frente.
+- Gaston: a capa é uma peça só atrás do corpo, inteira também por trás das pernas (`"rabo"` com `"inteira"`).
+- Alexandre: sem mancha perto da garrafa.
+
 ## Versão 5.10.2 (2026-12-24) — na main, a pedido do Sanka
 
 Tudo do APK de teste 5.10.2-teste (abaixo) foi para a main. Configuração oficial: pacote `com.clandestino.fujangofight`,

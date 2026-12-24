@@ -37,7 +37,8 @@ const ESTILO := "tecnico"
 const PODER := {"shape": "orb", "color": Color(0.55, 0.9, 0.3), "motion": "wave"}
 
 ## postura: em pé tocando o violão (os braços ficam no violão, como no desenho)
-const POSTURA := {"stance": 0.03, "lean": 2.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "point", "d": "head_shake"}
+const POSTURA := {"stance": 0.03, "lean": 2.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "point", "d": "head_shake",
+	"mao_fixa": "b"}   # a mão de trás fica tocando o violão; os golpes saem da outra
 
 const KIT := {
 	"n": [

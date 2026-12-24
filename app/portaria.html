@@ -336,11 +336,11 @@ function render(){
     const LPG=[["porta","💰 Paga na porta"],["pix","⚡ Já pagou Pix"],["dinheiro","💵 Já pagou dinheiro"],["cartao","💳 Já pagou cartão"],["cortesia","🎁 Cortesia"]];
     $("#lstPgs").innerHTML=LPG.map(([k,n])=>`<button data-lstpg="${k}" class="${k===lstPg?"on":""}">${n}</button>`).join("");
     const etq=x=>!x.pg||x.pg==="porta"?`Paga na porta · ${pre&&pg!=="cortesia"?"Grátis":brl(preco("lista"))}`:x.pg==="cortesia"?"🎁 Cortesia":`✅ Já pagou ${PGI[x.pg]||""} ${lv(x.pg)} · ${brl(x.v!=null?x.v:preco("lista"))}`;
-    $("#lstEditar").hidden=!owner;$("#lstEditar").textContent=lstCad?"✅ Pronto":"✏️ Cadastrar nomes";$("#lstCad").hidden=!lstCad;
-    $("#lstSub").textContent=lstCad?"Escreva um nome por linha, escolha o pagamento e toque em ➕. Na portaria é só confirmar.":"Quando a pessoa chegar, toque no nome e confirme. Quem já pagou é só dar baixa.";
+    $("#lstEditar").hidden=!db;$("#lstEditar").textContent=lstCad?"✅ Pronto":(owner?"✏️ Cadastrar nomes":"➕ Pôr nome");$("#lstCad").hidden=!lstCad;
+    $("#lstSub").textContent=lstCad?(owner?"Escreva um nome por linha, escolha o pagamento e toque em ➕. Na portaria é só confirmar.":"Escreva um nome por linha, escolha o pagamento e toque em ➕. Para tirar um nome, fale com o dono."):"Quando a pessoa chegar, toque no nome e confirme. Quem já pagou é só dar baixa.";
     $("#lstTop").hidden=lstCad||hoje.length<7;$("#lstConta").textContent=hoje.length?ja.length+" de "+hoje.length+" já entraram":"";
-    $("#lstLista").innerHTML=!hoje.length?`<span class="sub">${owner?"Nenhum nome na lista de hoje. Toque em ✏️ Cadastrar nomes.":"Nenhum nome na lista de hoje."}</span>`
-      :lstCad?hoje.map(x=>`<div class="claEd"><b>📝 ${escN(x.n)} <small class="sub" style="font-weight:600">${etq(x)}</small></b>${ent.has(x.n.toLowerCase())?'<small class="sub">entrou</small>':""}<button data-lsttira="${escN(x.n)}">✕ Tirar</button></div>`).join("")
+    $("#lstLista").innerHTML=!hoje.length?`<span class="sub">${owner?"Nenhum nome na lista de hoje. Toque em ✏️ Cadastrar nomes.":"Nenhum nome na lista de hoje. Toque em ➕ Pôr nome."}</span>`
+      :lstCad?hoje.map(x=>`<div class="claEd"><b>📝 ${escN(x.n)} <small class="sub" style="font-weight:600">${etq(x)}</small></b>${ent.has(x.n.toLowerCase())?'<small class="sub">entrou</small>':""}${x.por&&owner?`<small class="sub">por ${escN(x.por)}</small>`:""}${owner?`<button data-lsttira="${escN(x.n)}">✕ Tirar</button>`:""}</div>`).join("")
       :(fora.length?fora.map(x=>`<button class="lstP" data-lst="${escN(x.n)}" data-busca="${escN(semAcN(x.n))}"><i>${escN(ini(x.n))}</i><span>${escN(x.n)}<small style="display:block;font-weight:600;font-size:12px;color:var(--mut)">${etq(x)}</small></span><em>${!x.pg||x.pg==="porta"?"Receber ›":"Dar baixa ›"}</em></button>`).join(""):`<p class="sub" style="margin:0">🎉 Todos da lista já entraram.</p>`)
        +(ja.length?`<div class="claSec">✅ Já entraram (${ja.length})</div>`+ja.map(x=>{const e=ent.get(x.n.toLowerCase());return `<div class="lstP ja" data-busca="${escN(semAcN(x.n))}"><i>✓</i><span>${escN(x.n)}</span><em>${PGI[e.pg]||""} ${escN(lv(e.pg))} · ${brl(e.valor)}</em></div>`}).join(""):"");
     filtraLst()}
@@ -765,8 +765,14 @@ document.addEventListener("click",async ev=>{
   if(t.id==="lstAdd"||t.dataset.lsttira){if(!db)return;
     const lim=noiteDe(Date.now()-3*864e5);let l=lst.filter(x=>x.noite>=lim);
     if(t.id==="lstAdd"){const ns=$("#lstNovos").value.split(/\n|,|;/).map(x=>x.trim().replace(/\s+/g," ").slice(0,60)).filter(Boolean);if(!ns.length){$("#lstNovos").focus();return}
-      let n0=0;ns.forEach(n=>{if(!l.some(x=>x.noite===noite&&x.n.toLowerCase()===n.toLowerCase())){const it={n,noite,t:Date.now(),pg:lstPg};if(lstPg!=="porta"&&lstPg!=="cortesia")it.v=preco("lista");l.push(it);n0++}});
-      $("#lstNovos").value="";$("#lstMsg").textContent=n0?"✅ "+n0+" nome"+(n0>1?"s":"")+" na lista de hoje.":"Esses nomes já estavam na lista."}
+      let n0=0;const nv=[],quem=(localStorage.getItem("bar-nome")||"").trim().slice(0,30);
+      ns.forEach(n=>{if(!l.some(x=>x.noite===noite&&x.n.toLowerCase()===n.toLowerCase())&&!nv.some(x=>x.n.toLowerCase()===n.toLowerCase())){const it={n,noite,t:Date.now()+nv.length,pg:lstPg};if(lstPg!=="porta"&&lstPg!=="cortesia")it.v=preco("lista");if(quem)it.por=quem;if(me)it.u=me;nv.push(it);n0++}});
+      if(!owner){// equipe da portaria: acrescenta um nome por vez no fim da lista
+        if(!nv.length){$("#lstMsg").textContent="Esses nomes já estavam na lista.";return}
+        let ok=0;for(const it of nv){try{const atual=lst.slice();await db.doc("config/lista").set({nomes:[...atual,it],t:Date.now()});lst=[...atual,it];ok++}catch(e){break}}
+        $("#lstNovos").value=ok<nv.length?nv.slice(ok).map(x=>x.n).join("\n"):"";
+        $("#lstMsg").textContent=ok===nv.length?"✅ "+ok+" nome"+(ok>1?"s":"")+" na lista de hoje.":ok?"✅ "+ok+" na lista. Os outros não foram: toque em ➕ de novo.":"Não deu para pôr na lista. Peça para o dono colar as regras novas do Firebase.";render();return}
+      l.push(...nv);$("#lstNovos").value="";$("#lstMsg").textContent=n0?"✅ "+n0+" nome"+(n0>1?"s":"")+" na lista de hoje.":"Esses nomes já estavam na lista."}
     else{const n=t.dataset.lsttira;if(!conf("lsttira"+n,"Tirar "+n+" da lista?"))return;l=l.filter(x=>!(x.noite===ver&&x.n===n))}
     l.sort((a,b)=>a.n.localeCompare(b.n,"pt-BR"));try{await db.doc("config/lista").set({nomes:l,t:Date.now()})}catch(e){$("#lstMsg").textContent="Só o dono cadastra a lista."}return}
   if(t.dataset.lst){if(lstCad)return;if(ver!==noite){$("#status").textContent="Você está vendo outra noite. Escolha a data de hoje para lançar entradas.";return}

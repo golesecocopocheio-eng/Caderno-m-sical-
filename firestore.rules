@@ -212,6 +212,25 @@ service cloud.firestore {
           && request.resource.data.vendas.size() == resource.data.vendas.size() + 1
           && request.resource.data.vendas[0:resource.data.vendas.size()] == resource.data.vendas
           && ruaVendaOk(request.resource.data.vendas[resource.data.vendas.size()]);
+        // 📝 Nome na lista: a equipe da Portaria só ACRESCENTA um nome por vez no fim da lista.
+        // Tirar ou mudar nomes continua só com o dono e o gerente.
+        allow create: if doc == 'lista' && porteiro(codigo)
+          && request.resource.data.keys().hasOnly(['nomes', 't'])
+          && request.resource.data.nomes.size() == 1
+          && listaNomeOk(request.resource.data.nomes[0]);
+        allow update: if doc == 'lista' && porteiro(codigo)
+          && request.resource.data.keys().hasOnly(['nomes', 't'])
+          && request.resource.data.nomes.size() == resource.data.nomes.size() + 1
+          && request.resource.data.nomes[0:resource.data.nomes.size()] == resource.data.nomes
+          && listaNomeOk(request.resource.data.nomes[resource.data.nomes.size()]);
+      }
+      function listaNomeOk(x) {
+        return x.keys().hasOnly(['n', 'noite', 't', 'pg', 'v', 'por', 'u'])
+          && x.n is string && x.n.size() > 0 && x.n.size() <= 60
+          && x.noite is string && x.noite.size() <= 10
+          && x.pg in ['porta', 'pix', 'dinheiro', 'cartao', 'cortesia']
+          && (!('v' in x) || x.v is number)
+          && (!('u' in x) || x.u == eu());
       }
       // 💬 Chat da venda na rua: cada vendedor conversa só com o dono (conv = uid do vendedor).
       // O vendedor lê e escreve só a própria conversa; o dono e o gerente leem e respondem todas.

@@ -398,6 +398,18 @@ Mesmo pacote (`com.clandestino.fujangofight`) + mesma chave + código maior = in
 O progresso fica em `user://fujango_save.cfg`; o jogo só acrescenta dados novos e nunca apaga os antigos.
 Os APKs **não** vão para o repositório; guarde-os fora dele.
 
+### APK oficial gerado pelo GitHub (assinatura automática)
+O fluxo `.github/workflows/fudjango-apk.yml` faz os passos acima sozinho: roda a cada envio para a main que mexe em
+`fudjango-fight/` e também pelo botão **Run workflow** (aba Actions > "FUDJANGO - APK oficial assinado").
+A chave fica só nos **segredos** do GitHub (Settings > Secrets and variables > Actions), nunca no repositório:
+- `FUDJANGO_KEYSTORE_B64`: o arquivo `.keystore` convertido em texto base64;
+- `FUDJANGO_KEYSTORE_SENHA`: a senha da chave.
+
+O fluxo exporta com Godot 4.5.1, assina com `tools/assinar_apk.py`, confere com `tools/conferir_assinatura.py` e com o
+`apksigner` que o certificado é o oficial (se não for, para e não publica), e publica o APK na página de Releases com a
+etiqueta `fudjango-vX.Y.Z` (sem virar a "última versão" dos outros apps do repositório). Versão que já tem página não é
+publicada de novo: suba a versão antes. Sem os segredos, o fluxo para com um aviso dizendo o que falta.
+
 ## Computador e navegador
 - Windows: preset "Windows" (exe + pck). Teclado: W A S D anda, ESPAÇO pula, J/U soco fraco/forte, K/I chute fraco/forte,
   L defesa, O especial, H supremo, T transformar, ESC pausa. Controle de videogame também funciona.

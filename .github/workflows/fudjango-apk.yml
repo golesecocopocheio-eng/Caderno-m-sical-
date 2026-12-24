@@ -1,0 +1,226 @@
+# FUDJANGO FIGHT 3D: gera o APK oficial assinado com a chave do jogo.
+#
+# A chave e a senha NUNCA ficam no repositório: ficam como segredos do GitHub
+# (Settings > Secrets and variables > Actions), que só o dono do repositório vê:
+#   FUDJANGO_KEYSTORE_B64    o arquivo da chave (.keystore) em base64
+#   FUDJANGO_KEYSTORE_SENHA  a senha da chave
+#
+# Este fluxo só cuida do jogo (pasta fudjango-fight/). Não mexe nos outros apps.
+
+name: FUDJANGO - APK oficial assinado
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'fudjango-fight/**'
+      - '.github/workflows/fudjango-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fudjango-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.5.1"
+  # certificado oficial do jogo desde a versão 4.3.0 (o APK só instala por cima se bater)
+  CERT_SHA256_OFICIAL: "dbc9c576ec248424a0c4d7c5622dcddb8c784caf715f948653dac516b5207d44"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: fudjango-fight
+    steps:
+      - name: Conferir se a chave e a senha estão guardadas no GitHub
+        working-directory: .
+        env:
+          KS_B64: ${{ secrets.FUDJANGO_KEYSTORE_B64 }}
+          KS_SENHA: ${{ secrets.FUDJANGO_KEYSTORE_SENHA }}
+        run: |
+          falta=""
+          [ -n "$KS_B64" ] || falta="$falta FUDJANGO_KEYSTORE_B64"
+          [ -n "$KS_SENHA" ] || falta="$falta FUDJANGO_KEYSTORE_SENHA"
+          if [ -n "$falta" ]; then
+            echo "::error title=Faltam segredos do Fudjango::Guarde no GitHub (Settings > Secrets and variables > Actions > New repository secret) o(s) segredo(s):$falta. Sem eles não dá para assinar o APK oficial."
+            exit 1
+          fi
+          echo "Segredos encontrados (o conteúdo não aparece no registro)."
+
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: fudjango-fight
+
+      - name: Ler a versão do jogo
+        id: versao
+        run: |
+          python3 - <<'EOF'
+          import os, re, sys
+          txt = open("export_presets.cfg", encoding="utf-8").read()
+          # acha a seção do preset chamado "Android"
+          secoes = re.split(r"^\[(.+?)\]\s*$", txt, flags=re.M)
+          blocos = dict(zip(secoes[1::2], secoes[2::2]))
+          nome = next((k for k, v in blocos.items() if re.search(r'^name="Android"\s*$', v, re.M)), None)
+          if not nome:
+              sys.exit("preset 'Android' não encontrado em export_presets.cfg")
+          opc = blocos.get(nome + ".options", "")
+          def val(chave):
+              m = re.search(r"^" + re.escape(chave) + r"=(.*)$", opc, re.M)
+              return m.group(1).strip().strip('"') if m else ""
+          versao, codigo = val("version/name"), val("version/code")
+          pacote, assinado = val("package/unique_name"), val("package/signed")
+          if pacote != "com.clandestino.fujangofight":
+              sys.exit(f"pacote inesperado: {pacote} (o oficial é com.clandestino.fujangofight)")
+          if assinado != "false":
+              sys.exit("o preset Android deve ficar com package/signed=false (a assinatura é feita depois)")
+          if not re.fullmatch(r"[0-9][0-9A-Za-z.\-]*", versao) or not codigo.isdigit():
+              sys.exit(f"versão ou código inválido: {versao!r} / {codigo!r}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"versao={versao}\ncodigo={codigo}\n")
+          print(f"FUDJANGO FIGHT 3D versão {versao} (código {codigo}), pacote {pacote}")
+          EOF
+
+      - name: Guardar o Godot entre execuções
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-cache
+          key: godot-${{ env.GODOT_VERSION }}-android-v1
+
+      - name: Baixar o Godot e os modelos de exportação Android
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        working-directory: .
+        run: |
+          set -e
+          mkdir -p ~/godot-cache/templates
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl -sSfL -o "$RUNNER_TEMP/godot.zip" "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -oq "$RUNNER_TEMP/godot.zip" -d ~/godot-cache
+          mv ~/godot-cache/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot-cache/godot
+          curl -sSfL -o "$RUNNER_TEMP/templates.tpz" "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -joq "$RUNNER_TEMP/templates.tpz" 'templates/android_release.apk' 'templates/android_debug.apk' 'templates/version.txt' -d ~/godot-cache/templates
+          rm -f "$RUNNER_TEMP/godot.zip" "$RUNNER_TEMP/templates.tpz"
+
+      - name: Preparar o Godot
+        working-directory: .
+        run: |
+          set -e
+          chmod +x ~/godot-cache/godot
+          ver="$(cat ~/godot-cache/templates/version.txt)"
+          dest=~/.local/share/godot/export_templates/"$ver"
+          mkdir -p "$dest"
+          cp ~/godot-cache/templates/* "$dest"/
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$sdk" ] || [ ! -x "$sdk/platform-tools/adb" ] || ! ls "$sdk"/build-tools/*/apksigner >/dev/null 2>&1; then
+            echo "::error ::Android SDK não encontrado na máquina do GitHub ($sdk)."
+            exit 1
+          fi
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\n' "$sdk" > ~/.config/godot/editor_settings-4.5.tres
+          ~/godot-cache/godot --version
+
+      - name: Importar o jogo
+        run: ~/godot-cache/godot --headless --path . --import
+
+      - name: Exportar o APK (ainda sem assinatura)
+        run: |
+          set -e
+          ~/godot-cache/godot --headless --path . --export-release "Android" "$RUNNER_TEMP/fj-sem-assinatura.apk"
+          tam=$(stat -c %s "$RUNNER_TEMP/fj-sem-assinatura.apk" 2>/dev/null || echo 0)
+          if [ "$tam" -lt 10000000 ]; then
+            echo "::error ::A exportação do Godot não gerou o APK (tamanho $tam)."
+            exit 1
+          fi
+          echo "APK exportado: $((tam / 1048576)) MB"
+
+      - name: Assinar com a chave oficial
+        env:
+          KS_B64: ${{ secrets.FUDJANGO_KEYSTORE_B64 }}
+          FUDJANGO_KEY_PASS: ${{ secrets.FUDJANGO_KEYSTORE_SENHA }}
+          VERSAO: ${{ steps.versao.outputs.versao }}
+        run: |
+          set -e
+          umask 077
+          pip install --quiet --disable-pip-version-check cryptography
+          ks="$RUNNER_TEMP/chave-fudjango.keystore"
+          # aceita o base64 com quebras de linha ou com o começo "data:...;base64," (cópia pelo celular)
+          if ! printf '%s' "$KS_B64" | python3 -c 'import sys, re, base64; s = sys.stdin.read().strip(); s = re.sub(r"^data:[^,]*,", "", s); s = re.sub(r"\s+", "", s); sys.stdout.buffer.write(base64.b64decode(s, validate=True))' > "$ks" 2>/dev/null || [ ! -s "$ks" ]; then
+            rm -f "$ks"
+            echo "::error title=Chave ilegível::O segredo FUDJANGO_KEYSTORE_B64 não é um base64 válido. Gere de novo o texto em base64 do arquivo .keystore e guarde outra vez."
+            exit 1
+          fi
+          saida="$RUNNER_TEMP/FudjangoFight3D-v${VERSAO}.apk"
+          if ! python3 tools/assinar_apk.py "$RUNNER_TEMP/fj-sem-assinatura.apk" "$saida" "$ks" > "$RUNNER_TEMP/assinar.log" 2>&1; then
+            rm -f "$ks"
+            echo "::error title=Não consegui assinar::A senha (FUDJANGO_KEYSTORE_SENHA) não abre a chave, ou o arquivo guardado não é a chave do jogo. Confira os dois segredos."
+            exit 1
+          fi
+          rm -f "$ks"
+          cat "$RUNNER_TEMP/assinar.log"
+
+      - name: Apagar a chave da máquina (sempre)
+        if: always()
+        working-directory: .
+        run: rm -f "$RUNNER_TEMP/chave-fudjango.keystore"
+
+      - name: Conferir que é a assinatura oficial (instala por cima)
+        env:
+          VERSAO: ${{ steps.versao.outputs.versao }}
+        run: |
+          set -e
+          apk="$RUNNER_TEMP/FudjangoFight3D-v${VERSAO}.apk"
+          if ! python3 tools/conferir_assinatura.py "$apk" "$CERT_SHA256_OFICIAL"; then
+            echo "::error title=Chave errada ou APK estragado::O APK não passou na conferência de assinatura (veja a linha ERRO acima). Se o certificado não é o oficial, o segredo FUDJANGO_KEYSTORE_B64 guarda outra chave, e esse APK não instalaria por cima da versão do celular."
+            exit 1
+          fi
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          apksigner="$(ls -d "$sdk"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$apksigner" verify --min-sdk-version 24 --print-certs "$apk" | tee "$RUNNER_TEMP/certs.txt"
+          if ! grep -qi "certificate SHA-256 digest: $CERT_SHA256_OFICIAL" "$RUNNER_TEMP/certs.txt"; then
+            echo "::error title=Chave errada::O APK foi assinado com outra chave, não a oficial do jogo. Ele não instalaria por cima da versão do celular. Confira o segredo FUDJANGO_KEYSTORE_B64."
+            exit 1
+          fi
+          echo "Assinatura oficial confirmada: instala por cima sem perder o progresso."
+
+      - name: Guardar o APK nesta execução
+        uses: actions/upload-artifact@v4
+        with:
+          name: FudjangoFight3D-v${{ steps.versao.outputs.versao }}
+          path: ${{ runner.temp }}/FudjangoFight3D-v${{ steps.versao.outputs.versao }}.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publicar para baixar pelo celular
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ steps.versao.outputs.versao }}
+          CODIGO: ${{ steps.versao.outputs.codigo }}
+        run: |
+          set -e
+          tag="fudjango-v${VERSAO}"
+          apk="$RUNNER_TEMP/FudjangoFight3D-v${VERSAO}.apk"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::warning title=Versão já publicada::A versão $VERSAO já tem página de download ($tag), então não publiquei de novo. Para publicar, suba a versão no jogo. O APK desta execução ficou em Artifacts."
+            exit 0
+          fi
+          cat > "$RUNNER_TEMP/notas.md" <<EOF
+          ## FUDJANGO FIGHT 3D · versão ${VERSAO}
+
+          APK oficial para Android (código de versão ${CODIGO}), assinado com a chave do jogo.
+
+          ### Como instalar
+          1. No celular, toque em **FudjangoFight3D-v${VERSAO}.apk** aqui embaixo.
+          2. Toque na notificação do download e em **Atualizar** (ou **Instalar**).
+          3. Se o Android pedir, permita instalar apps desta fonte.
+
+          Instala **por cima** da versão anterior e **mantém todo o progresso**.
+          EOF
+          # --latest=false: não toma o lugar de "última versão" dos outros apps deste repositório
+          gh release create "$tag" "$apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "FUDJANGO FIGHT 3D ${VERSAO} (Android)" --notes-file "$RUNNER_TEMP/notas.md" --latest=false
+          echo "Publicado: https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag"

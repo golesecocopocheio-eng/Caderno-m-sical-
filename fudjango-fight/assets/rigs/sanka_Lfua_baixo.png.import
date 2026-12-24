@@ -1,0 +1,15 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+
+[deps]
+
+source_file="res://assets/rigs/sanka_Lfua_baixo.png"
+
+[params]
+
+compress/mode=2
+mipmaps/generate=false
+process/fix_alpha_border=true
+process/premult_alpha=false

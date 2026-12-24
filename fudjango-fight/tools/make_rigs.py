@@ -181,18 +181,21 @@ OVERRIDE = {
                # a camiseta continua por baixo dos braços
                "corpo_sob_braco": [(29.7, 18), (46.1, 16.5), (53.1, 22), (45.3, 28), (36.7, 34), (34.4, 39), (31.6, 34.5), (28.9, 28.5), (29.3, 21)]},
     # Kelvin musculoso (tools/corpo_forte.py: ID=kelvin LARG=1.18 CX=0.5 Y0=0.6 Y1=0.7; rosto intacto; juntas convertidas)
+    # dez/2026 (pedido do Sanka, "mais músculo" e "arrumar as pernas"): por cima, corpo_forte LARG=1.28
+    # (CX=0.5 Y0=0.6 Y1=0.7) e tools/pernas_fortes.py (LEG=1.28 DEF=0.65): pernas grossas em volta da
+    # própria linha (juntas no mesmo lugar) e músculos mais marcados; rosto intacto
     "kelvin": {"neck": 0.14, "shoulder": 0.19, "hip": 0.50,
-               "joints": {"fsh": (0.800, 0.245), "fel": (0.874, 0.44), "fhand": (0.855, 0.57),
-                          "bsh": (0.235, 0.245), "bel": (0.195, 0.43), "bhand": (0.136, 0.56),
-                          "fhip": (0.628, 0.53), "fknee": (0.692, 0.71), "fankle": (0.717, 0.92),
-                          "bhip": (0.362, 0.53), "bknee": (0.308, 0.71), "bankle": (0.283, 0.92)},
+               "joints": {"fsh": (0.796, 0.245), "fel": (0.869, 0.44), "fhand": (0.851, 0.57),
+                          "bsh": (0.238, 0.245), "bel": (0.199, 0.43), "bhand": (0.141, 0.56),
+                          "fhip": (0.626, 0.53), "fknee": (0.648, 0.71), "fankle": (0.667, 0.92),
+                          "bhip": (0.364, 0.53), "bknee": (0.352, 0.71), "bankle": (0.333, 0.92)},
                "arm_polys": {
                    # braço começa na costura do ombro (antes levava uma cunha da camiseta até a gola,
                    # que virava uma "lasca" fina no ombro quando o braço subia)
-                   "bua": [(25.0, 18.5), (20.5, 20.5), (17.5, 25), (16.5, 30), (16.5, 36), (15.5, 44), (25.4, 43), (29.3, 38), (30.0, 33), (27.5, 29), (26.5, 24)],
-                   "bfa": [(13.6, 42), (26.4, 42), (24.4, 48), (20.4, 54), (18.5, 58), (14.7, 61), (8.6, 60), (6.7, 55), (9.6, 49)],
-                   "fua": [(76.5, 18.5), (82.0, 19.5), (88.0, 22), (93.3, 25.5), (96.3, 31), (96.3, 38), (95.3, 45), (81.5, 45), (79.6, 38), (77.5, 32), (76.2, 27), (75.8, 22)],
-                   "ffa": [(81.5, 43), (95.3, 43), (94.3, 50), (92.4, 55), (88.4, 59), (84.9, 62), (78.9, 64), (75.0, 63), (73.8, 59), (73.8, 55), (77.5, 51), (80.5, 49)]},
+                   "bua": [(28.7, 18.5), (21.9, 20.5), (17.9, 25), (16.9, 30), (16.9, 36), (15.9, 44), (25.7, 43), (29.6, 38), (30.3, 33), (27.8, 29), (26.8, 24)],
+                   "bfa": [(14.1, 42), (26.7, 42), (24.7, 48), (20.8, 54), (18.9, 58), (15.4, 61), (9.1, 60), (7.2, 55), (10.1, 49)],
+                   "fua": [(72.6, 18.5), (79, 19.5), (87.5, 22), (92.8, 25.5), (95.7, 31), (95.7, 38), (94.7, 45), (81.1, 45), (79.2, 38), (77.2, 32), (75.9, 27), (75.5, 22)],
+                   "ffa": [(81.1, 43), (94.7, 43), (93.7, 50), (91.9, 55), (87.9, 59), (83.7, 62), (76.3, 64), (73.5, 63), (73.5, 59), (73.5, 55), (77.2, 51), (80.1, 49)]},
                # a mão da frente está em cima da bermuda preta: a bermuda fica no corpo
                "arm_skin": ["ffa", "bfa"],
                # "tampa" do ombro: o deltoide (com a manga) também fica no corpo, então ao levantar

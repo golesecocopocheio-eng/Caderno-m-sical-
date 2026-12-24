@@ -2,6 +2,8 @@ extends Node
 ## Folha de imagens dos bonecos (revisão técnica, 5.9.16). Grave com --write-movie.
 ## MODO=parado: 5 lutadores por vez parados (troca a cada 45 quadros).
 ## MODO=queda: CHARS lutadores lado a lado sendo derrubados (física do jogo) e levantando.
+## MODO=poses: o primeiro de CHARS em 4 poses (parado, andando, soco forte, chute alto).
+const POSES := [["idle", ""], ["walk", ""], ["attack", "hp"], ["attack", "k2"]]
 var fs := []
 var ids: Array = []
 var ci := 0
@@ -35,6 +37,8 @@ func _lote():
 		get_tree().quit(); return
 	var grupo := ids.slice(ci, ci + POR_TELA)
 	ci += POR_TELA
+	if modo == "poses":
+		grupo = [ids[0], ids[0], ids[0], ids[0]]; ci = ids.size()
 	lbl.text = "   ".join(grupo)
 	for i in grupo.size():
 		var f := Fighter.new(); add_child(f); f.setup(grupo[i]); f.reset_round(0); f.facing = 1
@@ -44,7 +48,18 @@ func _lote():
 	frame = 0
 
 func _process(dt):
-	for f in fs:
+	for i in fs.size():
+		var f: Fighter = fs[i]
+		if modo == "poses":
+			var it: Array = POSES[i]
+			f.state = it[0]; f.vel = Vector2(2.0, 0) if it[0] == "walk" else Vector2.ZERO
+			if it[0] == "attack":
+				f.cur_name = it[1]; f.cur_atk = f.ATK[it[1]]
+				f.state_t = f.cur_atk.startup + f.cur_atk.active * 0.4
+			else:
+				f.state_t += dt
+			f.anim_t += dt; f._update_transform(); f._animate(dt); f.pos.y = 0.0
+			continue
 		if modo == "queda":
 			if frame == 20:
 				f.set_state("knockdown"); f.vel = Vector2(-1.2, 7.0)

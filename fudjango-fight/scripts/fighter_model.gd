@@ -222,7 +222,7 @@ func _descanso_auto() -> void:
 		var lado := signf((S.x - float(rpiv.neck.x)) * fs)
 		if absf(S.x - float(rpiv.neck.x)) < sprite_w * 0.02:
 			lado = 1.0 if k == "f" else -1.0
-		desc[k] = [0.1 * lado, float(mset.get("descanso_altura", -0.86))]
+		desc[k] = [float(mset.get("descanso_lado", 0.1)) * lado, float(mset.get("descanso_altura", -0.86))]
 		desc_auto[k] = true
 	mset["descanso"] = desc
 

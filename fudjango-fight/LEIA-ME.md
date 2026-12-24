@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.9.15 (código 74), pacote Android `com.clandestino.fujangofight`, 27 lutadores.
-Versão de teste: 5.10.0-teste (código 75), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,15 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.1-teste (2026-12-23) — músicas dos 21 países e Kelvin mais forte
+
+Segunda versão de teste, na mesma branch `claude/project-thread-me9dee`, por cima da 5.10.0-teste.
+- Entrou: música própria para cada um dos 21 países novos (branch `claude/project-thread-6t5vtk`) e o Kelvin
+  mais musculoso, com pernas mais grossas e retas (branch `fudjango-bonecos`, commit 7cf206f).
+- Kelvin: tirada a ponta que sobrava na lateral da bermuda, do lado de trás (`kelvin_Lbody.png`, linhas 399 a 471
+  na beira esquerda, e a ponta da barra em `kelvin_Lbleg.png`). Rosto e o resto do desenho não mudaram.
+- Mesmo pacote de teste e mesma chave de teste da 5.10.0-teste: instala por cima do TESTE anterior sem perder o progresso de teste.
 
 ## Versão 5.10.0-teste (2026-12-23) — tudo junto para testar no celular
 
@@ -55,7 +64,8 @@ turbo, bonecos, vozes naturais, figurantes nos 27 cenários e abertura nova. As 
 - Parado natural: ninguém fica mais com a guarda levantada mais alta que o desenho, pulando no lugar ou gingando; só a respiração. A guarda e os golpes saem quando o jogador manda.
 - Kelvin: parado com os braços soltos ao lado do corpo (antes mão na cintura) e sem balançar de um lado para o outro (de 8 cm para menos de 1 cm). Mesmo braço solto para Léo, Jacaré, Carneiro e Raposa.
 - Queda: o corpo deitado gira até ficar reto no chão, braços e pernas na linha do tronco, quique curto (9 cm em vez de 24 cm) e nada fica flutuando (antes até 12 cm acima do chão).
-- Rostos e artes não mudaram. Arquivo mudado: scripts/fighter_model.gd. Testes novos: tools/testes/_bonecos_mede.tscn (mede balanço e queda) e _bonecos_ver.tscn (gera as imagens).
+- Kelvin bem mais musculoso (pedidos do Sanka "mais músculo" e "arrumar as pernas"): ombros, peito e braços 28% mais largos (`tools/corpo_forte.py` ID=kelvin LARG=1.28 CX=0.5 Y0=0.6 Y1=0.7), pernas 28% mais grossas em volta da própria linha e músculos mais marcados na pele (`tools/pernas_fortes.py` LEG=1.28 DEF=0.65), pés mais juntos parado (pernas retas) e braços soltos colados ao corpo; esqueleto refeito com `tools/make_rigs.py kelvin`. A cabeça é copiada pixel por pixel: o rosto não muda.
+- Fora o Kelvin, rostos e artes não mudaram. Arquivo mudado: scripts/fighter_model.gd. Testes novos: tools/testes/_bonecos_mede.tscn (mede balanço e queda) e _bonecos_ver.tscn (gera as imagens).
 
 ### Vozes naturais
 - 24 lutadores com voz nova gerada pelo Kokoro (modelo Apache-2.0, offline, `tools/make_voices_ia.py`), sem

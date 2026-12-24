@@ -9,6 +9,7 @@ const INFO := {
 	"height": 1.8,
 	"face": 1,
 	"capa": "capa_vermelha",   # capa de herói nas costas (acompanha os ombros e balança)
+	"capa_so_forma": true,     # arte nova (24/12/2026): a capa já vem pintada; a que balança fica só no Rato Poderoso
 	"bio": "De máscara de rato, capa vermelha, cabelo cacheado e barba, o Gaston é forte, ligeirinho, provocador e imprevisível. Quando a fome bate, ele chama a Pizza Faminta.",
 	"style": "Imprevisível: finta, provoca, morde e manda pizza gigante na cara do adversário.",
 	"color": Color(0.95, 0.55, 0.15),

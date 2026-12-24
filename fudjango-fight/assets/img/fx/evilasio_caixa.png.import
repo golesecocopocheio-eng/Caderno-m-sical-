@@ -2,22 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddvaa6q0k3p0i"
-path.s3tc="res://.godot/imported/evilasio_Ltail.png-ee74b0a2e9e5a5e739ac29f1bc3f3c36.s3tc.ctex"
-path.etc2="res://.godot/imported/evilasio_Ltail.png-ee74b0a2e9e5a5e739ac29f1bc3f3c36.etc2.ctex"
+uid="uid://c6dodgt3guaab"
+path="res://.godot/imported/evilasio_caixa.png-1fe60d51e5bfe0e5198aceae31641d29.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rigs/evilasio_Ltail.png"
-dest_files=["res://.godot/imported/evilasio_Ltail.png-ee74b0a2e9e5a5e739ac29f1bc3f3c36.s3tc.ctex", "res://.godot/imported/evilasio_Ltail.png-ee74b0a2e9e5a5e739ac29f1bc3f3c36.etc2.ctex"]
+source_file="res://assets/img/fx/evilasio_caixa.png"
+dest_files=["res://.godot/imported/evilasio_caixa.png-1fe60d51e5bfe0e5198aceae31641d29.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

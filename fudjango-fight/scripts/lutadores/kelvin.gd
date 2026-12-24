@@ -39,7 +39,10 @@ const POSTURA := {"stance": 0.04, "lean": 4.0, "guard": 1.0, "bounce": 0.6, "swa
 	"bio": true,
 	## parado (dez/2026): braços soltos colados ao corpo (a mão cobre a lateral da bermuda) e
 	## pés mais juntos, para as pernas ficarem retas, sem joelho para dentro
-	"descanso_lado": -0.02, "base": 0.7}
+	"base": 0.7,
+	## arte nova (24/12/2026): parado segura a coqueteleira com as duas mãos, como no desenho;
+	## a mão de trás (a da coqueteleira) não sai para golpear
+	"sem_descanso": true, "mao_fixa": "b"}
 
 const KIT := {
 	"n": [

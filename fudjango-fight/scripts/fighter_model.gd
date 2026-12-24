@@ -80,7 +80,7 @@ func build(id: String, art := "", ajuste := {}) -> void:
 	joints.clear()
 	# referências a nós que acabaram de ser apagados (troca de arte no meio da luta)
 	visual_id = ""; visual_t = 0.0
-	glow = null; glow_mat = null; aura_root = null; aura_bits.clear(); hypno_fx = null; cape = null
+	glow = null; glow_mat = null; aura_root = null; aura_bits.clear(); hypno_fx = null; cape = null; chao_prop = null
 	layer_mats.clear(); fx_nodes.clear(); hull.clear(); feet.clear(); trail_prev.clear()
 	var r := Node3D.new(); r.name = "rig"; add_child(r)
 	joints["rig"] = r
@@ -107,8 +107,20 @@ func _build_sprite(rig: Node3D, path: String, id: String) -> void:
 	quad.material_override = smat
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(quad)
-	if d.has("capa"):
+	# "capa_so_forma": a capa pintada na arte normal (Gaston, 24/12/2026) já está no desenho;
+	# a capa que balança fica só na forma de poder (arte sem capa)
+	if d.has("capa") and not (bool(d.get("capa_so_forma", false)) and art_id == id):
 		_build_cape(String(d.capa))
+	# objeto no chão ao lado do lutador (a caixa de som do Evilásio): fica no chão, acompanha o lutador
+	# de lado, não pula nem gira com o corpo; só na arte normal
+	chao_prop = null
+	if d.has("no_chao") and art_id == id:
+		var nc: Dictionary = d.no_chao
+		chao_prop = Powers.sprite(String(nc.img), sprite_h * float(nc.get("altura", 0.25)))
+		chao_prop.centered = true
+		chao_prop.offset = Vector2(0, chao_prop.texture.get_height() * 0.5)   # apoiado pela base
+		chao_dx = sprite_w * float(nc.get("dx", -0.3))
+		rig.add_child(chao_prop)
 	# sombra no chão
 	shadow = MeshInstance3D.new()
 	var sm := QuadMesh.new(); sm.size = Vector2(1.1, 0.45)
@@ -2031,8 +2043,15 @@ func sprite_update(f, dt: float) -> void:
 		var hgt: float = f.pos.y
 		shadow.scale = Vector3.ONE * clampf(1.0 - hgt * 0.35, 0.4, 1.0) * (1.6 if st == "knockdown" and f.on_ground() else 1.0)
 		shadow.global_position = Vector3(global_position.x, 0.015, global_position.z)
+	if chao_prop:
+		var fc := float(f.facing)
+		chao_prop.flip_h = (fc * float(art_face)) < 0.0
+		chao_prop.global_position = Vector3(global_position.x + chao_dx * fc * float(art_face), 0.0, global_position.z - 0.06)
 	rotation_degrees.y = 0.0
 
+
+var chao_prop: Sprite3D = null   # objeto no chão (ficha "no_chao")
+var chao_dx := 0.0
 
 ## Capa nas costas (ficha com "capa"): presa nos ombros, segue o tronco e balança com o movimento
 var cape: Sprite3D = null

@@ -19,6 +19,8 @@ SPR = os.path.join(ROOT, "assets", "sprites")
 OUT = os.path.join(ROOT, "assets", "rigs")
 WRES = 192
 NAMES = ["hips", "torso", "head", "fua", "ffa", "bua", "bfa", "fth", "fsh", "bth", "bsh", "ffoot", "bfoot", "sec"]
+# vermelho da capa pintada do Gaston (medido na arte de 24/12/2026), de cima para baixo
+CAPA_GASTON, CAPA_GASTON2 = (150, 30, 32), (112, 22, 25)
 # juntas manuais (frações da imagem, x da esquerda, y de cima)
 OVERRIDE = {
     # Fudjango pirata (dez/2026): gato tigrado cinza, chapéu de pirata, colete e faixa vermelhos
@@ -44,13 +46,14 @@ OVERRIDE = {
                     "bleg": [(58, 56), (68, 57), (78, 62), (85, 70), (89, 77), (88, 82), (84, 84), (84, 88), (99, 92), (100, 100),
                              (76, 100), (77, 90), (79, 85), (76, 82), (70, 78), (63, 72), (57, 66)]}},
     # desenho novo (dez/2026): sem contorno manual, peças automáticas a partir das juntas
-    "alexandre": {"neck": 0.15, "shoulder": 0.20, "hip": 0.50,
-                  "joints": {"fsh": (0.65, 0.20), "fel": (0.76, 0.27), "fhand": (0.90, 0.22),
-                             "bsh": (0.25, 0.22), "bel": (0.10, 0.33), "bhand": (0.20, 0.25),
-                             "fhip": (0.60, 0.50), "fknee": (0.68, 0.72), "fankle": (0.72, 0.91),
-                             "bhip": (0.40, 0.50), "bknee": (0.32, 0.72), "bankle": (0.20, 0.91)},
+    # arte pintada nova (24/12/2026, do Sanka): a garrafa agora fica na mão de trás, com o braço abaixado
+    "alexandre": {"neck": 0.16, "shoulder": 0.21, "hip": 0.50,
+                  "joints": {"fsh": (0.66, 0.21), "fel": (0.76, 0.285), "fhand": (0.89, 0.25),
+                             "bsh": (0.27, 0.23), "bel": (0.17, 0.40), "bhand": (0.075, 0.52),
+                             "fhip": (0.60, 0.50), "fknee": (0.67, 0.73), "fankle": (0.73, 0.92),
+                             "bhip": (0.38, 0.50), "bknee": (0.30, 0.73), "bankle": (0.22, 0.91)},
                   # garrafa na mão de trás; garrafas nos bolsos ficam no quadril
-                  "attach": {"bfa": [(0.08, 0.04, 0.30, 0.31)], "hips": [(0.06, 0.48, 0.22, 0.59), (0.53, 0.46, 0.68, 0.56)]}},
+                  "attach": {"bfa": [(0.0, 0.41, 0.13, 0.59)], "hips": [(0.16, 0.50, 0.28, 0.58), (0.58, 0.47, 0.71, 0.56)]}},
     "barolo": {"neck": 0.31, "shoulder": 0.33, "hip": 0.54, "joints": {"fsh": (0.36, 0.31), "fel": (0.27, 0.36), "fhand": (0.21, 0.43),
                           "bsh": (0.66, 0.32), "bel": (0.74, 0.42), "bhand": (0.84, 0.43),
                           "fhip": (0.45, 0.57), "fknee": (0.36, 0.72), "fankle": (0.27, 0.88),
@@ -67,29 +70,46 @@ OVERRIDE = {
                "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(21.6, 48.3), (25.9, 42.6), (31.2, 38.4), (40.7, 36.0), (52.3, 33.2), (56.5, 30.9), (59.2, 31.3), (62.9, 33.2), (84.0, 19.1), (90.4, 15.3), (94.6, 12.5), (98.8, 12.1), (99.9, 14.4), (97.8, 19.1), (93.5, 21.5), (88.3, 22.4), (84.0, 23.8), (73.5, 32.3), (67.1, 36.0), (65.0, 38.9), (65.5, 43.6), (62.9, 46.4), (58.6, 47.3), (54.4, 48.3), (50.2, 53.0), (48.1, 57.7), (44.9, 62.4), (39.6, 64.7), (33.3, 64.3), (26.9, 61.4), (22.7, 55.8)],
                                          "menos": [[(21.6, 36.5), (43.3, 36.5), (43.3, 48.3), (21.6, 48.3)],
                                                    [(72.4, 21.9), (83.0, 21.9), (83.0, 33.7), (72.4, 33.7)]]}}},
-    # Léo (arte nova, dez/2026): cabelo black power, mesma pose de lobo
-    "leo": {"neck": 0.19, "shoulder": 0.25, "hip": 0.55, "joints": {"fsh": (0.44, 0.26), "fel": (0.27, 0.38), "fhand": (0.17, 0.55),
-                       "bsh": (0.75, 0.29), "bel": (0.91, 0.46), "bhand": (0.88, 0.30),
-                       "fhip": (0.42, 0.58), "fknee": (0.30, 0.70), "fankle": (0.17, 0.85),
-                       "bhip": (0.68, 0.58), "bknee": (0.88, 0.68), "bankle": (0.80, 0.86)},
-            "attach": {"hips": [(0.41, 0.64, 0.58, 0.98, "vermelho")]}},
-    # Evilásio Pakadelao, o Rei da Resenha (dez/2026): copo na mão de trás, mão da frente nos
-    # óculos, caixa de som no ombro (vai com o tronco), capa solta balançando
-    "evilasio": {"neck": 0.19, "shoulder": 0.23, "hip": 0.52,
-                 "joints": {"fsh": (0.675, 0.30), "fel": (0.79, 0.275), "fhand": (0.62, 0.14),
-                            "bsh": (0.415, 0.25), "bel": (0.25, 0.32), "bhand": (0.37, 0.20),
-                            "fhip": (0.62, 0.54), "fknee": (0.71, 0.72), "fankle": (0.77, 0.88),
-                            "bhip": (0.42, 0.54), "bknee": (0.355, 0.72), "bankle": (0.295, 0.88)},
-                 "attach": {"bfa": [(0.33, 0.13, 0.44, 0.235)]},
-                 "arm_polys": {"fua": [(67.1, 26.9), (71.9, 25.9), (79.6, 27.8), (81.4, 31.5), (79.0, 34.3), (73.1, 34.3), (68.3, 32.4), (65.9, 29.6)],
-                               "ffa": [(57.7, 11.1), (63.6, 8.3), (68.3, 12.0), (71.9, 18.5), (79.0, 22.2), (79.6, 27.8), (73.1, 27.8), (67.1, 23.1), (61.2, 19.4), (57.7, 15.7)],
-                               "bua": [(23.3, 29.6), (28.0, 27.8), (34.0, 26.9), (38.7, 23.1), (42.8, 24.1), (42.3, 29.6), (36.3, 33.3), (29.2, 35.2), (24.5, 34.3)],
-                               "bfa": [(34.0, 13.9), (42.3, 13.9), (41.7, 22.2), (38.7, 24.5), (34.0, 27.8), (29.2, 30.6), (24.5, 31.5), (22.7, 29.6), (25.7, 25.9), (30.4, 21.3), (32.8, 17.6)]},
+    # Léo: arte pintada nova (24/12/2026, do Sanka): em pé, de frente, braços soltos; o pano vermelho
+    # entre as pernas fica no quadril. Frente = lado esquerdo da imagem (como antes).
+    "leo": {"neck": 0.20, "shoulder": 0.25, "hip": 0.52,
+            "joints": {"fsh": (0.25, 0.27), "fel": (0.15, 0.45), "fhand": (0.12, 0.60),
+                       "bsh": (0.74, 0.27), "bel": (0.84, 0.45), "bhand": (0.89, 0.60),
+                       "fhip": (0.38, 0.56), "fknee": (0.30, 0.75), "fankle": (0.25, 0.90),
+                       "bhip": (0.62, 0.56), "bknee": (0.70, 0.75), "bankle": (0.72, 0.90)},
+            "arm_polys": {
+                "fua": [(14, 22), (24, 21), (28, 25), (26, 32), (24, 40), (22, 46), (14, 47), (8, 44), (4, 38), (8, 34), (10, 26)],
+                "ffa": [(6, 44), (20, 44), (22, 50), (22, 56), (21, 63), (12, 65), (4, 62), (2, 54), (3, 48)],
+                "bua": [(72, 21), (82, 21), (88, 26), (91, 34), (92, 42), (90, 47), (80, 47), (78, 40), (76, 32), (74, 26)],
+                "bfa": [(78, 45), (92, 45), (96, 50), (98, 56), (97, 62), (88, 64), (83, 60), (80, 54)]},
+            "ombro_cap": 0.05, "sem_sec": True,
+            "attach": {"hips": [(0.40, 0.60, 0.58, 0.84, "vermelho")]}},
+    # Evilásio Pakadelao, o Rei da Resenha: arte pintada nova (24/12/2026, do Sanka): copo na mão da
+    # frente, mão de trás na cintura, caixa de som no chão ao lado (vai com o quadril), capa solta
+    "evilasio": {"neck": 0.18, "shoulder": 0.25, "hip": 0.52,
+                 "joints": {"fsh": (0.70, 0.27), "fel": (0.80, 0.365), "fhand": (0.74, 0.21),
+                            "bsh": (0.30, 0.27), "bel": (0.27, 0.41), "bhand": (0.37, 0.49),
+                            "fhip": (0.58, 0.54), "fknee": (0.62, 0.74), "fankle": (0.68, 0.88),
+                            "bhip": (0.42, 0.54), "bknee": (0.39, 0.74), "bankle": (0.33, 0.88)},
+                 "arm_polys": {"fua": [(66, 24), (72, 23), (76, 27), (80, 31), (84, 35), (82, 39), (77, 39), (72, 35), (68, 32), (65, 28)],
+                               "ffa": [(63, 13), (70, 12), (73, 17), (77, 20), (82, 24), (85, 29), (85, 35), (80, 37), (77, 33), (74, 28), (70, 26), (64, 25)],
+                               "bua": [(24, 24), (30, 23), (34, 25), (34, 30), (31, 36), (30, 40), (26, 42), (22, 40), (22, 33)],
+                               "bfa": [(26, 40), (31, 39), (34, 42), (38, 45), (41, 48), (40, 52), (36, 53), (32, 50), (29, 46), (25, 44)]},
                  "ombro_cap": 0.05, "sem_sec": True,
-                 # a capa inteira vai com o tronco (antes ficava em tiras, metade em cada perna)
-                 "attach_poly": {"torso": [{"menos_so_pele": True, "poly": [(58.9, 2.6), (67.8, 0.0), (97.8, 12.2), (96.7, 21.7), (86.7, 28.7), (73.3, 25.2), (70.0, 21.7), (57.8, 8.7)], "menos": [[(56.7, 10.4), (62.2, 8.7), (67.8, 12.2), (72.2, 17.4), (75.6, 20.9), (73.3, 24.3), (68.9, 24.3), (64.4, 20.9), (58.9, 17.4), (56.7, 13.9)]]},
-                     {"cor": "capa", "poly": [(30, 32), (38, 30), (42, 32), (42, 40), (35, 52), (33, 62), (30, 70), (25, 76), (4, 76), (2, 70), (10, 58), (20, 42)]},
-                     {"cor": "capa", "poly": [(73, 31), (80, 31), (86, 40), (92, 58), (98, 78), (100, 86), (93, 88), (86, 83), (82, 72), (80, 60), (76, 48), (73, 38)]}]}},
+                 # a caixa de som sai do boneco: no jogo ela fica no chão ao lado dele (ficha "no_chao",
+                 # tools/evilasio_caixa.py); a canela e o tênis que estão na frente dela continuam
+                 "apagar_obj": [{"poly": [(0, 79), (17, 78.6), (18, 73), (28, 73), (29, 77.5), (44, 78.5), (44, 89), (40, 97), (30, 99.5),
+                                          (5, 99.5), (0, 95)],
+                                 "menos_pele": [[(30, 69), (41, 69), (39.5, 76), (36.5, 82), (35.5, 87), (27, 87), (28, 80), (29, 74)]],
+                                 "menos": [[(27.5, 86), (28.1, 86.3), (32.7, 86.9), (34, 89.1), (34.6, 91.3), (34.6, 93.6), (33.3, 95.2), (30.7, 96.3),
+                                            (26.1, 98), (21.6, 99.1), (20.3, 98), (21.6, 96.3), (24.8, 95.2), (27.5, 94.1), (28.8, 92.4),
+                                            (28.1, 90.2), (27.5, 88)]]}],
+                 "attach_poly": {
+                     # a capa inteira vai com o tronco (só o tecido preto e dourado)
+                     "torso": [{"cor": "capa", "poly": [(20, 24), (28, 20), (26, 27), (22, 30), (21, 38), (23, 44), (28, 50), (32, 54), (32, 70),
+                                                        (28, 76), (18, 79), (5, 79), (2, 76), (8, 66), (13, 52), (16, 38)]},
+                               {"cor": "capa", "poly": [(64, 40), (70, 40), (78, 40), (84, 45), (90, 56), (97, 70), (100, 78), (97, 82),
+                                                        (90, 79), (84, 70), (76, 62), (68, 58), (64, 52)]}]}},
     # forma de poder do Evilásio (Rei da Resenha): segunda foto, hang loose e a caixa de som no alto
     "evilasio_rei": {"neck": 0.15, "shoulder": 0.19, "hip": 0.50,
                      "joints": {"fsh": (0.70, 0.21), "fel": (0.83, 0.27), "fhand": (0.86, 0.23),
@@ -167,40 +187,42 @@ OVERRIDE = {
     # elenco novo (dez/2026): desenhos aprovados de corpo inteiro, de frente
     # Gaston com o corpo do pôster e os dois braços soltos ao lado, punhos fechados (dez/2026):
     # o punho é o do desenho do chute no pôster; o braço de trás é o da frente espelhado
-    "gaston": {"neck": 0.15, "shoulder": 0.20, "hip": 0.50,
-               "joints": {"fsh": (0.719, 0.22), "fel": (0.819, 0.416), "fhand": (0.912, 0.543),
-                          "bsh": (0.301, 0.217), "bel": (0.2, 0.413), "bhand": (0.108, 0.54),
-                          "fhip": (0.594, 0.52), "fknee": (0.656, 0.72), "fankle": (0.703, 0.92),
-                          "bhip": (0.391, 0.52), "bknee": (0.304, 0.72), "bankle": (0.234, 0.92)},
+    # Gaston Cara de Rato: arte pintada nova (24/12/2026, do Sanka), com a capa vermelha; braços soltos
+    # ao lado do corpo. A capa (só o tecido vermelho) vai com o tronco.
+    "gaston": {"neck": 0.19, "shoulder": 0.24, "hip": 0.50,
+               "joints": {"fsh": (0.80, 0.28), "fel": (0.88, 0.43), "fhand": (0.94, 0.56),
+                          "bsh": (0.45, 0.28), "bel": (0.36, 0.43), "bhand": (0.34, 0.57),
+                          "fhip": (0.70, 0.53), "fknee": (0.76, 0.71), "fankle": (0.80, 0.89),
+                          "bhip": (0.53, 0.53), "bknee": (0.51, 0.72), "bankle": (0.42, 0.91)},
                "arm_polys": {
-                   "fua": [(68.1, 18.2), (72.9, 18.9), (78.3, 22.7), (82.8, 30.5), (86.3, 37.4), (89.1, 44.3), (80.7, 45.7), (76.1, 41.9), (72.7, 38.0), (71.5, 33.6), (72.7, 31.0), (70.1, 25.1)],
-                   "bua": [(33.9, 17.9), (29.0, 18.6), (23.7, 22.4), (19.2, 30.2), (15.6, 37.1), (12.9, 44.0), (21.3, 45.4), (25.9, 41.6), (29.3, 37.7), (30.4, 33.3), (29.3, 30.7), (31.9, 24.8)],
-                   "ffa": [(77.1, 43.3), (88.8, 42.8), (92.3, 49.2), (100.6, 51.8), (101.9, 59.8), (96.0, 61.6), (83.3, 61.1), (81.2, 55.7), (81.9, 50.7)],
-                   "bfa": [(24.8, 43.0), (13.1, 42.5), (9.7, 48.9), (1.4, 51.5), (0.0, 59.5), (6.0, 61.3), (18.6, 60.8), (20.7, 55.4), (20.0, 50.4)]},
+                   "fua": [(78, 22), (84, 24), (88, 30), (89, 38), (91, 44), (86, 46), (82, 42), (80, 36), (78, 30)],
+                   "ffa": [(84, 44), (91, 43), (94, 50), (99, 55), (99, 62), (94, 63), (90, 58), (86, 52)],
+                   "bua": [(40, 24), (48, 22), (50, 28), (48, 34), (44, 38), (40, 44), (35, 45), (35, 38), (38, 30)],
+                   "bfa": [(34, 42), (41, 42), (40, 50), (42, 56), (42, 63), (37, 66), (31, 64), (29, 58), (31, 52)]},
                "ombro_cap": 0.05, "sem_sec": True,
-               # a camiseta continua por baixo dos braços
-               "corpo_sob_braco": [(29.7, 18), (46.1, 16.5), (53.1, 22), (45.3, 28), (36.7, 34), (34.4, 39), (31.6, 34.5), (28.9, 28.5), (29.3, 21)]},
-    # Kelvin musculoso (tools/corpo_forte.py: ID=kelvin LARG=1.18 CX=0.5 Y0=0.6 Y1=0.7; rosto intacto; juntas convertidas)
-    # dez/2026 (pedido do Sanka, "mais músculo" e "arrumar as pernas"): por cima, corpo_forte LARG=1.28
-    # (CX=0.5 Y0=0.6 Y1=0.7) e tools/pernas_fortes.py (LEG=1.28 DEF=0.65): pernas grossas em volta da
-    # própria linha (juntas no mesmo lugar) e músculos mais marcados; rosto intacto
-    "kelvin": {"neck": 0.14, "shoulder": 0.19, "hip": 0.50,
-               "joints": {"fsh": (0.796, 0.245), "fel": (0.869, 0.44), "fhand": (0.851, 0.57),
-                          "bsh": (0.238, 0.245), "bel": (0.199, 0.43), "bhand": (0.141, 0.56),
-                          "fhip": (0.626, 0.53), "fknee": (0.648, 0.71), "fankle": (0.667, 0.92),
-                          "bhip": (0.364, 0.53), "bknee": (0.352, 0.71), "bankle": (0.333, 0.92)},
+               # capa vermelha atrás das pernas: pintada por baixo (não abre buraco no chute)
+               "preencher": [{"poly": [(44, 73.5), (62, 72.5), (74, 75), (76, 84), (60, 86), (46, 85)],
+                              "cor": CAPA_GASTON, "cor2": CAPA_GASTON2}],
+               "attach_poly": {"torso": [
+                   {"cor": "vermelho", "poly": [(0, 88), (0, 80), (5, 70), (10, 62), (18, 52), (28, 42), (36, 34), (46, 22), (60, 18),
+                                                (52, 24), (48, 30), (47, 40), (47, 62), (50, 70), (48, 80), (38, 78), (25, 82), (10, 86)]},
+                   {"cor": "vermelho", "poly": [(40, 55), (82, 55), (82, 92), (40, 92)]}]}},
+    # Kelvin Santana: arte pintada nova (24/12/2026, do Sanka): segura a coqueteleira com as duas mãos na
+    # frente do peito. A coqueteleira vai com a mão de trás (a de cima); a mão da frente cruza o peito.
+    "kelvin": {"neck": 0.15, "shoulder": 0.20, "hip": 0.50,
+               "joints": {"fsh": (0.80, 0.22), "fel": (0.87, 0.39), "fhand": (0.40, 0.37),
+                          "bsh": (0.20, 0.22), "bel": (0.07, 0.38), "bhand": (0.10, 0.27),
+                          "fhip": (0.66, 0.53), "fknee": (0.72, 0.72), "fankle": (0.78, 0.92),
+                          "bhip": (0.34, 0.53), "bknee": (0.28, 0.72), "bankle": (0.22, 0.92)},
                "arm_polys": {
-                   # braço começa na costura do ombro (antes levava uma cunha da camiseta até a gola,
-                   # que virava uma "lasca" fina no ombro quando o braço subia)
-                   "bua": [(28.7, 18.5), (21.9, 20.5), (17.9, 25), (16.9, 30), (16.9, 36), (15.9, 44), (25.7, 43), (29.6, 38), (30.3, 33), (27.8, 29), (26.8, 24)],
-                   "bfa": [(14.1, 42), (26.7, 42), (24.7, 48), (20.8, 54), (18.9, 58), (15.4, 61), (9.1, 60), (7.2, 55), (10.1, 49)],
-                   "fua": [(72.6, 18.5), (79, 19.5), (87.5, 22), (92.8, 25.5), (95.7, 31), (95.7, 38), (94.7, 45), (81.1, 45), (79.2, 38), (77.2, 32), (75.9, 27), (75.5, 22)],
-                   "ffa": [(81.1, 43), (94.7, 43), (93.7, 50), (91.9, 55), (87.9, 59), (83.7, 62), (76.3, 64), (73.5, 63), (73.5, 59), (73.5, 55), (77.2, 51), (80.1, 49)]},
-               # a mão da frente está em cima da bermuda preta: a bermuda fica no corpo
-               "arm_skin": ["ffa", "bfa"],
-               # "tampa" do ombro: o deltoide (com a manga) também fica no corpo, então ao levantar
-               # o braço o ombro não some nem afina na axila (o braço desenha por cima dele)
-               "ombro_cap": 0.055},
+                   "bua": [(10, 18), (20, 18), (22, 24), (18, 30), (14, 38), (8, 42), (2, 40), (3, 30), (6, 22)],
+                   "bfa": [(0, 32), (4, 26), (6, 22), (12, 20), (20, 20), (26, 22), (32, 26), (38, 30), (42, 36), (40, 44), (32, 46),
+                           (26, 42), (18, 40), (12, 42), (4, 42)],
+                   "fua": [(76, 20), (84, 20), (90, 24), (94, 30), (95, 36), (92, 38), (86, 35), (80, 34), (78, 28)],
+                   "ffa": [(28, 31), (36, 30), (46, 33), (60, 33), (75, 34), (86, 34), (92, 38), (90, 42), (80, 43), (65, 42),
+                           (50, 42), (40, 42), (30, 41)]},
+               # a mão da frente cruza o peito: o antebraço e o braço levam só a pele (a camiseta fica no corpo)
+               "arm_skin": ["ffa", "bua"], "ombro_cap": 0.055},
     # SANKA BRUNELLI (dez/2026): as artes pintadas que o Sanka mandou, todas tocando o violão. O violão inteiro
     # vai com o tronco, como a guitarra do Curumim; as mãos continuam com os braços. A 1 (dreads) é o boneco
     # normal; a 2 e a 3 têm o mesmo corpo e o mesmo enquadramento e só trocam a figura nos golpes especiais
@@ -235,21 +257,20 @@ OVERRIDE = {
                      # antebraço tatuado + mão + garrafa
                      "ffa": [(80, 20), (86, 19), (92, 22), (97, 28), (100, 31), (100, 37), (96, 40), (88, 42), (80, 42), (76, 40), (76, 30)]},
               "ombro_cap": 0.05},
-    "milly": {"neck": 0.151, "shoulder": 0.200, "hip": 0.491,
-              "joints": {"fsh": (0.801, 0.229), "fel": (0.903, 0.374), "fhand": (0.792, 0.471),
-                         "bsh": (0.322, 0.248), "bel": (0.05, 0.31), "bhand": (0.276, 0.190),
-                         "fhip": (0.691, 0.520), "fknee": (0.737, 0.714), "fankle": (0.755, 0.917),
-                         "bhip": (0.396, 0.520), "bknee": (0.340, 0.714), "bankle": (0.294, 0.917)},
-              # arte inteira (dez/2026): cotovelo do "hang loose" não fica mais cortado
-              # mão da frente na cintura e "hang loose" perto do rosto: braços recortados à mão
+    # Milly DJ Milagros: arte pintada nova (24/12/2026, do Sanka): braços soltos ao lado do corpo
+    "milly": {"neck": 0.16, "shoulder": 0.21, "hip": 0.50,
+              "joints": {"fsh": (0.80, 0.22), "fel": (0.89, 0.40), "fhand": (0.93, 0.56),
+                         "bsh": (0.25, 0.22), "bel": (0.11, 0.39), "bhand": (0.06, 0.55),
+                         "fhip": (0.65, 0.55), "fknee": (0.72, 0.74), "fankle": (0.72, 0.92),
+                         "bhip": (0.38, 0.55), "bknee": (0.30, 0.73), "bankle": (0.22, 0.92)},
               "arm_polys": {
-                  "fua": [(75.5, 19.0), (81.1, 20.0), (85.7, 23.8), (89.4, 26.7), (94.0, 29.7), (96.7, 34.5), (96.7, 37.4), (88.4, 38.4), (84.7, 36.4), (81.1, 34.5), (82.9, 30.6), (81.1, 26.7), (76.4, 23.8)],
-                  "ffa": [(84.7, 36.4), (96.7, 36.4), (97.6, 41.3), (95.8, 45.2), (91.2, 47.1), (85.7, 49.1), (81.1, 51.0), (76.4, 51.0), (72.8, 50.0), (71.8, 48.1), (74.6, 46.1), (79.2, 45.2), (82.0, 43.2), (82.0, 39.4)],
-                  "bua": [(9, 32), (13, 29), (16, 26), (22, 25.5), (28, 25), (31, 24), (33, 25), (32.5, 30), (30, 33), (24, 33.5), (18, 34), (12, 34.5), (6, 34), (3, 33)],
-                  "bfa": [(17, 12), (21.5, 12), (21.5, 17), (28, 16), (31, 17.5), (32, 21), (34.5, 22.5), (33.5, 24.5), (28, 25), (22, 25.5), (16, 26), (13, 29), (9, 32), (4, 33), (1, 31), (1, 26), (4, 22), (9, 20), (14, 18), (16, 16)]},
-              "ombro_cap": 0.05,
-              # o braço da frente leva só a pele (a alça e o lado do top azul ficam no corpo)
-              "arm_skin": ["fua"]},
+                  "fua": [(76, 19), (84, 19), (90, 23), (93, 30), (95, 38), (96, 42), (88, 43), (86, 36), (85, 30), (80, 26)],
+                  "ffa": [(86, 41), (96, 40), (98, 47), (100, 52), (100, 60), (94, 62), (90, 58), (88, 50)],
+                  "bua": [(16, 19), (24, 18), (27, 22), (20, 28), (18, 34), (16, 40), (8, 42), (7, 36), (10, 28), (12, 22)],
+                  "bfa": [(7, 40), (16, 39), (16, 45), (14, 50), (15, 56), (13, 62), (6, 62), (0, 58), (1, 48), (4, 44)]},
+              "ombro_cap": 0.05, "sem_sec": True,
+              # braços levam só a pele (a alça do top e a beira da saia ficam no corpo)
+              "arm_skin": ["fua", "ffa", "bua", "bfa"]},
 }
 
 
@@ -356,19 +377,7 @@ ETAPA4 = {
             {"poly": [(8, 26), (24, 20), (40, 18), (44, 23), (41, 31), (38, 38), (26, 37), (16, 36), (9, 34)], "de": (10, 13, 22, 26)},
             {"poly": [(38, 20), (46, 20.5), (48, 25), (45, 30), (37, 31.5), (36, 26)], "cor": (206, 116, 34), "cor2": (138, 66, 14)},
             {"linha": [(43, 20), (46.5, 24), (45, 28), (37, 31.3)], "cor": (20, 12, 18), "larg": 0.55}]},
-    "alexandre": {
-        "joints": {"fsh": (0.65, 0.205), "fel": (0.70, 0.285), "fhand": (0.88, 0.25), "bsh": (0.265, 0.225), "bel": (0.13, 0.355), "bhand": (0.17, 0.26)},
-        "attach": {"hips": [(0.06, 0.48, 0.22, 0.59), (0.53, 0.46, 0.68, 0.56)]},
-        "arm_polys": {
-            "bua": [(24.5, 20.3), (28, 19.8), (28.5, 24), (26.5, 29), (24, 33), (21, 36), (17, 38.6), (12, 39.3), (9, 38.3), (13, 33), (18, 28), (22, 24)],
-            "bfa": [(22.3, 15), (26.6, 15.2), (26.4, 18), (25.2, 22), (24, 24.5), (26.7, 25.2), (26.2, 26.7), (22.7, 28.2), (21.2, 30), (20, 32.7), (16, 33.2), (16.2, 36), (13, 37.7), (9, 38.4), (5.7, 36), (4.7, 33), (7, 30), (8.7, 28), (9.7, 26), (12, 23.4), (15, 22.4), (16.7, 21), (20, 19.5), (21.3, 16)],
-            "fua": [(57.7, 21), (59, 18), (62, 16), (67, 15.4), (71, 17.3), (74, 20.3), (79.3, 24), (76, 25), (70, 27), (68, 29), (73, 32.7), (69, 33.8), (64, 32.2), (60.5, 29.7), (58.5, 26)],
-            "ffa": [(66, 27), (69, 24.3), (74, 23.4), (78.3, 23.7), (80, 21.8), (83.3, 20), (84.7, 17), (88, 16), (90, 17), (88.3, 21), (87.3, 23), (92, 22.4), (97, 21.8), (100, 22.6), (100, 24.2), (93, 25.4), (96.2, 26), (95.5, 27.6), (90, 28.4), (90.3, 30), (86, 30.5), (85.2, 31.8), (81.5, 31.6), (77, 32.4), (72, 33), (68, 30.7), (65, 28.7)]},
-        "fundo": [
-            {"poly": [(21, 21), (28, 18), (33, 20), (31, 28), (30, 36), (22, 38), (22, 32)], "cor": (34, 27, 32), "cor2": (18, 13, 16)},
-            {"linha": [(27, 21), (26.5, 28), (24, 36)], "cor": (74, 62, 70), "larg": 0.22},
-            {"poly": [(55, 17), (66, 15), (70, 19), (66, 25), (62, 31), (56, 32)], "cor": (30, 24, 29), "cor2": (16, 12, 14)},
-            {"linha": [(59, 18), (60, 24), (58.5, 31)], "cor": (70, 58, 64), "larg": 0.22}]},
+    # (alexandre: braços recortados à mão da arte antiga saíram em 24/12/2026 com a arte nova)
     # rabos: a peça vai da ponta até o quadril, também por trás das pernas ("linha": centro e meia largura)
     "ratoneon": {"rabo": {"raiz": (0.625, 0.69),
         "polys": [[(15.5, 30), (15.5, 36), (8.5, 52), (6, 63), (9.5, 74), (17, 80), (27, 84.8), (37.7, 86.2), (39.3, 87.3), (40.7, 91.3), (30, 92.5), (15, 87.5), (3, 78), (0, 66), (0, 55), (9, 38), (12.5, 30)],
@@ -387,10 +396,25 @@ for _id, _e in ETAPA4.items():
         OVERRIDE[_id]["braco_tras_frente"] = True
 
 
+# ficha do Gaston antigo (até 23/12/2026): a arte do Rato Poderoso foi feita dela e não muda
+GASTON_ANTIGO = {"neck": 0.15, "shoulder": 0.20, "hip": 0.50,
+               "joints": {"fsh": (0.719, 0.22), "fel": (0.819, 0.416), "fhand": (0.912, 0.543),
+                          "bsh": (0.301, 0.217), "bel": (0.2, 0.413), "bhand": (0.108, 0.54),
+                          "fhip": (0.594, 0.52), "fknee": (0.656, 0.72), "fankle": (0.703, 0.92),
+                          "bhip": (0.391, 0.52), "bknee": (0.304, 0.72), "bankle": (0.234, 0.92)},
+               "arm_polys": {
+                   "fua": [(68.1, 18.2), (72.9, 18.9), (78.3, 22.7), (82.8, 30.5), (86.3, 37.4), (89.1, 44.3), (80.7, 45.7), (76.1, 41.9), (72.7, 38.0), (71.5, 33.6), (72.7, 31.0), (70.1, 25.1)],
+                   "bua": [(33.9, 17.9), (29.0, 18.6), (23.7, 22.4), (19.2, 30.2), (15.6, 37.1), (12.9, 44.0), (21.3, 45.4), (25.9, 41.6), (29.3, 37.7), (30.4, 33.3), (29.3, 30.7), (31.9, 24.8)],
+                   "ffa": [(77.1, 43.3), (88.8, 42.8), (92.3, 49.2), (100.6, 51.8), (101.9, 59.8), (96.0, 61.6), (83.3, 61.1), (81.2, 55.7), (81.9, 50.7)],
+                   "bfa": [(24.8, 43.0), (13.1, 42.5), (9.7, 48.9), (1.4, 51.5), (0.0, 59.5), (6.0, 61.3), (18.6, 60.8), (20.7, 55.4), (20.0, 50.4)]},
+               "ombro_cap": 0.05, "sem_sec": True,
+               # a camiseta continua por baixo dos braços
+               "corpo_sob_braco": [(29.7, 18), (46.1, 16.5), (53.1, 22), (45.3, 28), (36.7, 34), (34.4, 39), (31.6, 34.5), (28.9, 28.5), (29.3, 21)]}
+
 # Rato Poderoso (transformação do Gaston): mesma ficha do Gaston com as medidas da arte nova
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gaston_rato
-OVERRIDE["gaston_rato"] = gaston_rato.esqueleto(OVERRIDE["gaston"])
+OVERRIDE["gaston_rato"] = gaston_rato.esqueleto(GASTON_ANTIGO)
 
 
 def seg_dist(xx, yy, p, q):
@@ -442,6 +466,20 @@ def rig(id_, face):
         arr0 = np.array(im)
         for q in o["apagar"]:
             arr0[..., 3][poly_mask(q, im.width, im.height)] = 0
+        im = Image.fromarray(arr0, "RGBA")
+    if o.get("apagar_obj"):
+        # objeto que sai do boneco (vira peça separada no jogo, ex.: a caixa de som do Evilásio no chão);
+        # o que está na frente dele (canela: só a pele; tênis: inteiro) continua no boneco
+        arr0 = np.array(im)
+        hsv0 = cv2.cvtColor(arr0[..., :3], cv2.COLOR_RGB2HSV).astype(int)
+        pele0 = (hsv0[..., 0] >= 3) & (hsv0[..., 0] <= 28) & (hsv0[..., 1] > 50) & (hsv0[..., 2] > 35)
+        for sp_ in o["apagar_obj"]:
+            mk0 = poly_mask(sp_["poly"], im.width, im.height)
+            for q in sp_.get("menos_pele", []):
+                mk0 &= ~(poly_mask(q, im.width, im.height) & pele0)
+            for q in sp_.get("menos", []):
+                mk0 &= ~poly_mask(q, im.width, im.height)
+            arr0[..., 3][mk0] = 0
         im = Image.fromarray(arr0, "RGBA")
     a = np.array(im)[..., 3] > 60
     H, W = a.shape
@@ -653,12 +691,22 @@ def rig(id_, face):
             hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
             pm &= (hsv_[..., 2] < 70) | ((hsv_[..., 0] >= 12) & (hsv_[..., 0] <= 35) & (hsv_[..., 1] > 110) & (hsv_[..., 2] > 120))
             pm = ndimage.binary_closing(pm, iterations=2) & a
+        elif spec.get("cor") == "vermelho":
+            # só o tecido vermelho (matiz vermelho e saturado); pele, braço e perna continuam onde estão
+            hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
+            pm &= ((hsv_[..., 0] <= 6) | (hsv_[..., 0] >= 168)) & (hsv_[..., 1] > 110)
+            pm = ndimage.binary_fill_holes(ndimage.binary_closing(pm, iterations=2)) & a
         cor = None
         if spec.get("menos_so_pele"):
             # dentro das mãos, só o que não tem cor de instrumento sai com a mão (vermelho,
             # creme/metal e a escala escura continuam no instrumento)
             hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
             cor = (hsv_[..., 1] < 60) | (hsv_[..., 2] < 90) | (((hsv_[..., 0] < 7) | (hsv_[..., 0] > 170)) & (hsv_[..., 1] > 110))
+        for q in spec.get("menos_pele", []):
+            hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
+            pele = (hsv_[..., 0] >= 3) & (hsv_[..., 0] <= 28) & (hsv_[..., 1] > 50) & (hsv_[..., 2] > 35)
+            pele = ndimage.binary_closing(pele, iterations=2)
+            pm &= ~(poly_mask(q, W, H) & pele)
         for q in spec.get("menos", []):
             mq = poly_mask(q, W, H)
             if cor is not None:
@@ -998,14 +1046,32 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             # só dentro do contorno do corpo (não cria mancha onde o braço estava no ar)
             # nunca pinta por cima do braço de trás (ele fica atrás do corpo e apareceria borrado)
             fill = a & ~mk & (dist <= reach) & core & ~own.get("bua", np.zeros_like(mk))
+            cheio = np.zeros_like(mk)
+            liso = []
+            for q in o.get("preencher", []):
+                # pano atrás das pernas (capa): pintado inteiro, sem sumir na borda, para não abrir
+                # buraco quando a perna sai da frente ({"poly", "cor", "cor2"}: tecido liso, de cima para baixo)
+                qq = q["poly"] if isinstance(q, dict) else q
+                pq = poly_mask(qq, W, H) & a & ~mk
+                cheio |= pq
+                if isinstance(q, dict) and "cor" in q:
+                    liso.append((pq, q))
+            fill = fill | cheio
             hole = fill.astype(np.uint8) * 255
             rgb = smooth_fill(arr[..., :3], mk & a, fill)
             layer = arr.copy()
             # no alto das coxas fica o próprio desenho da calça (não a mancha do preenchimento)
             paint = fill & ~legtop if legtop is not None else fill
             layer[..., :3] = np.where(paint[..., None], rgb, arr[..., :3])
+            for pq, q in liso:
+                ys_ = np.where(pq.any(1))[0]
+                if len(ys_):
+                    t_ = np.clip((np.arange(H)[:, None] - ys_[0]) / max(ys_[-1] - ys_[0], 1), 0, 1)
+                    c1, c2 = np.array(q["cor"], float), np.array(q.get("cor2", q["cor"]), float)
+                    cc = c1 * (1 - t_[..., None]) + c2 * t_[..., None]
+                    layer[..., :3] = np.where(pq[..., None], cc, layer[..., :3]).astype(np.uint8)
             # o preenchimento some aos poucos na borda (não vira um recorte duro)
-            fa = np.clip((reach - dist) / (reach * 0.35), 0, 1)
+            fa = np.where(cheio, 1.0, np.clip((reach - dist) / (reach * 0.35), 0, 1))
             alpha = np.where(mk, arr[..., 3] / 255.0, np.where(fill, fa, 0.0))
             if capfade is not None:
                 alpha = np.where(mk, alpha * capfade, alpha)

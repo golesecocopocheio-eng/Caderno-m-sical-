@@ -20,7 +20,7 @@ const INFO := {
 		"spin": "Giro do Violão",
 		"sweep": "Rasteira de Bota",
 		"dash": "Entrada do Clandestino",
-		"super": "Show no Clandestino",
+		"super": "Super Disco da Destruição",
 	},
 	"win_quotes": [
 		"Boas vibrações, irmão!",
@@ -61,7 +61,10 @@ const KIT := {
 		"dmg": 1.15,
 		"sp": "Acorde Hipnótico",
 	},
-	"ult": {"name": "Show no Clandestino", "fx": "note", "finish": "launch"},
+	"ult": {"name": "Super Disco da Destruição", "fx": "note", "finish": "launch"},
+	# parceira de apoio exclusiva (scripts/apoio.gd): no Super Disco da Destruição a Milly aparece
+	# sozinha em miniatura, faz o remix com o adversário virado disco e some quando o disco explode
+	"apoio": {"quem": "milly", "golpe": "super", "cena": "dj_vinil", "escala": 0.5},
 	"combo": {
 		"seq": ["punch", "kick", "punch", "kick_h"],
 		"name": "Batida Roots",

@@ -1194,6 +1194,7 @@ func _super_update(dt: float) -> void:
 				opponent.vel = Vector2.ZERO
 				pos.x = opponent.pos.x - facing * 1.0
 				state_t = 0.0
+				_apoio_super()
 			elif t >= a.startup + a.active:
 				vel.x = 0; super_step = 9; state_t = 0
 		return
@@ -1201,6 +1202,16 @@ func _super_update(dt: float) -> void:
 		vel.x = move_toward(vel.x, 0, 30 * dt)
 		if t > a.recovery:
 			model.show_fx("aura", false); set_state("idle")
+		return
+	if super_step == SUPER_APOIO:
+		# o parceiro de apoio faz a cena (ex.: Milly mixando o disco); termina quando o adversário
+		# sai da captura (o disco explodiu) ou, por segurança, logo depois do tempo da cena
+		var dur := float(Apoio.cena(Apoio.de(char_id, "super")).get("dur", 3.0))
+		if opponent.state != "captured" or t > dur + 0.8:
+			cinematic = false; invuln = 0.3
+			model.show_fx("aura", false)
+			set_state("idle")
+			vel = Vector2.ZERO
 		return
 	# sequência de golpes (cinemática)
 	var times := [0.35, 0.6, 0.85, 1.1, 1.35, 1.6, 2.1]
@@ -1237,6 +1248,26 @@ func _super_update(dt: float) -> void:
 		model.show_fx("aura", false)
 		set_state("idle")
 		vel = Vector2.ZERO
+
+
+const SUPER_APOIO := 50   # super_step enquanto o parceiro de apoio faz a cena dele
+
+
+## Super com parceiro de apoio (kit "apoio", ver scripts/apoio.gd): em vez da sequência de golpes,
+## o adversário é capturado (vira o disco, no Super Disco do Sanka) e leva o dano inteiro do super
+## quando a captura termina, junto com a explosão final.
+func _apoio_super() -> void:
+	var ap := Apoio.de(char_id, "super")
+	if ap.is_empty():
+		return
+	var cn := Apoio.cena(ap)
+	var dmg := float(cur_atk.dmg) * (2.5 if opponent.vidas > 1 else 1.0)
+	if opponent.training_dummy:
+		dmg = minf(dmg, opponent.hp - 1.0)
+	super_step = SUPER_APOIO
+	opponent.super_victim = false
+	opponent._cap_start(self, {"cap": String(cn.get("cap", "remix")), "cap_t": float(cn.get("dur", 3.0)), "cap_dmg": dmg})
+	opponent.combo_taken += 7
 
 
 # ============================================================ superpoderes

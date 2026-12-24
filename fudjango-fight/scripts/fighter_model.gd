@@ -45,6 +45,9 @@ var sec_a := 0.0     # ângulo do rabo/acessórios (mola)
 var sec_w := 0.0
 var mixa_t := 0.0       # Milly mixando o adversário dentro do vinil (a luta renova a cada quadro)
 var mixa_f := 0.0
+## parceiro de APOIO fazendo de DJ (Milly miniatura no Super Disco do Sanka). A luta preenche a cada quadro:
+## {"fase": "remix" ou "final", "beat": 0..1 (onde está na batida), "vel": 0..1 (aceleração), "f": tempo do scratch, "t": tempo da fase}
+var dj := {}
 var hypno_fx: Node3D
 var sings := false
 const LAND_T := 0.22
@@ -1569,11 +1572,41 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 		g.hip *= 0.45; g.chest *= 0.5; g.nod *= 0.6
 		g.hy = maxf(g.hy, -0.045 * hs)   # não fica agachado à toa
 		g.hx *= 0.6
+	if not dj.is_empty() and st == "idle":
+		_dj_pose(g, hs)
 	# 5/6. aterrissagem: joelhos absorvem o impacto e o corpo volta à guarda
 	if land_t > 0.0 and st in ["idle", "walk", "crouch", "block", "attack"]:
 		var lk := land_t / LAND_T
 		g.hy += -0.12 * hs * lk * w; g.lean += 8.0 * lk; g.fhy -= 0.06 * hs * lk; g.bhy -= 0.06 * hs * lk
 	return g
+
+
+## Pose de DJ do parceiro de apoio (só quando a luta preenche `dj`).
+func _dj_pose(g: Dictionary, hs: float) -> void:
+	var kick := exp(-float(dj.get("beat", 0.0)) * 6.0)   # pancada no começo de cada tempo
+	var vel := clampf(float(dj.get("vel", 0.0)), 0.0, 1.0)
+	g.guard = 0.0
+	if String(dj.get("fase", "remix")) == "final":
+		# golpe final de DJ: a mão da frente sobe apontando para o alto, a outra segura o fone,
+		# o corpo joga para trás e o quadril trava na pose
+		var u := clampf(float(dj.get("t", 0.0)) / 0.22, 0.0, 1.0)
+		g.fpunch = u; g.fpang = lerpf(10.0, 88.0, u)
+		g.bhy = 0.36 * hs * u; g.bhx = -0.07 * hs * u
+		g.lean = -14.0 * u; g.nod = -18.0 * u; g.hip = 20.0 * u; g.chest = -10.0 * u
+		g.hy = -0.03 * hs * u
+		return
+	# remix: as duas mãos no disco num vai e volta cada vez mais rápido (scratch), a cabeça e o
+	# corpo batem junto com a batida
+	var ph := float(dj.get("f", 0.0)) * lerpf(9.0, 21.0, vel)
+	var s := sin(ph)
+	g.fpunch = 0.72 + 0.25 * s; g.fpang = 6.0 + 16.0 * s
+	g.bpunch = 0.55 - 0.3 * s
+	g.bhy = (0.08 + 0.05 * sin(ph * 0.5)) * hs
+	g.nod = 6.0 + 16.0 * kick
+	g.hip = 16.0 * sin(ph * 0.5)
+	g.chest = -9.0 * kick
+	g.hy = -0.065 * hs * kick
+	g.lean = 3.0 + 4.0 * kick
 
 
 ## Biomecânica de luta (só para quem tem POSTURA "bio": true — hoje o Kelvin, personagem-piloto).
@@ -1984,7 +2017,7 @@ func sprite_update(f, dt: float) -> void:
 			# flutua em cima da prancha (Fábio): sobe um pouco e balança no vento, sem dar passos
 			var hs_ := sprite_h / 1.9
 			rg.hy = float(rg.hy) * 0.35 + float(mset.flutua) * hs_ + sin(t * 2.3) * 0.025 * hs_
-		var ez: float = float(pers.ease) * (3.0 if st in ["attack", "special", "super", "hitstun", "superhit"] else 1.35)   # golpe seco e rápido
+		var ez: float = float(pers.ease) * (3.0 if st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty() else 1.35)   # golpe seco e rápido
 		var rk := clampf(1.0 - exp(-ez * dt), 0, 1)
 		for key in rg.keys():
 			rp[key] = lerpf(rp[key], rg[key], rk)

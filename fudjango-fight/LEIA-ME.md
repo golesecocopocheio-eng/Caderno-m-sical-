@@ -11,6 +11,42 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.2-teste (2026-12-24) — artes novas de 7 lutadores, Sanka Brunelli e Milly de apoio
+
+Terceira versão de teste, na branch `claude/project-thread-ir6wpa` (não está na main). Junta a 5.10.1-teste
+(`claude/project-thread-me9dee`), o Sanka Brunelli (`claude/project-thread-aw6pr1`), a Milly de apoio no super do
+Sanka (`claude/project-thread-h5uodq`) e as artes pintadas novas que o Sanka mandou em 24/12/2026.
+- Artes novas: Evilásio, Barolo, Alexandre, Gaston, Milly, Kelvin e Léo. Recorte em `tools/artes_novas_recorte.py`
+  (fundo, respingos, sombra e reflexo saem; nada é repintado), esqueletos em `tools/make_rigs.py`, retratos novos de
+  Evilásio, Barolo, Alexandre e Léo em `tools/artes_novas_retrato.py` (Gaston, Milly e Kelvin mantêm o retrato pintado).
+- Evilásio: a caixa de som fica no chão ao lado dele na luta (`assets/img/fx/evilasio_caixa.png`, ficha `"no_chao"`,
+  `tools/evilasio_caixa.py`); o copo está na mão da frente (`mao_fixa: "f"`).
+- Gaston: a capa vem pintada na arte; a capa que balança fica só no Rato Poderoso (`"capa_so_forma"`).
+  O esqueleto do Rato Poderoso continua o antigo (`GASTON_ANTIGO` em `make_rigs.py`).
+- Kelvin: parado segura a coqueteleira com as duas mãos (`sem_descanso`, `mao_fixa: "b"`).
+- As formas de poder (Rei da Resenha, Rato Poderoso) não mudaram.
+- Chave de teste NOVA (a das 5.10.0/5.10.1 se perdeu): para instalar, desinstale o Fudjango TESTE antes. O jogo
+  oficial não é afetado.
+
+## Parceira de apoio: Milly no Super Disco da Destruição do Sanka (2026-12-24)
+
+Branch `claude/project-thread-h5uodq` (a partir da branch do Sanka, `claude/project-thread-aw6pr1`). Ainda fora da main.
+- O super do Sanka passou a se chamar **Super Disco da Destruição** (antes "Show no Clandestino").
+- Quando o super acerta, sem outro botão: o adversário vira um disco de vinil, a **Milly** aparece em miniatura
+  (o próprio boneco dela, com a arte, o esqueleto e as animações do jogo, menor), faz o remix (mãos no disco num
+  vai e volta cada vez mais rápido, cabeça e corpo na batida), o disco gira e acelera, a batida acelera, saem ondas
+  de frequência, luz colorida e partículas na batida; no fim ela faz o golpe final de DJ ("DROP!"), o disco explode
+  numa onda sonora, o adversário volta à forma normal e só então leva o dano do super. A cena dura 3 s e a Milly
+  sai junto com a explosão (também se o round acabar no meio).
+- Personagens de apoio para todos: `scripts/apoio.gd`. Cada lutador pode ter um parceiro exclusivo no KIT dele
+  (chave `"apoio"`: quem, golpe, cena, escala). Hoje só o Sanka tem (Milly). Se a arte da Milly mudar, a miniatura
+  muda junto (usa os arquivos dela, sem cópia).
+- Arquivos mudados: `scripts/apoio.gd` (novo), `scripts/lutadores/sanka.gd`, `scripts/fighter.gd` (super com apoio),
+  `scripts/fight.gd` (captura "remix", câmera da cena), `scripts/fighter_model.gd` (pose de DJ do parceiro).
+- Testes novos: `tools/testes/_apoio.tscn` (Super Disco contra os 28 lutadores, super da Milly igual, chefão de
+  7 vidas, nocaute, fim de round; `APOIO_RESULT`) e `tools/testes/_apoio_toque.tscn` (com tela, botão de toque ULT;
+  `APOIO_TOQUE_RESULT`).
+
 ## Versão 5.10.1-teste (2026-12-23) — músicas dos 21 países e Kelvin mais forte
 
 Segunda versão de teste, na mesma branch `claude/project-thread-me9dee`, por cima da 5.10.0-teste.

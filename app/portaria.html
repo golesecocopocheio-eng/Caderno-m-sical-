@@ -235,7 +235,8 @@ body.vmode main>*:not(#vendApp):not(.sheet):not(#sinalBox):not(#donoTabs){displa
   <div class="card" id="lstBox" style="border:2px solid var(--ac)">
     <div class="row" style="justify-content:space-between;align-items:center"><b>📝 Nome na lista</b><button class="link" id="lstEditar" hidden>✏️ Cadastrar nomes</button></div>
     <div class="sub" id="lstSub" style="margin:4px 0 8px"></div>
-    <div id="lstCad" hidden style="margin:0 0 10px"><textarea id="lstNovos" rows="4" placeholder="Um nome por linha&#10;Ex.: Ana Souza&#10;Bruno + 1" style="width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-family:inherit"></textarea><div class="sub" style="margin:8px 0 0">Pagamento desses nomes</div><div class="lPg" id="lstPgs" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div><button class="btn" id="lstAdd" style="margin-top:8px">➕ Pôr na lista de hoje</button><div class="msg" id="lstMsg"></div></div>
+    <div id="lstCad" hidden style="margin:0 0 10px"><textarea id="lstNovos" rows="4" placeholder="Um nome por linha&#10;Ex.: Ana Souza&#10;Bruno + 1" style="width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-family:inherit"></textarea><div class="row" style="margin-top:8px;align-items:center;gap:8px"><span class="sub" style="margin:0;white-space:nowrap">Valor da entrada R$</span><input id="lstValor" inputmode="decimal" placeholder="0,00" autocomplete="off" style="flex:1;min-width:0;padding:11px 12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"></div>
+    <div class="sub" style="margin:8px 0 0">Pagamento desses nomes</div><div class="lPg" id="lstPgs" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div><button class="btn" id="lstAdd" style="margin-top:8px">➕ Pôr na lista de hoje</button><div class="msg" id="lstMsg"></div></div>
     <div class="claTop" id="lstTop" hidden><input id="lstBusca" type="search" placeholder="🔎 Procurar nome" autocomplete="off"><span class="claConta" id="lstConta" style="color:var(--ac)"></span></div>
     <div id="lstLista"></div>
   </div>
@@ -325,17 +326,18 @@ function render(){
   $("#cats").innerHTML=CATS.map(([k,n])=>`<button class="big" data-cat="${k}">+1 ${n}<small>${(pg==="cortesia"||k==="clan"||(k==="lista"&&!preco(k)))?"Grátis":brl(preco(k))}${k==="lista"?" · com nome":""}</small></button>`).join("");
   {// 📝 lista de nomes da noite: cadastra antes, a portaria confirma entrada e pagamento na chegada
     const lv=k=>(PGS.find(x=>x[0]===k)||[0,k||""])[1];
+    const vNome=x=>x.v!=null?Number(x.v)||0:preco("lista");
     const pre=pg==="cortesia"||!preco("lista");
-    const sel=lstSel&&lstSel.pg&&lstSel.pg!=="porta"?lstSel:null;
-    $("#listaPg").innerHTML=sel?`<div class="lPago">${sel.pg==="cortesia"?"🎁 <b>Cortesia</b> · grátis":`✅ <b>Já pagou</b> · ${PGI[sel.pg]||""} ${lv(sel.pg)} · ${brl(sel.v!=null?sel.v:preco("lista"))}`}<small>Não precisa cobrar. É só dar baixa na chegada.</small></div>`
-      :`<div class="sub" style="margin:0">Pagamento · <b>${pre?"Grátis":brl(preco("lista"))}</b></div><div class="lPg">${PGS.map(([k,n])=>`<button data-pg="${k}" class="${k===pg?"on":""}">${PGI[k]} ${n}</button>`).join("")}</div>`;
+    const sel=lstSel&&lstSel.pg&&lstSel.pg!=="porta"?lstSel:null,vPorta=lstSel&&lstSel.v!=null?Number(lstSel.v)||0:preco("lista");
+    $("#listaPg").innerHTML=sel?`<div class="lPago">${sel.pg==="cortesia"?"🎁 <b>Cortesia</b> · grátis":`✅ <b>Já pagou</b> · ${PGI[sel.pg]||""} ${lv(sel.pg)} · ${brl(vNome(sel))}`}<small>Não precisa cobrar. É só dar baixa na chegada.</small></div>`
+      :`<div class="sub" style="margin:0">Pagamento · <b>${pg==="cortesia"||!vPorta?"Grátis":brl(vPorta)}</b></div><div class="lPg">${PGS.map(([k,n])=>`<button data-pg="${k}" class="${k===pg?"on":""}">${PGI[k]} ${n}</button>`).join("")}</div>`;
     $("#listaOk").textContent=sel?"✅ Dar baixa (entrou)":"✅ Confirmar entrada";
     const hoje=lst.filter(x=>x.noite===ver),ent=new Map(ents.filter(e=>e.cat==="lista"&&e.nome).map(e=>[e.nome.toLowerCase(),e]));
     const fora=hoje.filter(x=>!ent.has(x.n.toLowerCase())),ja=hoje.filter(x=>ent.has(x.n.toLowerCase()));
     const ini=n=>n.split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
     const LPG=[["porta","💰 Paga na porta"],["pix","⚡ Já pagou Pix"],["dinheiro","💵 Já pagou dinheiro"],["cartao","💳 Já pagou cartão"],["cortesia","🎁 Cortesia"]];
     $("#lstPgs").innerHTML=LPG.map(([k,n])=>`<button data-lstpg="${k}" class="${k===lstPg?"on":""}">${n}</button>`).join("");
-    const etq=x=>!x.pg||x.pg==="porta"?`Paga na porta · ${pre&&pg!=="cortesia"?"Grátis":brl(preco("lista"))}`:x.pg==="cortesia"?"🎁 Cortesia":`✅ Já pagou ${PGI[x.pg]||""} ${lv(x.pg)} · ${brl(x.v!=null?x.v:preco("lista"))}`;
+    const etq=x=>!x.pg||x.pg==="porta"?`Paga na porta · ${vNome(x)?brl(vNome(x)):"Grátis"}`:x.pg==="cortesia"?"🎁 Cortesia":`✅ Já pagou ${PGI[x.pg]||""} ${lv(x.pg)} · ${brl(vNome(x))}`;
     $("#lstEditar").hidden=!db;$("#lstEditar").textContent=lstCad?"✅ Pronto":(owner?"✏️ Cadastrar nomes":"➕ Pôr nome");$("#lstCad").hidden=!lstCad;
     $("#lstSub").textContent=lstCad?(owner?"Escreva um nome por linha, escolha o pagamento e toque em ➕. Na portaria é só confirmar.":"Escreva um nome por linha, escolha o pagamento e toque em ➕. Para tirar um nome, fale com o dono."):"Quando a pessoa chegar, toque no nome e confirme. Quem já pagou é só dar baixa.";
     $("#lstTop").hidden=lstCad||hoje.length<7;$("#lstConta").textContent=hoje.length?ja.length+" de "+hoje.length+" já entraram":"";
@@ -761,12 +763,14 @@ document.addEventListener("click",async ev=>{
       if(pv)bt.set(db.doc("config/pulseiras"),{vend:pul.map(x=>x.id===pv.id?{...x,vend:Math.max(0,(+x.vend||0)-rQ(v)),mov:[...(x.mov||[]),{t:Date.now(),tipo:"volta",q:rQ(v),rua:v.id}].slice(-100)}:x),t:Date.now()});
       await bt.commit()}catch(e){}return}
   if(t.dataset.lstpg){lstPg=t.dataset.lstpg;render();return}
-  if(t.id==="lstEditar"){lstCad=!lstCad;render();if(lstCad)setTimeout(()=>$("#lstNovos").focus(),50);return}
+  if(t.id==="lstEditar"){lstCad=!lstCad;if(lstCad&&!$("#lstValor").value&&preco("lista"))$("#lstValor").value=String(preco("lista")).replace(".",",");render();if(lstCad)setTimeout(()=>$("#lstNovos").focus(),50);return}
   if(t.id==="lstAdd"||t.dataset.lsttira){if(!db)return;
     const lim=noiteDe(Date.now()-3*864e5);let l=lst.filter(x=>x.noite>=lim);
     if(t.id==="lstAdd"){const ns=$("#lstNovos").value.split(/\n|,|;/).map(x=>x.trim().replace(/\s+/g," ").slice(0,60)).filter(Boolean);if(!ns.length){$("#lstNovos").focus();return}
+      const vDig=cent($("#lstValor").value)/100;
+      if(lstPg!=="cortesia"&&!(vDig>0)){$("#lstValor").focus();$("#lstMsg").textContent="Digite o valor da entrada (ex.: 40).";return}
       let n0=0;const nv=[],quem=(localStorage.getItem("bar-nome")||"").trim().slice(0,30);
-      ns.forEach(n=>{if(!l.some(x=>x.noite===noite&&x.n.toLowerCase()===n.toLowerCase())&&!nv.some(x=>x.n.toLowerCase()===n.toLowerCase())){const it={n,noite,t:Date.now()+nv.length,pg:lstPg};if(lstPg!=="porta"&&lstPg!=="cortesia")it.v=preco("lista");if(quem)it.por=quem;if(me)it.u=me;nv.push(it);n0++}});
+      ns.forEach(n=>{if(!l.some(x=>x.noite===noite&&x.n.toLowerCase()===n.toLowerCase())&&!nv.some(x=>x.n.toLowerCase()===n.toLowerCase())){const it={n,noite,t:Date.now()+nv.length,pg:lstPg};if(lstPg!=="cortesia")it.v=vDig;if(quem)it.por=quem;if(me)it.u=me;nv.push(it);n0++}});
       if(!owner){// equipe da portaria: acrescenta um nome por vez no fim da lista
         if(!nv.length){$("#lstMsg").textContent="Esses nomes já estavam na lista.";return}
         let ok=0;for(const it of nv){try{const atual=lst.slice();await db.doc("config/lista").set({nomes:[...atual,it],t:Date.now()});lst=[...atual,it];ok++}catch(e){break}}
@@ -799,9 +803,10 @@ document.addEventListener("click",async ev=>{
         if(ents.some(e=>e.cat==="lista"&&(e.nome||"").toLowerCase()===nome.toLowerCase())&&!conf("lst2"+nome,nome+" já entrou hoje. Toque de novo para lançar mais uma vez."))return;
         $("#listaBox").hidden=true;$("#listaAviso").textContent="";
       }
-      const pago=cat==="lista"&&lstSel&&lstSel.pg&&lstSel.pg!=="porta"&&lstSel.n.toLowerCase()===nome.toLowerCase()?lstSel:null;lstSel=null;
-      const free=pago?pago.pg==="cortesia":(cat==="clan"||pg==="cortesia"||(cat==="lista"&&!preco(cat)));
-      const en={cat,pg:free?"cortesia":(pago?pago.pg:pg),valor:free?0:cent(pago&&pago.v!=null?pago.v:preco(cat))/100,noite,ts:Date.now()};if(pago)en.prePago=true;if(nome)en.nome=nome;if(me)en.u=me;{const q=(localStorage.getItem("bar-nome")||"").trim();if(q)en.quem=q.slice(0,30)}
+      const doNome=cat==="lista"&&lstSel&&lstSel.n.toLowerCase()===nome.toLowerCase()?lstSel:null;lstSel=null;
+      const pago=doNome&&doNome.pg&&doNome.pg!=="porta"?doNome:null,vL=doNome&&doNome.v!=null?Number(doNome.v)||0:preco(cat);
+      const free=pago?pago.pg==="cortesia":(cat==="clan"||pg==="cortesia"||(cat==="lista"&&!vL));
+      const en={cat,pg:free?"cortesia":(pago?pago.pg:pg),valor:free?0:cent(cat==="lista"?vL:preco(cat))/100,noite,ts:Date.now()};if(pago)en.prePago=true;if(nome)en.nome=nome;if(me)en.u=me;{const q=(localStorage.getItem("bar-nome")||"").trim();if(q)en.quem=q.slice(0,30)}
       // 💳 cartão com a maquininha da portaria ligada: manda o valor e só lança quando aprovar
       if(!pago&&!free&&pg==="cartao"&&en.valor>0&&mpPortaria()){if(mpCob){$("#status").textContent="Termine a cobrança aberta na maquininha primeiro.";return}mpCobrarEntrada(en);return}
       await db.collection("entradas").add(en);

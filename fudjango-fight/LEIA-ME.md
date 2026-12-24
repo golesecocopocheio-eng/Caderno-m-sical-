@@ -11,6 +11,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.2 (2026-12-24) — na main, a pedido do Sanka
+
+Tudo do APK de teste 5.10.2-teste (abaixo) foi para a main. Configuração oficial: pacote `com.clandestino.fujangofight`,
+preset "Android" código 75, versão 5.10.2 (o preset "Android TESTE" continua só para os APKs de teste).
+`Net.PROTO` subiu para 4: o jogo em 2 celulares pede os dois na 5.10.2 (a 5.9.15 não conhece o Sanka).
+O progresso salvo continua: o jogo só acrescenta dados novos. O APK oficial é assinado pelo dono com a chave dele.
+
 ## Versão 5.10.2-teste (2026-12-24) — artes novas de 7 lutadores, Sanka Brunelli e Milly de apoio
 
 Terceira versão de teste, na branch `claude/project-thread-ir6wpa` (não está na main). Junta a 5.10.1-teste

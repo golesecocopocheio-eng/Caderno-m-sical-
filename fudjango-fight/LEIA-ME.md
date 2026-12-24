@@ -11,6 +11,25 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Parceira de apoio: Milly no Super Disco da Destruição do Sanka (2026-12-24)
+
+Branch `claude/project-thread-h5uodq` (a partir da branch do Sanka, `claude/project-thread-aw6pr1`). Ainda fora da main.
+- O super do Sanka passou a se chamar **Super Disco da Destruição** (antes "Show no Clandestino").
+- Quando o super acerta, sem outro botão: o adversário vira um disco de vinil, a **Milly** aparece em miniatura
+  (o próprio boneco dela, com a arte, o esqueleto e as animações do jogo, menor), faz o remix (mãos no disco num
+  vai e volta cada vez mais rápido, cabeça e corpo na batida), o disco gira e acelera, a batida acelera, saem ondas
+  de frequência, luz colorida e partículas na batida; no fim ela faz o golpe final de DJ ("DROP!"), o disco explode
+  numa onda sonora, o adversário volta à forma normal e só então leva o dano do super. A cena dura 3 s e a Milly
+  sai junto com a explosão (também se o round acabar no meio).
+- Personagens de apoio para todos: `scripts/apoio.gd`. Cada lutador pode ter um parceiro exclusivo no KIT dele
+  (chave `"apoio"`: quem, golpe, cena, escala). Hoje só o Sanka tem (Milly). Se a arte da Milly mudar, a miniatura
+  muda junto (usa os arquivos dela, sem cópia).
+- Arquivos mudados: `scripts/apoio.gd` (novo), `scripts/lutadores/sanka.gd`, `scripts/fighter.gd` (super com apoio),
+  `scripts/fight.gd` (captura "remix", câmera da cena), `scripts/fighter_model.gd` (pose de DJ do parceiro).
+- Testes novos: `tools/testes/_apoio.tscn` (Super Disco contra os 28 lutadores, super da Milly igual, chefão de
+  7 vidas, nocaute, fim de round; `APOIO_RESULT`) e `tools/testes/_apoio_toque.tscn` (com tela, botão de toque ULT;
+  `APOIO_TOQUE_RESULT`).
+
 ## Versão 5.10.0-teste (2026-12-23) — tudo junto para testar no celular
 
 Versão só de teste, na branch `claude/project-thread-me9dee` (não está na main). Junta as partes abaixo, criadas

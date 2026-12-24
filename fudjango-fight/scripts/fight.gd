@@ -1509,6 +1509,13 @@ func _update_camera(dt: float) -> void:
 		target_pos = head + Vector3(0.35 * pf.facing * -1.0 + drift * pf.facing, 0.05, 1.7 - drift)
 		target_look = head + Vector3(0, -0.05, 0)
 		speed = 5.5 if phase_t > 0.2 else 40.0
+	elif sf and sf.super_step == Fighter.SUPER_APOIO:
+		# Super com parceiro de apoio: a câmera chega perto do disco e do parceiro e gira devagar
+		var ce := Vector3(lerpf(sf.pos.x, sf.opponent.pos.x, 0.7), 1.1, 0)
+		var ang2 := 0.1 + sf.state_t * 0.06
+		target_pos = ce + Vector3(sin(ang2) * 4.1 * sf.facing, 0.5, cos(ang2) * 4.1)
+		target_look = ce
+		speed = 4.0
 	elif sf:
 		var ph := float(sf.super_step)
 		var ang := (0.4 + ph * 0.25) if not sf.model.is_sprite else (0.12 + ph * 0.03)
@@ -2105,6 +2112,8 @@ const CAP_INFO := {
 	"garrafa": {"img": "garrafa_prisao", "h": 2.5, "txt": "PRESO NA GARRAFA!", "col": Color(0.6, 0.9, 1.0)},
 	"coqueteleira": {"img": "coqueteleira", "h": 1.9, "txt": "COQUETELEIRA HUMANA!", "col": Color(0.85, 0.85, 0.95)},
 	"vinil": {"img": "vinil", "h": 2.3, "txt": "DENTRO DO VINIL!", "col": Color(0.85, 0.3, 1.0)},
+	# Super Disco da Destruição (Sanka): o adversário vira o disco e o parceiro de apoio faz o remix
+	"remix": {"img": "vinil", "h": 2.3, "txt": "VIROU DISCO!", "col": Color(0.85, 0.3, 1.0)},
 	"gelo": {"img": "gelo", "h": 2.2, "txt": "CONGELADO!", "col": Color(0.6, 0.9, 1.0)},
 	"alma": {"img": "", "h": 0.0, "txt": "DESENHOU A ALMA!", "col": Color(0.85, 0.95, 1.0)},
 }
@@ -2141,6 +2150,18 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 		"vinil":
 			spr.position = Vector3(0, 1.1, -0.25)
 			Sfx.play("scratch", 0.9, 1.0)
+		"remix":
+			spr.position = Vector3(0, 1.1, -0.25)
+			Sfx.play("scratch", 0.7, 1.0); Sfx.play("thunder", 1.6, 0.45)
+			_screen_flash(0.3)
+			# luz colorida do remix: pisca na batida e muda de cor
+			var luz := OmniLight3D.new()
+			luz.light_color = info.col; luz.omni_range = 6.0; luz.light_energy = 0.0
+			luz.position = Vector3(0, 1.3, 1.3)
+			root.add_child(luz)
+			caps[f]["luz"] = luz
+			if f.cap_by == p1:
+				stats.specials_hit += 1
 		"gelo":
 			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
 			spr.modulate.a = 0.85
@@ -2171,6 +2192,26 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 			tw.parallel().tween_property(tm, "modulate:a", 0.0, 0.5).set_delay(0.6)
 			tw.tween_callback(tm.queue_free)
 			Sfx.play("bottle", 1.5, 0.8); Sfx.play("punch", 0.8)
+		"remix":
+			# fim do remix: o disco explode numa onda sonora e o adversário volta (o dano entra agora)
+			_popup("ONDA SONORA FINAL!", Color(1.0, 0.85, 0.4))
+			_power_burst(mid, Color(0.85, 0.3, 1.0), "vinil", 2.6, f.facing)
+			_power_burst(mid, Color(1.0, 0.85, 0.4), "fire", 2.6, f.facing)
+			_power_burst(mid, Color(1.0, 0.9, 0.5), "star", 2.2, f.facing)
+			_power_burst(mid, Color(0.35, 0.85, 1.0), "neon", 2.4, f.facing)
+			for k in 3:
+				get_tree().create_timer(k * 0.09).timeout.connect(func():
+					_power_burst(mid, Color(0.35, 0.85, 1.0) if k % 2 == 0 else Color(0.95, 0.4, 1.0), "ring", 2.4 + k * 1.1, f.facing))
+			_power_burst(Vector3(mid.x, 0.06, 0.1), Color(1.0, 0.5, 1.0), "ring", 4.0, f.facing)   # onda no chão
+			_screen_flash(0.55)
+			Sfx.play("scratch", 1.5, 1.0); Sfx.play("beat", 0.6, 1.0); Sfx.play("thunder", 1.1, 0.9); Sfx.play("special", 0.7, 0.8)
+			shake = maxf(shake, 0.6)
+			if not sim_mode:
+				cam_punch = 0.45; slow = 0.4; slow_t = 0.4
+			# a parceira some num brilho (nunca fica na arena)
+			var ap = caps[f].get("ap") if caps.has(f) else null
+			if is_instance_valid(ap):
+				_power_burst(Vector3(ap.position.x, 0.5, ap.position.z), Color(1.0, 0.9, 0.5), "star", 1.2, f.facing)
 		"vinil":
 			# fim da mixagem: o disco explode e solta o adversário
 			_popup("MIXAGEM FINAL!", Color(1.0, 0.5, 1.0))
@@ -2195,11 +2236,101 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 	_cap_fx_clear(f)
 
 
+## SUPER DISCO DA DESTRUIÇÃO: o adversário é o disco; o parceiro de apoio (Milly miniatura) entra,
+## faz o remix (o disco gira cada vez mais rápido, a batida acelera, ondas de frequência, luzes e
+## partículas na batida), faz o golpe final de DJ e o disco explode (em _cap_fx_end, quando a
+## captura acaba e o dano entra). Tempos: entra 0,22 s; remix até 0,55 s antes do fim; golpe final.
+const REMIX_ENTRA := 0.22
+const REMIX_FINAL := 0.55
+
+
+func _remix_update(f: Fighter, c: Dictionary, dt: float) -> void:
+	var t: float = c.t
+	var dur: float = maxf(f.cap_t, 1.0)
+	var t_final: float = dur - REMIX_FINAL
+	var final: bool = t >= t_final
+	# aceleração: a batida vai de 0,34 s para 0,16 s e o disco gira cada vez mais rápido
+	var vel := clampf((t - REMIX_ENTRA) / maxf(t_final - REMIX_ENTRA, 0.1), 0.0, 1.0)
+	var bpm_t := lerpf(0.34, 0.16, vel * vel)
+	c["bph"] = float(c.get("bph", 0.0)) + dt / bpm_t
+	var beat_ph := fmod(float(c.bph), 1.0)
+	var kick := exp(-beat_ph * 6.0)
+	var pump := 1.0 + 0.14 * kick
+	c.spr.rotation.z -= dt * (7.0 + 30.0 * vel * vel + (16.0 if final else 0.0))
+	var cresce := lerpf(1.0, 1.2, clampf(t / 2.0, 0, 1)) + (0.18 * clampf((t - t_final) / REMIX_FINAL, 0, 1) if final else 0.0)
+	c.spr.scale = Vector3.ONE * pump * cresce
+	# o disco nunca entra no chão: o centro sobe junto com o tamanho
+	var cy: float = maxf(1.1, float(CAP_INFO.remix.h) * 0.5 * c.spr.scale.y + 0.04 - f.pos.y)
+	c.spr.position.y = cy
+	var sc := lerpf(1.0, 0.42, clampf(t / 0.4, 0, 1)) * pump
+	_spin_model(f, c.spr.rotation.z, sc, cy)
+	var cores := [Color(0.85, 0.3, 1.0), Color(0.3, 0.85, 1.0), Color(1.0, 0.8, 0.3)]
+	var cor: Color = cores[int(c.bph) % cores.size()]
+	f.model.set_flash(0.35 + 0.3 * kick, cor)
+	if is_instance_valid(c.get("luz")):
+		c.luz.light_color = cor
+		c.luz.light_energy = (1.5 + 5.0 * kick) * clampf(t / 0.3, 0, 1) * (1.6 if final else 1.0)
+	var quem: Fighter = f.cap_by
+	# ---- o parceiro de apoio aparece (miniatura) e mixa
+	var ap_cfg := Apoio.de(quem.char_id, "super") if is_instance_valid(quem) else {}
+	if t >= REMIX_ENTRA and not c.has("ap") and not ap_cfg.is_empty():
+		var ap := Apoio.criar(String(ap_cfg.quem), 0.01, self)
+		c["ap"] = ap; c["ap_t"] = 0.0; c["dj_f"] = 0.0
+		var lado: int = quem.facing   # do lado de lá do disco (o Sanka fica do lado de cá)
+		c["ap_x"] = clampf(f.pos.x + lado * 0.62, -Fighter.ARENA_HALF + 0.4, Fighter.ARENA_HALF - 0.4)
+		c["ap_face"] = -1 if c.ap_x > f.pos.x else 1
+		var nome := String(CharDB.get_char(String(ap_cfg.quem)).get("name", "")).to_upper()
+		_popup("DJ %s NO REMIX!" % nome, Color(1.0, 0.55, 1.0))
+		_power_burst(Vector3(c.ap_x, 0.5, 0.3), Color(1.0, 0.9, 0.5), "star", 1.3, f.facing)
+		_power_burst(Vector3(c.ap_x, 0.5, 0.3), Color(0.95, 0.4, 1.0), "ring", 1.4, f.facing)
+		Sfx.play("special", 1.3, 0.7); Sfx.play("scratch", 1.2, 0.8)
+	if is_instance_valid(c.get("ap")):
+		var ap: Fighter = c.ap
+		c.ap_t = float(c.ap_t) + dt; c.dj_f = float(c.dj_f) + dt
+		# entra crescendo com um pulinho (passa um pouco do tamanho e assenta)
+		var esc := float(ap_cfg.get("escala", 0.45))
+		var u := clampf(float(c.ap_t) / 0.2, 0.0, 1.0)
+		var pop := u * (1.0 + 0.25 * sin(u * PI))
+		ap.scale = Vector3.ONE * maxf(esc * pop * (1.0 + 0.05 * kick), 0.01)
+		var dj := {"fase": "final" if final else "remix", "beat": beat_ph, "vel": vel, "f": c.dj_f, "t": t - t_final}
+		ap.model.dj = dj
+		Apoio.animar(ap, float(c.ap_x), 0.3, int(c.ap_face), dt)
+		if final and not c.get("fim_dj", false):
+			# golpe final de DJ: puxa o disco, aponta para o alto, o disco grita e acelera
+			c["fim_dj"] = true
+			_popup("DROP!", Color(1.0, 0.9, 0.45))
+			Sfx.play("scratch", 0.6, 1.0); Sfx.play("special", 1.5, 0.7)
+			var mao := Vector3(float(c.ap_x), esc * 1.58 + 0.2, 0.35)
+			_power_burst(mao, Color(1.0, 0.9, 0.5), "star", 1.5, f.facing)
+			_power_burst(mao, Color(0.35, 0.85, 1.0), "neon", 1.4, f.facing)
+			_screen_flash(0.25)
+			shake = maxf(shake, 0.25)
+	# ---- a cada batida: som, ondas de frequência saindo do disco, partículas e o chão vibra
+	var nb := int(c.bph)
+	if nb > int(c.get("beats", 0)):
+		c["beats"] = nb
+		var centro := Vector3(f.pos.x, cy + f.pos.y, 0.1)
+		Sfx.play("beat", 1.0 + 0.3 * vel + 0.05 * float(nb % 4 == 0), 0.95)
+		if nb % 2 == 0:
+			Sfx.play("scratch", 0.9 + 0.5 * vel + 0.2 * float(nb % 4 == 2), 0.6)
+		_power_burst(centro, cor, "ring", 1.4 + 0.12 * float(nb) + 1.2 * vel, f.facing)
+		if nb % 2 == 1:
+			_power_burst(centro, cores[(nb + 1) % 3], "neon", 1.0 + vel, f.facing)
+		if nb % 4 == 0:
+			_power_burst(centro, Color(1.0, 0.85, 0.35), "note", 1.4 + 0.6 * vel, f.facing)
+			_power_burst(Vector3(f.pos.x, 0.05, 0.1), Color(1.0, 0.5, 1.0), "ring", 2.6 + vel, f.facing)   # onda no chão
+			arena.excite(0.15)
+		shake = maxf(shake, 0.05 + 0.04 * vel + 0.03 * float(nb % 4 == 0))
+
+
 func _cap_fx_clear(f: Fighter) -> void:
 	if caps.has(f):
 		var c: Dictionary = caps[f]
 		if is_instance_valid(c.node):
 			c.node.queue_free()
+		# o parceiro de apoio sai junto (não pode ficar preso na arena)
+		if is_instance_valid(c.get("ap")):
+			c.ap.queue_free()
 		caps.erase(f)
 	if is_instance_valid(f) and f.model:
 		f.model.visible = true; f.model.scale = Vector3.ONE
@@ -2352,6 +2483,8 @@ func _update_status_fx(dt: float) -> void:
 						shake = maxf(shake, 0.06 + 0.02 * float(bt % 4 == 0))
 						if is_instance_valid(f.cap_by) and f.cap_by.model:
 							f.cap_by.model.set_flash(0.25, Color(0.9, 0.5, 1.0))
+				"remix":
+					_remix_update(f, c, dt)
 				"gelo":
 					f.model.set_flash(0.55, Color(0.6, 0.85, 1.0))
 				"alma":

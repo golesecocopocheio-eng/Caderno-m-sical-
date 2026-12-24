@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Briga de boteco com charme: socos curtos, agarrões, garrafada e a energia dourada do CHATGPT.",
 	"color": Color(1.0, 0.78, 0.2),
 	"speed": 3.1,
-	"power": 1.083,
+	"power": 1.256,
 	"specials": {
 		"projectile": "CHATGPT!",
 		"spin": "Giro da Bermuda",

@@ -24,6 +24,9 @@ var progress := {
 	"fujango_ko_count": 0,
 	"training_minutes": 0.0,
 	"tournaments_won": 0,
+	"saga3_cleared": 0,            # Torneio Mundial (Saga 3) tem progresso próprio
+	"lutador_escolhido": "curumim", # lutador livre na história, arcade e torneio
+	"bonus_carros": 0,             # carros destruídos nas fases bônus
 }
 
 # Configuração da partida atual (preenchida pelos menus antes de abrir a luta)

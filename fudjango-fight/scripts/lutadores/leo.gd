@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Ágil e feroz: garras, botes e uivos de lobo.",
 	"color": Color(0.45, 0.5, 0.6),
 	"speed": 2.7,
-	"power": 0.8,
+	"power": 0.743,
 	"specials": {
 		"projectile": "Uivo Sônico",
 		"spin": "Garra Giratória",

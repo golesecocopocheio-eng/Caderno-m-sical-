@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Paciente e pesado: mordidas devastadoras.",
 	"color": Color(0.4, 0.65, 0.25),
 	"speed": 2.6,
-	"power": 1.153,
+	"power": 1.197,
 	"specials": {
 		"projectile": "Bocada d'Água",
 		"spin": "Giro da Morte",

@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Rápida e agressiva, pressiona sem dar descanso.",
 	"color": Color(0.85, 0.55, 0.2),
 	"speed": 3.5,
-	"power": 0.947,
+	"power": 0.855,
 	"specials": {
 		"projectile": "Garra Certeira",
 		"spin": "Giro da Caçadora",

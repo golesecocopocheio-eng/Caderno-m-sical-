@@ -44,7 +44,7 @@ func _ready() -> void:
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		b.pressed.connect(it[1])
 		v.add_child(b)
-	var wins := UI.label("Vitórias: %d   •   Mundos: %d/%d" % [Game.progress.total_wins, Game.progress.story_chapter_cleared, StoryDB.WORLDS.size()], 18)
+	var wins := UI.label("Vitórias: %d   •   Mundos: %d/%d" % [Game.progress.total_wins, int(Game.progress.story_chapter_cleared) + int(Game.progress.get("saga3_cleared", 0)), StoryDB.WORLDS.size()], 18)
 	wins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(wins)
 	var off := UI.label("● Jogo offline", 18, Color(0.5, 1, 0.5))
@@ -57,32 +57,12 @@ func _quick(mode: String) -> void:
 
 
 func _story() -> void:
-	if int(Game.progress.story_chapter_cleared) == 0 and not Game.progress.get("story_intro_seen", false):
-		Game.progress.story_intro_seen = true
-		Game.save_data()
-		Game.goto("story_text", {"lines": StoryDB.INTRO, "theme": "sertao", "chars": ["fujango"], "next": "story_map"})
-	else:
-		Game.goto("story_map")
+	Game.goto("select", {"mode": "story"})   # lutador livre: escolhe antes de entrar no mapa
 
 
 func _arcade() -> void:
-	var c := Game.match_cfg
-	c.mode = "arcade"; c.player = "fujango"
-	# sete lutas e, no fim, o chefão: o Gato Negro (Fudjango transformado, com sete vidas)
-	var lad := CharDB.OPPONENTS.duplicate(); lad.erase("fujango"); lad.shuffle(); lad = lad.slice(0, 7); lad.append("fujango"); c.ladder = lad
-	c.arcade_stage = 0; c.opponent = c.ladder[0]; c.arena = "sertao"; c.arena_seed = 0
-	c.difficulty = Game.settings.difficulty
-	Game.goto("fight")
+	Game.goto("select", {"mode": "arcade"})
 
 
 func _tournament() -> void:
-	var c := Game.match_cfg
-	var pool := CharDB.OPPONENTS.duplicate()
-	pool.shuffle()
-	c.mode = "tournament"; c.player = "fujango"
-	c.ladder = pool.slice(0, 3)
-	c.arcade_stage = 0; c.opponent = c.ladder[0]
-	c.arena_seed = randi() % Arena.WORLD.size()
-	c.arena = Arena.WORLD[c.arena_seed]
-	c.difficulty = Game.settings.difficulty
-	Game.goto("fight")
+	Game.goto("select", {"mode": "tournament"})

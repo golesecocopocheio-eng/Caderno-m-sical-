@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Muito rápido, pulos e golpes curtos. Ataca com a guitarra e com ondas de som.",
 	"color": Color(0.95, 0.55, 0.15),
 	"speed": 3.8,
-	"power": 1.092,
+	"power": 1.144,
 	"specials": {
 		"projectile": "Cantoria do Curumim",
 		"spin": "Pião da Feira",

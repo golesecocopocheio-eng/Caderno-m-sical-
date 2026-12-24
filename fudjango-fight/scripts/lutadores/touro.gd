@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Muito forte e resistente; investidas devastadoras.",
 	"color": Color(0.85, 0.15, 0.1),
 	"speed": 2.6,
-	"power": 1.166,
+	"power": 1.115,
 	"specials": {
 		"projectile": "Bufo de Fogo",
 		"spin": "Chifrada Giratória",

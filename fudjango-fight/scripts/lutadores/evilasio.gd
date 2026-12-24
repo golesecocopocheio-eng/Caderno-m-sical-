@@ -10,11 +10,13 @@ const INFO := {
 	"title": "O Rei da Resenha",
 	"height": 1.86,
 	"face": 1,
+	## arte nova (24/12/2026): a caixa de som fica no chão ao lado dele (recortada da arte, tools/evilasio_caixa.py)
+	"no_chao": {"img": "evilasio_caixa", "altura": 0.236, "dx": -0.28},
 	"bio": "Onde ele chega a resenha começa: caixa de som no ombro, copo na mão e uma capa de rei. O grave da caixa derruba qualquer um.",
 	"style": "Capoeirista: ginga, esquiva, bênção, meia-lua, rasteira e armada; de longe, o grave da caixa de som.",
 	"color": Color(1.0, 0.8, 0.2),
 	"speed": 3.6,
-	"power": 1.21,
+	"power": 1.257,
 	"specials": {
 		"projectile": "Grave Pesado",
 		"spin": "Armada Rodada",
@@ -37,7 +39,7 @@ const PODER := {"shape": "ring", "color": Color(1.0, 0.8, 0.25), "motion": "wave
 
 ## capoeirista: fica na ginga; o copo fica na mão de trás e os golpes são quase todos de perna
 const POSTURA := {"stance": 0.06, "lean": 2.0, "guard": 0.4, "bounce": 1.0, "swag": 1.0, "v": "dance", "d": "slump",
-	"mao_fixa": "b", "alcance": 0.9, "ginga": 1.0}
+	"mao_fixa": "f", "alcance": 0.9, "ginga": 1.0}   # arte nova (24/12/2026): o copo agora está na mão da frente
 
 const KIT := {
 	"n": [

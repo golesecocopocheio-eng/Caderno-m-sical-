@@ -3,11 +3,15 @@ extends Node
 
 const SOUNDS := ["punch", "kick", "block", "whoosh", "special", "ko", "bell", "click",
 	"thunder", "crowd", "meow", "screech", "jingle_win", "jingle_lose", "alexandre", "chatgpt", "bottle", "scratch", "freeze", "beat"]
-const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha", "music_capoeira"]
+const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha", "music_capoeira",
+	"music_egito", "music_india", "music_mexico", "music_jamaica",
+	"music_maldivas", "music_grecia", "music_tailandia", "music_bali", "music_taiti", "music_fiji", "music_seychelles", "music_cuba", "music_marrocos", "music_peru", "music_australia", "music_africa_sul", "music_italia", "music_portugal", "music_filipinas", "music_vietna", "music_costa_rica"]
 
 ## Ajuste de cada música (dB) para todas soarem no mesmo nível (-12,5 LUFS). Os arquivos não mudam.
 const MUSIC_DB := {"music_title": 0.8, "music_menu": 0.2, "music_fight": 0.4, "music_china": -1.7, "music_japao": -2.4,
-	"music_brasil": 0.0, "music_eua": -3.4, "music_canada": -3.3, "music_alemanha": -3.3, "music_capoeira": 7.0}
+	"music_brasil": 0.0, "music_eua": -3.4, "music_canada": -3.3, "music_alemanha": -3.3, "music_capoeira": 7.0,
+	"music_egito": -0.1, "music_india": 0.1, "music_mexico": -2.2, "music_jamaica": -1.4,
+	"music_maldivas": 1.6, "music_grecia": -1.2, "music_tailandia": -0.5, "music_bali": -0.1, "music_taiti": -0.1, "music_fiji": -0.6, "music_seychelles": 0.9, "music_cuba": -1.4, "music_marrocos": 1.5, "music_peru": -2.3, "music_australia": -1.6, "music_africa_sul": -1.1, "music_italia": -0.1, "music_portugal": 0.0, "music_filipinas": 2.7, "music_vietna": -2.3, "music_costa_rica": -0.5}
 ## Sons que são fala (gritos gravados do Alexandre): entram no mesmo nível das vozes.
 const FALA_DB := {"chatgpt": 5.0, "alexandre": 0.4}
 ## Quanto a música e os efeitos abaixam (dB) enquanto alguém fala: fala inteira e grito curto de golpe.

@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Imprevisível: gritos que empurram e chutes de tênis pesados.",
 	"color": Color(0.9, 0.2, 0.15),
 	"speed": 3.4,
-	"power": 1.162,
+	"power": 1.154,
 	"specials": {
 		"projectile": "Canto Hipnótico",
 		"spin": "Microfone Giratório",

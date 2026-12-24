@@ -45,6 +45,9 @@ var sec_a := 0.0     # ângulo do rabo/acessórios (mola)
 var sec_w := 0.0
 var mixa_t := 0.0       # Milly mixando o adversário dentro do vinil (a luta renova a cada quadro)
 var mixa_f := 0.0
+## parceiro de APOIO fazendo de DJ (Milly miniatura no Super Disco do Sanka). A luta preenche a cada quadro:
+## {"fase": "remix" ou "final", "beat": 0..1 (onde está na batida), "vel": 0..1 (aceleração), "f": tempo do scratch, "t": tempo da fase}
+var dj := {}
 var hypno_fx: Node3D
 var sings := false
 const LAND_T := 0.22
@@ -53,6 +56,7 @@ var prev_st := ""
 var step_t := 0.0
 var kd_landed := false
 var kd_bounce_t := -1.0   # tempo desde que bateu no chão na queda (quique)
+var kd_rot := -88.0       # giro do corpo deitado (o levantar parte daqui)
 static var _swoosh_tex: ImageTexture
 static var _shadow_tex: Texture2D
 
@@ -66,6 +70,8 @@ var fx_nodes := {}
 
 var art_id := ""        # arte em uso (a do lutador, ou a da forma de poder: kit.tr.arte)
 var forma := {}          # ajustes da forma de poder (altura, face, postura)
+var visual_id := ""      # figura trocada só durante um golpe (kit.visuais: arte com o mesmo corpo e enquadramento)
+var visual_t := 0.0
 
 
 func build(id: String, art := "", ajuste := {}) -> void:
@@ -76,7 +82,8 @@ func build(id: String, art := "", ajuste := {}) -> void:
 		c.free()
 	joints.clear()
 	# referências a nós que acabaram de ser apagados (troca de arte no meio da luta)
-	glow = null; glow_mat = null; aura_root = null; aura_bits.clear(); hypno_fx = null; cape = null
+	visual_id = ""; visual_t = 0.0
+	glow = null; glow_mat = null; aura_root = null; aura_bits.clear(); hypno_fx = null; cape = null; chao_prop = null
 	layer_mats.clear(); fx_nodes.clear(); hull.clear(); feet.clear(); trail_prev.clear()
 	var r := Node3D.new(); r.name = "rig"; add_child(r)
 	joints["rig"] = r
@@ -103,8 +110,20 @@ func _build_sprite(rig: Node3D, path: String, id: String) -> void:
 	quad.material_override = smat
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(quad)
-	if d.has("capa"):
+	# "capa_so_forma": a capa pintada na arte normal (Gaston, 24/12/2026) já está no desenho;
+	# a capa que balança fica só na forma de poder (arte sem capa)
+	if d.has("capa") and not (bool(d.get("capa_so_forma", false)) and art_id == id):
 		_build_cape(String(d.capa))
+	# objeto no chão ao lado do lutador (a caixa de som do Evilásio): fica no chão, acompanha o lutador
+	# de lado, não pula nem gira com o corpo; só na arte normal
+	chao_prop = null
+	if d.has("no_chao") and art_id == id:
+		var nc: Dictionary = d.no_chao
+		chao_prop = Powers.sprite(String(nc.img), sprite_h * float(nc.get("altura", 0.25)))
+		chao_prop.centered = true
+		chao_prop.offset = Vector2(0, chao_prop.texture.get_height() * 0.5)   # apoiado pela base
+		chao_dx = sprite_w * float(nc.get("dx", -0.3))
+		rig.add_child(chao_prop)
 	# sombra no chão
 	shadow = MeshInstance3D.new()
 	var sm := QuadMesh.new(); sm.size = Vector2(1.1, 0.45)
@@ -171,6 +190,7 @@ func _load_rig(id: String) -> void:
 	var kt := ClanSuperPowerSystem.kit(char_id)
 	if not kt.is_empty():
 		mset["v"] = String(kt.win.pose)   # vitória própria do lutador
+	_descanso_auto()
 	base_mset = mset.duplicate()
 	for k in RIG_KEYS:
 		rp[k] = 0.0
@@ -184,6 +204,42 @@ func _load_rig(id: String) -> void:
 	for k in ["f", "b"]:
 		feet[k] = {"planted": NAN, "from": 0.0, "to": 0.0, "t": 0.0, "stepping": false}
 	_apply_rig()
+
+
+## Parado natural (5.9.16): quem foi desenhado com a mão na cintura (cotovelo para fora) ou de
+## braços cruzados fica com os braços soltos ao lado do corpo quando está parado; a pose do
+## desenho só volta quando o jogador manda (defender, golpear). Só vale para quem o desenho
+## permite: em quem foi pintado com o punho na frente do peito/rosto (Pantera, Onça, Touro...)
+## ou com o hang loose/joinha (Milly, Niko, Fábio), abaixar o braço abre um buraco no peito e
+## vira a mão de cabeça para baixo, porque o desenho não tem o que fica atrás do braço.
+const DESCANSO_AUTO := ["kelvin", "leo", "jacare", "carneiro", "raposa"]
+var desc_auto := {}       # braço -> true quando o descanso foi calculado aqui
+
+
+func _descanso_auto() -> void:
+	desc_auto.clear()
+	if not (char_id in DESCANSO_AUTO) or mset.get("sem_descanso", false):
+		return
+	var desc: Dictionary = mset.get("descanso", {}).duplicate()
+	var fs := float(art_face)
+	for k in ["f", "b"]:
+		if desc.has(k):
+			continue
+		var S: Vector2 = rpiv[k + "sh"]; var E: Vector2 = rpiv[k + "el"]; var H: Vector2 = rpiv[k + "hand"]
+		var full := S.distance_to(E) + E.distance_to(H)
+		if full < 0.01:
+			continue
+		var alt := (H.y - S.y) / full                 # -1 = mão bem embaixo do ombro
+		var cot := absf(E.x - S.x) / full             # cotovelo aberto para o lado
+		if alt < -0.8 and cot < 0.42:
+			continue   # já desenhado com o braço para baixo
+		# lado do corpo em que o ombro está (frente/trás), para o braço cair do lado certo
+		var lado := signf((S.x - float(rpiv.neck.x)) * fs)
+		if absf(S.x - float(rpiv.neck.x)) < sprite_w * 0.02:
+			lado = 1.0 if k == "f" else -1.0
+		desc[k] = [float(mset.get("descanso_lado", 0.1)) * lado, float(mset.get("descanso_altura", -0.86))]
+		desc_auto[k] = true
+	mset["descanso"] = desc
 
 
 ## Troca o plano único por várias peças empilhadas: braço de trás, rabo, perna de trás,
@@ -242,7 +298,10 @@ func _ground_lift(st: String, ang: float) -> float:
 		return 0.0
 	var m := sprite_h * 0.07   # carne/roupa em volta das juntas
 	var lo := INF
-	for k in ["head", "neck", "hips", "sh_f", "sh_b", "el_f", "el_b", "hand_f", "hand_b", "kn_f", "kn_b", "foot_f", "foot_b"]:
+	# com o contorno do desenho medido, ele manda: a folga de 7% em volta das juntas deixava
+	# o corpo deitado até 12 cm acima do chão ("flutuando")
+	var juntas: Array = [] if (not hull.is_empty() and not last_bones.is_empty()) else ["head", "neck", "hips", "sh_f", "sh_b", "el_f", "el_b", "hand_f", "hand_b", "kn_f", "kn_b", "foot_f", "foot_b"]
+	for k in juntas:
 		if not pts.has(k):
 			continue
 		var p: Vector2 = pts[k]
@@ -258,7 +317,7 @@ func _ground_lift(st: String, ang: float) -> float:
 			var p2: Vector2 = (last_bones[b] as Transform2D) * (hp[0] as Vector2)
 			var x2: float = (-p2.x if flip_now else p2.x) * float(spv.sx)
 			var y2: float = p2.y * float(spv.sy)
-			lo = minf(lo, x2 * sin(ang) + y2 * cos(ang) - 0.01)
+			lo = minf(lo, x2 * sin(ang) + y2 * cos(ang) + 0.04 * sprite_h / 1.9)   # pontas de pano, cabelo e rabo encostam e afundam um pouco no chão (não seguram o corpo no ar)
 	if lo == INF:
 		return 0.0
 	return maxf(0.0, -lo)
@@ -289,7 +348,7 @@ func reset_visual() -> void:
 	# o fatality pode ter escondido, achatado ou girado o boneco: volta ao normal
 	visible = true; scale = Vector3.ONE; rotation = Vector3.ZERO
 	spv = {"sx": 1.0, "sy": 1.0, "shear": 0.0, "rot": 0.0, "ox": 0.0, "oy": 0.0, "alpha": 1.0, "tint": 1.0}
-	kd_landed = false; kd_bounce_t = -1.0; land_t = 0.0
+	kd_landed = false; kd_bounce_t = -1.0; land_t = 0.0; kd_rot = -88.0
 	for k in rp.keys():
 		rp[k] = 0.0
 	trail_prev.clear()
@@ -334,6 +393,57 @@ func set_power_mode(on: bool, tr: Dictionary) -> void:
 		for b in aura_bits:
 			b.node.queue_free()
 		aura_bits.clear()
+
+
+## Troca só a figura (textura e pesos do esqueleto) durante golpes especiais e super, para lutadores
+## com várias artes do mesmo corpo (kit.visuais, ex.: o Sanka). A figura fica pelo menos 1,4 s.
+func _update_visual(st: String, dt: float) -> void:
+	if not is_sprite or smat == null or art_id != char_id:
+		return
+	var vis: Dictionary = ClanSuperPowerSystem.kit(char_id).get("visuais", {})
+	if vis.is_empty():
+		return
+	var quer := String(vis.get(st, ""))
+	if quer != "":
+		visual_t = 1.4
+	else:
+		visual_t -= dt
+		quer = visual_id if visual_t > 0.0 else ""
+	var alvo := quer if quer != "" else char_id
+	if alvo == (visual_id if visual_id != "" else char_id):
+		return
+	var tp := "res://assets/sprites/%s.png" % alvo
+	if not ResourceLoader.exists(tp) or not ResourceLoader.exists("res://assets/rigs/%s_w4.png" % alvo):
+		return
+	var tx: Texture2D = load(tp)
+	smat.set_shader_parameter("tex", tx)
+	for i in 5:
+		smat.set_shader_parameter("wtex%d" % i, load("res://assets/rigs/%s_w%d.png" % [alvo, i]))
+	# lutador montado em peças (braços, pernas, corpo): cada peça troca a textura dela
+	var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/rigs/%s.json" % alvo))
+	var lys: Array = data.get("layers", []) if typeof(data) == TYPE_DICTIONARY else []
+	if lys.size() == layer_mats.size():
+		for i in lys.size():
+			var L: Dictionary = lys[i]
+			var lm: ShaderMaterial = layer_mats[i]
+			lm.set_shader_parameter("tex", load("res://assets/rigs/%s" % String(L["tex"])))
+			var cr: Array = L.get("crop", [0, 0, 1, 1])
+			lm.set_shader_parameter("crop", Vector4(float(cr[0]), float(cr[1]), float(cr[2]), float(cr[3])))
+			var mi := body.get_node_or_null("peca_" + String(L["name"])) as MeshInstance3D
+			if mi:
+				var qm := PlaneMesh.new(); qm.orientation = PlaneMesh.FACE_Z
+				qm.size = Vector2(sprite_w * float(cr[2]), sprite_h * float(cr[3]))
+				qm.center_offset = Vector3(0, sprite_h * float(cr[3]) * 0.5, 0)
+				qm.subdivide_width = maxi(3, int(round(40.0 * float(cr[2]))))
+				qm.subdivide_depth = maxi(4, int(round(72.0 * float(cr[3]))))
+				mi.mesh = qm
+			if L.has("wtex"):
+				lm.set_shader_parameter("lwtex", load("res://assets/rigs/%s" % String(L["wtex"])))
+	if glow_mat:
+		glow_mat.set_shader_parameter("tex", tx)
+		for i in 5:
+			glow_mat.set_shader_parameter("wtex%d" % i, load("res://assets/rigs/%s_w%d.png" % [alvo, i]))
+	visual_id = "" if alvo == char_id else alvo
 
 
 func _build_glow() -> void:
@@ -670,7 +780,7 @@ func _lead(f) -> float:
 func _update_feet(f, st: String, dt: float) -> void:
 	# passos: o pé fica preso no chão e só levanta quando precisa (sem deslizar)
 	var img2w := -1.0 if f.facing != art_face else 1.0
-	var ground_states := ["idle", "intro", "prejump", "walk", "block", "blockstun", "crouch", "hitstun", "stagger", "attack", "special", "getup", "victory", "defeat", "dodge", "super", "transform", "transform_out", "skill"]
+	var ground_states := ["idle", "intro", "prejump", "walk", "block", "blockstun", "crouch", "hitstun", "stagger", "attack", "special", "getup", "victory", "defeat", "dodge", "super", "transform", "transform_out", "skill", "charge"]
 	var on_ground: bool = f.on_ground() and st in ground_states
 	var lead := _lead(f)
 	for k in ["f", "b"]:
@@ -777,11 +887,13 @@ func _apply_rig(f = null) -> void:
 			# guarda = a mão como está no desenho (o desenho já é a guarda do lutador), só um
 			# pouco mais alta e fechada; assim o punho não sai do lugar e não abre "buraco" no peito
 			var gd0 := S + Vector2(0.06 * fs, 0.1) * (sprite_h / 1.9) * (1.0 if k == "f" else 0.7)
-			var gd := base.lerp(gd0, 0.3)
+			# braço solto parado: na defesa ele volta para a guarda do próprio desenho
+			var gd := (Hd if desc_auto.has(k) else base).lerp(gd0, 0.3)
 			tgt = tgt.lerp(gd, clampf(rp.guard, 0, 1))
 		if rp.flat > 0.001:
-			# deitado: braço solto ao longo do corpo
-			var side := S + Vector2((0.04 if k == "f" else -0.04) * fs, -0.36) * (sprite_h / 1.9)
+			# deitado: braço solto ao longo do corpo (na linha do tronco do desenho, não na vertical)
+			var td := _tronco_dir()
+			var side := S + (-td * 0.36 + Vector2(td.y, -td.x) * (0.04 if k == "f" else -0.04) * fs) * (sprite_h / 1.9)
 			tgt = tgt.lerp(side, clampf(rp.flat, 0, 1))
 		if gl.has(k) and pw < 0.5 and rp.flat < 0.5:
 			# quem tem guarda própria nunca tapa o rosto com o punho: perto da cabeça, a mão
@@ -814,8 +926,11 @@ func _apply_rig(f = null) -> void:
 			tl = tl.lerp(kt, clampf(rp.kick, 0, 1))
 		if rp.flat > 0.001:
 			# deitado: pernas juntas e esticadas embaixo do quadril
-			var cxp: float = rpiv.hip.x + (0.05 if k == "f" else -0.05) * fs * (sprite_h / 1.9)
-			tl = tl.lerp(Vector2(cxp, P.y - full * 0.97), clampf(rp.flat, 0, 1))
+			# (continuando a linha do tronco: o corpo inteiro fica reto no chão)
+			var td2 := _tronco_dir()
+			var lado := Vector2(td2.y, -td2.x) * (0.05 if k == "f" else -0.05) * fs * (sprite_h / 1.9)
+			var px: Vector2 = Vector2(float(rpiv.hip.x), P.y) + lado
+			tl = tl.lerp(px - td2 * full * 0.97, clampf(rp.flat, 0, 1))
 		var lc := _chain(root, P, K, A, tl, _bend(P, K, A, fs))  # joelho dobra como no desenho (reto: para a frente)
 		# o pé fica reto em relação ao chão quando apoiado (desfaz a rotação do quadril)
 		var shin: Transform2D = lc[1]
@@ -1138,18 +1253,15 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 		g.nod = clampf(-(f.opponent.pos.y - f.pos.y) * 8.0, -10.0, 10.0)
 	match st:
 		"idle", "intro":
-			# postura de combate própria de cada lutador
-			var bf: float = float(mset.get("bounce", 0.6))
-			var b := sin(t * (2.6 + bf * 2.4) / w)
-			g.hy = -bob * (0.6 + 0.4 * b) - float(mset.get("stance", 0.05)) * hs
-			g.hy -= absf(sin(t * (4.0 + bf * 2.0))) * 0.03 * hs * bf
-			g.lean = float(mset.get("lean", 3.0)) + 1.5 * b; g.guard = float(mset.get("guard", 0.4))
-			g.hip = sin(t * 1.7) * 4.0 * float(mset.get("swag", 0.4))
-			if mset.get("dodgy", false):
-				# esquivas curtas e imprevisíveis no lugar
-				var dz := sin(t * 1.9) * sin(t * 3.1)
-				if dz > 0.55: g.lean -= 12.0 * (dz - 0.55) / 0.45; g.hx -= 0.06 * hs * (dz - 0.55) / 0.45
-			g.fhy = 0.012 * b * hs; g.bhy = -0.01 * b * hs; g.fhx = 0.008 * b
+			# parado natural (5.9.16): de pé, braços soltos, só a respiração (peito sobe e desce
+			# devagar). Sem guarda levantada, sem pulinho e sem gingado: o boneco só se mexe
+			# quando o jogador manda.
+			var bf: float = clampf(float(mset.get("bounce", 0.6)), 0.0, 1.0)
+			var b := sin(t * 2.2 / w)
+			g.hy = -bob * 0.35 * (1.0 + b) - float(mset.get("stance", 0.05)) * hs * 0.5
+			g.lean = float(mset.get("lean", 3.0)) * 0.5 + 0.6 * b * bf; g.guard = 0.0
+			g.chest = -0.8 * b
+			g.fhy = 0.006 * b * hs; g.bhy = 0.006 * b * hs
 			if mset.get("hair", false):
 				# de vez em quando passa a mão no cabelo (a cada ~6 s, dura ~1,3 s)
 				var cyc := fmod(t, 6.0)
@@ -1172,7 +1284,7 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			g.hy -= float(mset.get("stance", 0.05)) * hs * 0.6
 			var sw := sin(t * (16.0 if f.running else 10.0))
 			g.fhx = 0.05 * sw * hs; g.bhx = -0.05 * sw * hs
-			g.guard = 0.15 if f.running else float(mset.get("guard", 0.4)) * 0.7
+			g.guard = 0.0   # andando para a frente: braços soltos, balançando com o passo
 			if mv < 0.0 and not f.running:
 				# recuando: guarda alta, braços quietos, passo mais curto e corpo um pouco para trás
 				g.guard = maxf(g.guard, 0.85); g.fhx *= 0.4; g.bhx *= 0.4; g.hip *= 0.5; g.lean = -2.0 * spdk
@@ -1435,6 +1547,12 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 					g.fhy = 0.0; g.bhy = 0.0; g.fhx = 0.05 * hs * e; g.bhx = -0.05 * hs * e   # Gaston: peito abre, braços baixos
 		"transform_out":
 			g.hy = -0.08 * hs; g.lean = 10.0; g.guard = 0.6; g.nod = 8.0
+		"charge":
+			# carregando o turbo: abaixa um pouco, punhos fechados junto ao corpo, respira forte
+			var c := clampf(f.state_t / 0.3, 0, 1)
+			var resp := sin(f.state_t * 9.0) * 0.5 + 0.5
+			g.hy = (-0.1 - 0.03 * resp) * hs * c; g.lean = 10.0 * c; g.guard = c; g.nod = (8.0 + 4.0 * resp) * c
+			g.chest = -4.0 * resp * c
 		"skill":
 			# postura da defesa especial: guarda fechada, firme
 			g.guard = 1.0; g.lean = -4.0; g.hy = -0.06 * hs; g.fhy = 0.05 * hs
@@ -1454,11 +1572,41 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 		g.hip *= 0.45; g.chest *= 0.5; g.nod *= 0.6
 		g.hy = maxf(g.hy, -0.045 * hs)   # não fica agachado à toa
 		g.hx *= 0.6
+	if not dj.is_empty() and st == "idle":
+		_dj_pose(g, hs)
 	# 5/6. aterrissagem: joelhos absorvem o impacto e o corpo volta à guarda
 	if land_t > 0.0 and st in ["idle", "walk", "crouch", "block", "attack"]:
 		var lk := land_t / LAND_T
 		g.hy += -0.12 * hs * lk * w; g.lean += 8.0 * lk; g.fhy -= 0.06 * hs * lk; g.bhy -= 0.06 * hs * lk
 	return g
+
+
+## Pose de DJ do parceiro de apoio (só quando a luta preenche `dj`).
+func _dj_pose(g: Dictionary, hs: float) -> void:
+	var kick := exp(-float(dj.get("beat", 0.0)) * 6.0)   # pancada no começo de cada tempo
+	var vel := clampf(float(dj.get("vel", 0.0)), 0.0, 1.0)
+	g.guard = 0.0
+	if String(dj.get("fase", "remix")) == "final":
+		# golpe final de DJ: a mão da frente sobe apontando para o alto, a outra segura o fone,
+		# o corpo joga para trás e o quadril trava na pose
+		var u := clampf(float(dj.get("t", 0.0)) / 0.22, 0.0, 1.0)
+		g.fpunch = u; g.fpang = lerpf(10.0, 88.0, u)
+		g.bhy = 0.36 * hs * u; g.bhx = -0.07 * hs * u
+		g.lean = -14.0 * u; g.nod = -18.0 * u; g.hip = 20.0 * u; g.chest = -10.0 * u
+		g.hy = -0.03 * hs * u
+		return
+	# remix: as duas mãos no disco num vai e volta cada vez mais rápido (scratch), a cabeça e o
+	# corpo batem junto com a batida
+	var ph := float(dj.get("f", 0.0)) * lerpf(9.0, 21.0, vel)
+	var s := sin(ph)
+	g.fpunch = 0.72 + 0.25 * s; g.fpang = 6.0 + 16.0 * s
+	g.bpunch = 0.55 - 0.3 * s
+	g.bhy = (0.08 + 0.05 * sin(ph * 0.5)) * hs
+	g.nod = 6.0 + 16.0 * kick
+	g.hip = 16.0 * sin(ph * 0.5)
+	g.chest = -9.0 * kick
+	g.hy = -0.065 * hs * kick
+	g.lean = 3.0 + 4.0 * kick
 
 
 ## Biomecânica de luta (só para quem tem POSTURA "bio": true — hoje o Kelvin, personagem-piloto).
@@ -1470,12 +1618,10 @@ func _bio(g: Dictionary, f, st: String, t: float) -> void:
 	match st:
 		"idle", "intro":
 			# guarda de luta viva: peso balança de uma perna para a outra, joelhos levemente dobrados
-			var b := sin(t * 3.2)
-			g.guard = 1.0; g.hy = -0.04 * hs + 0.008 * hs * b
-			g.hx = 0.012 * hs * sin(t * 1.6); g.chest = 2.0 * sin(t * 1.6 + 0.8)
+			# parado natural (5.9.16): sem guarda e sem balançar o corpo de um lado para o outro
+			g.guard = 0.0
 		"walk":
-			g.guard = maxf(g.guard, 0.95 if not f.running else 0.55)
-			g.hy = minf(g.hy, -0.03 * hs)
+			g.hy = minf(g.hy, -0.02 * hs)
 		"attack":
 			var ph: float = f._phase()
 			var a := _strike(ph)
@@ -1530,6 +1676,29 @@ func _bio(g: Dictionary, f, st: String, t: float) -> void:
 			var u := clampf(f.state_t / Fighter.GETUP_T, 0, 1)
 			if u > 0.75:
 				g.guard = 1.0
+
+
+## Direção do tronco no desenho (do quadril para o pescoço), no máximo 30 graus da vertical.
+func _tronco_dir() -> Vector2:
+	var d: Vector2 = (rpiv.neck as Vector2) - (rpiv.hip as Vector2)
+	if d.length() < 0.01:
+		return Vector2.UP
+	var a := clampf(atan2(d.x, d.y), -deg_to_rad(30.0), deg_to_rad(30.0))
+	return Vector2(sin(a), cos(a))
+
+
+## Giro (graus, sentido da animação) que deixa o corpo deitado reto no chão: a linha do
+## quadril ao pescoço fica na horizontal, com a cabeça para trás.
+func _deitado_rot() -> float:
+	if not rigged or not pts.has("head") or not pts.has("hips"):
+		kd_rot = -88.0
+		return kd_rot
+	# linha do corpo inteiro: dos pés (já esticados na linha do tronco) até a cabeça
+	var pe: Vector2 = ((pts.foot_f as Vector2) + (pts.foot_b as Vector2)) * 0.5 if pts.has("foot_f") else (pts.hips as Vector2)
+	var d: Vector2 = (pts.head as Vector2) - pe
+	var th := rad_to_deg(atan2(d.x * float(art_face), maxf(d.y, 0.01)))   # >0: tronco inclinado para a frente
+	kd_rot = -clampf(90.0 + th, 70.0, 115.0)
+	return kd_rot
 
 
 static func _get_shadow_tex() -> Texture2D:
@@ -1628,6 +1797,7 @@ const MOVE_HEIGHT := {"p1": 0.66, "p2": 0.66, "hp": 0.62, "k1": 0.42, "k2": 0.62
 func sprite_update(f, dt: float) -> void:
 	var t: float = f.anim_t
 	var st: String = f.state
+	_update_visual(st, dt)
 	var tg := {"sx": 1.0, "sy": 1.0, "shear": 0.0, "rot": 0.0, "ox": 0.0, "oy": 0.0, "alpha": 1.0, "tint": 1.0}
 	var speed := 14.0
 	match st:
@@ -1724,15 +1894,17 @@ func sprite_update(f, dt: float) -> void:
 			speed = 30.0
 		"knockdown":
 			var down: bool = f.on_ground() and f.state_t > 0.2
-			tg.rot = -88.0 if down else -45.0
+			# deitado de verdade: gira até a linha quadril -> pescoço ficar rente ao chão (o desenho
+			# de quem foi feito inclinado ou agachado não fica "em pé torto" flutuando)
+			tg.rot = _deitado_rot() if down else -45.0
 			tg.oy = 0.0
 			tg.tint = 0.85
-			speed = 10.0
+			speed = 22.0 if down else 12.0
 		"getup":
 			# gira do deitado para sentado rápido e termina de pé mais devagar (peso do corpo)
 			var g := clampf(f.state_t / Fighter.GETUP_T, 0, 1)
 			var e := 1.0 - pow(1.0 - g, 2.2)
-			tg.rot = -88.0 * (1.0 - e); tg.sy = 0.82 + 0.18 * g
+			tg.rot = kd_rot * (1.0 - e); tg.sy = 0.82 + 0.18 * g
 			speed = 16.0
 		"dodge":
 			tg.alpha = 0.55; tg.sx = 0.94; tg.sy = 0.94
@@ -1745,6 +1917,12 @@ func sprite_update(f, dt: float) -> void:
 			speed = 20.0
 		"transform_out":
 			tg.sy = 0.92; tg.tint = 0.85
+		"charge":
+			# treme de energia e brilha no ritmo da carga
+			tg.ox = sin(t * 55.0) * 0.012
+			tg.tint = 1.15 + 0.3 * (sin(t * 12.0) * 0.5 + 0.5)
+			tg.sy = 0.96 + 0.02 * sin(t * 9.0)
+			speed = 18.0
 		"skill":
 			tg.tint = 1.35 + 0.25 * sin(t * 30.0); tg.shear = -0.06
 		"victory":
@@ -1798,9 +1976,8 @@ func sprite_update(f, dt: float) -> void:
 			step_t = 0.16
 			_dust_puff(5, 0.3)
 	# respiração mais viva no idle e olhar desafiador
-	if st in ["idle", "intro"]:
-		if not rigged:
-			tg.rot += sin(t * 1.3) * 1.2
+	if st in ["idle", "intro"] and not rigged:
+		tg.rot += sin(t * 1.3) * 1.2
 		tg.oy += absf(sin(t * 1.6)) * 0.012
 	# chutes com pulinho, socos fortes com avanço maior
 	if st == "attack":
@@ -1832,11 +2009,15 @@ func sprite_update(f, dt: float) -> void:
 			rg.lean = float(rg.lean) + 4.0 + absf(gw) * 6.0
 			rg.hy = float(rg.hy) - (0.05 + 0.03 * absf(gw)) * hs_g
 			rg.fhx = float(rg.fhx) - gw * 0.06 * hs_g
+			if st != "walk":
+				# parado: a ginga fica bem mais calma (o corpo não "dança" de um lado para o outro)
+				for kg in ["hip", "hx", "fhx"]:
+					rg[kg] = lerpf(float(rg[kg]), 0.0, 0.6)
 		if mset.has("flutua") and st not in ["knockdown", "getup", "dead", "ko", "captured", "fatal"]:
 			# flutua em cima da prancha (Fábio): sobe um pouco e balança no vento, sem dar passos
 			var hs_ := sprite_h / 1.9
 			rg.hy = float(rg.hy) * 0.35 + float(mset.flutua) * hs_ + sin(t * 2.3) * 0.025 * hs_
-		var ez: float = float(pers.ease) * (3.0 if st in ["attack", "special", "super", "hitstun", "superhit"] else 1.35)   # golpe seco e rápido
+		var ez: float = float(pers.ease) * (3.0 if st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty() else 1.35)   # golpe seco e rápido
 		var rk := clampf(1.0 - exp(-ez * dt), 0, 1)
 		for key in rg.keys():
 			rp[key] = lerpf(rp[key], rg[key], rk)
@@ -1851,11 +2032,12 @@ func sprite_update(f, dt: float) -> void:
 	if kd_bounce_t >= 0.0:
 		kd_bounce_t += dt
 		var bt := kd_bounce_t; var hs2 := sprite_h / 1.9
-		if bt < 0.3:
-			bounce = 0.24 * hs2 * sin(PI * bt / 0.3); brot = 16.0 * sin(PI * bt / 0.3)
-		elif bt < 0.48:
-			bounce = 0.07 * hs2 * sin(PI * (bt - 0.3) / 0.18); brot = 5.0 * sin(PI * (bt - 0.3) / 0.18)
-		elif bt < 0.5 + dt:
+		# quique curto e pesado (antes subia 24 cm e parecia flutuar)
+		if bt < 0.16:
+			bounce = 0.09 * hs2 * sin(PI * bt / 0.16); brot = 6.0 * sin(PI * bt / 0.16)
+		elif bt < 0.26:
+			bounce = 0.025 * hs2 * sin(PI * (bt - 0.16) / 0.1); brot = 2.0 * sin(PI * (bt - 0.16) / 0.1)
+		elif bt < 0.28 + dt:
 			_dust_puff(10, 0.9)
 	var psc := lerpf(1.0, power_scale, power_k)
 	body.scale = Vector3(spv.sx * psc, spv.sy * psc, 1.0)
@@ -1868,7 +2050,8 @@ func sprite_update(f, dt: float) -> void:
 	# conferência final: mede o contorno de verdade (já girado e escalado) e sobe o que
 	# ainda estiver abaixo do chão. Deitado nada do corpo entra no chão.
 	if st in ["knockdown", "getup", "defeat"] and f.on_ground() and not hull.is_empty() and absf(rot_deg) > 15.0:
-		var below: float = f.global_position.y + 0.005 - outline_low()
+		# (pontas finas podem afundar até 4 cm: senão uma ponta de pano deixa o corpo flutuando)
+		var below: float = f.global_position.y - 0.04 * sprite_h / 1.9 - outline_low()
 		if below > 0.0:
 			var ps: float = maxf(body.get_parent().global_transform.basis.y.length(), 0.01)
 			body.position.y += below / ps
@@ -1893,8 +2076,15 @@ func sprite_update(f, dt: float) -> void:
 		var hgt: float = f.pos.y
 		shadow.scale = Vector3.ONE * clampf(1.0 - hgt * 0.35, 0.4, 1.0) * (1.6 if st == "knockdown" and f.on_ground() else 1.0)
 		shadow.global_position = Vector3(global_position.x, 0.015, global_position.z)
+	if chao_prop:
+		var fc := float(f.facing)
+		chao_prop.flip_h = (fc * float(art_face)) < 0.0
+		chao_prop.global_position = Vector3(global_position.x + chao_dx * fc * float(art_face), 0.0, global_position.z - 0.06)
 	rotation_degrees.y = 0.0
 
+
+var chao_prop: Sprite3D = null   # objeto no chão (ficha "no_chao")
+var chao_dx := 0.0
 
 ## Capa nas costas (ficha com "capa"): presa nos ombros, segue o tronco e balança com o movimento
 var cape: Sprite3D = null

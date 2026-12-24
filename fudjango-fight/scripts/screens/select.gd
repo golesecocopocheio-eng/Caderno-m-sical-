@@ -3,8 +3,8 @@ extends Node
 
 var args := {}
 var show: Showcase
-var opp := "curumim"
-var me := "fujango"
+var opp := "gaston"
+var me := "curumim"   # o Fudjango é o chefão final: fica fora da escolha
 var me_btns := {}
 var arena := "sertao"
 var diff := 1
@@ -12,11 +12,16 @@ var opp_btns := {}
 var arena_btns := {}
 var diff_btns := []
 var info: Label
+var pick := false   # história, arcade e torneio: só escolhe o próprio lutador
+const PICK_TITLES := {"story": "MODO HISTÓRIA", "arcade": "ARCADE", "tournament": "TORNEIO"}
 const ARENAS := [["china", "China Antiga"], ["japao", "Japão Feudal"], ["brasil", "Brasil Colonial"], ["eua", "Velho Oeste (EUA)"], ["canada", "Canadá Selvagem"], ["alemanha", "Alemanha Medieval"], ["sertao", "Vila do Sertão"], ["praia", "Praia Tropical"], ["submarino", "Reino Submarino"], ["nuvens", "Ilha das Nuvens"], ["torre", "Torre do Rato Neon"], ["selva", "Selva Encantada"], ["noite", "Arraial de São João"], ["deserto", "Deserto dos Mandacarus"], ["palco", "Palco do Rock"]]
 
 
 func _ready() -> void:
 	diff = Game.settings.difficulty
+	pick = PICK_TITLES.has(String(args.get("mode", "")))
+	if pick:
+		me = StoryDB.player_id()
 	show = Showcase.new(); add_child(show)
 	show.setup(arena)
 	_refresh_preview()
@@ -32,16 +37,21 @@ func _ready() -> void:
 	sc.add_child(v)
 	var mode_t := "TREINAMENTO" if args.get("mode") == "training" else "LUTA RÁPIDA"
 	if args.get("mode") == "versus": mode_t = "VERSUS: 2 JOGADORES"
+	if pick: mode_t = PICK_TITLES[args.mode]
 	v.add_child(UI.label(mode_t, 40, UI.ORANGE, true))
-	v.add_child(UI.label("Jogador 1 (lado esquerdo da tela)" if args.get("mode") == "versus" else "Seu lutador", 22))
-	var gm := GridContainer.new(); gm.columns = 11; v.add_child(gm)
-	for id in CharDB.ROSTER:
+	v.add_child(UI.label("Jogador 1 (lado esquerdo da tela)" if args.get("mode") == "versus" else ("Escolha o seu lutador" if pick else "Seu lutador"), 26))
+	var gm := GridContainer.new(); gm.columns = 7; v.add_child(gm)
+	for id in CharDB.ESCOLHA:
 		var b := _face_btn(id)
 		b.pressed.connect(func(): me = id; _no_mirror(true); _refresh_preview(); _mark())
 		gm.add_child(b); me_btns[id] = b
+	if pick:
+		UI.back_button(root, voltar)
+		_pick_tail(v)
+		return
 	v.add_child(UI.label("Jogador 2 (lado direito da tela)" if args.get("mode") == "versus" else "Adversário", 22))
-	var g := GridContainer.new(); g.columns = 11; v.add_child(g)
-	for id in CharDB.ROSTER:
+	var g := GridContainer.new(); g.columns = 7; v.add_child(g)
+	for id in CharDB.ESCOLHA:
 		var b := _face_btn(id)
 		b.pressed.connect(func(): opp = id; _no_mirror(false); _refresh_preview(); _mark())
 		g.add_child(b); opp_btns[id] = b
@@ -62,6 +72,7 @@ func _ready() -> void:
 			b.custom_minimum_size.y = 44
 			b.pressed.connect(func(): diff = i; _mark())
 			h.add_child(b); diff_btns.append(b)
+	UI.back_button(root, voltar)
 	var go := UI.button("LUTAR!" if args.get("mode") != "training" else "TREINAR!", 30, 540, UI.RED)
 	go.pressed.connect(_go)
 	v.add_child(go)
@@ -71,9 +82,26 @@ func _ready() -> void:
 	_mark()
 
 
+## final da tela no modo de escolha: info, confirmar e voltar
+func _pick_tail(v: VBoxContainer) -> void:
+	info = UI.label("", 17); info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; info.custom_minimum_size = Vector2(540, 0)
+	v.add_child(info)
+	var go := UI.button("CONFIRMAR", 30, 540, UI.RED)
+	go.pressed.connect(_go)
+	v.add_child(go)
+	var back := UI.button("Voltar", 22, 540)
+	back.pressed.connect(func(): Game.goto("menu"))
+	v.add_child(back)
+	_mark()
+
+
+func voltar() -> void:
+	Game.goto("menu")
+
+
 func _face_btn(id: String) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(64, 64)
+	b.custom_minimum_size = Vector2(72, 72)
 	var path := "res://assets/img/portrait_%s.png" % id
 	if ResourceLoader.exists(path):
 		var tr := TextureRect.new()
@@ -96,9 +124,9 @@ func _face_btn(id: String) -> Button:
 
 func _no_mirror(changed_me: bool) -> void:
 	# nunca o mesmo personagem dos dois lados
-	if me != opp:
+	if pick or me != opp:
 		return
-	var r: Array = CharDB.ROSTER
+	var r: Array = CharDB.ESCOLHA
 	if changed_me:
 		opp = r[(r.find(opp) + 1) % r.size()]
 	else:
@@ -114,13 +142,20 @@ func _mark() -> void:
 		arena_btns[id].modulate = Color(1, 1, 1) if id == arena else Color(0.6, 0.6, 0.6)
 	for i in diff_btns.size():
 		diff_btns[i].modulate = Color(1, 1, 1) if i == diff else Color(0.6, 0.6, 0.6)
-	var d: Dictionary = CharDB.get_char(opp)
 	var dm: Dictionary = CharDB.get_char(me)
+	if pick:
+		info.text = "%s, %s\n%s" % [dm.name, dm.title, dm.style]
+		return
+	var d: Dictionary = CharDB.get_char(opp)
 	info.text = "%s  x  %s\n%s: %s" % [dm.name, d.name, d.name, d.style]
 
 
 func _refresh_preview() -> void:
 	show.clear_fighters()
+	if pick:
+		show.add_fighter(me, 1.2, -1, "victory")
+		show.cam_target = Vector3(1.2, 1.2, 0); show.cam_dist = 4.2; show.cam_height = 1.6; show.cam_offset_x = -1.4
+		return
 	show.add_fighter(me, 0.2, 1, "victory")
 	show.add_fighter(opp, 2.2, -1, "victory")
 	show.cam_target = Vector3(1.2, 1.2, 0); show.cam_dist = 5.0; show.cam_height = 1.7; show.cam_offset_x = -1.6
@@ -134,8 +169,50 @@ func _rebuild_arena() -> void:
 
 
 func _go() -> void:
+	if pick:
+		Game.progress.lutador_escolhido = me
+		Game.save_data()
+		match String(args.mode):
+			"story": _start_story()
+			"arcade": _start_arcade()
+			"tournament": _start_tournament()
+		return
 	var c := Game.match_cfg
 	c.mode = "training" if args.get("mode") == "training" else "quick"
 	if args.get("mode") == "versus": c.mode = "versus"
 	c.player = me; c.opponent = opp; c.arena = arena; c.difficulty = diff
+	Game.goto("fight")
+
+
+func _start_story() -> void:
+	if int(Game.progress.story_chapter_cleared) == 0 and not Game.progress.get("story_intro_seen", false):
+		Game.progress.story_intro_seen = true
+		Game.save_data()
+		Game.goto("story_text", {"lines": StoryDB.INTRO, "theme": "brasil", "chars": [me], "next": "story_map"})
+	else:
+		Game.goto("story_map")
+
+
+func _start_arcade() -> void:
+	var c := Game.match_cfg
+	c.mode = "arcade"; c.player = me
+	# sete lutas (com fase bônus depois da 4ª) e, no fim, o chefão: o Gato Negro (Fudjango transformado, com sete vidas)
+	var lad := CharDB.ESCOLHA.duplicate(); lad.erase(me); lad.shuffle(); lad = lad.slice(0, 7); lad.append(CharDB.CHEFAO); c.ladder = lad
+	c.arena_seed = randi() % Arena.WORLD.size()
+	c.arcade_stage = 0; c.opponent = c.ladder[0]; c.arena = Arena.WORLD[c.arena_seed]
+	c.difficulty = Game.settings.difficulty
+	Game.goto("fight")
+
+
+func _start_tournament() -> void:
+	var c := Game.match_cfg
+	var pool := CharDB.ESCOLHA.duplicate()
+	pool.erase(me)
+	pool.shuffle()
+	c.mode = "tournament"; c.player = me
+	c.ladder = pool.slice(0, 3)
+	c.arcade_stage = 0; c.opponent = c.ladder[0]
+	c.arena_seed = randi() % Arena.WORLD.size()
+	c.arena = Arena.WORLD[c.arena_seed]
+	c.difficulty = Game.settings.difficulty
 	Game.goto("fight")

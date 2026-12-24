@@ -12,8 +12,8 @@ const INFO := {
 	"bio": "Carpinteiro da vila, de chapéu de palha, camisa xadrez e cinto cheio de ferramentas. Resolve tudo no martelo e, quando a coisa aperta, liga a motosserra.",
 	"style": "Marteladas pesadas, serra circular arremessada e a motosserra no corpo a corpo.",
 	"color": Color(0.85, 0.32, 0.15),
-	"speed": 2.8,
-	"power": 0.991,
+	"speed": 3.0,
+	"power": 1.17,
 	"specials": {
 		"projectile": "Serra Circular",
 		"spin": "Motosserra Giratória",

@@ -39,6 +39,12 @@ func update(dt: float, projectiles: Array) -> void:
 		return
 	var d := absf(o.pos.x - me.pos.x)
 	var toward := 1 if o.pos.x > me.pos.x else -1
+	# carga do turbo (TRF segurado): continua enquanto o adversário está longe e quieto
+	if me.state == "charge":
+		var perigo := d < 2.6 or o.state in ["special", "super"] or me.energy >= ClanSuperPowerSystem.TR_COST + 10.0
+		i.charge = not perigo
+		return
+	i.charge = false
 	think_t -= dt
 	plan_t -= dt
 	press_t -= dt
@@ -109,6 +115,8 @@ func update(dt: float, projectiles: Array) -> void:
 	var burster: bool = ClanSuperPowerSystem.remap_special(me.char_id, "projectile") == "burst"
 	if burster and d < 2.3 and me.energy >= 30 and me.burst_cd <= 0.0 and me.can_act() and rng.randf() < lv.special:
 		i.special = true; i.x = 0; i.down = false; return
+	if d > 3.4 and not me.transformed and not me.kit.is_empty() and me.energy < ClanSuperPowerSystem.TR_COST and o.state in ["idle", "walk", "block", "crouch"] and rng.randf() < lv.special * 0.5:
+		i.transform = true; i.charge = true; return
 	if d > 3.2:
 		var r2 := rng.randf()
 		if burster:

@@ -1,5 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão 5.4.0 (código de versão 54). Pacote Android: `com.clandestino.fujangofight`
+Versão oficial: 5.9.15 (código 74), pacote Android `com.clandestino.fujangofight`, 27 lutadores.
+Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -9,6 +10,112 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.2-teste (2026-12-24) — artes novas de 7 lutadores, Sanka Brunelli e Milly de apoio
+
+Terceira versão de teste, na branch `claude/project-thread-ir6wpa` (não está na main). Junta a 5.10.1-teste
+(`claude/project-thread-me9dee`), o Sanka Brunelli (`claude/project-thread-aw6pr1`), a Milly de apoio no super do
+Sanka (`claude/project-thread-h5uodq`) e as artes pintadas novas que o Sanka mandou em 24/12/2026.
+- Artes novas: Evilásio, Barolo, Alexandre, Gaston, Milly, Kelvin e Léo. Recorte em `tools/artes_novas_recorte.py`
+  (fundo, respingos, sombra e reflexo saem; nada é repintado), esqueletos em `tools/make_rigs.py`, retratos novos de
+  Evilásio, Barolo, Alexandre e Léo em `tools/artes_novas_retrato.py` (Gaston, Milly e Kelvin mantêm o retrato pintado).
+- Evilásio: a caixa de som fica no chão ao lado dele na luta (`assets/img/fx/evilasio_caixa.png`, ficha `"no_chao"`,
+  `tools/evilasio_caixa.py`); o copo está na mão da frente (`mao_fixa: "f"`).
+- Gaston: a capa vem pintada na arte; a capa que balança fica só no Rato Poderoso (`"capa_so_forma"`).
+  O esqueleto do Rato Poderoso continua o antigo (`GASTON_ANTIGO` em `make_rigs.py`).
+- Kelvin: parado segura a coqueteleira com as duas mãos (`sem_descanso`, `mao_fixa: "b"`).
+- As formas de poder (Rei da Resenha, Rato Poderoso) não mudaram.
+- Chave de teste NOVA (a das 5.10.0/5.10.1 se perdeu): para instalar, desinstale o Fudjango TESTE antes. O jogo
+  oficial não é afetado.
+
+## Parceira de apoio: Milly no Super Disco da Destruição do Sanka (2026-12-24)
+
+Branch `claude/project-thread-h5uodq` (a partir da branch do Sanka, `claude/project-thread-aw6pr1`). Ainda fora da main.
+- O super do Sanka passou a se chamar **Super Disco da Destruição** (antes "Show no Clandestino").
+- Quando o super acerta, sem outro botão: o adversário vira um disco de vinil, a **Milly** aparece em miniatura
+  (o próprio boneco dela, com a arte, o esqueleto e as animações do jogo, menor), faz o remix (mãos no disco num
+  vai e volta cada vez mais rápido, cabeça e corpo na batida), o disco gira e acelera, a batida acelera, saem ondas
+  de frequência, luz colorida e partículas na batida; no fim ela faz o golpe final de DJ ("DROP!"), o disco explode
+  numa onda sonora, o adversário volta à forma normal e só então leva o dano do super. A cena dura 3 s e a Milly
+  sai junto com a explosão (também se o round acabar no meio).
+- Personagens de apoio para todos: `scripts/apoio.gd`. Cada lutador pode ter um parceiro exclusivo no KIT dele
+  (chave `"apoio"`: quem, golpe, cena, escala). Hoje só o Sanka tem (Milly). Se a arte da Milly mudar, a miniatura
+  muda junto (usa os arquivos dela, sem cópia).
+- Arquivos mudados: `scripts/apoio.gd` (novo), `scripts/lutadores/sanka.gd`, `scripts/fighter.gd` (super com apoio),
+  `scripts/fight.gd` (captura "remix", câmera da cena), `scripts/fighter_model.gd` (pose de DJ do parceiro).
+- Testes novos: `tools/testes/_apoio.tscn` (Super Disco contra os 28 lutadores, super da Milly igual, chefão de
+  7 vidas, nocaute, fim de round; `APOIO_RESULT`) e `tools/testes/_apoio_toque.tscn` (com tela, botão de toque ULT;
+  `APOIO_TOQUE_RESULT`).
+
+## Versão 5.10.1-teste (2026-12-23) — músicas dos 21 países e Kelvin mais forte
+
+Segunda versão de teste, na mesma branch `claude/project-thread-me9dee`, por cima da 5.10.0-teste.
+- Entrou: música própria para cada um dos 21 países novos (branch `claude/project-thread-6t5vtk`) e o Kelvin
+  mais musculoso, com pernas mais grossas e retas (branch `fudjango-bonecos`, commit 7cf206f).
+- Kelvin: tirada a ponta que sobrava na lateral da bermuda, do lado de trás (`kelvin_Lbody.png`, linhas 399 a 471
+  na beira esquerda, e a ponta da barra em `kelvin_Lbleg.png`). Rosto e o resto do desenho não mudaram.
+- Mesmo pacote de teste e mesma chave de teste da 5.10.0-teste: instala por cima do TESTE anterior sem perder o progresso de teste.
+
+## Versão 5.10.0-teste (2026-12-23) — tudo junto para testar no celular
+
+Versão só de teste, na branch `claude/project-thread-me9dee` (não está na main). Junta as partes abaixo, criadas
+separadas a partir da main 5.9.15 (`3140886`, versão de segurança): modo história e telas, equilíbrio e carga do
+turbo, bonecos, vozes naturais, figurantes nos 27 cenários e abertura nova. As músicas novas por país ainda não entraram.
+- APK de teste: preset "Android TESTE" em `export_presets.cfg`, pacote `com.clandestino.fujangofight.teste`,
+  nome "Fudjango TESTE". Instala AO LADO do jogo oficial (não por cima): progresso separado, assinado com uma chave
+  de teste só para isso. O preset "Android" oficial continua igual (5.9.15, código 74).
+- Vozes: Mathias, Gaston e Alexandre continuam com as vozes da main; os outros 24 com voz nova (Kokoro).
+
+### Modo história no estilo Street Fighter
+
+- **27 cenários pintados na história**: os 26 capítulos das Sagas 1 e 2 trocaram os 9 cenários antigos (feitos em código) por cenários pintados, um diferente para cada capítulo (ex.: Vila do Sertão = Brasil, Bar Clandestino = Velho Oeste/saloon, Rio do Jacaré = Tailândia, Fábio = México). Os números dos capítulos não mudaram, então o progresso salvo continua valendo.
+- **Fase bônus: destruir o carro**: depois da 4ª, 8ª, 12ª... luta de cada saga (e depois da 4ª luta do arcade) vem a fase bônus em Cuba: 30 segundos para destruir um carro. Ele quebra em 4 etapas (vidros, capô e porta, rodas e para-choque, destruído). Dá para pular o bônus.
+- **Saga 3: Torneio Mundial** (começa liberada, progresso próprio em `saga3_cleared`): 4 lutas, bônus, 4 lutas, bônus, SEMIFINAL (Rato Neon) e o CHEFÃO FINAL.
+- **Fudjango é o chefão final**: o mesmo chefão do arcade (Gato Negro, sempre transformado, sete vidas). Só aparece no fim do arcade e do Torneio Mundial e saiu de todas as telas de escolha (luta rápida, versus, treino, Wi-Fi, história, arcade e torneio). Ele continua na galeria de personagens.
+- **Lutador livre**: história, arcade e torneio abrem a tela de escolha antes (26 lutadores). A escolha fica salva (`lutador_escolhido`). Save antigo com o Fudjango escolhido passa para o Curumim.
+- **Voltar**: botão "◀ Voltar" fixo no alto das telas de escolha e da narração; o botão voltar do celular (e o Esc) volta uma tela (na luta abre e fecha a pausa) e não fecha mais o jogo (`quit_on_go_back=false`).
+- **Narração**: botão grande CONTINUAR, além de tocar em qualquer lugar.
+- **Letras maiores**: nenhuma letra de menu menor que 22 (`UI.MIN_LETRA`); narração e retratos da escolha maiores.
+- Testes novos: `tools/testes/_historia.tscn` (sem tela, `SAGAS_RESULT`) e `tools/testes/_telas.tscn` (com tela, toques de dedo, `TELAS_RESULT`).
+- Não mudou: lutadores, rostos, artes, vozes, músicas, golpes e equilíbrio.
+
+### Equilíbrio dos lutadores e carga do turbo
+
+- Lutas automáticas computador x computador (nível 2, 1.404 lutas): antes iam de 24% (Barolo, Fábio) a 74% (Pantera);
+  agora todos ficam entre cerca de 38% e 62%. O Fudjango não foi mexido (vai virar o chefão final).
+- Só números mudaram: a força dos golpes ("power") de 25 lutadores; Jurema e Tatu Bala um pouco mais lentos (3,5),
+  Zé um pouco mais rápido (3,0) e a transformação da Jurema acelera menos (1,2). Golpes, poderes, visual e vozes iguais.
+- Lado esquerdo: o jogador da esquerda agia primeiro em cada quadro e ganhava toda troca de golpes no mesmo instante
+  (57% das lutas). Agora a vez alterna a cada quadro (`step_flip` em `scripts/fight.gd`) e fica em 50%.
+- **Carga do turbo (todos os 27)**: sem energia para transformar, segure **TRF** (teclado T) e o lutador carrega
+  parado, com a aura e o efeito da própria transformação na cor dela (20 de energia por segundo). Soltar, apertar
+  outro botão ou levar um golpe para a carga. Com meia barra, um toque no TRF transforma, como antes. Alexandre
+  carrega bebendo a garrafa, Barolo o Campari e Kelvin o martini (`CARGA_PROP` em `scripts/fight.gd`). O botão TRF
+  mostra "segure: carregar" e "CARREGANDO...". O computador também carrega quando está longe. Na rede, o TRF
+  segurado vai no fim da lista do controle (celular com versão antiga continua jogando). Teste:
+  `tools/testes/_carga.tscn` (`CARGA_RESULT`; com tela, `-- --so=<id> --foto=/pasta` tira uma foto).
+- Lutas automáticas com a carga ligada: todos entre cerca de 38% e 64%; lado esquerdo 52%.
+
+### Revisão dos bonecos
+- Parado natural: ninguém fica mais com a guarda levantada mais alta que o desenho, pulando no lugar ou gingando; só a respiração. A guarda e os golpes saem quando o jogador manda.
+- Kelvin: parado com os braços soltos ao lado do corpo (antes mão na cintura) e sem balançar de um lado para o outro (de 8 cm para menos de 1 cm). Mesmo braço solto para Léo, Jacaré, Carneiro e Raposa.
+- Queda: o corpo deitado gira até ficar reto no chão, braços e pernas na linha do tronco, quique curto (9 cm em vez de 24 cm) e nada fica flutuando (antes até 12 cm acima do chão).
+- Kelvin bem mais musculoso (pedidos do Sanka "mais músculo" e "arrumar as pernas"): ombros, peito e braços 28% mais largos (`tools/corpo_forte.py` ID=kelvin LARG=1.28 CX=0.5 Y0=0.6 Y1=0.7), pernas 28% mais grossas em volta da própria linha e músculos mais marcados na pele (`tools/pernas_fortes.py` LEG=1.28 DEF=0.65), pés mais juntos parado (pernas retas) e braços soltos colados ao corpo; esqueleto refeito com `tools/make_rigs.py kelvin`. A cabeça é copiada pixel por pixel: o rosto não muda.
+- Fora o Kelvin, rostos e artes não mudaram. Arquivo mudado: scripts/fighter_model.gd. Testes novos: tools/testes/_bonecos_mede.tscn (mede balanço e queda) e _bonecos_ver.tscn (gera as imagens).
+
+### Vozes naturais
+- 24 lutadores com voz nova gerada pelo Kokoro (modelo Apache-2.0, offline, `tools/make_voices_ia.py`), sem
+  mudar o tom e sem eco. Barolo grita em italiano. Mathias, Gaston e Alexandre ficaram com as vozes da main.
+  Volumes em `scripts/ganhos_voz.gd`.
+
+### Figurantes nos 27 cenários
+- Plateia e passantes de cada país no fundo, que acenam e vibram com os golpes, e enfeites que se mexem
+  (bandeirinhas, pipas, lanternas, pétalas, carros, balões...). Tudo em `Arena.FIGURANTES` (`scripts/arena.gd`),
+  desenhos feitos por `tools/make_figurantes.py`. No modo leve aparecem menos. Teste com tela: `tools/testes/_cenarios.tscn`.
+
+### Abertura nova
+- Abertura de fliperama (~13 s, original): "27 GUERREIROS / UM SÓ CAMPEÃO", cortes rápidos dos lutadores, VS,
+  silhueta do chefão Fudjango e o logotipo com os 27 retratos. Um toque pula. Só `scripts/screens/splash.gd` mudou.
 
 ## Versão 5.9.15 — Transformações com corpo e golpes próprios
 

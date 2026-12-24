@@ -8,9 +8,12 @@ const ORANGE := Color(1.0, 0.62, 0.12)
 const RED := Color(0.85, 0.1, 0.06)
 const LEATHER := Color(0.32, 0.17, 0.07)
 const CREAM := Color(1.0, 0.94, 0.8)
+## menor letra dos menus: abaixo disso fica difícil de ler no celular
+const MIN_LETRA := 22
 
 
 static func label(text: String, size := 28, color := CREAM, title := false, outline := 8) -> Label:
+	size = maxi(size, MIN_LETRA)
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_override("font", TITLE_FONT if title else BODY_FONT)
@@ -36,6 +39,7 @@ static func box_style(bg: Color, border: Color, radius := 18, bw := 4) -> StyleB
 
 
 static func button(text: String, size := 30, min_w := 340.0, accent := ORANGE) -> Button:
+	size = maxi(size, MIN_LETRA)
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(min_w, size * 1.9)
@@ -73,6 +77,16 @@ static func tap_catcher(parent: Node, cb: Callable) -> Button:
 	for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 		b.add_theme_stylebox_override(st, vazio)
 	full_rect(b)
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+
+## botão "◀ Voltar" fixo no canto de cima, à direita: sempre à vista, mesmo com a lista rolada
+static func back_button(parent: Node, cb: Callable, text := "◀ Voltar") -> Button:
+	var b := button(text, 26, 200)
+	b.anchor_left = 1.0; b.anchor_right = 1.0
+	b.offset_left = -236; b.offset_right = -16; b.offset_top = 16; b.offset_bottom = 82
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b

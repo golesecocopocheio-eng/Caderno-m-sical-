@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Calmo e resistente, cabeçadas fortíssimas.",
 	"color": Color(0.2, 0.7, 0.3),
 	"speed": 2.9,
-	"power": 1.21,
+	"power": 1.344,
 	"specials": {
 		"projectile": "Vibração Positiva",
 		"spin": "Chifre Giratório",

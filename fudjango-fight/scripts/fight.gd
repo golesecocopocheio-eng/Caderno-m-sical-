@@ -5,6 +5,7 @@ const ROUND_TIME := 60.0
 const WINS_NEEDED := 2
 
 var chefe_gato := false
+var bonus := false        # fase bônus: destruir o carro (história e arcade, a cada 4 lutas)
 var vidas_lbl: Label
 var arena_music := ""
 var musica_super_t := 0.0
@@ -27,7 +28,7 @@ var g_inp: Fighter.FInput
 var g_counts := [0, 0, 0, 0, 0, 0, 0, 0, 0]   # jump, punch, punch_h, kick, kick_h, special, super, block_pressed, transform
 var h_seen := [0, 0, 0, 0, 0, 0, 0, 0, 0]
 var h_press := [false, false, false, false, false, false, false, false, false]
-var h_held := [0, false, false, false]
+var h_held := [0, false, false, false, false]   # x, baixo, cima, defesa, TRF segurado
 var next_proj_id := 0
 var net_wait := 0.0
 var autotest := false
@@ -69,6 +70,7 @@ var cam_look := Vector3(0, 1.1, 0)
 var combo_show_t := 0.0
 var sim_mode := false    # usado em testes automáticos (IA x IA)
 var sim_dt := 1.0 / 30.0
+var step_flip := false  # alterna quem age primeiro em cada quadro (golpes trocados no mesmo instante não favorecem um lado)
 var p1_ai: AIBrain
 var flash_rect: ColorRect
 var vignette: TextureRect
@@ -102,6 +104,9 @@ func _ready() -> void:
 	# chefão final do Arcade: o Gato Negro, com sete vidas
 	chefe_gato = String(cfg.get("mode", "")) == "arcade" and String(cfg.opponent) == "fujango" \
 		and cfg.has("ladder") and int(cfg.get("arcade_stage", 0)) == (cfg.ladder as Array).size() - 1
+	# chefão final do Torneio Mundial (modo história): o mesmo Fudjango de sete vidas
+	if String(cfg.get("mode", "")) == "story" and String(cfg.opponent) == CharDB.CHEFAO:
+		chefe_gato = true
 	if chefe_gato:
 		p2.vidas = 7
 		p2.data = p2.data.duplicate(); p2.data.name = "GATO NEGRO"
@@ -115,6 +120,9 @@ func _ready() -> void:
 	ai = AIBrain.new(p2, int(cfg.get("difficulty", 1)))
 	if training:
 		ai.mode = "idle"
+	bonus = String(cfg.get("mode", "")) == "bonus"
+	if bonus:
+		_bonus_setup()
 	if cfg.get("sim", false):
 		sim_mode = true
 		p1_ai = AIBrain.new(p1, 2)
@@ -266,6 +274,8 @@ func _start_round() -> void:
 		p1.energy = 0; p2.energy = 0
 	if training:
 		p1.energy = 100
+	if bonus:
+		p2.reset_round(BONUS_CAR_X); bonus_last_hp = p2.hp
 	for pr in projectiles:
 		pr.node.queue_free()
 	projectiles.clear()
@@ -283,6 +293,9 @@ func _start_round() -> void:
 		_announce("TREINO", "Teste seus golpes à vontade")
 		get_tree().create_timer(1.5).timeout.connect(func(): if announcer.text == "TREINO": announcer.text = ""; sub_announcer.text = "")
 		return
+	if bonus:
+		phase = "bonus_intro"; phase_t = 0.0; timer = BONUS_TIME
+		p1.set_state("intro")
 	Sfx.play("bell")
 
 
@@ -334,12 +347,21 @@ func _tick(dt: float) -> void:
 		# na pausa de impacto o toque fica guardado para o próximo golpe do combo
 		p1.feed_input(); p2.feed_input()
 	if sdt > 0:
-		p1.step(sdt); p2.step(sdt)
+		step_flip = not step_flip
+		if step_flip:
+			p1.step(sdt); p2.step(sdt)
+		else:
+			p2.step(sdt); p1.step(sdt)
 		_separate()
 		_update_projectiles(sdt)
+	if bonus:
+		_bonus_pin(dt)
 	_update_status_fx(dt)
 	_update_effects(dt)
-	_phase_logic(dt)
+	if bonus:
+		_bonus_logic(dt)
+	else:
+		_phase_logic(dt)
 	_update_camera(dt)
 	_update_hud(dt)
 	if net_host:
@@ -364,6 +386,7 @@ func _read_input_into(i: Fighter.FInput, tc: TouchControls, energy: float) -> vo
 	i.block = tc.is_held("def"); i.block_pressed = tc.was_pressed("def")
 	i.special = tc.was_pressed("sp"); i.super_ = tc.was_pressed("ult")
 	i.transform = tc.was_pressed("tr")
+	i.charge = tc.is_held("tr")
 	tc.furia_ready = energy >= Fighter.MAX_EN
 	tc.tr_ready = energy >= ClanSuperPowerSystem.TR_COST
 
@@ -371,7 +394,7 @@ func _read_input_into(i: Fighter.FInput, tc: TouchControls, energy: float) -> vo
 func net_input(arr: Array) -> void:
 	# chega do celular do amigo: direção/defesa seguradas + contadores de botões
 	if arr.size() < 13: return
-	h_held = [int(arr[0]), bool(arr[1]), bool(arr[2]), bool(arr[3])]
+	h_held = [int(arr[0]), bool(arr[1]), bool(arr[2]), bool(arr[3]), bool(arr[13]) if arr.size() > 13 else false]
 	for k in 9:
 		var c := int(arr[4 + k])
 		if c > h_seen[k]:
@@ -388,6 +411,7 @@ func _apply_remote(f: Fighter) -> void:
 	i.jump = h_press[0]; i.punch = h_press[1]; i.punch_h = h_press[2]; i.kick = h_press[3]
 	i.kick_h = h_press[4]; i.special = h_press[5]; i.super_ = h_press[6]; i.block_pressed = h_press[7]
 	i.transform = h_press[8]
+	i.charge = h_held[4] if h_held.size() > 4 else false
 	for k in 9: h_press[k] = false
 
 
@@ -409,7 +433,7 @@ func _guest_tick(dt: float) -> void:
 	var pr := [g_inp.jump, g_inp.punch, g_inp.punch_h, g_inp.kick, g_inp.kick_h, g_inp.special, g_inp.super_, g_inp.block_pressed, g_inp.transform]
 	for k in 9:
 		if pr[k]: g_counts[k] += 1
-	Net.send_input([g_inp.x, g_inp.down, g_inp.up, g_inp.block] + g_counts)
+	Net.send_input([g_inp.x, g_inp.down, g_inp.up, g_inp.block] + g_counts + [g_inp.charge])
 	touch.begin_frame()
 	net_wait += dt
 	p1.net_visual(dt); p2.net_visual(dt)
@@ -513,6 +537,7 @@ func _read_from(f: Fighter, tc: TouchControls) -> void:
 	i.special = tc.was_pressed("sp")
 	i.super_ = tc.was_pressed("ult")
 	i.transform = tc.was_pressed("tr")
+	i.charge = tc.is_held("tr")
 	_update_buttons(f, tc)
 
 
@@ -530,6 +555,9 @@ func _update_buttons(f: Fighter, tc: TouchControls) -> void:
 		tc.queue_redraw()
 	tc.tr_ready = f.energy >= ClanSuperPowerSystem.TR_COST and (not f.transformed or (f.kit.has("tr2") and not f.supreme))
 	tc.tr_active = f.transformed and not tc.tr_ready
+	if tc.tr_charging != (f.state == "charge"):
+		tc.tr_charging = f.state == "charge"
+		tc.queue_redraw()
 
 
 func _separate() -> void:
@@ -560,7 +588,7 @@ const BORDOES := {
 	"mathias": "Aí, brow!", "onca": "A rainha chegou!",
 	"pantera": "Linda e perigosa!", "puma": "A caçada começou!", "raposa": "Esperta demais pra você!",
 	"ratoneon": "Liga o neon!", "roqueiro": "Rock and roll, bebê!", "tatubala": "Rolando pra cima de você!",
-	"evilasio": "Chegou o Rei da Resenha!", "touro": "Olé! Vem, toureiro!", "ze": "Bora trabalhar!",
+	"evilasio": "Chegou o Rei da Resenha!", "sanka": "Boas vibrações, irmão!", "touro": "Olé! Vem, toureiro!", "ze": "Bora trabalhar!",
 }
 
 
@@ -583,7 +611,14 @@ func _present_card(f: Fighter, left: bool) -> void:
 	var x0 := -w - 40.0 if left else vp.x + 40.0
 	var x1 := 40.0 if left else vp.x - w - 40.0
 	card.position = Vector2(x0, y)
-	# retrato do lutador no cartão e o bordão dele escrito
+	# retrato do lutador no cartão e o bordão dele escrito; quem tem arte de apresentação
+	# (assets/img/intro_<id>.png, ex.: o Sanka sentado tocando) mostra ela grande acima do cartão
+	var ip := "res://assets/img/intro_%s.png" % f.char_id
+	if ResourceLoader.exists(ip):
+		var it := TextureRect.new(); it.texture = load(ip)
+		it.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; it.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		it.size = Vector2(480, 360); it.position = Vector2(0 if left else w - 480, -370)
+		card.add_child(it)
 	var pt := "res://assets/img/portrait_%s.png" % f.char_id
 	if ResourceLoader.exists(pt):
 		var tr := TextureRect.new(); tr.texture = load(pt)
@@ -918,6 +953,23 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 			shake = maxf(shake, 0.35)
 			if not sim_mode:
 				slow = 0.4; slow_t = 0.5
+		"tr_charge":
+			# carrega o turbo com o próprio poder: aura e efeito da transformação, na cor dela
+			var tcol: Color = f.kit.get("tr", {}).get("col", col)
+			_popup("CARREGANDO: %s" % text.to_upper(), tcol.lightened(0.2))
+			f.model.show_fx("aura", true)
+			f.model.set_flash(0.3, tcol)
+			_power_burst(Vector3(f.pos.x, f.pos.y + 0.3, 0.3), tcol, _fx_da_aura(f), 1.2, f.facing)
+			Sfx.play("special", 0.6, 0.6)
+			_carga_prop(f)
+		"tr_charge_tick":
+			var tcol2: Color = f.kit.get("tr", {}).get("col", col)
+			_power_burst(Vector3(f.pos.x, f.pos.y + 0.2 + randf() * 1.2, 0.3), tcol2, _fx_da_aura(f), 0.8, f.facing)
+			f.model.set_flash(0.15 + 0.15 * randf(), tcol2)
+		"tr_charge_end":
+			if f.state != "super":
+				f.model.show_fx("aura", false)
+			f.model.set_flash(0.0)
 		"tr_in":
 			_popup(text.to_upper(), col.lightened(0.2))
 			_screen_flash(0.3)
@@ -1001,6 +1053,26 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 			if not sim_mode:
 				cam_punch = 0.35
 			_power_burst(mid, col, "ring", 2.0, f.facing)
+
+
+func _fx_da_aura(f: Fighter) -> String:
+	var au := String(f.kit.get("tr", {}).get("aura", ""))
+	return String(FX_FROM_AURA[au]) if FX_FROM_AURA.has(au) else "ring"
+
+
+## quem carrega o turbo bebendo (Alexandre, Barolo, Kelvin): a bebida aparece na mão durante a carga
+const CARGA_PROP := {"alexandre": "garrafa_fernet", "barolo": "campari", "kelvin": "martini"}
+
+
+func _carga_prop(f: Fighter) -> void:
+	var nome := String(CARGA_PROP.get(f.char_id, ""))
+	if nome == "" or sim_mode:
+		return
+	if props.has(f) and is_instance_valid(props[f].node):
+		props[f].node.queue_free()
+	var sp := Powers.sprite(nome, 0.5)
+	add_child(sp)
+	props[f] = {"node": sp, "t": 0.0, "st": "charge"}
 
 
 const FX_FROM_AURA := {"pasta": "pasta", "paint": "paint", "flame": "fire", "water": "bubble", "rock": "rock", "venom": "venom",
@@ -1437,6 +1509,13 @@ func _update_camera(dt: float) -> void:
 		target_pos = head + Vector3(0.35 * pf.facing * -1.0 + drift * pf.facing, 0.05, 1.7 - drift)
 		target_look = head + Vector3(0, -0.05, 0)
 		speed = 5.5 if phase_t > 0.2 else 40.0
+	elif sf and sf.super_step == Fighter.SUPER_APOIO:
+		# Super com parceiro de apoio: a câmera chega perto do disco e do parceiro e gira devagar
+		var ce := Vector3(lerpf(sf.pos.x, sf.opponent.pos.x, 0.7), 1.1, 0)
+		var ang2 := 0.1 + sf.state_t * 0.06
+		target_pos = ce + Vector3(sin(ang2) * 4.1 * sf.facing, 0.5, cos(ang2) * 4.1)
+		target_look = ce
+		speed = 4.0
 	elif sf:
 		var ph := float(sf.super_step)
 		var ang := (0.4 + ph * 0.25) if not sf.model.is_sprite else (0.12 + ph * 0.03)
@@ -1528,6 +1607,14 @@ func _toggle_pause() -> void:
 		pause_panel.queue_free(); pause_panel = null
 
 
+## botão voltar do celular: abre ou fecha a pausa (com o resultado na tela, volta ao menu)
+func voltar() -> void:
+	if result_panel:
+		Game.goto("menu")
+	else:
+		_toggle_pause()
+
+
 func _make_pause() -> Control:
 	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.6); UI.full_rect(bg)
 	var c := CenterContainer.new(); UI.full_rect(c); bg.add_child(c)
@@ -1573,16 +1660,24 @@ func _show_result() -> void:
 	msg = "\"%s\"" % quotes[randi() % quotes.size()]
 	var next_label := ""
 	var next_action := Callable()
+	var skip_label := ""
+	var skip_action := Callable()
 	if mode == "story":
 		var wi: int = cfg.world
 		var world: Dictionary = StoryDB.WORLDS[wi]
 		mission_ok = StoryDB.check_mission(world, stats)
 		if mission_ok:
-			Game.progress.story_chapter_cleared = maxi(int(Game.progress.story_chapter_cleared), wi + 1)
+			StoryDB.mark_done(wi)
 			title = "MISSÃO CUMPRIDA!"
 			msg += "\n\n" + world.after
 			next_label = "Voltar ao mapa"
 			next_action = func(): Game.goto("story_map", {"just_cleared": wi})
+			if StoryDB.bonus_after(wi):
+				# a cada 4 lutas: fase bônus antes de voltar ao mapa
+				next_label = "FASE BÔNUS: destrua o carro!"
+				next_action = func(): _go_bonus({"mode": "story", "wi": wi})
+				skip_label = "Pular o bônus"
+				skip_action = func(): Game.goto("story_map", {"just_cleared": wi})
 		else:
 			if won:
 				title = "MISSÃO FALHOU"
@@ -1602,12 +1697,13 @@ func _show_result() -> void:
 				if mode == "tournament":
 					stage_name = ["Quartas de final", "Semifinal", "Final"][mini(st, 2)]
 				next_label = stage_name
-				next_action = func():
-					Game.match_cfg.arcade_stage = st
-					Game.match_cfg.opponent = ladder[st]
-					Game.match_cfg.arena = Arena.WORLD[(st + int(cfg.get("arena_seed", 0))) % Arena.WORLD.size()]
-					Game.match_cfg.difficulty = mini(2, int(Game.settings.difficulty) + (1 if st >= ladder.size() - 2 else 0))
-					Game.goto("fight")
+				next_action = func(): _arcade_next(st)
+				if mode == "arcade" and st % StoryDB.BONUS_A_CADA == 0:
+					# depois da 4ª luta do arcade: fase bônus
+					next_label = "FASE BÔNUS: destrua o carro!"
+					next_action = func(): _go_bonus({"mode": "arcade", "st": st})
+					skip_label = "Pular o bônus"
+					skip_action = func(): _arcade_next(st)
 			else:
 				if mode == "tournament":
 					Game.progress.tournaments_won = int(Game.progress.get("tournaments_won", 0)) + 1
@@ -1633,9 +1729,248 @@ func _show_result() -> void:
 	v.add_child(ml)
 	if next_label != "":
 		var bn := UI.button(next_label); bn.pressed.connect(next_action); v.add_child(bn)
+	if skip_label != "":
+		var bs := UI.button(skip_label); bs.pressed.connect(skip_action); v.add_child(bs)
 	if mode != "story" or not mission_ok:
 		var br := UI.button("Revanche" if mode != "story" else "Revanche"); br.pressed.connect(func(): Game.goto("fight"))
 		if mode != "story": v.add_child(br)
+	var bm := UI.button("Menu principal"); bm.pressed.connect(func(): Game.goto("menu")); v.add_child(bm)
+	layer.add_child(result_panel)
+	announcer.text = ""; sub_announcer.text = ""
+
+
+# ================================================================ fase bônus: destruir o carro
+const BONUS_TIME := 30.0
+const BONUS_CAR_X := 1.2
+var bonus_last_hp := Fighter.MAX_HP
+var car: Node3D
+var car_parts := {}      # nome -> MeshInstance3D
+var car_stage := 0       # 0 inteiro, 1 vidros, 2 capô e porta, 3 rodas, 4 destruído
+var car_debris: Array = []   # {"n", "v", "r"}
+var car_shake := 0.0
+var bonus_destroyed := false
+
+
+## no fim de uma luta: guarda para onde voltar e abre a fase bônus
+func _go_bonus(ret: Dictionary) -> void:
+	var c := Game.match_cfg
+	ret.opponent = c.opponent; ret.arena = c.arena; ret.difficulty = c.get("difficulty", 1)
+	c.bonus_ret = ret
+	c.mode = "bonus"; c.arena = StoryDB.BONUS_ARENA; c.opponent = c.player
+	Game.goto("fight")
+
+
+## próxima luta do arcade (usada pelo resultado e pela volta do bônus)
+func _arcade_next(st: int) -> void:
+	var c := Game.match_cfg
+	var ladder: Array = c.ladder
+	c.mode = "arcade"
+	c.arcade_stage = st
+	c.opponent = ladder[st]
+	c.arena = Arena.WORLD[(st + int(c.get("arena_seed", 0))) % Arena.WORLD.size()]
+	c.difficulty = mini(2, int(Game.settings.difficulty) + (1 if st >= ladder.size() - 2 else 0))
+	Game.goto("fight")
+
+
+func _bonus_continue() -> void:
+	var c := Game.match_cfg
+	var r: Dictionary = c.get("bonus_ret", {})
+	c.erase("bonus_ret")
+	match String(r.get("mode", "")):
+		"story":
+			c.mode = "story"; c.opponent = r.opponent; c.arena = r.arena; c.difficulty = r.difficulty
+			Game.goto("story_map", {"just_cleared": int(r.wi)})
+		"arcade":
+			_arcade_next(int(r.st))
+		_:
+			c.mode = "quick"
+			Game.goto("menu")
+
+
+func _bonus_setup() -> void:
+	ai.mode = "idle"
+	presented = true
+	# o adversário é um boneco invisível preso no carro: cada golpe que acerta nele amassa o carro
+	p2.training_dummy = true
+	p2.visible = false
+	p2.data = p2.data.duplicate(); p2.data.name = "CARRO"
+	_build_car()
+
+
+func _car_box(nm: String, sz: Vector3, at: Vector3, col: Color, rough := 0.5) -> MeshInstance3D:
+	var bm := BoxMesh.new(); bm.size = sz
+	var mi := arena.add(bm, arena.mat(col, rough), at, Vector3.ZERO, Vector3.ONE, car)
+	car_parts[nm] = mi
+	return mi
+
+
+func _build_car() -> void:
+	car = Node3D.new(); add_child(car)
+	# o carro fica de lado, com a frente virada para o jogador
+	car.position = Vector3(BONUS_CAR_X + 0.75, 0, 0)
+	car.scale = Vector3(0.85, 0.85, 0.85)
+	var red := Color(0.82, 0.12, 0.1)
+	var glass := Color(0.55, 0.8, 0.95)
+	_car_box("body", Vector3(2.6, 0.62, 1.4), Vector3(0, 0.58, 0), red)
+	_car_box("cabin", Vector3(1.4, 0.5, 1.3), Vector3(0.15, 1.14, 0), red.darkened(0.1))
+	_car_box("glass_f", Vector3(0.06, 0.4, 1.2), Vector3(-0.56, 1.14, 0), glass, 0.1)
+	_car_box("glass_s", Vector3(1.2, 0.36, 1.34), Vector3(0.15, 1.16, 0), glass, 0.1)
+	_car_box("hood", Vector3(0.8, 0.08, 1.36), Vector3(-0.85, 0.92, 0), red.lightened(0.08))
+	_car_box("door_a", Vector3(0.9, 0.5, 0.06), Vector3(0.1, 0.6, 0.72), red.darkened(0.05))
+	_car_box("door_b", Vector3(0.9, 0.5, 0.06), Vector3(0.1, 0.6, -0.72), red.darkened(0.05))
+	_car_box("bumper", Vector3(0.12, 0.18, 1.44), Vector3(-1.32, 0.38, 0), Color(0.75, 0.75, 0.78), 0.3)
+	var lamp := arena.mat(Color(1, 0.95, 0.6), 0.3, 1.2)
+	for z in [-0.5, 0.5]:
+		car_parts["lamp%d" % int(z * 10)] = arena.add(SphereMesh.new(), lamp, Vector3(-1.3, 0.66, z), Vector3.ZERO, Vector3(0.18, 0.18, 0.18), car)
+	var k := 0
+	for x in [-0.8, 0.8]:
+		for z in [-0.62, 0.62]:
+			var cm := CylinderMesh.new(); cm.top_radius = 0.3; cm.bottom_radius = 0.3; cm.height = 0.22
+			car_parts["wheel%d" % k] = arena.add(cm, arena.mat(Color(0.08, 0.08, 0.08), 0.9), Vector3(x, 0.3, z), Vector3(90, 0, 0), Vector3.ONE, car)
+			k += 1
+
+
+## solta uma peça do carro e joga longe
+func _car_drop(nm: String, push: Vector3) -> void:
+	if not car_parts.has(nm): return
+	var n: MeshInstance3D = car_parts[nm]
+	car_parts.erase(nm)
+	var gp := n.global_position
+	n.get_parent().remove_child(n); add_child(n); n.global_position = gp
+	car_debris.append({"n": n, "v": push, "r": Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6))})
+
+
+func _car_tint(col: Color) -> void:
+	for nm in car_parts:
+		if String(nm).begins_with("glass") or String(nm).begins_with("wheel") or String(nm).begins_with("lamp"): continue
+		var mt: StandardMaterial3D = car_parts[nm].material_override
+		mt.albedo_color = mt.albedo_color.lerp(col, 0.35)
+
+
+func _car_stage_to(st: int) -> void:
+	while car_stage < st:
+		car_stage += 1
+		match car_stage:
+			1:   # vidros quebram
+				for nm in ["glass_f", "glass_s"]:
+					if car_parts.has(nm):
+						var mt: StandardMaterial3D = car_parts[nm].material_override
+						mt.albedo_color = Color(0.3, 0.38, 0.45)
+				_spark(car.global_position + Vector3(-0.5, 1.2, 0.4), Color(0.7, 0.9, 1.0), 1.2)
+				Sfx.play("bottle", 0.8)
+			2:   # capô e uma porta voam
+				_car_drop("hood", Vector3(2.5, 6.0, 0.5)); _car_drop("door_a", Vector3(1.5, 4.0, 3.0))
+				_car_tint(Color(0.35, 0.2, 0.15))
+				Sfx.play("kick", 0.7)
+			3:   # rodas, porta e para-choque saem, o carro afunda
+				_car_drop("bumper", Vector3(-1.0, 5.0, 1.5)); _car_drop("door_b", Vector3(1.5, 4.0, -3.0))
+				_car_drop("wheel0", Vector3(-2.0, 3.0, -2.0)); _car_drop("wheel1", Vector3(-2.0, 3.0, 2.0))
+				car.rotation_degrees.z = -6
+				car.scale.y = 0.72
+				_car_tint(Color(0.2, 0.15, 0.12))
+				Sfx.play("punch", 0.7)
+			4:   # destruído
+				for nm in car_parts.keys():
+					if nm == "body": continue
+					_car_drop(nm, Vector3(randf_range(1.5, 4.0), randf_range(4.0, 8.0), randf_range(-3.0, 3.0)))
+				car.scale.y = 0.47
+				_car_tint(Color(0.1, 0.08, 0.07))
+				_spark(car.global_position + Vector3(0, 0.8, 0), Color(1, 0.6, 0.15), 2.5)
+				_screen_flash(0.5)
+				Sfx.play("thunder", 1.1, 0.8); Sfx.play("ko")
+				shake = 0.6
+
+
+## a cada quadro: o boneco invisível fica preso no carro e o dano vira estrago no carro
+func _bonus_pin(dt: float) -> void:
+	p2.pos = Vector2(BONUS_CAR_X, 0); p2.vel = Vector2.ZERO
+	p2.ko = false
+	p2.energy = 0
+	var hit := bonus_last_hp - p2.hp
+	if hit > 0.01 and not bonus_destroyed:
+		# o carro tem a mesma lataria de um lutador (1000): cada golpe que acerta amassa
+		car_shake = 0.25
+		if phase == "fight" and p2.hp <= 1.5:
+			bonus_destroyed = true
+	bonus_last_hp = p2.hp
+	var frac := p2.hp / Fighter.MAX_HP
+	var st := 0
+	if frac < 0.75: st = 1
+	if frac < 0.5: st = 2
+	if frac < 0.25: st = 3
+	if bonus_destroyed: st = 4
+	_car_stage_to(st)
+	if car:
+		car_shake = maxf(0.0, car_shake - dt)
+		car.position.x = BONUS_CAR_X + 0.75 + sin(phase_t * 90.0) * 0.06 * car_shake / 0.25
+	for d in car_debris:
+		var n: Node3D = d.n
+		d.v.y -= 14.0 * dt
+		n.position += d.v * dt
+		n.rotation += d.r * dt
+		if n.position.y < 0.1 and d.v.y < 0:
+			n.position.y = 0.1
+			d.v = Vector3(d.v.x * 0.5, -d.v.y * 0.3, d.v.z * 0.5); d.r *= 0.5
+
+
+func _bonus_logic(dt: float) -> void:
+	match phase:
+		"bonus_intro":
+			if phase_t > 0.2 and announcer.text == "":
+				_announce("FASE BÔNUS!", "Destrua o carro em %d segundos!" % int(BONUS_TIME))
+			if phase_t > 2.4 and announcer.text == "FASE BÔNUS!":
+				_announce("VAI!", "", UI.RED)
+				Sfx.play("crowd", 1.0, 0.5)
+				arena.excite(0.6)
+			if phase_t > 3.0:
+				announcer.text = ""; sub_announcer.text = ""
+				p1.set_state("idle"); p2.set_state("idle")
+				phase = "fight"; phase_t = 0.0
+		"fight":
+			if not (p1.cinematic or p2.cinematic):
+				timer -= dt
+				stats.fight_time += dt
+			if bonus_destroyed:
+				phase = "bonus_end"; phase_t = 0.0
+				_announce("CARRO DESTRUÍDO!", "", UI.ORANGE)
+				Sfx.play("crowd", 1.1, 1.0); arena.excite(1.0)
+				Game.vibrate(200)
+			elif timer <= 0:
+				timer = 0
+				phase = "bonus_end"; phase_t = 0.0
+				_announce("TEMPO!")
+				Sfx.play("bell")
+		"bonus_end":
+			if phase_t > 0.3 and phase_t < 0.4:
+				p1.set_state("victory" if bonus_destroyed else "idle")
+			if phase_t > 2.6 and result_panel == null:
+				_bonus_result()
+
+
+func _bonus_result() -> void:
+	var msg := ""
+	if bonus_destroyed:
+		Game.progress.bonus_carros = int(Game.progress.get("bonus_carros", 0)) + 1
+		msg = "Carro destruído em %.1f segundos!" % stats.fight_time
+		Sfx.play("jingle_win")
+	else:
+		msg = "O tempo acabou! O carro ficou com %d%% de lataria." % int(round(p2.hp / Fighter.MAX_HP * 100.0))
+	if sim_mode or cfg.get("autoplay", false):
+		print("BONUS_RESULT destruido=%s tempo=%.1f estagio=%d lataria=%d pecas_voando=%d" % [bonus_destroyed, stats.fight_time, car_stage, int(p2.hp), car_debris.size()])
+	Game.save_data()
+	result_panel = Control.new(); UI.full_rect(result_panel)
+	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.35); UI.full_rect(bg); result_panel.add_child(bg)
+	var p := UI.panel(Color(0.12, 0.06, 0.02, 0.92), UI.ORANGE)
+	p.anchor_left = 0.5; p.anchor_right = 0.5; p.anchor_top = 0.5; p.anchor_bottom = 0.5
+	p.offset_left = -60; p.offset_right = 600; p.offset_top = -200; p.offset_bottom = 200
+	result_panel.add_child(p)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); p.add_child(v)
+	v.add_child(UI.label("FASE BÔNUS", 50, UI.ORANGE, true))
+	var ml := UI.label(msg, 24)
+	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ml.custom_minimum_size = Vector2(560, 0)
+	v.add_child(ml)
+	var bn := UI.button("Continuar"); bn.pressed.connect(_bonus_continue); v.add_child(bn)
 	var bm := UI.button("Menu principal"); bm.pressed.connect(func(): Game.goto("menu")); v.add_child(bm)
 	layer.add_child(result_panel)
 	announcer.text = ""; sub_announcer.text = ""
@@ -1715,7 +2050,7 @@ class HudDraw extends Control:
 		var col: Color = f.data.color
 		# retrato
 		draw_rect(Rect2(px - 3, py - 3, ps + 6, ps + 6), Color(0.06, 0.03, 0.01, 0.95))
-		var tex := _portrait(f.char_id)
+		var tex: Texture2D = null if (fight.bonus and f == fight.p2) else _portrait(f.char_id)
 		if tex:
 			draw_texture_rect(tex, Rect2(px, py, ps, ps), false)
 		if f.flash_t > 0:
@@ -1777,6 +2112,8 @@ const CAP_INFO := {
 	"garrafa": {"img": "garrafa_prisao", "h": 2.5, "txt": "PRESO NA GARRAFA!", "col": Color(0.6, 0.9, 1.0)},
 	"coqueteleira": {"img": "coqueteleira", "h": 1.9, "txt": "COQUETELEIRA HUMANA!", "col": Color(0.85, 0.85, 0.95)},
 	"vinil": {"img": "vinil", "h": 2.3, "txt": "DENTRO DO VINIL!", "col": Color(0.85, 0.3, 1.0)},
+	# Super Disco da Destruição (Sanka): o adversário vira o disco e o parceiro de apoio faz o remix
+	"remix": {"img": "vinil", "h": 2.3, "txt": "VIROU DISCO!", "col": Color(0.85, 0.3, 1.0)},
 	"gelo": {"img": "gelo", "h": 2.2, "txt": "CONGELADO!", "col": Color(0.6, 0.9, 1.0)},
 	"alma": {"img": "", "h": 0.0, "txt": "DESENHOU A ALMA!", "col": Color(0.85, 0.95, 1.0)},
 }
@@ -1813,6 +2150,18 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 		"vinil":
 			spr.position = Vector3(0, 1.1, -0.25)
 			Sfx.play("scratch", 0.9, 1.0)
+		"remix":
+			spr.position = Vector3(0, 1.1, -0.25)
+			Sfx.play("scratch", 0.7, 1.0); Sfx.play("thunder", 1.6, 0.45)
+			_screen_flash(0.3)
+			# luz colorida do remix: pisca na batida e muda de cor
+			var luz := OmniLight3D.new()
+			luz.light_color = info.col; luz.omni_range = 6.0; luz.light_energy = 0.0
+			luz.position = Vector3(0, 1.3, 1.3)
+			root.add_child(luz)
+			caps[f]["luz"] = luz
+			if f.cap_by == p1:
+				stats.specials_hit += 1
 		"gelo":
 			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
 			spr.modulate.a = 0.85
@@ -1843,6 +2192,26 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 			tw.parallel().tween_property(tm, "modulate:a", 0.0, 0.5).set_delay(0.6)
 			tw.tween_callback(tm.queue_free)
 			Sfx.play("bottle", 1.5, 0.8); Sfx.play("punch", 0.8)
+		"remix":
+			# fim do remix: o disco explode numa onda sonora e o adversário volta (o dano entra agora)
+			_popup("ONDA SONORA FINAL!", Color(1.0, 0.85, 0.4))
+			_power_burst(mid, Color(0.85, 0.3, 1.0), "vinil", 2.6, f.facing)
+			_power_burst(mid, Color(1.0, 0.85, 0.4), "fire", 2.6, f.facing)
+			_power_burst(mid, Color(1.0, 0.9, 0.5), "star", 2.2, f.facing)
+			_power_burst(mid, Color(0.35, 0.85, 1.0), "neon", 2.4, f.facing)
+			for k in 3:
+				get_tree().create_timer(k * 0.09).timeout.connect(func():
+					_power_burst(mid, Color(0.35, 0.85, 1.0) if k % 2 == 0 else Color(0.95, 0.4, 1.0), "ring", 2.4 + k * 1.1, f.facing))
+			_power_burst(Vector3(mid.x, 0.06, 0.1), Color(1.0, 0.5, 1.0), "ring", 4.0, f.facing)   # onda no chão
+			_screen_flash(0.55)
+			Sfx.play("scratch", 1.5, 1.0); Sfx.play("beat", 0.6, 1.0); Sfx.play("thunder", 1.1, 0.9); Sfx.play("special", 0.7, 0.8)
+			shake = maxf(shake, 0.6)
+			if not sim_mode:
+				cam_punch = 0.45; slow = 0.4; slow_t = 0.4
+			# a parceira some num brilho (nunca fica na arena)
+			var ap = caps[f].get("ap") if caps.has(f) else null
+			if is_instance_valid(ap):
+				_power_burst(Vector3(ap.position.x, 0.5, ap.position.z), Color(1.0, 0.9, 0.5), "star", 1.2, f.facing)
 		"vinil":
 			# fim da mixagem: o disco explode e solta o adversário
 			_popup("MIXAGEM FINAL!", Color(1.0, 0.5, 1.0))
@@ -1867,11 +2236,101 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 	_cap_fx_clear(f)
 
 
+## SUPER DISCO DA DESTRUIÇÃO: o adversário é o disco; o parceiro de apoio (Milly miniatura) entra,
+## faz o remix (o disco gira cada vez mais rápido, a batida acelera, ondas de frequência, luzes e
+## partículas na batida), faz o golpe final de DJ e o disco explode (em _cap_fx_end, quando a
+## captura acaba e o dano entra). Tempos: entra 0,22 s; remix até 0,55 s antes do fim; golpe final.
+const REMIX_ENTRA := 0.22
+const REMIX_FINAL := 0.55
+
+
+func _remix_update(f: Fighter, c: Dictionary, dt: float) -> void:
+	var t: float = c.t
+	var dur: float = maxf(f.cap_t, 1.0)
+	var t_final: float = dur - REMIX_FINAL
+	var final: bool = t >= t_final
+	# aceleração: a batida vai de 0,34 s para 0,16 s e o disco gira cada vez mais rápido
+	var vel := clampf((t - REMIX_ENTRA) / maxf(t_final - REMIX_ENTRA, 0.1), 0.0, 1.0)
+	var bpm_t := lerpf(0.34, 0.16, vel * vel)
+	c["bph"] = float(c.get("bph", 0.0)) + dt / bpm_t
+	var beat_ph := fmod(float(c.bph), 1.0)
+	var kick := exp(-beat_ph * 6.0)
+	var pump := 1.0 + 0.14 * kick
+	c.spr.rotation.z -= dt * (7.0 + 30.0 * vel * vel + (16.0 if final else 0.0))
+	var cresce := lerpf(1.0, 1.2, clampf(t / 2.0, 0, 1)) + (0.18 * clampf((t - t_final) / REMIX_FINAL, 0, 1) if final else 0.0)
+	c.spr.scale = Vector3.ONE * pump * cresce
+	# o disco nunca entra no chão: o centro sobe junto com o tamanho
+	var cy: float = maxf(1.1, float(CAP_INFO.remix.h) * 0.5 * c.spr.scale.y + 0.04 - f.pos.y)
+	c.spr.position.y = cy
+	var sc := lerpf(1.0, 0.42, clampf(t / 0.4, 0, 1)) * pump
+	_spin_model(f, c.spr.rotation.z, sc, cy)
+	var cores := [Color(0.85, 0.3, 1.0), Color(0.3, 0.85, 1.0), Color(1.0, 0.8, 0.3)]
+	var cor: Color = cores[int(c.bph) % cores.size()]
+	f.model.set_flash(0.35 + 0.3 * kick, cor)
+	if is_instance_valid(c.get("luz")):
+		c.luz.light_color = cor
+		c.luz.light_energy = (1.5 + 5.0 * kick) * clampf(t / 0.3, 0, 1) * (1.6 if final else 1.0)
+	var quem: Fighter = f.cap_by
+	# ---- o parceiro de apoio aparece (miniatura) e mixa
+	var ap_cfg := Apoio.de(quem.char_id, "super") if is_instance_valid(quem) else {}
+	if t >= REMIX_ENTRA and not c.has("ap") and not ap_cfg.is_empty():
+		var ap := Apoio.criar(String(ap_cfg.quem), 0.01, self)
+		c["ap"] = ap; c["ap_t"] = 0.0; c["dj_f"] = 0.0
+		var lado: int = quem.facing   # do lado de lá do disco (o Sanka fica do lado de cá)
+		c["ap_x"] = clampf(f.pos.x + lado * 0.62, -Fighter.ARENA_HALF + 0.4, Fighter.ARENA_HALF - 0.4)
+		c["ap_face"] = -1 if c.ap_x > f.pos.x else 1
+		var nome := String(CharDB.get_char(String(ap_cfg.quem)).get("name", "")).to_upper()
+		_popup("DJ %s NO REMIX!" % nome, Color(1.0, 0.55, 1.0))
+		_power_burst(Vector3(c.ap_x, 0.5, 0.3), Color(1.0, 0.9, 0.5), "star", 1.3, f.facing)
+		_power_burst(Vector3(c.ap_x, 0.5, 0.3), Color(0.95, 0.4, 1.0), "ring", 1.4, f.facing)
+		Sfx.play("special", 1.3, 0.7); Sfx.play("scratch", 1.2, 0.8)
+	if is_instance_valid(c.get("ap")):
+		var ap: Fighter = c.ap
+		c.ap_t = float(c.ap_t) + dt; c.dj_f = float(c.dj_f) + dt
+		# entra crescendo com um pulinho (passa um pouco do tamanho e assenta)
+		var esc := float(ap_cfg.get("escala", 0.45))
+		var u := clampf(float(c.ap_t) / 0.2, 0.0, 1.0)
+		var pop := u * (1.0 + 0.25 * sin(u * PI))
+		ap.scale = Vector3.ONE * maxf(esc * pop * (1.0 + 0.05 * kick), 0.01)
+		var dj := {"fase": "final" if final else "remix", "beat": beat_ph, "vel": vel, "f": c.dj_f, "t": t - t_final}
+		ap.model.dj = dj
+		Apoio.animar(ap, float(c.ap_x), 0.3, int(c.ap_face), dt)
+		if final and not c.get("fim_dj", false):
+			# golpe final de DJ: puxa o disco, aponta para o alto, o disco grita e acelera
+			c["fim_dj"] = true
+			_popup("DROP!", Color(1.0, 0.9, 0.45))
+			Sfx.play("scratch", 0.6, 1.0); Sfx.play("special", 1.5, 0.7)
+			var mao := Vector3(float(c.ap_x), esc * 1.58 + 0.2, 0.35)
+			_power_burst(mao, Color(1.0, 0.9, 0.5), "star", 1.5, f.facing)
+			_power_burst(mao, Color(0.35, 0.85, 1.0), "neon", 1.4, f.facing)
+			_screen_flash(0.25)
+			shake = maxf(shake, 0.25)
+	# ---- a cada batida: som, ondas de frequência saindo do disco, partículas e o chão vibra
+	var nb := int(c.bph)
+	if nb > int(c.get("beats", 0)):
+		c["beats"] = nb
+		var centro := Vector3(f.pos.x, cy + f.pos.y, 0.1)
+		Sfx.play("beat", 1.0 + 0.3 * vel + 0.05 * float(nb % 4 == 0), 0.95)
+		if nb % 2 == 0:
+			Sfx.play("scratch", 0.9 + 0.5 * vel + 0.2 * float(nb % 4 == 2), 0.6)
+		_power_burst(centro, cor, "ring", 1.4 + 0.12 * float(nb) + 1.2 * vel, f.facing)
+		if nb % 2 == 1:
+			_power_burst(centro, cores[(nb + 1) % 3], "neon", 1.0 + vel, f.facing)
+		if nb % 4 == 0:
+			_power_burst(centro, Color(1.0, 0.85, 0.35), "note", 1.4 + 0.6 * vel, f.facing)
+			_power_burst(Vector3(f.pos.x, 0.05, 0.1), Color(1.0, 0.5, 1.0), "ring", 2.6 + vel, f.facing)   # onda no chão
+			arena.excite(0.15)
+		shake = maxf(shake, 0.05 + 0.04 * vel + 0.03 * float(nb % 4 == 0))
+
+
 func _cap_fx_clear(f: Fighter) -> void:
 	if caps.has(f):
 		var c: Dictionary = caps[f]
 		if is_instance_valid(c.node):
 			c.node.queue_free()
+		# o parceiro de apoio sai junto (não pode ficar preso na arena)
+		if is_instance_valid(c.get("ap")):
+			c.ap.queue_free()
 		caps.erase(f)
 	if is_instance_valid(f) and f.model:
 		f.model.visible = true; f.model.scale = Vector3.ONE
@@ -1938,7 +2397,7 @@ func _victory_prop(f: Fighter) -> void:
 		props[f].node.queue_free()
 	var sp := Powers.sprite(nome, 0.5)
 	add_child(sp)
-	props[f] = {"node": sp, "t": 0.0}
+	props[f] = {"node": sp, "t": 0.0, "st": "victory"}
 	if nome == "campari":
 		_popup("UM CAMPARI PRA COMEMORAR!", Color(1.0, 0.3, 0.25))
 
@@ -1947,7 +2406,7 @@ func _update_props(dt: float) -> void:
 	for fk in props.keys():
 		var f: Fighter = fk
 		var pr: Dictionary = props[fk]
-		if not is_instance_valid(f) or not is_instance_valid(pr.node) or f.state != "victory":
+		if not is_instance_valid(f) or not is_instance_valid(pr.node) or f.state != String(pr.get("st", "victory")):
 			if is_instance_valid(pr.node): pr.node.queue_free()
 			props.erase(fk)
 			continue
@@ -2024,6 +2483,8 @@ func _update_status_fx(dt: float) -> void:
 						shake = maxf(shake, 0.06 + 0.02 * float(bt % 4 == 0))
 						if is_instance_valid(f.cap_by) and f.cap_by.model:
 							f.cap_by.model.set_flash(0.25, Color(0.9, 0.5, 1.0))
+				"remix":
+					_remix_update(f, c, dt)
 				"gelo":
 					f.model.set_flash(0.55, Color(0.6, 0.85, 1.0))
 				"alma":

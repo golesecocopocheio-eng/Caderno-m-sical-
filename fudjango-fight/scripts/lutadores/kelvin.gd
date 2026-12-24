@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Mão rápida de barman: sacudidas duplas, garrafas voando e a coqueteleira que prende o adversário.",
 	"color": Color(0.95, 0.8, 0.2),
 	"speed": 3.0,
-	"power": 1.03,
+	"power": 1.065,
 	"specials": {
 		"projectile": "Sequência de Garrafadas",
 		"spin": "Shake Duplo",
@@ -36,7 +36,13 @@ const PODER := {"shape": "img:garrafa_verde", "color": Color(0.3, 0.75, 0.3), "m
 const POSTURA := {"stance": 0.04, "lean": 4.0, "guard": 1.0, "bounce": 0.6, "swag": 0.3, "v": "bow", "d": "hands_knees",
 	## parado: braços como no desenho (o barman relaxado da referência); sem guarda cruzada
 	## biomecânica de luta: o corpo participa dos golpes (ver FighterModel._bio)
-	"bio": true}
+	"bio": true,
+	## parado (dez/2026): braços soltos colados ao corpo (a mão cobre a lateral da bermuda) e
+	## pés mais juntos, para as pernas ficarem retas, sem joelho para dentro
+	"base": 0.7,
+	## arte nova (24/12/2026): parado segura a coqueteleira com as duas mãos, como no desenho;
+	## a mão de trás (a da coqueteleira) não sai para golpear
+	"sem_descanso": true, "mao_fixa": "b"}
 
 const KIT := {
 	"n": [

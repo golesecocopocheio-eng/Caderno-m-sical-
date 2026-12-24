@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Golpes longos com o pincel gigante e jatos de tinta à distância.",
 	"color": Color(0.2, 0.45, 0.95),
 	"speed": 2.8,
-	"power": 1.071,
+	"power": 1.191,
 	"specials": {
 		"projectile": "Jato de Tinta",
 		"spin": "Pincelada Giratória",

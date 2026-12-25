@@ -11,6 +11,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Barolo sem "Diocan" (2026-12-25) — em teste na branch `fudjango-barolo-falas`
+
+- A pedido do Sanka, o Barolo não fala mais "Diocan", nem na voz nem nos textos. Gritos de golpe sorteados: "Magari!", "Che casino!",
+  "Allora!" e "Non importa!"; fatality: "Che casino!". Esses 5 áudios usam a voz italiana gerada (`tools/make_voices_ia.py barolo`)
+  até existir gravação. Provocações, entrada, especial, supremo e vitória 1 seguem na gravação oficial, só sem a palavra.
+
 ## Versão 5.10.12 (2026-12-25) — Barolo mais jovem, com a barba branca
 
 - A pedido do Sanka, só no Barolo: rugas, bolsas dos olhos e manchas mais suaves, barba branca mantida igual à original. Traços, expressão,

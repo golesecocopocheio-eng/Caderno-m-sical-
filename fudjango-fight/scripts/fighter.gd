@@ -160,6 +160,7 @@ var burst_cd := 0.0      # espera da explosão em área (não pode repetir sem p
 var supreme := false     # 2º nível da transformação (kit "tr2", ex.: Fudjango Supremo)
 const BURST_CD := 4.0
 # ---- proteção contra golpe sem saída: repetir o mesmo golpe na mesma sequência segura cada vez menos
+const VENTO_FASE := 0.6      # som de vento a 60% da preparação do golpe
 const CONTRA_DMG := 1.1      # contra-golpe: 10% a mais de dano
 const CONTRA_STUN := 0.1     # e 6 passos a mais de atordoamento
 const PUNI_DMG := 1.1        # punição (golpe errado ou defendido): 10% a mais de dano
@@ -635,7 +636,7 @@ func _start_attack(nm: String, air := false) -> void:
 	rm_prev = 0.0
 	if not air:
 		vel.x = 0.0   # o avanço do golpe vem do root motion (curva própria de cada golpe)
-	Sfx.play("whoosh", 1.2 + randf() * 0.3, 0.6)
+	vento_t = -1.0   # o som de vento sai no meio do movimento, não no começo (ver _attack_update)
 
 
 ## Chute médio (frente + X): o mesmo chute, um pouco mais lento, mais forte e empurrando mais.
@@ -676,9 +677,17 @@ func _root_motion() -> void:
 	pos.x += d * facing
 
 
+var vento_t := -1.0   # quando o som de vento do golpe tocou (testes)
+
+
 func _attack_update(dt: float) -> void:
 	_root_motion()
 	var a := cur_atk
+	# som de vento quando o braço ou a perna passa mais rápido (fim da preparação), não no começo
+	var vt := float(a.startup) * VENTO_FASE
+	if vento_t < 0.0 and state_t >= vt:
+		vento_t = state_t
+		Sfx.play("whoosh", 1.2 + randf() * 0.3, 0.6)
 	if state_t >= a.startup and state_t - dt < a.startup:
 		stat_try += 1
 	if on_ground():

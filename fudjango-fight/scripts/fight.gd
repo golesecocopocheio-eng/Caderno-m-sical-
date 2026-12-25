@@ -382,6 +382,7 @@ func _tick(dt: float) -> void:
 	if bonus:
 		_bonus_pin(dt)
 	_update_status_fx(dt)
+	_poeira_quedas()
 	_update_effects(dt)
 	if bonus:
 		_bonus_logic(dt)
@@ -465,6 +466,7 @@ func _guest_tick(dt: float) -> void:
 	p1.net_visual(dt); p2.net_visual(dt)
 	_update_projectiles(dt)
 	_update_status_fx(dt)
+	_poeira_quedas()
 	_update_effects(dt)
 	_guest_present()
 	if phase == "match_end" and phase_t > 2.2 and result_panel == null:
@@ -886,6 +888,12 @@ func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dicti
 					Sfx.voice(attacker.char_id, "golpe", 0.9)
 			Sfx.play(String(atk.get("sound", "punch")))
 			_spark(point, Color(1, 0.85, 0.3) if not heavy else Color(1, 0.5, 0.1), 1.4 if heavy else 1.0)
+			# impacto diferente por tipo: chute solta um corte de vento, poder solta estrelas
+			if not sim_mode:
+				if atk.has("kind"):
+					_power_burst(point, ClanSuperPowerSystem.color(attacker.char_id), "star", 0.8, attacker.facing)
+				elif String(atk.get("limb", "")).begins_with("foot") or String(atk.get("limb", "")).begins_with("knee"):
+					_power_burst(point, Color(1, 1, 1, 0.8), "wind", 0.7 if not heavy else 1.0, attacker.facing)
 			if attacker.char_id in Fighter.CLAW_USERS and String(atk.get("limb", "")).begins_with("hand") and not atk.has("kind"):
 				_claw_marks(point, attacker.facing, 2 if attacker.cur_name == "hp" or attacker.cur_name == "jp" else 1, attacker.cur_name == "p2")
 			# efeito próprio do golpe (ClanSuperPowerSystem)
@@ -913,6 +921,24 @@ func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dicti
 	# zera combo de quem bateu quando volta a agir
 	if attacker.combo_taken > 0 and attacker.can_act():
 		attacker.combo_taken = 0
+
+
+var no_ar := [false, false]   # lutador derrubado ainda no ar (para a poeira da queda)
+var poeiras := 0              # quedas com poeira (testes)
+
+
+## Poeira e baque quando um lutador derrubado bate no chão.
+func _poeira_quedas() -> void:
+	for i in 2:
+		var f: Fighter = p1 if i == 0 else p2
+		var caindo := f.state == "knockdown" and not f.on_ground()
+		if no_ar[i] and f.state == "knockdown" and f.on_ground():
+			poeiras += 1
+			if not sim_mode:
+				_power_burst(Vector3(f.pos.x, 0.08, 0.3), Color(0.78, 0.68, 0.52), "rock", 0.8, f.facing)
+				Sfx.play("kick", 0.6, 0.5)
+				shake = maxf(shake, 0.12)
+		no_ar[i] = caindo
 
 
 func _on_special(f: Fighter, kind: String) -> void:
@@ -1526,6 +1552,17 @@ func _update_effects(dt: float) -> void:
 
 
 # ================================================================ câmera
+## Câmera do supremo por estilo: [giro extra, altura, distância, lado (-1 = do outro lado)].
+const CAM_SUPER := {
+	"rapido": [0.04, -0.1, -0.2, 1.0],      # mais perto e baixa, acompanha a velocidade
+	"pesado": [0.0, 0.35, 0.3, 1.0],        # mais alta e afastada, mostra o peso
+	"acrobatico": [0.05, 0.5, 0.0, 1.0],    # de cima, acompanha os saltos
+	"tecnico": [0.0, 0.0, 0.0, 1.0],        # a câmera de antes
+	"imprevisivel": [0.06, 0.15, -0.1, -1.0],   # do outro lado
+}
+const CAM_SUPER_MAX := 0.35   # cerca de 20 graus
+
+
 func _update_camera(dt: float) -> void:
 	var mid := (p1.pos.x + p2.pos.x) * 0.5
 	var sep := absf(p1.pos.x - p2.pos.x)
@@ -1552,7 +1589,12 @@ func _update_camera(dt: float) -> void:
 		var ph := float(sf.super_step)
 		var ang := (0.4 + ph * 0.25) if not sf.model.is_sprite else (0.12 + ph * 0.03)
 		var c := Vector3((sf.pos.x + sf.opponent.pos.x) * 0.5, 1.2, 0)
-		target_pos = c + Vector3(sin(ang) * 3.2 * sf.facing, 0.6 + ph * 0.05, cos(ang) * 3.2)
+		# cada estilo filma o supremo de um jeito (giro no máximo 20 graus: o desenho é plano)
+		var cs: Array = CAM_SUPER.get(CombatData.style_id(sf.char_id), [0.0, 0.0, 0.0, 1.0])
+		if sf.model.is_sprite:
+			ang = minf(ang + float(cs[0]), CAM_SUPER_MAX)
+		var lado := float(sf.facing) * float(cs[3])
+		target_pos = c + Vector3(sin(ang) * (3.2 + float(cs[2])) * lado, 0.6 + ph * 0.05 + float(cs[1]), cos(ang) * (3.2 + float(cs[2])))
 		target_look = c
 		speed = 4.0
 	elif phase == "match_end" or (phase == "round_end"):

@@ -35,7 +35,7 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(func(): joined_ok.emit())
 	# a conexão só é desfeita no fim do quadro: destruir dentro do próprio aviso de queda fechava o jogo
 	multiplayer.connection_failed.connect(func(): _falhou.call_deferred())
-	multiplayer.server_disconnected.connect(func(): _lost.call_deferred())
+	multiplayer.server_disconnected.connect(func(): _lost.call_deferred(peer))
 
 
 # ---------------------------------------------------------------- endereço / código
@@ -146,7 +146,7 @@ func _on_peer_connected(id: int) -> void:
 
 
 func _on_peer_disconnected(_id: int) -> void:
-	_lost.call_deferred()
+	_lost.call_deferred(peer)
 
 
 func _falhou() -> void:
@@ -154,7 +154,10 @@ func _falhou() -> void:
 	join_failed.emit()
 
 
-func _lost() -> void:
+## a queda avisa duas vezes: só vale para a conexão que caiu, nunca para uma sala nova
+func _lost(caiu: ENetMultiplayerPeer) -> void:
+	if caiu == null or caiu != peer:
+		return
 	var was := role
 	stop()
 	if was != "":

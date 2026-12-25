@@ -3,7 +3,7 @@ extends Node
 ## Quem entrou na sala tem de continuar aberto quando quem criou some.
 ## Uso (dois terminais):
 ##   PAPEL=host MODO=fecha godot --headless --path . tools/testes/_wifi_queda.tscn      (MODO: fecha = sai da sala, some = processo morre)
-##   PAPEL=guest godot --headless --path . tools/testes/_wifi_queda.tscn                ->  "WIFI_RESULT convidado vivo avisos=1"
+##   PAPEL=guest godot --headless --path . tools/testes/_wifi_queda.tscn                ->  "WIFI_RESULT ok avisos=1"
 var avisos := 0
 
 
@@ -28,5 +28,6 @@ func _ready() -> void:
 		await get_tree().create_timer(0.1).timeout; t += 0.1
 	await get_tree().create_timer(1.0).timeout
 	# ainda dá para criar outra sala depois da queda
-	print("WIFI_RESULT convidado vivo avisos=%d sala_nova=%s" % [avisos, Net.host("de novo")])
+	var sala := Net.host("de novo")
+	print("WIFI_RESULT %s avisos=%d sala_nova=%s" % ["ok" if avisos == 1 and sala else "FALHA", avisos, sala])
 	Net.stop(); get_tree().quit()

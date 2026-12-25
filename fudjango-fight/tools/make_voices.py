@@ -120,9 +120,16 @@ def falas_extras(id_):
     return out
 
 
+# voz oficial gravada por gente: este gerador nunca troca por voz de computador
+VOZ_OFICIAL = ("mathias",)
+
+
 def main(ids):
     os.makedirs(OUT, exist_ok=True)
     for id_ in ids:
+        if id_ in VOZ_OFICIAL:
+            print(id_, "tem voz oficial gravada: não mexi")
+            continue
         voice, tom, wpm, vit, golpe = VOZ[id_]
         sig, ult = kit_names(id_)
         fat = fatal_name(id_)

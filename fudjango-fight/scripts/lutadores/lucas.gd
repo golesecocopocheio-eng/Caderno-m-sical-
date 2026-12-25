@@ -3,8 +3,9 @@ extends RefCounted
 ## Arte: o Lucas do pôster que o Sanka mandou e aprovou (25/12/2026): em pé, dreads, barba, regata branca,
 ## bermuda jeans estampada, chinelo e violão de madeira com verde, amarelo e vermelho. O rosto não foi mexido.
 ## Lutador novo e independente: não é o CURUMIM (Cara de Rato), que continua no jogo, nem o Sanka.
-## Etapa 1: corpo, retrato e golpes. As cenas dos três poderes (onda com rede e peixes, manada de vacas pretas,
-## farol com o Sanka) e a voz entram nas próximas etapas; por enquanto os poderes usam os efeitos comuns do jogo.
+## Etapa 1: corpo, retrato e golpes. As cenas dos outros dois poderes (manada de vacas pretas,
+## farol com o Sanka) e a voz entram nas próximas etapas; por enquanto os outros poderes usam os efeitos comuns do jogo.
+## Etapa 2: A Maré Tá Cheia (onda, rede e peixes) pronta.
 
 const INFO := {
 	"name": "LUCAS CURUMIM",
@@ -48,7 +49,10 @@ const KIT := {
 		["Balanço do Mar", {"fx": "peace"}],
 		["Violada Roots", {"kd": true, "fx": "note"}],
 	],
-	"sig": {"kind": "sweep", "name": "A Maré Tá Cheia", "mech": "wave", "fx": "ring"},
+	## SUPER 1: canta e toca, a onda corre pelo chão cheia de peixes, a rede prende e os peixes mordem
+	"sig": {"kind": "sweep", "name": "A Maré Tá Cheia", "mech": "shot", "toca": true,
+		"frase": "A MARÉ TÁ CHEIA, A MARÉ TÁ PRA PEIXE!", "pshape": "mare", "pmotion": "mare", "pcolor": Color(0.3, 0.7, 1.0),
+		"startup": 0.5, "active": 0.1, "recovery": 0.5, "cap": "rede", "cap_t": 2.4, "cap_dmg": 34.0, "dmg_mul": 0.45, "low": false, "fx": "splash"},
 	"def": {"name": "Acorde da Paz", "type": "reflect"},
 	"tr": {
 		"name": "Energia Positiva",

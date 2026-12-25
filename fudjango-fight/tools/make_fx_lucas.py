@@ -1,0 +1,120 @@
+"""Efeitos do LUCAS CURUMIM (A Maré Tá Cheia): onda e peixes recortados dos pôsteres do Sanka, rede desenhada
+e sons (onda quebrando e violão reggae).
+Uso: python3 tools/make_fx_lucas.py <poster_1.png> <poster_2.png>
+"""
+import os, sys, wave
+import cv2
+import numpy as np
+
+AQUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
+FX = os.path.join(AQUI, "img", "fx")
+
+
+def corta(o):
+    ys, xs = np.where(o[..., 3] > 12)
+    return o[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def poli(pts, sh, b):
+    m = np.zeros(sh, "f4"); cv2.fillPoly(m, [np.array(pts, "i4")], 1.0)
+    return cv2.GaussianBlur(m, (0, 0), b)
+
+
+def peixes(p1):
+    S = 2.4
+    a = cv2.resize(p1[0:305, 1040:1536], None, fx=S, fy=S, interpolation=cv2.INTER_CUBIC)
+    for nome, pts in (
+        ("peixe_1", [(1004, 132), (1018, 150), (1000, 168), (1012, 178), (990, 210), (945, 262), (892, 312), (884, 352), (868, 330), (820, 350),
+                     (765, 385), (735, 435), (722, 400), (690, 408), (662, 432), (655, 480), (642, 532), (634, 505), (642, 450), (650, 400), (672, 345),
+                     (708, 280), (752, 224), (810, 172), (880, 138), (950, 126)]),
+        ("peixe_2", [(1088, 364), (1102, 376), (1086, 398), (1098, 408), (1066, 452), (1030, 492), (1024, 522), (1008, 508), (955, 535), (940, 560),
+                     (925, 548), (892, 560), (872, 594), (866, 570), (850, 548), (872, 540), (888, 500), (920, 448), (966, 400), (1020, 370)])):
+        al = poli(pts, a.shape[:2], 1.0)
+        o = corta(np.dstack([a, (al * 255).astype("u1")]))
+        h, w = o.shape[:2]
+        # deita o peixe: cabeça para a direita
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), -44 if nome == "peixe_1" else -42, 1.0); L = int(np.hypot(w, h)) + 4
+        M[0, 2] += L / 2 - w / 2; M[1, 2] += L / 2 - h / 2
+        pm = o.astype("f4"); pm[..., :3] *= pm[..., 3:] / 255
+        r = cv2.warpAffine(pm, M, (L, L), flags=cv2.INTER_CUBIC)
+        r[..., :3] /= np.maximum(r[..., 3:] / 255, 1e-3)
+        r = corta(r.clip(0, 255).astype("u1"))
+        r = cv2.resize(r, (260, int(r.shape[0] * 260 / r.shape[1])), interpolation=cv2.INTER_AREA)
+        cv2.imwrite(os.path.join(FX, nome + ".png"), r); print(nome, r.shape)
+
+
+def onda(p2):
+    b = p2[768:993, 205:398]                     # a crista enrolada, sem o personagem
+    S = 3.2
+    b = cv2.resize(b, None, fx=S, fy=S, interpolation=cv2.INTER_LANCZOS4)
+    b = cv2.addWeighted(b, 1.45, cv2.GaussianBlur(b, (0, 0), 2.2), -0.45, 0)
+    H, W = b.shape[:2]
+    f = lambda q: [(x * W, y * H) for x, y in q]
+    m = poli(f([(.10, .16), (.24, .05), (.45, .02), (.66, .07), (.84, .19), (.95, .38), (.97, .60), (.95, .80), (.99, .99), (0.0, .99), (.03, .90),
+                (.22, .84), (.40, .74), (.50, .60), (.52, .44), (.44, .32), (.30, .25), (.16, .25)]), (H, W), 9)
+    lum = b.max(2).astype("f4") / 255 * .4 + b.min(2).astype("f4") / 255 * .6
+    al = np.clip((m - .5) * 2.2 + .5 + (lum - .42) * 1.5 * (1 - np.abs(m * 2 - 1)), 0, 1)
+    # tira as faixas pretas da borda do quadro
+    al *= np.clip((b.max(2).astype("f4") - 60) / 50, 0, 1)
+    o = corta(np.dstack([b, (cv2.GaussianBlur(al, (0, 0), .8) * 255).astype("u1")]))[:-14, ::-1]   # abre para a direita
+    cv2.imwrite(os.path.join(FX, "onda.png"), o); print("onda", o.shape)
+
+
+def rede():
+    W, H, k = 440, 560, 2
+    a = np.zeros((H * k, W * k), "u1"); e = a.copy()
+    cx, cy, rx, ry = W * k / 2, H * k * .53, W * k * .45, H * k * .44
+    def P(u, v):                                  # bojo da rede: u, v de -1 a 1
+        r = np.sqrt(max(0.0, 1 - (v * .97) ** 2))
+        x = np.sin(u * np.pi / 2) * r
+        return (cx + rx * x + 6 * np.sin(v * 9 + u * 4), cy + ry * v - 12 * k * (1 - u * u) * .4)
+    linhas = []
+    n = 7
+    for s in (1, -1):
+        for i in range(-n, n + 1):
+            linhas.append([P(np.clip(i / n * 1.35 + s * v * .85, -1, 1), v) for v in np.linspace(-1, 1, 60)])
+    linhas.append([P(-1, v) for v in np.linspace(-1, 1, 60)]); linhas.append([P(1, v) for v in np.linspace(-1, 1, 60)])
+    for l in linhas:
+        q = [np.array(l, "i4")]
+        cv2.polylines(e, q, False, 255, 4 * k, cv2.LINE_AA); cv2.polylines(a, q, False, 255, 2 * k, cv2.LINE_AA)
+    # corda que fecha a boca da rede
+    q = [np.array([(cx + t * 26 * k, cy - ry - 4 * k - 7 * k * np.sin((t + 1) * np.pi / 2)) for t in np.linspace(-1, 1, 20)], "i4")]
+    cv2.polylines(e, q, False, 255, 11 * k, cv2.LINE_AA); cv2.polylines(a, q, False, 255, 7 * k, cv2.LINE_AA)
+    yy = np.linspace(1.05, .72, H * k)[:, None, None]
+    c = np.array([40, 62, 96], "f4") * np.ones((H * k, W * k, 1), "f4"); t = a[..., None] / 255.
+    c = (c * (1 - t) + np.array([150, 192, 226], "f4") * t) * yy
+    pm = np.dstack([c * (e[..., None] / 255.), e.astype("f4")]); pm = cv2.resize(pm, (W, H), interpolation=cv2.INTER_AREA)
+    pm[..., :3] /= np.maximum(pm[..., 3:] / 255, 1e-3)
+    cv2.imwrite(os.path.join(FX, "rede.png"), corta(pm.clip(0, 255).astype("u1"))); print("rede")
+
+
+def grava(nome, x, sr):
+    x = np.tanh(x / np.abs(x).max() * 1.1) * .86
+    with wave.open(os.path.join(AQUI, "audio", nome + ".wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((x * 32767).astype("<i2").tobytes())
+
+
+def sons(sr=22050):
+    g = np.random.default_rng(7)
+    def banda(x, lo, hi):
+        F = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / sr)
+        return np.fft.irfft(F * np.exp(-(np.maximum(0, lo - f) / lo * 3) ** 2) / (1 + (f / hi) ** 4), len(x))
+    n = int(1.5 * sr); t = np.arange(n) / sr; r = g.standard_normal(n)
+    grave = banda(r, 40, 260); chia = banda(g.standard_normal(n), 700, 5200)
+    grava("onda", 2.6 * grave * np.interp(t, [0, .35, .6, 1.5], [0, 1, .8, 0]) + chia * np.interp(t, [0, .3, .5, .8, 1.5], [0, .25, 1, .5, 0]), sr)
+    # violão: corda dedilhada (Karplus-Strong), levada reggae no contratempo, Lá menor e Sol
+    n = int(1.5 * sr); y = np.zeros(n + sr)
+    def corda(f, em, dur, vol):
+        N = int(sr / f); b = g.uniform(-1, 1, N); b = (b + np.roll(b, 1)) / 2; o = np.empty(int(dur * sr))
+        for i in range(len(o)):
+            o[i] = b[i % N]; b[i % N] = .4985 * (b[i % N] + b[(i + 1) % N])
+        o *= np.minimum(1, np.linspace(dur * 25, 0, len(o))); i0 = int(em * sr); y[i0:i0 + len(o)] += o * vol
+    lam = [220, 261.6, 329.6, 440]; sol = [196, 246.9, 293.7, 392]
+    for em, ac, dur in ((.0, lam, .16), (.13, lam, .3), (.5, lam, .16), (.63, sol, .3), (1.0, lam, .5)):
+        for j, f in enumerate(ac): corda(f, em + j * .008, dur, .8)
+    for em, f in ((0, 110), (.38, 110), (.5, 98), (1.0, 110)): corda(f, em, .35, 1.2)
+    grava("violao", y[:n], sr)
+
+
+if __name__ == "__main__":
+    peixes(cv2.imread(sys.argv[1])); onda(cv2.imread(sys.argv[2])); rede(); sons()

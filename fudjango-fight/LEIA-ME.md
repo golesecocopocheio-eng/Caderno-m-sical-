@@ -11,6 +11,16 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Lucas Curumim, etapa 2 (2026-12-25) — branch `fudjango-lucas-curumim`, ainda fora da main
+
+SUPER 1, A MARÉ TÁ CHEIA (↓ + SP): o Lucas toca e canta, a onda corre pelo chão com a rede e os peixes, o adversário
+cai na rede, os peixes mordem (6 de vida cada mordida, a cada 0,36 s) e no fim a rede estoura e joga ele longe.
+- Dá para defender ou pular por cima. Dano total perto de 114 de 1000.
+- Onda e peixes recortados dos pôsteres do Sanka; rede e sons (`onda.wav`, `violao.wav`) feitos em `tools/make_fx_lucas.py`.
+- Código: forma `mare` em `powers.gd`, movimento `mare` e captura `rede` em `fight.gd`, mordidas em `fighter.gd`,
+  chaves `toca` (pose tocando) e `frase` no kit. Teste: `tools/testes/_lucas.tscn` (LUCAS_RESULT ok=37 falhas=0).
+- Faltam: Vaca Preta, O Farol (com o Sanka) e a voz do Lucas.
+
 ## Lucas Curumim, etapa 1 (2026-12-25) — branch `fudjango-lucas-curumim`, ainda fora da main
 
 Lutador novo LUCAS CURUMIM, O Menino do Violão (id `lucas`), a pedido do Sanka. O elenco vai de 28 para 29.

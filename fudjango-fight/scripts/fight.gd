@@ -925,6 +925,13 @@ func _on_special(f: Fighter, kind: String) -> void:
 		Net.send_event(["special", _fi(f), kind])
 	var nm: String = String(f.cur_atk.get("name", "")) if f.cur_atk.has("name") else ClanSuperPowerSystem.special_name(f.char_id, kind, f.transformed)
 	_popup(nm.to_upper(), f.data.color.lightened(0.3))
+	var sg: Dictionary = f.kit.get("sig", {}) if not f.kit.is_empty() else {}
+	if sg.has("frase") and kind == String(sg.get("kind", "")):
+		# Lucas Curumim: toca o violão e canta a frase do poder
+		_popup(String(sg.frase), f.data.color.lightened(0.45))
+		Sfx.play("violao", 1.0, 1.0)
+		for k in 3:
+			_power_burst(Vector3(f.pos.x + f.facing * (0.2 + 0.25 * k), f.pos.y + 1.3 + 0.25 * k, 0.4), [Color(0.3, 0.85, 0.35), Color(1.0, 0.85, 0.2), Color(0.95, 0.25, 0.2)][k], "note", 0.9, f.facing)
 	if kind != "super" and not sim_mode:
 		slow = 0.4; slow_t = 0.32          # câmera lenta no início do especial
 		_screen_flash(0.18)
@@ -1379,6 +1386,7 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 		"trap": y = 0.08; spd = 0.0
 		"vortex": y = 1.0; spd = 6.0
 		"capzone": y = 0.9; spd = 0.0
+		"mare": y = 1.0; spd = 6.4
 	var a2 := atk.duplicate()
 	if n > 1: a2.dmg = float(atk.dmg) * 0.45
 	if pw.get("hypno", false):
@@ -1393,6 +1401,9 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 		node.scale = Vector3(2.2, 0.35, 1.4) * psize
 	if motion == "vortex":
 		pr.life = 2.4; pr.r = 0.5; pr["stopped"] = false
+	if motion == "mare":
+		pr.life = 1.5; pr.r = 0.55; pr["lado"] = f.facing
+		Sfx.play("onda", 1.0, 1.0); shake = maxf(shake, 0.2)
 	if motion == "capzone":
 		# a garrafa aparece na frente, onde o adversário está (até 2,6 m)
 		var tg: Fighter = p2 if f == p1 else p1
@@ -1432,10 +1443,12 @@ func _update_projectiles(dt: float) -> void:
 				pr.life = 0; _spark(Vector3(pr.x, 0.2, 0.3), pr.col, 1.0)
 		var wob: float = sin(pr.life * 6.0) * 0.45 if pr.get("wobble", false) else sin(pr.life * 15.0) * 0.05
 		if mo == "wave": wob = sin(pr.t * 9.0) * 0.38
-		if mo in ["ground", "beam"]: wob = 0.0
+		if mo in ["ground", "beam", "mare"]: wob = 0.0
 		pr.node.position = Vector3(pr.x, pr.y + wob, 0.2)
 		var shp := String(pr.get("shape", ""))
-		if shp.begins_with("img:"):
+		if shp == "mare":
+			_mare_anima(pr, dt)
+		elif shp.begins_with("img:"):
 			if mo != "capzone":
 				pr.node.rotation.z += dt * (9.0 if shp != "img:pizza" else 4.0) * -pr.dir
 		else:
@@ -1458,6 +1471,8 @@ func _update_projectiles(dt: float) -> void:
 			hit_now = absf(pr.x - target.pos.x) < 0.45 + float(pr.get("r", 0.22)) * 0.5 and py - float(pr.get("r", 0.22)) < target.pos.y + top and py + 0.3 > target.pos.y and absf(target.dodge_z) < 0.4
 		if net_guest:
 			hit_now = false   # quem decide o acerto é o celular de quem criou a sala
+		if hit_now and mo == "mare" and target.pos.y > 1.0:
+			hit_now = false   # pulando alto, passa por cima da onda
 		if hit_now and mo == "trap" and target.pos.y > 0.3:
 			hit_now = false   # pulando por cima da armadilha
 		if hit_now:
@@ -2145,6 +2160,8 @@ const CAP_INFO := {
 	"vinil": {"img": "vinil", "h": 2.3, "txt": "DENTRO DO VINIL!", "col": Color(0.85, 0.3, 1.0)},
 	# Super Disco da Destruição (Sanka): o adversário vira o disco e o parceiro de apoio faz o remix
 	"remix": {"img": "vinil", "h": 2.3, "txt": "VIROU DISCO!", "col": Color(0.85, 0.3, 1.0)},
+	# A Maré Tá Cheia (Lucas Curumim): preso na rede com os peixes mordendo
+	"rede": {"img": "rede", "h": 2.25, "txt": "CAIU NA REDE!", "col": Color(0.45, 0.8, 1.0)},
 	"gelo": {"img": "gelo", "h": 2.2, "txt": "CONGELADO!", "col": Color(0.6, 0.9, 1.0)},
 	"alma": {"img": "", "h": 0.0, "txt": "DESENHOU A ALMA!", "col": Color(0.85, 0.95, 1.0)},
 }
@@ -2193,6 +2210,15 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 			caps[f]["luz"] = luz
 			if f.cap_by == p1:
 				stats.specials_hit += 1
+		"rede":
+			spr.position = Vector3(0, float(info.h) * 0.5, 0.4)
+			var ps := []
+			for k in 6:
+				var px := Powers.sprite("peixe_%d" % (1 + k % 2), 0.22 + 0.04 * (k % 3))
+				root.add_child(px); ps.append(px)
+			caps[f]["peixes"] = ps
+			_power_burst(mid, Color(0.5, 0.85, 1.0), "splash", 2.0, f.facing)
+			Sfx.play("onda", 1.25, 0.8)
 		"gelo":
 			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
 			spr.modulate.a = 0.85
@@ -2254,6 +2280,23 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 			shake = maxf(shake, 0.45)
 			if not sim_mode:
 				cam_punch = 0.4; slow = 0.45; slow_t = 0.35
+		"rede":
+			# a rede estoura: água e peixes para todo lado e o adversário sai voando
+			_power_burst(mid, Color(0.45, 0.8, 1.0), "splash", 2.6, f.facing)
+			_power_burst(mid, Color(0.9, 0.97, 1.0), "splash", 1.8, f.facing)
+			_power_burst(mid, Color(0.35, 0.75, 1.0), "ring", 2.4, f.facing)
+			Sfx.play("onda", 1.4, 0.9); Sfx.play("punch", 0.8, 0.9)
+			shake = maxf(shake, 0.35)
+			for k in 5:
+				var px := Powers.sprite("peixe_%d" % (1 + k % 2), 0.26); add_child(px)
+				px.position = mid + Vector3(0, 0, 0.2); px.flip_h = k % 2 == 0
+				var alvo := Vector3(mid.x + (k - 2) * 0.75, 0.12, 0.5)
+				var tw := create_tween()
+				tw.tween_method(func(u: float):
+					px.position = mid.lerp(alvo, u) + Vector3(0, sin(u * PI) * (0.6 + 0.35 * float((k * 2) % 5)), 0.2)
+					px.rotation.z = k * 1.3 + u * (4.0 + k * 1.1) * (1.0 if k % 2 == 0 else -1.0), 0.0, 1.0, 0.6 + 0.08 * float((k * 3) % 5))
+				tw.tween_property(px, "modulate:a", 0.0, 0.25)
+				tw.tween_callback(px.queue_free)
 		"alma":
 			# a alma desenhada volta para o corpo
 			_power_burst(mid, Color(0.85, 0.95, 1.0), "ring", 2.0, f.facing)
@@ -2265,6 +2308,55 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 			Sfx.play("bottle", 1.6, 1.0)
 	shake = maxf(shake, 0.2)
 	_cap_fx_clear(f)
+
+
+## A MARÉ TÁ CHEIA: a onda cresce, corre pelo chão e os peixes pulam na frente dela
+func _mare_anima(pr: Dictionary, dt: float) -> void:
+	var vira: Node3D = pr.node.get_node("vira")
+	var t: float = pr.t
+	var nasce := clampf(t / 0.22, 0.0, 1.0)
+	var some := clampf(float(pr.life) / 0.25, 0.0, 1.0)
+	var alt := (0.25 + 0.75 * nasce) * (0.3 + 0.7 * some) * (1.0 + 0.03 * sin(t * 16.0))
+	# devolvida pela defesa, a onda vira para o outro lado
+	vira.scale = Vector3(signf(pr.dir) * (1.0 + 0.03 * sin(t * 13.0)), alt, 1.0)
+	vira.position.y = alt - 1.0   # sempre encostada no chão
+	vira.get_node("rede").rotation.z = sin(t * 11.0) * 0.18
+	for k in 4:
+		var px: Sprite3D = vira.get_node("p%d" % k)
+		var u := fmod(t * 1.9 + k * 0.27, 1.0)
+		px.position = Vector3(-0.35 + u * 1.35 + k * 0.06, -0.5 + sin(u * PI) * (0.75 + 0.22 * (k % 3)), 0.1 + k * 0.01)
+		px.rotation.z = lerpf(1.0, -1.1, u)
+	if int(t * 14.0) != int((t - dt) * 14.0):
+		_spark(Vector3(pr.x - pr.dir * 0.5, 0.15, 0.3), Color(0.8, 0.93, 1.0), 0.7)
+
+
+## A MARÉ TÁ CHEIA: a rede balança e os peixes rodeiam e dão o bote no ritmo das mordidas
+func _rede_update(f: Fighter, c: Dictionary, dt: float) -> void:
+	var t: float = c.t
+	var h: float = CAP_INFO.rede.h
+	var bote := exp(-fmod(t, Fighter.MORDIDA_T) / Fighter.MORDIDA_T * 5.0)
+	var cai := 1.0 - pow(1.0 - clampf(t / 0.18, 0.0, 1.0), 2.0)   # a rede cai por cima
+	c.spr.position.y = h * 0.5 + (1.0 - cai) * 1.3
+	c.spr.rotation.z = sin(t * 9.0) * 0.07
+	c.spr.scale = Vector3(1.0 + 0.05 * bote, 1.0 - 0.04 * bote, 1.0)
+	var n := int(t / Fighter.MORDIDA_T)
+	for k in c.peixes.size():
+		var px: Sprite3D = c.peixes[k]
+		var a: float = t * 3.4 + k * TAU / 6.0
+		var r := 0.62
+		if k % 3 == n % 3:
+			r = lerpf(0.62, 0.2, bote)   # esse dá a mordida
+		px.position = Vector3(cos(a) * r, 0.35 + (k + 0.5) / 6.0 * (h - 0.8) + sin(a * 1.7) * 0.1, 0.34 + sin(a) * 0.03)
+		px.flip_h = px.position.x > 0.0
+		px.rotation.z = sin(t * 17.0 + k) * 0.28
+	if n != int(c.get("n", 0)):
+		c["n"] = n
+		_spark(Vector3(f.pos.x + randf_range(-0.25, 0.25), f.pos.y + randf_range(0.6, 1.5), 0.6), Color(1, 0.95, 0.9), 0.8)
+		f.model.set_flash(0.5, Color(1.0, 0.55, 0.5))
+		Sfx.play("kick", 1.7, 0.6)
+		shake = maxf(shake, 0.09)
+	else:
+		f.model.set_flash(0.5 * bote, Color(1.0, 0.55, 0.5))
 
 
 ## SUPER DISCO DA DESTRUIÇÃO: o adversário é o disco; o parceiro de apoio (Milly miniatura) entra,
@@ -2516,6 +2608,8 @@ func _update_status_fx(dt: float) -> void:
 							f.cap_by.model.set_flash(0.25, Color(0.9, 0.5, 1.0))
 				"remix":
 					_remix_update(f, c, dt)
+				"rede":
+					_rede_update(f, c, dt)
 				"gelo":
 					f.model.set_flash(0.55, Color(0.6, 0.85, 1.0))
 				"alma":

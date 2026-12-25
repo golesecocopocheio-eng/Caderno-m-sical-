@@ -1414,6 +1414,13 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var kind: String = f.cur_atk.get("kind", "")
 			var ph2: float = f._phase()
 			var a2 := _strike(ph2)
+			if f.cur_atk.get("toca", false):
+				# Lucas tocando e cantando: a mão fica no braço do violão, cabeça para trás e corpo no balanço do reggae
+				var en := clampf(f.state_t / 0.15, 0.0, 1.0)
+				var bal := sin(f.state_t * TAU / 0.5)
+				g.guard = 0.0; g.nod = (-16.0 + 7.0 * bal) * en; g.lean = (-7.0 + 4.0 * bal) * en
+				g.hip = 9.0 * bal * en; g.chest = -5.0 * bal * en; g.hy = -0.05 * hs * absf(bal) * en
+				return g
 			var fe := forma_anim(f, kind)
 			if fe != "":
 				_forma_golpe(g, fe, ph2, a2, maxf(a2, 0.0), maxf(-a2, 0.0) / 0.45, hs)

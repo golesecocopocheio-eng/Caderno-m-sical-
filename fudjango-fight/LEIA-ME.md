@@ -11,10 +11,11 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Amostra: movimento natural (2026-12-25) — branch `fudjango-movimento-natural`, fora da main
+## Movimento natural (2026-12-25) — branch `fudjango-movimento-todos`, fora da main
 
-Amostra só no **Kelvin** e no **Sanka** (lista `NATURAL` em `scripts/fighter_model.gd`), para o Sanka aprovar antes de
-passar para os outros. Rostos, artes, vozes, músicas, golpes e números de combate não mudaram.
+Primeiro foi uma amostra no Kelvin e no Sanka (branch `fudjango-movimento-natural`); o Sanka aprovou e agora vale para
+**todos os lutadores** (para tirar alguém, ponha o id em `SEM_NATURAL` em `scripts/fighter_model.gd`).
+Rostos, artes, vozes, músicas, golpes e números de combate não mudaram.
 - Andar: passo de lutador (o pé do lado para onde ele anda vai primeiro e o outro vem atrás), sem cruzar as pernas e
   sem espacate; o tempo do passo acompanha a velocidade e o pé apoiado escorrega um pouco junto (`ESCORREGA`).
   Abertura máxima das pernas: 0,66 → 0,43 da altura (Kelvin), 0,63 → 0,45 (Sanka).
@@ -24,7 +25,9 @@ passar para os outros. Rostos, artes, vozes, músicas, golpes e números de comb
   golpe depende da posição da mão/pé).
 - Caído: a mão descansa em cima da barriga e o objeto (coqueteleira, violão) fica em cima do peito; o corpo encosta as
   costas no chão em vez de ficar apoiado na mão ou no objeto (Kelvin ficava com as costas 6 cm no ar). O violão do
-  Sanka afundava 3,8 cm no chão; agora no máximo 1,5 cm (`_folga_chao`, `_folga_extra`, `_na_frente`).
+  Sanka afundava 3,8 cm no chão; agora no máximo 1,5 cm (`_folga_chao`, `_folga_extra`, `_na_frente`). Quem encosta no
+  chão são as costas, o quadril e a cabeça: braços e pernas podem entrar até 6 cm e o rabo/capa não segura o corpo
+  (antes Gaston, Onça, Touro, Rato Neon e outros ficavam até 50 cm no ar, apoiados no rabo ou na capa).
 - Teste novo: `tools/testes/_movimento.tscn` (mesmo roteiro de comandos para comparar versões; `CHAR=id`, grave com
   `--write-movie`; com `MEDE=1` e sem tela imprime `MOV_RESULT` com abertura das pernas, quanto afunda/flutua caído e trancos).
 

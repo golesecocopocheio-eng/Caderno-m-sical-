@@ -299,15 +299,40 @@ func _start_round() -> void:
 	Sfx.play("bell")
 
 
+## Relógio fixo da luta: a simulação anda sempre em passos iguais de 1/60 s, em qualquer aparelho.
+## Celular lento (30 quadros por segundo) faz 2 passos por quadro; celular rápido faz 1. Assim os golpes,
+## as janelas de combo e as caixas de acerto são iguais no Android, no Windows e na Web.
+const PASSO := 1.0 / 60.0
+const MAX_PASSOS := 4        # aparelho travando: no máximo 4 passos por quadro (não acelera a luta sem fim)
+var relogio := 0.0           # tempo real guardado que ainda não virou passo
+var ultimo_passo := true     # último passo do quadro (só ele envia o estado pela rede)
+
+
 func _process(delta: float) -> void:
 	if fps_label.visible:
 		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 	if paused:
 		return
-	var dt := minf(delta, 1.0 / 25.0)
 	if sim_mode:
-		dt = sim_dt
-	_tick(dt)
+		# lutas automáticas: mesma velocidade de antes (sim_dt por quadro), mas em passos de 1/60 s
+		relogio = 0.0
+		_passos(maxi(int(round(sim_dt / PASSO)), 1))
+		return
+	# quadro de 60 Hz com tremida pequena (o celular não entrega exatamente 16,7 ms): conta como um passo
+	# exato, para a tela não alternar entre 0 e 2 passos
+	var d := PASSO if absf(delta - PASSO) < PASSO * 0.25 else delta
+	relogio += minf(d, MAX_PASSOS * PASSO)
+	# 10% de folga: um quadro de 60 Hz que chega uns microssegundos antes ainda conta como um passo
+	var n := mini(int((relogio + PASSO * 0.1) / PASSO), MAX_PASSOS)
+	relogio = clampf(relogio - n * PASSO, -PASSO * 0.25, PASSO)
+	_passos(n)
+
+
+func _passos(n: int) -> void:
+	for k in n:
+		ultimo_passo = k == n - 1
+		_tick(PASSO)
+	ultimo_passo = true
 
 
 func _tick(dt: float) -> void:
@@ -364,7 +389,7 @@ func _tick(dt: float) -> void:
 		_phase_logic(dt)
 	_update_camera(dt)
 	_update_hud(dt)
-	if net_host:
+	if net_host and ultimo_passo:
 		Net.send_state([phase, phase_t, timer, round_n, wins, slow, p1.net_pack(), p2.net_pack(), announcer.text, sub_announcer.text, card_for])
 
 
@@ -433,7 +458,8 @@ func _guest_tick(dt: float) -> void:
 	var pr := [g_inp.jump, g_inp.punch, g_inp.punch_h, g_inp.kick, g_inp.kick_h, g_inp.special, g_inp.super_, g_inp.block_pressed, g_inp.transform]
 	for k in 9:
 		if pr[k]: g_counts[k] += 1
-	Net.send_input([g_inp.x, g_inp.down, g_inp.up, g_inp.block] + g_counts + [g_inp.charge])
+	if ultimo_passo:
+		Net.send_input([g_inp.x, g_inp.down, g_inp.up, g_inp.block] + g_counts + [g_inp.charge])
 	touch.begin_frame()
 	net_wait += dt
 	p1.net_visual(dt); p2.net_visual(dt)

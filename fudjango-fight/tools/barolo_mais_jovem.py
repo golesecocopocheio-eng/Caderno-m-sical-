@@ -1,0 +1,67 @@
+"""Rosto do Barolo cerca de 5 anos mais jovem (pedido do Sanka, 25/12/2026): rugas, bolsas dos olhos e manchas mais
+suaves e barba grisalha em vez de branca. Traços, olhar, expressão, roupa e recorte (alfa) não mudam.
+Parte SEMPRE das artes originais. Uso, da pasta fudjango-fight: python3 tools/barolo_mais_jovem.py PASTA_DAS_ORIGINAIS
+(PASTA com barolo.png, portrait_barolo.png e barolo_Lbody.png de antes: branch backup-fudjango-5.10.10)."""
+import os
+import sys
+
+import cv2
+import numpy as np
+
+# regiões em pixels de assets/sprites/barolo.png: (polígono, quanto da ruga fica, clareada)
+PELE = [
+    ([(362, 64), (395, 56), (442, 98), (446, 118), (438, 127), (424, 129), (410, 126), (398, 118), (384, 112), (366, 112), (356, 100), (352, 84)], .34, 0),  # testa
+    ([(398, 116), (424, 126), (421, 142), (404, 142), (396, 130)], .66, 0),                       # entre as sobrancelhas
+    ([(364, 143), (374, 146), (384, 151), (396, 148), (398, 153), (386, 159), (372, 157), (362, 151)], .40, 9),  # bolsa do olho
+    ([(417, 152), (424, 158), (432, 156), (436, 151), (437, 160), (428, 165), (417, 162)], .42, 8),  # bolsa do outro olho
+    ([(352, 128), (364, 130), (372, 142), (364, 152), (354, 150)], .45, 4),                       # pés de galinha
+    ([(358, 152), (386, 158), (392, 157), (386, 170), (368, 176), (360, 168)], .55, 6),            # bochecha e vinco do nariz
+    ([(418, 162), (434, 162), (434, 172), (424, 182), (418, 172)], .60, 5),                       # outra bochecha
+]
+BARBA = [(346, 142), (358, 146), (366, 172), (384, 166), (418, 170), (428, 182), (437, 162), (441, 152),
+         (442, 186), (438, 216), (424, 240), (404, 254), (384, 254), (362, 244), (352, 226), (334, 208), (330, 160)]
+OLHOS = [[(372, 130), (386, 129), (397, 140), (398, 146), (386, 149), (376, 144)], [(415, 143), (436, 143), (434, 151), (424, 154), (416, 150)]]
+
+
+def mascara(shape, pts, M, borda):
+    m = np.zeros(shape[:2], np.uint8)
+    q = np.array(pts, np.float32) * M[0] + np.array(M[1:], np.float32)
+    cv2.fillPoly(m, [np.round(q * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
+    return cv2.GaussianBlur(m, (0, 0), borda).astype(np.float32) / 255
+
+
+def jovem(img, M):
+    c, a = img[..., :3].astype(np.float32), img[..., 3:]
+    hsv = cv2.cvtColor(img[..., :3], cv2.COLOR_BGR2HSV).astype(np.float32)
+    sat, val = hsv[..., 1], hsv[..., 2]
+    op = (a[..., 0] > 200).astype(np.float32)
+    pele = cv2.GaussianBlur(np.clip((sat - 85) / 40, 0, 1) * np.clip((val - 70) / 50, 0, 1) * op, (0, 0), .7)
+    olhos = np.maximum.reduce([mascara(img.shape, o, M, 1.0) for o in OLHOS])
+    lab = cv2.cvtColor(img[..., :3].astype(np.float32) / 255, cv2.COLOR_BGR2LAB)
+    peso = pele + 1e-3
+    base = cv2.GaussianBlur(lab * peso[..., None], (0, 0), 5.0) / cv2.GaussianBlur(peso, (0, 0), 5.0)[..., None]
+    out = lab.copy()
+    for pts, fica, claro in PELE:
+        m = mascara(img.shape, pts, M, 2.0) * pele * (1 - olhos)
+        det = lab - base
+        det[..., 0] = np.where(det[..., 0] < 0, det[..., 0] * fica, det[..., 0] * (fica + .25))   # o escuro da ruga some mais
+        det[..., 1:] *= fica + .1
+        novo = base + det
+        novo[..., 0] += claro * .39
+        out += (novo - out) * m[..., None]
+    # barba e bigode: grisalho, com os fios claros aparecendo
+    pelo = np.clip((105 - sat) / 40, 0, 1) * np.clip((val - 60) / 50, 0, 1) * mascara(img.shape, BARBA, M, 3.0) * (1 - olhos)
+    L = out[..., 0]
+    alvo = 97 * (np.clip(L, 0, 100) / 100) ** 1.85   # escurece os vãos e o meio-tom; os fios claros ficam
+    out[..., 0] = L + (alvo - L) * pelo
+    out[..., 1:] *= (1 - .10 * pelo)[..., None]
+    bgr = np.clip(cv2.cvtColor(out.astype(np.float32), cv2.COLOR_LAB2BGR) * 255, 0, 255)
+    mudou = np.abs(out - lab).max(-1, keepdims=True) > .05
+    return np.dstack([np.where(mudou, np.round(bgr), c), a]).astype(np.uint8)
+
+
+if __name__ == "__main__":
+    de = sys.argv[1]
+    for nome, para, M in (("barolo.png", "assets/sprites", (1, 0, 0)), ("barolo_Lbody.png", "assets/rigs", (1, -211, 0)),
+                          ("portrait_barolo.png", "assets/img", (.99, 73 - 330 * .99, 14 - 60 * .99))):
+        cv2.imwrite(os.path.join(para, nome), jovem(cv2.imread(os.path.join(de, nome), -1), M))

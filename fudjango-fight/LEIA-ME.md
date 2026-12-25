@@ -11,6 +11,11 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Barolo com o rosto 5 anos mais jovem (2026-12-25) — em teste na branch `fudjango-barolo-jovem`
+
+- A pedido do Sanka, só no Barolo: rugas, bolsas dos olhos e manchas mais suaves, barba branca virou grisalha. Traços, expressão,
+  roupa, recorte e golpes iguais. Feito por `tools/barolo_mais_jovem.py` a partir das artes da branch `backup-fudjango-5.10.10`.
+
 ## Versão 5.10.10 (2026-12-25) — nhoque no poder do Barolo
 
 - Poder à distância (agora "Espaguete e Nhoque do Poder"): nhoques com molho rodam em volta da bola de espaguete e espalham no acerto.

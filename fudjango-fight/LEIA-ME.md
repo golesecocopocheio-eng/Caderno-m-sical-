@@ -11,6 +11,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Nhoque no poder do Barolo (2026-12-25) — em teste na branch `fudjango-barolo-nhoque`
+
+- Poder à distância (agora "Espaguete e Nhoque do Poder"): nhoques com molho rodam em volta da bola de espaguete e espalham no acerto.
+- "Macarronada Suprema": chuva de nhoques junto do macarrão. Dano, alcance, velocidade e botões não mudaram; o espaguete continua.
+- Desenho original em `tools/make_nhoque.py` (gera `assets/img/fx/nhoque.png`).
+
 ## Versão 5.10.8 (2026-12-25) — voz oficial do Barolo
 
 - 10 falas do Barolo agora saem da gravação enviada pelo Sanka (ruído de fundo reduzido, sem mudar tom nem timbre):

@@ -18,7 +18,7 @@ const FALAS := {
 	"jaguar": {"golpe": ["Grrr!", "Rei!"], "provoca": ["O rei da selva sou eu!", "Ajoelha, súdito!"]},
 	"javali": {"golpe": ["Ronc!", "Sai!"], "provoca": ["Sai da frente!", "Vou passar por cima!"]},
 	"jurema": {"golpe": ["Olé!", "Xote!"], "provoca": ["Dança comigo, meu bem!", "Arrasta o pé, gatinho!"]},
-	"sanka": {"golpe": ["No compasso!", "Toma, irmão!"], "provoca": ["Boas vibrações, irmão!", "Vem dançar no ritmo!"]},
+	"sanka": {"golpe": ["Tá viajando, é?"], "provoca": ["Qual foi? Tá viajando, é?", "O que tem pra ver?", "Vem cá pra ver, neném,\no que tem pra ser?"]},
 	"lucas": {"golpe": ["Olha a onda!", "Na batida!"], "provoca": ["Canta comigo!", "A maré tá cheia!"]},
 	"kelvin": {"golpe": ["Shake!", "Saideira!"], "provoca": ["Mistura, serve e faz a festa!", "Um drinque pra você, por conta da casa!"]},
 	"leo": {"golpe": ["Grrr!", "Auuu!"], "provoca": ["A alcateia tá olhando!", "Auuuuuu!"]},

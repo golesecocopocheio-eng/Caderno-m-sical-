@@ -23,9 +23,9 @@ const INFO := {
 		"super": "Super Disco da Destruição",
 	},
 	"win_quotes": [
-		"Boas vibrações, irmão!",
-		"No Clandestino a música não para!",
-		"Um acorde e você dormiu.",
+		"Tem que ter dendê, meu bem!",
+		"Vem cá pra ver, neném, o que tem pra ser?",
+		"Qual foi? Tá viajando, é?",
 	],
 	"voice": "whoosh",
 }

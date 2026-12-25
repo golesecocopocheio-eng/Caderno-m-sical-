@@ -121,7 +121,7 @@ def falas_extras(id_):
 
 
 # voz oficial gravada por gente: este gerador nunca troca por voz de computador
-VOZ_OFICIAL = ("mathias",)
+VOZ_OFICIAL = ("mathias", "sanka")
 
 
 def main(ids):

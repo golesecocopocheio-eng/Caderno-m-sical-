@@ -11,6 +11,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.18 (2026-12-25) — voz oficial do Sanka
+
+- O Sanka não tinha voz. Agora as 13 falas dele saem da gravação que ele mesmo enviou e aprovou (ruído de fundo reduzido,
+  volume igualado, sem mudar tom nem timbre). Textos na tela iguais ao que ele fala.
+- `tools/make_voices.py` e `tools/make_voices_ia.py` pulam o Sanka. Rosto, arte, golpes e os outros lutadores não mudaram.
+
 ## Versão 5.10.17 (2026-12-25) — Lucas Curumim entra no jogo, com o Sanka no apoio
 
 - Lutador novo, 29 no elenco: LUCAS CURUMIM, O Menino do Violão. O Sanka confirmou que o Lucas autorizou nome, rosto e músicas

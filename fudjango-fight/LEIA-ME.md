@@ -26,8 +26,11 @@ Rostos, artes, vozes, músicas, golpes e números de combate não mudaram.
 - Caído: a mão descansa em cima da barriga e o objeto (coqueteleira, violão) fica em cima do peito; o corpo encosta as
   costas no chão em vez de ficar apoiado na mão ou no objeto (Kelvin ficava com as costas 6 cm no ar). O violão do
   Sanka afundava 3,8 cm no chão; agora no máximo 1,5 cm (`_folga_chao`, `_folga_extra`, `_na_frente`). Quem encosta no
-  chão são as costas, o quadril e a cabeça: braços e pernas podem entrar até 6 cm e o rabo/capa não segura o corpo
-  (antes Gaston, Onça, Touro, Rato Neon e outros ficavam até 50 cm no ar, apoiados no rabo ou na capa).
+  chão são as costas, o quadril e a cabeça: braços e pernas podem entrar até 15 cm (ficam por baixo do corpo, escondidos
+  pelo chão), o rabo/capa e a capa do Evilásio não seguram o corpo, e já no chão o corpo também desce até encostar.
+  Antes Gaston, Onça, Touro, Rato Neon, Léo, Zé e outros ficavam de 20 a 50 cm no ar, apoiados no braço, no rabo ou na
+  capa; agora 26 dos 28 encostam as costas no chão (Barolo fica apoiado no rolo de massa, que continua à vista).
+  O `_chao.tscn` passa a acusar a mão de baixo entrando no chão caído (é de propósito).
 - Teste novo: `tools/testes/_movimento.tscn` (mesmo roteiro de comandos para comparar versões; `CHAR=id`, grave com
   `--write-movie`; com `MEDE=1` e sem tela imprime `MOV_RESULT` com abertura das pernas, quanto afunda/flutua caído e trancos).
 

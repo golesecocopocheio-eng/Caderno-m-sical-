@@ -11,6 +11,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.16 (2026-12-25) — Alexandre no apoio do Barolo
+
+- Na Macarronada Suprema o Barolo chama "Ah, Alexandre, toma!" e o Alexandre entra em miniatura do outro lado do adversário, fala
+  "Toma, campeão!", bate junto e fecha com a garrafada. Nome, 7 pancadas e dano do super iguais: a participação é só visual.
+- Contra o próprio Alexandre ele não entra. Configuração em `scripts/lutadores/barolo.gd` ("apoio", golpe `super_junto`, cena
+  `bate_junto`), desenho em `scripts/fight.gd` (`_junto_*`). `tools/testes/_apoio.tscn` testa contra todo o elenco.
+
 ## Versão 5.10.15 (2026-12-25) — padrão 9, etapas 2 a 7, e equilíbrio (na main, a pedido do Sanka)
 
 Jogabilidade dos jogos de luta modernos, sem mudar lutadores, rostos, artes, vozes, cenários nem o esquema de botões.
@@ -26,6 +33,7 @@ Jogabilidade dos jogos de luta modernos, sem mudar lutadores, rostos, artes, voz
 - Etapa 7: regras do padrão 9 nos agentes de combate, animação, câmera e testes (`.claude/agents/`).
 - Equilíbrio: só a força ("power") de 19 lutadores, em 2 rodadas de 756 lutas automáticas (vitórias de 26-80% para 37-65%).
   Fudjango não mexido. Backups de cada etapa na pasta do projeto `fudjango-backup/`.
+
 ## Versão 5.10.14 (2026-12-25) — falas novas do Barolo, sem "Diocan"
 
 - A pedido do Sanka, o Barolo não fala mais "Diocan", nem na voz nem nos textos. Gritos de golpe sorteados: "Magari!", "Che casino!",

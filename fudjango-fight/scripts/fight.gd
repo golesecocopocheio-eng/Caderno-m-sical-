@@ -266,6 +266,7 @@ func _build_training_panel() -> void:
 
 # ================================================================ rounds
 func _start_round() -> void:
+	for d in juntos.keys(): _junto_sai(d)
 	p1.reset_round(-2.6)
 	p2.reset_round(2.6)
 	if chefe_gato:
@@ -991,6 +992,7 @@ func _on_super_hit(f: Fighter, n: int, point: Vector3) -> void:
 		_power_burst(Vector3(point.x, 0.1, 0.3), ucol, "rock" if uk.finish == "slam" else "ring", 2.2, f.facing)
 	if f == p1 and n == 0:
 		stats.specials_hit += 1
+	_junto_golpe(f, n, point)
 	arena.excite(0.3)
 
 
@@ -2433,6 +2435,70 @@ func _remix_update(f: Fighter, c: Dictionary, dt: float) -> void:
 		shake = maxf(shake, 0.05 + 0.04 * vel + 0.03 * float(nb % 4 == 0))
 
 
+# ---- parceiro que BATE JUNTO no super (Barolo + Alexandre, cena "bate_junto" de scripts/apoio.gd)
+var juntos := {}   # dono do super -> {ap, x, face, t, sai}
+const JUNTO_GOLPES := {1: "p1", 3: "hp", 5: "k2"}   # em que pancada do super ele bate (k2 = Garrafada)
+
+
+## chamado a cada pancada do super (0 a 6): entra na primeira, bate junto e fecha na última
+func _junto_golpe(f: Fighter, n: int, point: Vector3) -> void:
+	var cfg := Apoio.de(f.char_id, "super_junto")
+	if cfg.is_empty() or f.opponent == null or f.opponent.char_id == String(cfg.quem):
+		return   # contra o próprio parceiro ele não entra (não repete personagem na tela)
+	if n == 0:
+		_junto_sai(f)
+		var x := clampf(f.opponent.pos.x + f.facing * 0.9, -Fighter.ARENA_HALF + 0.3, Fighter.ARENA_HALF - 0.3)
+		juntos[f] = {"ap": Apoio.criar(String(cfg.quem), 0.01, self), "x": x, "face": -f.facing, "t": 0.0, "sai": -1.0, "escala": float(cfg.escala)}
+		_popup("%s NO APOIO!" % String(CharDB.get_char(String(cfg.quem)).name).to_upper(), Color(1.0, 0.85, 0.35))
+		_power_burst(Vector3(x, 0.5, 0.3), Color(1.0, 0.85, 0.35), "star", 1.2, f.facing)
+		_power_burst(Vector3(x, 0.5, 0.3), Color(1.0, 0.8, 0.25), "ring", 1.3, f.facing)
+	if not juntos.has(f):
+		return
+	var j: Dictionary = juntos[f]
+	if JUNTO_GOLPES.has(n) and is_instance_valid(j.ap):
+		j.ap._start_attack(String(JUNTO_GOLPES[n]))
+		j.ap.state = "attack"; j.ap.state_t = 0.0
+	if n == 4 and not sim_mode:
+		Sfx.voice(String(cfg.quem), "golpe_3", 1.0, true)   # "Toma, campeão!"
+	if n == 6:
+		# a garrafada fecha junto com a última pancada
+		_power_burst(point, Color(0.75, 0.92, 1.0), "glass", 1.6, -f.facing)
+		_power_burst(point, Color(1.0, 0.82, 0.25), "coin", 1.4, -f.facing)
+		Sfx.play("bottle", 1.0, 1.0)
+		j.sai = 0.75
+
+
+func _junto_update(dt: float) -> void:
+	for f in juntos.keys():
+		var j: Dictionary = juntos[f]
+		if not is_instance_valid(f) or not is_instance_valid(j.ap):
+			_junto_sai(f)
+			continue
+		j.t += dt
+		if j.sai < 0.0 and (f.state != "super" or j.t > 3.0):
+			j.sai = 0.2   # o super acabou antes da última pancada: ele sai junto
+		var u := clampf(j.t / 0.2, 0.0, 1.0)
+		var s: float = u * (1.0 + 0.25 * sin(u * PI))
+		if j.sai >= 0.0:
+			j.sai -= dt
+			if j.sai <= 0.0:
+				_junto_sai(f)
+				continue
+			s *= clampf(j.sai / 0.2, 0.0, 1.0)
+		var ap: Fighter = j.ap
+		ap.scale = Vector3.ONE * maxf(float(j.escala) * s, 0.01)
+		if ap.state == "attack" and not ap.cur_atk.is_empty() and ap.state_t > float(ap.cur_atk.startup) + float(ap.cur_atk.active) + float(ap.cur_atk.recovery):
+			ap.cur_atk = {}; ap.set_state("idle")
+		Apoio.animar(ap, float(j.x), -0.35, int(j.face), dt)
+
+
+func _junto_sai(f) -> void:
+	if juntos.has(f):
+		if is_instance_valid(juntos[f].ap):
+			juntos[f].ap.queue_free()
+		juntos.erase(f)
+
+
 func _cap_fx_clear(f: Fighter) -> void:
 	if caps.has(f):
 		var c: Dictionary = caps[f]
@@ -2535,6 +2601,7 @@ func _update_props(dt: float) -> void:
 
 
 func _update_status_fx(dt: float) -> void:
+	_junto_update(dt)
 	_taunts(dt)
 	_update_props(dt)
 	for f in [p1, p2]:

@@ -182,7 +182,7 @@ const WORLDS := [
 		"saga": 1, "id": "dojo", "icon": "nuvens", "name": "Dojô da Serra", "arena": "italia", "boss": "barolo", "difficulty": 2,
 		"map_pos": Vector2(0.610, 0.84), "color": Color(0.85, 0.1, 0.1),
 		"mission": "perfect_rounds", "mission_text": "Vencer sem perder nenhum round",
-		"before": "No dojô entre as nuvens, o Barolo estala os dedos: \"Diocan! Mostre o que sabe, forasteiro!\"",
+		"before": "No dojô entre as nuvens, o Barolo estala os dedos: \"Allora! Mostre o que sabe, forasteiro!\"",
 		"after": "O Barolo faz reverência: \"Você é digno. Mas antes do Fábio, enfrente o show do Porco Aranha.\"",
 	},
 	{
@@ -252,7 +252,7 @@ const WORLDS := [
 		"saga": 2, "id": "t_castelo", "icon": "torre", "name": "Castelo Medieval", "arena": "alemanha", "boss": "barolo", "difficulty": 2,
 		"map_pos": Vector2(0.490, 0.72), "color": Color(0.85, 0.1, 0.1),
 		"mission": "perfect_rounds", "mission_text": "Vencer sem perder nenhum round",
-		"before": "No pátio do castelo, o Barolo estala os dedos: \"Diocan! Mostre o que sabe!\"",
+		"before": "No pátio do castelo, o Barolo estala os dedos: \"Allora! Mostre o que sabe!\"",
 		"after": "O Barolo faz reverência. Atrás do castelo, outro carro esperando: FASE BÔNUS!",
 	},
 	{

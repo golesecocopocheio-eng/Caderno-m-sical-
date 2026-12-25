@@ -8,10 +8,10 @@ extends RefCounted
 ## Onde configurar: no KIT do lutador (scripts/lutadores/<id>.gd), chave "apoio":
 ##   "apoio": {"quem": "milly", "golpe": "super", "cena": "dj_vinil", "escala": 0.45}
 ##     quem   = id do parceiro (um lutador do elenco)
-##     golpe  = golpe que chama o parceiro (hoje só "super")
+##     golpe  = golpe que chama o parceiro ("super" = o parceiro faz a cena no lugar do super; "super_junto" = entra no meio do super)
 ##     cena   = qual participação (CENAS abaixo)
 ##     escala = tamanho da miniatura (1.0 = tamanho normal)
-## Hoje só o Sanka tem parceira (Milly). Os outros lutadores não têm apoio.
+## Hoje têm apoio: Sanka (Milly) e Barolo (Alexandre). Os outros lutadores não têm.
 
 ## cenas de participação que o jogo sabe fazer
 const CENAS := {
@@ -19,6 +19,9 @@ const CENAS := {
 	# faz o remix (o disco gira, acelera e solta ondas), golpe final de DJ, o disco explode e o
 	# adversário volta e leva o dano do super. A luta desenha tudo em fight.gd (captura "remix").
 	"dj_vinil": {"cap": "remix", "dur": 3.0},
+	# BATE JUNTO: o super do lutador continua o mesmo; o parceiro entra do outro lado do adversário, bate
+	# junto e fecha com a garrafada (visual, em fight.gd: _junto_*). Usa "golpe": "super_junto".
+	"bate_junto": {},
 }
 
 

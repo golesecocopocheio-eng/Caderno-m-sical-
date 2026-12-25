@@ -57,6 +57,9 @@ const KIT := {
 		"sp": "Enrolada Total",
 	},
 	"ult": {"name": "Macarronada Suprema", "fx": "nhoque", "finish": "spin"},
+	# parceiro de apoio (scripts/apoio.gd): o Barolo chama "Ah, Alexandre, toma!" e o Alexandre entra em
+	# miniatura na Macarronada Suprema, bate junto e fecha com a garrafada. Dano igual: é só visual.
+	"apoio": {"quem": "alexandre", "golpe": "super_junto", "cena": "bate_junto", "escala": 0.62},
 	"combo": {
 		"seq": ["kick", "punch_h", "punch", "kick_h"],
 		"name": "Al Dente",

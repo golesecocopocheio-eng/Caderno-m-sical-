@@ -21,11 +21,18 @@ func _ready() -> void:
 		for g in ["super", "special", "projectile", "spin", "sweep", "dash"]:
 			if not Apoio.de(id, g).is_empty():
 				com_apoio.append("%s/%s" % [id, g])
-	_check(com_apoio == ["sanka/super"], "só o Sanka tem apoio, no super (%s)" % str(com_apoio))
+	_check(com_apoio == ["sanka/super"], "só o Sanka tem apoio no lugar do super (%s)" % str(com_apoio))
+	var juntos_ids := []
+	for id in Elenco.ROSTER:
+		if not Apoio.de(id, "super_junto").is_empty(): juntos_ids.append(id)
+	_check(juntos_ids == ["barolo"] and String(Apoio.de("barolo", "super_junto").quem) == "alexandre", "só o Barolo tem parceiro que bate junto, o Alexandre (%s)" % str(juntos_ids))
 	_check(String(Apoio.de("sanka", "super").quem) == "milly", "a parceira do Sanka é a Milly")
 	_check(ClanSuperPowerSystem.special_name("sanka", "super") == "Super Disco da Destruição", "nome do super do Sanka")
 	for vs in Elenco.ROSTER:
 		await _super_sanka(vs)
+	for vs in Elenco.ROSTER:
+		await _super_barolo(vs)
+	await _barolo_round()
 	await _milly_normal()
 	await _chefe()
 	await _nocaute()
@@ -118,6 +125,44 @@ func _super_sanka(vs: String) -> void:
 	_check(not fight.caps.has(p2) and _apoios_na_luta() == 0, "%s Milly saiu da arena" % pre)
 	_check(p1.state == "idle" and not p1.cinematic, "%s Sanka volta a lutar" % pre)
 	_check(p2.model.visible and p2.model.scale == Vector3.ONE and p2.model.rotation == Vector3.ZERO, "%s adversário volta à forma normal" % pre)
+	fight.queue_free()
+	await _frames(3)
+
+
+## Macarronada Suprema: mesmo dano de sempre; o Alexandre entra, bate junto e sai da arena
+func _super_barolo(vs: String) -> void:
+	await _novo("barolo", vs)
+	await _solta_super()
+	var viu := ""; var esc := 0.0; var bateu := false; var acertos := 0; var hp0 := p2.hp; var dmg := 0.0
+	for fr in 300:
+		await get_tree().process_frame
+		if p1.state == "super" and dmg == 0.0: dmg = float(p1.cur_atk.dmg) * (2.5 if p2.vidas > 1 else 1.0)
+		if p2.hp < hp0: acertos += 1; hp0 = p2.hp
+		if fight.juntos.has(p1):
+			viu = fight.juntos[p1].ap.char_id; esc = maxf(esc, fight.juntos[p1].ap.scale.x)
+			if fight.juntos[p1].ap.state == "attack": bateu = true
+	var pre := "Macarronada x %s:" % vs
+	if vs == "alexandre":
+		_check(viu == "", "%s não repete o Alexandre" % pre)
+	else:
+		_check(viu == "alexandre" and bateu and esc > 0.55 and esc < 0.8, "%s Alexandre entrou e bateu junto (%.2f)" % [pre, esc])
+	_check(acertos == 7 and absf(Fighter.MAX_HP - p2.hp - dmg) < 1.0, "%s 7 pancadas, dano igual %d (%d)" % [pre, dmg, Fighter.MAX_HP - p2.hp])
+	_check(_apoios_na_luta() == 0 and fight.juntos.is_empty() and p1.state == "idle", "%s Alexandre saiu e o Barolo volta a lutar" % pre)
+	fight.queue_free()
+	await _frames(3)
+
+
+## o round recomeça no meio do super: o Alexandre não fica preso na arena
+func _barolo_round() -> void:
+	await _novo("barolo", "leo")
+	await _solta_super()
+	var viu := false
+	for fr in 120:
+		await get_tree().process_frame
+		if _apoios_na_luta() > 0: viu = true; break
+	fight._start_round()
+	await _frames(3)
+	_check(viu and _apoios_na_luta() == 0, "round novo no meio do super: Alexandre sai")
 	fight.queue_free()
 	await _frames(3)
 

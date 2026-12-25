@@ -11,6 +11,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Alexandre no apoio do Barolo (2026-12-25) — em teste na branch `fudjango-barolo-apoio-alexandre`
+
+- Na Macarronada Suprema o Barolo chama "Ah, Alexandre, toma!" e o Alexandre entra em miniatura do outro lado do adversário, fala
+  "Toma, campeão!", bate junto e fecha com a garrafada. Nome, 7 pancadas e dano do super iguais: a participação é só visual.
+- Contra o próprio Alexandre ele não entra. Configuração em `scripts/lutadores/barolo.gd` ("apoio", golpe `super_junto`, cena
+  `bate_junto`), desenho em `scripts/fight.gd` (`_junto_*`). `tools/testes/_apoio.tscn` testa contra todo o elenco.
+
 ## Versão 5.10.14 (2026-12-25) — falas novas do Barolo, sem "Diocan"
 
 - A pedido do Sanka, o Barolo não fala mais "Diocan", nem na voz nem nos textos. Gritos de golpe sorteados: "Magari!", "Che casino!",

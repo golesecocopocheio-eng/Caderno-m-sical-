@@ -27,6 +27,9 @@ const INFO := {
 		"Vem cá pra ver, neném, o que tem pra ser?",
 		"Qual foi? Tá viajando, é?",
 	],
+	# o Sanka cantando a música dele (gravação dele): um trecho curto no Super Disco, logo depois da fala,
+	# e o refrão inteiro como mais uma opção de comemoração quando ele vence a luta
+	"canto": {"poder": "canto", "vitoria": "vitoria_5", "frase": "Menina mulher... acarajé!"},
 	"voice": "whoosh",
 }
 

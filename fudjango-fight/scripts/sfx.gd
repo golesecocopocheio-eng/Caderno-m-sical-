@@ -148,6 +148,27 @@ func voice(id: String, tipo: String, vol := 1.0, exact := false) -> void:
 	falando[p] = "grito" if tipo.begins_with("golpe") else "fala"
 
 
+## Canta logo depois da fala que está tocando. Se outra fala entrar no lugar, não canta.
+func canta_depois(id: String, tipo: String) -> void:
+	var p: AudioStreamPlayer = voice_players.get(id)
+	if tipo == "" or p == null or not p.playing:
+		return
+	var fala := p.stream
+	p.finished.connect(func():
+		if p.stream == fala and not p.playing:
+			voice(id, tipo, 1.0, true), CONNECT_ONE_SHOT)
+
+
+## Para o canto do lutador (saiu da luta com a música ainda tocando). Fala comum não é cortada.
+func para_canto(id: String) -> void:
+	var c: Dictionary = Elenco.info(id).get("canto", {})
+	var p: AudioStreamPlayer = voice_players.get(id)
+	if c.is_empty() or p == null or not p.playing:
+		return
+	if String(voice_tipo.get(id, "")) in [c.poder, c.vitoria]:
+		p.stop()
+
+
 ## Fala que o lutador está dizendo agora e em que segundo dela está: ["golpe_2", 0.31]; [] = calado.
 func fala_agora(id: String) -> Array:
 	var p: AudioStreamPlayer = voice_players.get(id)

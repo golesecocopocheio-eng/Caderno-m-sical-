@@ -788,6 +788,7 @@ func _phase_logic(dt: float) -> void:
 const BORDAO := ["alexandre", "curumim", "mathias", "gaston", "milly", "kelvin", "nikoloco", "leo", "fujango", "evilasio", "fabio"]
 var fatal_w := -1          # quem venceu a luta e pode dar o fatality
 var fatal_started := false
+var frase_canto := ""      # o vencedor está cantando o refrão: a frase dele no resultado
 
 
 ## tempo esgotado contra o chefão: as vidas que sobraram contam (a barra na tela é só a da vida atual)
@@ -821,6 +822,11 @@ func _end_round() -> void:
 	_finish_round(w)
 
 
+func _exit_tree() -> void:
+	for f in [p1, p2]:
+		if is_instance_valid(f): Sfx.para_canto(f.char_id)
+
+
 ## comemoração: pose de vitória do lutador, efeitos, a frase dele na tela e na voz
 func _finish_round(w: int) -> void:
 	var winner: Fighter = p1 if w == 0 else p2
@@ -837,6 +843,10 @@ func _finish_round(w: int) -> void:
 	var vtipo := "vitoria" if qi == 0 else "vitoria_%d" % (qi + 1)
 	if frase == "" and quotes.size() > 0 and wins[w] >= WINS_NEEDED:
 		qi = 1 + randi() % quotes.size(); frase = String(quotes[qi - 1]); vtipo = "vitoria_%d" % (qi + 1)
+	# quem tem canto (Sanka): no fim da luta, o refrão entra no sorteio junto com as frases
+	var canto: Dictionary = winner.data.get("canto", {})
+	if not canto.is_empty() and wins[w] >= WINS_NEEDED and randi() % (quotes.size() + 1) == 0:
+		frase = String(canto.frase); vtipo = String(canto.vitoria); frase_canto = frase
 	if not sim_mode:
 		var wid := winner.char_id
 		get_tree().create_timer(0.5).timeout.connect(func(): Sfx.voice(wid, vtipo, 1.0, true))
@@ -850,7 +860,8 @@ func _finish_round(w: int) -> void:
 		else:
 			_announce("VITÓRIA!" if w == 0 else "DERROTA", winner.data.name + " VENCE!" + ("\n\"" + frase + "\"" if frase != "" else ""), UI.ORANGE if w == 0 else Color(0.7, 0.7, 0.8))
 		Sfx.music("")
-		Sfx.play("jingle_win" if w == 0 else "jingle_lose")
+		if canto.is_empty() or vtipo != String(canto.vitoria):   # o jingle não toca por cima do refrão
+			Sfx.play("jingle_win" if w == 0 else "jingle_lose")
 	else:
 		phase = "round_end"
 		_announce(winner.data.name, "vence o round %d" % round_n)
@@ -1017,6 +1028,7 @@ func _on_special(f: Fighter, kind: String) -> void:
 		var sigk := String(f.kit.get("sig", {}).get("kind", "")) if not f.kit.is_empty() else ""
 		if kind == "super":
 			Sfx.voice(f.char_id, "ult")
+			Sfx.canta_depois(f.char_id, String(f.data.get("canto", {}).get("poder", "")))
 		elif kind == sigk:
 			Sfx.voice(f.char_id, "especial")
 		else:
@@ -1168,6 +1180,7 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 			hitstop = 0.35
 			if not sim_mode:
 				Sfx.voice(f.char_id, "ult")
+				Sfx.canta_depois(f.char_id, String(f.data.get("canto", {}).get("poder", "")))
 			_screen_flash(0.4)
 			if not sim_mode:
 				cam_punch = 0.35
@@ -1878,7 +1891,7 @@ func _show_result() -> void:
 	var msg := ""
 	var mission_ok := false
 	var winner: Fighter = p1 if won else p2
-	var quotes: Array = winner.data.win_quotes
+	var quotes: Array = [frase_canto] if frase_canto != "" else winner.data.win_quotes   # cantando: a frase do canto
 	msg = "\"%s\"" % quotes[randi() % quotes.size()]
 	var next_label := ""
 	var next_action := Callable()

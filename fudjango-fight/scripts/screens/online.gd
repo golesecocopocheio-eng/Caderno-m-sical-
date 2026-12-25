@@ -14,6 +14,7 @@ var join_t := -1.0
 var mode := ""   # "", "host", "join"
 var right: VBoxContainer
 var share_row: HBoxContainer
+var versao_ruim := false   # o aviso de versões diferentes fica na tela quando a conexão cai logo depois
 
 const APK_LINK := "https://github.com/golesecocopocheio-eng/Caderno-m-sical-/raw/fudjango-apk/FudjangoFight.apk"
 const PC_LINK := "https://github.com/golesecocopocheio-eng/Caderno-m-sical-/raw/fudjango-apk/FudjangoFight-Windows.zip"
@@ -82,8 +83,8 @@ func _ready() -> void:
 	Net.join_failed.connect(_fail)
 	Net.start_match.connect(_on_start)
 	Net.room_found.connect(_on_room)
-	Net.peer_left.connect(func(): status.text = "O amigo saiu da sala.")
-	Net.version_mismatch.connect(func(): status.text = "Versões diferentes do jogo! Atualizem os dois celulares para a mesma versão e tentem de novo.")
+	Net.peer_left.connect(func(): if not versao_ruim: status.text = "O amigo saiu da sala.")
+	Net.version_mismatch.connect(func(): versao_ruim = true; status.text = "Versões diferentes do jogo! Atualizem os dois celulares para a mesma versão e tentem de novo.")
 	# testes automáticos da tela de sala
 	for a in OS.get_cmdline_user_args():
 		if a == "--lobbyhost":
@@ -110,7 +111,7 @@ func _create() -> void:
 	if not Net.host(CharDB.get_char(me).name):
 		status.text = "Não consegui criar a sala. Tente de novo."
 		return
-	mode = "host"
+	mode = "host"; versao_ruim = false
 	code_lbl.text = Net.code_for(ip)
 	status.text = "Sala criada! Mande o convite para o amigo (WhatsApp ou copiar). Ele toca em ENTRAR NA SALA e usa este código:"
 	_hide_join()
@@ -187,6 +188,7 @@ func _connect(ip: String) -> void:
 		return
 	if not Net.join(ip):
 		_fail(); return
+	versao_ruim = false
 	status.text = "Conectando..."
 	join_t = 7.0
 

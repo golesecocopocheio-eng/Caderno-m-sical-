@@ -244,8 +244,12 @@ func _button_at(p: Vector2) -> String:
 	return best
 
 
+## parte da tela coberta por um painel aberto (treino): ali o dedo rola a lista e não mexe o lutador
+var tapado := Rect2()
+
+
 func _touch_down(idx: int, p: Vector2) -> void:
-	if not _mine(p):
+	if not _mine(p) or (tapado.has_area() and tapado.has_point(p)):
 		return
 	var b := _button_at(p)
 	if b == "pause":

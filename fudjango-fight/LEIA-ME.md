@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.13 (código 86), pacote Android `com.clandestino.fujangofight`, 28 lutadores.
+Versão oficial: 5.10.18 (código 91), pacote Android `com.clandestino.fujangofight`, 29 lutadores.
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,11 +11,28 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Versão 5.10.18 (2026-12-25) — voz oficial do Sanka
+## Versão 5.10.19 (2026-12-25) — voz oficial do Sanka
 
 - O Sanka não tinha voz. Agora as 13 falas dele saem da gravação que ele mesmo enviou e aprovou (ruído de fundo reduzido,
   volume igualado, sem mudar tom nem timbre). Textos na tela iguais ao que ele fala.
 - `tools/make_voices.py` e `tools/make_voices_ia.py` pulam o Sanka. Rosto, arte, golpes e os outros lutadores não mudaram.
+
+## Versão 5.10.18 (2026-12-25) — dez correções do diagnóstico da 5.10.15
+
+Dez defeitos do diagnóstico, a pedido do Sanka. Rostos, artes, vozes, cenários, golpes e força dos lutadores não mudaram.
+Feitas na branch `fudjango-correcoes-5.10.16`; na main junto com o Lucas Curumim (5.10.17). Backup: branch `backup-fudjango-5.10.17`.
+- Wi-Fi (`net.gd`): o jogo de quem entrou na sala não fecha mais quando a conexão cai.
+- Wi-Fi (`fight.gd`, `online.gd`): quem sai do resultado pelo voltar deixa a sala e não é puxado para a revanche; se o amigo
+  sair, o resultado avisa e a revanche desliga; o aviso de versões diferentes fica na tela. Estas correções não mudam o protocolo da rede (`Net.PROTO` segue 5).
+- Pausa: a lista de golpes rola e os três botões ficam sempre à vista.
+- Treino: o painel começa fechado ("Ver golpes"); aberto, rola, e "Boneco" e "Caixas de golpe" ficam em cima.
+- Defender com pouca vida deixa pelo menos 1 de vida (antes ficava abaixo de zero sem K.O.). Armadura dos pesados sem vida
+  para aguentar o golpe agora termina em K.O.
+- Quem sai de uma captura fica protegido 0,30 s além da tontura (`CAP_FOLGA`): a garrafa do Nikoloco não prende mais em sequência.
+- Chefão: se o tempo acabar e ele ainda tiver vidas extras, vence o round. Computador contra o chefão: 1 vitória em 12 antes e depois.
+- Chefão: continua Gato Negro (pelo negro) no Fudjango Supremo.
+- Torneio continua Torneio até a final (antes virava Arcade depois da primeira vitória).
+- Testes novos: `tools/testes/_correcoes.tscn` (103 das 153 verificações falhavam na 5.10.15) e `_wifi_queda.tscn` (dois processos).
 
 ## Versão 5.10.17 (2026-12-25) — Lucas Curumim entra no jogo, com o Sanka no apoio
 

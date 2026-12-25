@@ -11,6 +11,11 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.12 (2026-12-25) — Barolo mais jovem, com a barba branca
+
+- A pedido do Sanka, só no Barolo: rugas, bolsas dos olhos e manchas mais suaves, barba branca mantida igual à original. Traços, expressão,
+  roupa, recorte e golpes iguais. Feito por `tools/barolo_mais_jovem.py` a partir das artes da branch `backup-fudjango-5.10.10`.
+
 ## Versão 5.10.11 (2026-12-25) — boca do Porco Aranha acompanha a voz (na main, a pedido do Sanka)
 
 A boca do Porco Aranha acompanha a voz dele e fica fechada quando está calado. Só arte aprovada: a mandíbula do desenho sobe

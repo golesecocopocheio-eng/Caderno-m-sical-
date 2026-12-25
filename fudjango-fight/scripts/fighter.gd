@@ -156,6 +156,9 @@ var burst_cd := 0.0      # espera da explosão em área (não pode repetir sem p
 var supreme := false     # 2º nível da transformação (kit "tr2", ex.: Fudjango Supremo)
 const BURST_CD := 4.0
 # ---- proteção contra golpe sem saída: repetir o mesmo golpe na mesma sequência segura cada vez menos
+const CONTRA_DMG := 1.1      # contra-golpe: 10% a mais de dano
+const CONTRA_STUN := 0.1     # e 6 passos a mais de atordoamento
+const PUNI_DMG := 1.1        # punição (golpe errado ou defendido): 10% a mais de dano
 const STALE_MUL := 0.45      # quanto sobra do atordoamento a cada golpe repetido
 const COMBO_MAX := 12        # sequência máxima: depois disso o adversário cai e pode se levantar
 var combo_log := {}          # golpes já recebidos na sequência atual
@@ -518,6 +521,7 @@ func _ground_control(_dt: float) -> void:
 		combo_done = ["punch"]
 		if inp.down: _start_attack("cp")
 		elif dir_rel() > 0 and _close(): _start_attack("el")   # colado no adversário: cotovelada
+		elif dir_rel() > 0: _start_attack("p2"); cur_atk["medio"] = true   # frente + A: soco médio
 		else: _start_attack("p1")
 		return
 	if buffer == "kick":
@@ -525,6 +529,7 @@ func _ground_control(_dt: float) -> void:
 		combo_done = ["kick"]
 		if inp.down: _start_attack("lk")
 		elif dir_rel() > 0 and _close(): _start_attack("kn")   # colado no adversário: joelhada
+		elif dir_rel() > 0: _start_attack("k1"); _medio()     # frente + X: chute médio
 		else: _start_attack("k1")
 		return
 	if buffer == "punch_h":
@@ -615,6 +620,18 @@ func _start_attack(nm: String, air := false) -> void:
 	if not air:
 		vel.x = 0.0   # o avanço do golpe vem do root motion (curva própria de cada golpe)
 	Sfx.play("whoosh", 1.2 + randf() * 0.3, 0.6)
+
+
+## Chute médio (frente + X): o mesmo chute, um pouco mais lento, mais forte e empurrando mais.
+const MEDIO := {"dmg": 1.15, "startup": 1.0 / 60.0, "push": 1.2, "hitstun": 2.0 / 60.0}
+
+
+func _medio() -> void:
+	cur_atk.dmg = float(cur_atk.dmg) * MEDIO.dmg
+	cur_atk.startup = float(cur_atk.startup) + MEDIO.startup
+	cur_atk.push = float(cur_atk.get("push", 1.5)) * MEDIO.push
+	cur_atk.hitstun = float(cur_atk.get("hitstun", 0.3)) + MEDIO.hitstun
+	cur_atk["medio"] = true
 
 
 ## Marca o golpe para a contagem de repetição do adversário.
@@ -902,6 +919,13 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		return "hit"
 	var scale := pow(0.88, maxi(combo_taken - 1, 0))
 	var dmg := float(a.dmg) * scale * float(attacker.data.get("power", 1.0))
+	# CONTRA-GOLPE: acertou enquanto este lutador ainda preparava o golpe dele (o super não conta)
+	var contra := state in ["attack", "special"] and not cur_atk.is_empty() and cur_name != "super" \
+		and state_t < float(cur_atk.get("startup", 0.0))
+	# PUNIÇÃO: acertou enquanto este lutador se recuperava de um golpe (errado ou defendido)
+	var punido := not contra and state == "attack" and not cur_atk.is_empty() and _phase() >= 2.0
+	if contra: dmg *= CONTRA_DMG
+	elif punido: dmg *= PUNI_DMG
 	if vidas > 1:
 		dmg *= 2.5   # cada vida do chefe dura menos que uma barra inteira
 	if training_dummy:
@@ -980,6 +1004,11 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		if int(a.get("hits", 1)) > 1:
 			stun_t = maxf(stun_t, float(a.get("active", 0.2)) + 0.12)   # segura para os próximos acertos
 			vel.x *= 0.3
+	if contra and state in ["hitstun", "stagger"]:
+		stun_t += CONTRA_STUN   # segura um pouco mais: dá tempo de emendar o combo
+	if contra or punido:
+		attacker.gain(6.0 if contra else 3.0)
+		emit_signal("power_event", attacker, "contragolpe" if contra else "punicao", "")
 	if stale > 0 and state in ["hitstun", "stagger"]:
 		# golpe repetido: segura menos tempo e empurra mais, para dar chance de defender
 		stun_t = maxf(stun_t * pow(STALE_MUL, stale), 0.06)

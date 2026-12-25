@@ -970,6 +970,12 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 	var col := ClanSuperPowerSystem.color(f.char_id)
 	var mid := Vector3(f.pos.x, f.pos.y + 1.0, 0.3)
 	match kind:
+		"contragolpe":
+			_popup("CONTRA-GOLPE!", Color(1.0, 0.85, 0.2))
+			return
+		"punicao":
+			_popup("PUNIÇÃO!", Color(1.0, 0.45, 0.3))
+			return
 		"vida":
 			# o Gato Negro perde uma vida e volta
 			_popup("%s VIDA%s!" % [text, "S" if int(text) > 1 else ""], Color(0.55, 1.0, 0.5))
@@ -1663,6 +1669,8 @@ func _make_pause() -> Control:
 	var moves := "Combos: A-A-X  |  A-B-Y  |  A-X-X  |  ↓X-A  |  no ar A-X\n"
 	for mv in ClanSuperPowerSystem.move_list(cfg.player):
 		moves += "%s: %s\n" % [mv[0], mv[1]]
+	moves += "Golpes médios: → + A soco médio  |  → + X chute médio\n"
+	moves += "Contra-golpe: acertar quando ele começa um golpe  |  Punição: acertar quando ele erra\n"
 	moves += "Contra-ataque: DEFESA no momento do golpe\nEsquiva: DEFESA e direção juntas (no mesmo toque)\nDois botões juntos: sai o mais forte (ULT, TRF, SP, B/Y, A/X)"
 	var ml := UI.label(moves, 20)
 	v.add_child(ml)

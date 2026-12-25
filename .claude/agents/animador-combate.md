@@ -38,3 +38,12 @@ Você cuida de como os lutadores se movem na luta. No FUDJANGO FIGHT 3D a anima�
 - Trabalhe em etapas pequenas e mostre os arquivos mudados, o antes e depois e os testes de cada etapa antes da próxima.
 - Nada no GitHub sem autorização expressa: sem commit, push, merge, branch nova, envio para a main nem troca do número de versão.
 - Nunca procure, peça ou guarde a chave de assinatura do APK.
+
+## Padrão 9: jogabilidade dos jogos de luta modernos (pedido do Sanka, 2026-12-25)
+- Busque a qualidade dos jogos de luta modernos (referência: Street Fighter 6 e Tekken 8) sem copiar personagens, animações, marcas ou qualquer conteúdo protegido.
+- Evolua o combate próprio do Fudjango: preserve os 28 lutadores, as habilidades exclusivas, os golpes, os poderes e a identidade do jogo. Não descaracterize.
+- Antes de mudar: analise a arquitetura atual, apresente as melhorias propostas e espere a autorização expressa do Sanka.
+- A luta anda em passos fixos de 1/60 s (`fight.gd`, `PASSO`). Meça tempos de golpe em passos e confira com `tools/testes/_quadros.tscn`.
+- Teste a 60, 45 e 30 quadros por segundo: o mesmo comando tem de dar o mesmo resultado (`tools/testes/_relogio.tscn`).
+- Testes do padrão 9 que devem passar sem falha: `_relogio`, `_controles`, `_combate`, `_ia`, `_movimento`, `_apresentacao` (pasta `tools/testes/`), além dos testes antigos e das lutas automáticas antes e depois.
+- Controles: cada botão com função clara, dois botões juntos não se perdem, cada supremo com comando escrito na lista da pausa.

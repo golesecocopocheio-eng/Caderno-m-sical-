@@ -2291,10 +2291,11 @@ func _folga_extra(hp: Array) -> float:
 	return 0.0
 
 
-## Ponto do tronco/quadril bem atrás das costas (capa do Evilásio, rolo do Barolo): deitado afunda um pouco.
+## Ponto do quadril bem atrás das costas (a capa do Evilásio): deitado fica por baixo do corpo.
+## Só o quadril: o rolo de massa do Barolo (no tronco) continua no chão, visível.
 func _longe_atras(hp: Array) -> bool:
 	var b: int = hp[1]
-	if not (b in [0, 1]):
+	if b != 0:
 		return false
 	var p: Vector2 = hp[0]
 	var hp0: Vector2 = rpiv.hip; var nk0: Vector2 = rpiv.neck

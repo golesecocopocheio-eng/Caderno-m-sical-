@@ -1,6 +1,4 @@
-[gd_scene format=3]
-
+[gd_scene load_steps=2 format=3]
 [ext_resource type="Script" path="res://tools/testes/_movimento.gd" id="1"]
-
-[node name="Movimento" type="Node"]
+[node name="M" type="Node"]
 script = ExtResource("1")

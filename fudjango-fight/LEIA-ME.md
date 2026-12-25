@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.7 (código 80), pacote Android `com.clandestino.fujangofight`, 28 lutadores.
+Versão oficial: 5.10.13 (código 86), pacote Android `com.clandestino.fujangofight`, 28 lutadores.
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,81 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.14 (2026-12-25) — padrão 9, etapas 2 a 7, e equilíbrio (na main, a pedido do Sanka)
+
+Jogabilidade dos jogos de luta modernos, sem mudar lutadores, rostos, artes, vozes, cenários nem o esquema de botões.
+- Etapa 2, controles: dois botões no mesmo toque soltam o mais forte (ULT com barra cheia > TRF > SP > B/Y > A/X); memória
+  do toque 0,20 s; esquiva só com DEF e direção juntas (0,10 s); aviso SUPREMO PRONTO!. Teste `tools/testes/_controles.tscn`.
+- Etapa 3, combate: frente + A longe = soco médio; frente + X longe = chute médio; contra-golpe (+10% de dano e 6 passos de
+  atordoamento) e punição (+10%), com aviso na tela. Teste `tools/testes/_combate.tscn`.
+- Etapa 4, IA: estratégia por estilo (rápido, pesado, acrobático, técnico, imprevisível) e combo exclusivo. Teste `_ia.tscn`.
+- Etapa 5, movimento: recuo rápido (trás, trás) com a pose da esquiva; reação ao impacto pela força do golpe para os 28.
+  Teste `tools/testes/_recuo.tscn`.
+- Etapa 6, apresentação: som de vento a 60% da preparação, impacto por tipo, poeira nas quedas, câmera do supremo por estilo
+  (no máximo 20 graus). Teste `tools/testes/_apresentacao.tscn`.
+- Etapa 7: regras do padrão 9 nos agentes de combate, animação, câmera e testes (`.claude/agents/`).
+- Equilíbrio: só a força ("power") de 19 lutadores, em 2 rodadas de 756 lutas automáticas (vitórias de 26-80% para 37-65%).
+  Fudjango não mexido. Backups de cada etapa na pasta do projeto `fudjango-backup/`.
+
+## Versão 5.10.13 (2026-12-25) — movimento natural em todos os lutadores
+
+Primeiro foi uma amostra no Kelvin e no Sanka (branch `fudjango-movimento-natural`); o Sanka aprovou e agora vale para
+**todos os lutadores** (para tirar alguém, ponha o id em `SEM_NATURAL` em `scripts/fighter_model.gd`).
+Rostos, artes, vozes, músicas, golpes e números de combate não mudaram.
+- Andar: passo de lutador (o pé do lado para onde ele anda vai primeiro e o outro vem atrás), sem cruzar as pernas e
+  sem espacate; o tempo do passo acompanha a velocidade e o pé apoiado escorrega um pouco junto (`ESCORREGA`).
+  Abertura máxima das pernas: 0,66 → 0,43 da altura (Kelvin), 0,63 → 0,45 (Sanka).
+- Braços, quadril e peito balançam no ritmo dos passos de verdade (`_fase_passo`), não de um relógio.
+- Parado, andando, caído e na vitória/derrota, o corpo vai para cada pose como uma mola (`_molas`/`MOLAS`,
+  `MOLAS_ESTADOS`): sai devagar, acelera e freia; cabeça e braços chegam um pouco depois do tronco. Golpes, reações,
+  agachar, defender, pular e esquivar continuam com a resposta rápida de antes (o acerto depende da posição do corpo).
+- Equilíbrio (todos contra todos, 756 lutas por versão, nível 2, sobre a 5.10.8): acerto dos golpes 69,3% sem e 68,9%
+  com o movimento novo; lado esquerdo vence 50% e 51%; do mais fraco ao mais forte 31-70% sem e 33-72% com
+  (mesmo desvio, 0,095). As diferenças de cada lutador (até ±20 pontos em 54 lutas) ficam dentro do que muda de uma
+  rodada para outra. Lutas guardadas fora do repositório (pasta do projeto, `fudjango-movimento/equilibrio_*.txt`).
+- Caído: a mão descansa em cima da barriga e o objeto (coqueteleira, violão) fica em cima do peito; o corpo encosta as
+  costas no chão em vez de ficar apoiado na mão ou no objeto (Kelvin ficava com as costas 6 cm no ar). O violão do
+  Sanka afundava 3,8 cm no chão; agora no máximo 1,5 cm (`_folga_chao`, `_folga_extra`, `_na_frente`). Quem encosta no
+  chão são as costas, o quadril e a cabeça: braços e pernas podem entrar até 15 cm (ficam por baixo do corpo, escondidos
+  pelo chão), o rabo/capa e a capa do Evilásio não seguram o corpo, e já no chão o corpo também desce até encostar.
+  Antes Gaston, Onça, Touro, Rato Neon, Léo, Zé e outros ficavam de 20 a 50 cm no ar, apoiados no braço, no rabo ou na
+  capa; agora 26 dos 28 encostam as costas no chão (Barolo fica apoiado no rolo de massa, que continua à vista).
+  O `_chao.tscn` passa a acusar a mão de baixo entrando no chão caído (é de propósito).
+- Teste novo: `tools/testes/_movimento.tscn` (mesmo roteiro de comandos para comparar versões; `CHAR=id`, grave com
+  `--write-movie`; com `MEDE=1` e sem tela imprime `MOV_RESULT` com abertura das pernas, quanto afunda/flutua caído e trancos).
+
+## Versão 5.10.12 (2026-12-25) — Barolo mais jovem, com a barba branca
+
+- A pedido do Sanka, só no Barolo: rugas, bolsas dos olhos e manchas mais suaves, barba branca mantida igual à original. Traços, expressão,
+  roupa, recorte e golpes iguais. Feito por `tools/barolo_mais_jovem.py` a partir das artes da branch `backup-fudjango-5.10.10`.
+
+## Versão 5.10.11 (2026-12-25) — boca do Porco Aranha acompanha a voz (na main, a pedido do Sanka)
+
+A boca do Porco Aranha acompanha a voz dele e fica fechada quando está calado. Só arte aprovada: a mandíbula do desenho sobe
+em 7 posições (a última é a arte original); só o pedaço de pescoço atrás dela foi pintado. O olho não mudou.
+Código Android 84. Backup da versão anterior: branch `backup-fudjango-5.10.10`.
+- `tools/make_boca.py` gera `assets/rigs/roqueiro_boca.png` e `roqueiro_boca.json` (abertura de cada fala, 30 por segundo).
+  Rode de novo se trocar alguma voz dele.
+- `shaders/sprite.gdshader` (`boca_*`), `scripts/fighter_model.gd` (`_load_boca`, `_update_boca`), `scripts/sfx.gd` (`fala_agora`).
+  Quem não tem arquivo `_boca` fica igual. Lutador com rosto realista de pessoa não ganha boca móvel.
+- Teste: `godot --headless --path . tools/testes/_boca.tscn` (`BOCA_RESULT`).
+
+## Versão 5.10.10 (2026-12-25) — nhoque no poder do Barolo
+
+- Poder à distância (agora "Espaguete e Nhoque do Poder"): nhoques com molho rodam em volta da bola de espaguete e espalham no acerto.
+- "Macarronada Suprema": chuva de nhoques junto do macarrão. Dano, alcance, velocidade e botões não mudaram; o espaguete continua.
+- Desenho original em `tools/make_nhoque.py` (gera `assets/img/fx/nhoque.png`).
+
+## Versão 5.10.9 (2026-12-25) — textos do modo história
+
+Pedido do Sanka (aprovou os 3 grupos). Só textos: rostos, vozes, golpes, lutadores e progresso salvo não mudaram.
+- Chefão de 7 vidas (arcade e Torneio Mundial) aparece com o nome FUDJANGO no nome, na barra de vidas e no aviso
+  "Chefão final" (`scripts/fight.gd`). A transformação dele continua se chamando Gato Negro.
+- Sagas 1 e 2 (`scripts/story_db.gd`): as falas que contavam o Fudjango como herói agora falam com "você", o lutador
+  escolhido, porque o Fudjango virou o chefão e não dá para escolher.
+- Os rivais deixaram de chamar o jogador de "gato/gatinho": dizem "forasteiro", "parceiro" ou "lutador".
+- Versão 5.10.9, código 82 (instala por cima da 5.10.8). Cópia de antes: commit 4ef1b60 (5.10.8).
 
 ## Versão 5.10.8 (2026-12-25) — voz oficial do Barolo
 

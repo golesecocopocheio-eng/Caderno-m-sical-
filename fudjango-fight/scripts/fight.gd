@@ -101,7 +101,7 @@ func _ready() -> void:
 	p2 = Fighter.new(); add_child(p2); p2.setup(cfg.opponent)
 	p1.opponent = p2; p2.opponent = p1
 	p2.is_cpu = true
-	# chefão final do Arcade: o Gato Negro, com sete vidas
+	# chefão final do Arcade: o Fudjango (sempre na forma Gato Negro), com sete vidas
 	chefe_gato = String(cfg.get("mode", "")) == "arcade" and String(cfg.opponent) == "fujango" \
 		and cfg.has("ladder") and int(cfg.get("arcade_stage", 0)) == (cfg.ladder as Array).size() - 1
 	# chefão final do Torneio Mundial (modo história): o mesmo Fudjango de sete vidas
@@ -109,7 +109,7 @@ func _ready() -> void:
 		chefe_gato = true
 	if chefe_gato:
 		p2.vidas = 7
-		p2.data = p2.data.duplicate(); p2.data.name = "GATO NEGRO"
+		p2.data = p2.data.duplicate(); p2.data.name = "FUDJANGO"
 	p2.training_dummy = training
 	for f in [p1, p2]:
 		f.struck.connect(_on_struck)
@@ -1170,6 +1170,8 @@ static func _burst_mesh(kind: String) -> Mesh:
 			var c := CylinderMesh.new(); c.top_radius = 0.06; c.bottom_radius = 0.06; c.height = 0.015; c.radial_segments = 8; m = c
 		"prism":
 			var p := PrismMesh.new(); p.size = Vector3(0.12, 0.16, 0.03); m = p
+		"nhoque":
+			var q := QuadMesh.new(); q.size = Vector2(0.27, 0.2); m = q
 		"ring":
 			var t := TorusMesh.new(); t.inner_radius = 0.05; t.outer_radius = 0.08; t.rings = 10; t.ring_segments = 4; m = t
 		_:
@@ -1187,6 +1189,12 @@ func _power_burst(p: Vector3, col: Color, fx: String, size: float, facing: int) 
 			_power_burst(p, Color(1.0, 0.85, 0.3), "pasta", size * 1.2, facing)
 			_power_burst(p, Color(0.85, 0.15, 0.08), "splash", size * 0.8, facing)
 			_power_burst(p + Vector3(0, 0.1, 0), Color(0.25, 0.65, 0.2), "rock", size * 0.6, facing)
+			return
+		"nhoque":
+			# macarronada do Barolo: fios de espaguete, molho e nhoques voando
+			_power_burst(p, col, "pasta", size, facing)
+			_power_burst(p, Color(0.85, 0.15, 0.08), "splash", size * 0.6, facing)
+			_power_burst(p, Color.WHITE, "nhoque_solto", size, facing)
 			return
 		"fernet":
 			_power_burst(p, Color(0.35, 0.15, 0.05), "splash", size * 1.3, facing)
@@ -1230,6 +1238,7 @@ func _power_burst(p: Vector3, col: Color, fx: String, size: float, facing: int) 
 	match fx:
 		"splash", "paint": cfgp.merge({"mesh": "ball", "g": -14.0, "v": 5.0, "n": 18}, true)
 		"pasta": cfgp.merge({"mesh": "long", "g": -5.0, "v": 3.5, "n": 12, "life": 0.7}, true)
+		"nhoque_solto": cfgp.merge({"mesh": "nhoque", "g": -9.0, "v": 4.2, "n": 9, "dir": Vector3(0, 1, 0.3), "spread": 85.0, "life": 0.85}, true)
 		"note": cfgp.merge({"mesh": "prism", "g": 1.5, "v": 2.6, "n": 8, "life": 0.8}, true)
 		"venom": cfgp.merge({"mesh": "ball", "g": -3.0, "v": 2.5, "n": 14, "life": 0.8}, true)
 		"fire": cfgp.merge({"mesh": "prism", "g": 5.0, "v": 2.5, "n": 16, "life": 0.5}, true)
@@ -1256,6 +1265,14 @@ func _power_burst(p: Vector3, col: Color, fx: String, size: float, facing: int) 
 	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	pm.vertex_color_use_as_albedo = fx == "paint"
 	pm.albedo_color = Color.WHITE if fx == "paint" else col.lightened(0.15)
+	if fx == "nhoque_solto":
+		pm.albedo_color = Color.WHITE
+		pm.albedo_texture = load("res://assets/img/fx/nhoque.png")
+		pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		pm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		pm.billboard_keep_scale = true
+		parts.angle_min = -180.0; parts.angle_max = 180.0
+		parts.scale_amount_min = 0.7 * minf(size, 1.3); parts.scale_amount_max = 1.15 * minf(size, 1.3)   # não tapa a luta
 	var mesh: Mesh = _burst_mesh(String(cfgp.mesh)).duplicate()
 	if mesh is PrimitiveMesh:
 		(mesh as PrimitiveMesh).material = pm
@@ -1538,7 +1555,7 @@ func _update_effects(dt: float) -> void:
 		if combo_show_t <= 0:
 			combo_label.text = ""
 	if vidas_lbl:
-		vidas_lbl.text = "GATO NEGRO — %d VIDA%s" % [maxi(p2.vidas, 1), "S" if p2.vidas > 1 else ""]
+		vidas_lbl.text = "FUDJANGO — %d VIDA%s" % [maxi(p2.vidas, 1), "S" if p2.vidas > 1 else ""]
 	# música própria do super (ex.: o Evilásio joga capoeira e entra a roda de capoeira)
 	for f in [p1, p2]:
 		var mu := String(f.kit.get("ult", {}).get("musica", ""))
@@ -1786,7 +1803,7 @@ func _show_result() -> void:
 			if st < ladder.size():
 				var stage_name := "Próxima luta (%d/%d)" % [st + 1, ladder.size()]
 				if mode == "arcade" and st == ladder.size() - 1 and String(ladder[st]) == "fujango":
-					stage_name = "Chefão final: GATO NEGRO"
+					stage_name = "Chefão final: FUDJANGO"
 				if mode == "tournament":
 					stage_name = ["Quartas de final", "Semifinal", "Final"][mini(st, 2)]
 				next_label = stage_name

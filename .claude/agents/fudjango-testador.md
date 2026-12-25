@@ -33,5 +33,5 @@ Você garante que o FUDJANGO FIGHT 3D (pasta fudjango-fight/) continua funcionan
 - Antes de mudar: analise a arquitetura atual, apresente as melhorias propostas e espere a autorização expressa do Sanka.
 - A luta anda em passos fixos de 1/60 s (`fight.gd`, `PASSO`). Meça tempos de golpe em passos e confira com `tools/testes/_quadros.tscn`.
 - Teste a 60, 45 e 30 quadros por segundo: o mesmo comando tem de dar o mesmo resultado (`tools/testes/_relogio.tscn`).
-- Testes do padrão 9 que devem passar sem falha: `_relogio`, `_controles`, `_combate`, `_ia`, `_movimento`, `_apresentacao` (pasta `tools/testes/`), além dos testes antigos e das lutas automáticas antes e depois.
+- Testes do padrão 9 que devem passar sem falha: `_relogio`, `_controles`, `_combate`, `_ia`, `_recuo`, `_apresentacao` (pasta `tools/testes/`), além dos testes antigos e das lutas automáticas antes e depois.
 - Controles: cada botão com função clara, dois botões juntos não se perdem, cada supremo com comando escrito na lista da pausa.

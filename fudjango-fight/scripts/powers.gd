@@ -162,7 +162,7 @@ static func build(shape: String, c: Color, facing: int) -> Node3D:
 			for k in 8:
 				var a := k * 0.8
 				_add(n, _sphere(0.035), _mat(c, 2.5), Vector3(0, cos(a) * k * 0.025, sin(a) * k * 0.025))
-		"spaghetti":
+		"spaghetti", "spaghetti_nhoque":
 			# bola de espaguete enrolado com molho de tomate e almôndega
 			var pasta := _mat(c, 0.9)
 			for k in 7:
@@ -176,6 +176,14 @@ static func build(shape: String, c: Color, facing: int) -> Node3D:
 			_add(n, _sphere(0.11), sauce, Vector3(0.02, 0.16, 0.06), Vector3.ZERO, Vector3(1.5, 0.6, 1.3))
 			_add(n, _sphere(0.08), _mat(Color(0.45, 0.22, 0.12), 0.4), Vector3(0.04, 0.24, 0.05))
 			_add(n, _sphere(0.03), _mat(Color(0.2, 0.7, 0.2), 0.8), Vector3(0.08, 0.3, 0.07))
+			if shape == "spaghetti_nhoque":
+				# nhoques do Barolo rodando em volta da bola e três seguindo atrás
+				for k in 9:
+					var a := k * TAU / 6.0
+					var nh := sprite("nhoque", 0.21 if k < 6 else 0.17 - (k - 6) * 0.02)
+					nh.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+					nh.position = Vector3(cos(a * 2.0) * 0.12, cos(a) * 0.27, sin(a) * 0.27) if k < 6 else Vector3(-(0.36 + (k - 6) * 0.17) * fz, (k % 2) * 0.1 - 0.05, 0.05)
+					n.add_child(nh)
 		"jato":
 			# jato de fernet com cola: gotas escuras esticadas com espuma clara na ponta
 			var liq := _mat(Color(0.32, 0.13, 0.04), 0.7)

@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.7 (código 80), pacote Android `com.clandestino.fujangofight`, 28 lutadores.
+Versão oficial: 5.10.11 (código 84), pacote Android `com.clandestino.fujangofight`, 28 lutadores.
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,17 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.11 (2026-12-25) — boca do Porco Aranha acompanha a voz (na main, a pedido do Sanka)
+
+A boca do Porco Aranha acompanha a voz dele e fica fechada quando está calado. Só arte aprovada: a mandíbula do desenho sobe
+em 7 posições (a última é a arte original); só o pedaço de pescoço atrás dela foi pintado. O olho não mudou.
+Código Android 84. Backup da versão anterior: branch `backup-fudjango-5.10.10`.
+- `tools/make_boca.py` gera `assets/rigs/roqueiro_boca.png` e `roqueiro_boca.json` (abertura de cada fala, 30 por segundo).
+  Rode de novo se trocar alguma voz dele.
+- `shaders/sprite.gdshader` (`boca_*`), `scripts/fighter_model.gd` (`_load_boca`, `_update_boca`), `scripts/sfx.gd` (`fala_agora`).
+  Quem não tem arquivo `_boca` fica igual. Lutador com rosto realista de pessoa não ganha boca móvel.
+- Teste: `godot --headless --path . tools/testes/_boca.tscn` (`BOCA_RESULT`).
 
 ## Versão 5.10.10 (2026-12-25) — nhoque no poder do Barolo
 

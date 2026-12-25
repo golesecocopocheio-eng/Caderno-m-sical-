@@ -110,6 +110,7 @@ func _build_sprite(rig: Node3D, path: String, id: String) -> void:
 	quad.material_override = smat
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(quad)
+	_load_boca(art_id)
 	# "capa_so_forma": a capa pintada na arte normal (Gaston, 24/12/2026) já está no desenho;
 	# a capa que balança fica só na forma de poder (arte sem capa)
 	if d.has("capa") and not (bool(d.get("capa_so_forma", false)) and art_id == id):
@@ -330,6 +331,53 @@ func _sp(nm: String, v) -> void:
 		lm.set_shader_parameter(nm, v)
 	if glow_mat and nm in ["bone_q", "shear", "flip"]:
 		glow_mat.set_shader_parameter(nm, v)
+
+
+# ================================================================ boca que acompanha a voz
+var boca := {}             # dados de assets/rigs/<id>_boca.json ({} = este lutador não tem boca móvel)
+var boca_mat: ShaderMaterial = null
+var boca_pos := -1
+
+
+## Só para quem tem o arquivo <id>_boca.json (tools/make_boca.py); nos outros nada muda.
+func _load_boca(id: String) -> void:
+	boca = {}; boca_mat = null; boca_pos = -1
+	var pj := "res://assets/rigs/%s_boca.json" % id
+	var pt := "res://assets/rigs/%s_boca.png" % id
+	var mi := body.get_node_or_null("peca_body") as MeshInstance3D
+	if mi == null or not FileAccess.file_exists(pj) or not ResourceLoader.exists(pt):
+		return
+	var d = JSON.parse_string(FileAccess.get_file_as_string(pj))
+	if typeof(d) != TYPE_DICTIONARY:
+		return
+	boca = d
+	boca_mat = mi.material_override
+	var cx: Array = d["caixa"]; var mg: Array = d["margem"]
+	boca_mat.set_shader_parameter("boca_tex", load(pt))
+	boca_mat.set_shader_parameter("boca_caixa", Vector4(cx[0], cx[1], cx[2], cx[3]))
+	boca_mat.set_shader_parameter("boca_margem", Vector2(mg[0], mg[1]))
+	boca_mat.set_shader_parameter("boca_n", float(d["n"]))
+	_boca_por(0)
+
+
+func _boca_por(q: int) -> void:
+	if q != boca_pos:
+		boca_pos = q
+		boca_mat.set_shader_parameter("boca_q", float(q))
+
+
+## 0 = fechada; a última posição é a arte original (boca toda aberta).
+func _update_boca() -> void:
+	if boca_mat == null:
+		return
+	var q := 0
+	var ag: Array = Sfx.fala_agora(char_id)
+	if not ag.is_empty():
+		var s: String = boca["falas"].get(ag[0], "")
+		var i := int(float(ag[1]) * float(boca["fps"]))
+		if i >= 0 and i < s.length():
+			q = int(s[i])
+	_boca_por(q)
 
 
 # ================================================================ transformação
@@ -1795,6 +1843,7 @@ const MOVE_HEIGHT := {"p1": 0.66, "p2": 0.66, "hp": 0.62, "k1": 0.42, "k2": 0.62
 
 ## Anima o desenho conforme o estado do lutador (respirar, avançar no golpe, cair...).
 func sprite_update(f, dt: float) -> void:
+	_update_boca()
 	var t: float = f.anim_t
 	var st: String = f.state
 	_update_visual(st, dt)

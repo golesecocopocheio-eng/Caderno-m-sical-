@@ -286,6 +286,11 @@ func step(dt: float) -> void:
 				set_state("idle")
 		"captured":
 			vel.x = 0
+			if cap_kind == "rede":
+				# os peixes mordem quem está na rede (nunca derruba sozinho: o golpe final é ao soltar)
+				var m0 := int(maxf(state_t - dt, 0.0) / MORDIDA_T)
+				if int(state_t / MORDIDA_T) > m0 and state_t < cap_t:
+					hp = maxf(hp - MORDIDA_DANO, minf(hp, 1.0))
 			if state_t >= cap_t:
 				_cap_release()
 		"knockdown":
@@ -1059,6 +1064,11 @@ func _count_repeat(a: Dictionary) -> void:
 	combo_log[m] = true
 
 
+## rede do Lucas Curumim: tempo entre as mordidas dos peixes e dano de cada uma
+const MORDIDA_T := 0.36
+const MORDIDA_DANO := 6.0
+
+
 ## preso dentro de um poder (o visual da garrafa/coqueteleira/vinil/gelo fica na luta)
 func _cap_start(attacker: Fighter, a: Dictionary) -> void:
 	cap_kind = String(a.cap)
@@ -1088,7 +1098,7 @@ func _cap_release() -> void:
 	elif hp <= 0:
 		hp = 0; ko = true
 		set_state("knockdown"); vel = Vector2(dirx * 5.0, 7.0)
-	elif k in ["coqueteleira", "vinil", "alma"]:
+	elif k in ["coqueteleira", "vinil", "alma", "rede", "farol"]:
 		# devolvido à arena: sai voando e cai
 		set_state("knockdown"); vel = Vector2(dirx * 5.5, 8.5)
 	else:
@@ -1327,6 +1337,9 @@ func _apoio_super() -> void:
 	if opponent.training_dummy:
 		dmg = minf(dmg, opponent.hp - 1.0)
 	super_step = SUPER_APOIO
+	invuln = maxf(invuln, float(cn.get("dur", 3.0)) + 1.0)
+	if cn.has("dist"):
+		pos.x = clampf(opponent.pos.x - facing * float(cn.dist), -ARENA_HALF + 0.4, ARENA_HALF - 0.4)
 	opponent.super_victim = false
 	opponent._cap_start(self, {"cap": String(cn.get("cap", "remix")), "cap_t": float(cn.get("dur", 3.0)), "cap_dmg": dmg})
 	opponent.combo_taken += 7

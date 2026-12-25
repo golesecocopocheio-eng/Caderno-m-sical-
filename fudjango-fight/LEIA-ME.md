@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.13 (código 86), pacote Android `com.clandestino.fujangofight`, 28 lutadores.
+Versão oficial: 5.10.18 (código 91), pacote Android `com.clandestino.fujangofight`, 29 lutadores.
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,13 +11,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Correções da 5.10.15 (2026-12-25) — na branch `fudjango-correcoes-5.10.16`, ainda fora da main
+## Versão 5.10.18 (2026-12-25) — dez correções do diagnóstico da 5.10.15
 
 Dez defeitos do diagnóstico, a pedido do Sanka. Rostos, artes, vozes, cenários, golpes e força dos lutadores não mudaram.
-O número da versão só sobe quando for para a main. Backup: branch `backup-fudjango-5.10.15`.
+Feitas na branch `fudjango-correcoes-5.10.16`; na main junto com o Lucas Curumim (5.10.17). Backup: branch `backup-fudjango-5.10.17`.
 - Wi-Fi (`net.gd`): o jogo de quem entrou na sala não fecha mais quando a conexão cai.
 - Wi-Fi (`fight.gd`, `online.gd`): quem sai do resultado pelo voltar deixa a sala e não é puxado para a revanche; se o amigo
-  sair, o resultado avisa e a revanche desliga; o aviso de versões diferentes fica na tela. O protocolo da rede não mudou.
+  sair, o resultado avisa e a revanche desliga; o aviso de versões diferentes fica na tela. Estas correções não mudam o protocolo da rede (`Net.PROTO` segue 5).
 - Pausa: a lista de golpes rola e os três botões ficam sempre à vista.
 - Treino: o painel começa fechado ("Ver golpes"); aberto, rola, e "Boneco" e "Caixas de golpe" ficam em cima.
 - Defender com pouca vida deixa pelo menos 1 de vida (antes ficava abaixo de zero sem K.O.). Armadura dos pesados sem vida
@@ -26,7 +26,77 @@ O número da versão só sobe quando for para a main. Backup: branch `backup-fud
 - Chefão: se o tempo acabar e ele ainda tiver vidas extras, vence o round. Computador contra o chefão: 1 vitória em 12 antes e depois.
 - Chefão: continua Gato Negro (pelo negro) no Fudjango Supremo.
 - Torneio continua Torneio até a final (antes virava Arcade depois da primeira vitória).
-- Testes novos: `tools/testes/_correcoes.tscn` (153 verificações; 103 falhavam na 5.10.15) e `_wifi_queda.tscn` (dois processos).
+- Testes novos: `tools/testes/_correcoes.tscn` (103 das 153 verificações falhavam na 5.10.15) e `_wifi_queda.tscn` (dois processos).
+
+## Versão 5.10.17 (2026-12-25) — Lucas Curumim entra no jogo, com o Sanka no apoio
+
+- Lutador novo, 29 no elenco: LUCAS CURUMIM, O Menino do Violão. O Sanka confirmou que o Lucas autorizou nome, rosto e músicas
+  (as músicas são do Sanka e do Lucas). O Curumim (Cara de Rato) e os outros lutadores não mudaram.
+- Ainda sem voz: as frases das músicas aparecem escritas. Jogo em 2 celulares: os dois precisam desta versão (`Net.PROTO` 5).
+
+## Lucas Curumim, junção com a 5.10.15 (2026-12-25) — branch `fudjango-lucas-curumim`, na main desde a 5.10.17
+
+- Entraram na versão de teste as novidades da main, da 5.10.8 à 5.10.15 (Barolo, textos do modo história, boca do Porco Aranha, movimento natural, padrão 9 e equilíbrio).
+- O Lucas usa o movimento natural e o combate do padrão 9 como os outros; nenhum ajuste no código foi preciso.
+- Força do Lucas mantida em 1.12: 38 vitórias em 84 lutas automáticas (45%).
+- `_boca` mede o som em tempo real: rodar sozinho e sem `--fixed-fps`.
+
+## Lucas Curumim, Vaca Preta vira rugido (2026-12-25) — branch `fudjango-lucas-curumim`, na main desde a 5.10.17
+
+A manada saiu, a pedido do Sanka (estava apelona). Agora o Lucas enche o peito, a vaca preta aparece como um espírito
+atrás dele e solta um rugido forte: golpe de perto (uns 2,5 m), dano 87 de 1000, custo 20, só empurra; dá para defender
+ou pular. Forma e movimento `rugido`, `_vaca_espirito` em `fight.gd`, som `rugido.wav`. Saíram `vaca_2.png`,
+`mugido.wav` e `boiada.wav`. A Maré Tá Cheia e O Farol não mudaram.
+
+## Lucas Curumim, etapa 4 (2026-12-25) — branch `fudjango-lucas-curumim`, na main desde a 5.10.17
+
+SUPER FATAL, O FAROL (ULT, barra cheia): o farol sobe do mar com céu de pôr do sol, o Lucas canta as duas frases e o
+Sanka entra em tamanho normal tocando violão ao lado (é o único poder com ele; o lutador Sanka não mudou). A luz fecha
+no adversário, explode e joga ele longe. Dano de super normal (330 de 1000), só na explosão.
+- Usa o sistema de apoio (`apoio.gd`, cena "farol") e a captura "farol" em `fight.gd`. Torre do pôster do Sanka;
+  raios, facho e céu desenhados em `tools/make_fx_lucas.py`.
+- Aviso novo na tela não é mais apagado pelo sumiço do anterior (`_popup`).
+- Teste: `tools/testes/_lucas.tscn` (com PARTE=0, 1 e 2 para dividir): 215 ok, 0 falhas. Falta a voz do Lucas.
+
+## Lucas Curumim, etapa 3 (2026-12-25) — branch `fudjango-lucas-curumim`, na main desde a 5.10.17
+
+- ARTE NOVA (pôster 1000368292 do Sanka): rosto novo, violão preto e microfone. Troca a arte do violão reggae, que
+  fica no histórico. Parado, o microfone fica abaixado (`descanso`); cantando, vai à boca (`canta` em `fighter_model.gd`).
+  O braço do microfone, que o violão tapava no pôster, está inteiro em `tools/partes_lucas/` (opção `pecas` do
+  `make_rigs.py`); a ponta do violão veio do quadro do Farol do mesmo pôster.
+- SUPER 2, VACA PRETA (→ + SP, custa 35): cinco vacas pretas passam em disparada e jogam o adversário longe.
+  Dá para defender ou pular. Dano perto de 120 de 1000. Vacas do pôster, com a testa branca pintada de preto.
+  Forma e movimento `manada` em `powers.gd` e `fight.gd`; sons `mugido.wav` e `boiada.wav`.
+- Teste: `tools/testes/_lucas.tscn` (LUCAS_RESULT ok=71 falhas=0). Faltam: O Farol (com o Sanka) e a voz do Lucas.
+
+## Lucas Curumim, etapa 2 (2026-12-25) — branch `fudjango-lucas-curumim`, na main desde a 5.10.17
+
+SUPER 1, A MARÉ TÁ CHEIA (↓ + SP): o Lucas toca e canta, a onda corre pelo chão com a rede e os peixes, o adversário
+cai na rede, os peixes mordem (6 de vida cada mordida, a cada 0,36 s) e no fim a rede estoura e joga ele longe.
+- Dá para defender ou pular por cima. Dano total perto de 114 de 1000.
+- Onda e peixes recortados dos pôsteres do Sanka; rede e sons (`onda.wav`, `violao.wav`) feitos em `tools/make_fx_lucas.py`.
+- Código: forma `mare` em `powers.gd`, movimento `mare` e captura `rede` em `fight.gd`, mordidas em `fighter.gd`,
+  chaves `toca` (pose tocando) e `frase` no kit. Teste: `tools/testes/_lucas.tscn` (LUCAS_RESULT ok=37 falhas=0).
+- Faltam: Vaca Preta, O Farol (com o Sanka) e a voz do Lucas.
+
+## Lucas Curumim, etapa 1 (2026-12-25) — branch `fudjango-lucas-curumim`, na main desde a 5.10.17
+
+Lutador novo LUCAS CURUMIM, O Menino do Violão (id `lucas`), a pedido do Sanka. O elenco vai de 28 para 29.
+O Curumim (Cara de Rato) continua no jogo e nenhum outro lutador mudou. Backup: branch `backup-fudjango-5.10.7`.
+- Arte: o Lucas do pôster do Sanka (rosto sem mexer), violão de madeira verde, amarelo e vermelho.
+  Ficha em `scripts/lutadores/lucas.gd`, recorte em `tools/make_rigs.py` (fim de `ETAPA4`).
+- O violão vai com o tronco e a mão das cordas fica nele; os socos saem do outro braço.
+- Nesta etapa os poderes já têm os nomes dele, mas usam os efeitos comuns do jogo. Faltam as cenas (onda com rede e
+  peixes, manada de vacas pretas, farol com o Sanka) e a voz (sem voz por enquanto, só a frase na tela).
+- `Net.PROTO` subiu: no jogo em 2 celulares, os dois precisam da mesma versão.
+- `_historia.gd` passou a esperar 28 lutadores livres.
+
+## Versão 5.10.16 (2026-12-25) — Alexandre no apoio do Barolo
+
+- Na Macarronada Suprema o Barolo chama "Ah, Alexandre, toma!" e o Alexandre entra em miniatura do outro lado do adversário, fala
+  "Toma, campeão!", bate junto e fecha com a garrafada. Nome, 7 pancadas e dano do super iguais: a participação é só visual.
+- Contra o próprio Alexandre ele não entra. Configuração em `scripts/lutadores/barolo.gd` ("apoio", golpe `super_junto`, cena
+  `bate_junto`), desenho em `scripts/fight.gd` (`_junto_*`). `tools/testes/_apoio.tscn` testa contra todo o elenco.
 
 ## Versão 5.10.15 (2026-12-25) — padrão 9, etapas 2 a 7, e equilíbrio (na main, a pedido do Sanka)
 
@@ -43,6 +113,7 @@ Jogabilidade dos jogos de luta modernos, sem mudar lutadores, rostos, artes, voz
 - Etapa 7: regras do padrão 9 nos agentes de combate, animação, câmera e testes (`.claude/agents/`).
 - Equilíbrio: só a força ("power") de 19 lutadores, em 2 rodadas de 756 lutas automáticas (vitórias de 26-80% para 37-65%).
   Fudjango não mexido. Backups de cada etapa na pasta do projeto `fudjango-backup/`.
+
 ## Versão 5.10.14 (2026-12-25) — falas novas do Barolo, sem "Diocan"
 
 - A pedido do Sanka, o Barolo não fala mais "Diocan", nem na voz nem nos textos. Gritos de golpe sorteados: "Magari!", "Che casino!",

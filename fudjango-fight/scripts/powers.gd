@@ -54,6 +54,19 @@ static func build(shape: String, c: Color, facing: int) -> Node3D:
 		sp.flip_h = facing < 0
 		n.add_child(sp)
 		return n
+	if shape == "rugido":
+		# VACA PRETA (Lucas): o rugido é desenhado em fight.gd; aqui só a área do golpe
+		return n
+	if shape == "mare":
+		# A MARÉ TÁ CHEIA (Lucas): onda grande com a rede e os peixes pulando na frente.
+		# O nó fica a 1 m do chão; "vira" tem o lado, "p0".."p3" são os peixes (animados em fight.gd)
+		var vira := Node3D.new(); vira.name = "vira"; vira.scale.x = float(facing); n.add_child(vira)
+		var on := sprite("onda", 2.5); on.position = Vector3(-0.15, 0.22, 0.0); vira.add_child(on)
+		var rd := sprite("rede", 0.95); rd.name = "rede"; rd.position = Vector3(0.35, 0.15, 0.06); vira.add_child(rd)
+		for k in 4:
+			var px := sprite("peixe_%d" % (1 + k % 2), 0.2 + 0.03 * (k % 3)); px.name = "p%d" % k
+			vira.add_child(px)
+		return n
 	var m := _mat(c)
 	var fz := float(facing)
 	match shape:

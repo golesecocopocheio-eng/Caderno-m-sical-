@@ -5,9 +5,9 @@ class_name Elenco
 ## coloque a arte em assets/sprites/<id>.png, gere o esqueleto (tools/make_rigs.py <id>)
 ## e acrescente o id nas listas abaixo.
 
-const ROSTER := ["fujango", "curumim", "ze", "gaston", "leo", "barolo", "ratoneon", "jaguar", "pantera", "fabio", "kelvin", "nikoloco", "milly", "javali", "evilasio", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "tatubala", "jurema", "roqueiro", "mathias", "alexandre", "sanka"]
+const ROSTER := ["fujango", "curumim", "ze", "gaston", "leo", "barolo", "ratoneon", "jaguar", "pantera", "fabio", "kelvin", "nikoloco", "milly", "javali", "evilasio", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "tatubala", "jurema", "roqueiro", "mathias", "alexandre", "sanka", "lucas"]
 ## adversários da CPU (todos menos o Fudjango, que é o herói da história)
-const OPPONENTS := ["curumim", "ze", "gaston", "leo", "barolo", "ratoneon", "jaguar", "pantera", "fabio", "kelvin", "nikoloco", "milly", "javali", "evilasio", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "tatubala", "jurema", "roqueiro", "mathias", "alexandre", "sanka"]
+const OPPONENTS := ["curumim", "ze", "gaston", "leo", "barolo", "ratoneon", "jaguar", "pantera", "fabio", "kelvin", "nikoloco", "milly", "javali", "evilasio", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "tatubala", "jurema", "roqueiro", "mathias", "alexandre", "sanka", "lucas"]
 
 const ARQ := {
 	"fujango": preload("res://scripts/lutadores/fujango.gd"),
@@ -38,6 +38,7 @@ const ARQ := {
 	"mathias": preload("res://scripts/lutadores/mathias.gd"),
 	"alexandre": preload("res://scripts/lutadores/alexandre.gd"),
 	"sanka": preload("res://scripts/lutadores/sanka.gd"),
+	"lucas": preload("res://scripts/lutadores/lucas.gd"),
 }
 
 const POSTURA_PADRAO := {"stance": 0.05, "lean": 4.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "flex", "d": "slump"}

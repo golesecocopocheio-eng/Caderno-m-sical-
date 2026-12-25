@@ -617,7 +617,7 @@ const BORDOES := {
 	"mathias": "Vamos fazer muitas coisas lá, mano!", "onca": "A rainha chegou!",
 	"pantera": "Linda e perigosa!", "puma": "A caçada começou!", "raposa": "Esperta demais pra você!",
 	"ratoneon": "Liga o neon!", "roqueiro": "Rock and roll, bebê!", "tatubala": "Rolando pra cima de você!",
-	"evilasio": "Chegou o Rei da Resenha!", "sanka": "Boas vibrações, irmão!", "touro": "Olé! Vem, toureiro!", "ze": "Bora trabalhar!",
+	"evilasio": "Chegou o Rei da Resenha!", "sanka": "Boas vibrações, irmão!", "lucas": "A maré tá cheia!", "touro": "Olé! Vem, toureiro!", "ze": "Bora trabalhar!",
 }
 
 
@@ -952,6 +952,16 @@ func _on_special(f: Fighter, kind: String) -> void:
 		Net.send_event(["special", _fi(f), kind])
 	var nm: String = String(f.cur_atk.get("name", "")) if f.cur_atk.has("name") else ClanSuperPowerSystem.special_name(f.char_id, kind, f.transformed)
 	_popup(nm.to_upper(), f.data.color.lightened(0.3))
+	var sg: Dictionary = f.kit.get("sig", {}) if not f.kit.is_empty() else {}
+	if not f.kit.is_empty() and f.kit.get("spc", {}).has(kind):
+		sg = f.kit.spc[kind].duplicate(); sg["kind"] = kind
+	if sg.has("frase") and kind == String(sg.get("kind", "")):
+		# Lucas Curumim: toca o violão e canta a frase do poder
+		_popup(String(sg.frase), f.data.color.lightened(0.45))
+		Sfx.play("violao", 1.0, 1.0)
+		if sg.get("ruge", false): _vaca_espirito(f)
+		for k in 3:
+			_power_burst(Vector3(f.pos.x + f.facing * (0.2 + 0.25 * k), f.pos.y + 1.3 + 0.25 * k, 0.4), [Color(0.3, 0.85, 0.35), Color(1.0, 0.85, 0.2), Color(0.95, 0.25, 0.2)][k], "note", 0.9, f.facing)
 	if kind != "super" and not sim_mode:
 		slow = 0.4; slow_t = 0.32          # câmera lenta no início do especial
 		_screen_flash(0.18)
@@ -1300,13 +1310,20 @@ func _screen_flash(a: float) -> void:
 	tw.tween_property(flash_rect, "color:a", 0.0, 0.18)
 
 
-func _popup(text: String, col: Color) -> void:
+var _popup_tw: Tween
+
+
+func _popup(text: String, col: Color, dura := 0.8) -> void:
+	# um aviso novo não pode ser apagado pelo sumiço do anterior
+	if _popup_tw and _popup_tw.is_valid(): _popup_tw.kill()
 	special_label.text = text
+	# frase cantada comprida: letra menor para caber numa linha só, sem cobrir os lutadores
+	special_label.add_theme_font_size_override("font_size", 52 if text.length() <= 34 else maxi(34, int(52.0 * 34.0 / text.length())))
 	special_label.add_theme_color_override("font_color", col)
 	special_label.modulate.a = 1.0
-	var tw := create_tween()
-	tw.tween_interval(0.8)
-	tw.tween_property(special_label, "modulate:a", 0.0, 0.4)
+	_popup_tw = create_tween()
+	_popup_tw.tween_interval(dura)
+	_popup_tw.tween_property(special_label, "modulate:a", 0.0, 0.4)
 
 
 func _spark(p: Vector3, col: Color, size: float) -> void:
@@ -1430,6 +1447,8 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 		"trap": y = 0.08; spd = 0.0
 		"vortex": y = 1.0; spd = 6.0
 		"capzone": y = 0.9; spd = 0.0
+		"mare": y = 1.0; spd = 6.4
+		"rugido": y = 1.15; spd = 5.5
 	var a2 := atk.duplicate()
 	if n > 1: a2.dmg = float(atk.dmg) * 0.45
 	if pw.get("hypno", false):
@@ -1444,6 +1463,21 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 		node.scale = Vector3(2.2, 0.35, 1.4) * psize
 	if motion == "vortex":
 		pr.life = 2.4; pr.r = 0.5; pr["stopped"] = false
+	if motion == "mare":
+		pr.life = 1.5; pr.r = 0.55; pr["lado"] = f.facing
+		Sfx.play("onda", 1.0, 1.0); shake = maxf(shake, 0.2)
+	if motion == "rugido":
+		# alcance curto: uns 2,5 m na frente do Lucas
+		pr.life = 0.32; pr.r = 0.55; pr.x = f.pos.x + f.facing * 0.7
+		Sfx.play("rugido", 1.0, 1.25); shake = maxf(shake, 0.22)
+		# a onda desenhada corre sozinha até o fim, mesmo depois de acertar
+		var ru := Powers.sprite("rugido", 1.9); add_child(ru); ru.flip_h = f.facing < 0
+		var rx: float = f.pos.x; var rf := float(f.facing)
+		var tr := create_tween()
+		tr.tween_method(func(u: float):
+			ru.position = Vector3(rx + rf * (0.75 + 1.5 * u), 1.25, 0.35)
+			ru.scale = Vector3.ONE * (0.55 + 0.75 * u); ru.modulate.a = clampf((1.0 - u) / 0.4, 0.0, 1.0), 0.0, 1.0, 0.5)
+		tr.tween_callback(ru.queue_free)
 	if motion == "capzone":
 		# a garrafa aparece na frente, onde o adversário está (até 2,6 m)
 		var tg: Fighter = p2 if f == p1 else p1
@@ -1483,10 +1517,14 @@ func _update_projectiles(dt: float) -> void:
 				pr.life = 0; _spark(Vector3(pr.x, 0.2, 0.3), pr.col, 1.0)
 		var wob: float = sin(pr.life * 6.0) * 0.45 if pr.get("wobble", false) else sin(pr.life * 15.0) * 0.05
 		if mo == "wave": wob = sin(pr.t * 9.0) * 0.38
-		if mo in ["ground", "beam"]: wob = 0.0
+		if mo in ["ground", "beam", "mare", "rugido"]: wob = 0.0
 		pr.node.position = Vector3(pr.x, pr.y + wob, 0.2)
 		var shp := String(pr.get("shape", ""))
-		if shp.begins_with("img:"):
+		if shp == "mare":
+			_mare_anima(pr, dt)
+		elif shp == "rugido":
+			pass   # a onda é desenhada em _spawn_power
+		elif shp.begins_with("img:"):
 			if mo != "capzone":
 				pr.node.rotation.z += dt * (9.0 if shp != "img:pizza" else 4.0) * -pr.dir
 		else:
@@ -1509,6 +1547,8 @@ func _update_projectiles(dt: float) -> void:
 			hit_now = absf(pr.x - target.pos.x) < 0.45 + float(pr.get("r", 0.22)) * 0.5 and py - float(pr.get("r", 0.22)) < target.pos.y + top and py + 0.3 > target.pos.y and absf(target.dodge_z) < 0.4
 		if net_guest:
 			hit_now = false   # quem decide o acerto é o celular de quem criou a sala
+		if hit_now and mo in ["mare", "rugido"] and target.pos.y > (1.0 if mo == "mare" else 0.45):
+			hit_now = false   # pulando alto, passa por cima da onda
 		if hit_now and mo == "trap" and target.pos.y > 0.3:
 			hit_now = false   # pulando por cima da armadilha
 		if hit_now:
@@ -1522,7 +1562,7 @@ func _update_projectiles(dt: float) -> void:
 				_on_struck(pr.owner, target, res, pr.atk, Vector3(pr.x, pr.y, 0.3))
 				pr.life = 0
 		for other in projectiles:
-			if mo in ["trap", "capzone"] or other.get("motion", "") in ["trap", "capzone"]: continue
+			if mo in ["trap", "capzone", "rugido"] or other.get("motion", "") in ["trap", "capzone", "rugido"]: continue
 			if other != pr and other.owner != pr.owner and absf(other.x - pr.x) < 0.5:
 				pr.life = 0; other.life = 0
 				_spark(Vector3(pr.x, pr.y, 0.3), Color.WHITE, 1.2)
@@ -1572,6 +1612,9 @@ func _update_effects(dt: float) -> void:
 			Sfx.music(arena_music)
 	# escurece a tela na Fúria
 	var cine := p1.cinematic or p2.cinematic or (p1.state == "super" and p1.super_step == 0) or (p2.state == "super" and p2.super_step == 0)
+	# no Farol do Lucas o céu de pôr do sol faz esse papel (a tela escura apagaria a luz)
+	for q in caps:
+		if caps[q].kind == "farol": cine = false
 	darken.color.a = lerpf(darken.color.a, 0.55 if cine else 0.0, 1.0 - exp(-8.0 * dt))
 
 
@@ -1602,6 +1645,14 @@ func _update_camera(dt: float) -> void:
 		target_pos = head + Vector3(0.35 * pf.facing * -1.0 + drift * pf.facing, 0.05, 1.7 - drift)
 		target_look = head + Vector3(0, -0.05, 0)
 		speed = 5.5 if phase_t > 0.2 else 40.0
+	elif sf and sf.super_step == Fighter.SUPER_APOIO and caps.has(sf.opponent) and caps[sf.opponent].kind == "farol":
+		# O Farol: plano aberto com os dois músicos, o farol atrás e o adversário; fecha um pouco no golpe final
+		var tf: float = caps[sf.opponent].t
+		var xm := (float(caps[sf.opponent].get("ap_x", sf.pos.x)) + sf.opponent.pos.x) * 0.5
+		var perto := clampf((tf - 4.4) / 0.6, 0.0, 1.0)
+		target_pos = Vector3(xm + sf.facing * (0.5 - 0.16 * tf), 1.45, 6.3 - 0.12 * tf - 0.5 * perto)
+		target_look = Vector3(xm, 1.75, 0)
+		speed = 3.5
 	elif sf and sf.super_step == Fighter.SUPER_APOIO:
 		# Super com parceiro de apoio: a câmera chega perto do disco e do parceiro e gira devagar
 		var ce := Vector3(lerpf(sf.pos.x, sf.opponent.pos.x, 0.7), 1.1, 0)
@@ -2226,6 +2277,10 @@ const CAP_INFO := {
 	"vinil": {"img": "vinil", "h": 2.3, "txt": "DENTRO DO VINIL!", "col": Color(0.85, 0.3, 1.0)},
 	# Super Disco da Destruição (Sanka): o adversário vira o disco e o parceiro de apoio faz o remix
 	"remix": {"img": "vinil", "h": 2.3, "txt": "VIROU DISCO!", "col": Color(0.85, 0.3, 1.0)},
+	# A Maré Tá Cheia (Lucas Curumim): preso na rede com os peixes mordendo
+	"rede": {"img": "rede", "h": 2.25, "txt": "CAIU NA REDE!", "col": Color(0.45, 0.8, 1.0)},
+	# O Farol (Lucas Curumim com o Sanka): preso na energia da música enquanto o farol acende
+	"farol": {"img": "farol", "h": 4.6, "txt": "O FAROL!", "col": Color(1.0, 0.82, 0.3)},
 	"gelo": {"img": "gelo", "h": 2.2, "txt": "CONGELADO!", "col": Color(0.6, 0.9, 1.0)},
 	"alma": {"img": "", "h": 0.0, "txt": "DESENHOU A ALMA!", "col": Color(0.85, 0.95, 1.0)},
 }
@@ -2274,6 +2329,17 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 			caps[f]["luz"] = luz
 			if f.cap_by == p1:
 				stats.specials_hit += 1
+		"rede":
+			spr.position = Vector3(0, float(info.h) * 0.5, 0.4)
+			var ps := []
+			for k in 6:
+				var px := Powers.sprite("peixe_%d" % (1 + k % 2), 0.22 + 0.04 * (k % 3))
+				root.add_child(px); ps.append(px)
+			caps[f]["peixes"] = ps
+			_power_burst(mid, Color(0.5, 0.85, 1.0), "splash", 2.0, f.facing)
+			Sfx.play("onda", 1.25, 0.8)
+		"farol":
+			_farol_monta(f, caps[f])
 		"gelo":
 			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
 			spr.modulate.a = 0.85
@@ -2335,6 +2401,25 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 			shake = maxf(shake, 0.45)
 			if not sim_mode:
 				cam_punch = 0.4; slow = 0.45; slow_t = 0.35
+		"rede":
+			# a rede estoura: água e peixes para todo lado e o adversário sai voando
+			_power_burst(mid, Color(0.45, 0.8, 1.0), "splash", 2.6, f.facing)
+			_power_burst(mid, Color(0.9, 0.97, 1.0), "splash", 1.8, f.facing)
+			_power_burst(mid, Color(0.35, 0.75, 1.0), "ring", 2.4, f.facing)
+			Sfx.play("onda", 1.4, 0.9); Sfx.play("punch", 0.8, 0.9)
+			shake = maxf(shake, 0.35)
+			for k in 5:
+				var px := Powers.sprite("peixe_%d" % (1 + k % 2), 0.26); add_child(px)
+				px.position = mid + Vector3(0, 0, 0.2); px.flip_h = k % 2 == 0
+				var alvo := Vector3(mid.x + (k - 2) * 0.75, 0.12, 0.5)
+				var tw := create_tween()
+				tw.tween_method(func(u: float):
+					px.position = mid.lerp(alvo, u) + Vector3(0, sin(u * PI) * (0.6 + 0.35 * float((k * 2) % 5)), 0.2)
+					px.rotation.z = k * 1.3 + u * (4.0 + k * 1.1) * (1.0 if k % 2 == 0 else -1.0), 0.0, 1.0, 0.6 + 0.08 * float((k * 3) % 5))
+				tw.tween_property(px, "modulate:a", 0.0, 0.25)
+				tw.tween_callback(px.queue_free)
+		"farol":
+			_farol_fim(f, mid)
 		"alma":
 			# a alma desenhada volta para o corpo
 			_power_burst(mid, Color(0.85, 0.95, 1.0), "ring", 2.0, f.facing)
@@ -2346,6 +2431,239 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 			Sfx.play("bottle", 1.6, 1.0)
 	shake = maxf(shake, 0.2)
 	_cap_fx_clear(f)
+
+
+## O FAROL (Lucas Curumim): o farol sobe do mar atrás dos músicos, o Sanka entra em tamanho normal ao lado do
+## Lucas e toca; a cada batida saem ondas de energia musical; os fachos giram e no fim fecham no adversário.
+## Tempos (s): 0,5 entra o Sanka; 1,1 primeira frase; 3,0 segunda frase; 4,5 o facho fecha; 5,6 explosão.
+const FAROL_FACHO := 4.5
+const FAROL_Z := -2.2
+
+
+func _farol_monta(f: Fighter, c: Dictionary) -> void:
+	var quem: Fighter = f.cap_by
+	var lado: int = quem.facing if is_instance_valid(quem) else -f.facing
+	c["lado"] = lado
+	# o farol fica entre o Lucas e o adversário, atrás (posições relativas ao adversário)
+	c["fx"] = -lado * 0.85
+	c.spr.position = Vector3(c.fx, -3.0, FAROL_Z)
+	var ceu := Powers.sprite("farol_ceu", 9.0); ceu.modulate.a = 0.0
+	ceu.position = Vector3(c.fx, 4.2, FAROL_Z - 0.6); c.node.add_child(ceu); c["ceu"] = ceu
+	if is_instance_valid(quem) and quem.model: quem.model.show_fx("aura", false)
+	var raios := Powers.sprite("farol_raios", 4.2); raios.modulate.a = 0.0
+	c.node.add_child(raios); c["raios"] = raios
+	var fs := []
+	for k in 3:
+		# 0 e 1: fachos que giram; 2: o que fecha no adversário
+		var fa := Powers.sprite("farol_facho", 2.2); fa.centered = false
+		fa.offset = Vector2(0, -fa.texture.get_height() * 0.5); fa.modulate.a = 0.0
+		c.node.add_child(fa); fs.append(fa)
+	c["fachos"] = fs
+	var mar := []
+	for k in 2:
+		var on := Powers.sprite("onda", 1.25); on.flip_h = k == 0
+		c.node.add_child(on); mar.append(on)
+	c["mar"] = mar
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(1.0, 0.85, 0.45); luz.omni_range = 9.0; luz.light_energy = 0.0
+	luz.position = Vector3(c.fx, 3.6, 0.6); c.node.add_child(luz); c["luz"] = luz
+	Sfx.play("onda", 0.8, 0.9); Sfx.play("special", 0.6, 0.8)
+	_screen_flash(0.3)
+	if f.cap_by == p1:
+		stats.specials_hit += 1
+
+
+func _farol_update(f: Fighter, c: Dictionary, dt: float) -> void:
+	var t: float = c.t
+	var lado := float(c.lado)
+	var quem: Fighter = f.cap_by
+	var h: float = CAP_INFO.farol.h
+	# ---- o farol sobe do mar, com ondas na base
+	var sobe := 1.0 - pow(1.0 - clampf(t / 0.9, 0.0, 1.0), 3.0)
+	c.spr.position = Vector3(c.fx + (sin(t * 40.0) * 0.03 if t < 0.8 else 0.0), h * 0.5 - (1.0 - sobe) * (h + 0.3) - f.pos.y, FAROL_Z)
+	for k in 2:
+		c.mar[k].position = Vector3(c.fx + (0.75 if k == 1 else -0.75) + sin(t * 2.2 + k * 2.0) * 0.1, 0.55 * sobe + 0.05 * sin(t * 4.0 + k) - f.pos.y, FAROL_Z + 0.15)
+		c.mar[k].modulate.a = clampf(t / 0.4, 0.0, 1.0)
+	if t < 0.9 and int(t * 12.0) != int((t - dt) * 12.0):
+		_power_burst(Vector3(f.pos.x + c.fx + randf_range(-0.6, 0.6), 0.2, FAROL_Z + 0.3), Color(0.6, 0.85, 1.0), "splash", 1.2, int(lado))
+		shake = maxf(shake, 0.12)
+	c.ceu.modulate.a = 0.93 * clampf(t / 0.7, 0.0, 1.0)
+	# ---- a lâmpada: raios e fachos girando
+	var lamp := Vector3(c.fx, c.spr.position.y + h * 0.365, FAROL_Z + 0.1)
+	var acende := clampf((t - 0.9) / 0.4, 0.0, 1.0)
+	var fecha := clampf((t - FAROL_FACHO) / 0.35, 0.0, 1.0)
+	var bat := fmod(t, 0.5) / 0.5
+	var kick := exp(-bat * 5.0)
+	# na hora do golpe o céu escurece e a luz do farol aparece mais
+	var esc_c := Color(1, 1, 1).lerp(Color(0.42, 0.3, 0.5), fecha)
+	c.ceu.modulate = Color(esc_c.r, esc_c.g, esc_c.b, c.ceu.modulate.a)
+	c.raios.position = lamp; c.raios.rotation.z = t * 0.5
+	c.raios.scale = Vector3.ONE * (0.75 + 0.15 * kick + 0.5 * fecha); c.raios.modulate.a = acende * (0.75 + 0.25 * kick)
+	for k in 2:
+		c.fachos[k].position = lamp + Vector3(0, 0, -0.02)
+		c.fachos[k].rotation.z = sin(t * 1.1 + 0.6) * 0.55 - 0.1 + (PI if k == 1 else 0.0)
+		c.fachos[k].modulate.a = acende * 0.5 * (1.0 - fecha)
+	# o facho final sai da lâmpada e fecha no adversário
+	var ff: Sprite3D = c.fachos[2]
+	var dir := Vector2(-lamp.x, 1.0 - lamp.y)
+	ff.position = lamp + Vector3(0, 0, 0.4)
+	ff.rotation.z = dir.angle()
+	ff.scale = Vector3(clampf(dir.length() / 5.4, 0.2, 1.2) * lerpf(0.3, 1.0, fecha), lerpf(0.25, 1.05, fecha) * (1.0 + 0.15 * sin(t * 50.0)), 1.0)
+	ff.modulate.a = fecha
+	c.luz.light_energy = acende * (1.0 + 1.6 * kick) + 5.0 * fecha
+	# ---- o adversário sobe preso na música
+	var ar := clampf((t - 0.3) / 0.6, 0.0, 1.0)
+	f.model.position = Vector3(sin(t * 50.0) * 0.03 * fecha, 0.35 * ar + 0.06 * sin(t * 3.0) + 0.25 * fecha, 0)
+	f.model.rotation.z = sin(t * 2.2) * 0.1
+	f.model.set_flash(0.1 * ar + 0.1 * kick + 0.15 * fecha, Color(1.0, 0.85, 0.4))
+	# ---- o Sanka entra tocando, ao lado do Lucas
+	var cfg := Apoio.de(quem.char_id, "super") if is_instance_valid(quem) else {}
+	if t >= 0.5 and not c.has("ap") and not cfg.is_empty():
+		var ap := Apoio.criar(String(cfg.quem), 0.01, self)
+		c["ap"] = ap; c["ap_t"] = 0.0
+		var x := quem.pos.x - lado * 1.25
+		if absf(x) > Fighter.ARENA_HALF - 0.3:
+			x = f.pos.x + lado * 1.3   # Lucas no canto: o Sanka entra do outro lado
+		c["ap_x"] = x
+		_popup("%s NO VIOLÃO!" % String(CharDB.get_char(String(cfg.quem)).get("name", "")).to_upper(), Color(1.0, 0.85, 0.4))
+		_power_burst(Vector3(x, 1.0, 0.3), Color(1.0, 0.9, 0.5), "star", 1.6, int(lado))
+		_power_burst(Vector3(x, 1.0, 0.3), Color(0.4, 0.9, 0.4), "ring", 1.8, int(lado))
+		Sfx.play("special", 1.3, 0.6)
+	if is_instance_valid(c.get("ap")):
+		var ap: Fighter = c.ap
+		c.ap_t = float(c.ap_t) + dt
+		var u := clampf(float(c.ap_t) / 0.25, 0.0, 1.0)
+		ap.scale = Vector3.ONE * maxf(float(cfg.get("escala", 1.0)) * u * (1.0 + 0.12 * sin(u * PI)), 0.01)
+		ap.model.dj = {"fase": "violao", "beat": bat, "f": t}
+		Apoio.animar(ap, float(c.ap_x), 0.05, 1 if float(c.ap_x) < f.pos.x else -1, dt)
+	# ---- as duas frases cantadas
+	if t >= 1.1 and not c.has("f1"):
+		c["f1"] = true
+		_popup("BOM SERIA ENTENDER PARA ONDE VAI O SOL...", Color(1.0, 0.92, 0.6), 1.4)
+	if t >= 3.0 and not c.has("f2"):
+		c["f2"] = true
+		_popup("DEPOIS DE QUE É MEU FAROL!", Color(1.0, 0.85, 0.35), 1.2)
+	if t >= FAROL_FACHO and not c.has("f3"):
+		c["f3"] = true
+		_screen_flash(0.35); shake = maxf(shake, 0.3)
+		Sfx.play("charge" if Sfx.streams.has("charge") else "special", 0.8, 1.0); Sfx.play("thunder", 1.6, 0.6)
+	# ---- música: violão dos dois, batida e ondas de energia até o adversário
+	var nv := int((t - 0.5) / 1.5) if t >= 0.5 else -1
+	if nv > int(c.get("nv", -1)) and t < FAROL_FACHO:
+		c["nv"] = nv
+		Sfx.play("violao", [1.0, 0.891, 1.0][nv % 3], 1.1)
+	var nb := int(t / 0.5)
+	if nb > int(c.get("beats", 0)):
+		c["beats"] = nb
+		if nb % 2 == 0: Sfx.play("beat", 0.9, 0.6)
+		var cores := [Color(0.3, 0.85, 0.35), Color(1.0, 0.85, 0.2), Color(0.95, 0.25, 0.2)]
+		for q in [quem, c.get("ap")]:
+			if is_instance_valid(q):
+				var px: float = q.pos.x
+				_power_burst(Vector3(px, 1.9, 0.3), cores[nb % 3], "note", 1.0, int(lado))
+				_power_burst(Vector3(px, 0.06, 0.1), cores[(nb + 1) % 3], "ring", 1.6, int(lado))
+		_power_burst(Vector3(f.pos.x, 1.3, 0.2), cores[(nb + 2) % 3], "ring", 1.5 + 0.12 * nb, int(lado))
+		if nb % 2 == 1: arena.excite(0.12)
+		shake = maxf(shake, 0.05)
+
+
+## a luz explode: clarão, ondas de energia e o adversário voa. O farol some aos poucos e o Sanka sai num brilho
+func _farol_fim(f: Fighter, mid: Vector3) -> void:
+	var c: Dictionary = caps.get(f, {})
+	_popup("O FAROL!", Color(1.0, 0.9, 0.45))
+	_screen_flash(0.8)
+	_power_burst(mid, Color(1.0, 0.9, 0.5), "star", 2.8, f.facing)
+	_power_burst(mid, Color(1.0, 0.8, 0.3), "fire", 2.8, f.facing)
+	_power_burst(mid, Color(0.4, 0.9, 0.4), "note", 2.4, f.facing)
+	_power_burst(Vector3(mid.x, 0.06, 0.1), Color(1.0, 0.9, 0.5), "ring", 4.4, f.facing)
+	for k in 3:
+		var cor: Color = [Color(0.3, 0.85, 0.35), Color(1.0, 0.85, 0.2), Color(0.95, 0.25, 0.2)][k]
+		get_tree().create_timer(k * 0.09).timeout.connect(func(): _power_burst(mid, cor, "ring", 2.6 + k * 1.1, 1))
+	Sfx.play("thunder", 0.9, 1.0); Sfx.play("violao", 1.0, 1.2); Sfx.play("special", 0.7, 0.8)
+	shake = maxf(shake, 0.65)
+	if not sim_mode:
+		cam_punch = 0.4; slow = 0.4; slow_t = 0.4
+	if c.is_empty():
+		return
+	var ap = c.get("ap")
+	if is_instance_valid(ap):
+		_power_burst(Vector3(ap.position.x, 1.0, 0.3), Color(1.0, 0.9, 0.5), "star", 1.8, f.facing)
+	# o farol e os raios ficam mais um instante e somem
+	for s in [c.spr, c.get("raios"), c.get("ceu")] + c.get("mar", []):
+		if is_instance_valid(s):
+			s.reparent(self)
+			var tw := create_tween()
+			tw.tween_property(s, "modulate:a", 0.0, 0.7)
+			tw.tween_callback(s.queue_free)
+
+
+## A MARÉ TÁ CHEIA: a onda cresce, corre pelo chão e os peixes pulam na frente dela
+func _mare_anima(pr: Dictionary, dt: float) -> void:
+	var vira: Node3D = pr.node.get_node("vira")
+	var t: float = pr.t
+	var nasce := clampf(t / 0.22, 0.0, 1.0)
+	var some := clampf(float(pr.life) / 0.25, 0.0, 1.0)
+	var alt := (0.25 + 0.75 * nasce) * (0.3 + 0.7 * some) * (1.0 + 0.03 * sin(t * 16.0))
+	# devolvida pela defesa, a onda vira para o outro lado
+	vira.scale = Vector3(signf(pr.dir) * (1.0 + 0.03 * sin(t * 13.0)), alt, 1.0)
+	vira.position.y = alt - 1.0   # sempre encostada no chão
+	vira.get_node("rede").rotation.z = sin(t * 11.0) * 0.18
+	for k in 4:
+		var px: Sprite3D = vira.get_node("p%d" % k)
+		var u := fmod(t * 1.9 + k * 0.27, 1.0)
+		px.position = Vector3(-0.35 + u * 1.35 + k * 0.06, -0.5 + sin(u * PI) * (0.75 + 0.22 * (k % 3)), 0.1 + k * 0.01)
+		px.rotation.z = lerpf(1.0, -1.1, u)
+	if int(t * 14.0) != int((t - dt) * 14.0):
+		_spark(Vector3(pr.x - pr.dir * 0.5, 0.15, 0.3), Color(0.8, 0.93, 1.0), 0.7)
+
+
+## VACA PRETA: a vaca preta aparece como um espírito atrás do Lucas, cresce e ruge junto com ele (só visual)
+func _vaca_espirito(f: Fighter) -> void:
+	var vc := Powers.sprite("vaca_1", 2.7); add_child(vc)
+	vc.position = Vector3(f.pos.x - f.facing * 0.25, f.pos.y + 1.45, -0.4)
+	vc.modulate = Color(1, 1, 1, 0)
+	_power_burst(Vector3(f.pos.x, f.pos.y + 0.1, 0.1), Color(1.0, 0.75, 0.25), "ring", 1.6, f.facing)
+	_power_burst(Vector3(f.pos.x, f.pos.y + 0.8, 0.2), Color(1.0, 0.7, 0.2), "fire", 1.2, f.facing)
+	f.model.set_flash(0.35, Color(1.0, 0.8, 0.35))
+	var y0 := vc.position.y
+	var tw := create_tween()
+	tw.tween_method(func(u: float):
+		# 0 a 0,42 s: surge; depois ruge (treme e cresce) e some
+		var t := u * 1.25
+		var ruge := clampf((t - 0.42) / 0.08, 0.0, 1.0)
+		vc.modulate.a = 0.85 * clampf(t / 0.3, 0.0, 1.0) * clampf((1.25 - t) / 0.4, 0.0, 1.0)
+		vc.scale = Vector3.ONE * (0.8 + 0.2 * clampf(t / 0.35, 0.0, 1.0) + 0.1 * ruge)
+		vc.position.y = y0 + sin(t * 70.0) * 0.025 * ruge, 0.0, 1.0, 1.25)
+	tw.tween_callback(vc.queue_free)
+
+
+## A MARÉ TÁ CHEIA: a rede balança e os peixes rodeiam e dão o bote no ritmo das mordidas
+func _rede_update(f: Fighter, c: Dictionary, dt: float) -> void:
+	var t: float = c.t
+	var h: float = CAP_INFO.rede.h
+	var bote := exp(-fmod(t, Fighter.MORDIDA_T) / Fighter.MORDIDA_T * 5.0)
+	var cai := 1.0 - pow(1.0 - clampf(t / 0.18, 0.0, 1.0), 2.0)   # a rede cai por cima
+	c.spr.position.y = h * 0.5 + (1.0 - cai) * 1.3
+	c.spr.rotation.z = sin(t * 9.0) * 0.07
+	c.spr.scale = Vector3(1.0 + 0.05 * bote, 1.0 - 0.04 * bote, 1.0)
+	var n := int(t / Fighter.MORDIDA_T)
+	for k in c.peixes.size():
+		var px: Sprite3D = c.peixes[k]
+		var a: float = t * 3.4 + k * TAU / 6.0
+		var r := 0.62
+		if k % 3 == n % 3:
+			r = lerpf(0.62, 0.2, bote)   # esse dá a mordida
+		px.position = Vector3(cos(a) * r, 0.35 + (k + 0.5) / 6.0 * (h - 0.8) + sin(a * 1.7) * 0.1, 0.34 + sin(a) * 0.03)
+		px.flip_h = px.position.x > 0.0
+		px.rotation.z = sin(t * 17.0 + k) * 0.28
+	if n != int(c.get("n", 0)):
+		c["n"] = n
+		_spark(Vector3(f.pos.x + randf_range(-0.25, 0.25), f.pos.y + randf_range(0.6, 1.5), 0.6), Color(1, 0.95, 0.9), 0.8)
+		f.model.set_flash(0.5, Color(1.0, 0.55, 0.5))
+		Sfx.play("kick", 1.7, 0.6)
+		shake = maxf(shake, 0.09)
+	else:
+		f.model.set_flash(0.5 * bote, Color(1.0, 0.55, 0.5))
 
 
 ## SUPER DISCO DA DESTRUIÇÃO: o adversário é o disco; o parceiro de apoio (Milly miniatura) entra,
@@ -2662,6 +2980,10 @@ func _update_status_fx(dt: float) -> void:
 							f.cap_by.model.set_flash(0.25, Color(0.9, 0.5, 1.0))
 				"remix":
 					_remix_update(f, c, dt)
+				"rede":
+					_rede_update(f, c, dt)
+				"farol":
+					_farol_update(f, c, dt)
 				"gelo":
 					f.model.set_flash(0.55, Color(0.6, 0.85, 1.0))
 				"alma":

@@ -57,7 +57,7 @@ func _dados() -> void:
 	check(String(StoryDB.WORLDS[35].boss) == CharDB.CHEFAO and not StoryDB.em_breve(35), "chefão final do Torneio é o Fudjango")
 	for i in 35:
 		check(String(StoryDB.WORLDS[i].boss) != CharDB.CHEFAO, "Fudjango só aparece no fim (capítulo %d)" % i)
-	check(not (CharDB.CHEFAO in CharDB.ESCOLHA) and CharDB.ESCOLHA.size() == 27, "27 lutadores livres, Fudjango fora da escolha")
+	check(not (CharDB.CHEFAO in CharDB.ESCOLHA) and CharDB.ESCOLHA.size() == 28, "28 lutadores livres, Fudjango fora da escolha")
 	check(StoryDB.WORLDS[34].name.begins_with("SEMIFINAL"), "luta 9 do Torneio é a semifinal")
 	var bonus := []
 	for i in StoryDB.WORLDS.size():
@@ -127,7 +127,7 @@ func _escolha_arcade() -> void:
 	var s = main.current
 	check(s != null and s.pick, "tela de escolha do arcade abre")
 	if s == null: return
-	check(not s.me_btns.has("fujango") and s.me_btns.size() == 27, "Fudjango fora da tela de escolha")
+	check(not s.me_btns.has("fujango") and s.me_btns.size() == 28, "Fudjango fora da tela de escolha")
 	s.me = "kelvin"; s._go()
 	await espera(1.2)
 	var c := Game.match_cfg

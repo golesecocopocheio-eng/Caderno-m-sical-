@@ -15,13 +15,13 @@ var fails := 0
 
 
 func _ready() -> void:
-	# só o Sanka tem parceiro, e é a Milly no super
+	# o Sanka tem a Milly no super; o Lucas Curumim tem o Sanka no Farol (testado em _lucas.gd)
 	var com_apoio := []
 	for id in Elenco.ROSTER:
 		for g in ["super", "special", "projectile", "spin", "sweep", "dash"]:
 			if not Apoio.de(id, g).is_empty():
 				com_apoio.append("%s/%s" % [id, g])
-	_check(com_apoio == ["sanka/super"], "só o Sanka tem apoio no lugar do super (%s)" % str(com_apoio))
+	_check(com_apoio == ["sanka/super", "lucas/super"], "só o Sanka e o Lucas têm apoio, no super (%s)" % str(com_apoio))
 	var juntos_ids := []
 	for id in Elenco.ROSTER:
 		if not Apoio.de(id, "super_junto").is_empty(): juntos_ids.append(id)

@@ -578,6 +578,26 @@ ETAPA4 = {
             "fua": [(71.6, 32), (74.6, 32.6), (74.6, 36), (76.2, 38.6), (80.2, 40.9), (74, 39.9), (68.6, 38), (70, 35.5), (72, 34)],
             "ffa": [(69, 20), (72, 18.6), (75, 18), (78.4, 19.8), (81.6, 24), (84, 26), (84.7, 30), (84, 33), (84, 36), (82.4, 39.4), (80, 41.3), (75.8, 38.9), (73.8, 35.5), (74.8, 32.5), (74.6, 26.8), (72.8, 26), (69.8, 25.2), (67.2, 23), (68, 21.4)]},
         "fundo": [{"poly": [(26, 30), (42, 30.6), (43, 36), (38, 41), (31, 43)], "cor": (124, 56, 12), "cor2": (62, 24, 6)}]},
+    # LUCAS CURUMIM (arte nova de 25/12/2026, violão preto e microfone): o violão inteiro e a mão das cordas
+    # vão com o tronco, como no Sanka; o braço do microfone é livre (abaixado parado, na boca quando canta)
+    "lucas": {"neck": 0.178, "shoulder": 0.22, "hip": 0.525, "corpo_fixo": True, "sem_sec": True,
+        "joints": {"fsh": (0.70, 0.225), "fel": (0.762, 0.345), "fhand": (0.72, 0.165),
+                   "bsh": (0.34, 0.205), "bel": (0.14, 0.31), "bhand": (0.37, 0.40),
+                   "fhip": (0.565, 0.592), "fknee": (0.55, 0.76), "fankle": (0.53, 0.925),
+                   "bhip": (0.31, 0.614), "bknee": (0.24, 0.765), "bankle": (0.20, 0.925)},
+        "attach_poly": {"torso": [(11, 49), (11, 27), (20, 21.5), (30, 17), (40, 16.8), (45, 29), (55, 30.5), (60, 35.5), (63, 38.5), (63, 44.5), (53, 47.6), (45, 48.9), (40, 51), (34, 53.8), (27, 54.3), (18, 52.4)],
+                        # barra da regata: com o quadril, não com a coxa
+                        "hips": [(41, 51.2), (46, 49), (54, 47.7), (63, 44.6), (66.8, 44), (67, 53.1), (55, 52.4), (41, 51.7)],
+                        # cotovelo, embaixo do braço do violão
+                        "ffa": [(69.6, 34.2), (75, 33.1), (82, 31.5), (82.2, 33), (79.4, 36.4), (76.5, 37.4), (73, 36.8), (69.5, 35.2)]},
+        "arm_polys": {
+            "bua": [(0, 0), (0.5, 0), (0, 0.5)], "bfa": [(0, 0), (0.5, 0), (0, 0.5)],
+            "fua": [(66.8, 20.2), (69.5, 20.6), (71.8, 22.2), (73.4, 24.5), (73.8, 30.3), (70.5, 31), (67.4, 31.7), (67.2, 27), (66.8, 23.5)],
+            "ffa": [(61.2, 13.9), (62.6, 12.9), (64.8, 12.8), (66.5, 13.7), (69, 13.3), (73.5, 14.2), (77, 16.6), (82.6, 18.6), (83, 19.4), (81.2, 20.6), (77.8, 19.8), (79.2, 22.6), (80.4, 24.5), (82.4, 27.4), (82.2, 28.3), (78, 29.3), (74.1, 30.2), (74, 25), (72.3, 22.3), (71.8, 20.8), (68, 19.6), (65.4, 17.2), (65.3, 16.2), (62.6, 15.9)]},
+        # braço do microfone inteiro (o violão tapava o meio dele): peças prontas em tools/partes_lucas/
+        "pecas": {"fua": "partes_lucas/fua.png", "ffa": "partes_lucas/ffa.png"},
+        # a barba embaixo do microfone (só onde o microfone tapava; o rosto não muda)
+        "fundo_head": [{"poly": [(60.8, 12.6), (63.9, 12.2), (64.6, 13.6), (64.2, 15.6), (63.2, 17), (61, 16.6)], "passo": (5.2, 0.4), "vezes": 1}]},
 }
 ETAPA4["jurema"].update(ETAPA4.pop("jurema_rabo"))
 for _id, _e in ETAPA4.items():
@@ -1442,6 +1462,16 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             layer = arr.copy()
             soft = cv2.GaussianBlur(cv2.dilate(mk.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
             alpha = soft * arr[..., 3] / 255.0
+            if name == "head" and o.get("fundo_head"):
+                # parte da barba ou do cabelo que a mão da frente tapava no desenho
+                ch_, mh_ = pinta_fundo(arr, o["fundo_head"], W, H, 0.0)
+                ph_ = (mh_ > 0) & ~mk
+                layer[..., :3] = np.where(ph_[..., None], np.clip(ch_, 0, 255), layer[..., :3]).astype(np.uint8)
+                alpha = np.where(ph_, mh_, alpha); mk = mk | ph_
+        if name in o.get("pecas", {}):
+            # peça desenhada à parte, no mesmo tamanho do desenho do lutador
+            pc_ = np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), o["pecas"][name])).convert("RGBA"))
+            layer = pc_.copy(); alpha = pc_[..., 3] / 255.0; mk = alpha > 0.5
         # migalhas soltas (pedacinho de preenchimento ou de borda que não encosta no resto da
         # peça): saem, senão ficam "voando" do lado do lutador quando a peça se mexe
         vis_ = alpha > 0.03

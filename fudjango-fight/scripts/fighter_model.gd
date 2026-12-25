@@ -148,7 +148,7 @@ var pts := {}            # pontos do corpo desenhado, no espaço do desenho
 var flip_now := false
 
 const RIG_KEYS := ["hx", "hy", "hip", "lean", "nod", "fpunch", "fpang", "bpunch", "guard", "fhx", "fhy", "bhx", "bhy",
-	"kick", "kang", "tuck", "lift", "knee", "chest", "flat"]
+	"kick", "kang", "tuck", "lift", "knee", "chest", "flat", "canta"]
 
 
 func _load_rig(id: String) -> void:
@@ -1012,6 +1012,9 @@ func _apply_rig(f = null) -> void:
 			# braço solto parado: na defesa ele volta para a guarda do próprio desenho
 			var gd := (Hd if desc_auto.has(k) else base).lerp(gd0, 0.3)
 			tgt = tgt.lerp(gd, clampf(rp.guard, 0, 1))
+		if k == "f" and rp.canta > 0.001:
+			# cantando: o microfone vai para a boca, como no desenho (Lucas Curumim)
+			tgt = tgt.lerp(Hd, clampf(rp.canta, 0, 1))
 		if rp.flat > 0.001:
 			# deitado: braço solto ao longo do corpo (na linha do tronco do desenho, não na vertical)
 			var td := _tronco_dir()
@@ -1556,6 +1559,18 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var kind: String = f.cur_atk.get("kind", "")
 			var ph2: float = f._phase()
 			var a2 := _strike(ph2)
+			if f.cur_atk.get("toca", false):
+				# Lucas tocando e cantando: o microfone vai à boca, cabeça para trás e corpo no balanço do reggae
+				var en := clampf(f.state_t / 0.15, 0.0, 1.0)
+				var bal := sin(f.state_t * TAU / 0.5)
+				g.canta = en; g.guard = 0.0; g.nod = (-16.0 + 7.0 * bal) * en; g.lean = (-7.0 + 4.0 * bal) * en
+				g.hip = 9.0 * bal * en; g.chest = -5.0 * bal * en; g.hy = -0.05 * hs * absf(bal) * en
+				if f.cur_atk.get("ruge", false):
+					# Vaca Preta: enche o peito para trás e solta o rugido para a frente
+					var so := clampf((f.state_t - float(f.cur_atk.startup)) / 0.07, 0.0, 1.0) * clampf(1.0 - (f.state_t - float(f.cur_atk.startup) - 0.3) / 0.25, 0.0, 1.0)
+					g.lean = lerpf(-16.0 * en, 16.0, so); g.nod = lerpf(-14.0 * en, 8.0, so) + sin(f.state_t * 80.0) * 2.0 * so
+					g.hip = 0.0; g.chest = lerpf(-8.0 * en, 6.0, so); g.hy = -0.06 * hs * so
+				return g
 			var fe := forma_anim(f, kind)
 			if fe != "":
 				_forma_golpe(g, fe, ph2, a2, maxf(a2, 0.0), maxf(-a2, 0.0) / 0.45, hs)
@@ -1606,7 +1621,14 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 					g.bhy = -0.18 * hs; g.guard = 0.2
 		"super":
 			var es := _ult_estilo(f)
-			if es == "capoeira":
+			if f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super").get("cena", "")) == "farol":
+				# O Farol: canta com o microfone na boca, no balanço do reggae; no fim joga a cabeça para trás
+				var bl := sin(f.state_t * TAU / 1.0)
+				var fim := clampf((f.state_t - 4.5) / 0.3, 0.0, 1.0)
+				g.canta = clampf(f.state_t / 0.3, 0.0, 1.0); g.guard = 0.0
+				g.nod = -8.0 + 6.0 * bl - 12.0 * fim; g.lean = -4.0 + 3.0 * bl - 5.0 * fim
+				g.hip = 8.0 * bl; g.chest = -5.0 * bl; g.hy = -0.035 * hs * absf(bl)
+			elif es == "capoeira":
 				_capoeira(g, f, t, hs)
 			elif es != "tecnico":
 				_super_estilo(g, f, es, t, hs)
@@ -1751,6 +1773,12 @@ func _dj_pose(g: Dictionary, hs: float) -> void:
 	var kick := exp(-float(dj.get("beat", 0.0)) * 6.0)   # pancada no começo de cada tempo
 	var vel := clampf(float(dj.get("vel", 0.0)), 0.0, 1.0)
 	g.guard = 0.0
+	if String(dj.get("fase", "")) == "violao":
+		# parceiro tocando violão (O Farol): as mãos ficam no violão do desenho, o corpo vai no balanço
+		var b := sin(float(dj.get("f", 0.0)) * TAU / 1.0 + 0.5)
+		g.nod = 5.0 * b + 7.0 * kick; g.lean = -2.0 + 3.5 * b; g.hip = 8.0 * b; g.chest = -5.0 * b
+		g.hy = -0.03 * hs * kick
+		return
 	if String(dj.get("fase", "remix")) == "final":
 		# golpe final de DJ: a mão da frente sobe apontando para o alto, a outra segura o fone,
 		# o corpo joga para trás e o quadril trava na pose

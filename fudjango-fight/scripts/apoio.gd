@@ -11,7 +11,8 @@ extends RefCounted
 ##     golpe  = golpe que chama o parceiro ("super" = o parceiro faz a cena no lugar do super; "super_junto" = entra no meio do super)
 ##     cena   = qual participação (CENAS abaixo)
 ##     escala = tamanho da miniatura (1.0 = tamanho normal)
-## Hoje têm apoio: Sanka (Milly) e Barolo (Alexandre). Os outros lutadores não têm.
+## Hoje têm apoio: Sanka (Milly, no Super Disco), Lucas Curumim (Sanka, no Farol) e Barolo (Alexandre, bate junto).
+## Os outros lutadores não têm.
 
 ## cenas de participação que o jogo sabe fazer
 const CENAS := {
@@ -22,6 +23,10 @@ const CENAS := {
 	# BATE JUNTO: o super do lutador continua o mesmo; o parceiro entra do outro lado do adversário, bate
 	# junto e fecha com a garrafada (visual, em fight.gd: _junto_*). Usa "golpe": "super_junto".
 	"bate_junto": {},
+	# O FAROL (Lucas Curumim): o farol sobe atrás dos dois, o parceiro entra em tamanho normal ao lado do Lucas
+	# e toca violão enquanto ele canta; no fim a luz do farol fecha no adversário e explode.
+	# A luta desenha tudo em fight.gd (captura "farol"). dist = distância entre o Lucas e o adversário
+	"farol": {"cap": "farol", "dur": 5.6, "dist": 1.75},
 }
 
 

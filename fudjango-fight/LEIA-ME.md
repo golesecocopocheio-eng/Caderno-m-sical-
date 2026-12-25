@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.18 (código 91), pacote Android `com.clandestino.fujangofight`, 29 lutadores.
+Versão oficial: 5.10.21 (código 94), pacote Android `com.clandestino.fujangofight`, 29 lutadores.
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,14 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.21 (2026-12-25) — o Sanka canta
+
+- Gravação do Sanka cantando a música dele (ruído reduzido e volume igualado, sem mudar tom nem timbre): um trecho curto no
+  Super Disco da Destruição, logo depois da fala (`sanka_canto.ogg`), e o refrão inteiro no sorteio da vitória da luta
+  (`sanka_vitoria_5.ogg`, cerca de 1 em 4). No fim de round comum não toca; sair da luta para o canto.
+- Quando o refrão toca, o jingle de vitória não toca por cima. Falas aprovadas, rosto, arte, golpes e os outros lutadores não mudaram.
+- Teste novo: `tools/testes/_canto.tscn`. Backup: branch `backup-fudjango-5.10.20`.
 
 ## Versão 5.10.20 (2026-12-25) — Lucas Curumim, O Menino da Bahia
 

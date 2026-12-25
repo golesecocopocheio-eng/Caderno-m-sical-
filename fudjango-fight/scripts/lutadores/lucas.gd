@@ -1,0 +1,68 @@
+extends RefCounted
+## LUCAS CURUMIM — O Menino do Violão
+## Arte: o Lucas do pôster que o Sanka mandou e aprovou (25/12/2026): em pé, dreads, barba, regata branca,
+## bermuda jeans estampada, chinelo e violão de madeira com verde, amarelo e vermelho. O rosto não foi mexido.
+## Lutador novo e independente: não é o CURUMIM (Cara de Rato), que continua no jogo, nem o Sanka.
+## Etapa 1: corpo, retrato e golpes. As cenas dos três poderes (onda com rede e peixes, manada de vacas pretas,
+## farol com o Sanka) e a voz entram nas próximas etapas; por enquanto os poderes usam os efeitos comuns do jogo.
+
+const INFO := {
+	"name": "LUCAS CURUMIM",
+	"title": "O Menino do Violão",
+	"height": 1.8,
+	"face": 1,
+	"bio": "Lucas Curumim, o Menino do Violão: dreads, barba, chinelo no pé e o violão reggae na mão. Canta, encanta e faz a maré virar luta. Música, pesca e resistência!",
+	"style": "Luta solta, no balanço do mar: socos, chutes, golpes com o violão e ondas de som.",
+	"color": Color(0.15, 0.6, 0.95),
+	"speed": 3.4,
+	"power": 1.12,
+	"specials": {
+		"projectile": "Vaca Preta",
+		"spin": "Giro da Rede",
+		"sweep": "Rasteira na Areia",
+		"dash": "Puxada da Maré",
+		"super": "O Farol",
+	},
+	"win_quotes": [
+		"Música é vida!",
+		"A maré virou pro meu lado!",
+		"Canta comigo que a luta acaba!",
+	],
+	"voice": "whoosh",
+}
+
+## estilo de luta (CombatData.STYLES): rapido, pesado, acrobatico, tecnico ou imprevisivel
+const ESTILO := "tecnico"
+
+## poder à distância: nota musical azul do mar
+const PODER := {"shape": "note", "color": Color(0.25, 0.75, 1.0), "motion": "wave"}
+
+## postura: em pé com o violão, como no desenho
+const POSTURA := {"stance": 0.03, "lean": 2.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "point", "d": "head_shake",
+	"mao_fixa": "b"}   # a mão de trás fica nas cordas do violão; os golpes saem da outra
+
+const KIT := {
+	"n": [
+		["Soco do Pescador", {"spd": 0.85, "fx": "note"}],
+		["Chute de Chinelo", {"push": 1.3, "fx": "spark"}],
+		["Balanço do Mar", {"fx": "peace"}],
+		["Violada Roots", {"kd": true, "fx": "note"}],
+	],
+	"sig": {"kind": "sweep", "name": "A Maré Tá Cheia", "mech": "wave", "fx": "ring"},
+	"def": {"name": "Acorde da Paz", "type": "reflect"},
+	"tr": {
+		"name": "Energia Positiva",
+		"aura": "sound",
+		"col": Color(0.3, 0.8, 1.0),
+		"scale": 1.06,
+		"spd": 1.15,
+		"dmg": 1.15,
+		"sp": "Canto da Resistência",
+	},
+	"ult": {"name": "O Farol", "fx": "note", "finish": "launch"},
+	"combo": {
+		"seq": ["kick", "punch", "kick", "punch_h"],
+		"name": "Rede Cheia",
+	},
+	"win": {"pose": "point", "fx": "note"},
+}

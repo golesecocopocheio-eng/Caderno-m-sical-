@@ -11,6 +11,18 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Lucas Curumim, etapa 1 (2026-12-25) — branch `fudjango-lucas-curumim`, ainda fora da main
+
+Lutador novo LUCAS CURUMIM, O Menino do Violão (id `lucas`), a pedido do Sanka. O elenco vai de 28 para 29.
+O Curumim (Cara de Rato) continua no jogo e nenhum outro lutador mudou. Backup: branch `backup-fudjango-5.10.7`.
+- Arte: o Lucas do pôster do Sanka (rosto sem mexer), violão de madeira verde, amarelo e vermelho.
+  Ficha em `scripts/lutadores/lucas.gd`, recorte em `tools/make_rigs.py` (fim de `ETAPA4`).
+- O violão vai com o tronco e a mão das cordas fica nele; os socos saem do outro braço.
+- Nesta etapa os poderes já têm os nomes dele, mas usam os efeitos comuns do jogo. Faltam as cenas (onda com rede e
+  peixes, manada de vacas pretas, farol com o Sanka) e a voz (sem voz por enquanto, só a frase na tela).
+- `Net.PROTO` subiu: no jogo em 2 celulares, os dois precisam da mesma versão.
+- `_historia.gd` passou a esperar 28 lutadores livres.
+
 ## Versão 5.10.7 (2026-12-25) — corpos de dez lutadores (na main, a pedido do Sanka)
 
 Manchas, rasgos e pedaços soltos de dez lutadores. Desenhos (assets/sprites), rostos, vozes, poderes e força não mudaram.

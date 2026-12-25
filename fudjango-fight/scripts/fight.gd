@@ -614,7 +614,7 @@ const BORDOES := {
 	"mathias": "Vamos fazer muitas coisas lá, mano!", "onca": "A rainha chegou!",
 	"pantera": "Linda e perigosa!", "puma": "A caçada começou!", "raposa": "Esperta demais pra você!",
 	"ratoneon": "Liga o neon!", "roqueiro": "Rock and roll, bebê!", "tatubala": "Rolando pra cima de você!",
-	"evilasio": "Chegou o Rei da Resenha!", "sanka": "Boas vibrações, irmão!", "touro": "Olé! Vem, toureiro!", "ze": "Bora trabalhar!",
+	"evilasio": "Chegou o Rei da Resenha!", "sanka": "Boas vibrações, irmão!", "lucas": "A maré tá cheia!", "touro": "Olé! Vem, toureiro!", "ze": "Bora trabalhar!",
 }
 
 

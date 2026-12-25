@@ -578,7 +578,7 @@ func _separate() -> void:
 
 
 const BORDOES := {
-	"alexandre": "ChatGPT! Alô, garotinho!", "barolo": "Diocan! Chegou o Barolo!",
+	"alexandre": "ChatGPT! Alô, garotinho!", "barolo": "Diocan! Agora vou jogar mais um!",
 	"carneiro": "Paz, amor e pancada!", "curumim": "Oxe! Axé!",
 	"fujango": "Gato sou eu!",
 	 "gaston": "¡Dale, dale, arriba muchacho!", "kelvin": "Mistura, serve e faz a festa!",

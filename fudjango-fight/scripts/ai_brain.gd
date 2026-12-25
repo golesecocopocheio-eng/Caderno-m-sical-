@@ -17,12 +17,34 @@ var combo_left := 0
 var press_t := 0.0
 var mode := "fight"   # fight | idle | block | attack (modo treino)
 var rng := RandomNumberGenerator.new()
+var estilo := ""
+var seq_ex := []          # combo exclusivo do lutador (botões em ordem)
+var no_combo_ex := false  # está fazendo o combo exclusivo agora
+
+## Estratégia de cada estilo de luta (padrão 9, etapa 4): soma ou tira um pouco dos números do nível.
+## O nível (fácil, médio, difícil) continua mandando; o estilo só muda o jeito de lutar.
+const ESTRATEGIA := {
+	"rapido": {"aggr": 0.12, "combo": 0.1, "block": -0.05, "react": -0.03},          # pressiona de perto
+	"pesado": {"aggr": -0.1, "block": 0.1, "parry": 0.03, "forte": 0.35},            # espera, defende e pune forte
+	"acrobatico": {"jump": 0.2, "anti_air": 0.1},                                    # pula e ataca do alto
+	"tecnico": {"block": 0.12, "parry": 0.08, "aggr": -0.05, "combo": 0.05},          # defende e revida
+	"imprevisivel": {"special": 0.05, "dodge": 0.05, "solto": 0.5},                   # muda de ritmo
+}
 
 
 func _init(f: Fighter, level: int) -> void:
 	me = f
-	lv = LEVELS[clampi(level, 0, 2)]
+	lv = (LEVELS[clampi(level, 0, 2)] as Dictionary).duplicate()
 	rng.randomize()
+	estilo = CombatData.style_id(f.char_id) if f.char_id != "" else ""
+	var m: Dictionary = ESTRATEGIA.get(estilo, {})
+	for k in m:
+		if lv.has(k):
+			lv[k] = clampf(float(lv[k]) + float(m[k]), 0.0 if k != "react" else 0.08, 0.95)
+		else:
+			lv[k] = float(m[k])
+	if not f.kit.is_empty() and f.kit.has("combo"):
+		seq_ex = (f.kit.combo.get("seq", []) as Array).duplicate()
 
 
 func update(dt: float, projectiles: Array) -> void:
@@ -51,6 +73,13 @@ func update(dt: float, projectiles: Array) -> void:
 
 	# continuar combo
 	if combo_left > 0 and me.state == "attack" and me.hits_done > 0 and press_t <= 0:
+		# combo exclusivo do lutador: aperta o próximo botão da sequência dele
+		if no_combo_ex and me.combo_done.size() < seq_ex.size() and ClanSuperPowerSystem.combo_prefix(me.char_id, me.combo_done):
+			i.set(String(seq_ex[me.combo_done.size()]), true)
+			combo_left -= 1
+			press_t = 0.08
+			return
+		no_combo_ex = false
 		if me.cur_atk.has("chain_p") and rng.randf() < 0.5:
 			i.punch = true
 		elif me.cur_atk.has("chain_k"):
@@ -70,7 +99,8 @@ func update(dt: float, projectiles: Array) -> void:
 	if think_t > 0:
 		_hold(i, toward)
 		return
-	think_t = lv.react * rng.randf_range(0.7, 1.3)
+	var solto := float(lv.get("solto", 0.0))   # imprevisível: ritmo irregular
+	think_t = lv.react * rng.randf_range(0.7 - solto * 0.4, 1.3 + solto)
 	if mode == "attack":
 		plan = "approach" if d > 1.4 else "poke"
 		_hold(i, toward)
@@ -125,10 +155,12 @@ func update(dt: float, projectiles: Array) -> void:
 			i.special = true; i.x = 0; return
 		if r2 < lv.special and me.energy >= 20:
 			i.special = true; i.x = toward; return
-		if r2 < lv.special + 0.08:
+		if r2 < lv.special + 0.08 + float(lv.get("jump", 0.0)):
 			i.jump = true; i.x = toward; plan = "jumpin"; return
 		plan = "approach"
 	elif d > 1.15:
+		if rng.randf() < float(lv.get("jump", 0.0)) * 0.5 and me.can_act():
+			i.jump = true; i.x = toward; plan = "jumpin"; return   # acrobático: entra pulando
 		plan = "approach" if rng.randf() < lv.aggr + 0.15 else ("retreat" if rng.randf() < 0.3 else "wait")
 		plan_t = 0.4
 	else:
@@ -146,11 +178,22 @@ func _attack(i: Fighter.FInput, toward: int, d: float) -> void:
 		i.down = d < 2.2
 		i.x = toward if not i.down else 0
 		return
+	# combo exclusivo do lutador (mais vezes nos níveis altos)
+	if seq_ex.size() >= 2 and rng.randf() < lv.combo * 0.35:
+		i.set(String(seq_ex[0]), true)
+		no_combo_ex = true
+		combo_left = seq_ex.size() - 1
+		press_t = 0.1
+		return
+	no_combo_ex = false
 	var r2 := rng.randf()
+	var forte := float(lv.get("forte", 0.0))   # pesado: prefere os golpes fortes
 	if r2 < 0.15:
 		i.down = true; i.kick = true          # chute baixo
-	elif r2 < 0.3:
+	elif r2 < 0.3 + forte * 0.5:
 		i.x = toward; i.punch_h = true        # soco forte
+	elif r2 < 0.3 + forte:
+		i.kick_h = true                       # chute forte
 	elif r < 0.55:
 		i.punch = true
 	else:

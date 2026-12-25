@@ -1,4 +1,4 @@
-"""Rosto do Barolo cerca de 5 anos mais jovem (pedido do Sanka, 25/12/2026): rugas, bolsas dos olhos e manchas mais
+"""Rosto do Barolo cerca de 11 anos mais jovem (5 + 6) (pedido do Sanka, 25/12/2026): rugas, bolsas dos olhos e manchas mais
 suaves e barba grisalha em vez de branca. Traços, olhar, expressão, roupa e recorte (alfa) não mudam.
 Parte SEMPRE das artes originais. Uso, da pasta fudjango-fight: python3 tools/barolo_mais_jovem.py PASTA_DAS_ORIGINAIS
 (PASTA com barolo.png, portrait_barolo.png e barolo_Lbody.png de antes: branch backup-fudjango-5.10.10)."""
@@ -10,16 +10,18 @@ import numpy as np
 
 # regiões em pixels de assets/sprites/barolo.png: (polígono, quanto da ruga fica, clareada)
 PELE = [
-    ([(362, 64), (395, 56), (442, 98), (446, 118), (438, 127), (424, 129), (410, 126), (398, 118), (384, 112), (366, 112), (356, 100), (352, 84)], .34, 0),  # testa
-    ([(398, 116), (424, 126), (421, 142), (404, 142), (396, 130)], .66, 0),                       # entre as sobrancelhas
-    ([(364, 143), (374, 146), (384, 151), (396, 148), (398, 153), (386, 159), (372, 157), (362, 151)], .40, 9),  # bolsa do olho
-    ([(417, 152), (424, 158), (432, 156), (436, 151), (437, 160), (428, 165), (417, 162)], .42, 8),  # bolsa do outro olho
-    ([(352, 128), (364, 130), (372, 142), (364, 152), (354, 150)], .45, 4),                       # pés de galinha
-    ([(358, 152), (386, 158), (392, 157), (386, 170), (368, 176), (360, 168)], .55, 6),            # bochecha e vinco do nariz
-    ([(418, 162), (434, 162), (434, 172), (424, 182), (418, 172)], .60, 5),                       # outra bochecha
+    ([(362, 64), (395, 56), (442, 98), (446, 118), (438, 127), (424, 129), (410, 126), (398, 118), (384, 112), (366, 112), (356, 100), (352, 84)], .13, 0),  # testa
+    ([(398, 116), (424, 126), (421, 142), (404, 142), (396, 130)], .45, 2),                       # entre as sobrancelhas
+    ([(364, 143), (374, 146), (384, 151), (396, 148), (398, 153), (386, 159), (372, 157), (362, 151)], .12, 14),  # bolsa do olho
+    ([(417, 152), (424, 158), (432, 156), (436, 151), (437, 160), (428, 165), (417, 162)], .15, 12),  # bolsa do outro olho
+    ([(352, 128), (364, 130), (372, 142), (364, 152), (354, 150)], .15, 6),                       # pés de galinha
+    ([(358, 152), (386, 158), (392, 157), (386, 170), (368, 176), (360, 168)], .32, 10),            # bochecha e vinco do nariz
+    ([(418, 162), (434, 162), (434, 172), (424, 182), (418, 172)], .38, 8),                       # outra bochecha
 ]
 BARBA = [(346, 142), (358, 146), (366, 172), (384, 166), (418, 170), (428, 182), (437, 162), (441, 152),
          (442, 186), (438, 216), (424, 240), (404, 254), (384, 254), (362, 244), (352, 226), (334, 208), (330, 160)]
+CABELO = [(338, 92), (346, 74), (360, 62), (392, 54), (384, 62), (366, 74), (362, 96), (376, 108), (362, 118), (356, 146), (338, 146), (346, 118)]
+SOBRANCELHAS = [[(364, 122), (376, 117), (390, 123), (404, 138), (396, 141), (380, 131), (366, 131)], [(418, 143), (428, 137), (443, 134), (443, 141), (430, 142)]]
 OLHOS = [[(372, 130), (386, 129), (397, 140), (398, 146), (386, 149), (376, 144)], [(415, 143), (436, 143), (434, 151), (424, 154), (416, 150)]]
 
 
@@ -52,9 +54,16 @@ def jovem(img, M):
     # barba e bigode: grisalho, com os fios claros aparecendo
     pelo = np.clip((105 - sat) / 40, 0, 1) * np.clip((val - 60) / 50, 0, 1) * mascara(img.shape, BARBA, M, 3.0) * (1 - olhos)
     L = out[..., 0]
-    alvo = 97 * (np.clip(L, 0, 100) / 100) ** 1.85   # escurece os vãos e o meio-tom; os fios claros ficam
+    n = np.clip(L, 0, 100) / 100
+    alvo = 92 * n ** 3.1 + 5 * n                      # escurece os vãos e o meio-tom; os fios claros ficam
     out[..., 0] = L + (alvo - L) * pelo
     out[..., 1:] *= (1 - .10 * pelo)[..., None]
+    # cabelo raspado do lado e sobrancelhas acompanham, mais de leve e com borda suave
+    leve = np.clip((125 - sat) / 80, 0, 1) * op
+    lado = cv2.GaussianBlur(leve, (0, 0), 1.0) * mascara(img.shape, CABELO, M, 3.0) * (1 - pelo) * .75
+    sobr = np.maximum.reduce([mascara(img.shape, s, M, 1.2) for s in SOBRANCELHAS]) * np.clip((150 - sat) / 60, 0, 1) * op * .8
+    escuro = np.maximum(lado, sobr)
+    out[..., 0] += (100 * (np.clip(out[..., 0], 0, 100) / 100) ** 1.9 - out[..., 0]) * escuro
     bgr = np.clip(cv2.cvtColor(out.astype(np.float32), cv2.COLOR_LAB2BGR) * 255, 0, 255)
     mudou = np.abs(out - lab).max(-1, keepdims=True) > .05
     return np.dstack([np.where(mudou, np.round(bgr), c), a]).astype(np.uint8)

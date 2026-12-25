@@ -193,8 +193,9 @@ func _load_rig(id: String) -> void:
 		mset["v"] = String(kt.win.pose)   # vitória própria do lutador
 	_descanso_auto()
 	base_mset = mset.duplicate()
+	natural = char_id in NATURAL
 	for k in RIG_KEYS:
-		rp[k] = 0.0
+		rp[k] = 0.0; rv[k] = 0.0
 	# personalidade: peso (força) e agilidade (velocidade) de cada lutador
 	var d := CharDB.get_char(char_id)
 	var pw := clampf(float(d.get("power", 1.0)), 0.8, 1.35)
@@ -214,6 +215,13 @@ func _load_rig(id: String) -> void:
 ## ou com o hang loose/joinha (Milly, Niko, Fábio), abaixar o braço abre um buraco no peito e
 ## vira a mão de cabeça para baixo, porque o desenho não tem o que fica atrás do braço.
 const DESCANSO_AUTO := ["kelvin", "leo", "jacare", "carneiro", "raposa"]
+## Movimento natural (amostra de 25/12/2026, só nestes lutadores até o Sanka aprovar):
+## passo do tamanho certo para a velocidade, braços e quadril no ritmo dos passos de verdade,
+## corpo que acelera e freia com peso (molas) fora dos golpes, e deitado com as costas no chão
+## (sem se apoiar na mão, no braço ou no objeto que segura).
+const NATURAL := ["kelvin", "sanka"]
+var natural := false
+var rv := {}              # velocidade de cada parâmetro do esqueleto (molas do movimento natural)
 var desc_auto := {}       # braço -> true quando o descanso foi calculado aqui
 
 
@@ -318,7 +326,7 @@ func _ground_lift(st: String, ang: float) -> float:
 			var p2: Vector2 = (last_bones[b] as Transform2D) * (hp[0] as Vector2)
 			var x2: float = (-p2.x if flip_now else p2.x) * float(spv.sx)
 			var y2: float = p2.y * float(spv.sy)
-			lo = minf(lo, x2 * sin(ang) + y2 * cos(ang) + 0.04 * sprite_h / 1.9)   # pontas de pano, cabelo e rabo encostam e afundam um pouco no chão (não seguram o corpo no ar)
+			lo = minf(lo, x2 * sin(ang) + y2 * cos(ang) + (_folga_chao() + _folga_extra(hp)) * sprite_h / 1.9)   # pontas de pano, cabelo e rabo encostam e afundam um pouco no chão (não seguram o corpo no ar)
 	if lo == INF:
 		return 0.0
 	return maxf(0.0, -lo)
@@ -398,7 +406,7 @@ func reset_visual() -> void:
 	spv = {"sx": 1.0, "sy": 1.0, "shear": 0.0, "rot": 0.0, "ox": 0.0, "oy": 0.0, "alpha": 1.0, "tint": 1.0}
 	kd_landed = false; kd_bounce_t = -1.0; land_t = 0.0; kd_rot = -88.0
 	for k in rp.keys():
-		rp[k] = 0.0
+		rp[k] = 0.0; rv[k] = 0.0
 	trail_prev.clear()
 	for k in feet.keys():
 		feet[k] = {"planted": NAN, "from": 0.0, "to": 0.0, "t": 0.0, "stepping": false}
@@ -815,14 +823,30 @@ func _foot_world_to_img(f, wx: float) -> float:
 
 
 func _step_time(f) -> float:
-	return float(pers.step_t) * (0.55 if f.running else 1.0)
+	var st: float = float(pers.step_t) * (0.55 if f.running else 1.0)
+	if natural and absf(f.vel.x) > 0.3:
+		# passo natural: quanto mais rápido, mais curto o tempo de cada passo (cadência sobe),
+		# assim o passo não vira um espacate (cada passo leva no mínimo 0,13 s).
+		st = clampf(0.26 * sprite_h / absf(f.vel.x), 0.13, st)
+	return st
 
 
 func _lead(f) -> float:
 	# onde o corpo vai estar quando o pé pousar (+ um pouco à frente)
 	if absf(f.vel.x) < 0.3:
 		return 0.0
+	if natural:
+		# o pé apoiado escorrega junto (ESCORREGA): o passo só precisa cobrir o resto
+		return f.vel.x * (1.0 - ESCORREGA) * _step_time(f) * 0.6 + signf(f.vel.x) * float(pers.stride) * 0.15
 	return f.vel.x * _step_time(f) * 0.6 + signf(f.vel.x) * float(pers.stride) * 0.25
+
+
+var gfase := 0.0   # fase do passo (0..2π): 0..π pé da frente no ar, π..2π pé de trás
+func _fase_passo() -> float:
+	for k in ["f", "b"]:
+		if feet.has(k) and feet[k].stepping:
+			gfase = clampf(float(feet[k].t), 0.0, 1.0) * PI + (0.0 if k == "f" else PI)
+	return gfase
 
 
 func _update_feet(f, st: String, dt: float) -> void:
@@ -839,6 +863,8 @@ func _update_feet(f, st: String, dt: float) -> void:
 			continue
 		if ft.stepping:
 			ft.to = rest_w + lead  # o alvo acompanha o corpo durante o passo
+			if natural:
+				ft.to = _alvo_pe(f, k, lead)
 			ft.t += dt / _step_time(f)
 			if ft.t >= 1.0:
 				ft.stepping = false; ft.planted = ft.to
@@ -846,6 +872,30 @@ func _update_feet(f, st: String, dt: float) -> void:
 	if not on_ground:
 		return
 	var moving := absf(f.vel.x) > 0.3
+	if natural and moving and st == "walk":
+		# o jogo anda rápido (3 a 4 m/s): para o passo não virar espacate, o pé apoiado escorrega
+		# um pouco junto com o corpo (como nos desenhos animados e nos jogos de luta de fliperama)
+		for k in ["f", "b"]:
+			if not feet[k].stepping:
+				feet[k].planted = float(feet[k].planted) + f.vel.x * dt * ESCORREGA
+		# passo de lutador: o pé do lado para onde ele anda vai primeiro e o outro vem atrás,
+		# um de cada vez, sem nunca cruzar as pernas e sem abrir num espacate
+		var mvdir := signf(f.vel.x)
+		var wf: float = f.pos.x + _rest_x("f") * img2w; var wb: float = f.pos.x + _rest_x("b") * img2w
+		var lk := "f" if (wf - wb) * mvdir >= 0.0 else "b"
+		var ok2 := "b" if lk == "f" else "f"
+		var nxt := lk if pe_ultimo != lk else ok2
+		var ftn: Dictionary = feet[nxt]
+		if feet.f.stepping or feet.b.stepping:
+			return
+		var alvo := _alvo_pe(f, nxt, lead)
+		if absf(alvo - float(ftn.planted)) > 0.02 * sprite_h:
+			ftn.from = ftn.planted; ftn.to = alvo; ftn.t = 0.0; ftn.stepping = true
+			pe_ultimo = nxt
+		elif nxt == ok2:
+			pe_ultimo = nxt   # o de trás já está no lugar: o próximo é de novo o da frente
+		return
+	pe_ultimo = ""
 	var lim: float = float(pers.stride) * (0.22 if moving else 0.3)
 	if st == "crouch": lim *= 0.5
 	# escolhe o pé mais "atrasado" para dar o passo (um de cada vez)
@@ -861,6 +911,25 @@ func _update_feet(f, st: String, dt: float) -> void:
 		var ft: Dictionary = feet[worst]
 		var rest_w: float = f.pos.x + _rest_x(worst) * img2w
 		ft.from = ft.planted; ft.to = rest_w + lead; ft.t = 0.0; ft.stepping = true
+
+
+const ESCORREGA := 0.45
+var pe_ultimo := ""   # movimento natural: qual pé deu o último passo andando
+## Onde o pé pousa no passo de lutador: na base dele, adiantado o quanto o corpo anda durante o
+## passo; o pé que vem atrás para antes do pé da frente (as pernas não se cruzam).
+func _alvo_pe(f, k: String, lead: float) -> float:
+	var img2w := -1.0 if f.facing != art_face else 1.0
+	var to: float = f.pos.x + _rest_x(k) * img2w + lead
+	if absf(f.vel.x) > 0.3:
+		var mvdir := signf(f.vel.x)
+		var o := "b" if k == "f" else "f"
+		var wk: float = f.pos.x + _rest_x(k) * img2w; var wo: float = f.pos.x + _rest_x(o) * img2w
+		if (wo - wk) * mvdir > 0.0 and not is_nan(float(feet[o].planted)):
+			# este é o pé de trás: fica pelo menos 10% da altura atrás do pé da frente
+			var lim: float = float(feet[o].planted) - mvdir * 0.1 * sprite_h
+			if (to - lim) * mvdir > 0.0:
+				to = lim
+	return to
 
 
 ## base mais fechada que o pôster (pernas abertas do desenho ficam numa postura natural)
@@ -942,6 +1011,14 @@ func _apply_rig(f = null) -> void:
 			# deitado: braço solto ao longo do corpo (na linha do tronco do desenho, não na vertical)
 			var td := _tronco_dir()
 			var side := S + (-td * 0.36 + Vector2(td.y, -td.x) * (0.04 if k == "f" else -0.04) * fs) * (sprite_h / 1.9)
+			if natural:
+				# movimento natural: a mão descansa em cima da barriga/coxa, na linha do meio do corpo
+				# (deitado de costas o braço fica do lado do corpo, não embaixo dele segurando o peso);
+				# a mão que segura o objeto (coqueteleira, violão) fica com ele em cima do peito
+				var hp0: Vector2 = rpiv.hip; var nk0: Vector2 = rpiv.neck
+				side = hp0 + (nk0 - hp0) * (0.3 if k == "f" else 0.18)
+				if String(mset.get("mao_fixa", "")) == k:
+					side = hp0 + (nk0 - hp0) * 0.55 + Vector2(0.05 * fs * sprite_h, 0.0)
 			tgt = tgt.lerp(side, clampf(rp.flat, 0, 1))
 		if gl.has(k) and pw < 0.5 and rp.flat < 0.5:
 			# quem tem guarda própria nunca tapa o rosto com o punho: perto da cabeça, a mão
@@ -1333,6 +1410,18 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var sw := sin(t * (16.0 if f.running else 10.0))
 			g.fhx = 0.05 * sw * hs; g.bhx = -0.05 * sw * hs
 			g.guard = 0.0   # andando para a frente: braços soltos, balançando com o passo
+			if natural:
+				# braços, quadril e tronco no ritmo dos passos de verdade (não de um relógio):
+				# a perna da frente vai, o braço da frente volta; o quadril acompanha a perna
+				# que avança e o peito gira um pouco ao contrário; o peso passa para o pé de apoio
+				var gp := _fase_passo()
+				var amp := clampf(absf(f.vel.x) / 3.0, 0.35, 1.0) * spdk
+				var cs := cos(gp); var sn := sin(gp)
+				g.fhx = 0.06 * cs * hs * amp; g.bhx = -0.06 * cs * hs * amp
+				g.fhy = 0.012 * absf(sn) * hs * amp; g.bhy = 0.012 * absf(sn) * hs * amp
+				g.hip = -(3.0 + 8.0 * float(mset.get("swag", 0.4))) * cs * amp
+				g.chest = (2.0 + 4.0 * float(mset.get("swag", 0.4))) * cos(gp - 0.5) * amp
+				g.hx = 0.012 * hs * sn * amp
 			if mv < 0.0 and not f.running:
 				# recuando: guarda alta, braços quietos, passo mais curto e corpo um pouco para trás
 				g.guard = maxf(g.guard, 0.85); g.fhx *= 0.4; g.bhx *= 0.4; g.hip *= 0.5; g.lean = -2.0 * spdk
@@ -1629,6 +1718,28 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 	return g
 
 
+## Movimento natural: cada parte do corpo vai para a pose como uma mola amortecida, não de uma vez.
+## Sai devagar, acelera e freia (sem arranque seco); a cabeça e os braços chegam um pouco depois
+## do tronco (atraso natural) e os braços passam um pouquinho do ponto e voltam.
+## [frequência, amortecimento] por grupo; quem é mais pesado se move um pouco mais devagar.
+const MOLAS := {
+	"hx": [13.0, 0.9], "hy": [13.0, 0.9], "hip": [12.0, 0.85], "lean": [12.0, 0.9], "chest": [10.0, 0.8],
+	"nod": [9.0, 0.85],
+	"fhx": [11.0, 0.75], "fhy": [11.0, 0.75], "bhx": [11.0, 0.75], "bhy": [11.0, 0.75],
+	"guard": [12.0, 0.85], "fpunch": [14.0, 0.85], "bpunch": [14.0, 0.85], "fpang": [14.0, 0.9],
+}
+func _molas(rg: Dictionary, dt: float) -> void:
+	var h := minf(dt, 0.05)
+	var pk := sqrt(clampf(float(pers.get("ease", 15.0)) / 15.0, 0.6, 1.6))
+	for key in rg.keys():
+		var m: Array = MOLAS.get(key, [16.0, 1.0])   # pernas e o resto: rápido e sem passar do ponto
+		var w: float = float(m[0]) * pk; var z: float = float(m[1])
+		var x: float = rp[key]; var v: float = rv.get(key, 0.0)
+		v += (w * w * (float(rg[key]) - x) - 2.0 * z * w * v) * h
+		x += v * h
+		rp[key] = x; rv[key] = v
+
+
 ## Pose de DJ do parceiro de apoio (só quando a luta preenche `dj`).
 func _dj_pose(g: Dictionary, hs: float) -> void:
 	var kick := exp(-float(dj.get("beat", 0.0)) * 6.0)   # pancada no começo de cada tempo
@@ -1744,6 +1855,10 @@ func _deitado_rot() -> float:
 	# linha do corpo inteiro: dos pés (já esticados na linha do tronco) até a cabeça
 	var pe: Vector2 = ((pts.foot_f as Vector2) + (pts.foot_b as Vector2)) * 0.5 if pts.has("foot_f") else (pts.hips as Vector2)
 	var d: Vector2 = (pts.head as Vector2) - pe
+	if natural and pts.has("neck"):
+		# movimento natural: a coluna (quadril -> pescoço) fica rente ao chão, assim as costas
+		# encostam inteiras (quem foi desenhado curvado não fica com a cabeça no ar)
+		d = (pts.neck as Vector2) - (pts.hips as Vector2)
 	var th := rad_to_deg(atan2(d.x * float(art_face), maxf(d.y, 0.01)))   # >0: tronco inclinado para a frente
 	kd_rot = -clampf(90.0 + th, 70.0, 115.0)
 	return kd_rot
@@ -2068,8 +2183,16 @@ func sprite_update(f, dt: float) -> void:
 			rg.hy = float(rg.hy) * 0.35 + float(mset.flutua) * hs_ + sin(t * 2.3) * 0.025 * hs_
 		var ez: float = float(pers.ease) * (3.0 if st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty() else 1.35)   # golpe seco e rápido
 		var rk := clampf(1.0 - exp(-ez * dt), 0, 1)
-		for key in rg.keys():
-			rp[key] = lerpf(rp[key], rg[key], rk)
+		var golpe: bool = st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty()
+		if natural and not golpe:
+			_molas(rg, dt)
+		else:
+			# golpes e reações continuam exatamente como antes (o acerto depende da posição da mão/pé)
+			for key in rg.keys():
+				var antes: float = rp[key]
+				rp[key] = lerpf(rp[key], rg[key], rk)
+				if natural and dt > 0.0:
+					rv[key] = (float(rp[key]) - antes) / dt   # a mola continua do mesmo embalo depois do golpe
 		land_t = maxf(land_t - dt, 0.0)
 		mixa_t = maxf(mixa_t - dt, 0.0); mixa_f += dt
 		_update_secondary(f, st, t, dt)
@@ -2100,7 +2223,7 @@ func sprite_update(f, dt: float) -> void:
 	# ainda estiver abaixo do chão. Deitado nada do corpo entra no chão.
 	if st in ["knockdown", "getup", "defeat"] and f.on_ground() and not hull.is_empty() and absf(rot_deg) > 15.0:
 		# (pontas finas podem afundar até 4 cm: senão uma ponta de pano deixa o corpo flutuando)
-		var below: float = f.global_position.y - 0.04 * sprite_h / 1.9 - outline_low()
+		var below: float = f.global_position.y - _folga_chao() * sprite_h / 1.9 - outline_low()
 		if below > 0.0:
 			var ps: float = maxf(body.get_parent().global_transform.basis.y.length(), 0.01)
 			body.position.y += below / ps
@@ -2183,8 +2306,43 @@ func sprite_point(nm: String) -> Vector3:
 	return quad.global_transform * Vector3(-p.x if flip_now else p.x, p.y, 0.0)
 
 
+## Quanto a ponta mais baixa do desenho pode entrar no chão deitado (pano, cabelo, rabo).
+## Movimento natural: só 1,5 cm (com 4 cm o violão do Sanka afundava no chão).
+func _folga_chao() -> float:
+	return 0.015 if natural else 0.04
+
+
+## Ossos dos braços na lista de ossos do esqueleto (braço e antebraço, frente e trás).
+const OSSOS_BRACO := [3, 4, 5, 6]
+func _sem_bracos() -> bool:
+	return natural and float(rp.get("flat", 0.0)) > 0.5
+
+
+## Deitado (movimento natural): braços e o que fica na frente do corpo podem encostar/entrar um
+## pouco mais no chão (3 cm) e não seguram o corpo no ar; as costas, a cabeça e as pernas encostam.
+func _folga_extra(hp: Array) -> float:
+	if _sem_bracos() and (int(hp[1]) in OSSOS_BRACO or _na_frente(hp)):
+		return 0.03
+	return 0.0
+
+
+## Ponto do contorno do tronco/quadril que fica na FRENTE do corpo (barriga, violão, objeto no
+## peito). Deitado de costas isso fica para cima: não encosta no chão.
+func _na_frente(hp: Array) -> bool:
+	var b: int = hp[1]
+	if not (b in [0, 1]):
+		return false
+	var p: Vector2 = hp[0]
+	var hp0: Vector2 = rpiv.hip; var nk0: Vector2 = rpiv.neck
+	var u := clampf((p.y - hp0.y) / maxf(nk0.y - hp0.y, 0.01), 0.0, 1.0)
+	var meio := lerpf(hp0.x, nk0.x, u)   # linha da coluna na altura do ponto
+	return (p.x - meio) * float(art_face) > 0.03 * sprite_h
+
+
 ## Altura (no mundo) do ponto mais baixo do contorno do desenho, já com a pose (testes).
-func outline_low() -> float:
+## ossos: se não vazio, só esses ossos contam. Deitado (movimento natural) braços e a frente do
+## corpo contam com folga maior (_folga_extra): não seguram o corpo no ar.
+func outline_low(ossos := []) -> float:
 	var lo := INF
 	if quad == null:
 		return lo
@@ -2192,8 +2350,11 @@ func outline_low() -> float:
 		var b: int = hp[1]
 		if b < 0 or b >= last_bones.size():
 			continue
+		if not ossos.is_empty() and not (b in ossos):
+			continue
+		var ex := 0.0 if not ossos.is_empty() else _folga_extra(hp) * sprite_h / 1.9
 		var p2: Vector2 = (last_bones[b] as Transform2D) * (hp[0] as Vector2)
-		lo = minf(lo, (quad.global_transform * Vector3(-p2.x if flip_now else p2.x, p2.y, 0.0)).y)
+		lo = minf(lo, (quad.global_transform * Vector3(-p2.x if flip_now else p2.x, p2.y, 0.0)).y + ex)
 	return lo
 
 

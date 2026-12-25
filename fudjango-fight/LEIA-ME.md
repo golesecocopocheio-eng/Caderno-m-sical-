@@ -11,6 +11,23 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Amostra: movimento natural (2026-12-25) — branch `fudjango-movimento-natural`, fora da main
+
+Amostra só no **Kelvin** e no **Sanka** (lista `NATURAL` em `scripts/fighter_model.gd`), para o Sanka aprovar antes de
+passar para os outros. Rostos, artes, vozes, músicas, golpes e números de combate não mudaram.
+- Andar: passo de lutador (o pé do lado para onde ele anda vai primeiro e o outro vem atrás), sem cruzar as pernas e
+  sem espacate; o tempo do passo acompanha a velocidade e o pé apoiado escorrega um pouco junto (`ESCORREGA`).
+  Abertura máxima das pernas: 0,66 → 0,43 da altura (Kelvin), 0,63 → 0,45 (Sanka).
+- Braços, quadril e peito balançam no ritmo dos passos de verdade (`_fase_passo`), não de um relógio.
+- Fora dos golpes, o corpo vai para cada pose como uma mola (`_molas`/`MOLAS`): sai devagar, acelera e freia; cabeça e
+  braços chegam um pouco depois do tronco. Golpes e reações a golpes continuam com a suavização antiga (o acerto do
+  golpe depende da posição da mão/pé).
+- Caído: a mão descansa em cima da barriga e o objeto (coqueteleira, violão) fica em cima do peito; o corpo encosta as
+  costas no chão em vez de ficar apoiado na mão ou no objeto (Kelvin ficava com as costas 6 cm no ar). O violão do
+  Sanka afundava 3,8 cm no chão; agora no máximo 1,5 cm (`_folga_chao`, `_folga_extra`, `_na_frente`).
+- Teste novo: `tools/testes/_movimento.tscn` (mesmo roteiro de comandos para comparar versões; `CHAR=id`, grave com
+  `--write-movie`; com `MEDE=1` e sem tela imprime `MOV_RESULT` com abertura das pernas, quanto afunda/flutua caído e trancos).
+
 ## Versão 5.10.12 (2026-12-25) — Barolo mais jovem, com a barba branca
 
 - A pedido do Sanka, só no Barolo: rugas, bolsas dos olhos e manchas mais suaves, barba branca mantida igual à original. Traços, expressão,

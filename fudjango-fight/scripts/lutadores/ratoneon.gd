@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Ataques velozes com garras e cauda; foge e contra-ataca.",
 	"color": Color(0.2, 0.85, 1.0),
 	"speed": 3.6,
-	"power": 1.017,
+	"power": 1.124,
 	"specials": {
 		"projectile": "Olho de Neon",
 		"spin": "Cauda Chicote",

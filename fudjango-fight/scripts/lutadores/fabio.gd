@@ -15,7 +15,7 @@ const INFO := {
 	"style": "Veloz e de longe: ondas de energia que empurram para muito longe e voos rasantes com o kite.",
 	"color": Color(0.2, 0.6, 1.0),
 	"speed": 3.6,
-	"power": 1.158,
+	"power": 1.165,
 	"specials": {
 		"projectile": "Onda de Energia",
 		"spin": "Rodopio do Kite",

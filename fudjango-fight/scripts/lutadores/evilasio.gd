@@ -16,7 +16,7 @@ const INFO := {
 	"style": "Capoeirista: ginga, esquiva, bênção, meia-lua, rasteira e armada; de longe, o grave da caixa de som.",
 	"color": Color(1.0, 0.8, 0.2),
 	"speed": 3.6,
-	"power": 1.257,
+	"power": 1.233,
 	"specials": {
 		"projectile": "Grave Pesado",
 		"spin": "Armada Rodada",

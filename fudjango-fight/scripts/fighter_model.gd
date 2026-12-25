@@ -1727,6 +1727,7 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 ## Sai devagar, acelera e freia (sem arranque seco); a cabeça e os braços chegam um pouco depois
 ## do tronco (atraso natural) e os braços passam um pouquinho do ponto e voltam.
 ## [frequência, amortecimento] por grupo; quem é mais pesado se move um pouco mais devagar.
+const MOLAS_ESTADOS := ["idle", "intro", "walk", "victory", "defeat", "knockdown", "getup"]
 const MOLAS := {
 	"hx": [13.0, 0.9], "hy": [13.0, 0.9], "hip": [12.0, 0.85], "lean": [12.0, 0.9], "chest": [10.0, 0.8],
 	"nod": [9.0, 0.85],
@@ -2189,7 +2190,9 @@ func sprite_update(f, dt: float) -> void:
 		var ez: float = float(pers.ease) * (3.0 if st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty() else 1.35)   # golpe seco e rápido
 		var rk := clampf(1.0 - exp(-ez * dt), 0, 1)
 		var golpe: bool = st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty()
-		if natural and not golpe:
+		# molas só onde não muda a luta: agachar, defender, pular e esquivar continuam com a resposta
+		# rápida de antes (senão o corpo demora a abaixar e leva o golpe que ia desviar)
+		if natural and not golpe and st in MOLAS_ESTADOS:
 			_molas(rg, dt)
 		else:
 			# golpes e reações continuam exatamente como antes (o acerto depende da posição da mão/pé)

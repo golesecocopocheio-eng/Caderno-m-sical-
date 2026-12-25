@@ -22,7 +22,7 @@ const FALAS := {
 	"kelvin": {"golpe": ["Shake!", "Saideira!"], "provoca": ["Mistura, serve e faz a festa!", "Um drinque pra você, por conta da casa!"]},
 	"leo": {"golpe": ["Grrr!", "Auuu!"], "provoca": ["A alcateia tá olhando!", "Auuuuuu!"]},
 	"macaco": {"golpe": ["Hihi!", "Banana!"], "provoca": ["Zoeira total!", "Pega eu se puder!"]},
-	"mathias": {"golpe": ["Pinta!", "Aí, brow!"], "provoca": ["Vou desenhar a sua alma, brow!", "Fica parado que eu te pinto!"]},
+	"mathias": {"golpe": ["Coisa boa aí!", "Coisa boa aí!"], "provoca": ["Melhorar algumas paredes,\nalgumas pinturas, algumas ideias aí!", "Fazer algumas coisas boas aí!"]},
 	"milly": {"golpe": ["Dois pra cá!", "Toca!"], "provoca": ["Dois passinhos pra lá, dois pra cá!", "Quem é que tá comigo?"]},
 	"nikoloco": {"golpe": ["Fernet!", "Garrafa!"], "provoca": ["Dentro da garrafa até o poder acabar!", "Bem-vindo ao meu barco!"]},
 	"onca": {"golpe": ["Grrr!", "Rainha!"], "provoca": ["A rainha chegou!", "Querido, você não aguenta."]},

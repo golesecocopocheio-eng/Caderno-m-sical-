@@ -21,9 +21,9 @@ const INFO := {
 		"super": "Obra-Prima",
 	},
 	"win_quotes": [
-		"Mais uma obra assinada por Mathias!",
-		"Faltou cor nessa sua luta, meu caro.",
-		"Arte é isso: um golpe de pincel e pronto.",
+		"Também, mano, também!",
+		"Tamo junto sempre, mano!",
+		"Também, mano, também!",
 	],
 	"voice": "whoosh",
 }

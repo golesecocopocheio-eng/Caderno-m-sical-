@@ -11,7 +11,7 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Padrão 9, etapa 1 (2026-12-25) — relógio fixo da luta (branch de teste, fora da main)
+## Versão 5.10.5 (2026-12-25) — padrão 9, etapa 1: relógio fixo da luta (na main, a pedido do Sanka)
 
 A luta anda sempre em passos iguais de 1/60 s, em qualquer aparelho (`scripts/fight.gd`: `PASSO`, `_process`, `_passos`).
 Celular lento (30 quadros por segundo) faz 2 passos por quadro; rápido faz 1. Tremida pequena de quadro conta como um passo
@@ -21,6 +21,13 @@ vozes, cenários e animações não mudaram. Backup do `fight.gd` anterior: past
   no mesmo instante, dá o mesmo dano a 60, 45 e 30 quadros nos 28 lutadores (antes: só 16 de 28 iguais a 30 quadros).
 - Tabela de quadros (só leitura): `godot --headless --path . --fixed-fps 60 tools/testes/_quadros.tscn -- --csv=/tmp/quadros.csv`.
 - Lutas automáticas (`--sim`) agora rodam em passos de 1/60 s, como o jogo de verdade (antes, em 1/30 s).
+
+## Versão 5.10.4 (2026-12-25) — voz oficial do Mathias
+
+As 13 falas do Mathias (`assets/audio/voz/mathias_*.ogg`) deixaram de ser voz de computador: agora são trechos da gravação
+real entregue pelo Sanka (só corte de pausas, limpeza de ruído e volume; timbre e tom não mudaram). São 7 trechos;
+golpe_2/3, ult, fatal e vitoria_3/4 repetem trechos. As frases na tela (bordão, provocações, vitória) batem com a voz.
+`tools/make_voices.py` não gera mais voz do Mathias. Nenhum outro lutador mudou. Cópia de antes: branch `backup-fudjango-5.10.3`.
 
 ## Versão 5.10.3 (2026-12-24) — corpos de Kelvin, Barolo, Sanka, Gaston e Alexandre
 

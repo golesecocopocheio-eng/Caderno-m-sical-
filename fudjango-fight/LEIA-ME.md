@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.21 (código 94), pacote Android `com.clandestino.fujangofight`, 29 lutadores.
+Versão oficial: 5.10.22 (código 95), pacote Android `com.clandestino.fujangofight`, 29 lutadores.
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,14 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.22 (2026-12-25) — voz oficial do Lucas Curumim
+
+- O LUCAS CURUMIM não tinha voz. As 7 falas de luta saem da gravação dele, aprovada pelo Sanka (ruído reduzido e volume igualado,
+  sem mudar tom nem timbre): golpe, provocação, entrada e vitória. Textos na tela iguais ao que ele fala.
+- Ainda sem voz: os poderes (A Maré Tá Cheia, Vaca Preta e O Farol) e o fatality, até o Lucas gravar as frases cantadas.
+- Os geradores de voz (`tools/make_voices*.py`) pulam o Lucas. O Curumim (Cara de Rato), rostos, artes, golpes e os outros lutadores não mudaram.
+- Teste novo: `tools/testes/_voz_lucas.tscn`. Backup: branch `backup-fudjango-5.10.21`.
 
 ## Versão 5.10.21 (2026-12-25) — o Sanka canta
 

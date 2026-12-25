@@ -11,6 +11,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.6 (2026-12-25) — Mathias com as duas vozes
+
+A pedido do Sanka, o Mathias usa a voz oficial gravada (5.10.4) e também as falas antigas, sorteadas na luta. As gravações
+ficam em entrada, golpe, especial, ult, fatal, provoca, provoca_2 e vitoria, vitoria_2, vitoria_3; as antigas em entrada_2, golpe_2, golpe_3,
+especial_2, ult_2, fatal_2, provoca_3, provoca_4 e vitoria_4 a vitoria_6. A frase na tela é sempre a que ele fala
+(`BORDOES_2` em fight.gd para a entrada). Nenhum outro lutador mudou. Cópia de antes: tag `fudjango-v5.10.5` ou commit b48d8fe.
+
 ## Versão 5.10.5 (2026-12-25) — padrão 9, etapa 1: relógio fixo da luta (na main, a pedido do Sanka)
 
 A luta anda sempre em passos iguais de 1/60 s, em qualquer aparelho (`scripts/fight.gd`: `PASSO`, `_process`, `_passos`).

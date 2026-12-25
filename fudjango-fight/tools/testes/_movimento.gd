@@ -79,7 +79,7 @@ func _process(dt):
 
 # ---- medidas (MEDE=1, sem tela): afundar/flutuar na queda, abertura das pernas, trancos
 var mede := OS.has_environment("MEDE")
-var afunda := 0.0; var flutua := 0.0; var abre := 0.0; var abre_parado := 0.0; var costas := 0.0
+var afunda := 0.0; var flutua := 0.0; var abre := 0.0; var abre_parado := 0.0; var costas := 0.0; var tronco_min := INF; var tronco_max := -INF
 var prev := {}; var prev2 := {}; var tranco := {}; var nt := {}
 func _mede(c: String, dt: float) -> void:
 	var m: FighterModel = f.model
@@ -93,6 +93,8 @@ func _mede(c: String, dt: float) -> void:
 			flutua = maxf(flutua, lo - chao)
 			# costas: o ponto mais baixo do tronco, da cabeça e do quadril (deitado deve encostar)
 			costas = maxf(costas, _baixo(m, [0, 1, 2]) - chao)
+			var tb := _costas(m) - chao
+			tronco_min = minf(tronco_min, tb); tronco_max = maxf(tronco_max, tb)
 	var fa: Vector3 = m.sprite_point("foot_f"); var fb: Vector3 = m.sprite_point("foot_b")
 	if f.state == "walk":
 		abre = maxf(abre, absf(fa.x - fb.x) / h)
@@ -118,11 +120,22 @@ func _baixo(m: FighterModel, ossos: Array) -> float:
 		lo = minf(lo, (m.quad.global_transform * Vector3(-p2.x if m.flip_now else p2.x, p2.y, 0.0)).y)
 	return lo
 
+## ponto mais baixo das costas/cabeça (sem a frente do corpo e sem capa/objeto atrás, quando o jogo sabe separar)
+func _costas(m: FighterModel) -> float:
+	var lo := INF
+	for hp in m.hull:
+		var b: int = hp[1]
+		if not (b in [0, 1, 2]) or b >= m.last_bones.size(): continue
+		if m.has_method("_folga_extra") and m._folga_extra(hp) > 0.0: continue
+		var p2: Vector2 = (m.last_bones[b] as Transform2D) * (hp[0] as Vector2)
+		lo = minf(lo, (m.quad.global_transform * Vector3(-p2.x if m.flip_now else p2.x, p2.y, 0.0)).y)
+	return lo
+
 func _relatorio() -> void:
 	var tr := ""
 	for g in tranco.keys():
 		tr += " tranco_%s=%.2f" % [g, float(tranco[g]) / maxf(float(nt[g]), 1.0)]
-	print("MOV_RESULT %s afunda_cm=%.1f flutua_cm=%.1f costas_no_ar_cm=%.1f pernas_abertas=%.2f parado=%.2f%s" % [f.char_id, afunda * 100.0 * 1.9 / f.model.sprite_h, flutua * 100.0 * 1.9 / f.model.sprite_h, costas * 100.0 * 1.9 / f.model.sprite_h, abre, abre_parado, tr])
+	print("MOV_RESULT %s afunda_cm=%.1f flutua_cm=%.1f costas_no_ar_cm=%.1f costas_chao_cm=%.1f..%.1f pernas_abertas=%.2f parado=%.2f%s" % [f.char_id, afunda * 100.0 * 1.9 / f.model.sprite_h, flutua * 100.0 * 1.9 / f.model.sprite_h, costas * 100.0 * 1.9 / f.model.sprite_h, tronco_min * 100.0 * 1.9 / f.model.sprite_h, tronco_max * 100.0 * 1.9 / f.model.sprite_h, abre, abre_parado, tr])
 
 func _cam():
 	cam.position = Vector3(-0.3, 1.3, 8.6); cam.look_at(Vector3(-0.3, 1.0, 0), Vector3.UP)

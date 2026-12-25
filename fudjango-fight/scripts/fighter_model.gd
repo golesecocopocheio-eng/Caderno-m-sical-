@@ -147,7 +147,7 @@ var pts := {}            # pontos do corpo desenhado, no espaço do desenho
 var flip_now := false
 
 const RIG_KEYS := ["hx", "hy", "hip", "lean", "nod", "fpunch", "fpang", "bpunch", "guard", "fhx", "fhy", "bhx", "bhy",
-	"kick", "kang", "tuck", "lift", "knee", "chest", "flat"]
+	"kick", "kang", "tuck", "lift", "knee", "chest", "flat", "canta"]
 
 
 func _load_rig(id: String) -> void:
@@ -890,6 +890,9 @@ func _apply_rig(f = null) -> void:
 			# braço solto parado: na defesa ele volta para a guarda do próprio desenho
 			var gd := (Hd if desc_auto.has(k) else base).lerp(gd0, 0.3)
 			tgt = tgt.lerp(gd, clampf(rp.guard, 0, 1))
+		if k == "f" and rp.canta > 0.001:
+			# cantando: o microfone vai para a boca, como no desenho (Lucas Curumim)
+			tgt = tgt.lerp(Hd, clampf(rp.canta, 0, 1))
 		if rp.flat > 0.001:
 			# deitado: braço solto ao longo do corpo (na linha do tronco do desenho, não na vertical)
 			var td := _tronco_dir()
@@ -1415,10 +1418,10 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			var ph2: float = f._phase()
 			var a2 := _strike(ph2)
 			if f.cur_atk.get("toca", false):
-				# Lucas tocando e cantando: a mão fica no braço do violão, cabeça para trás e corpo no balanço do reggae
+				# Lucas tocando e cantando: o microfone vai à boca, cabeça para trás e corpo no balanço do reggae
 				var en := clampf(f.state_t / 0.15, 0.0, 1.0)
 				var bal := sin(f.state_t * TAU / 0.5)
-				g.guard = 0.0; g.nod = (-16.0 + 7.0 * bal) * en; g.lean = (-7.0 + 4.0 * bal) * en
+				g.canta = en; g.guard = 0.0; g.nod = (-16.0 + 7.0 * bal) * en; g.lean = (-7.0 + 4.0 * bal) * en
 				g.hip = 9.0 * bal * en; g.chest = -5.0 * bal * en; g.hy = -0.05 * hs * absf(bal) * en
 				return g
 			var fe := forma_anim(f, kind)

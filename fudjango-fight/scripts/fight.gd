@@ -926,6 +926,8 @@ func _on_special(f: Fighter, kind: String) -> void:
 	var nm: String = String(f.cur_atk.get("name", "")) if f.cur_atk.has("name") else ClanSuperPowerSystem.special_name(f.char_id, kind, f.transformed)
 	_popup(nm.to_upper(), f.data.color.lightened(0.3))
 	var sg: Dictionary = f.kit.get("sig", {}) if not f.kit.is_empty() else {}
+	if not f.kit.is_empty() and f.kit.get("spc", {}).has(kind):
+		sg = f.kit.spc[kind].duplicate(); sg["kind"] = kind
 	if sg.has("frase") and kind == String(sg.get("kind", "")):
 		# Lucas Curumim: toca o violão e canta a frase do poder
 		_popup(String(sg.frase), f.data.color.lightened(0.45))
@@ -1258,6 +1260,8 @@ func _screen_flash(a: float) -> void:
 
 func _popup(text: String, col: Color) -> void:
 	special_label.text = text
+	# frase cantada comprida: letra menor para caber numa linha só, sem cobrir os lutadores
+	special_label.add_theme_font_size_override("font_size", 52 if text.length() <= 34 else maxi(34, int(52.0 * 34.0 / text.length())))
 	special_label.add_theme_color_override("font_color", col)
 	special_label.modulate.a = 1.0
 	var tw := create_tween()
@@ -1387,6 +1391,7 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 		"vortex": y = 1.0; spd = 6.0
 		"capzone": y = 0.9; spd = 0.0
 		"mare": y = 1.0; spd = 6.4
+		"manada": y = 0.95; spd = 9.0
 	var a2 := atk.duplicate()
 	if n > 1: a2.dmg = float(atk.dmg) * 0.45
 	if pw.get("hypno", false):
@@ -1404,6 +1409,10 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 	if motion == "mare":
 		pr.life = 1.5; pr.r = 0.55; pr["lado"] = f.facing
 		Sfx.play("onda", 1.0, 1.0); shake = maxf(shake, 0.2)
+	if motion == "manada":
+		# entra por trás do Lucas, passa por ele e segue até sair da tela
+		pr.life = 1.9; pr.r = 0.6; pr.x = f.pos.x - f.facing * 3.2
+		Sfx.play("boiada", 1.0, 1.0); Sfx.play("mugido", 1.0, 0.9)
 	if motion == "capzone":
 		# a garrafa aparece na frente, onde o adversário está (até 2,6 m)
 		var tg: Fighter = p2 if f == p1 else p1
@@ -1443,11 +1452,13 @@ func _update_projectiles(dt: float) -> void:
 				pr.life = 0; _spark(Vector3(pr.x, 0.2, 0.3), pr.col, 1.0)
 		var wob: float = sin(pr.life * 6.0) * 0.45 if pr.get("wobble", false) else sin(pr.life * 15.0) * 0.05
 		if mo == "wave": wob = sin(pr.t * 9.0) * 0.38
-		if mo in ["ground", "beam", "mare"]: wob = 0.0
+		if mo in ["ground", "beam", "mare", "manada"]: wob = 0.0
 		pr.node.position = Vector3(pr.x, pr.y + wob, 0.2)
 		var shp := String(pr.get("shape", ""))
 		if shp == "mare":
 			_mare_anima(pr, dt)
+		elif shp == "manada":
+			_manada_anima(pr, dt)
 		elif shp.begins_with("img:"):
 			if mo != "capzone":
 				pr.node.rotation.z += dt * (9.0 if shp != "img:pizza" else 4.0) * -pr.dir
@@ -1471,7 +1482,9 @@ func _update_projectiles(dt: float) -> void:
 			hit_now = absf(pr.x - target.pos.x) < 0.45 + float(pr.get("r", 0.22)) * 0.5 and py - float(pr.get("r", 0.22)) < target.pos.y + top and py + 0.3 > target.pos.y and absf(target.dodge_z) < 0.4
 		if net_guest:
 			hit_now = false   # quem decide o acerto é o celular de quem criou a sala
-		if hit_now and mo == "mare" and target.pos.y > 1.0:
+		if hit_now and pr.get("bateu", false):
+			hit_now = false   # a manada atropela uma vez e continua correndo
+		if hit_now and mo in ["mare", "manada"] and target.pos.y > 1.0:
 			hit_now = false   # pulando alto, passa por cima da onda
 		if hit_now and mo == "trap" and target.pos.y > 0.3:
 			hit_now = false   # pulando por cima da armadilha
@@ -1484,9 +1497,13 @@ func _update_projectiles(dt: float) -> void:
 				continue
 			if res != "whiff":
 				_on_struck(pr.owner, target, res, pr.atk, Vector3(pr.x, pr.y, 0.3))
-				pr.life = 0
+				if mo == "manada":
+					pr["bateu"] = true
+					_manada_bate(pr, target, res)
+				else:
+					pr.life = 0
 		for other in projectiles:
-			if mo in ["trap", "capzone"] or other.get("motion", "") in ["trap", "capzone"]: continue
+			if mo in ["trap", "capzone", "manada"] or other.get("motion", "") in ["trap", "capzone", "manada"]: continue
 			if other != pr and other.owner != pr.owner and absf(other.x - pr.x) < 0.5:
 				pr.life = 0; other.life = 0
 				_spark(Vector3(pr.x, pr.y, 0.3), Color.WHITE, 1.2)
@@ -2328,6 +2345,42 @@ func _mare_anima(pr: Dictionary, dt: float) -> void:
 		px.rotation.z = lerpf(1.0, -1.1, u)
 	if int(t * 14.0) != int((t - dt) * 14.0):
 		_spark(Vector3(pr.x - pr.dir * 0.5, 0.15, 0.3), Color(0.8, 0.93, 1.0), 0.7)
+
+
+## VACA PRETA: cada vaca galopa (sobe, desce e troca as patas), com poeira e energia musical no chão
+func _manada_anima(pr: Dictionary, dt: float) -> void:
+	var t: float = pr.t
+	var some := clampf(float(pr.life) / 0.3, 0.0, 1.0) * clampf(t / 0.12, 0.0, 1.0)
+	for k in 5:
+		var vc: Sprite3D = pr.node.get_node("v%d" % k)
+		var g := t * 3.4 + k * 0.37          # passadas
+		var alt: float = [1.95, 1.6, 1.8, 1.65, 1.9][k]
+		var pulo := absf(sin(g * PI)) * 0.2
+		var tras: float = [0.0, 0.75, 1.3, 2.05, 2.6][k]
+		vc.position = Vector3(-pr.dir * tras, alt * 0.5 - 0.98 + pulo, [0.12, -0.3, 0.2, -0.25, 0.05][k])
+		vc.flip_h = int(floor(g)) % 2 == 0
+		vc.rotation.z = -pr.dir * (0.1 + 0.07 * cos(g * PI))
+		vc.modulate.a = some
+	if int(t * 16.0) != int((t - dt) * 16.0):
+		var i := int(t * 16.0)
+		var px: float = pr.x - pr.dir * float(i % 5) * 0.6
+		_spark(Vector3(px, 0.12, 0.45), Color(0.78, 0.68, 0.5) if i % 2 else pr.col, 0.9)
+		if i % 4 == 0:
+			_power_burst(Vector3(px, 1.2, 0.3), [Color(0.3, 0.85, 0.35), Color(1.0, 0.85, 0.2), Color(0.95, 0.25, 0.2)][int(i / 4.0) % 3], "note", 0.9, int(pr.dir))
+			_power_burst(Vector3(px, 0.08, 0.2), pr.col, "ring", 0.9, int(pr.dir))
+	shake = maxf(shake, 0.07 * some)
+
+
+func _manada_bate(pr: Dictionary, f: Fighter, res: String) -> void:
+	var p := Vector3(f.pos.x, f.pos.y + 1.0, 0.5)
+	if res != "hit":
+		return
+	_popup("ATROPELADO PELA MANADA!", Color(1.0, 0.85, 0.35))
+	_power_burst(p, pr.col, "ring", 2.4, int(pr.dir))
+	_power_burst(p, Color(1.0, 0.85, 0.3), "note", 1.8, int(pr.dir))
+	_power_burst(Vector3(p.x, 0.1, 0.4), Color(0.8, 0.7, 0.5), "rock", 1.4, int(pr.dir))
+	Sfx.play("mugido", 1.25, 0.9); Sfx.play("thunder", 1.2, 0.6)
+	shake = maxf(shake, 0.45)
 
 
 ## A MARÉ TÁ CHEIA: a rede balança e os peixes rodeiam e dão o bote no ritmo das mordidas

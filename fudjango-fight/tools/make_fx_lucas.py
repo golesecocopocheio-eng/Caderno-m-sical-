@@ -60,6 +60,54 @@ def onda(p2):
     cv2.imwrite(os.path.join(FX, "onda.png"), o); print("onda", o.shape)
 
 
+def vacas(p2):
+    """Vaca Preta: as duas vacas inteiras do pôster 2, em disparada. A mancha branca da testa vira pelo preto."""
+    S = 5.1
+    b = cv2.resize(p2[770:985, 420:830], None, fx=S, fy=S, interpolation=cv2.INTER_LANCZOS4)
+    b = cv2.addWeighted(b, 1.4, cv2.GaussianBlur(b, (0, 0), 3), -0.4, 0)
+    k = S / 3.4                                    # medidas tiradas da ampliação de 3,4x
+    for nome, corpo, pernas, x0, x1 in (
+        ("vaca_1",
+         [(112, 58), (124, 54), (133, 60), (128, 76), (136, 98), (166, 112), (190, 106), (215, 88), (240, 82), (270, 88), (300, 106), (318, 112),
+          (346, 98), (356, 80), (340, 66), (346, 56), (360, 62), (370, 84), (362, 110), (338, 128), (332, 134), (388, 122), (390, 134), (372, 168), (340, 182),
+          (322, 182), (345, 215), (372, 262), (388, 320), (390, 385), (376, 440), (366, 470), (90, 470), (92, 430), (66, 385), (56, 335), (66, 280), (100, 225),
+          (138, 188), (112, 176), (84, 152), (72, 124), (130, 126), (164, 134), (158, 122), (128, 112), (112, 92), (108, 72)],
+         [(88, 425), (380, 425), (380, 560), (345, 600), (215, 632), (125, 632), (100, 560)], 40, 400),
+        ("vaca_2",
+         [(418, 170), (428, 166), (430, 186), (444, 202), (470, 206), (490, 190), (528, 180), (562, 188), (580, 206), (602, 202), (615, 184), (612, 166),
+          (622, 168), (626, 190), (612, 212), (604, 220), (662, 222), (664, 236), (640, 262), (606, 272), (588, 270), (620, 300), (650, 330), (654, 345), (642, 380), (638, 420),
+          (640, 470), (405, 470), (396, 420), (394, 370), (412, 318), (440, 284), (462, 268), (430, 268), (396, 250), (378, 226), (430, 220), (450, 214), (430, 204), (418, 188)],
+         [(425, 430), (640, 430), (652, 500), (640, 545), (560, 600), (480, 622), (455, 560)], 365, 672)):
+        esc = lambda q: [(x * k, y * k) for x, y in q]
+        m = poli(esc(corpo), b.shape[:2], 1.3)
+        esq = np.clip((118 - cv2.GaussianBlur(b, (0, 0), 1.5).max(2).astype("f4")) / 30, 0, 1)   # pernas: só o que é escuro (fora o fogo)
+        a = np.maximum(m * (np.arange(b.shape[0])[:, None] < 440 * k), m * esq)
+        a = np.maximum(a, poli(esc(pernas), b.shape[:2], 1.3) * esq)
+        n, l, st, _ = cv2.connectedComponentsWithStats((a > .35).astype("u1")); a = a * cv2.GaussianBlur(cv2.dilate((l == 1 + np.argmax(st[1:, 4])).astype("f4"), np.ones((5, 5))), (0, 0), 1)
+        c = b.astype("f4")
+        if nome == "vaca_1":
+            # testa: a pelagem preta da testa da vaca_2, esticada por cima da mancha branca
+            X, Y, W, H = [int(v * k) for v in (180, 84, 136, 122)]
+            tst = cv2.resize(b[int(182 * k):int(292 * k), int(484 * k):int(588 * k)], (W, H), interpolation=cv2.INTER_CUBIC).astype("f4")
+            br = cv2.dilate((b.mean(2) > 62).astype("u1"), np.ones((13, 13))).astype("f4") * poli(esc([(184, 90), (312, 90), (312, 150), (285, 202), (212, 202), (186, 150)]), b.shape[:2], 1)
+            br = cv2.GaussianBlur(br, (0, 0), 5)[Y:Y + H, X:X + W, None].clip(0, 1)
+            c[Y:Y + H, X:X + W] = c[Y:Y + H, X:X + W] * (1 - br) + tst * br
+        # brilhos do fogo dentro das patas: fecha o furo e escurece
+        ab = (a > .4).astype("u1"); nf, lf, sf, _ = cv2.connectedComponentsWithStats(1 - ab, connectivity=4)
+        fu = np.isin(lf, [q for q in range(1, nf) if sf[q, 4] < 900 * k * k and sf[q, 0] > 0 and sf[q, 1] > 0 and sf[q, 1] + sf[q, 3] < b.shape[0]]).astype("f4")
+        fu = cv2.GaussianBlur(cv2.dilate(fu, np.ones((7, 7))), (0, 0), 1.5)[..., None]
+        c = c * (1 - fu) + np.array([22, 24, 34], "f4") * fu + c * fu * .12; a = np.maximum(a, fu[..., 0])
+        # céu azul e roxo que sobrou em volta dos chifres e das orelhas
+        hv = cv2.cvtColor(b, cv2.COLOR_BGR2HSV); borda = cv2.erode((a > .5).astype("u1"), np.ones((25, 25))) == 0
+        ceu = (hv[..., 0] > 108) & (hv[..., 0] < 160) & (hv[..., 1] > 70) & (hv[..., 2] > 88) & borda & (np.arange(b.shape[0])[:, None] < (175 if nome == "vaca_1" else 268) * k)
+        cr = (184, 312) if nome == "vaca_1" else (474, 592)
+        ceu[:, int(cr[0] * k):int(cr[1] * k)] = False                                         # o topo da cabeça fica
+        a = a * (1 - cv2.GaussianBlur(ceu.astype("f4"), (0, 0), 1))
+        n, l, st, _ = cv2.connectedComponentsWithStats((a > .35).astype("u1")); a = a * cv2.dilate((l == 1 + np.argmax(st[1:, 4])).astype("u1"), np.ones((3, 3)))
+        o = np.dstack([c.clip(0, 255), a * 255]).astype("u1")[:, int(x0 * k):int(x1 * k)]
+        o = corta(o); o = cv2.resize(o, None, fx=.72, fy=.72, interpolation=cv2.INTER_AREA); cv2.imwrite(os.path.join(FX, nome + ".png"), o); print(nome, o.shape)
+
+
 def rede():
     W, H, k = 440, 560, 2
     a = np.zeros((H * k, W * k), "u1"); e = a.copy()
@@ -114,7 +162,23 @@ def sons(sr=22050):
         for j, f in enumerate(ac): corda(f, em + j * .008, dur, .8)
     for em, f in ((0, 110), (.38, 110), (.5, 98), (1.0, 110)): corda(f, em, .35, 1.2)
     grava("violao", y[:n], sr)
+    # mugido: voz grave com dois formantes, sobe e desce
+    n = int(1.15 * sr); t = np.arange(n) / sr
+    f = np.interp(t, [0, .2, .55, 1.15], [105, 150, 142, 92]) * (1 + .012 * np.sin(t * 34)); ph = np.cumsum(f) / sr
+    w = (2 * (ph % 1) - 1) + .15 * g.standard_normal(n)
+    abre = np.interp(t, [0, .18, .5, 1.0], [0, .35, 1, .5])
+    mu = banda(w, 90, 330) * 1.6 + abre * banda(w, 480, 760) * 1.8 + abre * banda(w, 1000, 1500) * .5
+    grava("mugido", mu * np.interp(t, [0, .08, .75, 1.15], [0, 1, .9, 0]), sr)
+    # estouro da boiada: cascos no chão
+    n = int(1.7 * sr); y = np.zeros(n + sr)
+    tt = np.arange(int(.12 * sr)) / sr
+    for i in range(64):
+        em = i * .0255 + g.uniform(-.008, .008)
+        if em < 0: continue
+        c = np.sin(2 * np.pi * (g.uniform(55, 95) * tt + 10 * np.exp(-tt * 60) * .1)) * np.exp(-tt * 34) + .35 * g.standard_normal(len(tt)) * np.exp(-tt * 90)
+        i0 = int(em * sr); y[i0:i0 + len(c)] += c * g.uniform(.6, 1)
+    grava("boiada", y[:n] * np.interp(np.arange(n) / sr, [0, .3, 1.1, 1.7], [.3, 1, 1, 0]), sr)
 
 
 if __name__ == "__main__":
-    peixes(cv2.imread(sys.argv[1])); onda(cv2.imread(sys.argv[2])); rede(); sons()
+    peixes(cv2.imread(sys.argv[1])); onda(cv2.imread(sys.argv[2])); vacas(cv2.imread(sys.argv[2])); rede(); sons()

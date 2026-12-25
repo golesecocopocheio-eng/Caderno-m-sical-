@@ -63,8 +63,40 @@ func _solta(d: float, defende: bool, pula: bool, foto := false) -> Dictionary:
 	return r
 
 
+## Super 2, Vaca Preta: a manada passa, bate uma vez e joga longe
+func _vacas(d: float, defende: bool, pula: bool, foto := false) -> Dictionary:
+	_reset(d)
+	var x0 := p2.pos.x
+	p1._start_special("dash")
+	var r := {"vacas": 0, "bateu": 0, "longe": 0.0, "hp0": p2.hp, "pretas": true}
+	var hp := p2.hp
+	for i in 200:
+		fight.ai.mode = "block" if defende else "idle"
+		if pula and i == 50: p2.vel.y = 11.0; p2.set_state("jump")
+		await get_tree().process_frame
+		for pr in fight.projectiles:
+			if pr.motion == "manada": r.vacas = pr.node.get_children().filter(func(c): return c is Sprite3D).size()
+		if p2.hp < hp: r.bateu += 1; hp = p2.hp
+		r.longe = maxf(r.longe, absf(p2.pos.x - x0))
+		if foto and pasta != "" and i % 6 == 2 and i < 170:
+			get_viewport().get_texture().get_image().save_jpg("%s/v%03d.jpg" % [pasta, nfoto], 0.9); nfoto += 1
+	r["dano"] = r.hp0 - p2.hp
+	return r
+
+
 func _ready() -> void:
 	await _novo("leo")
+	var v := await _vacas(3.0, false, false, true)
+	print("  ", v)
+	_check(v.vacas == 5 and v.bateu == 1, "manada de 5 vacas bate uma vez")
+	_check(v.longe > 2.0, "joga longe (%.1f m)" % v.longe)
+	_check(v.dano > 70.0 and v.dano < 190.0, "dano da manada (%.0f)" % v.dano)
+	_check(fight.projectiles.is_empty(), "a manada some")
+	v = await _vacas(3.0, true, false)
+	_check(v.dano < 40.0 and v.longe < 2.0, "quem defende só leva um arranhão (%.0f)" % v.dano)
+	v = await _vacas(3.0, false, true)
+	_check(v.bateu == 0, "pulando no tempo certo, a manada passa por baixo (%.0f)" % v.dano)
+	if OS.has_environment("SO_VACAS"): get_tree().quit(); return
 	var r := await _solta(3.2, false, false, true)
 	print("  ", r)
 	_check(r.onda, "a onda sai")
@@ -87,6 +119,8 @@ func _ready() -> void:
 		if vs == "lucas": continue
 		await _novo(vs)
 		r = await _solta(2.6, false, false)
+		v = await _vacas(2.6, false, false)
+		_check(v.bateu == 1, "a manada acerta: " + vs)
 		_check(r.preso and not fight.caps.has(p2) and p2.model.rotation.z == 0.0, "prende e solta: " + vs)
 	print("LUCAS_RESULT ok=%d falhas=%d" % [ok, fails])
 	get_tree().quit(1 if fails else 0)

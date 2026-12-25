@@ -54,6 +54,12 @@ static func build(shape: String, c: Color, facing: int) -> Node3D:
 		sp.flip_h = facing < 0
 		n.add_child(sp)
 		return n
+	if shape == "manada":
+		# VACA PRETA (Lucas): cinco vacas pretas em disparada; a da frente fica no nó (animadas em fight.gd)
+		for k in 5:
+			var vc := sprite("vaca_%d" % (1 + k % 2), [1.95, 1.6, 1.8, 1.65, 1.9][k]); vc.name = "v%d" % k
+			n.add_child(vc)
+		return n
 	if shape == "mare":
 		# A MARÉ TÁ CHEIA (Lucas): onda grande com a rede e os peixes pulando na frente.
 		# O nó fica a 1 m do chão; "vira" tem o lado, "p0".."p3" são os peixes (animados em fight.gd)

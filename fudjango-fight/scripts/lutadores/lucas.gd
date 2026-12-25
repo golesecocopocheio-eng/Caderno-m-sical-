@@ -1,27 +1,27 @@
 extends RefCounted
 ## LUCAS CURUMIM — O Menino do Violão
-## Arte: o Lucas do pôster que o Sanka mandou e aprovou (25/12/2026): em pé, dreads, barba, regata branca,
-## bermuda jeans estampada, chinelo e violão de madeira com verde, amarelo e vermelho. O rosto não foi mexido.
+## Arte: o Lucas do pôster novo que o Sanka mandou (25/12/2026): em pé, dreads, barba, regata branca, bermuda
+## jeans estampada, chinelo, violão preto e microfone. O rosto não foi mexido.
 ## Lutador novo e independente: não é o CURUMIM (Cara de Rato), que continua no jogo, nem o Sanka.
 ## Etapa 1: corpo, retrato e golpes. As cenas dos outros dois poderes (manada de vacas pretas,
 ## farol com o Sanka) e a voz entram nas próximas etapas; por enquanto os outros poderes usam os efeitos comuns do jogo.
-## Etapa 2: A Maré Tá Cheia (onda, rede e peixes) pronta.
+## Etapa 2: A Maré Tá Cheia (onda, rede e peixes) pronta. Etapa 3: Vaca Preta (manada) pronta.
 
 const INFO := {
 	"name": "LUCAS CURUMIM",
 	"title": "O Menino do Violão",
 	"height": 1.8,
 	"face": 1,
-	"bio": "Lucas Curumim, o Menino do Violão: dreads, barba, chinelo no pé e o violão reggae na mão. Canta, encanta e faz a maré virar luta. Música, pesca e resistência!",
+	"bio": "Lucas Curumim, o Menino do Violão: dreads, barba, chinelo no pé, violão preto e microfone na mão. Canta, encanta e faz a maré virar luta. Música, pesca e resistência!",
 	"style": "Luta solta, no balanço do mar: socos, chutes, golpes com o violão e ondas de som.",
 	"color": Color(0.15, 0.6, 0.95),
 	"speed": 3.4,
 	"power": 1.12,
 	"specials": {
-		"projectile": "Vaca Preta",
+		"projectile": "Onda Sonora",
 		"spin": "Giro da Rede",
 		"sweep": "Rasteira na Areia",
-		"dash": "Puxada da Maré",
+		"dash": "Vaca Preta",
 		"super": "O Farol",
 	},
 	"win_quotes": [
@@ -40,7 +40,8 @@ const PODER := {"shape": "note", "color": Color(0.25, 0.75, 1.0), "motion": "wav
 
 ## postura: em pé com o violão, como no desenho
 const POSTURA := {"stance": 0.03, "lean": 2.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "point", "d": "head_shake",
-	"mao_fixa": "b"}   # a mão de trás fica nas cordas do violão; os golpes saem da outra
+	"mao_fixa": "b",   # a mão de trás fica nas cordas do violão; os golpes saem da mão do microfone
+	"descanso": {"f": [0.2, -0.9]}}   # parado, o microfone fica abaixado; só vai à boca quando canta
 
 const KIT := {
 	"n": [
@@ -49,6 +50,12 @@ const KIT := {
 		["Balanço do Mar", {"fx": "peace"}],
 		["Violada Roots", {"kd": true, "fx": "note"}],
 	],
+	"spc": {
+		## SUPER 2: canta e toca, e a manada só de vacas pretas passa correndo e joga o adversário longe
+		"dash": {"name": "Vaca Preta", "mech": "shot", "toca": true, "frase": "FOI NO TEMPO DA VACA PRETA, DEUS ZEBU E CABROBÓ!",
+			"pshape": "manada", "pmotion": "manada", "pcolor": Color(1.0, 0.75, 0.25), "custo": 35.0,
+			"startup": 0.45, "active": 0.1, "recovery": 0.55, "dmg_mul": 1.25, "knockdown": true, "kb": 1.9, "fx": "note"},
+	},
 	## SUPER 1: canta e toca, a onda corre pelo chão cheia de peixes, a rede prende e os peixes mordem
 	"sig": {"kind": "sweep", "name": "A Maré Tá Cheia", "mech": "shot", "toca": true,
 		"frase": "A MARÉ TÁ CHEIA, A MARÉ TÁ PRA PEIXE!", "pshape": "mare", "pmotion": "mare", "pcolor": Color(0.3, 0.7, 1.0),

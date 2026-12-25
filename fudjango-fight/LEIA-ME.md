@@ -11,6 +11,17 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Lucas Curumim, etapa 3 (2026-12-25) — branch `fudjango-lucas-curumim`, ainda fora da main
+
+- ARTE NOVA (pôster 1000368292 do Sanka): rosto novo, violão preto e microfone. Troca a arte do violão reggae, que
+  fica no histórico. Parado, o microfone fica abaixado (`descanso`); cantando, vai à boca (`canta` em `fighter_model.gd`).
+  O braço do microfone, que o violão tapava no pôster, está inteiro em `tools/partes_lucas/` (opção `pecas` do
+  `make_rigs.py`); a ponta do violão veio do quadro do Farol do mesmo pôster.
+- SUPER 2, VACA PRETA (→ + SP, custa 35): cinco vacas pretas passam em disparada e jogam o adversário longe.
+  Dá para defender ou pular. Dano perto de 120 de 1000. Vacas do pôster, com a testa branca pintada de preto.
+  Forma e movimento `manada` em `powers.gd` e `fight.gd`; sons `mugido.wav` e `boiada.wav`.
+- Teste: `tools/testes/_lucas.tscn` (LUCAS_RESULT ok=71 falhas=0). Faltam: O Farol (com o Sanka) e a voz do Lucas.
+
 ## Lucas Curumim, etapa 2 (2026-12-25) — branch `fudjango-lucas-curumim`, ainda fora da main
 
 SUPER 1, A MARÉ TÁ CHEIA (↓ + SP): o Lucas toca e canta, a onda corre pelo chão com a rede e os peixes, o adversário

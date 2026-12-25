@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.6 (código 79), pacote Android `com.clandestino.fujangofight`, 28 lutadores.
+Versão oficial: 5.10.7 (código 80), pacote Android `com.clandestino.fujangofight`, 28 lutadores.
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,10 +11,10 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Versão 5.10.6 (2026-12-25) — corpos de dez lutadores (na main, a pedido do Sanka)
+## Versão 5.10.7 (2026-12-25) — corpos de dez lutadores (na main, a pedido do Sanka)
 
 Manchas, rasgos e pedaços soltos de dez lutadores. Desenhos (assets/sprites), rostos, vozes, poderes e força não mudaram.
-Backups: branches `backup-fudjango-5.10.5` (versão anterior) e `backup-fudjango-5.10.3`. Código Android 79.
+Backups: branches `backup-fudjango-5.10.6` (versão anterior) e `backup-fudjango-5.10.3`. Código Android 80.
 - Touro, Onça, Tatu Bala, Puma, Javali, Jurema, Macaco e Porco Aranha: braços recortados à mão e roupa pintada por trás
   deles (`tools/make_rigs.py`, fichas no fim de `ETAPA4`).
 - Rabo da Onça, do Tatu Bala e da Puma: uma peça só, da ponta ao quadril.
@@ -25,6 +25,13 @@ Backups: branches `backup-fudjango-5.10.5` (versão anterior) e `backup-fudjango
 - `tools/testes/_chao.gd` não mede mais a junta do braço de trás em quem não tem esse braço como peça (Sanka, Barolo):
   acusava 13 cm no Sanka, mas o desenho dele encosta no chão certo.
 - Falta arte: Javali (buracos no desenho original, na cara e no peito).
+
+## Versão 5.10.6 (2026-12-25) — Mathias com as duas vozes
+
+A pedido do Sanka, o Mathias usa a voz oficial gravada (5.10.4) e também as falas antigas, sorteadas na luta. As gravações
+ficam em entrada, golpe, especial, ult, fatal, provoca, provoca_2 e vitoria, vitoria_2, vitoria_3; as antigas em entrada_2, golpe_2, golpe_3,
+especial_2, ult_2, fatal_2, provoca_3, provoca_4 e vitoria_4 a vitoria_6. A frase na tela é sempre a que ele fala
+(`BORDOES_2` em fight.gd para a entrada). Nenhum outro lutador mudou. Cópia de antes: tag `fudjango-v5.10.5` ou commit b48d8fe.
 
 ## Versão 5.10.5 (2026-12-25) — padrão 9, etapa 1: relógio fixo da luta (na main, a pedido do Sanka)
 

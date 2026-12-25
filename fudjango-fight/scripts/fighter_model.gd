@@ -192,7 +192,7 @@ func _load_rig(id: String) -> void:
 		mset["v"] = String(kt.win.pose)   # vitória própria do lutador
 	_descanso_auto()
 	base_mset = mset.duplicate()
-	natural = char_id in NATURAL
+	natural = not (char_id in SEM_NATURAL)
 	for k in RIG_KEYS:
 		rp[k] = 0.0; rv[k] = 0.0
 	# personalidade: peso (força) e agilidade (velocidade) de cada lutador
@@ -214,11 +214,12 @@ func _load_rig(id: String) -> void:
 ## ou com o hang loose/joinha (Milly, Niko, Fábio), abaixar o braço abre um buraco no peito e
 ## vira a mão de cabeça para baixo, porque o desenho não tem o que fica atrás do braço.
 const DESCANSO_AUTO := ["kelvin", "leo", "jacare", "carneiro", "raposa"]
-## Movimento natural (amostra de 25/12/2026, só nestes lutadores até o Sanka aprovar):
-## passo do tamanho certo para a velocidade, braços e quadril no ritmo dos passos de verdade,
-## corpo que acelera e freia com peso (molas) fora dos golpes, e deitado com as costas no chão
-## (sem se apoiar na mão, no braço ou no objeto que segura).
-const NATURAL := ["kelvin", "sanka"]
+## Movimento natural (25/12/2026; amostra no Kelvin e no Sanka aprovada, agora em todos):
+## passo de lutador do tamanho certo para a velocidade, braços e quadril no ritmo dos passos de
+## verdade, corpo que acelera e freia com peso (molas) fora dos golpes, e deitado com as costas
+## no chão (sem se apoiar na mão, no braço ou no objeto que segura).
+## SEM_NATURAL: quem deve continuar com o movimento antigo (vazio = todos com o novo).
+const SEM_NATURAL := []
 var natural := false
 var rv := {}              # velocidade de cada parâmetro do esqueleto (molas do movimento natural)
 var desc_auto := {}       # braço -> true quando o descanso foi calculado aqui
@@ -2269,11 +2270,18 @@ func _sem_bracos() -> bool:
 	return natural and float(rp.get("flat", 0.0)) > 0.5
 
 
-## Deitado (movimento natural): braços e o que fica na frente do corpo podem encostar/entrar um
-## pouco mais no chão (3 cm) e não seguram o corpo no ar; as costas, a cabeça e as pernas encostam.
+## Deitado (movimento natural): quem encosta no chão são as costas, o quadril e a cabeça. Braços,
+## pernas e a frente do corpo podem entrar até 6 cm a mais no chão (o desenho de frente tem a perna
+## de trás e o braço de trás "abaixo" das costas) e o rabo/capa não conta: nada disso segura o
+## corpo no ar.
 func _folga_extra(hp: Array) -> float:
-	if _sem_bracos() and (int(hp[1]) in OSSOS_BRACO or _na_frente(hp)):
-		return 0.03
+	if not _sem_bracos():
+		return 0.0
+	var b: int = hp[1]
+	if b == 13:
+		return 1.0    # rabo/capa: deita junto e não levanta o corpo (pode passar por baixo do chão)
+	if b in OSSOS_BRACO or b > 2 or _na_frente(hp):
+		return 0.06   # braços, pernas e a frente do corpo: encostam, mas não seguram o corpo no ar
 	return 0.0
 
 

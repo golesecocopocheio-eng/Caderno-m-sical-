@@ -1573,7 +1573,18 @@ func _update_camera(dt: float) -> void:
 	cam.look_at(cam_look + sh * 0.5, Vector3.UP)
 
 
+var ult_pronto := [false, false]   # aviso "SUPREMO PRONTO!" já mostrado nesta barra cheia
+
+
 func _update_hud(dt: float) -> void:
+	# avisa uma vez quando a barra do jogador enche: o ULT já sai
+	for i in 2:
+		var f: Fighter = p1 if i == 0 else p2
+		var humano: bool = (i == 0 and p1_ai == null) or (i == 1 and versus)
+		var cheio := f.energy >= Fighter.MAX_EN
+		if cheio and not ult_pronto[i] and humano and not sim_mode and phase == "fight":
+			_popup("SUPREMO PRONTO! (ULT)", Color(1.0, 0.6, 0.1))
+		ult_pronto[i] = cheio
 	hp_trail[0] = maxf(p1.hp, hp_trail[0] - 300 * dt) if hp_trail[0] > p1.hp else p1.hp
 	hp_trail[1] = maxf(p2.hp, hp_trail[1] - 300 * dt) if hp_trail[1] > p2.hp else p2.hp
 	hud.queue_redraw()
@@ -1652,7 +1663,7 @@ func _make_pause() -> Control:
 	var moves := "Combos: A-A-X  |  A-B-Y  |  A-X-X  |  ↓X-A  |  no ar A-X\n"
 	for mv in ClanSuperPowerSystem.move_list(cfg.player):
 		moves += "%s: %s\n" % [mv[0], mv[1]]
-	moves += "Contra-ataque: DEFESA no momento do golpe\nEsquiva: DEFESA e direção juntas"
+	moves += "Contra-ataque: DEFESA no momento do golpe\nEsquiva: DEFESA e direção juntas (no mesmo toque)\nDois botões juntos: sai o mais forte (ULT, TRF, SP, B/Y, A/X)"
 	var ml := UI.label(moves, 20)
 	v.add_child(ml)
 	var b1 := UI.button("Continuar"); b1.pressed.connect(_toggle_pause); v.add_child(b1)

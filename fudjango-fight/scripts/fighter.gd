@@ -164,7 +164,8 @@ var stale := 0               # quantos golpes repetidos já vieram na sequência
 static var _uid := 0
 # ---- pulo e esquiva
 const JUMP_BUF_T := 0.25     # pulo apertado durante um golpe fica guardado e sai assim que o golpe termina
-const DODGE_TAP_T := 0.15    # esquiva: DEF e direção apertados juntos (quem já vinha andando defende)
+const DODGE_TAP_T := 0.1     # esquiva: DEF e direção apertados juntos (quem já vinha andando defende)
+const BUFFER_T := 0.2        # memória do botão apertado um pouco antes da hora (toque no celular)
 var jump_buf := 0.0
 var dir_t := 9.0             # tempo desde que a direção atual foi apertada
 var held_x := 0
@@ -452,20 +453,22 @@ func feed_input() -> void:
 		jump_buf = JUMP_BUF_T
 	elif inp.punch or inp.punch_h or inp.kick or inp.kick_h or inp.special or inp.super_ or inp.transform:
 		jump_buf = 0.0   # vale o último botão apertado
-	if inp.punch: _buffer("punch")
-	elif inp.punch_h: _buffer("punch_h")
-	elif inp.kick: _buffer("kick")
-	elif inp.kick_h: _buffer("kick_h")
-	elif inp.super_: _buffer("super")
+	# dois botões no mesmo toque: vale o mais forte (ULT > TRF > SP > fortes > leves), nenhum se perde de bobeira
+	if inp.super_ and energy >= MAX_EN: _buffer("super")
 	elif inp.transform: _buffer("transform")
 	elif inp.special: _buffer("special")
+	elif inp.punch_h: _buffer("punch_h")
+	elif inp.kick_h: _buffer("kick_h")
+	elif inp.punch: _buffer("punch")
+	elif inp.kick: _buffer("kick")
+	elif inp.super_: _buffer("super")   # ULT sem a barra cheia: guarda mesmo assim (não faz nada, como antes)
 	if inp.block_pressed:
 		block_press_t = 0.0
 
 
 func _buffer(a: String) -> void:
 	buffer = a
-	buffer_t = 0.18
+	buffer_t = BUFFER_T
 
 
 func _face_opponent() -> void:

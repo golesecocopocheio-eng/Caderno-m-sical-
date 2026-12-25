@@ -1670,6 +1670,7 @@ func _make_pause() -> Control:
 	for mv in ClanSuperPowerSystem.move_list(cfg.player):
 		moves += "%s: %s\n" % [mv[0], mv[1]]
 	moves += "Golpes médios: → + A soco médio  |  → + X chute médio\n"
+	moves += "Corrida: frente, frente  |  Recuo rápido: trás, trás\n"
 	moves += "Contra-golpe: acertar quando ele começa um golpe  |  Punição: acertar quando ele erra\n"
 	moves += "Contra-ataque: DEFESA no momento do golpe\nEsquiva: DEFESA e direção juntas (no mesmo toque)\nDois botões juntos: sai o mais forte (ULT, TRF, SP, B/Y, A/X)"
 	var ml := UI.label(moves, 20)

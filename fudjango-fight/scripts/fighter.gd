@@ -138,6 +138,10 @@ var hitbox_active := false
 var stat_try := 0
 var stat_hit := 0
 var last_fwd_tap := -9.0
+var last_back_tap := -9.0
+const RECUO_V := 7.0        # velocidade inicial do recuo rápido
+const RECUO_FREIO := 22.0   # freio do recuo (anda cerca de 1,1 m)
+const RECUO_T := 0.3        # duração do recuo (18 passos)
 var prev_dir := 0
 # ---- superpoderes (ClanSuperPowerSystem)
 var kit := {}
@@ -305,6 +309,10 @@ func step(dt: float) -> void:
 		"skill":
 			vel.x = 0
 			if state_t >= 0.55:
+				set_state("idle")
+		"recuo":
+			vel.x = move_toward(vel.x, 0.0, RECUO_FREIO * speed_mul * dt)   # mesma distância para rápidos e lentos
+			if state_t >= RECUO_T:
 				set_state("idle")
 		"dodge":
 			dodge_z = sin(clampf(state_t / 0.42, 0, 1) * PI) * -1.3
@@ -563,6 +571,14 @@ func _ground_control(_dt: float) -> void:
 		if anim_t - last_fwd_tap < 0.3:
 			running = true
 		last_fwd_tap = anim_t
+	# recuo rápido: tocar duas vezes para trás (um passo largo para trás, sem poder atacar no meio)
+	if d < 0 and prev_dir >= 0:
+		if anim_t - last_back_tap < 0.3 and on_ground():
+			last_back_tap = -9.0; prev_dir = d
+			set_state("recuo"); vel.x = -facing * RECUO_V * speed_mul
+			Sfx.play("whoosh", 1.4, 0.4)
+			return
+		last_back_tap = anim_t
 	if d <= 0:
 		running = false
 	prev_dir = d
@@ -991,7 +1007,7 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		set_state("hitstun"); stun_t = float(a.hitstun)
 		# dentro de um combo o empurrão diminui para os golpes seguintes alcançarem
 		vel.x = dirx * float(a.get("push", 1.5)) * (0.5 if combo_taken >= 2 else 1.0)
-		if attacker.kit.get("react", false):
+		if true:   # padrão 9, etapa 5: vale para todos (antes só Fudjango, Gaston, Kelvin e Milly)
 			# reação proporcional à força do golpe: golpes fortes empurram mais e dão um tranco para cima
 			var inten := clampf(float(a.dmg) / 60.0, 0.6, 1.8)
 			vel.x *= 0.7 + 0.45 * inten

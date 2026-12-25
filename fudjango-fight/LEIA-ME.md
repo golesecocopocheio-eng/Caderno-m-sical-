@@ -11,6 +11,21 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Correção de corpos (2026-12-25) — branch `fudjango-corpos-5.10.4`, ainda fora da main
+
+Manchas, rasgos e pedaços soltos de dez lutadores. Desenhos (assets/sprites), rostos, vozes, poderes e força não mudaram.
+Backup da 5.10.3: branch `backup-fudjango-5.10.3`. O número da versão do jogo ainda não subiu.
+- Touro, Onça, Tatu Bala, Puma, Javali, Jurema, Macaco e Porco Aranha: braços recortados à mão e roupa pintada por trás
+  deles (`tools/make_rigs.py`, fichas no fim de `ETAPA4`).
+- Rabo da Onça, do Tatu Bala e da Puma: uma peça só, da ponta ao quadril.
+- Zé: a mão do martelo fica ligada à manga também parado.
+- Evilásio: a capa é uma peça só atrás do corpo; saíram os restos da caixa de som.
+- Jurema e Porco Aranha: saiu a sobra branca do fundo da imagem (`"apagar_claro"`). Onça e Touro: saíram os cacos ao lado da bota.
+- Alcance dos socos conservado com `"alcance"` na POSTURA (Touro, Onça, Tatu Bala, Javali, Macaco): soco forte com até 4 cm de diferença.
+- `tools/testes/_chao.gd` não mede mais a junta do braço de trás em quem não tem esse braço como peça (Sanka, Barolo):
+  acusava 13 cm no Sanka, mas o desenho dele encosta no chão certo.
+- Falta arte: Javali (buracos no desenho original, na cara e no peito).
+
 ## Versão 5.10.3 (2026-12-24) — corpos de Kelvin, Barolo, Sanka, Gaston e Alexandre
 
 Correção dos recortes das artes novas de 24/12 (`tools/make_rigs.py`, fichas no fim de `ETAPA4`). Desenhos (assets/sprites),

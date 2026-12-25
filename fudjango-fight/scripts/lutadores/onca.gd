@@ -31,7 +31,7 @@ const ESTILO := "acrobatico"
 const PODER := {"shape": "roar", "color": Color(1.0, 0.7, 0.2), "motion": "beam"}
 
 ## postura e personalidade da animação (FighterModel)
-const POSTURA := {"stance": 0.1, "lean": 10.0, "guard": 0.5, "bounce": 0.7, "swag": 0.3, "v": "howl", "d": "kneel"}
+const POSTURA := {"alcance": 0.970, "stance": 0.1, "lean": 10.0, "guard": 0.5, "bounce": 0.7, "swag": 0.3, "v": "howl", "d": "kneel"}
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {

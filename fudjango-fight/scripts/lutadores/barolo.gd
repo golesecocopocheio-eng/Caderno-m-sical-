@@ -14,7 +14,7 @@ const INFO := {
 	"speed": 3.1,
 	"power": 1.014,
 	"specials": {
-		"projectile": "Espaguete do Poder",
+		"projectile": "Espaguete e Nhoque do Poder",
 		"spin": "Rolo Giratório",
 		"sweep": "Rasteira de Talharim",
 		"dash": "Pogo Bate-Cabeça",
@@ -28,7 +28,7 @@ const INFO := {
 const ESTILO := "imprevisivel"
 
 ## poder à distância: forma, cor e trajetória (Powers)
-const PODER := {"shape": "spaghetti", "color": Color(1.0, 0.85, 0.45), "motion": "wave"}
+const PODER := {"shape": "spaghetti_nhoque", "color": Color(1.0, 0.85, 0.45), "motion": "wave"}
 
 ## postura e personalidade da animação (FighterModel)
 const POSTURA := {"stance": 0.04, "lean": -2.0, "guard": 0.3, "bounce": 0.8, "swag": 1.0, "v": "rock", "d": "slump",
@@ -43,6 +43,7 @@ const KIT := {
 		["Chicote de Espaguete", {"reach": 0.65, "pull": true, "fx": "pasta"}],
 	],
 	"sig": {"kind": "spin", "name": "Tornado de Macarrão", "mech": "multi", "hits": 4, "pull": true, "fx": "pasta"},
+	"spc": {"projectile": {"fx": "nhoque"}},   # o nhoque só muda o visual: dano e alcance iguais
 	"def": {"name": "Muralha de Massa", "type": "shell"},
 	"tr": {
 		"name": "Chef Punk Supremo",
@@ -55,7 +56,7 @@ const KIT := {
 		"pose": "heavy",
 		"sp": "Enrolada Total",
 	},
-	"ult": {"name": "Macarronada Suprema", "fx": "pasta", "finish": "spin"},
+	"ult": {"name": "Macarronada Suprema", "fx": "nhoque", "finish": "spin"},
 	"combo": {
 		"seq": ["kick", "punch_h", "punch", "kick_h"],
 		"name": "Al Dente",

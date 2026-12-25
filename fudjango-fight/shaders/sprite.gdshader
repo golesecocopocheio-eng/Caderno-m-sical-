@@ -39,6 +39,12 @@ uniform float ghost = 0.0;
 // "Supremo": troca o pelo laranja por listras cinza e pretas (o resto do desenho fica igual)
 uniform float stripes = 0.0;
 uniform float negro = 0.0;   // forma negra (Gato Negro): pelo e partes sem cor escurecem, listras ficam
+// boca que acompanha a voz: posições da boca empilhadas numa imagem; boca_q = posição (-1 = sem boca móvel)
+uniform sampler2D boca_tex : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec4 boca_caixa = vec4(0.0);
+uniform vec2 boca_margem = vec2(0.0);
+uniform float boca_n = 1.0;
+uniform float boca_q = -1.0;
 uniform vec3 ghost_color : source_color = vec3(1.0, 0.6, 0.2);
 
 vec2 dq_apply(vec4 d, vec2 q) {
@@ -105,6 +111,13 @@ vec3 rgb2hsv(vec3 c) {
 
 void fragment() {
 	vec4 c = texture(tex, UV);
+	if (boca_q >= 0.0) {
+		vec2 m = (crop.xy + UV * crop.zw - boca_caixa.xy) / boca_caixa.zw;
+		vec2 esc = (1.0 - 2.0 * boca_margem) * vec2(1.0, 1.0 / boca_n);
+		vec2 bu = vec2(boca_margem.x + m.x * (1.0 - 2.0 * boca_margem.x), (boca_q + boca_margem.y + m.y * (1.0 - 2.0 * boca_margem.y)) / boca_n);
+		vec2 gx = dFdx(UV) * crop.zw / boca_caixa.zw * esc; vec2 gy = dFdy(UV) * crop.zw / boca_caixa.zw * esc;
+		if (m.x > 0.0 && m.x < 1.0 && m.y > 0.0 && m.y < 1.0) { c = textureGrad(boca_tex, bu, gx, gy); }
+	}
 	vec3 base = c.rgb;
 	if (stripes > 0.001) {
 		vec3 h = rgb2hsv(base);

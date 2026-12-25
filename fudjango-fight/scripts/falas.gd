@@ -8,7 +8,7 @@ class_name Falas
 
 const FALAS := {
 	"alexandre": {"golpe": ["Garotinho!", "Toma, campeão!"], "provoca": ["O grande aqui sou eu, viu?", "Vem cá, garotinho, vem!"]},
-	"barolo": {"golpe": ["Mamma mia!", "Forza!"], "provoca": ["Vieni qua, ragazzo!", "Ti faccio una macarronada!"]},
+	"barolo": {"golpe": ["Che casino!", "Allora!", "Non importa!"], "provoca": ["Agora vou jogar mais um!", "Não, agora vou jogar todos!"]},
 	"carneiro": {"golpe": ["Paz e chifrada!", "Bééé!"], "provoca": ["Respira fundo, irmão.", "Paz, amor e pancada!"]},
 	"curumim": {"golpe": ["Oxe!", "Axé!"], "provoca": ["Oxe, tá com medo, é?", "A floresta tá comigo!"]},
 	"fujango": {"golpe": ["Miau!", "Arretado!"], "provoca": ["Gato sou eu, visse?", "Vem, cabra, vem!"]},

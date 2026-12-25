@@ -281,7 +281,7 @@ static func move_list(id: String) -> Array:
 				out.append([_sig_cmd(String(kind)), _item(String(k.spc[kind].name), _desc(k.spc[kind]))])
 	out.append(["DEF + SP", "%s (%s)" % [String(k.def.name), DEF_INFO.get(String(k.def.type), "")]])
 	out.append(["TRF", "%s: %s" % [String(k.tr.name), String(k.tr.sp)]])
-	out.append(["ULT", String(k.ult.name)])
+	out.append(["ULT (barra cheia)", String(k.ult.name)])
 	out.append([combo_text(id), "Combo %s" % String(k.combo.name)])
 	if k.has("extra"):
 		var cmd := {"lk": "↓ + X", "el": "→ + A colado", "kn": "→ + X colado", "cp": "↓ + A"}

@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Rápida e giratória: chutes em sequência e muitos rodopios.",
 	"color": Color(0.9, 0.2, 0.2),
 	"speed": 3.5,
-	"power": 0.856,
+	"power": 1.028,
 	"specials": {
 		"projectile": "Moeda Dourada",
 		"spin": "Rodopio da Saia",

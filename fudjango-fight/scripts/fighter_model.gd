@@ -1995,6 +1995,8 @@ func sprite_update(f, dt: float) -> void:
 	_update_boca()
 	var t: float = f.anim_t
 	var st: String = f.state
+	if st == "recuo":
+		st = "dodge"   # recuo rápido (trás, trás) usa a pose da esquiva, que já existe
 	_update_visual(st, dt)
 	var tg := {"sx": 1.0, "sy": 1.0, "shear": 0.0, "rot": 0.0, "ox": 0.0, "oy": 0.0, "alpha": 1.0, "tint": 1.0}
 	var speed := 14.0

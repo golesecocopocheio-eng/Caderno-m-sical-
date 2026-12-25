@@ -14,7 +14,7 @@ const INFO := {
 	"style": "Ginga de quem toca e serve: golpes no compasso, ondas de som do violão e um drinque que reanima.",
 	"color": Color(0.35, 0.8, 0.3),
 	"speed": 3.3,
-	"power": 1.12,
+	"power": 0.92,
 	"specials": {
 		"projectile": "Acorde das Boas Vibrações",
 		"spin": "Giro do Violão",

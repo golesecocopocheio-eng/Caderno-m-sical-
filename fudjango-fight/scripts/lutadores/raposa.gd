@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Truques e contra-ataques; difícil de acertar.",
 	"color": Color(0.3, 0.75, 0.3),
 	"speed": 3.4,
-	"power": 0.886,
+	"power": 0.943,
 	"specials": {
 		"projectile": "Truque da Raposa",
 		"spin": "Rabo Giratório",

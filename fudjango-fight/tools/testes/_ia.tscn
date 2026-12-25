@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/testes/_ia.gd" id="1"]
+
+[node name="IA" type="Node"]
+script = ExtResource("1")

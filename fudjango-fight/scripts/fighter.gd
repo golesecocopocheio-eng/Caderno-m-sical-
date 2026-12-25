@@ -138,6 +138,10 @@ var hitbox_active := false
 var stat_try := 0
 var stat_hit := 0
 var last_fwd_tap := -9.0
+var last_back_tap := -9.0
+const RECUO_V := 7.0        # velocidade inicial do recuo rápido
+const RECUO_FREIO := 22.0   # freio do recuo (anda cerca de 1,1 m)
+const RECUO_T := 0.3        # duração do recuo (18 passos)
 var prev_dir := 0
 # ---- superpoderes (ClanSuperPowerSystem)
 var kit := {}
@@ -156,6 +160,10 @@ var burst_cd := 0.0      # espera da explosão em área (não pode repetir sem p
 var supreme := false     # 2º nível da transformação (kit "tr2", ex.: Fudjango Supremo)
 const BURST_CD := 4.0
 # ---- proteção contra golpe sem saída: repetir o mesmo golpe na mesma sequência segura cada vez menos
+const VENTO_FASE := 0.6      # som de vento a 60% da preparação do golpe
+const CONTRA_DMG := 1.1      # contra-golpe: 10% a mais de dano
+const CONTRA_STUN := 0.1     # e 6 passos a mais de atordoamento
+const PUNI_DMG := 1.1        # punição (golpe errado ou defendido): 10% a mais de dano
 const STALE_MUL := 0.45      # quanto sobra do atordoamento a cada golpe repetido
 const COMBO_MAX := 12        # sequência máxima: depois disso o adversário cai e pode se levantar
 var combo_log := {}          # golpes já recebidos na sequência atual
@@ -164,7 +172,8 @@ var stale := 0               # quantos golpes repetidos já vieram na sequência
 static var _uid := 0
 # ---- pulo e esquiva
 const JUMP_BUF_T := 0.25     # pulo apertado durante um golpe fica guardado e sai assim que o golpe termina
-const DODGE_TAP_T := 0.15    # esquiva: DEF e direção apertados juntos (quem já vinha andando defende)
+const DODGE_TAP_T := 0.1     # esquiva: DEF e direção apertados juntos (quem já vinha andando defende)
+const BUFFER_T := 0.2        # memória do botão apertado um pouco antes da hora (toque no celular)
 var jump_buf := 0.0
 var dir_t := 9.0             # tempo desde que a direção atual foi apertada
 var held_x := 0
@@ -306,6 +315,10 @@ func step(dt: float) -> void:
 		"skill":
 			vel.x = 0
 			if state_t >= 0.55:
+				set_state("idle")
+		"recuo":
+			vel.x = move_toward(vel.x, 0.0, RECUO_FREIO * speed_mul * dt)   # mesma distância para rápidos e lentos
+			if state_t >= RECUO_T:
 				set_state("idle")
 		"dodge":
 			dodge_z = sin(clampf(state_t / 0.42, 0, 1) * PI) * -1.3
@@ -457,20 +470,22 @@ func feed_input() -> void:
 		jump_buf = JUMP_BUF_T
 	elif inp.punch or inp.punch_h or inp.kick or inp.kick_h or inp.special or inp.super_ or inp.transform:
 		jump_buf = 0.0   # vale o último botão apertado
-	if inp.punch: _buffer("punch")
-	elif inp.punch_h: _buffer("punch_h")
-	elif inp.kick: _buffer("kick")
-	elif inp.kick_h: _buffer("kick_h")
-	elif inp.super_: _buffer("super")
+	# dois botões no mesmo toque: vale o mais forte (ULT > TRF > SP > fortes > leves), nenhum se perde de bobeira
+	if inp.super_ and energy >= MAX_EN: _buffer("super")
 	elif inp.transform: _buffer("transform")
 	elif inp.special: _buffer("special")
+	elif inp.punch_h: _buffer("punch_h")
+	elif inp.kick_h: _buffer("kick_h")
+	elif inp.punch: _buffer("punch")
+	elif inp.kick: _buffer("kick")
+	elif inp.super_: _buffer("super")   # ULT sem a barra cheia: guarda mesmo assim (não faz nada, como antes)
 	if inp.block_pressed:
 		block_press_t = 0.0
 
 
 func _buffer(a: String) -> void:
 	buffer = a
-	buffer_t = 0.18
+	buffer_t = BUFFER_T
 
 
 func _face_opponent() -> void:
@@ -520,6 +535,7 @@ func _ground_control(_dt: float) -> void:
 		combo_done = ["punch"]
 		if inp.down: _start_attack("cp")
 		elif dir_rel() > 0 and _close(): _start_attack("el")   # colado no adversário: cotovelada
+		elif dir_rel() > 0: _start_attack("p2"); cur_atk["medio"] = true   # frente + A: soco médio
 		else: _start_attack("p1")
 		return
 	if buffer == "kick":
@@ -527,6 +543,7 @@ func _ground_control(_dt: float) -> void:
 		combo_done = ["kick"]
 		if inp.down: _start_attack("lk")
 		elif dir_rel() > 0 and _close(): _start_attack("kn")   # colado no adversário: joelhada
+		elif dir_rel() > 0: _start_attack("k1"); _medio()     # frente + X: chute médio
 		else: _start_attack("k1")
 		return
 	if buffer == "punch_h":
@@ -560,6 +577,14 @@ func _ground_control(_dt: float) -> void:
 		if anim_t - last_fwd_tap < 0.3:
 			running = true
 		last_fwd_tap = anim_t
+	# recuo rápido: tocar duas vezes para trás (um passo largo para trás, sem poder atacar no meio)
+	if d < 0 and prev_dir >= 0:
+		if anim_t - last_back_tap < 0.3 and on_ground():
+			last_back_tap = -9.0; prev_dir = d
+			set_state("recuo"); vel.x = -facing * RECUO_V * speed_mul
+			Sfx.play("whoosh", 1.4, 0.4)
+			return
+		last_back_tap = anim_t
 	if d <= 0:
 		running = false
 	prev_dir = d
@@ -616,7 +641,19 @@ func _start_attack(nm: String, air := false) -> void:
 	rm_prev = 0.0
 	if not air:
 		vel.x = 0.0   # o avanço do golpe vem do root motion (curva própria de cada golpe)
-	Sfx.play("whoosh", 1.2 + randf() * 0.3, 0.6)
+	vento_t = -1.0   # o som de vento sai no meio do movimento, não no começo (ver _attack_update)
+
+
+## Chute médio (frente + X): o mesmo chute, um pouco mais lento, mais forte e empurrando mais.
+const MEDIO := {"dmg": 1.15, "startup": 1.0 / 60.0, "push": 1.2, "hitstun": 2.0 / 60.0}
+
+
+func _medio() -> void:
+	cur_atk.dmg = float(cur_atk.dmg) * MEDIO.dmg
+	cur_atk.startup = float(cur_atk.startup) + MEDIO.startup
+	cur_atk.push = float(cur_atk.get("push", 1.5)) * MEDIO.push
+	cur_atk.hitstun = float(cur_atk.get("hitstun", 0.3)) + MEDIO.hitstun
+	cur_atk["medio"] = true
 
 
 ## Marca o golpe para a contagem de repetição do adversário.
@@ -645,9 +682,17 @@ func _root_motion() -> void:
 	pos.x += d * facing
 
 
+var vento_t := -1.0   # quando o som de vento do golpe tocou (testes)
+
+
 func _attack_update(dt: float) -> void:
 	_root_motion()
 	var a := cur_atk
+	# som de vento quando o braço ou a perna passa mais rápido (fim da preparação), não no começo
+	var vt := float(a.startup) * VENTO_FASE
+	if vento_t < 0.0 and state_t >= vt:
+		vento_t = state_t
+		Sfx.play("whoosh", 1.2 + randf() * 0.3, 0.6)
 	if state_t >= a.startup and state_t - dt < a.startup:
 		stat_try += 1
 	if on_ground():
@@ -904,6 +949,13 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		return "hit"
 	var scale := pow(0.88, maxi(combo_taken - 1, 0))
 	var dmg := float(a.dmg) * scale * float(attacker.data.get("power", 1.0))
+	# CONTRA-GOLPE: acertou enquanto este lutador ainda preparava o golpe dele (o super não conta)
+	var contra := state in ["attack", "special"] and not cur_atk.is_empty() and cur_name != "super" \
+		and state_t < float(cur_atk.get("startup", 0.0))
+	# PUNIÇÃO: acertou enquanto este lutador se recuperava de um golpe (errado ou defendido)
+	var punido := not contra and state == "attack" and not cur_atk.is_empty() and _phase() >= 2.0
+	if contra: dmg *= CONTRA_DMG
+	elif punido: dmg *= PUNI_DMG
 	if vidas > 1:
 		dmg *= 2.5   # cada vida do chefe dura menos que uma barra inteira
 	if training_dummy:
@@ -969,7 +1021,7 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		set_state("hitstun"); stun_t = float(a.hitstun)
 		# dentro de um combo o empurrão diminui para os golpes seguintes alcançarem
 		vel.x = dirx * float(a.get("push", 1.5)) * (0.5 if combo_taken >= 2 else 1.0)
-		if attacker.kit.get("react", false):
+		if true:   # padrão 9, etapa 5: vale para todos (antes só Fudjango, Gaston, Kelvin e Milly)
 			# reação proporcional à força do golpe: golpes fortes empurram mais e dão um tranco para cima
 			var inten := clampf(float(a.dmg) / 60.0, 0.6, 1.8)
 			vel.x *= 0.7 + 0.45 * inten
@@ -982,6 +1034,11 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		if int(a.get("hits", 1)) > 1:
 			stun_t = maxf(stun_t, float(a.get("active", 0.2)) + 0.12)   # segura para os próximos acertos
 			vel.x *= 0.3
+	if contra and state in ["hitstun", "stagger"]:
+		stun_t += CONTRA_STUN   # segura um pouco mais: dá tempo de emendar o combo
+	if contra or punido:
+		attacker.gain(6.0 if contra else 3.0)
+		emit_signal("power_event", attacker, "contragolpe" if contra else "punicao", "")
 	if stale > 0 and state in ["hitstun", "stagger"]:
 		# golpe repetido: segura menos tempo e empurra mais, para dar chance de defender
 		stun_t = maxf(stun_t * pow(STALE_MUL, stale), 0.06)

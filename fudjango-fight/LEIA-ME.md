@@ -11,10 +11,11 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Lucas Curumim, junção com a 5.10.14 (2026-12-25) — branch `fudjango-lucas-curumim`, ainda fora da main
+## Lucas Curumim, junção com a 5.10.15 (2026-12-25) — branch `fudjango-lucas-curumim`, ainda fora da main
 
-- Entraram na versão de teste as novidades da main, da 5.10.8 à 5.10.14 (Barolo, textos do modo história, boca do Porco Aranha, movimento natural).
-- O Lucas usa o movimento natural como os outros; nenhum ajuste no código foi preciso.
+- Entraram na versão de teste as novidades da main, da 5.10.8 à 5.10.15 (Barolo, textos do modo história, boca do Porco Aranha, movimento natural, padrão 9 e equilíbrio).
+- O Lucas usa o movimento natural e o combate do padrão 9 como os outros; nenhum ajuste no código foi preciso.
+- Força do Lucas mantida em 1.12: 38 vitórias em 84 lutas automáticas (45%).
 - `_boca` mede o som em tempo real: rodar sozinho e sem `--fixed-fps`.
 
 ## Lucas Curumim, Vaca Preta vira rugido (2026-12-25) — branch `fudjango-lucas-curumim`, ainda fora da main
@@ -67,6 +68,21 @@ O Curumim (Cara de Rato) continua no jogo e nenhum outro lutador mudou. Backup: 
 - `Net.PROTO` subiu: no jogo em 2 celulares, os dois precisam da mesma versão.
 - `_historia.gd` passou a esperar 28 lutadores livres.
 
+## Versão 5.10.15 (2026-12-25) — padrão 9, etapas 2 a 7, e equilíbrio (na main, a pedido do Sanka)
+
+Jogabilidade dos jogos de luta modernos, sem mudar lutadores, rostos, artes, vozes, cenários nem o esquema de botões.
+- Etapa 2, controles: dois botões no mesmo toque soltam o mais forte (ULT com barra cheia > TRF > SP > B/Y > A/X); memória
+  do toque 0,20 s; esquiva só com DEF e direção juntas (0,10 s); aviso SUPREMO PRONTO!. Teste `tools/testes/_controles.tscn`.
+- Etapa 3, combate: frente + A longe = soco médio; frente + X longe = chute médio; contra-golpe (+10% de dano e 6 passos de
+  atordoamento) e punição (+10%), com aviso na tela. Teste `tools/testes/_combate.tscn`.
+- Etapa 4, IA: estratégia por estilo (rápido, pesado, acrobático, técnico, imprevisível) e combo exclusivo. Teste `_ia.tscn`.
+- Etapa 5, movimento: recuo rápido (trás, trás) com a pose da esquiva; reação ao impacto pela força do golpe para os 28.
+  Teste `tools/testes/_recuo.tscn`.
+- Etapa 6, apresentação: som de vento a 60% da preparação, impacto por tipo, poeira nas quedas, câmera do supremo por estilo
+  (no máximo 20 graus). Teste `tools/testes/_apresentacao.tscn`.
+- Etapa 7: regras do padrão 9 nos agentes de combate, animação, câmera e testes (`.claude/agents/`).
+- Equilíbrio: só a força ("power") de 19 lutadores, em 2 rodadas de 756 lutas automáticas (vitórias de 26-80% para 37-65%).
+  Fudjango não mexido. Backups de cada etapa na pasta do projeto `fudjango-backup/`.
 ## Versão 5.10.14 (2026-12-25) — falas novas do Barolo, sem "Diocan"
 
 - A pedido do Sanka, o Barolo não fala mais "Diocan", nem na voz nem nos textos. Gritos de golpe sorteados: "Magari!", "Che casino!",

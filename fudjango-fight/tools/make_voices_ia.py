@@ -61,7 +61,7 @@ VOZ = {
     "ze":        ({"pm_santa": 0.7, "pm_alex": 0.3}, 1.00, -0.5),
 }
 GRITO = 1.08  # gritos e golpes saem um pouco mais rápidos que as falas de vitória
-FICAM = ("mathias", "gaston", "alexandre", "sanka")  # vozes próprias: este gerador nunca mexe nelas
+FICAM = ("mathias", "gaston", "alexandre", "sanka", "lucas")  # vozes próprias: este gerador nunca mexe nelas
 # falas com gravação oficial enviada pelo Sanka (25/12/2026): o gerador pula estas
 GRAVADAS = {"barolo": {"provoca", "provoca_2", "entrada", "especial", "ult", "vitoria"}}
 

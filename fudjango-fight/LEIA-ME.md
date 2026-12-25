@@ -11,7 +11,7 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Lucas Curumim, título novo (2026-12-25) — em teste na branch `fudjango-lucas-menino-da-bahia`
+## Versão 5.10.20 (2026-12-25) — Lucas Curumim, O Menino da Bahia
 
 - A pedido do Sanka, o título do LUCAS CURUMIM passa de "O Menino do Violão" para "O Menino da Bahia" (título e bio em
   `scripts/lutadores/lucas.gd`). Só texto: arte, golpes e músicas iguais. Backup: branch `backup-fudjango-5.10.19`.

@@ -31,7 +31,7 @@ const ESTILO := "pesado"
 const PODER := {"shape": "rock", "color": Color(0.5, 0.35, 0.25), "motion": "ground"}
 
 ## postura e personalidade da animação (FighterModel)
-const POSTURA := {"stance": 0.09, "lean": 12.0, "guard": 0.5, "bounce": 0.3, "swag": 0.3, "v": "chest_beat", "d": "slump"}
+const POSTURA := {"alcance": 1.020, "stance": 0.09, "lean": 12.0, "guard": 0.5, "bounce": 0.3, "swag": 0.3, "v": "chest_beat", "d": "slump"}
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {

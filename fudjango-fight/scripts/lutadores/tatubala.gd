@@ -32,6 +32,7 @@ const PODER := {"shape": "ball", "color": Color(0.9, 0.5, 0.2), "motion": "groun
 
 ## postura e personalidade da animação (FighterModel)
 const POSTURA := {
+	"alcance": 0.937,
 	"stance": 0.07,
 	"lean": 8.0,
 	"guard": 0.8,

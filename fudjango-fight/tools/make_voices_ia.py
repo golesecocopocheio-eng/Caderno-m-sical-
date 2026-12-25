@@ -63,8 +63,7 @@ VOZ = {
 GRITO = 1.08  # gritos e golpes saem um pouco mais rápidos que as falas de vitória
 FICAM = ("mathias", "gaston", "alexandre")  # vozes próprias: este gerador nunca mexe nelas
 # falas com gravação oficial enviada pelo Sanka (25/12/2026): o gerador pula estas
-GRAVADAS = {"barolo": {"golpe", "golpe_2", "golpe_3", "provoca", "provoca_2", "entrada", "especial", "ult",
-                       "fatal", "vitoria"}}
+GRAVADAS = {"barolo": {"provoca", "provoca_2", "entrada", "especial", "ult", "vitoria"}}
 
 # Só a pronúncia muda (o texto que aparece no jogo continua igual).
 PRON = [
@@ -76,7 +75,7 @@ PRON = [
 ]
 
 # Barolo é italiano: estas falas saem em italiano, com a mesma voz dele.
-ITALIANO = {"barolo": {"golpe", "golpe_2", "golpe_3", "provoca", "provoca_2"}}
+ITALIANO = {"barolo": {"golpe", "golpe_2", "golpe_3", "golpe_4"}}
 # Sotaque italiano no português: os sons que o italiano não tem viram os mais parecidos dele
 # (sem nasal, "rr" vibrado, "de" e "te" sem chiado, final "e" e "o" abertos).
 SOTAQUE = {"barolo"}
@@ -92,7 +91,7 @@ def italianiza(fon):
 
 
 # fala que mistura as duas línguas: pedaços (língua, texto)
-MISTA = {("barolo", "entrada"): [("it", "Diocan!"), ("pt-br", "Chegou o Barolo!")]}
+MISTA = {("barolo", "fatal"): [("it", "Che casino!")]}
 
 
 def pron(t):

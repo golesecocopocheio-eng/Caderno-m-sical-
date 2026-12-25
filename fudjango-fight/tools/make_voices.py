@@ -17,7 +17,7 @@ LUT = os.path.join(ROOT, "scripts", "lutadores")
 # voz, tom (1.0 = normal; <1 mais grave), velocidade (palavras/min), frase de vitória, golpe
 VOZ = {
     "alexandre": ("br1", 0.98, 150, "Calma, calma! O grande aqui sou eu!", "Alô, garotinho!"),
-    "barolo":    ("br3", 0.92, 160, "Punk não morre! Vai uma macarronada?", "Diocan! Diocan!"),
+    "barolo":    ("br3", 0.92, 160, "Punk não morre! Vai uma macarronada?", "Magari!"),
     "carneiro":  ("br3", 0.97, 130, "Paz e amor, irmão. Mas pancada também!", "Mééé!"),
     "curumim":   ("br3", 1.12, 165, "A floresta canta pra mim!", "Oxe! Axé!"),
     "fujango":   ("br3", 1.08, 165, "Miau! Volte quando aprender a brigar, visse?", "Gato sou eu!"),
@@ -46,7 +46,7 @@ VOZ = {
 }
 
 
-# grito de golpe com outra voz (o Barolo é italiano: "Diocan!" com sotaque italiano)
+# grito de golpe com outra voz (o Barolo é italiano: "Magari!", "Che casino!"...)
 VOZ_GOLPE = {"barolo": "it3", "gaston": "es2"}
 
 # frase da transformação (toca quando o lutador se transforma)
@@ -57,7 +57,7 @@ VOZ_TRANSFORMA = {"gaston": "es2"}
 
 # frase de entrada (apresentação antes da luta): o bordão de cada um
 ENTRADA = {
-    "alexandre": "ChatGPT! Alô, garotinho!", "barolo": "Diocan! Chegou o Barolo!",
+    "alexandre": "ChatGPT! Alô, garotinho!", "barolo": "Agora vou jogar mais um!",
     "carneiro": "Paz, amor e pancada!", "curumim": "Oxe! Axé!",
     "fujango": "Gato sou eu!",
     "gaston": "Dale, dale, arriba muchacho!", "kelvin": "Mistura, serve e faz a festa!", "milly": "Dois passinhos pra lá, dois pra cá!", "nikoloco": "Fernet com cola, vem!", "fabio": "Quando o vento chama, o oceano obedece!",

@@ -11,7 +11,7 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Versão 5.10.14 (2026-12-25) — padrão 9, etapas 2 a 7, e equilíbrio (na main, a pedido do Sanka)
+## Versão 5.10.15 (2026-12-25) — padrão 9, etapas 2 a 7, e equilíbrio (na main, a pedido do Sanka)
 
 Jogabilidade dos jogos de luta modernos, sem mudar lutadores, rostos, artes, vozes, cenários nem o esquema de botões.
 - Etapa 2, controles: dois botões no mesmo toque soltam o mais forte (ULT com barra cheia > TRF > SP > B/Y > A/X); memória
@@ -26,6 +26,11 @@ Jogabilidade dos jogos de luta modernos, sem mudar lutadores, rostos, artes, voz
 - Etapa 7: regras do padrão 9 nos agentes de combate, animação, câmera e testes (`.claude/agents/`).
 - Equilíbrio: só a força ("power") de 19 lutadores, em 2 rodadas de 756 lutas automáticas (vitórias de 26-80% para 37-65%).
   Fudjango não mexido. Backups de cada etapa na pasta do projeto `fudjango-backup/`.
+## Versão 5.10.14 (2026-12-25) — falas novas do Barolo, sem "Diocan"
+
+- A pedido do Sanka, o Barolo não fala mais "Diocan", nem na voz nem nos textos. Gritos de golpe sorteados: "Magari!", "Che casino!",
+  "Allora!" e "Non importa!"; fatality: "Che casino!". Esses 5 áudios usam a voz italiana gerada (`tools/make_voices_ia.py barolo`)
+  até existir gravação. Provocações, entrada, especial, supremo e vitória 1 seguem na gravação oficial, só sem a palavra.
 
 ## Versão 5.10.13 (2026-12-25) — movimento natural em todos os lutadores
 

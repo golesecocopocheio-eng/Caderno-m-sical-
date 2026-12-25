@@ -62,6 +62,9 @@ VOZ = {
 }
 GRITO = 1.08  # gritos e golpes saem um pouco mais rápidos que as falas de vitória
 FICAM = ("mathias", "gaston", "alexandre")  # vozes próprias: este gerador nunca mexe nelas
+# falas com gravação oficial enviada pelo Sanka (25/12/2026): o gerador pula estas
+GRAVADAS = {"barolo": {"golpe", "golpe_2", "golpe_3", "provoca", "provoca_2", "entrada", "especial", "ult",
+                       "fatal", "vitoria"}}
 
 # Só a pronúncia muda (o texto que aparece no jogo continua igual).
 PRON = [
@@ -122,7 +125,7 @@ def falas(id_):
     linhas.update(mv.falas_extras(id_))
     if id_ in mv.TRANSFORMA:
         linhas["transforma"] = mv.TRANSFORMA[id_]
-    return {k: v for k, v in linhas.items() if v.strip("!")}
+    return {k: v for k, v in linhas.items() if v.strip("!") and k not in GRAVADAS.get(id_, ())}
 
 
 def gera(k, id_):

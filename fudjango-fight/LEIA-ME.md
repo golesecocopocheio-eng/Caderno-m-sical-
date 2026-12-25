@@ -11,6 +11,14 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.8 (2026-12-25) — voz oficial do Barolo
+
+- 10 falas do Barolo agora saem da gravação enviada pelo Sanka (ruído de fundo reduzido, sem mudar tom nem timbre):
+  golpe 1 a 3, provoca 1 e 2, entrada, especial, ult, fatal e vitoria. `tools/make_voices_ia.py` pula essas falas (`GRAVADAS`);
+  não rode `tools/make_voices.py` para o Barolo.
+- `barolo_vitoria_2` a `_4` continuam com a voz gerada: as frases da ficha não estão na gravação.
+- Textos na tela (cartão de entrada e legendas) iguais ao que ele fala. As vozes antigas estão na branch `backup-fudjango-5.10.7`.
+
 ## Versão 5.10.7 (2026-12-25) — corpos de dez lutadores (na main, a pedido do Sanka)
 
 Manchas, rasgos e pedaços soltos de dez lutadores. Desenhos (assets/sprites), rostos, vozes, poderes e força não mudaram.

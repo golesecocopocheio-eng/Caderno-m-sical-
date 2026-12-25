@@ -11,6 +11,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste (branch `fudjango-lucas-canto`, ainda fora da main) — o Lucas Curumim canta
+
+- Gravação real do Lucas cantando (só corte, grave de fundo e volume): `lucas_especial.ogg` em A Maré Tá Cheia e
+  `lucas_vaca.ogg` ("No tempo da vaca preta") na Vaca Preta, pela chave nova `voz` do poder em `scripts/lutadores/lucas.gd`.
+- Os geradores de voz de computador pulam o Lucas. Rosto, arte, golpes e os outros lutadores não mudaram.
+- Teste novo: `tools/testes/_canto_lucas.tscn`. Backup: branch `backup-fudjango-5.10.21`.
+
 ## Versão 5.10.21 (2026-12-25) — o Sanka canta
 
 - Gravação do Sanka cantando a música dele (ruído reduzido e volume igualado, sem mudar tom nem timbre): um trecho curto no

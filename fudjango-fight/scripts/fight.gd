@@ -1031,6 +1031,8 @@ func _on_special(f: Fighter, kind: String) -> void:
 			Sfx.canta_depois(f.char_id, String(f.data.get("canto", {}).get("poder", "")))
 		elif kind == sigk:
 			Sfx.voice(f.char_id, "especial")
+		elif sg.has("voz") and kind == String(sg.get("kind", "")):
+			Sfx.voice(f.char_id, String(sg.voz))   # poder com canto próprio (Vaca Preta do Lucas)
 		else:
 			Sfx.voice(f.char_id, "golpe", 0.9)
 

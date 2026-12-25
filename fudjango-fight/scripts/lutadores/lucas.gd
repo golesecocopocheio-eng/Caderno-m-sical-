@@ -53,7 +53,7 @@ const KIT := {
 	"spc": {
 		## SUPER 2: enche o peito de força, a vaca preta aparece atrás dele e solta um rugido forte.
 		## Golpe de perto, com força e custo iguais aos especiais dos outros (a manada saiu: estava apelão)
-		"dash": {"name": "Vaca Preta", "mech": "shot", "toca": true, "ruge": true, "frase": "FOI NO TEMPO DA VACA PRETA, DEUS ZEBU E CABROBÓ!",
+		"dash": {"name": "Vaca Preta", "mech": "shot", "toca": true, "ruge": true, "voz": "vaca", "frase": "FOI NO TEMPO DA VACA PRETA, DEUS ZEBU E CABROBÓ!",
 			"pshape": "rugido", "pmotion": "rugido", "pcolor": Color(1.0, 0.75, 0.25),
 			"startup": 0.42, "active": 0.1, "recovery": 0.5, "dmg_mul": 0.9, "knockdown": false, "fx": "note"},
 	},

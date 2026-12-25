@@ -188,6 +188,8 @@ const DB := {
 	"leo_vitoria_2": 0.4,
 	"leo_vitoria_3": 0.9,
 	"leo_vitoria_4": 0.5,
+	"lucas_especial": -0.1,
+	"lucas_vaca": 0.4,
 	"macaco_entrada": 0.5,
 	"macaco_especial": 0.4,
 	"macaco_fatal": 0.4,

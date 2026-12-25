@@ -20,9 +20,12 @@ Rostos, artes, vozes, músicas, golpes e números de combate não mudaram.
   sem espacate; o tempo do passo acompanha a velocidade e o pé apoiado escorrega um pouco junto (`ESCORREGA`).
   Abertura máxima das pernas: 0,66 → 0,43 da altura (Kelvin), 0,63 → 0,45 (Sanka).
 - Braços, quadril e peito balançam no ritmo dos passos de verdade (`_fase_passo`), não de um relógio.
-- Fora dos golpes, o corpo vai para cada pose como uma mola (`_molas`/`MOLAS`): sai devagar, acelera e freia; cabeça e
-  braços chegam um pouco depois do tronco. Golpes e reações a golpes continuam com a suavização antiga (o acerto do
-  golpe depende da posição da mão/pé).
+- Parado, andando, caído e na vitória/derrota, o corpo vai para cada pose como uma mola (`_molas`/`MOLAS`,
+  `MOLAS_ESTADOS`): sai devagar, acelera e freia; cabeça e braços chegam um pouco depois do tronco. Golpes, reações,
+  agachar, defender, pular e esquivar continuam com a resposta rápida de antes (o acerto depende da posição do corpo).
+- Lutas automáticas (162 por versão, 28 lutadores contra Léo, Pantera e Jurema, nível 2): acerto dos golpes igual
+  (70-71%); Léo, Pantera e Jurema venceram cerca de 40% com o movimento novo e cerca de 48% sem ele (as repetições da
+  versão sem ele variaram de 44% a 51%). Vale uma conferência do equilíbrio depois.
 - Caído: a mão descansa em cima da barriga e o objeto (coqueteleira, violão) fica em cima do peito; o corpo encosta as
   costas no chão em vez de ficar apoiado na mão ou no objeto (Kelvin ficava com as costas 6 cm no ar). O violão do
   Sanka afundava 3,8 cm no chão; agora no máximo 1,5 cm (`_folga_chao`, `_folga_extra`, `_na_frente`). Quem encosta no

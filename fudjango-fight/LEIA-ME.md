@@ -11,6 +11,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.10 (2026-12-25) — nhoque no poder do Barolo
+
+- Poder à distância (agora "Espaguete e Nhoque do Poder"): nhoques com molho rodam em volta da bola de espaguete e espalham no acerto.
+- "Macarronada Suprema": chuva de nhoques junto do macarrão. Dano, alcance, velocidade e botões não mudaram; o espaguete continua.
+- Desenho original em `tools/make_nhoque.py` (gera `assets/img/fx/nhoque.png`).
+
 ## Versão 5.10.9 (2026-12-25) — textos do modo história
 
 Pedido do Sanka (aprovou os 3 grupos). Só textos: rostos, vozes, golpes, lutadores e progresso salvo não mudaram.

@@ -1,5 +1,5 @@
 extends RefCounted
-## LUCAS CURUMIM — O Menino do Violão
+## LUCAS CURUMIM — O Menino da Bahia
 ## Arte: o Lucas do pôster novo que o Sanka mandou (25/12/2026): em pé, dreads, barba, regata branca, bermuda
 ## jeans estampada, chinelo, violão preto e microfone. O rosto não foi mexido.
 ## Lutador novo e independente: não é o CURUMIM (Cara de Rato), que continua no jogo, nem o Sanka.
@@ -9,10 +9,10 @@ extends RefCounted
 
 const INFO := {
 	"name": "LUCAS CURUMIM",
-	"title": "O Menino do Violão",
+	"title": "O Menino da Bahia",
 	"height": 1.8,
 	"face": 1,
-	"bio": "Lucas Curumim, o Menino do Violão: dreads, barba, chinelo no pé, violão preto e microfone na mão. Canta, encanta e faz a maré virar luta. Música, pesca e resistência!",
+	"bio": "Lucas Curumim, o Menino da Bahia: dreads, barba, chinelo no pé, violão preto e microfone na mão. Canta, encanta e faz a maré virar luta. Música, pesca e resistência!",
 	"style": "Luta solta, no balanço do mar: socos, chutes, golpes com o violão e ondas de som.",
 	"color": Color(0.15, 0.6, 0.95),
 	"speed": 3.4,

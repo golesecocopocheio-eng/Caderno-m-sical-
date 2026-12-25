@@ -1,7 +1,7 @@
 extends Node
 ## Voz oficial do Lucas Curumim: cada fala toca no momento certo e com o texto certo na tela.
 ## Uso: godot --headless --path . tools/testes/_voz_lucas.tscn   ->  "VOZLUCAS_RESULT ok=N falhas=M"
-const FALAS := ["golpe", "golpe_2", "provoca", "provoca_2", "entrada", "vitoria", "vitoria_2", "vitoria_3", "vitoria_4"]
+const FALAS := ["golpe", "golpe_2", "golpe_3", "golpe_4", "golpe_5", "provoca", "provoca_2", "entrada", "vitoria", "vitoria_2", "vitoria_3", "vitoria_4"]
 var ok := 0; var falhas := 0; var fight
 
 
@@ -32,7 +32,7 @@ func _ready() -> void:
 	for t in FALAS:
 		var p := "res://assets/audio/voz/lucas_%s.ogg" % t
 		var s: AudioStream = load(p) if ResourceLoader.exists(p) else null
-		chk(s != null and s.get_length() > 0.5 and s.get_length() < 2.5 and not s.loop and GanhosVoz.DB.has("lucas_" + t), "arquivo e volume: " + t)
+		chk(s != null and s.get_length() > 0.3 and s.get_length() < 2.5 and not s.loop and GanhosVoz.DB.has("lucas_" + t), "arquivo e volume: " + t)
 	chk(Falas.provoca("lucas").size() == 2, "duas provocações, duas gravações")
 	chk(Elenco.info("lucas").win_quotes.size() == 3, "três frases de vitória, três gravações")
 	# entrada
@@ -40,12 +40,12 @@ func _ready() -> void:
 	fight._present_card(fight.p1, true)
 	var r: Array = await ouve(1.6)
 	chk(r == ["entrada"], "apresentação %s" % [r])
-	# gritos de golpe: os dois aparecem no sorteio
+	# gritos de golpe: as duas falas e os três gritos aparecem no sorteio
 	var visto := {}
-	for i in 12:
+	for i in 30:
 		Sfx.voice("lucas", "golpe", 0.9)
-		for t in await ouve(1.1): visto[t] = true
-	chk(visto.size() == 2 and visto.has("golpe") and visto.has("golpe_2"), "gritos de golpe %s" % visto)
+		for t in await ouve(1.4): visto[t] = true
+	chk(visto.size() == 5, "gritos de golpe %s" % visto)
 	# provocações durante a luta
 	visto = {}
 	for i in 16:

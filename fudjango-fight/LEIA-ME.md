@@ -11,6 +11,11 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste (branch `fudjango-voz-lucas-gritos-5.10.22`, ainda fora da main) — três gritos de golpe do Lucas
+
+- Gravação real do Lucas Curumim (só corte, grave de fundo e volume): `lucas_golpe_3.ogg`, `lucas_golpe_4.ogg` e `lucas_golpe_5.ogg`.
+  Entram no sorteio junto com "Olha a onda!" e "Na batida!", que continuam iguais. Nada mais mudou.
+
 ## Versão 5.10.22 (2026-12-25) — voz oficial do Lucas Curumim
 
 - O LUCAS CURUMIM não tinha voz. As 7 falas de luta saem da gravação dele, aprovada pelo Sanka (ruído reduzido e volume igualado,

@@ -61,6 +61,8 @@ var card: Control
 var card_for := 0
 var shake := 0.0
 var paused := false
+var rede_lbl: Label      # resultado do jogo em rede: aviso da revanche
+var rede_btn: Button
 var training := false
 var stats := {"specials_hit": 0, "fight_time": 0.0, "rounds_lost": 0, "won": false}
 var last_jump_stick := false
@@ -91,7 +93,7 @@ func _ready() -> void:
 			presented = true
 		Net.fight = self
 		if net_guest:
-			Net.start_match.connect(func(c: Dictionary): Game.match_cfg = c.duplicate(); Game.goto("fight"))
+			Net.start_match.connect(_on_revanche)
 		g_inp = Fighter.FInput.new()
 		Net.peer_left.connect(_on_peer_left)
 	arena = Arena.new()
@@ -231,9 +233,17 @@ func _announce(text: String, sub := "", col := UI.ORANGE) -> void:
 func _build_training_panel() -> void:
 	train_panel = UI.panel(Color(0.1, 0.05, 0.02, 0.75))
 	train_panel.position = Vector2(16, 175)
+	var fora := VBoxContainer.new(); fora.add_theme_constant_override("separation", 8)
+	train_panel.add_child(fora)
+	fora.add_child(UI.label("TREINAMENTO", 24, UI.ORANGE, true))
+	var botoes := HBoxContainer.new(); botoes.add_theme_constant_override("separation", 10)
+	fora.add_child(botoes)
+	# a lista rola com o dedo; os botões ficam em cima, sempre à vista
+	var rola := ScrollContainer.new()
+	rola.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	fora.add_child(rola)
 	var v := VBoxContainer.new()
-	train_panel.add_child(v)
-	v.add_child(UI.label("TREINAMENTO", 24, UI.ORANGE, true))
+	rola.add_child(v)
 	var data := CharDB.get_char(cfg.player)
 	v.add_child(UI.label("A soco  •  B soco forte  •  X chute  •  Y chute forte", 17))
 	v.add_child(UI.label("Combos: A-A-X  •  A-B-Y  •  A-X-X  •  ↓X-A  •  no ar: A-X", 17))
@@ -251,17 +261,35 @@ func _build_training_panel() -> void:
 		var i := (modes.find(ai.mode) + 1) % modes.size()
 		ai.mode = modes[i]
 		b.text = "Boneco: " + names[i])
-	v.add_child(b)
+	botoes.add_child(b)
 	layer.add_child(train_panel)
 	var bx := UI.button("Caixas de golpe: OFF", 18, 250)
 	bx.pressed.connect(func():
 		show_boxes = not show_boxes
 		bx.text = "Caixas de golpe: " + ("ON" if show_boxes else "OFF"))
-	v.add_child(bx)
-	var hide := UI.button("Ocultar golpes", 18, 200)
+	botoes.add_child(bx)
+	rola.custom_minimum_size = Vector2(v.get_combined_minimum_size().x + 16.0, minf(v.get_combined_minimum_size().y, 360.0))
+	# começa fechado: aberto, o painel cobre o lutador e o direcional
+	train_panel.visible = false
+	var hide := UI.button("Ver golpes", 18, 200)
 	hide.position = Vector2(16, 125)
-	hide.pressed.connect(func(): train_panel.visible = not train_panel.visible)
+	hide.pressed.connect(func():
+		train_panel.visible = not train_panel.visible
+		hide.text = "Ocultar golpes" if train_panel.visible else "Ver golpes"
+		_tapa_toques())
 	layer.add_child(hide)
+
+
+## onde o toque não chega no lutador: a tela toda na pausa, ou o painel do treino aberto
+func _tapa_toques() -> void:
+	await get_tree().process_frame   # espera o painel ter o tamanho certo
+	var area := Rect2()
+	if paused:
+		area = Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
+	elif train_panel and train_panel.visible:
+		area = train_panel.get_rect()
+	for tc in [touch, touch2]:
+		if tc: tc.tapado = area
 
 
 # ================================================================ rounds
@@ -526,8 +554,18 @@ func net_event(ev: Array) -> void:
 		"rematch": pass
 
 
+## revanche pedida por quem criou a sala (ligação da própria luta: some junto com ela)
+func _on_revanche(c: Dictionary) -> void:
+	Game.match_cfg = c.duplicate()
+	Game.goto("fight")
+
+
 func _on_peer_left() -> void:
-	if result_panel: return
+	if result_panel:
+		# no resultado: avisa e desliga a revanche (antes ela abria uma luta contra o computador)
+		if rede_lbl: rede_lbl.text = "Seu amigo saiu da sala."
+		if rede_btn: rede_btn.disabled = true
+		return
 	_announce("CONEXÃO PERDIDA", "Seu amigo saiu da sala", Color(0.8, 0.8, 0.9))
 	paused = false
 	get_tree().create_timer(2.5).timeout.connect(func(): Game.goto("menu"))
@@ -719,7 +757,7 @@ func _phase_logic(dt: float) -> void:
 				elif timer <= 0:
 					timer = 0
 					phase = "ko"; phase_t = 0
-					_announce("TEMPO!")
+					_announce("TEMPO!", "Fudjango ainda tem %d vidas" % p2.vidas if _chefe_segura() else "")
 					Sfx.play("bell")
 			else:
 				# treino: recupera vida e energia
@@ -751,9 +789,15 @@ var fatal_w := -1          # quem venceu a luta e pode dar o fatality
 var fatal_started := false
 
 
+## tempo esgotado contra o chefão: as vidas que sobraram contam (a barra na tela é só a da vida atual)
+func _chefe_segura() -> bool:
+	return chefe_gato and p2.vidas > 1 and not p1.ko and not p2.ko
+
+
 func _end_round() -> void:
 	var w := 0
-	if p1.hp > p2.hp: w = 0
+	if _chefe_segura(): w = 1
+	elif p1.hp > p2.hp: w = 0
 	elif p2.hp > p1.hp: w = 1
 	else: w = 1 if randf() < 0.5 else 0
 	wins[w] += 1
@@ -1677,15 +1721,20 @@ func _show_online_result(won: bool) -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
 	v.add_child(UI.label("%s  %d x %d  %s" % [p1.data.name, wins[0], wins[1], p2.data.name], 26))
 	if net_host:
-		var b := UI.button("Revanche")
-		b.pressed.connect(func():
+		rede_btn = UI.button("Revanche")
+		rede_btn.pressed.connect(func():
+			if not Net.amigo_na_sala():
+				_on_peer_left(); return
 			Net.send_begin(Game.match_cfg)
 			Game.goto("fight"))
-		v.add_child(b)
-	else:
-		v.add_child(UI.label("Quem criou a sala pode pedir revanche...", 22, Color(0.8, 0.9, 1.0)))
+		v.add_child(rede_btn)
+	rede_lbl = UI.label("" if net_host else "Quem criou a sala pode pedir revanche...", 22, Color(0.8, 0.9, 1.0))
+	rede_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(rede_lbl)
 	var b2 := UI.button("Sair da sala"); b2.pressed.connect(func(): Net.stop(); Game.goto("menu")); v.add_child(b2)
 	result_panel = bg; layer.add_child(bg)
+	if not Net.amigo_na_sala():
+		_on_peer_left()   # o amigo já tinha saído
 	if won: Game.vibrate(120)
 
 
@@ -1712,11 +1761,13 @@ func _toggle_pause() -> void:
 		layer.add_child(pause_panel)
 	elif pause_panel:
 		pause_panel.queue_free(); pause_panel = null
+	_tapa_toques()
 
 
 ## botão voltar do celular: abre ou fecha a pausa (com o resultado na tela, volta ao menu)
 func voltar() -> void:
 	if result_panel:
+		if online: Net.stop()   # sai da sala de verdade: uma revanche não puxa mais de volta
 		Game.goto("menu")
 	else:
 		_toggle_pause()
@@ -1738,10 +1789,18 @@ func _make_pause() -> Control:
 	moves += "Contra-golpe: acertar quando ele começa um golpe  |  Punição: acertar quando ele erra\n"
 	moves += "Contra-ataque: DEFESA no momento do golpe\nEsquiva: DEFESA e direção juntas (no mesmo toque)\nDois botões juntos: sai o mais forte (ULT, TRF, SP, B/Y, A/X)"
 	var ml := UI.label(moves, 20)
-	v.add_child(ml)
-	var b1 := UI.button("Continuar"); b1.pressed.connect(_toggle_pause); v.add_child(b1)
-	var b2 := UI.button("Recomeçar luta"); b2.pressed.connect(func(): Game.goto("fight")); v.add_child(b2)
-	var b3 := UI.button("Sair para o menu"); b3.pressed.connect(func(): Game.goto("menu")); v.add_child(b3)
+	# a lista rola com o dedo; os botões ficam sempre à vista embaixo
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.add_child(ml)
+	v.add_child(sc)
+	sc.custom_minimum_size = Vector2(ml.get_combined_minimum_size().x + 16.0, minf(ml.get_combined_minimum_size().y, 440.0))
+	var linha := HBoxContainer.new(); linha.add_theme_constant_override("separation", 14)
+	linha.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(linha)
+	var b1 := UI.button("Continuar", 26, 250); b1.pressed.connect(_toggle_pause); linha.add_child(b1)
+	var b2 := UI.button("Recomeçar luta", 26, 250); b2.pressed.connect(func(): Game.goto("fight")); linha.add_child(b2)
+	var b3 := UI.button("Sair para o menu", 26, 250); b3.pressed.connect(func(): Game.goto("menu")); linha.add_child(b3)
 	return bg
 
 
@@ -1874,7 +1933,8 @@ func _go_bonus(ret: Dictionary) -> void:
 func _arcade_next(st: int) -> void:
 	var c := Game.match_cfg
 	var ladder: Array = c.ladder
-	c.mode = "arcade"
+	if String(c.mode) != "tournament":   # o Torneio continua Torneio até a final
+		c.mode = "arcade"
 	c.arcade_stage = st
 	c.opponent = ladder[st]
 	c.arena = Arena.WORLD[(st + int(c.get("arena_seed", 0))) % Arena.WORLD.size()]

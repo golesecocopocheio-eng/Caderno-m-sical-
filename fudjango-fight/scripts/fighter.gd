@@ -920,7 +920,7 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 			set_state("idle")
 			return "parry"
 		hp -= float(a.dmg) * float(a.get("chip", 0.0))
-		hp = maxf(hp, 1.0) if hp > 0 else hp
+		hp = maxf(hp, 1.0)   # defender nunca nocauteia: sobra pelo menos 1 de vida
 		set_state("blockstun"); stun_t = float(a.get("blockstun", 0.2))
 		vel.x = -facing * float(a.get("push", 1.5)) * 0.8
 		gain(3)
@@ -937,7 +937,8 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	else:
 		last_hit_kind = "light"
 	# estilo pesado: golpes fortes não são interrompidos por golpes leves (armadura)
-	if cd.get("armor", false) and state == "attack" and cur_name in ["hp", "k2"] and state_t < float(cur_atk.startup) and float(a.dmg) < 42.0:
+	if cd.get("armor", false) and state == "attack" and cur_name in ["hp", "k2"] and state_t < float(cur_atk.startup) and float(a.dmg) < 42.0 \
+			and hp - float(a.dmg) * 0.8 > 0.0:   # sem vida para aguentar: o golpe entra e vale o K.O.
 		hp -= float(a.dmg) * 0.8
 		flash_t = 0.12
 		gain(3); attacker.gain(4)
@@ -1070,6 +1071,9 @@ func _cap_start(attacker: Fighter, a: Dictionary) -> void:
 	emit_signal("power_event", self, "cap_start", cap_kind)
 
 
+const CAP_FOLGA := 0.3   # segundos livres e protegidos depois de sair de uma captura
+
+
 func _cap_release() -> void:
 	var k := cap_kind
 	cap_kind = ""
@@ -1088,7 +1092,8 @@ func _cap_release() -> void:
 		# devolvido à arena: sai voando e cai
 		set_state("knockdown"); vel = Vector2(dirx * 5.5, 8.5)
 	else:
-		set_state("stagger"); stun_t = 0.35; invuln = 0.3
+		# a proteção dura mais que a tontura: dá tempo de defender, pular ou sair antes de outra captura
+		set_state("stagger"); stun_t = 0.35; invuln = stun_t + CAP_FOLGA
 
 
 func stagger(t: float) -> void:
@@ -1403,7 +1408,10 @@ func _start_supreme() -> void:
 	tr_t = maxf(tr_t, 10.0)
 	speed_mul = base_speed * float(kit.tr2.get("spd", 1.0))
 	set_state("transform"); vel = Vector2.ZERO; invuln = 0.85
-	model.set_power_mode(true, kit.tr2)
+	var visual: Dictionary = kit.tr2
+	if forma_fixa and kit.tr.has("pele"):
+		visual = visual.duplicate(); visual["pele"] = kit.tr.pele   # o chefão continua Gato Negro no supremo
+	model.set_power_mode(true, visual)
 	emit_signal("power_event", self, "tr_in", String(kit.tr2.name))
 
 

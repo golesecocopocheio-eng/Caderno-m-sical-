@@ -11,6 +11,23 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Correções da 5.10.15 (2026-12-25) — na branch `fudjango-correcoes-5.10.16`, ainda fora da main
+
+Dez defeitos do diagnóstico, a pedido do Sanka. Rostos, artes, vozes, cenários, golpes e força dos lutadores não mudaram.
+O número da versão só sobe quando for para a main. Backup: branch `backup-fudjango-5.10.15`.
+- Wi-Fi (`net.gd`): o jogo de quem entrou na sala não fecha mais quando a conexão cai.
+- Wi-Fi (`fight.gd`, `online.gd`): quem sai do resultado pelo voltar deixa a sala e não é puxado para a revanche; se o amigo
+  sair, o resultado avisa e a revanche desliga; o aviso de versões diferentes fica na tela. O protocolo da rede não mudou.
+- Pausa: a lista de golpes rola e os três botões ficam sempre à vista.
+- Treino: o painel começa fechado ("Ver golpes"); aberto, rola, e "Boneco" e "Caixas de golpe" ficam em cima.
+- Defender com pouca vida deixa pelo menos 1 de vida (antes ficava abaixo de zero sem K.O.). Armadura dos pesados sem vida
+  para aguentar o golpe agora termina em K.O.
+- Quem sai de uma captura fica protegido 0,30 s além da tontura (`CAP_FOLGA`): a garrafa do Nikoloco não prende mais em sequência.
+- Chefão: se o tempo acabar e ele ainda tiver vidas extras, vence o round. Computador contra o chefão: 1 vitória em 12 antes e depois.
+- Chefão: continua Gato Negro (pelo negro) no Fudjango Supremo.
+- Torneio continua Torneio até a final (antes virava Arcade depois da primeira vitória).
+- Testes novos: `tools/testes/_correcoes.tscn` (153 verificações; 103 falhavam na 5.10.15) e `_wifi_queda.tscn` (dois processos).
+
 ## Versão 5.10.15 (2026-12-25) — padrão 9, etapas 2 a 7, e equilíbrio (na main, a pedido do Sanka)
 
 Jogabilidade dos jogos de luta modernos, sem mudar lutadores, rostos, artes, vozes, cenários nem o esquema de botões.

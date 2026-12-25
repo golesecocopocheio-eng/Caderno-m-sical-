@@ -33,8 +33,9 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(func(): joined_ok.emit())
-	multiplayer.connection_failed.connect(func(): stop(); join_failed.emit())
-	multiplayer.server_disconnected.connect(func(): _lost())
+	# a conexão só é desfeita no fim do quadro: destruir dentro do próprio aviso de queda fechava o jogo
+	multiplayer.connection_failed.connect(func(): _falhou.call_deferred())
+	multiplayer.server_disconnected.connect(func(): _lost.call_deferred())
 
 
 # ---------------------------------------------------------------- endereço / código
@@ -145,7 +146,12 @@ func _on_peer_connected(id: int) -> void:
 
 
 func _on_peer_disconnected(_id: int) -> void:
-	_lost()
+	_lost.call_deferred()
+
+
+func _falhou() -> void:
+	stop()
+	join_failed.emit()
 
 
 func _lost() -> void:
@@ -183,6 +189,11 @@ func begin(cfg: Dictionary) -> void:
 
 func send_begin(cfg: Dictionary) -> void:
 	rpc("begin", cfg)
+
+
+## tem alguém do outro lado agora?
+func amigo_na_sala() -> bool:
+	return role != "" and peer != null and not multiplayer.get_peers().is_empty()
 
 
 # ---------------------------------------------------------------- luta

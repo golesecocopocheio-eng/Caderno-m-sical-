@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.11 (código 84), pacote Android `com.clandestino.fujangofight`, 28 lutadores.
+Versão oficial: 5.10.13 (código 86), pacote Android `com.clandestino.fujangofight`, 28 lutadores.
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,7 +11,7 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Movimento natural (2026-12-25) — branch `fudjango-movimento-todos`, fora da main
+## Versão 5.10.13 (2026-12-25) — movimento natural em todos os lutadores
 
 Primeiro foi uma amostra no Kelvin e no Sanka (branch `fudjango-movimento-natural`); o Sanka aprovou e agora vale para
 **todos os lutadores** (para tirar alguém, ponha o id em `SEM_NATURAL` em `scripts/fighter_model.gd`).
@@ -23,9 +23,10 @@ Rostos, artes, vozes, músicas, golpes e números de combate não mudaram.
 - Parado, andando, caído e na vitória/derrota, o corpo vai para cada pose como uma mola (`_molas`/`MOLAS`,
   `MOLAS_ESTADOS`): sai devagar, acelera e freia; cabeça e braços chegam um pouco depois do tronco. Golpes, reações,
   agachar, defender, pular e esquivar continuam com a resposta rápida de antes (o acerto depende da posição do corpo).
-- Lutas automáticas (162 por versão, 28 lutadores contra Léo, Pantera e Jurema, nível 2): acerto dos golpes igual
-  (70-71%); Léo, Pantera e Jurema venceram cerca de 40% com o movimento novo e cerca de 48% sem ele (as repetições da
-  versão sem ele variaram de 44% a 51%). Vale uma conferência do equilíbrio depois.
+- Equilíbrio (todos contra todos, 756 lutas por versão, nível 2, sobre a 5.10.8): acerto dos golpes 69,3% sem e 68,9%
+  com o movimento novo; lado esquerdo vence 50% e 51%; do mais fraco ao mais forte 31-70% sem e 33-72% com
+  (mesmo desvio, 0,095). As diferenças de cada lutador (até ±20 pontos em 54 lutas) ficam dentro do que muda de uma
+  rodada para outra. Lutas guardadas fora do repositório (pasta do projeto, `fudjango-movimento/equilibrio_*.txt`).
 - Caído: a mão descansa em cima da barriga e o objeto (coqueteleira, violão) fica em cima do peito; o corpo encosta as
   costas no chão em vez de ficar apoiado na mão ou no objeto (Kelvin ficava com as costas 6 cm no ar). O violão do
   Sanka afundava 3,8 cm no chão; agora no máximo 1,5 cm (`_folga_chao`, `_folga_extra`, `_na_frente`). Quem encosta no

@@ -111,6 +111,8 @@ func play(name: String, pitch := 1.0, vol := 1.0) -> void:
 ## Carrega na primeira vez que precisa. Uma voz por vez para cada lutador (não embola).
 var voice_players := {}
 
+var voice_tipo := {}   # lutador -> fala que está tocando (para a boca acompanhar)
+
 var voice_vars := {}   # "id_tipo" -> variações que existem (tipo, tipo_2, tipo_3...)
 
 
@@ -142,7 +144,16 @@ func voice(id: String, tipo: String, vol := 1.0, exact := false) -> void:
 	p.pitch_scale = 1.0
 	p.volume_db = linear_to_db(max(sfx_vol * vol, 0.0001)) + float(GanhosVoz.DB.get("%s_%s" % [id, tipo], 0.0))
 	p.play()
+	voice_tipo[id] = tipo
 	falando[p] = "grito" if tipo.begins_with("golpe") else "fala"
+
+
+## Fala que o lutador está dizendo agora e em que segundo dela está: ["golpe_2", 0.31]; [] = calado.
+func fala_agora(id: String) -> Array:
+	var p: AudioStreamPlayer = voice_players.get(id)
+	if p == null or not p.playing:
+		return []
+	return [String(voice_tipo.get(id, "")), p.get_playback_position() + minf(AudioServer.get_time_since_last_mix(), 0.05) - AudioServer.get_output_latency()]
 
 
 func music(name: String) -> void:

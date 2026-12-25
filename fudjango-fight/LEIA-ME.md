@@ -11,6 +11,17 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Boca do Porco Aranha (2026-12-25) — branch `fudjango-boca-porco-aranha`, ainda fora da main
+
+A boca do Porco Aranha acompanha a voz dele e fica fechada quando está calado. Só arte aprovada: a mandíbula do desenho sobe
+em 7 posições (a última é a arte original); só o pedaço de pescoço atrás dela foi pintado. O olho não mudou. O número da
+versão ainda não subiu. Backup: branch `backup-fudjango-5.10.8`.
+- `tools/make_boca.py` gera `assets/rigs/roqueiro_boca.png` e `roqueiro_boca.json` (abertura de cada fala, 30 por segundo).
+  Rode de novo se trocar alguma voz dele.
+- `shaders/sprite.gdshader` (`boca_*`), `scripts/fighter_model.gd` (`_load_boca`, `_update_boca`), `scripts/sfx.gd` (`fala_agora`).
+  Quem não tem arquivo `_boca` fica igual. Lutador com rosto realista de pessoa não ganha boca móvel.
+- Teste: `godot --headless --path . tools/testes/_boca.tscn` (`BOCA_RESULT`).
+
 ## Versão 5.10.8 (2026-12-25) — voz oficial do Barolo
 
 - 10 falas do Barolo agora saem da gravação enviada pelo Sanka (ruído de fundo reduzido, sem mudar tom nem timbre):

@@ -8,7 +8,7 @@ class_name Falas
 
 const FALAS := {
 	"alexandre": {"golpe": ["Garotinho!", "Toma, campeão!"], "provoca": ["O grande aqui sou eu, viu?", "Vem cá, garotinho, vem!"]},
-	"barolo": {"golpe": ["Mamma mia!", "Forza!"], "provoca": ["Vieni qua, ragazzo!", "Ti faccio una macarronada!"]},
+	"barolo": {"golpe": ["Diocan!", "Diocan!"], "provoca": ["Agora vou jogar mais um! Diocan!", "Não, agora vou jogar todos! Diocan!"]},
 	"carneiro": {"golpe": ["Paz e chifrada!", "Bééé!"], "provoca": ["Respira fundo, irmão.", "Paz, amor e pancada!"]},
 	"curumim": {"golpe": ["Oxe!", "Axé!"], "provoca": ["Oxe, tá com medo, é?", "A floresta tá comigo!"]},
 	"fujango": {"golpe": ["Miau!", "Arretado!"], "provoca": ["Gato sou eu, visse?", "Vem, cabra, vem!"]},
@@ -22,7 +22,7 @@ const FALAS := {
 	"kelvin": {"golpe": ["Shake!", "Saideira!"], "provoca": ["Mistura, serve e faz a festa!", "Um drinque pra você, por conta da casa!"]},
 	"leo": {"golpe": ["Grrr!", "Auuu!"], "provoca": ["A alcateia tá olhando!", "Auuuuuu!"]},
 	"macaco": {"golpe": ["Hihi!", "Banana!"], "provoca": ["Zoeira total!", "Pega eu se puder!"]},
-	"mathias": {"golpe": ["Coisa boa aí!", "Coisa boa aí!"], "provoca": ["Melhorar algumas paredes,\nalgumas pinturas, algumas ideias aí!", "Fazer algumas coisas boas aí!"]},
+	"mathias": {"golpe": ["Aí, brow!", "Pinta!"], "provoca": ["Melhorar algumas paredes,\nalgumas pinturas, algumas ideias aí!", "Fazer algumas coisas boas aí!", "Vou desenhar a sua alma, brow!", "Fica parado que eu te pinto!"]},
 	"milly": {"golpe": ["Dois pra cá!", "Toca!"], "provoca": ["Dois passinhos pra lá, dois pra cá!", "Quem é que tá comigo?"]},
 	"nikoloco": {"golpe": ["Fernet!", "Garrafa!"], "provoca": ["Dentro da garrafa até o poder acabar!", "Bem-vindo ao meu barco!"]},
 	"onca": {"golpe": ["Grrr!", "Rainha!"], "provoca": ["A rainha chegou!", "Querido, você não aguenta."]},

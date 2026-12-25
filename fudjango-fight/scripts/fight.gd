@@ -606,7 +606,7 @@ func _separate() -> void:
 
 
 const BORDOES := {
-	"alexandre": "ChatGPT! Alô, garotinho!", "barolo": "Diocan! Chegou o Barolo!",
+	"alexandre": "ChatGPT! Alô, garotinho!", "barolo": "Diocan! Agora vou jogar mais um!",
 	"carneiro": "Paz, amor e pancada!", "curumim": "Oxe! Axé!",
 	"fujango": "Gato sou eu!",
 	 "gaston": "¡Dale, dale, arriba muchacho!", "kelvin": "Mistura, serve e faz a festa!",
@@ -618,6 +618,10 @@ const BORDOES := {
 	"ratoneon": "Liga o neon!", "roqueiro": "Rock and roll, bebê!", "tatubala": "Rolando pra cima de você!",
 	"evilasio": "Chegou o Rei da Resenha!", "sanka": "Boas vibrações, irmão!", "touro": "Olé! Vem, toureiro!", "ze": "Bora trabalhar!",
 }
+
+
+## segundo bordão (fala <id>_entrada_2): a apresentação sorteia um dos dois, e a frase escrita é a que ele fala
+const BORDOES_2 := {"mathias": "Aí, brow!"}
 
 
 func _present_card(f: Fighter, left: bool) -> void:
@@ -654,14 +658,15 @@ func _present_card(f: Fighter, left: bool) -> void:
 		tr.size = Vector2(190, 190); tr.position = Vector2(w - 202 if left else 12, 0)
 		card.add_child(tr)
 		nm.position.x = 34 if left else 214; tt.position.x = 38 if left else 218; st.position.x = 38 if left else 218
-	var frase := UI.label("\"" + String(BORDOES.get(f.char_id, "")) + "\"", 26, Color(1.0, 0.85, 0.35), true, 6)
+	var bordao2 := BORDOES_2.has(f.char_id) and randf() < 0.5
+	var frase := UI.label("\"" + String((BORDOES_2 if bordao2 else BORDOES).get(f.char_id, "")) + "\"", 26, Color(1.0, 0.85, 0.35), true, 6)
 	frase.position = Vector2(30, 196); card.add_child(frase)
 	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(card, "position:x", x1, 0.45)
 	Sfx.play(f.data.get("voice", "meow"), 1.0, 0.6)
 	# o lutador faz a pose dele e fala o bordão
 	f.set_state("victory")
-	get_tree().create_timer(0.25).timeout.connect(func(): Sfx.voice(f.char_id, "entrada"))
+	get_tree().create_timer(0.25).timeout.connect(func(): Sfx.voice(f.char_id, "entrada_2" if bordao2 else "entrada", 1.0, true))
 	_power_burst(Vector3(f.pos.x, 1.2, 0.3), ClanSuperPowerSystem.color(f.char_id), "ring", 1.6, f.facing)
 
 

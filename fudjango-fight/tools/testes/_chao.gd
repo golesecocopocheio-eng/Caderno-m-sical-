@@ -37,6 +37,8 @@ func _check(f: Fighter) -> void:
 	if f.model == null or not f.model.rigged: return
 	var lo := INF
 	for k in PTS:
+		# braço de trás pintado junto com o corpo (Sanka, Barolo): a junta existe, mas nada é desenhado nela
+		if k in ["hand_b", "el_b"] and not f.model.body.has_node("peca_bfa"): continue
 		var p: Vector3 = f.model.sprite_point(k)
 		if p != Vector3.INF: lo = minf(lo, p.y)
 	if lo == INF: return

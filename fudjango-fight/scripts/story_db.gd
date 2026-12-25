@@ -6,8 +6,8 @@ const TITLE := "A Jornada do Sino Sagrado"
 const INTRO := [
 	"No coração do sertão fica a Vila do Sertão, onde o Sino Sagrado toca toda manhã para chamar a chuva.",
 	"Numa noite sem lua, o temido Rato Neon saiu das sombras e levou o sino para sua torre nas nuvens de tempestade.",
-	"Sem o sino, a chuva não vem. Mas um gato laranja, de colete vermelho e garras afiadas, não aceita isso calado...",
-	"FUDJANGO parte em viagem pelos mundos para recuperar o Sino Sagrado!",
+	"Sem o sino, a chuva não vem. Mas um lutador da vila não aceita isso calado...",
+	"Você parte em viagem pelos mundos para recuperar o Sino Sagrado!",
 ]
 
 # mission: tipo de missão avaliada no fim da luta
@@ -21,15 +21,15 @@ const WORLDS := [
 		"saga": 0, "id": "sertao", "name": "Vila do Sertão", "arena": "brasil", "boss": "curumim", "difficulty": 0,
 		"map_pos": Vector2(0.12, 0.72), "color": Color(0.95, 0.65, 0.25),
 		"mission": "win", "mission_text": "Vencer o Curumim",
-		"before": "Na saída da vila, o Curumim Cara de Rato bloqueia a estrada: \"Quer passar? Paga pedágio, gatinho!\"",
-		"after": "O Curumim conta que viu um brilho de neon fugir em direção ao mar. Fudjango segue para a Praia Tropical.",
+		"before": "Na saída da vila, o Curumim Cara de Rato bloqueia a estrada: \"Quer passar? Paga pedágio, forasteiro!\"",
+		"after": "O Curumim conta que viu um brilho de neon fugir em direção ao mar. Você segue para a Praia Tropical.",
 	},
 	{
 		"saga": 0, "id": "praia", "name": "Praia Tropical", "arena": "fiji", "boss": "gaston", "difficulty": 1,
 		"map_pos": Vector2(0.32, 0.45), "color": Color(0.3, 0.8, 0.95),
 		"mission": "time:45", "mission_text": "Vencer em até 45 segundos",
 		"before": "De máscara de rato, o Gaston toma conta do único barco da praia: \"¡Dale, dale, arriba muchacho! Só empresto pra quem me vencer!\"",
-		"after": "No barco do Gaston, entre caixas de pizza, Fudjango acha uma pena de carcará apontando para o fundo do mar...",
+		"after": "No barco do Gaston, entre caixas de pizza, você acha uma pena de carcará apontando para o fundo do mar...",
 	},
 	{
 		"saga": 0, "id": "submarino", "name": "Reino Submarino", "arena": "maldivas", "boss": "ze", "difficulty": 1,
@@ -49,15 +49,15 @@ const WORLDS := [
 		"saga": 0, "id": "torre", "name": "Torre do Rato Neon", "arena": "china", "boss": "ratoneon", "difficulty": 2,
 		"map_pos": Vector2(0.88, 0.55), "color": Color(0.6, 0.35, 0.85),
 		"mission": "boss", "mission_text": "Derrotar o Rato Neon e recuperar o Sino",
-		"before": "No topo da torre, entre raios, os olhos do Rato Neon brilham no escuro: \"Veio buscar o sino, gatinho?\"",
-		"after": "O Sino Sagrado volta para a Vila do Sertão. Ele toca, e a chuva cai sobre o sertão. Fudjango virou lenda!",
+		"before": "No topo da torre, entre raios, os olhos do Rato Neon brilham no escuro: \"Veio buscar o sino, forasteiro?\"",
+		"after": "O Sino Sagrado volta para a Vila do Sertão. Ele toca, e a chuva cai sobre o sertão. Você virou lenda!",
 	},
 	{
 		"saga": 1, "id": "mata", "icon": "sertao", "name": "Mata do Jaguar", "arena": "costa_rica", "boss": "jaguar", "difficulty": 1,
 		"map_pos": Vector2(0.050, 0.16), "color": Color(0.3, 0.7, 0.25),
 		"mission": "win", "mission_text": "Vencer o Jaguar Bravo",
-		"before": "Uma carta chega à Vila do Sertão: \"A Liga dos Bichos desafia o gato do sino. Vinte e um campeões. Um troféu. Venha se tiver coragem.\" Na entrada da mata, o Jaguar Bravo ruge: \"Primeiro, passa por mim!\"",
-		"after": "O Jaguar entrega a primeira medalha da Liga: \"Tem garra, gato. Mas a Pantera é mais rápida que eu.\"",
+		"before": "Uma carta chega à Vila do Sertão: \"A Liga dos Bichos desafia quem trouxe o sino de volta. Vinte e um campeões. Um troféu. Venha se tiver coragem.\" Na entrada da mata, o Jaguar Bravo ruge: \"Primeiro, passa por mim!\"",
+		"after": "O Jaguar entrega a primeira medalha da Liga: \"Tem garra, lutador. Mas a Pantera é mais rápida que eu.\"",
 	},
 	{
 		"saga": 1, "id": "cachoeira", "icon": "praia", "name": "Cachoeira da Pantera", "arena": "bali", "boss": "pantera", "difficulty": 1,
@@ -70,7 +70,7 @@ const WORLDS := [
 		"saga": 1, "id": "templo", "icon": "torre", "name": "Bar Clandestino", "arena": "eua", "boss": "kelvin", "difficulty": 1,
 		"map_pos": Vector2(0.330, 0.16), "color": Color(0.85, 0.65, 0.2),
 		"mission": "specials:1", "mission_text": "Acertar 1 golpe especial e vencer",
-		"before": "Atrás do balcão do Clandestino, o Kelvin gira a coqueteleira: \"Mistura, serve e faz a festa! Hoje o drinque é você, gatinho.\"",
+		"before": "Atrás do balcão do Clandestino, o Kelvin gira a coqueteleira: \"Mistura, serve e faz a festa! Hoje o drinque é você, parceiro.\"",
 		"after": "O Kelvin seca o balcão: \"Quem chamou todos nós para a Liga foi o Fábio Mirabelli. Lá no porto o Nikoloco te espera no barco pirata.\"",
 	},
 	{
@@ -105,8 +105,8 @@ const WORLDS := [
 		"saga": 1, "id": "deserto", "icon": "sertao", "name": "Resenha do Deserto", "arena": "egito", "boss": "evilasio", "difficulty": 2,
 		"map_pos": Vector2(0.890, 0.50), "color": Color(0.75, 0.45, 0.2),
 		"mission": "specials:2", "mission_text": "Acertar 2 golpes especiais e vencer",
-		"before": "No meio do deserto, uma caixa de som estoura o grave e um rei de capa ajeita os óculos: \"Chegou o Rei da Resenha! Vem pra resenha, gato!\"",
-		"after": "O som abaixou! O Evilásio levanta o copo para Fudjango: \"Respeito, rei. Agora o rio é do Jacaré.\"",
+		"before": "No meio do deserto, uma caixa de som estoura o grave e um rei de capa ajeita os óculos: \"Chegou o Rei da Resenha! Vem pra resenha, parceiro!\"",
+		"after": "O som abaixou! O Evilásio levanta o copo para você: \"Respeito, rei. Agora o rio é do Jacaré.\"",
 	},
 	{
 		"saga": 1, "id": "rio", "icon": "submarino", "name": "Rio do Jacaré", "arena": "tailandia", "boss": "jacare", "difficulty": 2,
@@ -141,20 +141,20 @@ const WORLDS := [
 		"map_pos": Vector2(0.190, 0.50), "color": Color(0.2, 0.7, 0.3),
 		"mission": "win", "mission_text": "Vencer o Carneiro Roots",
 		"before": "Na ilha do reggae, o Carneiro Roots ajeita o gorro: \"Paz, irmão. Mas se quer passar, vai ter cabeçada.\"",
-		"after": "O Carneiro abraça Fudjango: \"Boa vibe, irmão. Mas cuidado: a Onça Negra guarda a selva escura.\"",
+		"after": "O Carneiro te abraça: \"Boa vibe, irmão. Mas cuidado: a Onça Negra guarda a selva escura.\"",
 	},
 	{
 		"saga": 1, "id": "selva", "icon": "sertao", "name": "Selva Escura", "arena": "taiti", "boss": "onca", "difficulty": 2,
 		"map_pos": Vector2(0.050, 0.50), "color": Color(0.3, 0.6, 0.15),
 		"mission": "specials:2", "mission_text": "Acertar 2 golpes especiais e vencer",
 		"before": "Na selva escura, dois olhos dourados brilham. A Onça Negra ruge: \"Aqui quem manda sou eu!\"",
-		"after": "A Onça respeita o gato: \"Tem coragem. Mas o Touro Bravo é força pura.\"",
+		"after": "A Onça respeita o lutador: \"Tem coragem. Mas o Touro Bravo é força pura.\"",
 	},
 	{
 		"saga": 1, "id": "curral", "icon": "sertao", "name": "Curral do Touro", "arena": "portugal", "boss": "touro", "difficulty": 2,
 		"map_pos": Vector2(0.050, 0.84), "color": Color(0.85, 0.15, 0.1),
 		"mission": "win", "mission_text": "Vencer o Touro Bravo",
-		"before": "O chão do curral treme. O Touro Bravo raspa o casco e abaixa os chifres: \"Vem, gatinho!\"",
+		"before": "O chão do curral treme. O Touro Bravo raspa o casco e abaixa os chifres: \"Vem, forasteiro!\"",
 		"after": "O Touro cai sentado: \"Arretado! O Mathias está pintando o pântano inteiro.\"",
 	},
 	{
@@ -175,14 +175,14 @@ const WORLDS := [
 		"saga": 1, "id": "forro", "icon": "sertao", "name": "Arraial do Forró", "arena": "marrocos", "boss": "jurema", "difficulty": 2,
 		"map_pos": Vector2(0.470, 0.84), "color": Color(0.9, 0.2, 0.2),
 		"mission": "specials:2", "mission_text": "Acertar 2 golpes especiais e vencer",
-		"before": "No arraial iluminado, a Jurema rodopia a saia: \"Quer passar? Primeiro dança comigo, gatinho!\"",
+		"before": "No arraial iluminado, a Jurema rodopia a saia: \"Quer passar? Primeiro dança comigo, parceiro!\"",
 		"after": "A Jurema sorri, sem fôlego: \"Dança bem e luta melhor! O Barolo te espera no alto da serra.\"",
 	},
 	{
 		"saga": 1, "id": "dojo", "icon": "nuvens", "name": "Dojô da Serra", "arena": "italia", "boss": "barolo", "difficulty": 2,
 		"map_pos": Vector2(0.610, 0.84), "color": Color(0.85, 0.1, 0.1),
 		"mission": "perfect_rounds", "mission_text": "Vencer sem perder nenhum round",
-		"before": "No dojô entre as nuvens, o Barolo estala os dedos: \"Diocan! Mostre o que sabe, gatinho!\"",
+		"before": "No dojô entre as nuvens, o Barolo estala os dedos: \"Diocan! Mostre o que sabe, forasteiro!\"",
 		"after": "O Barolo faz reverência: \"Você é digno. Mas antes do Fábio, enfrente o show do Porco Aranha.\"",
 	},
 	{
@@ -190,14 +190,14 @@ const WORLDS := [
 		"map_pos": Vector2(0.750, 0.84), "color": Color(0.9, 0.2, 0.15),
 		"mission": "time:50", "mission_text": "Vencer em até 50 segundos",
 		"before": "Luzes, guitarra e fumaça! O Porco Aranha agarra o microfone: \"Essa luta é o meu show, galera!\"",
-		"after": "O show acabou! O Porco Aranha aponta o morro: \"O Fábio tá lá em cima. Vai lá e arrebenta, gato!\"",
+		"after": "O show acabou! O Porco Aranha aponta o morro: \"O Fábio tá lá em cima. Vai lá e arrebenta, parceiro!\"",
 	},
 	{
 		"saga": 1, "id": "morro", "icon": "torre", "name": "Ventania do Morro", "arena": "mexico", "boss": "fabio", "difficulty": 2,
 		"map_pos": Vector2(0.890, 0.84), "color": Color(0.45, 0.35, 0.35),
 		"mission": "boss", "mission_text": "Derrotar o Fábio Mirabelli e vencer a Liga",
 		"before": "No topo do morro, no meio da ventania, o Fábio Mirabelli desce do céu com o kite: \"Vinte caíram. Eu sou o último. Quando o vento chama, o oceano obedece!\"",
-		"after": "O gigante cai. Os vinte e um campeões erguem Fudjango nos ombros: ele é o campeão da Liga dos Bichos!",
+		"after": "O gigante cai. Os vinte e um campeões te erguem nos ombros: você é o campeão da Liga dos Bichos!",
 	},
 	{
 		"saga": 2, "id": "t_manila", "icon": "praia", "name": "Cais de Manila", "arena": "filipinas", "boss": "leo", "difficulty": 1,
@@ -273,7 +273,7 @@ const WORLDS := [
 
 const ENDING := [
 	"O sino tocou, a chuva caiu e a vila fez a maior festa de São João que o sertão já viu.",
-	"Mas lá longe, no horizonte, novos mundos esperam o gato mais arretado do sertão...",
+	"Mas lá longe, no horizonte, novos mundos esperam o lutador mais arretado do sertão...",
 	"Mas uma carta misteriosa chega à vila... Uma nova saga começa: A LIGA DOS BICHOS!",
 ]
 
@@ -285,10 +285,10 @@ const BONUS_A_CADA := 4    # fase bônus (destruir o carro) a cada 4 lutas de um
 const BONUS_ARENA := "cuba"
 
 const ENDING2 := [
-	"Os vinte e um campeões da Liga dos Bichos se curvaram diante do gato do sertão.",
-	"O Fábio Mirabelli aprendeu que vento sem coração não leva a lugar nenhum, e virou amigo de Fudjango.",
+	"Os vinte e um campeões da Liga dos Bichos se curvaram diante de você.",
+	"O Fábio Mirabelli aprendeu que vento sem coração não leva a lugar nenhum, e virou seu amigo.",
 	"No São João seguinte, a vila recebeu bichos de todos os mundos para a maior festa já vista.",
-	"FUDJANGO, CAMPEÃO DA LIGA DOS BICHOS!",
+	"VOCÊ É O CAMPEÃO DA LIGA DOS BICHOS!",
 ]
 
 

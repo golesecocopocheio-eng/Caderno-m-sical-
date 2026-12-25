@@ -11,6 +11,16 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.9 (2026-12-25) — textos do modo história
+
+Pedido do Sanka (aprovou os 3 grupos). Só textos: rostos, vozes, golpes, lutadores e progresso salvo não mudaram.
+- Chefão de 7 vidas (arcade e Torneio Mundial) aparece com o nome FUDJANGO no nome, na barra de vidas e no aviso
+  "Chefão final" (`scripts/fight.gd`). A transformação dele continua se chamando Gato Negro.
+- Sagas 1 e 2 (`scripts/story_db.gd`): as falas que contavam o Fudjango como herói agora falam com "você", o lutador
+  escolhido, porque o Fudjango virou o chefão e não dá para escolher.
+- Os rivais deixaram de chamar o jogador de "gato/gatinho": dizem "forasteiro", "parceiro" ou "lutador".
+- Versão 5.10.9, código 82 (instala por cima da 5.10.8). Cópia de antes: commit 4ef1b60 (5.10.8).
+
 ## Versão 5.10.8 (2026-12-25) — voz oficial do Barolo
 
 - 10 falas do Barolo agora saem da gravação enviada pelo Sanka (ruído de fundo reduzido, sem mudar tom nem timbre):

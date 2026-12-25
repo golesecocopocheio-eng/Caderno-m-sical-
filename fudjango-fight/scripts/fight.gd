@@ -788,6 +788,7 @@ func _phase_logic(dt: float) -> void:
 const BORDAO := ["alexandre", "curumim", "mathias", "gaston", "milly", "kelvin", "nikoloco", "leo", "fujango", "evilasio", "fabio"]
 var fatal_w := -1          # quem venceu a luta e pode dar o fatality
 var fatal_started := false
+var canto_frase := ""      # frase do canto de vitória que está tocando ("" = não saiu o canto)
 
 
 ## tempo esgotado contra o chefão: as vidas que sobraram contam (a barra na tela é só a da vida atual)
@@ -837,6 +838,13 @@ func _finish_round(w: int) -> void:
 	var vtipo := "vitoria" if qi == 0 else "vitoria_%d" % (qi + 1)
 	if frase == "" and quotes.size() > 0 and wins[w] >= WINS_NEEDED:
 		qi = 1 + randi() % quotes.size(); frase = String(quotes[qi - 1]); vtipo = "vitoria_%d" % (qi + 1)
+	# quem tem canto de vitória (ficha "win_canto", ex.: o Sanka) sorteia ele junto com as frases, só no fim da luta
+	var canto: Dictionary = winner.data.get("win_canto", {})
+	canto_frase = ""
+	if not canto.is_empty() and wins[w] >= WINS_NEEDED and randi() % (quotes.size() + 1) == 0:
+		frase = String(canto.frase); vtipo = String(canto.voz); canto_frase = frase
+		var cid := winner.char_id
+		tree_exiting.connect(func(): Sfx.cala(cid, vtipo))   # saiu da luta: o canto para
 	if not sim_mode:
 		var wid := winner.char_id
 		get_tree().create_timer(0.5).timeout.connect(func(): Sfx.voice(wid, vtipo, 1.0, true))
@@ -850,7 +858,8 @@ func _finish_round(w: int) -> void:
 		else:
 			_announce("VITÓRIA!" if w == 0 else "DERROTA", winner.data.name + " VENCE!" + ("\n\"" + frase + "\"" if frase != "" else ""), UI.ORANGE if w == 0 else Color(0.7, 0.7, 0.8))
 		Sfx.music("")
-		Sfx.play("jingle_win" if w == 0 else "jingle_lose")
+		if canto_frase == "":   # o canto entra no lugar da vinheta, para não tocar uma por cima do outro
+			Sfx.play("jingle_win" if w == 0 else "jingle_lose")
 	else:
 		phase = "round_end"
 		_announce(winner.data.name, "vence o round %d" % round_n)
@@ -1879,7 +1888,7 @@ func _show_result() -> void:
 	var mission_ok := false
 	var winner: Fighter = p1 if won else p2
 	var quotes: Array = winner.data.win_quotes
-	msg = "\"%s\"" % quotes[randi() % quotes.size()]
+	msg = "\"%s\"" % (canto_frase if canto_frase != "" else String(quotes[randi() % quotes.size()]))
 	var next_label := ""
 	var next_action := Callable()
 	var skip_label := ""

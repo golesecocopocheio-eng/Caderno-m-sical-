@@ -15,8 +15,10 @@ const MUSIC_DB := {"music_title": 0.8, "music_menu": 0.2, "music_fight": 0.4, "m
 ## Sons que são fala (gritos gravados do Alexandre): entram no mesmo nível das vozes.
 const FALA_DB := {"chatgpt": 5.0, "alexandre": 0.4}
 ## Quanto a música e os efeitos abaixam (dB) enquanto alguém fala: fala inteira e grito curto de golpe.
-const ABAIXA_MUSICA := {"fala": -8.0, "grito": -3.0}
-const ABAIXA_EFEITOS := {"fala": -5.0, "grito": 0.0}
+## "canto" = lutador cantando com violão (o Sanka): abaixa mais, para a música do cenário e as batidas não cobrirem.
+const ABAIXA_MUSICA := {"fala": -8.0, "grito": -3.0, "canto": -20.0}
+const ABAIXA_EFEITOS := {"fala": -5.0, "grito": 0.0, "canto": -13.0}
+const CANTOS := ["sanka_ult", "sanka_vitoria_canto"]
 var bus_musica := 0
 var bus_efeitos := 0
 var falando := {}          # tocador -> "fala" ou "grito"
@@ -145,7 +147,14 @@ func voice(id: String, tipo: String, vol := 1.0, exact := false) -> void:
 	p.volume_db = linear_to_db(max(sfx_vol * vol, 0.0001)) + float(GanhosVoz.DB.get("%s_%s" % [id, tipo], 0.0))
 	p.play()
 	voice_tipo[id] = tipo
-	falando[p] = "grito" if tipo.begins_with("golpe") else "fala"
+	falando[p] = "canto" if "%s_%s" % [id, tipo] in CANTOS else ("grito" if tipo.begins_with("golpe") else "fala")
+
+
+## Para a fala `tipo` do lutador, se for ela que está tocando (ex.: o canto de vitória ao sair da luta).
+func cala(id: String, tipo: String) -> void:
+	var p: AudioStreamPlayer = voice_players.get(id)
+	if p and p.playing and String(voice_tipo.get(id, "")) == tipo:
+		p.stop()
 
 
 ## Fala que o lutador está dizendo agora e em que segundo dela está: ["golpe_2", 0.31]; [] = calado.

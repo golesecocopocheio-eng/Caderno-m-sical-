@@ -11,6 +11,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste (2026-12-25, branch `fudjango-canto-sanka`) — o Sanka canta
+
+- Dois trechos da gravação do Sanka cantando com violão (música dele): 4 s no Super Disco da Destruição (`sanka_ult.ogg`,
+  no lugar do grito) e quase 10 s na vitória (`sanka_vitoria_canto.ogg`), sorteado com as frases dele só no fim da luta.
+- Enquanto ele canta, a música e os efeitos abaixam mais (`sfx.gd`, "canto"); ao sair da luta o canto para.
+- Teste: `tools/testes/_canto.tscn`. Backup: branch `backup-fudjango-5.10.20`.
+
 ## Versão 5.10.20 (2026-12-25) — Lucas Curumim, O Menino da Bahia
 
 - A pedido do Sanka, o título do LUCAS CURUMIM passa de "O Menino do Violão" para "O Menino da Bahia" (título e bio em

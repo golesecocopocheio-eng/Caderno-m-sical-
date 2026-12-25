@@ -27,6 +27,9 @@ const INFO := {
 		"Vem cá pra ver, neném, o que tem pra ser?",
 		"Qual foi? Tá viajando, é?",
 	],
+	# canto do Sanka (música dele, gravação dele com violão): mais uma comemoração, sorteada com as frases
+	# acima, só quando ele vence a luta (dura quase 10 s; entre os rounds não caberia)
+	"win_canto": {"voz": "vitoria_canto", "frase": "Eu quero ver a vida como ela é"},
 	"voice": "whoosh",
 }
 

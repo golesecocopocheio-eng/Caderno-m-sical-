@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cokwferqtsaqf"
-path="res://.godot/imported/vaca_2.png-a76572a1553a7a03a7c7a4b252e4d21a.ctex"
+uid="uid://cxwykpqskr6r7"
+path="res://.godot/imported/rugido.png-4f3505f1556eff22f414ec5bed48a61f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/fx/vaca_2.png"
-dest_files=["res://.godot/imported/vaca_2.png-a76572a1553a7a03a7c7a4b252e4d21a.ctex"]
+source_file="res://assets/img/fx/rugido.png"
+dest_files=["res://.godot/imported/rugido.png-4f3505f1556eff22f414ec5bed48a61f.ctex"]
 
 [params]
 

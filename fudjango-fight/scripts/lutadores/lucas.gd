@@ -3,9 +3,9 @@ extends RefCounted
 ## Arte: o Lucas do pôster novo que o Sanka mandou (25/12/2026): em pé, dreads, barba, regata branca, bermuda
 ## jeans estampada, chinelo, violão preto e microfone. O rosto não foi mexido.
 ## Lutador novo e independente: não é o CURUMIM (Cara de Rato), que continua no jogo, nem o Sanka.
-## Etapa 1: corpo, retrato e golpes. As cenas dos outros dois poderes (manada de vacas pretas,
+## Etapa 1: corpo, retrato e golpes. As cenas dos outros dois poderes (rugido da vaca preta,
 ## farol com o Sanka) e a voz entram nas próximas etapas; por enquanto os outros poderes usam os efeitos comuns do jogo.
-## Etapa 2: A Maré Tá Cheia (onda, rede e peixes) pronta. Etapa 3: Vaca Preta (manada) pronta. Etapa 4: O Farol (com o Sanka) pronto.
+## Etapa 2: A Maré Tá Cheia (onda, rede e peixes) pronta. Etapa 3: Vaca Preta (rugido) pronta. Etapa 4: O Farol (com o Sanka) pronto.
 
 const INFO := {
 	"name": "LUCAS CURUMIM",
@@ -51,10 +51,11 @@ const KIT := {
 		["Violada Roots", {"kd": true, "fx": "note"}],
 	],
 	"spc": {
-		## SUPER 2: canta e toca, e a manada só de vacas pretas passa correndo e joga o adversário longe
-		"dash": {"name": "Vaca Preta", "mech": "shot", "toca": true, "frase": "FOI NO TEMPO DA VACA PRETA, DEUS ZEBU E CABROBÓ!",
-			"pshape": "manada", "pmotion": "manada", "pcolor": Color(1.0, 0.75, 0.25), "custo": 35.0,
-			"startup": 0.45, "active": 0.1, "recovery": 0.55, "dmg_mul": 1.25, "knockdown": true, "kb": 1.9, "fx": "note"},
+		## SUPER 2: enche o peito de força, a vaca preta aparece atrás dele e solta um rugido forte.
+		## Golpe de perto, com força e custo iguais aos especiais dos outros (a manada saiu: estava apelão)
+		"dash": {"name": "Vaca Preta", "mech": "shot", "toca": true, "ruge": true, "frase": "FOI NO TEMPO DA VACA PRETA, DEUS ZEBU E CABROBÓ!",
+			"pshape": "rugido", "pmotion": "rugido", "pcolor": Color(1.0, 0.75, 0.25),
+			"startup": 0.42, "active": 0.1, "recovery": 0.5, "dmg_mul": 0.9, "knockdown": false, "fx": "note"},
 	},
 	## SUPER 1: canta e toca, a onda corre pelo chão cheia de peixes, a rede prende e os peixes mordem
 	"sig": {"kind": "sweep", "name": "A Maré Tá Cheia", "mech": "shot", "toca": true,

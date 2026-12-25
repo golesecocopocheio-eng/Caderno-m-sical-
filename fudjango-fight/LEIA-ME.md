@@ -11,6 +11,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Lucas Curumim, Vaca Preta vira rugido (2026-12-25) — branch `fudjango-lucas-curumim`, ainda fora da main
+
+A manada saiu, a pedido do Sanka (estava apelona). Agora o Lucas enche o peito, a vaca preta aparece como um espírito
+atrás dele e solta um rugido forte: golpe de perto (uns 2,5 m), dano 87 de 1000, custo 20, só empurra; dá para defender
+ou pular. Forma e movimento `rugido`, `_vaca_espirito` em `fight.gd`, som `rugido.wav`. Saíram `vaca_2.png`,
+`mugido.wav` e `boiada.wav`. A Maré Tá Cheia e O Farol não mudaram.
+
 ## Lucas Curumim, etapa 4 (2026-12-25) — branch `fudjango-lucas-curumim`, ainda fora da main
 
 SUPER FATAL, O FAROL (ULT, barra cheia): o farol sobe do mar com céu de pôr do sol, o Lucas canta as duas frases e o

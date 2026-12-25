@@ -1423,6 +1423,11 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 				var bal := sin(f.state_t * TAU / 0.5)
 				g.canta = en; g.guard = 0.0; g.nod = (-16.0 + 7.0 * bal) * en; g.lean = (-7.0 + 4.0 * bal) * en
 				g.hip = 9.0 * bal * en; g.chest = -5.0 * bal * en; g.hy = -0.05 * hs * absf(bal) * en
+				if f.cur_atk.get("ruge", false):
+					# Vaca Preta: enche o peito para trás e solta o rugido para a frente
+					var so := clampf((f.state_t - float(f.cur_atk.startup)) / 0.07, 0.0, 1.0) * clampf(1.0 - (f.state_t - float(f.cur_atk.startup) - 0.3) / 0.25, 0.0, 1.0)
+					g.lean = lerpf(-16.0 * en, 16.0, so); g.nod = lerpf(-14.0 * en, 8.0, so) + sin(f.state_t * 80.0) * 2.0 * so
+					g.hip = 0.0; g.chest = lerpf(-8.0 * en, 6.0, so); g.hy = -0.06 * hs * so
 				return g
 			var fe := forma_anim(f, kind)
 			if fe != "":

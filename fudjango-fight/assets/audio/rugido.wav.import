@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://c65xhg6phgvwd"
-path="res://.godot/imported/mugido.wav-e0ebc007f7bf5b97a7cbf44a24765428.sample"
+uid="uid://dejywbuo1pakr"
+path="res://.godot/imported/rugido.wav-d47c2bcc2b1e040a0e81d1c4565187c1.sample"
 
 [deps]
 
-source_file="res://assets/audio/mugido.wav"
-dest_files=["res://.godot/imported/mugido.wav-e0ebc007f7bf5b97a7cbf44a24765428.sample"]
+source_file="res://assets/audio/rugido.wav"
+dest_files=["res://.godot/imported/rugido.wav-d47c2bcc2b1e040a0e81d1c4565187c1.sample"]
 
 [params]
 

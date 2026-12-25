@@ -105,6 +105,7 @@ def vacas(p2):
         a = a * (1 - cv2.GaussianBlur(ceu.astype("f4"), (0, 0), 1))
         n, l, st, _ = cv2.connectedComponentsWithStats((a > .35).astype("u1")); a = a * cv2.dilate((l == 1 + np.argmax(st[1:, 4])).astype("u1"), np.ones((3, 3)))
         o = np.dstack([c.clip(0, 255), a * 255]).astype("u1")[:, int(x0 * k):int(x1 * k)]
+        if nome == "vaca_2": continue   # só empresta a pelagem da testa
         o = corta(o); o = cv2.resize(o, None, fx=.72, fy=.72, interpolation=cv2.INTER_AREA); cv2.imwrite(os.path.join(FX, nome + ".png"), o); print(nome, o.shape)
 
 
@@ -140,6 +141,17 @@ def farol(p2):
     a = np.clip(1 - v ** 2, 0, 1) ** 1.2 * (1 - .55 * u) * np.clip((1 - u) * 7, 0, 1)
     br = (np.exp(-(v / .4) ** 2) * (1 - .5 * u))[..., None]; c = np.array([110, 220, 255], "f4") * (1 - br) + np.array([235, 254, 255], "f4") * br
     cv2.imwrite(os.path.join(FX, "farol_facho.png"), np.dstack([c, a * 235]).clip(0, 255).astype("u1"))
+
+
+def rugido():
+    """onda de som do rugido: arcos que abrem para a direita"""
+    W, H = 300, 420; yy, xx = np.mgrid[:H, :W].astype("f4"); dx, dy = xx + 40, yy - H / 2; r = np.hypot(dx, dy); an = np.abs(np.arctan2(dy, dx))
+    a = np.zeros((H, W), "f4"); br = a.copy()
+    for r0, w, f in ((120, 9, .75), (185, 13, .9), (262, 19, 1.0)):
+        q = r0 + 5 * np.sin(np.arctan2(dy, dx) * 17 + r0); e = np.exp(-((r - q) / w) ** 2) * f; a = np.maximum(a, e); br = np.maximum(br, np.exp(-((r - q) / (w * .45)) ** 2))
+    a = np.maximum(a, .22 * np.clip(1 - r / 280, 0, 1)) * np.clip((.78 - an) / .22, 0, 1)
+    br = br[..., None]; c = np.array([50, 165, 255], "f4") * (1 - br) + np.array([205, 245, 255], "f4") * br
+    cv2.imwrite(os.path.join(FX, "rugido.png"), np.dstack([c, a * 255]).clip(0, 255).astype("u1"))
 
 
 def rede():
@@ -196,23 +208,13 @@ def sons(sr=22050):
         for j, f in enumerate(ac): corda(f, em + j * .008, dur, .8)
     for em, f in ((0, 110), (.38, 110), (.5, 98), (1.0, 110)): corda(f, em, .35, 1.2)
     grava("violao", y[:n], sr)
-    # mugido: voz grave com dois formantes, sobe e desce
-    n = int(1.15 * sr); t = np.arange(n) / sr
-    f = np.interp(t, [0, .2, .55, 1.15], [105, 150, 142, 92]) * (1 + .012 * np.sin(t * 34)); ph = np.cumsum(f) / sr
-    w = (2 * (ph % 1) - 1) + .15 * g.standard_normal(n)
-    abre = np.interp(t, [0, .18, .5, 1.0], [0, .35, 1, .5])
-    mu = banda(w, 90, 330) * 1.6 + abre * banda(w, 480, 760) * 1.8 + abre * banda(w, 1000, 1500) * .5
-    grava("mugido", mu * np.interp(t, [0, .08, .75, 1.15], [0, 1, .9, 0]), sr)
-    # estouro da boiada: cascos no chão
-    n = int(1.7 * sr); y = np.zeros(n + sr)
-    tt = np.arange(int(.12 * sr)) / sr
-    for i in range(64):
-        em = i * .0255 + g.uniform(-.008, .008)
-        if em < 0: continue
-        c = np.sin(2 * np.pi * (g.uniform(55, 95) * tt + 10 * np.exp(-tt * 60) * .1)) * np.exp(-tt * 34) + .35 * g.standard_normal(len(tt)) * np.exp(-tt * 90)
-        i0 = int(em * sr); y[i0:i0 + len(c)] += c * g.uniform(.6, 1)
-    grava("boiada", y[:n] * np.interp(np.arange(n) / sr, [0, .3, 1.1, 1.7], [.3, 1, 1, 0]), sr)
-
+    # rugido da vaca preta: mugido grave e rasgado, forte
+    n = int(1.2 * sr); t = np.arange(n) / sr
+    f = np.interp(t, [0, .1, .45, 1.2], [92, 132, 118, 62]) * (1 + .02 * np.sin(t * 40)); ph = np.cumsum(f) / sr
+    w = (2 * (ph % 1) - 1) + .7 * (2 * ((ph * .5) % 1) - 1) + .35 * g.standard_normal(n) * (.6 + .4 * np.sin(2 * np.pi * 31 * t))
+    abre = np.interp(t, [0, .08, .6, 1.2], [.2, 1, .8, .3])
+    mu = banda(w, 55, 300) * 1.7 + abre * banda(w, 420, 800) * 2.0 + abre * banda(w, 1000, 2200) * .8
+    grava("rugido", np.tanh(mu / np.abs(mu).max() * 3.2) * np.interp(t, [0, .04, .6, 1.2], [0, 1, .85, 0]), sr)
 
 if __name__ == "__main__":
-    peixes(cv2.imread(sys.argv[1])); onda(cv2.imread(sys.argv[2])); vacas(cv2.imread(sys.argv[2])); farol(cv2.imread(sys.argv[2])); rede(); sons()
+    peixes(cv2.imread(sys.argv[1])); onda(cv2.imread(sys.argv[2])); vacas(cv2.imread(sys.argv[2])); farol(cv2.imread(sys.argv[2])); rugido(); rede(); sons()

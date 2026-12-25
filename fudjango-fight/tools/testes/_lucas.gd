@@ -63,7 +63,7 @@ func _solta(d: float, defende: bool, pula: bool, foto := false) -> Dictionary:
 	return r
 
 
-## Super 2, Vaca Preta: a manada passa, bate uma vez e joga longe
+## Super 2, Vaca Preta: um rugido só, de perto, com a força dos especiais dos outros
 func _vacas(d: float, defende: bool, pula: bool, foto := false) -> Dictionary:
 	_reset(d)
 	var x0 := p2.pos.x
@@ -72,10 +72,10 @@ func _vacas(d: float, defende: bool, pula: bool, foto := false) -> Dictionary:
 	var hp := p2.hp
 	for i in 200:
 		fight.ai.mode = "block" if defende else "idle"
-		if pula and i == 50: p2.vel.y = 11.0; p2.set_state("jump")
+		if pula and i == 18: p2.vel.y = 11.0; p2.set_state("jump")
 		await get_tree().process_frame
 		for pr in fight.projectiles:
-			if pr.motion == "manada": r.vacas = pr.node.get_children().filter(func(c): return c is Sprite3D).size()
+			if pr.motion == "rugido": r.vacas += 1
 		if p2.hp < hp: r.bateu += 1; hp = p2.hp
 		r.longe = maxf(r.longe, absf(p2.pos.x - x0))
 		if foto and pasta != "" and i % 6 == 2 and i < 170:
@@ -120,22 +120,26 @@ func _farol(vs: String, x0 := -1.8, hp := -1.0) -> void:
 
 func _ready() -> void:
 	await _novo("leo")
-	await _farol("leo no canto esquerdo", -Fighter.ARENA_HALF + 0.5)
-	await _farol("leo no canto direito", Fighter.ARENA_HALF - 2.1)
-	await _farol("leo com pouca vida", -1.8, 40.0)
-	await _novo("leo")
-	await _novo("leo")
-	var v := await _vacas(3.0, false, false, true)
+	if not OS.has_environment("SO_VACAS"):
+		await _farol("leo no canto esquerdo", -Fighter.ARENA_HALF + 0.5)
+		await _farol("leo no canto direito", Fighter.ARENA_HALF - 2.1)
+		await _farol("leo com pouca vida", -1.8, 40.0)
+		await _novo("leo")
+		await _novo("leo")
+	var v := await _vacas(1.8, false, false, true)
 	print("  ", v)
-	_check(v.vacas == 5 and v.bateu == 1, "manada de 5 vacas bate uma vez")
-	_check(v.longe > 2.0, "joga longe (%.1f m)" % v.longe)
-	_check(v.dano > 70.0 and v.dano < 190.0, "dano da manada (%.0f)" % v.dano)
-	_check(fight.projectiles.is_empty(), "a manada some")
+	_check(v.vacas > 0 and v.bateu == 1, "o rugido bate uma vez")
+	_check(v.longe < 1.8, "só empurra (%.1f m)" % v.longe)
+	_check(v.dano > 60.0 and v.dano < 105.0, "dano do rugido (%.0f)" % v.dano)
+	_check(fight.projectiles.is_empty(), "o rugido some")
 	_check(_sankas() == 0, "o Sanka não aparece na Vaca Preta")
-	v = await _vacas(3.0, true, false)
+	v = await _vacas(4.2, false, false)
+	_check(v.bateu == 0, "de longe o rugido não alcança")
+	_check(is_equal_approx(ClanSuperPowerSystem.special_cost("lucas", "dash", 20.0, false), 20.0), "custa o mesmo que o dos outros")
+	v = await _vacas(1.8, true, false)
 	_check(v.dano < 40.0 and v.longe < 2.0, "quem defende só leva um arranhão (%.0f)" % v.dano)
-	v = await _vacas(3.0, false, true)
-	_check(v.bateu == 0, "pulando no tempo certo, a manada passa por baixo (%.0f)" % v.dano)
+	v = await _vacas(1.8, false, true)
+	_check(v.bateu == 0, "pulando no tempo certo, o rugido passa por baixo (%.0f)" % v.dano)
 	if OS.has_environment("SO_VACAS"): get_tree().quit(); return
 	var r := await _solta(3.2, false, false, true)
 	print("  ", r)
@@ -161,8 +165,8 @@ func _ready() -> void:
 		await _novo(vs)
 		r = await _solta(2.6, false, false)
 		await _farol(vs)
-		v = await _vacas(2.6, false, false)
-		_check(v.bateu == 1, "a manada acerta: " + vs)
+		v = await _vacas(1.6, false, false)
+		_check(v.bateu == 1, "o rugido acerta: " + vs)
 		_check(r.preso and not fight.caps.has(p2) and p2.model.rotation.z == 0.0, "prende e solta: " + vs)
 	print("LUCAS_RESULT ok=%d falhas=%d" % [ok, fails])
 	get_tree().quit(1 if fails else 0)

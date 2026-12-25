@@ -152,7 +152,7 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 
 
 ## Poderes com captura, mixagem ou projétil próprio (pizza, vinil, garrafas...)
-const EXTRAS := ["pshape", "pmotion", "pcolor", "psize", "pspeed", "cap", "cap_t", "cap_dmg", "mix", "hypno", "knockdown", "launch", "low", "reach", "speed", "hits", "startup", "active", "recovery", "toca", "frase", "kb"]
+const EXTRAS := ["pshape", "pmotion", "pcolor", "psize", "pspeed", "cap", "cap_t", "cap_dmg", "mix", "hypno", "knockdown", "launch", "low", "reach", "speed", "hits", "startup", "active", "recovery", "toca", "frase", "kb", "ruge"]
 
 
 static func _extras(src: Dictionary, a: Dictionary) -> void:
@@ -170,8 +170,6 @@ static func special_cost(id: String, kind: String, base: float, transformed: boo
 	var k := kit(id)
 	if transformed and not k.is_empty() and kind == String(k.sig.kind):
 		return base * 0.5
-	if k.has("spc") and k.spc.has(kind) and k.spc[kind].has("custo"):
-		return float(k.spc[kind].custo)   # poder mais caro que o normal (Vaca Preta do Lucas)
 	return base
 
 

@@ -1037,7 +1037,7 @@ func _cap_release() -> void:
 	elif hp <= 0:
 		hp = 0; ko = true
 		set_state("knockdown"); vel = Vector2(dirx * 5.0, 7.0)
-	elif k in ["coqueteleira", "vinil", "alma", "rede"]:
+	elif k in ["coqueteleira", "vinil", "alma", "rede", "farol"]:
 		# devolvido à arena: sai voando e cai
 		set_state("knockdown"); vel = Vector2(dirx * 5.5, 8.5)
 	else:
@@ -1275,6 +1275,9 @@ func _apoio_super() -> void:
 	if opponent.training_dummy:
 		dmg = minf(dmg, opponent.hp - 1.0)
 	super_step = SUPER_APOIO
+	invuln = maxf(invuln, float(cn.get("dur", 3.0)) + 1.0)
+	if cn.has("dist"):
+		pos.x = clampf(opponent.pos.x - facing * float(cn.dist), -ARENA_HALF + 0.4, ARENA_HALF - 0.4)
 	opponent.super_victim = false
 	opponent._cap_start(self, {"cap": String(cn.get("cap", "remix")), "cap_t": float(cn.get("dur", 3.0)), "cap_dmg": dmg})
 	opponent.combo_taken += 7

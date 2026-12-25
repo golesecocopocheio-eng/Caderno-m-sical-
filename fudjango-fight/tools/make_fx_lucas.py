@@ -108,6 +108,40 @@ def vacas(p2):
         o = corta(o); o = cv2.resize(o, None, fx=.72, fy=.72, interpolation=cv2.INTER_AREA); cv2.imwrite(os.path.join(FX, nome + ".png"), o); print(nome, o.shape)
 
 
+def farol(p2):
+    """O Farol: a torre do pôster 2 (só o cenário), a explosão de raios e o facho de luz (desenhados)."""
+    Z = 900 / 265.; S = 5
+    b = cv2.resize(p2[735:1000, 1040:1215], None, fx=S, fy=S, interpolation=cv2.INTER_LANCZOS4)
+    b = cv2.addWeighted(b, 1.4, cv2.GaussianBlur(b, (0, 0), 3), -0.4, 0)
+    q = [(357, 32), (363, 32), (364, 54), (372, 62), (371, 70), (392, 82), (405, 98), (405, 108), (400, 112), (403, 146), (428, 152), (435, 160), (434, 192), (436, 206), (432, 214),
+         (412, 232), (413, 250), (420, 330), (428, 440), (432, 560), (436, 660), (437, 726), (212, 726), (222, 660), (238, 560), (256, 440), (276, 330), (288, 250), (288, 232),
+         (270, 214), (268, 206), (275, 192), (274, 158), (281, 150), (309, 146), (312, 112), (308, 108), (309, 98), (322, 82), (349, 70), (348, 62), (356, 54)]
+    k = S / Z
+    m = poli([(x * k, y * k) for x, y in q], b.shape[:2], 1.6)
+    o = corta(np.dstack([b, (m * 255).astype("u1")])); cv2.imwrite(os.path.join(FX, "farol.png"), o); print("farol", o.shape)
+    # explosão de raios
+    N = 640; yy, xx = np.mgrid[:N, :N].astype("f4"); dx, dy = xx - N / 2, yy - N / 2; r = np.hypot(dx, dy) / (N / 2); an = np.arctan2(dy, dx)
+    g = np.random.default_rng(5); raio = np.zeros((N, N), "f4")
+    for i in range(26):
+        c0 = i * 2 * np.pi / 26 + g.uniform(-.08, .08); w = g.uniform(.018, .05); L = g.uniform(.6, 1.0)
+        d = np.abs(np.angle(np.exp(1j * (an - c0)))); raio = np.maximum(raio, np.exp(-(d / w) ** 2) * np.clip(1 - r / L, 0, 1) ** .8 * g.uniform(.6, 1))
+    a = np.clip(raio * .85 + np.exp(-(r / .2) ** 2) * 1.1 + .35 * np.exp(-(r / .45) ** 2), 0, 1) * np.clip((1 - r) * 6, 0, 1)
+    br = np.exp(-(r / .3) ** 2)[..., None]; c = np.array([70, 205, 255], "f4") * (1 - br) + np.array([225, 252, 255], "f4") * br
+    cv2.imwrite(os.path.join(FX, "farol_raios.png"), np.dstack([c, a * 255]).clip(0, 255).astype("u1"))
+    # céu de pôr do sol atrás do farol (some para os lados e para cima)
+    W, H = 640, 360; yy, xx = np.mgrid[:H, :W].astype("f4"); v = yy / H
+    ps = [0, .35, .62, .82, 1]; cs = np.array([[92, 34, 40], [140, 52, 104], [96, 92, 226], [70, 160, 255], [120, 215, 255]], "f4")
+    c = np.stack([np.interp(v, ps, cs[:, i]) for i in range(3)], -1)
+    n = cv2.resize(g.standard_normal((14, 5)).astype("f4"), (W, H), interpolation=cv2.INTER_CUBIC); c = c * (1 + .1 * n[..., None] * (1 - v[..., None]))
+    a = np.clip(np.minimum(xx, W - xx) / (W * .06), 0, 1)
+    cv2.imwrite(os.path.join(FX, "farol_ceu.png"), np.dstack([c, a * 255]).clip(0, 255).astype("u1"))
+    # facho: nasce estreito na esquerda e abre para a direita
+    W, H = 768, 256; yy, xx = np.mgrid[:H, :W].astype("f4"); u = xx / W; larg = 6 + u * (H / 2 - 14); v = np.abs(yy - H / 2) / larg
+    a = np.clip(1 - v ** 2, 0, 1) ** 1.2 * (1 - .55 * u) * np.clip((1 - u) * 7, 0, 1)
+    br = (np.exp(-(v / .4) ** 2) * (1 - .5 * u))[..., None]; c = np.array([110, 220, 255], "f4") * (1 - br) + np.array([235, 254, 255], "f4") * br
+    cv2.imwrite(os.path.join(FX, "farol_facho.png"), np.dstack([c, a * 235]).clip(0, 255).astype("u1"))
+
+
 def rede():
     W, H, k = 440, 560, 2
     a = np.zeros((H * k, W * k), "u1"); e = a.copy()
@@ -181,4 +215,4 @@ def sons(sr=22050):
 
 
 if __name__ == "__main__":
-    peixes(cv2.imread(sys.argv[1])); onda(cv2.imread(sys.argv[2])); vacas(cv2.imread(sys.argv[2])); rede(); sons()
+    peixes(cv2.imread(sys.argv[1])); onda(cv2.imread(sys.argv[2])); vacas(cv2.imread(sys.argv[2])); farol(cv2.imread(sys.argv[2])); rede(); sons()

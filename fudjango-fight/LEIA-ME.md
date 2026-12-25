@@ -11,6 +11,16 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Lucas Curumim, etapa 4 (2026-12-25) — branch `fudjango-lucas-curumim`, ainda fora da main
+
+SUPER FATAL, O FAROL (ULT, barra cheia): o farol sobe do mar com céu de pôr do sol, o Lucas canta as duas frases e o
+Sanka entra em tamanho normal tocando violão ao lado (é o único poder com ele; o lutador Sanka não mudou). A luz fecha
+no adversário, explode e joga ele longe. Dano de super normal (330 de 1000), só na explosão.
+- Usa o sistema de apoio (`apoio.gd`, cena "farol") e a captura "farol" em `fight.gd`. Torre do pôster do Sanka;
+  raios, facho e céu desenhados em `tools/make_fx_lucas.py`.
+- Aviso novo na tela não é mais apagado pelo sumiço do anterior (`_popup`).
+- Teste: `tools/testes/_lucas.tscn` (com PARTE=0, 1 e 2 para dividir): 215 ok, 0 falhas. Falta a voz do Lucas.
+
 ## Lucas Curumim, etapa 3 (2026-12-25) — branch `fudjango-lucas-curumim`, ainda fora da main
 
 - ARTE NOVA (pôster 1000368292 do Sanka): rosto novo, violão preto e microfone. Troca a arte do violão reggae, que

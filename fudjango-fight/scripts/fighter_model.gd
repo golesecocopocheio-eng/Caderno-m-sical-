@@ -1474,7 +1474,14 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 					g.bhy = -0.18 * hs; g.guard = 0.2
 		"super":
 			var es := _ult_estilo(f)
-			if es == "capoeira":
+			if f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super").get("cena", "")) == "farol":
+				# O Farol: canta com o microfone na boca, no balanço do reggae; no fim joga a cabeça para trás
+				var bl := sin(f.state_t * TAU / 1.0)
+				var fim := clampf((f.state_t - 4.5) / 0.3, 0.0, 1.0)
+				g.canta = clampf(f.state_t / 0.3, 0.0, 1.0); g.guard = 0.0
+				g.nod = -8.0 + 6.0 * bl - 12.0 * fim; g.lean = -4.0 + 3.0 * bl - 5.0 * fim
+				g.hip = 8.0 * bl; g.chest = -5.0 * bl; g.hy = -0.035 * hs * absf(bl)
+			elif es == "capoeira":
 				_capoeira(g, f, t, hs)
 			elif es != "tecnico":
 				_super_estilo(g, f, es, t, hs)
@@ -1596,6 +1603,12 @@ func _dj_pose(g: Dictionary, hs: float) -> void:
 	var kick := exp(-float(dj.get("beat", 0.0)) * 6.0)   # pancada no começo de cada tempo
 	var vel := clampf(float(dj.get("vel", 0.0)), 0.0, 1.0)
 	g.guard = 0.0
+	if String(dj.get("fase", "")) == "violao":
+		# parceiro tocando violão (O Farol): as mãos ficam no violão do desenho, o corpo vai no balanço
+		var b := sin(float(dj.get("f", 0.0)) * TAU / 1.0 + 0.5)
+		g.nod = 5.0 * b + 7.0 * kick; g.lean = -2.0 + 3.5 * b; g.hip = 8.0 * b; g.chest = -5.0 * b
+		g.hy = -0.03 * hs * kick
+		return
 	if String(dj.get("fase", "remix")) == "final":
 		# golpe final de DJ: a mão da frente sobe apontando para o alto, a outra segura o fone,
 		# o corpo joga para trás e o quadril trava na pose

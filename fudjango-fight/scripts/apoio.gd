@@ -11,7 +11,7 @@ extends RefCounted
 ##     golpe  = golpe que chama o parceiro (hoje só "super")
 ##     cena   = qual participação (CENAS abaixo)
 ##     escala = tamanho da miniatura (1.0 = tamanho normal)
-## Hoje só o Sanka tem parceira (Milly). Os outros lutadores não têm apoio.
+## Hoje o Sanka tem parceira (Milly, no Super Disco) e o Lucas Curumim tem o Sanka (no Farol). Os outros não têm.
 
 ## cenas de participação que o jogo sabe fazer
 const CENAS := {
@@ -19,6 +19,10 @@ const CENAS := {
 	# faz o remix (o disco gira, acelera e solta ondas), golpe final de DJ, o disco explode e o
 	# adversário volta e leva o dano do super. A luta desenha tudo em fight.gd (captura "remix").
 	"dj_vinil": {"cap": "remix", "dur": 3.0},
+	# O FAROL (Lucas Curumim): o farol sobe atrás dos dois, o parceiro entra em tamanho normal ao lado do Lucas
+	# e toca violão enquanto ele canta; no fim a luz do farol fecha no adversário e explode.
+	# A luta desenha tudo em fight.gd (captura "farol"). dist = distância entre o Lucas e o adversário
+	"farol": {"cap": "farol", "dur": 5.6, "dist": 1.75},
 }
 
 

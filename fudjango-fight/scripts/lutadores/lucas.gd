@@ -5,7 +5,7 @@ extends RefCounted
 ## Lutador novo e independente: não é o CURUMIM (Cara de Rato), que continua no jogo, nem o Sanka.
 ## Etapa 1: corpo, retrato e golpes. As cenas dos outros dois poderes (manada de vacas pretas,
 ## farol com o Sanka) e a voz entram nas próximas etapas; por enquanto os outros poderes usam os efeitos comuns do jogo.
-## Etapa 2: A Maré Tá Cheia (onda, rede e peixes) pronta. Etapa 3: Vaca Preta (manada) pronta.
+## Etapa 2: A Maré Tá Cheia (onda, rede e peixes) pronta. Etapa 3: Vaca Preta (manada) pronta. Etapa 4: O Farol (com o Sanka) pronto.
 
 const INFO := {
 	"name": "LUCAS CURUMIM",
@@ -71,6 +71,8 @@ const KIT := {
 		"sp": "Canto da Resistência",
 	},
 	"ult": {"name": "O Farol", "fx": "note", "finish": "launch"},
+	## SUPER FATAL: o Lucas canta diante do farol e o Sanka entra tocando violão. É o único poder com o Sanka
+	"apoio": {"quem": "sanka", "golpe": "super", "cena": "farol", "escala": 1.0},
 	"combo": {
 		"seq": ["kick", "punch", "kick", "punch_h"],
 		"name": "Rede Cheia",

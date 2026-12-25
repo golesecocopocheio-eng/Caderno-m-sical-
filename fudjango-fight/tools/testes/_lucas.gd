@@ -84,7 +84,46 @@ func _vacas(d: float, defende: bool, pula: bool, foto := false) -> Dictionary:
 	return r
 
 
+func _sankas() -> int:
+	return fight.get_children().filter(func(n): return String(n.name).begins_with("apoio_") and not n.is_queued_for_deletion()).size()
+
+
+## Super Fatal, O Farol: o Sanka entra em tamanho normal só aqui, o dano entra na explosão e tudo some depois
+func _farol(vs: String, x0 := -1.8, hp := -1.0) -> void:
+	_reset(1.6)
+	p1.pos.x = x0; p2.pos.x = x0 + 1.6
+	if hp > 0.0: p2.hp = hp
+	var h0 := p2.hp
+	p1._start_special("super")
+	var r := {"farol": false, "sanka": "", "esc": 0.0, "antes": false, "voa": false, "fora": false, "colado": 9.0}
+	for i in 560:
+		fight.ai.mode = "idle"
+		await get_tree().process_frame
+		if p2.state == "captured" and p2.cap_kind == "farol":
+			r.farol = true
+			if p2.hp < h0: r.antes = true
+			var ap = fight.caps[p2].get("ap") if fight.caps.has(p2) else null
+			if is_instance_valid(ap):
+				r.sanka = ap.char_id; r.esc = maxf(r.esc, ap.scale.x)
+				if absf(ap.pos.x) > Fighter.ARENA_HALF: r.fora = true
+				r.colado = minf(r.colado, minf(absf(ap.pos.x - p1.pos.x), absf(ap.pos.x - p2.pos.x)))
+		elif r.farol and p2.state == "knockdown": r.voa = true
+		if fight.phase != "fight": break
+		if r.farol and p2.state != "captured" and p1.state == "idle" and i > 420: break
+	var d := h0 - p2.hp
+	if fight.phase != "fight":
+		for i in 90: await get_tree().process_frame
+	_check(r.farol and r.sanka == "sanka" and r.esc > 0.95 and not r.fora and r.colado > 0.6, "O Farol x %s: o Sanka entra ao lado (%.2f m)" % [vs, r.colado])
+	_check(not r.antes and r.voa and (d > 200.0 or p2.ko), "O Farol x %s: dano só na explosão e voa (%.0f)" % [vs, d])
+	_check(not fight.caps.has(p2) and _sankas() == 0 and p2.model.rotation.z == 0.0 and (not p1.cinematic), "O Farol x %s: tudo some no fim" % vs)
+
+
 func _ready() -> void:
+	await _novo("leo")
+	await _farol("leo no canto esquerdo", -Fighter.ARENA_HALF + 0.5)
+	await _farol("leo no canto direito", Fighter.ARENA_HALF - 2.1)
+	await _farol("leo com pouca vida", -1.8, 40.0)
+	await _novo("leo")
 	await _novo("leo")
 	var v := await _vacas(3.0, false, false, true)
 	print("  ", v)
@@ -92,6 +131,7 @@ func _ready() -> void:
 	_check(v.longe > 2.0, "joga longe (%.1f m)" % v.longe)
 	_check(v.dano > 70.0 and v.dano < 190.0, "dano da manada (%.0f)" % v.dano)
 	_check(fight.projectiles.is_empty(), "a manada some")
+	_check(_sankas() == 0, "o Sanka não aparece na Vaca Preta")
 	v = await _vacas(3.0, true, false)
 	_check(v.dano < 40.0 and v.longe < 2.0, "quem defende só leva um arranhão (%.0f)" % v.dano)
 	v = await _vacas(3.0, false, true)
@@ -117,8 +157,10 @@ func _ready() -> void:
 	_check(p2.ko or fight.phase != "fight", "com pouca vida, o golpe final derruba")
 	for vs in Elenco.ROSTER:
 		if vs == "lucas": continue
+		if OS.has_environment("PARTE") and Elenco.ROSTER.find(vs) % 3 != int(OS.get_environment("PARTE")): continue
 		await _novo(vs)
 		r = await _solta(2.6, false, false)
+		await _farol(vs)
 		v = await _vacas(2.6, false, false)
 		_check(v.bateu == 1, "a manada acerta: " + vs)
 		_check(r.preso and not fight.caps.has(p2) and p2.model.rotation.z == 0.0, "prende e solta: " + vs)

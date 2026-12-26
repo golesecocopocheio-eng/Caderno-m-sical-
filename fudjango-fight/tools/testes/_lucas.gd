@@ -113,7 +113,8 @@ func _farol(vs: String, x0 := -1.8, hp := -1.0) -> void:
 	var d := h0 - p2.hp
 	if fight.phase != "fight":
 		for i in 90: await get_tree().process_frame
-	_check(r.farol and r.sanka == "sanka" and r.esc > 0.95 and not r.fora and r.colado > 0.6, "O Farol x %s: o Sanka entra ao lado (%.2f m)" % [vs, r.colado])
+	if vs == "sanka": _check(r.farol and r.sanka == "", "O Farol x sanka: o Sanka não se repete, o Farol segue")
+	else: _check(r.farol and r.sanka == "sanka" and r.esc > 0.95 and not r.fora and r.colado > 0.6, "O Farol x %s: o Sanka entra ao lado (%.2f m)" % [vs, r.colado])
 	_check(not r.antes and r.voa and (d > 200.0 or p2.ko), "O Farol x %s: dano só na explosão e voa (%.0f)" % [vs, d])
 	_check(not fight.caps.has(p2) and _sankas() == 0 and p2.model.rotation.z == 0.0 and (not p1.cinematic), "O Farol x %s: tudo some no fim" % vs)
 

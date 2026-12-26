@@ -1,45 +1,41 @@
 class_name Apoio
 extends RefCounted
-## PERSONAGENS DE APOIO
-## Cada lutador pode ter um parceiro exclusivo que entra sozinho numa cena curta durante um golpe dele
-## (sem botão extra). O parceiro é o próprio lutador do jogo, com a mesma arte, o mesmo esqueleto e as
-## mesmas animações, só que menor (miniatura). Se a arte do parceiro mudar, a miniatura muda junto.
-##
-## Onde configurar: no KIT do lutador (scripts/lutadores/<id>.gd), chave "apoio":
-##   "apoio": {"quem": "milly", "golpe": "super", "cena": "dj_vinil", "escala": 0.45}
-##     quem   = id do parceiro (um lutador do elenco)
-##     golpe  = golpe que chama o parceiro ("super" = o parceiro faz a cena no lugar do super; "super_junto" = entra no meio do super)
-##     cena   = qual participação (CENAS abaixo)
-##     escala = tamanho da miniatura (1.0 = tamanho normal)
-## Cena própria (no KIT): Sanka (Milly, no Super Disco), Lucas Curumim (Sanka, no Farol) e Barolo (Alexandre, bate junto).
-## Todos os outros usam PARCEIROS abaixo: o parceiro entra no super, bate junto com os golpes dele e fecha com o
-## efeito do supremo dele. O dano é o mesmo de sempre (é só visual).
+## DUPLAS DE APOIO (pedido do Sanka, 26/12/2026)
+## Cada lutador tem UM parceiro fixo (DUPLAS), sem sorteio. O parceiro entra sozinho (sem botão extra) quando o
+## lutador solta um golpe especial ou o supremo, luta junto e sai. É o próprio lutador do jogo, com a mesma arte,
+## o mesmo esqueleto e as mesmas animações, só que menor. É só visual: não causa nem recebe dano.
+## Regras (a luta cuida, em fight.gd, _junto_*):
+##   - um apoio de cada vez na arena; se o parceiro for o adversário da luta, só a entrada do apoio é cancelada
+##   - especial: ele corre para o lado do dono e bate junto; supremo: entra do outro lado do adversário e
+##     acompanha as 7 pancadas
+##   - Sanka e Lucas têm cena própria no supremo (CENAS abaixo, chave "apoio" no KIT deles)
 
-## parceiro ideal de cada lutador (pedido do Sanka, 26/12/2026). Mais de um = muda de uma luta para outra.
-const PARCEIROS := {
-	"milly": ["sanka"],                    # música: a DJ e o violão
-	"alexandre": ["barolo", "mathias"],    # pedidas pelo Sanka
-	"mathias": ["alexandre", "gaston"],    # pedidas pelo Sanka
-	"gaston": ["mathias"],                 # pedida pelo Sanka
-	"nikoloco": ["barolo"],                # pedida pelo Sanka
-	"evilasio": ["fabio", "lucas"],        # pedidas pelo Sanka
-	"fabio": ["evilasio"],                 # pedida pelo Sanka
-	"kelvin": ["sanka"],                   # o barman e o dono do Clandestino
-	"ze": ["jurema"],                      # festa no sertão
-	"jurema": ["ze"],
-	"leo": ["raposa"],                     # na história ele é o guarda-costas dela
-	"raposa": ["leo"],
-	"jaguar": ["pantera"],                 # rei da selva e a pantera (a Onça saiu do jogo)
-	"pantera": ["puma"],                   # as duas caçadoras
-	"puma": ["pantera"],
-	"touro": ["jacare"],                   # os dois pesados (Javali e Tatu Bala saíram do jogo)
-	"jacare": ["touro"],
-	"carneiro": ["roqueiro"],              # reggae e rock
-	"roqueiro": ["carneiro"],
-	"macaco": ["evilasio"],                # zoeira e resenha
-	"fujango": ["nikoloco"],               # o gato pirata e o pirata do barco
+## a dupla oficial de cada lutador
+const DUPLAS := {
+	"sanka": "milly", "lucas": "sanka", "barolo": "alexandre", "kelvin": "milly", "alexandre": "barolo",
+	"mathias": "alexandre", "gaston": "mathias", "nikoloco": "barolo", "fujango": "nikoloco",
+	"evilasio": "fabio", "fabio": "evilasio", "macaco": "evilasio",
+	"carneiro": "roqueiro", "roqueiro": "carneiro", "ze": "jurema", "jurema": "ze",
+	"leo": "raposa", "raposa": "leo", "pantera": "puma", "puma": "pantera",
+	# Onça, Javali e Tatu Bala saíram do jogo (26/12/2026): quem fazia dupla com eles ganhou outro parceiro
+	"jaguar": "pantera", "touro": "jacare", "jacare": "touro",
+	"milly": "leo",   # pedido do Sanka (26/12/2026)
 }
 const ESCALA_JUNTO := 0.62
+
+
+## parceiro fixo do lutador ("" = não tem ou está fora do elenco)
+static func parceiro(id: String) -> String:
+	var q := String(DUPLAS.get(id, ""))
+	return q if Elenco.ROSTER.has(q) and q != id else ""
+
+
+## parceiro nesta luta: "" se ele for o próprio adversário (não repete personagem na arena)
+static func parceiro_na_luta(f: Fighter) -> String:
+	if not is_instance_valid(f) or f.opponent == null: return ""
+	var q := parceiro(f.char_id)
+	return "" if q == f.opponent.char_id else q
+
 
 ## cenas de participação que o jogo sabe fazer
 const CENAS := {
@@ -47,9 +43,6 @@ const CENAS := {
 	# faz o remix (o disco gira, acelera e solta ondas), golpe final de DJ, o disco explode e o
 	# adversário volta e leva o dano do super. A luta desenha tudo em fight.gd (captura "remix").
 	"dj_vinil": {"cap": "remix", "dur": 3.0},
-	# BATE JUNTO: o super do lutador continua o mesmo; o parceiro entra do outro lado do adversário, bate
-	# junto e fecha com a garrafada (visual, em fight.gd: _junto_*). Usa "golpe": "super_junto".
-	"bate_junto": {},
 	# O FAROL (Lucas Curumim): o farol sobe atrás dos dois, o parceiro entra em tamanho normal ao lado do Lucas
 	# e toca violão enquanto ele canta; no fim a luz do farol fecha no adversário e explode.
 	# A luta desenha tudo em fight.gd (captura "farol"). dist = distância entre o Lucas e o adversário
@@ -57,20 +50,12 @@ const CENAS := {
 }
 
 
-## parceiro de apoio do lutador `id` para o golpe `golpe` ({} se não tiver)
+## cena própria do parceiro no golpe `golpe` ({} se não tiver). Quem é o parceiro vem sempre de DUPLAS.
 static func de(id: String, golpe: String) -> Dictionary:
-	var k := ClanSuperPowerSystem.kit(id)
-	if k.is_empty():
+	var a: Dictionary = ClanSuperPowerSystem.kit(id).get("apoio", {})
+	if a.is_empty() or String(a.get("golpe", "")) != golpe or not CENAS.has(String(a.get("cena", ""))) or parceiro(id) == "":
 		return {}
-	if not k.has("apoio"):
-		if golpe != "super_junto" or not PARCEIROS.has(id):
-			return {}
-		return {"quem": PARCEIROS[id][0], "quens": PARCEIROS[id], "golpe": golpe, "cena": "bate_junto", "escala": ESCALA_JUNTO}
-	var a: Dictionary = k.apoio
-	if String(a.get("golpe", "")) != golpe or not CENAS.has(String(a.get("cena", ""))):
-		return {}
-	if not Elenco.ROSTER.has(String(a.get("quem", ""))):
-		return {}
+	a = a.duplicate(); a["quem"] = parceiro(id)
 	return a
 
 
@@ -93,12 +78,12 @@ static func criar(quem: String, escala: float, pai: Node) -> Fighter:
 
 
 ## anima a miniatura parada num lugar (x no chão), olhando para `facing`
-static func animar(ap: Fighter, x: float, z: float, facing: int, dt: float) -> void:
+static func animar(ap: Fighter, x: float, z: float, facing: int, dt: float, y := 0.0) -> void:
 	if not is_instance_valid(ap):
 		return
-	ap.pos = Vector2(x, 0.0)
+	ap.pos = Vector2(x, y)
 	ap.facing = facing
 	ap.anim_t += dt
 	ap.state_t += dt
-	ap.position = Vector3(x, 0.0, z)
+	ap.position = Vector3(x, y, z)
 	ap._animate(dt)

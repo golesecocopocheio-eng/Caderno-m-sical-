@@ -1286,7 +1286,7 @@ func _super_update(dt: float) -> void:
 			vel = Vector2.ZERO
 		return
 	# sequência de golpes (cinemática)
-	var times := [0.35, 0.6, 0.85, 1.1, 1.35, 1.6, 2.1]
+	var times := SUPER_TEMPOS
 	var n := super_step - 1
 	if n < times.size() and t >= times[n]:
 		var final := n == times.size() - 1
@@ -1322,6 +1322,7 @@ func _super_update(dt: float) -> void:
 		vel = Vector2.ZERO
 
 
+const SUPER_TEMPOS := [0.35, 0.6, 0.85, 1.1, 1.35, 1.6, 2.1]   # as 7 pancadas do supremo (o parceiro de apoio lê daqui)
 const SUPER_APOIO := 50   # super_step enquanto o parceiro de apoio faz a cena dele
 
 

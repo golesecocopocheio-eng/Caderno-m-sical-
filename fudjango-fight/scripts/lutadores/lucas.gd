@@ -74,7 +74,7 @@ const KIT := {
 	},
 	"ult": {"name": "O Farol", "fx": "note", "finish": "launch"},
 	## SUPER FATAL: o Lucas canta diante do farol e o Sanka entra tocando violão. É o único poder com o Sanka
-	"apoio": {"quem": "sanka", "golpe": "super", "cena": "farol", "escala": 1.0},
+	"apoio": {"golpe": "super", "cena": "farol", "escala": 1.0},
 	"combo": {
 		"seq": ["kick", "punch", "kick", "punch_h"],
 		"name": "Rede Cheia",

@@ -65,6 +65,8 @@ Visual, golpes, dano, vozes e lutadores iguais. Cópia de antes: commit 3693562 
 - Versus: os 36 mundos e depois os 9 cenários de código. Arcade e torneio sorteiam entre os 36. História: cada um dos 36 capítulos
   com um mundo diferente (story_db.gd). Os 27 países continuam no código (THEMES), só não aparecem mais nas listas.
 - Versão de segurança: branch `fudjango-seguranca-cenarios-5.10.27`.
+- Testes (sobre a main 5.10.30): etapa1 1323/0, história 202/0, capturas 34/0, 36 mundos abrindo 36/36, memória de vídeo 71,1 MB.
+  APK de teste 5.10.30-realista-teste (código 104, pacote .teste): 150,8 MB.
 
 ## Versão 5.10.27 (2026-12-26) — reconstrução dos corpos, postura reta e fim do sacolejo
 Autorizada pelo Sanka (backup: branch `backup-fudjango-5.10.25`). Junta as branches `fudjango-tres-personagens`, `fudjango-sem-rato-neon` e `fudjango-lucas-braco`.

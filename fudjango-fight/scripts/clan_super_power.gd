@@ -172,7 +172,8 @@ const MULTI_TOTAL := 1.15
 
 
 static func _divide_multi(a: Dictionary, hits: int, hits_base: int) -> void:
-	if hits > 1 and (a.get("knockdown", false) or a.get("launch", false)) and hits_base <= 1 and not a.get("dividido", false):
+	if hits > 1 and (a.get("knockdown", false) or a.get("launch", false)) and hits_base <= 1 and not a.get("dividido", false) \
+			and String(a.get("anim", "")) != "rajada":   # a rajada (Mama Cadela) já vem com o dano de cada soco no kit
 		a.dmg = float(a.dmg) * MULTI_TOTAL / hits
 		a["dividido"] = true
 

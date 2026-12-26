@@ -155,13 +155,13 @@ func update(dt: float, projectiles: Array) -> void:
 			i.special = true; i.x = 0; return
 		if r2 < lv.special and me.energy >= 20:
 			i.special = true; i.x = toward; return
-		if r2 < lv.special + 0.08 + float(lv.get("jump", 0.0)):
+		if r2 < lv.special + 0.02 + float(lv.get("jump", 0.0)) * 0.3:   # 26/12/2026: sem pular à toa
 			i.jump = true; i.x = toward; plan = "jumpin"; return
 		plan = "approach"
 	elif d > 1.15:
-		if rng.randf() < float(lv.get("jump", 0.0)) * 0.5 and me.can_act():
+		if rng.randf() < float(lv.get("jump", 0.0)) * 0.12 and me.can_act():
 			i.jump = true; i.x = toward; plan = "jumpin"; return   # acrobático: entra pulando
-		plan = "approach" if rng.randf() < lv.aggr + 0.15 else ("retreat" if rng.randf() < 0.3 else "wait")
+		plan = "approach" if rng.randf() < lv.aggr + 0.15 else ("retreat" if rng.randf() < 0.12 else "wait")   # menos vaivém
 		plan_t = 0.4
 	else:
 		if rng.randf() < lv.aggr:

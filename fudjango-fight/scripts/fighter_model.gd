@@ -8,6 +8,10 @@ var is_sprite := false
 var body: Node3D
 var quad: MeshInstance3D
 var smat: ShaderMaterial
+var mao_mat: ShaderMaterial = null   # mão que troca de figura (Lucas com e sem o microfone)
+var mao_com: Texture2D = null
+var mao_sem: Texture2D = null
+var mao_canta := false
 var layer_mats: Array[ShaderMaterial] = []   # desenho em camadas (uma peça por membro)
 # ---- transformação (ClanSuperPowerSystem)
 var power_on := false
@@ -87,7 +91,7 @@ func build(id: String, art := "", ajuste := {}) -> void:
 	# referências a nós que acabaram de ser apagados (troca de arte no meio da luta)
 	visual_id = ""; visual_t = 0.0
 	glow = null; glow_mat = null; aura_root = null; aura_bits.clear(); hypno_fx = null; cape = null; chao_prop = null
-	layer_mats.clear(); fx_nodes.clear(); hull.clear(); feet.clear(); trail_prev.clear()
+	mao_mat = null; layer_mats.clear(); fx_nodes.clear(); hull.clear(); feet.clear(); trail_prev.clear()
 	var r := Node3D.new(); r.name = "rig"; add_child(r)
 	joints["rig"] = r
 	_build_sprite(r, "res://assets/sprites/%s.png" % art_id, id)
@@ -202,6 +206,12 @@ func _load_rig(id: String) -> void:
 	_descanso_auto()
 	base_mset = mset.duplicate()
 	natural = not (char_id in SEM_NATURAL)
+	reto = 0.0
+	if QUIETO and rpiv.has("neck") and rpiv.has("hip") and rpiv.has("fhip") and rpiv.has("bhip"):
+		var quad_c := Vector2((rpiv.fhip.x + rpiv.bhip.x) * 0.5, rpiv.hip.y)
+		var incl := rad_to_deg(atan2((float(rpiv.neck.x) - quad_c.x) * float(art_face), float(rpiv.neck.y) - quad_c.y))
+		reto = clampf(-incl * RETO_PARTE, -RETO_MAX, RETO_MAX)
+	reto = float(mset.get("reto", reto))
 	for k in RIG_KEYS:
 		rp[k] = 0.0; rv[k] = 0.0
 	# personalidade: peso (força) e agilidade (velocidade) de cada lutador
@@ -229,6 +239,13 @@ const DESCANSO_AUTO := ["kelvin", "leo", "jacare", "carneiro", "raposa"]
 ## no chão (sem se apoiar na mão, no braço ou no objeto que segura).
 ## SEM_NATURAL: quem deve continuar com o movimento antigo (vazio = todos com o novo).
 const SEM_NATURAL := []
+## Parado e andando sem sacolejo (26/12/2026, pedido do Sanka: "tira essa movimentação de ficar sacolejando"):
+## parado o boneco fica quieto; andando só as pernas e um balanço leve dos braços. Postura reta: parte da
+## inclinação que o desenho tem é desfeita no tronco e a cabeça compensa (o rosto fica como na arte).
+const QUIETO := true
+const RETO_PARTE := 0.5       # quanto da inclinação do desenho é desfeita
+const RETO_MAX := 9.0         # graus, no máximo
+var reto := 0.0
 var natural := false
 var rv := {}              # velocidade de cada parâmetro do esqueleto (molas do movimento natural)
 var desc_auto := {}       # braço -> true quando o descanso foi calculado aqui
@@ -289,6 +306,11 @@ func _build_layers(layers: Array, id: String) -> void:
 			mat.set_shader_parameter("lw_bones", Vector3i(int(bl[0]), int(bl[min(1, bl.size() - 1)]), int(bl[min(2, bl.size() - 1)])))
 			mat.set_shader_parameter("use_lw", 1.0)
 		mat.render_priority = i
+		# peça com uma segunda figura (mão sem o microfone): a do objeto só aparece quando ele canta
+		var livre := "res://assets/rigs/%s" % String(L["tex"]).replace(".png", "_livre.png")
+		if ResourceLoader.exists(livre):
+			mao_mat = mat; mao_com = load("res://assets/rigs/%s" % String(L["tex"])); mao_sem = load(livre); mao_canta = false
+			mat.set_shader_parameter("tex", mao_sem)
 		# malha só do tamanho da peça (antes cada peça era um retângulo do lutador inteiro:
 		# o celular pintava 8 telas transparentes por lutador e ficava lento)
 		var qm := PlaneMesh.new(); qm.orientation = PlaneMesh.FACE_Z
@@ -964,7 +986,7 @@ const PERNA_BASE := 1.0      # pés na abertura do desenho
 const PERNA_PASSO_H := 0.55  # o pé do passo sobe 55% do que subia
 const PERNA_DEITA := 1.02    # caído: perna quase esticada
 const PERNA_HYMIN := 0.06    # o quadril desce no máximo 6% da altura para o pé alcançar
-const PERNA_MOLA := 13.0     # mola do quadril (sem tranco a cada passo)
+const PERNA_MOLA := 7.0     # mola do quadril (sem tranco a cada passo)
 const PERNA_RETA := 0.995    # perna até 99,5% do comprimento (joelho até ~11 graus)
 const LEVANTA_RETO := true   # 5.10.25: levantando, pernas quase retas como de pé (false = volta a ajoelhar)
 var hy_pe := 0.0
@@ -1008,6 +1030,14 @@ func _foot_target(f, k: String) -> Vector2:
 const FOOT_MAX := deg_to_rad(38.0)
 var hull := []          # contorno do desenho: [ponto, osso]
 var last_bones := []    # ossos da última pose (para o contorno)
+
+
+## Braço desenhado (ou descansando) para baixo, ao lado do corpo.
+func _solto(k: String) -> bool:
+	if desc_auto.has(k):
+		return true
+	var S: Vector2 = rpiv[k + "sh"]; var E: Vector2 = rpiv[k + "el"]; var H: Vector2 = rpiv[k + "hand"]
+	return H.y - S.y < -0.72 * (S.distance_to(E) + E.distance_to(H))
 
 
 func _apply_rig(f = null) -> void:
@@ -1060,14 +1090,28 @@ func _apply_rig(f = null) -> void:
 			var ang := deg_to_rad(rp.fpang if k == "f" else 0.0)
 			# "alcance" < 1: o soco não estica o braço até travar (cotovelo continua levemente dobrado)
 			var reach := S + Vector2(cos(ang) * fs, sin(ang)) * full * float(mset.get("alcance", 1.0))
-			tgt = tgt.lerp(reach, clampf(pw, 0, 1))
+			if _solto(k):
+				# braço que desce ao lado do corpo: sobe em arco, esticado (em linha reta o cotovelo entortava)
+				var d0 := tgt - S; var d1 := reach - S; var kp := clampf(pw, 0, 1)
+				tgt = S + Vector2.from_angle(lerp_angle(d0.angle(), d1.angle(), kp)) * lerpf(d0.length(), d1.length(), kp)
+			else:
+				tgt = tgt.lerp(reach, clampf(pw, 0, 1))
 		if rp.guard > 0.001 and not gl.has(k):
 			# guarda = a mão como está no desenho (o desenho já é a guarda do lutador), só um
 			# pouco mais alta e fechada; assim o punho não sai do lugar e não abre "buraco" no peito
 			var gd0 := S + Vector2(0.06 * fs, 0.1) * (sprite_h / 1.9) * (1.0 if k == "f" else 0.7)
 			# braço solto parado: na defesa ele volta para a guarda do próprio desenho
 			var gd := (Hd if desc_auto.has(k) else base).lerp(gd0, 0.3)
-			tgt = tgt.lerp(gd, clampf(rp.guard, 0, 1))
+			var pg := clampf(rp.guard, 0, 1)
+			if String(mset.get("mao_leve", "")) == k or String(mset.get("mao_fixa", "")) == k:
+				pg = 0.0   # a mão fica no instrumento ou no objeto
+			elif _solto(k):
+				# mão solta ao lado do corpo: só sobe na defesa de verdade (antes o cotovelo abria para o
+				# lado em todo golpe e agachado, com cara de braço torto)
+				pg = clampf((pg - 0.7) / 0.3, 0.0, 1.0)
+				if not desc_auto.has(k):
+					gd = S + Vector2(0.52 * fs, -0.3) * full if k == "f" else base
+			tgt = tgt.lerp(gd, pg)
 		if k == "f" and rp.canta > 0.001:
 			# cantando: o microfone vai para a boca, como no desenho (Lucas Curumim)
 			tgt = tgt.lerp(Hd, clampf(rp.canta, 0, 1))
@@ -1310,7 +1354,8 @@ func _update_secondary(f, st: String, t: float, dt: float) -> void:
 	# mola amortecida: o rabo/acessórios atrasam em relação ao corpo
 	var vrel: float = f.vel.x * float(f.facing)
 	var target := clampf(vrel * 0.05, -0.45, 0.45) + clampf(-f.vel.y * 0.03, -0.35, 0.35)
-	target += sin(t * 2.2) * 0.06 + sin(t * 5.3) * 0.02
+	if not QUIETO:
+		target += sin(t * 2.2) * 0.06 + sin(t * 5.3) * 0.02
 	if st in ["hitstun", "superhit", "stagger"]:
 		target += sin(t * 25.0) * 0.25
 	if st == "victory":
@@ -1515,7 +1560,9 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			g.lean = float(mset.get("lean", 3.0)) * 0.5 + 0.6 * b * bf; g.guard = 0.0
 			g.chest = -0.8 * b
 			g.fhy = 0.006 * b * hs; g.bhy = 0.006 * b * hs
-			if mset.get("hair", false):
+			if QUIETO:
+				g.hy = -bob * 0.35; g.lean = 0.0; g.chest = 0.0; g.fhy = 0.0; g.bhy = 0.0
+			elif mset.get("hair", false):
 				# de vez em quando passa a mão no cabelo (a cada ~6 s, dura ~1,3 s)
 				var cyc := fmod(t, 6.0)
 				if cyc > 4.5 and cyc < 5.8:
@@ -1550,6 +1597,10 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 				g.hip = -(3.0 + 8.0 * float(mset.get("swag", 0.4))) * cs * amp
 				g.chest = (2.0 + 4.0 * float(mset.get("swag", 0.4))) * cos(gp - 0.5) * amp
 				g.hx = 0.012 * hs * sn * amp
+				if QUIETO and not f.running:
+					# anda firme: tronco reto e quieto, braços balançando de leve
+					g.fhx = 0.03 * cs * hs * amp; g.bhx = -0.03 * cs * hs * amp; g.fhy = 0.0; g.bhy = 0.0
+					g.hip = 0.0; g.chest = 0.0; g.hx = 0.0; g.hy = -bob * 0.6; g.lean = 5.0 * mv * spdk
 			if mv < 0.0 and not f.running:
 				# recuando: guarda alta, braços quietos, passo mais curto e corpo um pouco para trás
 				g.guard = maxf(g.guard, 0.85); g.fhx *= 0.4; g.bhx *= 0.4; g.hip *= 0.5; g.lean = -2.0 * spdk
@@ -1646,12 +1697,12 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 				"p2":  # gancho com a mão da frente: arco de fora para dentro, quadril e ombro giram
 					var arc2 := clampf((ph - 0.85) / 0.7, 0.0, 1.0)
 					g.fpunch = maxf(ap, wind * 0.4); g.fpang = lerpf(38.0, -4.0, arc2)
-					g.hip = 16.0 * a; g.lean = 14.0 * a; g.hx = 0.07 * a * hs; g.hy = -0.03 * hs
+					g.hip = 8.0 * a; g.lean = 10.0 * a; g.hx = 0.07 * a * hs; g.hy = -0.03 * hs
 					g.bhy = 0.06 * hs * ap
 				"hp":  # gancho/soco pesado: arco do braço com giro do tronco
 					var arc := clampf(ph - 1.0, 0, 1)
 					g.fpunch = 0.85 * ap; g.fpang = lerpf(55.0, 0.0, arc) if ph >= 1.0 else 30.0
-					g.hip = 20.0 * a; g.lean = 14.0 * a; g.hx = 0.07 * a * hs; g.hy = -0.05 * hs * (ap + wind)
+					g.hip = 8.0 * a; g.lean = 11.0 * a; g.hx = 0.09 * a * hs; g.hy = -0.04 * hs * (ap + wind)
 					g.bhy = 0.08 * hs * ap
 				"cp":  # uppercut: pernas empurram de baixo para cima
 					g.fpunch = ap; g.fpang = 75.0
@@ -1666,11 +1717,11 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 				"jp":  # soco aéreo para baixo
 					g.fpunch = ap; g.fpang = -35.0; g.tuck = 0.7; g.lean = 10.0
 				"k1":  # chute frontal: perna sobe reta, tronco vai para trás
-					g.kick = ap; g.kang = 85.0; g.lean = -12.0 * ap + 6.0 * wind; g.hip = -8.0 * ap
+					g.kick = ap; g.kang = 85.0; g.lean = -9.0 * ap + 4.0 * wind; g.hip = -6.0 * ap
 					g.bhx = 0.06 * hs * ap; g.guard = 0.6; g.tuck = 0.0
 				"k2":  # chute alto: giro do quadril, braços equilibram
-					g.kick = ap; g.kang = 118.0; g.lean = -20.0 * ap + 8.0 * wind; g.hip = -14.0 * ap
-					g.fhx = -0.1 * hs * ap; g.bhx = 0.12 * hs * ap; g.bhy = 0.12 * hs * ap; g.hy = -0.03 * hs * ap
+					g.kick = ap; g.kang = 118.0; g.lean = -15.0 * ap + 6.0 * wind; g.hip = -11.0 * ap
+					g.fhx = -0.04 * hs * ap; g.bhx = 0.02 * hs * ap; g.bhy = 0.02 * hs * ap; g.hy = -0.03 * hs * ap   # os braços não tapam o rosto
 					if mset.get("soco_reto", false):
 						g.fhx = 0.0; g.bhx = 0.0; g.bhy = 0.0   # chute sem erguer as mãos
 				"lk":  # rasteira de frente (estilo Street Fighter): agacha fundo, perna esticada rente ao chão
@@ -1856,6 +1907,10 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			g.guard = 1.0; g.lean = -4.0; g.hy = -0.06 * hs; g.fhy = 0.05 * hs
 		"victory":
 			_victory_pose(g, String(mset.get("v", "flex")), f.state_t, hs)
+			if mset.has("toca"):
+				# músico comemora tocando: as mãos ficam no violão (o Lucas leva o microfone à boca)
+				g.fpunch = 0.0; g.bpunch = 0.0; g.fhx = 0.0; g.fhy = 0.0; g.bhx = 0.0; g.bhy = 0.0; g.guard = 0.0
+				if mao_mat != null: g.canta = 1.0
 		"defeat":
 			_defeat_pose(g, String(mset.get("d", "slump")), f.state_t, hs)
 	if mixa_t > 0.0 and st == "idle":
@@ -1869,6 +1924,8 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 		g.lean = clampf(g.lean * (0.5 if run else 0.3), -6.0 if run else -3.0, 6.0 if run else 3.0)
 		g.hip *= 0.45; g.chest *= 0.5; g.nod *= 0.6
 		g.hy = maxf(g.hy, -0.045 * hs)   # não fica agachado à toa
+		if QUIETO and not (mixa_t > 0.0 and st == "idle"):
+			g.lean += reto; g.nod -= reto   # desfaz parte da inclinação do desenho; a cabeça continua como na arte
 		if natural and not (mixa_t > 0.0 and st == "idle"):
 			g.hy = 0.0   # a altura do quadril vem das pernas (_hy_pernas); a Milly mixando continua pulsando
 		g.hx *= 0.6
@@ -2336,7 +2393,7 @@ func sprite_update(f, dt: float) -> void:
 			# tronco gira menos (o objeto da mão fixa não atravessa para o outro lado do corpo)
 			rg.chest = float(rg.chest) * float(mset.giro)
 			rg.hip = float(rg.hip) * float(mset.giro)
-		if mset.has("ginga") and st in ["idle", "walk", "intro"]:
+		if not QUIETO and mset.has("ginga") and st in ["idle", "walk", "intro"]:
 			# ginga da capoeira: o corpo vai e volta, quadril gira e os braços trocam de lado
 			var hs_g := sprite_h / 1.9
 			var gw := sin(t * 3.4) * float(mset.ginga)
@@ -2368,6 +2425,9 @@ func sprite_update(f, dt: float) -> void:
 				if natural and dt > 0.0:
 					rv[key] = (float(rp[key]) - antes) / dt   # a mola continua do mesmo embalo depois do golpe
 		land_t = maxf(land_t - dt, 0.0)
+		if mao_mat != null and (float(rp.canta) > 0.12) != mao_canta:
+			mao_canta = not mao_canta
+			mao_mat.set_shader_parameter("tex", mao_com if mao_canta else mao_sem)
 		mixa_t = maxf(mixa_t - dt, 0.0); mixa_f += dt
 		_update_secondary(f, st, t, dt)
 		pe_reto = st in ["idle", "intro", "walk"] or (LEVANTA_RETO and st == "getup")

@@ -56,13 +56,15 @@ Visual, golpes, dano, vozes e lutadores iguais. Cópia de antes: commit 3693562 
 - Teste novo: `tools/testes/_engasgo.tscn` (com tela; `-- --modo=luta|batida|partes`, `ENGASGO_RESULT`).
 
 ## Mundos realistas (2026-12-26) — em teste na branch `fudjango-realista`
-- Amostra de 2 dos 36 mundos novos pedidos pelo Sanka ("deixa gráfico realista"): Ruínas de Pedra Musgosa e
-  Cachoeira do Véu Negro, feitos em 3D no Blender (tools/realista/) e postos no jogo como fundo + meio + chão de verdade.
-- Chão molhado com ondinhas nas poças, anel e respingo de água nos passos, marca molhada onde alguém cai,
-  neblina passando, borrifo e água descendo na cachoeira, bando de pássaros, contra-luz que mexe devagar.
-- Os 27 países continuam como estavam; os 2 mundos aparecem no topo da lista do Versus.
-- Versão de segurança: branch `fudjango-seguranca-cenarios-5.10.27`. Testes iguais à main 5.10.27
-  (etapa1 1266/0, história 202/0, capturas 34/0, cenários 29/29, memória igual). APK +1,6 MB.
+- A pedido do Sanka ("deixa gráfico realista", "Substituir todos", "Fazer os 34"): 36 mundos novos no lugar dos 27 países,
+  feitos em 3D no Blender (tools/realista/, só conteúdo feito aqui, sem texturas de terceiros) e postos no jogo como fundo + meio + chão.
+- 6 blocos: Selva, Litoral, Montanha, Deserto, Cidade e Final (lista em tools/realista/gerar_temas.py, que também escreve os THEMES em arena.gd).
+- Cada mundo tem clima (neblina, borrifo, maresia, poeira, vento, neve, chuva, tempestade com raios, fumaça, brasas), efeito nos passos
+  (água, poeira, neve, brasa), bichos ao fundo (pássaros, gaivotas, morcegos), marca no chão onde alguém cai e contra-luz.
+- Música: as 27 músicas dos países continuam, divididas por bloco (campo "music" de cada mundo). Nenhuma foi apagada.
+- Versus: os 36 mundos e depois os 9 cenários de código. Arcade e torneio sorteiam entre os 36. História: cada um dos 36 capítulos
+  com um mundo diferente (story_db.gd). Os 27 países continuam no código (THEMES), só não aparecem mais nas listas.
+- Versão de segurança: branch `fudjango-seguranca-cenarios-5.10.27`.
 
 ## Versão 5.10.27 (2026-12-26) — reconstrução dos corpos, postura reta e fim do sacolejo
 Autorizada pelo Sanka (backup: branch `backup-fudjango-5.10.25`). Junta as branches `fudjango-tres-personagens`, `fudjango-sem-rato-neon` e `fudjango-lucas-braco`.

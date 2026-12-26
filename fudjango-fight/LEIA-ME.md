@@ -11,6 +11,16 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Cenários na tela larga (2026-12-26) — branch `fudjango-cenarios`, sem número de versão
+- Na tela larga do celular (20:9) a câmera via além do desenho da fileira de construções (41 de largura em z=-21,
+  câmera vê até x ±35): em 23 países aparecia casa, muro ou árvore cortada pela metade e o fim do cenário.
+- scripts/arena.gd: MID_ESPELHO (23 países) ganham uma cópia espelhada da camada do meio de cada lado; a emenda não
+  tem corte e o desenho do meio não muda. Japão, EUA (letreiros), Austrália e Vietnã já terminam com vão livre.
+- Varais de bandeirinhas e corda de lanternas vão até x ±34 (VARAL_MEIA), com o mesmo espaço entre bandeirinhas;
+  as 7 lanternas antigas ficam no mesmo lugar. Antes a ponta ficava solta no ar na tela larga.
+- Teste novo: `xvfb-run godot --path . --rendering-driver opengl3 --resolution 960x432 tools/testes/_bordas.tscn`
+  (fotos com os lutadores nas duas paredes e no meio; `BORDAS_RESULT com_borda`: main 23, esta branch 0).
+
 ## Versão 5.10.25 (2026-12-26) — levantar sem ajoelhar de lado, rabos em cima do chão e testes em dia
 - Levantar (scripts/fighter_model.gd, LEVANTA_RETO): o corpo sobe com as pernas quase retas, pés na abertura do
   desenho e a perna girando no quadril (sem encurtar). Mesmo tempo (0,55 s) e mesma invencibilidade. Joelho a mais

@@ -221,6 +221,14 @@ func _environment(shadows: bool) -> void:
 	add_child(rim)
 
 
+## Países cuja camada do meio tem desenho cortado na beirada (casa, muro ou árvore pela metade).
+## Na tela larga do celular a câmera vê além da largura do desenho; esses ganham uma cópia espelhada de cada lado.
+## Ficam de fora os que já terminam com vão livre nas duas beiradas (Japão, EUA, Austrália, Vietnã).
+const MID_ESPELHO := ["china", "brasil", "canada", "alemanha", "maldivas", "grecia", "tailandia", "bali", "mexico", "taiti", "fiji", "seychelles", "jamaica", "cuba", "egito", "marrocos", "india", "peru", "africa_sul", "italia", "portugal", "filipinas", "costa_rica"]
+## Meia largura dos varais de bandeirinhas e de lanternas: passa da beirada da tela larga (antes 20 e 18, e a ponta ficava solta no ar).
+const VARAL_MEIA := 34.0
+
+
 ## cenário pintado em 2D: fundo (céu e montanhas) bem longe e construções no meio (parallax com a câmera)
 func _painted() -> void:
 	for layer in [["far", Vector3(0, 15.75, -52), Vector2(140, 52.5)], ["mid", Vector3(0, 6.4, -21), Vector2(41, 12.8)]]:
@@ -237,6 +245,14 @@ func _painted() -> void:
 		var q := QuadMesh.new(); q.size = layer[2]
 		var mi := add(q, m, layer[1])
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if layer[0] == "mid" and theme in MID_ESPELHO:
+			# tela larga (celular 20:9): a fileira de construções continua dos dois lados, espelhada na emenda,
+			# para não aparecer o fim do desenho. O desenho do meio não muda.
+			var me := m.duplicate() as StandardMaterial3D
+			me.uv1_scale = Vector3(-1, 1, 1); me.uv1_offset = Vector3(1, 0, 0)
+			for lado in [-1.0, 1.0]:
+				var pos: Vector3 = layer[1] + Vector3(lado * q.size.x, 0, 0)
+				add(q, me, pos).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _ground() -> void:
@@ -764,10 +780,10 @@ func _figurantes() -> void:
 				var sp := _enfeite_sprite("pipa", 2.6, Vector3(rng.randf_range(-12, 12), 8.5, -30))
 				enfeites.append({"node": sp, "tipo": "pipa", "x0": sp.position.x})
 			"lanternas":
-				var corda := BoxMesh.new(); corda.size = Vector3(36, 0.05, 0.05)
+				var corda := BoxMesh.new(); corda.size = Vector3(VARAL_MEIA * 2.0, 0.05, 0.05)
 				add(corda, mat(Color(0.2, 0.15, 0.12)), Vector3(0, 5.35, -15.5)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				for k in 7:
-					var sp := _enfeite_sprite("lanterna", 1.3, Vector3(-15.0 + k * 5.0, 5.35, -15.45))
+				for k in 13:   # as 7 de antes (x de -15 a 15) continuam no mesmo lugar; mais 3 de cada lado
+					var sp := _enfeite_sprite("lanterna", 1.3, Vector3(-30.0 + k * 5.0, 5.35, -15.45))
 					sp.offset = Vector2(0, -float(sp.texture.get_height()) * 0.5)   # pendurada pelo alto
 					sp.modulate = op
 					enfeites.append({"node": sp, "tipo": "lanterna", "fase": k * 1.3})
@@ -802,14 +818,15 @@ func _bandeirinhas(cores: Array) -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	mm.mesh = tri
-	var por_varal := 34
+	# mesmo espaço entre bandeirinhas de antes (40 / 34), agora até passar da beirada da tela larga
+	var por_varal := int(round(34.0 * VARAL_MEIA / 20.0))
 	mm.instance_count = por_varal * 2
 	for row in 2:
 		var z := -15.5 - row * 2.0
 		var y := 5.6 + row * 0.6
 		for i in por_varal:
-			var x := -20.0 + 40.0 * (i + 0.5) / por_varal
-			var sag := (1.0 - pow(x / 20.0, 2)) * 1.1
+			var x := -VARAL_MEIA + 2.0 * VARAL_MEIA * (i + 0.5) / por_varal
+			var sag := (1.0 - pow(x / VARAL_MEIA, 2)) * 1.1
 			var tf := Transform3D(Basis(Vector3(0, 0, 1), PI), Vector3(x, y - sag - 0.3, z))
 			mm.set_instance_transform(row * por_varal + i, tf)
 			mm.set_instance_color(row * por_varal + i, cores[(i + row * 2) % cores.size()])

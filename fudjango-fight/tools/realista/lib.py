@@ -510,3 +510,699 @@ def sun_angles(d=None):
     elev = math.degrees(math.asin(d.z))
     rot = math.degrees(math.atan2(d.x, d.y))
     return elev, rot
+
+
+# ---------------------------------------------------------------- mais peças (mundos 3 a 36)
+def _tile_coords(n, tc, tile):
+    """Coordenadas num toro (4D) a partir do UV, para a textura repetir sem emenda a cada 'tile' metros."""
+    if not tile:
+        return tc.outputs['Object']
+    R = tile / (2 * math.pi)
+    sxy = n('ShaderNodeSeparateXYZ'); n.link(tc.outputs['UV'], sxy.inputs[0])
+    au = n.math('MULTIPLY', sxy.outputs['X'], 2 * math.pi); av = n.math('MULTIPLY', sxy.outputs['Y'], 2 * math.pi)
+    cmb = n('ShaderNodeCombineXYZ')
+    n.link(n.math('MULTIPLY', n.math('COSINE', au), R), cmb.inputs[0])
+    n.link(n.math('MULTIPLY', n.math('SINE', au), R), cmb.inputs[1])
+    n.link(n.math('MULTIPLY', n.math('COSINE', av), R), cmb.inputs[2])
+    n.W = n.math('MULTIPLY', n.math('SINE', av), R)
+    return cmb.outputs[0]
+
+
+def mat_terra(name='terra', base=(0.12, 0.09, 0.06), base2=(0.07, 0.05, 0.035), wet=0.4, folhas=0.5, folha_col=(0.16, 0.09, 0.03),
+              pedrinhas=0.3, grama=0.0, grama_col=(0.08, 0.12, 0.03), tile=None, poca=0.0, scale=1.0, rough=0.85):
+    """Chão de terra: lama/areia/cascalho com folhas caídas, pedrinhas, tufos de grama e poças. Serve para quase todo mundo."""
+    m, n, b, out, tc = new_mat(name)
+    p = _tile_coords(n, tc, tile)
+    if scale != 1.0:
+        sv = n('ShaderNodeVectorMath', operation='SCALE'); n.link(p, sv.inputs[0]); sv.inputs['Scale'].default_value = scale; p = sv.outputs[0]
+    big = n.noise(p, 0.5, 6, 0.6)
+    mid = n.noise(p, 3.0, 8, 0.65)
+    fine = n.noise(p, 25.0, 6, 0.7)
+    col = n.mixc(n.math('MULTIPLY', n.math('SUBTRACT', big.outputs['Fac'], 0.3), 2.0, clamp=True), (*base2, 1), (*base, 1))
+    col = n.mixc(n.math('MULTIPLY', n.math('SUBTRACT', mid.outputs['Fac'], 0.4), 1.2, clamp=True), col, (*[x * 0.7 for x in base2], 1))
+    col = n.mixc(n.math('MULTIPLY', n.math('SUBTRACT', fine.outputs['Fac'], 0.35), 1.0, clamp=True), col, (*[min(1, x * 1.35) for x in base], 1))
+    h = n.math('ADD', n.math('MULTIPLY', mid.outputs['Fac'], 0.4), n.math('MULTIPLY', fine.outputs['Fac'], 0.3))
+    rgh = n.math('ADD', rough, 0.0)
+    if pedrinhas:
+        pv = n.voronoi(p, 14.0, 'F1')
+        pm = n.math('MULTIPLY', n.math('LESS_THAN', pv.outputs['Distance'], 0.32 * pedrinhas), n.math('GREATER_THAN', mid.outputs['Fac'], 0.42))
+        pc = n('ShaderNodeSeparateColor'); n.link(pv.outputs['Color'], pc.inputs[0])
+        pcol = n.mixc(pc.outputs['Red'], (0.18, 0.17, 0.15, 1), (0.36, 0.34, 0.3, 1))
+        col = n.mixc(pm, col, pcol)
+        h = n.math('ADD', h, n.math('MULTIPLY', pm, n.math('MULTIPLY', n.math('SUBTRACT', 0.32, pv.outputs['Distance']), 3.0)))
+    if folhas:
+        fv = n.voronoi(p, 7.0, 'F1')
+        fd = n('ShaderNodeSeparateColor'); n.link(fv.outputs['Color'], fd.inputs[0])
+        fm = n.math('MULTIPLY', n.math('LESS_THAN', fv.outputs['Distance'], 0.3), n.math('LESS_THAN', fd.outputs['Green'], folhas * 0.8))
+        fcol = n.mixc(fd.outputs['Blue'], (*[x * 0.55 for x in folha_col], 1), (*[min(1, x * 1.4) for x in folha_col], 1))
+        col = n.mixc(fm, col, fcol)
+        h = n.math('ADD', h, n.math('MULTIPLY', fm, 0.15))
+    if grama:
+        gn = n.noise(p, 1.3, 5, 0.6)
+        gt = n.noise(p, 90.0, 3, 0.7)
+        gm = n.math('MULTIPLY', n.math('MULTIPLY', n.math('SUBTRACT', gn.outputs['Fac'], 0.55 - grama * 0.3), 4.0, clamp=True), n.math('GREATER_THAN', gt.outputs['Fac'], 0.45))
+        col = n.mixc(gm, col, n.mixc(gt.outputs['Fac'], (*[x * 0.5 for x in grama_col], 1), (*[min(1, x * 1.5) for x in grama_col], 1)))
+        h = n.math('ADD', h, n.math('MULTIPLY', gm, 0.2))
+    pud = None
+    if poca:
+        pn = n.noise(p, 0.35, 4, 0.5)
+        pud = n.math('MULTIPLY', n.math('SUBTRACT', pn.outputs['Fac'], 1.0 - poca * 0.7), 20.0, clamp=True)
+        wc = n('ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY'); wc.inputs[0].default_value = 1.0
+        n.link(col, wc.inputs[6]); wc.inputs[7].default_value = (0.45, 0.45, 0.45, 1)
+        col = n.mixc(pud, col, wc.outputs[2])
+        h = n.math('MULTIPLY', h, n.math('SUBTRACT', 1.0, n.math('MULTIPLY', pud, 0.95)))
+    wetv = n.math('MULTIPLY', n.math('SUBTRACT', 1.0, mid.outputs['Fac']), wet)
+    rgh = n.math('SUBTRACT', rough, n.math('MULTIPLY', wetv, 0.6))
+    if pud is not None:
+        rgh = n.math('MINIMUM', rgh, n.math('SUBTRACT', 1.0, n.math('MULTIPLY', pud, 0.95)))
+    n.link(col, b.inputs['Base Color'])
+    n.link(n.math('MAXIMUM', rgh, 0.04), b.inputs['Roughness'])
+    b.inputs['Specular IOR Level'].default_value = 0.3
+    bump = n('ShaderNodeBump', strength=0.7, distance=0.04); n.link(h, bump.inputs['Height']); n.link(bump.outputs[0], b.inputs['Normal'])
+    return m
+
+
+def mat_tabuas(name='tabuas', base=(0.18, 0.12, 0.07), largura=0.22, tile=None, gasto=0.5, wet=0.3):
+    """Madeira de tábuas (píer, ponte, palafita)."""
+    m, n, b, out, tc = new_mat(name)
+    p = _tile_coords(n, tc, tile) if tile else tc.outputs['Object']
+    sep = n('ShaderNodeSeparateXYZ'); n.link(tc.outputs['UV'] if tile else tc.outputs['Object'], sep.inputs[0])
+    eixo = sep.outputs['Y']
+    if tile:
+        eixo = n.math('MULTIPLY', sep.outputs['Y'], tile)
+    k = n.math('DIVIDE', eixo, largura)
+    fr = n.math('FRACT', k)
+    gap = n.math('LESS_THAN', fr, 0.05)
+    tabua = n.math('FLOOR', k)
+    rnd = n('ShaderNodeTexWhiteNoise', noise_dimensions='1D'); n.link(tabua, rnd.inputs['W'])
+    st = n('ShaderNodeVectorMath', operation='MULTIPLY'); n.link(p, st.inputs[0]); st.inputs[1].default_value = (0.15, 8.0, 8.0)
+    veio = n.noise(st.outputs[0], 3.0, 6, 0.6)
+    col = n.mixc(veio.outputs['Fac'], (*[x * 0.55 for x in base], 1), (*base, 1))
+    col = n.mixc(n.math('MULTIPLY', rnd.outputs['Value'], 0.6), col, (*[x * 0.7 for x in base], 1))
+    gn = n.noise(p, 1.5, 4, 0.5)
+    col = n.mixc(n.math('MULTIPLY', gn.outputs['Fac'], gasto), col, (0.25, 0.24, 0.22, 1))
+    col = n.mixc(gap, col, (0.02, 0.015, 0.01, 1))
+    n.link(col, b.inputs['Base Color'])
+    n.link(n.math('SUBTRACT', 0.75, n.math('MULTIPLY', gn.outputs['Fac'], wet)), b.inputs['Roughness'])
+    bump = n('ShaderNodeBump', strength=0.5, distance=0.03)
+    n.link(n.math('SUBTRACT', n.math('MULTIPLY', veio.outputs['Fac'], 0.3), n.math('MULTIPLY', gap, 0.6)), bump.inputs['Height'])
+    n.link(bump.outputs[0], b.inputs['Normal'])
+    return m
+
+
+def mat_agua(name='agua', cor=(0.01, 0.025, 0.03), ondas=1.0, escala=0.6, rough=0.05, espuma=0.0):
+    """Água (lago, mar, pântano): escura, lisa e com ondinhas que refletem o céu."""
+    m, n, b, out, tc = new_mat(name)
+    p = tc.outputs['Object']
+    b.inputs['Base Color'].default_value = (*cor, 1)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Specular IOR Level'].default_value = 0.6
+    w1 = n.noise(p, escala, 6, 0.55)
+    st = n('ShaderNodeVectorMath', operation='MULTIPLY'); n.link(p, st.inputs[0]); st.inputs[1].default_value = (1.0, 3.0, 1.0)
+    w2 = n.noise(st.outputs[0], escala * 3, 4, 0.5)
+    h = n.math('ADD', w1.outputs['Fac'], n.math('MULTIPLY', w2.outputs['Fac'], 0.5))
+    if espuma:
+        fm = n.math('MULTIPLY', n.math('SUBTRACT', w2.outputs['Fac'], 0.68 - espuma * 0.15), 6.0, clamp=True)
+        n.link(n.mixc(fm, (*cor, 1), (0.85, 0.88, 0.9, 1)), b.inputs['Base Color'])
+        n.link(n.math('ADD', rough, n.math('MULTIPLY', fm, 0.7)), b.inputs['Roughness'])
+    bump = n('ShaderNodeBump', strength=0.35 * ondas, distance=0.1); n.link(h, bump.inputs['Height']); n.link(bump.outputs[0], b.inputs['Normal'])
+    return m
+
+
+def mat_emissivo(name, cor, forca=5.0):
+    m, n, b, out, tc = new_mat(name)
+    em = n('ShaderNodeEmission'); em.inputs['Color'].default_value = (*cor, 1); em.inputs['Strength'].default_value = forca
+    n.link(em.outputs[0], out.inputs['Surface'])
+    return m
+
+
+def mat_volume(name, cor=(0.8, 0.85, 0.85), dens=0.005, altura=30.0, base=-18.0, ruido=0.0, aniso=0.5, emis=None):
+    """Névoa (fica mais fina para cima). ruido > 0 deixa em flocos."""
+    m, n, b, out, tc = new_mat(name)
+    m.node_tree.nodes.remove(b)
+    vs = n('ShaderNodeVolumePrincipled'); vs.inputs['Color'].default_value = (*cor, 1); vs.inputs['Anisotropy'].default_value = aniso
+    sep = n('ShaderNodeSeparateXYZ'); geo = n('ShaderNodeNewGeometry'); n.link(geo.outputs['Position'], sep.inputs[0])
+    d = n.math('MULTIPLY', n.math('SUBTRACT', 1.0, n.math('MULTIPLY', n.math('SUBTRACT', sep.outputs['Z'], base), 1.0 / altura, clamp=True)), dens)
+    if ruido:
+        nn = n.noise(geo.outputs['Position'], ruido, 3, 0.5)
+        d = n.math('MULTIPLY', d, n.math('MULTIPLY_ADD', nn.outputs['Fac'], 1.6, -0.2))
+        d = n.math('MAXIMUM', d, 0.0)
+    n.link(d, vs.inputs['Density'])
+    if emis:
+        vs.inputs['Emission Color'].default_value = (*emis[0], 1); vs.inputs['Emission Strength'].default_value = emis[1]
+    n.link(vs.outputs[0], out.inputs['Volume'])
+    return m
+
+
+def nevoa(coll, cor=(0.8, 0.85, 0.85), dens=0.004, centro=(0, 260, 0), tam=(900, 440, 60), altura=30.0, ruido=0.0, aniso=0.5):
+    o = cube('nevoa', (centro[0], centro[1], centro[2] + tam[2] / 2 - 18), tam, mat=None, coll=coll, bevel=0)
+    o.data.materials.append(mat_volume('nevoa_m', cor, dens, altura, -18.0, ruido, aniso))
+    return o
+
+
+def chao(coll, mat, y0=-6, y1=900, x=400, z=0.0):
+    o = mesh_obj('chao', [(-x, y0, z), (x, y0, z), (x, y1, z), (-x, y1, z)], [(0, 1, 2, 3)], coll)
+    o.data.materials.append(mat)
+    return o
+
+
+def morros(coll, folhas, n_=8, y=(300, 460), alt=(45, 80), larg=(60, 110), seed=0, dens=26000, cor_terra=None, mat=None):
+    rr = random.Random(seed)
+    out = []
+    for i in range(n_):
+        h = ico('morro', (rr.uniform(-260, 260), rr.uniform(*y), -20), 1.0, 3, mat, coll, scale=(rr.uniform(*larg), 50, rr.uniform(*alt)))
+        if folhas:
+            scatter_on(h, folhas[i % len(folhas)], dens, size=11.0, size_rand=0.6, seed=seed * 10 + i)
+        out.append(h)
+    return out
+
+
+def montanha(coll, loc, escala, mat, seed=0, sub=6, forca=0.35, neve=None):
+    """Montanha de verdade: malha deformada por ruído em várias escalas (pico, cristas e vales)."""
+    import bmesh
+    me = bpy.data.meshes.new('mont')
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1.0); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new('mont', me); link(o, coll)
+    o.location = loc; o.scale = escala
+    for k, (tipo, sc_, st) in enumerate((('CLOUDS', 0.6, forca), ('VORONOI', 0.35, forca * 0.6), ('CLOUDS', 0.15, forca * 0.25), ('VORONOI', 0.07, forca * 0.12), ('CLOUDS', 0.03, forca * 0.05))):
+        tex = bpy.data.textures.new('mt%d_%d' % (seed, k), tipo); tex.noise_scale = sc_
+        if tipo == 'VORONOI':
+            tex.distance_metric = 'DISTANCE'
+        d = o.modifiers.new('d%d' % k, 'DISPLACE'); d.texture = tex; d.strength = st; d.texture_coords = 'OBJECT'
+    for p in o.data.polygons:
+        p.use_smooth = True
+    if mat:
+        o.data.materials.append(mat)
+    return o
+
+
+def mat_rocha_neve(name='rocha_neve', rocha=(0.09, 0.085, 0.08), neve=0.7, altura_neve=0.0, verde=0.0):
+    """Rocha de montanha com neve por cima (pela inclinação e pela altura) e capim embaixo."""
+    m, n, b, out, tc = new_mat(name)
+    geo = n('ShaderNodeNewGeometry')
+    p = geo.outputs['Position']
+    nz = n('ShaderNodeSeparateXYZ'); n.link(geo.outputs['Normal'], nz.inputs[0])
+    pz = n('ShaderNodeSeparateXYZ'); n.link(p, pz.inputs[0])
+    rn = n.noise(p, 0.08, 8, 0.65)
+    rf = n.noise(p, 0.6, 8, 0.7)
+    col = n.mixc(rn.outputs['Fac'], (*[x * 0.6 for x in rocha], 1), (*[min(1, x * 1.6) for x in rocha], 1))
+    col = n.mixc(n.math('MULTIPLY', rf.outputs['Fac'], 0.4), col, (0.03, 0.03, 0.03, 1))
+    # sulcos de erosão (descendo a encosta) e camadas de rocha
+    gv = n('ShaderNodeVectorMath', operation='MULTIPLY'); n.link(p, gv.inputs[0]); gv.inputs[1].default_value = (1.0, 1.0, 0.12)
+    gully = n.noise(gv.outputs[0], 0.25, 8, 0.7)
+    gm = n.math('MULTIPLY', n.math('SUBTRACT', gully.outputs['Fac'], 0.45), 3.0, clamp=True)
+    col = n.mixc(n.math('MULTIPLY', gm, 0.7), col, (*[x * 0.45 for x in rocha], 1))
+    camada = n.math('SINE', n.math('MULTIPLY', n.math('ADD', pz.outputs['Z'], n.math('MULTIPLY', rn.outputs['Fac'], 6.0)), 1.3))
+    col = n.mixc(n.math('MULTIPLY', n.math('ADD', camada, 1.0), 0.12), col, (*[min(1, x * 1.4) for x in rocha], 1))
+    if verde:
+        vm = n.math('MULTIPLY', n.math('MULTIPLY', n.math('SUBTRACT', nz.outputs['Z'], 0.55), 4.0, clamp=True), n.math('SUBTRACT', 1.0, n.math('MULTIPLY', n.math('SUBTRACT', pz.outputs['Z'], 5.0), 0.03, clamp=True)))
+        col = n.mixc(n.math('MULTIPLY', vm, verde), col, (0.07, 0.1, 0.03, 1))
+    if neve:
+        sm = n.math('MULTIPLY', n.math('SUBTRACT', n.math('ADD', nz.outputs['Z'], n.math('MULTIPLY', rf.outputs['Fac'], 0.4)), 0.75 - neve * 0.35), 5.0, clamp=True)
+        hm = n.math('MULTIPLY', n.math('SUBTRACT', pz.outputs['Z'], altura_neve), 0.08, clamp=True)
+        sm = n.math('MULTIPLY', sm, hm)
+        col = n.mixc(sm, col, (0.82, 0.85, 0.9, 1))
+        n.link(n.math('SUBTRACT', 0.9, n.math('MULTIPLY', sm, 0.4)), b.inputs['Roughness'])
+    n.link(col, b.inputs['Base Color'])
+    if not neve:
+        b.inputs['Roughness'].default_value = 0.92
+    b.inputs['Specular IOR Level'].default_value = 0.25
+    bump = n('ShaderNodeBump', strength=0.9, distance=0.8); n.link(n.math('ADD', n.math('ADD', rn.outputs['Fac'], n.math('MULTIPLY', rf.outputs['Fac'], 0.5)), n.math('MULTIPLY', gm, -0.6)), bump.inputs['Height']); n.link(bump.outputs[0], b.inputs['Normal'])
+    return m
+
+
+def palmeira(name, x, y, h, rng, folha_m, casca_m, coll=None, incl=0.15, z0=0.0):
+    """Coqueiro: tronco curvo em gomos e folhas compridas penduradas."""
+    seg = 10
+    ang = rng.uniform(0, 2 * math.pi)
+    px, py, pz = x, y, z0
+    topo = None
+    for i in range(seg):
+        t = (i + 1) / seg
+        dx = math.cos(ang) * incl * h / seg * (0.5 + t); dy = math.sin(ang) * incl * h / seg * (0.5 + t)
+        nx, ny, nz = px + dx, py + dy, pz + h / seg
+        c = cylinder(name + '_g%d' % i, (px, py, pz), 0.22 - 0.06 * t, 0.2 - 0.06 * t, Vector((dx, dy, h / seg)).length * 1.02, 10, casca_m, coll)
+        c.rotation_euler = Vector((dx, dy, h / seg)).to_track_quat('Z', 'Y').to_euler()
+        px, py, pz = nx, ny, nz
+    for k in range(14):
+        a = 2 * math.pi * k / 14 + rng.uniform(-0.15, 0.15)
+        f = bpy.data.objects.new(name + '_f%d' % k, folha_m.data); link(f, coll)
+        f.location = (px, py, pz)
+        f.rotation_euler = (rng.uniform(-0.6, 0.1), 0, a - math.pi / 2)
+        s = rng.uniform(3.2, 4.2) * h / 12
+        f.scale = (s * 0.9, s, s)
+    return (px, py, pz)
+
+
+def folha_palmeira(name='folha_palm', mat=None, coll=None):
+    """Folha de coqueiro: talo arqueado com folíolos dos dois lados."""
+    v = []; f = []
+    nseg = 12
+    for i in range(nseg + 1):
+        t = i / nseg
+        y = t * 1.0; z = -0.55 * t * t + 0.12 * t
+        w = 0.16 * math.sin(math.pi * min(1, t * 1.1)) + 0.02
+        base = len(v)
+        v += [(-w, y, z - w * 0.6), (0, y, z), (w, y, z - w * 0.6)]
+        if i:
+            a = base - 3
+            f.append((a, a + 1, base + 1, base)); f.append((a + 1, a + 2, base + 2, base + 1))
+    o = mesh_obj(name, v, f, coll)
+    if mat:
+        o.data.materials.append(mat)
+    o.hide_render = True; o.location = (0, -500, -500)
+    return o
+
+
+def casa(coll, loc, w, d, h, mat_parede, mat_telhado, rng, rot=0.0, telhado='duas', janelas=None, mat_janela=None, porta=True):
+    """Casa simples: paredes, telhado de duas águas ou reto, janelas e porta."""
+    x, y, z = loc
+    c = cube('parede', (x, y, z + h / 2), (w, d, h), (0, 0, rot), mat_parede, coll, bevel=0.04)
+    if telhado == 'duas':
+        rh = min(w, d) * 0.35
+        v = [(-w / 2 - 0.3, -d / 2 - 0.3, 0), (w / 2 + 0.3, -d / 2 - 0.3, 0), (w / 2 + 0.3, d / 2 + 0.3, 0), (-w / 2 - 0.3, d / 2 + 0.3, 0),
+             (-w / 2 - 0.3, 0, rh), (w / 2 + 0.3, 0, rh)]
+        fc = [(0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5)]
+        t = mesh_obj('telhado', v, fc, coll); t.location = (x, y, z + h); t.rotation_euler = (0, 0, rot)
+        t.data.materials.append(mat_telhado)
+    elif telhado == 'reto':
+        cube('laje', (x, y, z + h + 0.15), (w + 0.3, d + 0.3, 0.3), (0, 0, rot), mat_telhado, coll, bevel=0.03)
+    if janelas and mat_janela:
+        cr, sr = math.cos(rot), math.sin(rot)
+        for andar in range(max(1, int(h / 3.0))):
+            for k in range(max(1, int(w / 2.5))):
+                if rng.random() < 0.25:
+                    continue
+                lx = -w / 2 + (k + 0.5) * w / max(1, int(w / 2.5))
+                lz = z + 1.4 + andar * 3.0
+                if porta and andar == 0 and k == int(w / 2.5) // 2:
+                    continue
+                ly = -d / 2 - 0.03
+                cube('jan', (x + lx * cr - ly * sr, y + lx * sr + ly * cr, lz), (0.9, 0.08, 1.2), (0, 0, rot), mat_janela, coll, bevel=0)
+    if porta:
+        cr, sr = math.cos(rot), math.sin(rot)
+        ly = -d / 2 - 0.03
+        cube('porta', (x - ly * sr, y + ly * cr, z + 1.1), (1.1, 0.1, 2.2), (0, 0, rot), mat_simple('porta', (0.06, 0.04, 0.03), 0.8), coll, bevel=0)
+    return c
+
+
+def pessoa(coll, loc, rng, mat_roupa=None, h=1.75, braco=0.0):
+    """Gente de longe (plateia): corpo simples com cabeça, braços e pernas. Fica bem a mais de 15 m."""
+    x, y, z = loc
+    pele = mat_simple('pele', rng.choice([(0.25, 0.14, 0.08), (0.45, 0.3, 0.2), (0.15, 0.08, 0.05), (0.55, 0.38, 0.28)]), 0.6)
+    roupa = mat_roupa or mat_simple('roupa', (rng.random() * 0.5, rng.random() * 0.4, rng.random() * 0.4), 0.8)
+    calca = mat_simple('calca', rng.choice([(0.05, 0.06, 0.1), (0.15, 0.12, 0.08), (0.03, 0.03, 0.03)]), 0.85)
+    s = h / 1.75
+    for lx in (-0.1, 0.1):
+        cylinder('perna', (x + lx * s, y, z), 0.075 * s, 0.065 * s, 0.85 * s, 8, calca, coll)
+    tr = ico('tronco', (x, y, z + 1.2 * s), 1.0, 2, roupa, coll, scale=(0.2 * s, 0.13 * s, 0.33 * s))
+    ico('cabeca', (x, y, z + 1.63 * s), 0.11 * s, 2, pele, coll)
+    for lx in (-1, 1):
+        a = cylinder('braco', (x + lx * 0.22 * s, y, z + 1.42 * s), 0.05 * s, 0.045 * s, 0.6 * s, 8, roupa, coll)
+        a.rotation_euler = (0, math.pi + lx * (0.15 + braco * rng.uniform(0.5, 2.6)), 0)
+    return tr
+
+
+def cachorro(coll, loc, rng, rot=0.0, cor=None):
+    x, y, z = loc
+    m = mat_simple('cao', cor or rng.choice([(0.25, 0.16, 0.08), (0.05, 0.04, 0.03), (0.4, 0.32, 0.2), (0.6, 0.55, 0.45)]), 0.8)
+    cr, sr = math.cos(rot), math.sin(rot)
+    def P(dx, dy, dz):
+        return (x + dx * cr - dy * sr, y + dx * sr + dy * cr, z + dz)
+    ico('corpo', P(0, 0, 0.45), 1.0, 2, m, coll, scale=(0.4, 0.15, 0.16)).rotation_euler = (0, 0, rot)
+    ico('cab', P(0.42, 0, 0.62), 1.0, 2, m, coll, scale=(0.15, 0.1, 0.1)).rotation_euler = (0, 0, rot)
+    ico('foc', P(0.56, 0, 0.58), 1.0, 2, m, coll, scale=(0.08, 0.05, 0.05)).rotation_euler = (0, 0, rot)
+    for dx in (-0.28, 0.28):
+        for dy in (-0.08, 0.08):
+            cylinder('pata', P(dx, dy, 0), 0.035, 0.03, 0.4, 6, m, coll)
+    c = cylinder('rabo', P(-0.38, 0, 0.5), 0.03, 0.015, 0.35, 6, m, coll); c.rotation_euler = (0, -0.8, rot)
+
+
+def jacare(coll, loc, rot, mat, comp=3.5):
+    """Jacaré meio dentro da água (corpo com escamas em crista)."""
+    x, y, z = loc
+    cr, sr = math.cos(rot), math.sin(rot)
+    o = ico('jac', (x, y, z), 1.0, 3, mat, coll, scale=(comp * 0.5, comp * 0.11, comp * 0.06)); o.rotation_euler = (0, 0, rot)
+    o2 = ico('foc', (x + cr * comp * 0.52, y + sr * comp * 0.52, z + 0.02), 1.0, 2, mat, coll, scale=(comp * 0.16, comp * 0.05, comp * 0.03)); o2.rotation_euler = (0, 0, rot)
+    for k in range(9):
+        t = -0.4 + k * 0.1
+        cube('crista', (x + cr * comp * t, y + sr * comp * t, z + comp * 0.055), (0.12, 0.06, 0.1), (0, 0, rot), mat, coll, bevel=0.02)
+    for s in (-1, 1):
+        ico('olho', (x + cr * comp * 0.4 - sr * s * 0.1, y + sr * comp * 0.4 + cr * s * 0.1, z + comp * 0.05), 0.06, 1, mat, coll)
+
+
+def mar(coll, y0=58, cor=(0.008, 0.035, 0.05), altura=1.0, escala=60.0, espuma=0.6, seed=0, z=0.0, tam=1000):
+    """Mar de verdade com o modificador de oceano do Blender (ondas e espuma)."""
+    o = mesh_obj('mar', [(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [(0, 1, 2, 3)], coll)
+    oc = o.modifiers.new('oceano', 'OCEAN')
+    oc.geometry_mode = 'GENERATE'; oc.size = 1.0; oc.spatial_size = int(escala); oc.resolution = 12
+    oc.repeat_x = int(tam / escala); oc.repeat_y = int(tam / escala)
+    oc.wave_scale = altura; oc.choppiness = 1.2; oc.wind_velocity = 12 * altura + 4; oc.random_seed = seed
+    oc.use_foam = True; oc.foam_layer_name = 'espuma'; oc.foam_coverage = 0.3 * espuma
+    o.location = (-tam / 2, y0, z)
+    fundo = mesh_obj('fundo_mar', [(-tam, y0, z - 2.5), (tam, y0, z - 2.5), (tam, y0 + tam, z - 2.5), (-tam, y0 + tam, z - 2.5)], [(0, 1, 2, 3)], coll)
+    fundo.data.materials.append(mat_simple('fundo', tuple(c * 0.6 for c in cor), 0.9))
+    m, n, b, out, tc = new_mat('mar_m')
+    b.inputs['Base Color'].default_value = (*cor, 1)
+    b.inputs['Roughness'].default_value = 0.04
+    b.inputs['Specular IOR Level'].default_value = 0.7
+    at = n('ShaderNodeAttribute'); at.attribute_name = 'espuma'
+    fm = n.math('MULTIPLY', at.outputs['Fac'], 2.5, clamp=True)
+    n.link(n.mixc(fm, (*cor, 1), (0.85, 0.9, 0.92, 1)), b.inputs['Base Color'])
+    n.link(n.math('ADD', 0.04, n.math('MULTIPLY', fm, 0.7)), b.inputs['Roughness'])
+    sss = b.inputs.get('Subsurface Weight')
+    o.data.materials.append(m)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+
+def barco(coll, loc, rot, comp, rng, cor=None, mastro=True):
+    x, y, z = loc
+    madeira = mat_tabuas('casco', cor or rng.choice([(0.35, 0.08, 0.05), (0.05, 0.18, 0.3), (0.5, 0.45, 0.35), (0.08, 0.25, 0.12)]), 0.15)
+    h = comp * 0.18
+    v = []
+    for t, w in ((-0.5, 0.05), (-0.35, 0.3), (0.0, 0.36), (0.3, 0.28), (0.5, 0.0)):
+        v += [(t * comp, -w * comp * 0.3, h), (t * comp, w * comp * 0.3, h), (t * comp * 0.9, 0, -h * 0.4)]
+    f = []
+    for i in range(4):
+        a = i * 3
+        f += [(a, a + 3, a + 5, a + 2), (a + 1, a + 2, a + 5, a + 4), (a, a + 1, a + 4, a + 3)]
+    o = mesh_obj('barco', v, f, coll); o.location = loc; o.rotation_euler = (0, 0, rot)
+    o.data.materials.append(madeira)
+    o.modifiers.new('s', 'SUBSURF').levels = 1
+    if mastro:
+        c = cylinder('mastro', (x, y, z), 0.06, 0.05, comp * 0.8, 6, madeira, coll)
+    return o
+
+
+def farol(coll, loc, h, rng):
+    x, y, z = loc
+    branco = mat_simple('farol_b', (0.75, 0.74, 0.7), 0.6)
+    verm = mat_simple('farol_v', (0.5, 0.05, 0.04), 0.6)
+    seg = 8
+    for i in range(seg):
+        r0 = 3.2 - i * 0.18; r1 = 3.2 - (i + 1) * 0.18
+        cylinder('torre', (x, y, z + i * h / seg), r0, r1, h / seg, 24, branco if i % 2 == 0 else verm, coll)
+    cylinder('varanda', (x, y, z + h), 2.2, 2.2, 0.4, 24, mat_simple('ferro', (0.04, 0.04, 0.04), 0.5), coll)
+    cylinder('lanterna', (x, y, z + h + 0.4), 1.3, 1.3, 2.6, 16, mat_emissivo('luz', (1.0, 0.85, 0.5), 8.0), coll)
+    cylinder('cupula', (x, y, z + h + 3.0), 1.6, 0.2, 1.8, 16, verm, coll)
+    casa(coll, (x - 7, y + 2, z), 7, 5, 3.5, branco, verm, rng)
+
+
+def mat_neve(name='neve', tile=None, pegadas=0.3, sujo=0.15, cor=(0.82, 0.85, 0.9)):
+    """Neve: branca azulada, fofa, com marcas e um pouco de terra aparecendo."""
+    m, n, b, out, tc = new_mat(name)
+    p = _tile_coords(n, tc, tile)
+    big = n.noise(p, 0.4, 5, 0.6); mid = n.noise(p, 3.0, 8, 0.6); fine = n.noise(p, 40.0, 5, 0.7)
+    col = n.mixc(n.math('MULTIPLY', mid.outputs['Fac'], 0.5), (*cor, 1), (cor[0] * 0.85, cor[1] * 0.88, cor[2] * 0.95, 1))
+    dm = n.math('MULTIPLY', n.math('SUBTRACT', big.outputs['Fac'], 0.68 - sujo * 0.3), 8.0, clamp=True)
+    col = n.mixc(dm, col, (0.12, 0.11, 0.1, 1))
+    if pegadas:
+        pv = n.voronoi(p, 2.5, 'F1')
+        pg = n.math('MULTIPLY', n.math('LESS_THAN', pv.outputs['Distance'], 0.12), n.math('GREATER_THAN', mid.outputs['Fac'], 1.0 - pegadas))
+        col = n.mixc(n.math('MULTIPLY', pg, 0.3), col, (0.6, 0.65, 0.75, 1))
+    n.link(col, b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.6
+    b.inputs['Specular IOR Level'].default_value = 0.4
+    if 'Subsurface Weight' in b.inputs:
+        b.inputs['Subsurface Weight'].default_value = 0.15
+    bump = n('ShaderNodeBump', strength=0.5, distance=0.05)
+    n.link(n.math('ADD', n.math('MULTIPLY', mid.outputs['Fac'], 0.6), n.math('MULTIPLY', fine.outputs['Fac'], 0.2)), bump.inputs['Height'])
+    n.link(bump.outputs[0], b.inputs['Normal'])
+    return m
+
+
+def mat_gelo(name='gelo', tile=None, cor=(0.35, 0.5, 0.6), neve=0.3):
+    """Gelo de lago: liso, escuro-azulado, com rachaduras brancas e pó de neve."""
+    m, n, b, out, tc = new_mat(name)
+    p = _tile_coords(n, tc, tile)
+    vor = n.voronoi(p, 0.9, 'DISTANCE_TO_EDGE')
+    vor2 = n.voronoi(p, 3.5, 'DISTANCE_TO_EDGE')
+    crack = n.math('MAXIMUM', n.math('LESS_THAN', vor.outputs['Distance'], 0.012), n.math('MULTIPLY', n.math('LESS_THAN', vor2.outputs['Distance'], 0.01), 0.6))
+    big = n.noise(p, 0.5, 5, 0.6); fine = n.noise(p, 20.0, 5, 0.6)
+    col = n.mixc(n.math('MULTIPLY', big.outputs['Fac'], 0.8), (*[c * 0.25 for c in cor], 1), (*cor, 1))
+    col = n.mixc(crack, col, (0.8, 0.85, 0.9, 1))
+    sm = n.math('MULTIPLY', n.math('SUBTRACT', fine.outputs['Fac'], 1.0 - neve * 0.8), 4.0, clamp=True)
+    sm = n.math('MAXIMUM', sm, n.math('MULTIPLY', n.math('SUBTRACT', big.outputs['Fac'], 0.62), 6.0, clamp=True))
+    col = n.mixc(sm, col, (0.8, 0.84, 0.9, 1))
+    n.link(col, b.inputs['Base Color'])
+    n.link(n.math('ADD', 0.03, n.math('MULTIPLY', n.math('MAXIMUM', sm, crack), 0.55)), b.inputs['Roughness'])
+    b.inputs['Specular IOR Level'].default_value = 0.6
+    bump = n('ShaderNodeBump', strength=0.3, distance=0.02)
+    n.link(n.math('ADD', n.math('MULTIPLY', crack, -0.5), n.math('MULTIPLY', sm, 0.3)), bump.inputs['Height'])
+    n.link(bump.outputs[0], b.inputs['Normal'])
+    return m
+
+
+def mat_geleira(name='geleira'):
+    """Paredão de geleira: gelo azul que deixa a luz passar, com faixas e neve por cima."""
+    m, n, b, out, tc = new_mat(name)
+    geo = n('ShaderNodeNewGeometry')
+    p = geo.outputs['Position']
+    nz = n('ShaderNodeSeparateXYZ'); n.link(geo.outputs['Normal'], nz.inputs[0])
+    pz = n('ShaderNodeSeparateXYZ'); n.link(p, pz.inputs[0])
+    st = n('ShaderNodeVectorMath', operation='MULTIPLY'); n.link(p, st.inputs[0]); st.inputs[1].default_value = (0.3, 0.3, 2.0)
+    faixas = n.noise(st.outputs[0], 0.8, 4, 0.5)
+    rn = n.noise(p, 0.3, 6, 0.6)
+    col = n.mixc(faixas.outputs['Fac'], (0.12, 0.35, 0.55, 1), (0.55, 0.75, 0.88, 1))
+    sm = n.math('MULTIPLY', n.math('SUBTRACT', nz.outputs['Z'], 0.55), 5.0, clamp=True)
+    col = n.mixc(sm, col, (0.85, 0.88, 0.92, 1))
+    n.link(col, b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.25
+    if 'Subsurface Weight' in b.inputs:
+        b.inputs['Subsurface Weight'].default_value = 0.6
+        b.inputs['Subsurface Radius'].default_value = (0.5, 1.2, 2.0)
+    bump = n('ShaderNodeBump', strength=0.5, distance=0.4); n.link(rn.outputs['Fac'], bump.inputs['Height']); n.link(bump.outputs[0], b.inputs['Normal'])
+    return m
+
+
+def cone_mesh(name, r, h, seg=12, coll=None):
+    v = [(math.cos(2 * math.pi * i / seg) * r, math.sin(2 * math.pi * i / seg) * r, 0) for i in range(seg)] + [(0, 0, h)]
+    f = [(i, (i + 1) % seg, seg) for i in range(seg)] + [tuple(range(seg - 1, -1, -1))]
+    return mesh_obj(name, v, f, coll)
+
+
+def pinheiro(name, x, y, h, rng, folha_m, casca_m, coll=None, neve_m=None, z0=0.0, dens=1.0):
+    """Pinheiro (conífera): tronco reto e andares de galhos em cone, cheios de agulhas."""
+    cylinder(name + '_t', (x, y, z0 - 0.5), 0.03 * h + 0.1, 0.03, h + 0.5, 8, casca_m, coll)
+    k = 6
+    for i in range(k):
+        t = i / k
+        r = h * 0.24 * (1 - t * 0.85) * rng.uniform(0.9, 1.1)
+        zb = z0 + h * (0.18 + t * 0.72)
+        c = cone_mesh(name + '_c%d' % i, r, h * 0.22, 10, coll)
+        c.location = (x, y, zb)
+        s = scatter_on(c, folha_m, int(700 * dens * (1 - t * 0.6)), size=2.6 * (h / 15) ** 0.5, size_rand=0.4, seed=rng.randint(0, 9999))
+        if neve_m:
+            nc = cone_mesh(name + '_n%d' % i, r * 0.85, h * 0.12, 10, coll); nc.location = (x, y, zb + h * 0.09)
+            nc.data.materials.append(neve_m)
+
+
+def mat_areia(name='areia', cor=(0.45, 0.3, 0.17), cor2=(0.32, 0.2, 0.1), tile=None, ondas=1.0, pedrinhas=0.15):
+    """Areia de deserto com marquinhas do vento (ondulações) e grãos."""
+    m, n, b, out, tc = new_mat(name)
+    p = _tile_coords(n, tc, tile)
+    warp = n.noise(p, 0.6, 3, 0.5)
+    sxy = n('ShaderNodeSeparateXYZ'); n.link(tc.outputs['UV'] if tile else p, sxy.inputs[0])
+    eixo = sxy.outputs['X']
+    if tile:
+        eixo = n.math('MULTIPLY', sxy.outputs['X'], tile)
+    k = n.math('ADD', n.math('MULTIPLY', eixo, 9.0 if not tile else round(9.0 * tile / (2 * math.pi)) * 2 * math.pi / tile), n.math('MULTIPLY', warp.outputs['Fac'], 6.0))
+    rip = n.math('MULTIPLY', n.math('ADD', n.math('SINE', k), 1.0), 0.5)
+    big = n.noise(p, 0.5, 5, 0.6); fine = n.noise(p, 60.0, 4, 0.8)
+    col = n.mixc(n.math('MULTIPLY', n.math('SUBTRACT', big.outputs['Fac'], 0.3), 2.0, clamp=True), (*cor2, 1), (*cor, 1))
+    col = n.mixc(n.math('MULTIPLY', rip, 0.25 * ondas), col, (*[min(1, x * 1.2) for x in cor], 1))
+    col = n.mixc(n.math('MULTIPLY', n.math('SUBTRACT', fine.outputs['Fac'], 0.4), 0.8, clamp=True), col, (*[x * 0.8 for x in cor2], 1))
+    h = n.math('ADD', n.math('MULTIPLY', rip, 0.5 * ondas), n.math('MULTIPLY', fine.outputs['Fac'], 0.2))
+    if pedrinhas:
+        pv = n.voronoi(p, 10.0, 'F1')
+        pm = n.math('MULTIPLY', n.math('LESS_THAN', pv.outputs['Distance'], 0.25 * pedrinhas), n.math('GREATER_THAN', big.outputs['Fac'], 0.55))
+        col = n.mixc(pm, col, (0.2, 0.15, 0.1, 1))
+        h = n.math('ADD', h, n.math('MULTIPLY', pm, 0.5))
+    n.link(col, b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.95
+    b.inputs['Specular IOR Level'].default_value = 0.2
+    bump = n('ShaderNodeBump', strength=0.45, distance=0.03); n.link(h, bump.inputs['Height']); n.link(bump.outputs[0], b.inputs['Normal'])
+    return m
+
+
+def mat_sal(name='sal', tile=None):
+    """Crosta de sal: placas claras em favos, bordas levantadas, um pouco úmida."""
+    m, n, b, out, tc = new_mat(name)
+    p = _tile_coords(n, tc, tile)
+    vor = n.voronoi(p, 1.1, 'DISTANCE_TO_EDGE')
+    borda = n.math('SUBTRACT', 1.0, n.math('MULTIPLY', vor.outputs['Distance'], 14.0, clamp=True))
+    fine = n.noise(p, 30.0, 5, 0.7); big = n.noise(p, 0.5, 4, 0.6)
+    col = n.mixc(n.math('MULTIPLY', big.outputs['Fac'], 0.6), (0.62, 0.6, 0.56, 1), (0.8, 0.79, 0.76, 1))
+    col = n.mixc(n.math('MULTIPLY', borda, 0.6), col, (0.92, 0.92, 0.9, 1))
+    col = n.mixc(n.math('MULTIPLY', n.math('SUBTRACT', fine.outputs['Fac'], 0.45), 1.2, clamp=True), col, (0.5, 0.47, 0.42, 1))
+    n.link(col, b.inputs['Base Color'])
+    n.link(n.math('ADD', 0.45, n.math('MULTIPLY', borda, 0.4)), b.inputs['Roughness'])
+    bump = n('ShaderNodeBump', strength=0.6, distance=0.03); n.link(n.math('ADD', n.math('MULTIPLY', borda, 0.8), n.math('MULTIPLY', fine.outputs['Fac'], 0.2)), bump.inputs['Height']); n.link(bump.outputs[0], b.inputs['Normal'])
+    return m
+
+
+def dunas(coll, mat, y0=55, y1=900, x=500, alt=12.0, seed=0, res=220, comp=60.0):
+    """Campo de dunas: malha com cristas suaves (vento de um lado só)."""
+    import numpy as np
+    rr = np.random.default_rng(seed)
+    xs = np.linspace(-x, x, res); ys = np.linspace(y0, y1, res)
+    X, Y = np.meshgrid(xs, ys)
+    Z = np.zeros_like(X)
+    for k in range(6):
+        ang = rr.uniform(-0.5, 0.5); f = 2 * np.pi / (comp * rr.uniform(0.6, 1.6)); ph = rr.uniform(0, 6.28)
+        u = (X * np.cos(ang) + Y * np.sin(ang)) * f + ph
+        w = np.mod(u, 2 * np.pi) / (2 * np.pi)
+        crista = np.where(w < 0.75, w / 0.75, (1 - w) / 0.25)   # subida longa, descida curta
+        Z += crista ** 1.6 * alt * rr.uniform(0.4, 1.0) / 3
+    fade = np.clip((Y - y0) / 25.0, 0, 1)
+    Z = Z * fade
+    v = [(float(X[j, i]), float(Y[j, i]), float(Z[j, i])) for j in range(res) for i in range(res)]
+    f = [(j * res + i, j * res + i + 1, (j + 1) * res + i + 1, (j + 1) * res + i) for j in range(res - 1) for i in range(res - 1)]
+    o = mesh_obj('dunas', v, f, coll)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    o.data.materials.append(mat)
+    return o
+
+
+def casca_navio(coll, loc, rot, comp, mat, rng, incl=0.25):
+    """Casco de navio velho meio enterrado (costelas aparecendo onde o casco furou)."""
+    x, y, z = loc
+    v = []; f = []
+    nseg = 14
+    for i in range(nseg + 1):
+        t = i / nseg - 0.5
+        w = comp * 0.12 * (1 - (2 * abs(t)) ** 2.2)
+        hh = comp * 0.1
+        v += [(t * comp, -w, hh), (t * comp, -w * 0.9, 0), (t * comp, 0, -hh * 0.8), (t * comp, w * 0.9, 0), (t * comp, w, hh)]
+    for i in range(nseg):
+        a = i * 5
+        for k in range(4):
+            if rng.random() < 0.12 and 2 < i < nseg - 2:
+                continue
+            f.append((a + k, a + k + 1, a + 5 + k + 1, a + 5 + k))
+    o = mesh_obj('casco', v, f, coll); o.location = loc; o.rotation_euler = (incl, 0.08, rot)
+    o.data.materials.append(mat)
+    s = o.modifiers.new('sol', 'SOLIDIFY'); s.thickness = 0.25
+    for i in range(1, nseg, 2):
+        t = i / nseg - 0.5
+        c = cylinder('mastro', (x + t * comp * math.cos(rot), y + t * comp * math.sin(rot), z), 0.3, 0.25, comp * 0.35 * (0.5 if i % 4 else 1.0), 8, mat, coll) if i in (5, 9) else None
+    return o
+
+
+def mat_ferrugem(name='ferrugem'):
+    m, n, b, out, tc = new_mat(name)
+    p = tc.outputs['Object']
+    big = n.noise(p, 0.8, 6, 0.6); fine = n.noise(p, 12.0, 8, 0.7)
+    col = n.mixc(big.outputs['Fac'], (0.12, 0.05, 0.02, 1), (0.35, 0.14, 0.05, 1))
+    col = n.mixc(n.math('MULTIPLY', n.math('SUBTRACT', fine.outputs['Fac'], 0.5), 2.0, clamp=True), col, (0.05, 0.04, 0.035, 1))
+    n.link(col, b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.85
+    bump = n('ShaderNodeBump', strength=0.6, distance=0.05); n.link(fine.outputs['Fac'], bump.inputs['Height']); n.link(bump.outputs[0], b.inputs['Normal'])
+    return m
+
+
+def predio(coll, loc, w, d, h, mat_parede, rng, mat_janela_on=None, mat_janela_off=None, acesas=0.3, rot=0.0, andar=3.2):
+    """Prédio de cidade: bloco com janelas (algumas acesas à noite) e platibanda."""
+    x, y, z = loc
+    cube('predio', (x, y, z + h / 2), (w, d, h), (0, 0, rot), mat_parede, coll, bevel=0.05)
+    cube('topo', (x, y, z + h + 0.3), (w + 0.2, d + 0.2, 0.6), (0, 0, rot), mat_parede, coll, bevel=0.03)
+    if mat_janela_off:
+        cr, sr = math.cos(rot), math.sin(rot)
+        nx = max(1, int(w / 2.2)); nz = max(1, int((h - 1) / andar))
+        for j in range(nz):
+            for i in range(nx):
+                lx = -w / 2 + (i + 0.5) * w / nx; lz = z + 1.6 + j * andar; ly = -d / 2 - 0.04
+                m = mat_janela_on if (mat_janela_on and rng.random() < acesas) else mat_janela_off
+                cube('jan', (x + lx * cr - ly * sr, y + lx * sr + ly * cr, lz), (1.0, 0.08, 1.4), (0, 0, rot), m, coll, bevel=0)
+
+
+def letreiro(coll, loc, w, h, cor, forca=8.0, rot=0.0):
+    m = mat_emissivo('neon', cor, forca)
+    cube('letreiro', loc, (w, 0.12, h), (0, 0, rot), m, coll, bevel=0)
+    L = bpy.data.lights.new('neonL', 'AREA'); L.energy = forca * w * h * 40; L.color = cor; L.size = max(w, h)
+    o = bpy.data.objects.new('neonL', L); link(o, coll); o.location = (loc[0], loc[1] - 0.5, loc[2]); o.rotation_euler = (math.pi / 2, 0, 0)
+
+
+def conteiner(coll, loc, rot, cor, rng):
+    m, n, b, out, tc = new_mat('cont')
+    p = tc.outputs['Object']
+    sx = n('ShaderNodeSeparateXYZ'); n.link(p, sx.inputs[0])
+    rib = n.math('MULTIPLY', n.math('ADD', n.math('SINE', n.math('MULTIPLY', sx.outputs['X'], 20.0)), 1.0), 0.5)
+    rn = n.noise(p, 2.0, 6, 0.6)
+    col = n.mixc(n.math('MULTIPLY', n.math('SUBTRACT', rn.outputs['Fac'], 0.55), 3.0, clamp=True), (*cor, 1), (0.2, 0.1, 0.05, 1))
+    n.link(col, b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.6
+    bump = n('ShaderNodeBump', strength=0.5, distance=0.04); n.link(rib, bump.inputs['Height']); n.link(bump.outputs[0], b.inputs['Normal'])
+    return cube('conteiner', loc, (12.2, 2.45, 2.6), (0, 0, rot), m, coll, bevel=0.03)
+
+
+def guindaste(coll, loc, h, cor=(0.7, 0.45, 0.05)):
+    x, y, z = loc
+    m = mat_simple('guindaste', cor, 0.5)
+    for dx in (-5, 5):
+        for dy in (-4, 4):
+            cube('perna', (x + dx, y + dy, z + h / 2), (0.8, 0.8, h), (0, 0, 0), m, coll, bevel=0)
+    cube('viga', (x, y - 10, z + h), (2.2, 50, 2.2), (0, 0, 0), m, coll, bevel=0)
+    cube('cabine', (x, y + 2, z + h - 2.2), (4, 4, 2.6), (0, 0, 0), m, coll, bevel=0.1)
+    cube('cabo', (x, y - 20, z + h - 10), (0.08, 0.08, 20), (0, 0, 0), mat_simple('cabo', (0.05, 0.05, 0.05), 0.5), coll, bevel=0)
+
+
+def mat_lava(name='lava', forca=6.0, crosta=0.55):
+    """Lava: rio brilhante laranja com crosta preta rachada boiando."""
+    m, n, b, out, tc = new_mat(name)
+    p = tc.outputs['Object']
+    vor = n.voronoi(p, 0.35, 'DISTANCE_TO_EDGE')
+    nn = n.noise(p, 0.15, 5, 0.6)
+    quente = n.math('MAXIMUM', n.math('SUBTRACT', 1.0, n.math('MULTIPLY', vor.outputs['Distance'], 8.0, clamp=True)),
+                    n.math('MULTIPLY', n.math('SUBTRACT', nn.outputs['Fac'], crosta), 5.0, clamp=True))
+    em = n('ShaderNodeEmission'); em.inputs['Strength'].default_value = forca
+    cor = n.ramp(quente, [(0.0, (0.3, 0.02, 0.0)), (0.5, (1.0, 0.25, 0.02)), (1.0, (1.0, 0.7, 0.2))])
+    n.link(cor, em.inputs['Color'])
+    b.inputs['Base Color'].default_value = (0.02, 0.018, 0.016, 1); b.inputs['Roughness'].default_value = 0.9
+    mix = n('ShaderNodeMixShader'); n.link(quente, mix.inputs[0]); n.link(b.outputs[0], mix.inputs[1]); n.link(em.outputs[0], mix.inputs[2])
+    n.link(mix.outputs[0], out.inputs['Surface'])
+    return m
+
+
+def mat_basalto_chao(name='basalto', tile=None, brasa=0.0, cinza=0.3):
+    """Chão de rocha vulcânica: escura, porosa, com cinza clara e (opcional) rachaduras com brasa."""
+    m, n, b, out, tc = new_mat(name)
+    p = _tile_coords(n, tc, tile)
+    big = n.noise(p, 0.6, 6, 0.6); mid = n.noise(p, 4.0, 8, 0.7); fine = n.noise(p, 40.0, 6, 0.8)
+    vor = n.voronoi(p, 1.2, 'DISTANCE_TO_EDGE')
+    crack = n.math('SUBTRACT', 1.0, n.math('MULTIPLY', vor.outputs['Distance'], 25.0, clamp=True))
+    col = n.mixc(n.math('MULTIPLY', mid.outputs['Fac'], 0.8), (0.025, 0.023, 0.022, 1), (0.08, 0.075, 0.07, 1))
+    col = n.mixc(n.math('MULTIPLY', n.math('SUBTRACT', big.outputs['Fac'], 0.6 - cinza * 0.3), 5.0, clamp=True), col, (0.3, 0.29, 0.28, 1))
+    col = n.mixc(n.math('MULTIPLY', crack, 0.8), col, (0.01, 0.01, 0.01, 1))
+    if brasa:
+        bm = n.math('MULTIPLY', crack, n.math('GREATER_THAN', big.outputs['Fac'], 0.52 - brasa * 0.1))
+        col = n.mixc(bm, col, (0.9, 0.25, 0.03, 1))
+        b.inputs['Emission Color'].default_value = (1.0, 0.3, 0.04, 1)
+        n.link(n.math('MULTIPLY', bm, 3.0 * brasa), b.inputs['Emission Strength'])
+    n.link(col, b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.9
+    bump = n('ShaderNodeBump', strength=0.8, distance=0.05)
+    n.link(n.math('SUBTRACT', n.math('ADD', n.math('MULTIPLY', mid.outputs['Fac'], 0.5), n.math('MULTIPLY', fine.outputs['Fac'], 0.3)), n.math('MULTIPLY', crack, 0.4)), bump.inputs['Height'])
+    n.link(bump.outputs[0], b.inputs['Normal'])
+    return m
+
+
+def raio(coll, ini, fim, rng, forca=40.0, galhos=3):
+    """Relâmpago: linha quebrada brilhante com galhos."""
+    m = mat_emissivo('raio', (0.75, 0.82, 1.0), forca)
+    def risco(a, b_, n_=14, w=0.35):
+        cu = bpy.data.curves.new('raio', 'CURVE'); cu.dimensions = '3D'; sp = cu.splines.new('POLY'); sp.points.add(n_)
+        a = Vector(a); b_ = Vector(b_)
+        for i in range(n_ + 1):
+            t = i / n_
+            pt = a.lerp(b_, t) + (Vector((rng.uniform(-1, 1), rng.uniform(-0.3, 0.3), rng.uniform(-0.5, 0.5))) * (b_ - a).length * 0.06 if 0 < i < n_ else Vector())
+            sp.points[i].co = (*pt, 1)
+        cu.bevel_depth = w
+        o = bpy.data.objects.new('raio', cu); link(o, coll); o.data.materials.append(m)
+        return [Vector(p.co[:3]) for p in sp.points]
+    pts = risco(ini, fim)
+    for g in range(galhos):
+        p0 = pts[rng.randint(3, len(pts) - 4)]
+        risco(p0, p0 + Vector((rng.uniform(-30, 30), rng.uniform(-5, 5), -rng.uniform(15, 40))), 8, 0.15)

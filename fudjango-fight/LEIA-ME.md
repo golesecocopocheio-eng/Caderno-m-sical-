@@ -11,6 +11,15 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Mundos realistas (2026-12-26) — em teste na branch `fudjango-realista`
+- Amostra de 2 dos 36 mundos novos pedidos pelo Sanka ("deixa gráfico realista"): Ruínas de Pedra Musgosa e
+  Cachoeira do Véu Negro, feitos em 3D no Blender (tools/realista/) e postos no jogo como fundo + meio + chão de verdade.
+- Chão molhado com ondinhas nas poças, anel e respingo de água nos passos, marca molhada onde alguém cai,
+  neblina passando, borrifo e água descendo na cachoeira, bando de pássaros, contra-luz que mexe devagar.
+- Os 27 países continuam como estavam; os 2 mundos aparecem no topo da lista do Versus.
+- Versão de segurança: branch `fudjango-seguranca-cenarios-5.10.27`. Testes iguais à main 5.10.27
+  (etapa1 1266/0, história 202/0, capturas 34/0, cenários 29/29, memória igual). APK +1,6 MB.
+
 ## Versão 5.10.27 (2026-12-26) — reconstrução dos corpos, postura reta e fim do sacolejo
 Autorizada pelo Sanka (backup: branch `backup-fudjango-5.10.25`). Junta as branches `fudjango-tres-personagens`, `fudjango-sem-rato-neon` e `fudjango-lucas-braco`.
 - Parado, o boneco fica quieto; andando, só pernas e um balanço leve dos braços (`QUIETO` em fighter_model.gd). O

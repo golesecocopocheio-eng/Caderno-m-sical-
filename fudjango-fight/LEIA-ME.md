@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.30 (código 103), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.31 (código 104), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.25-teste (código 99), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,20 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.31 (2026-12-26) — 36 mundos realistas no lugar dos 27 países (na main, a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.30`.
+- A pedido do Sanka ("deixa gráfico realista", "Substituir todos", "Fazer os 34"): 36 mundos novos no lugar dos 27 países,
+  feitos em 3D no Blender (tools/realista/, só conteúdo feito aqui, sem texturas de terceiros) e postos no jogo como fundo + meio + chão.
+- 6 blocos: Selva, Litoral, Montanha, Deserto, Cidade e Final (lista em tools/realista/gerar_temas.py, que também escreve os THEMES em arena.gd).
+- Cada mundo tem clima (neblina, borrifo, maresia, poeira, vento, neve, chuva, tempestade com raios, fumaça, brasas), efeito nos passos
+  (água, poeira, neve, brasa), bichos ao fundo (pássaros, gaivotas, morcegos), marca no chão onde alguém cai e contra-luz.
+- Música: as 27 músicas dos países continuam, divididas por bloco (campo "music" de cada mundo). Nenhuma foi apagada.
+- Versus: os 36 mundos e depois os 9 cenários de código. Arcade e torneio sorteiam entre os 36. História: cada um dos 36 capítulos
+  com um mundo diferente (story_db.gd). Os 27 países continuam no código (THEMES), só não aparecem mais nas listas.
+- Versão de segurança: branch `fudjango-seguranca-cenarios-5.10.27`.
+- Testes (sobre a main 5.10.30): etapa1 1323/0, história 202/0, capturas 34/0, 36 mundos abrindo 36/36, memória de vídeo 71,1 MB.
+  APK de teste 5.10.30-realista-teste (código 104, pacote .teste): 150,8 MB.
 
 ## Versão 5.10.30 (2026-12-26) — Sanka Brunelli mais forte e com falas novas (na main, a pedido do Sanka)
 Só o lutador dele mudou. A versão anterior está guardada na branch `backup-fudjango-5.10.29`.
@@ -54,19 +68,6 @@ Visual, golpes, dano, vozes e lutadores iguais. Cópia de antes: commit 3693562 
 - Na branch (sobre a 5.10.25): 24 testes iguais à main (_cenarios precisa de tela); equilíbrio em 756 lutas por versão,
   acerto 68,7% -> 68,4%, desvio entre lutadores 0,084 -> 0,082 (as lutas automáticas não usam o aquecimento).
 - Teste novo: `tools/testes/_engasgo.tscn` (com tela; `-- --modo=luta|batida|partes`, `ENGASGO_RESULT`).
-
-## Mundos realistas (2026-12-26) — em teste na branch `fudjango-realista`
-- A pedido do Sanka ("deixa gráfico realista", "Substituir todos", "Fazer os 34"): 36 mundos novos no lugar dos 27 países,
-  feitos em 3D no Blender (tools/realista/, só conteúdo feito aqui, sem texturas de terceiros) e postos no jogo como fundo + meio + chão.
-- 6 blocos: Selva, Litoral, Montanha, Deserto, Cidade e Final (lista em tools/realista/gerar_temas.py, que também escreve os THEMES em arena.gd).
-- Cada mundo tem clima (neblina, borrifo, maresia, poeira, vento, neve, chuva, tempestade com raios, fumaça, brasas), efeito nos passos
-  (água, poeira, neve, brasa), bichos ao fundo (pássaros, gaivotas, morcegos), marca no chão onde alguém cai e contra-luz.
-- Música: as 27 músicas dos países continuam, divididas por bloco (campo "music" de cada mundo). Nenhuma foi apagada.
-- Versus: os 36 mundos e depois os 9 cenários de código. Arcade e torneio sorteiam entre os 36. História: cada um dos 36 capítulos
-  com um mundo diferente (story_db.gd). Os 27 países continuam no código (THEMES), só não aparecem mais nas listas.
-- Versão de segurança: branch `fudjango-seguranca-cenarios-5.10.27`.
-- Testes (sobre a main 5.10.30): etapa1 1323/0, história 202/0, capturas 34/0, 36 mundos abrindo 36/36, memória de vídeo 71,1 MB.
-  APK de teste 5.10.30-realista-teste (código 104, pacote .teste): 150,8 MB.
 
 ## Versão 5.10.27 (2026-12-26) — reconstrução dos corpos, postura reta e fim do sacolejo
 Autorizada pelo Sanka (backup: branch `backup-fudjango-5.10.25`). Junta as branches `fudjango-tres-personagens`, `fudjango-sem-rato-neon` e `fudjango-lucas-braco`.

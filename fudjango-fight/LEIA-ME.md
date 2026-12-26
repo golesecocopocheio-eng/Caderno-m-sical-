@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.27 (código 100), pacote Android `com.clandestino.fujangofight`, 24 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.28 (código 101), pacote Android `com.clandestino.fujangofight`, 24 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.25-teste (código 99), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,26 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.28 (2026-12-26) — sem engasgo na pancada (na main, a pedido do Sanka)
+Vem da branch `fudjango-engasgo` (APK de teste 5.10.25-teste aprovado pelo Sanka), por cima da 5.10.27.
+Visual, golpes, dano, vozes e lutadores iguais. Cópia de antes: commit 3693562 (5.10.27).
+- Medição (PC de teste com placa de vídeo por software, luta Zé x Fábio no Sertão, cache de desenho vazio): a 1ª pancada
+  de cada luta travava 0,9 a 1,9 s; depois, cada pancada custava só ~15% a mais que um quadro normal. A travada é a placa
+  de vídeo preparando, na 1ª vez, o desenho dos efeitos (faísca, anel, vento, rastro do golpe, poder). O código do
+  golpe em si leva menos de 1 ms. A pausa de impacto (hitstop) é de propósito e não mudou.
+- `scripts/fight.gd` (`_aquecer_efeitos`): no 1º quadro da luta, ainda coberto pela tela preta da troca de tela,
+  os efeitos de pancada dos dois lutadores, o rastro do golpe e o poder que eles atiram aparecem minúsculos por 3
+  quadros (longe e perto da luz do poder) e somem. Não roda nas lutas automáticas (`sim_mode`).
+- `scripts/fight.gd` (`_malha`, `_malhas`): as formas dos efeitos (bola, raios, anéis, garras e faíscas) são feitas
+  uma vez só e reaproveitadas, com as mesmas medidas e cores; antes eram criadas de novo a cada pancada.
+- `scripts/sfx.gd` (`precarrega_vozes`): as falas dos dois lutadores (golpe, provocação, especial, ult, fatal,
+  transformação e vitória) são carregadas antes da luta; antes cada uma era lida do aparelho na hora em que saía.
+- Resultado no mesmo PC (3 lutas de cada, cache vazio): 1ª pancada 0,9-1,9 s -> 0,16-0,38 s; pior quadro da luta
+  0,9-3,4 s -> 0,9-1,0 s; desenhos novos preparados no meio da luta 10 -> 3 ou 4.
+- Na branch (sobre a 5.10.25): 24 testes iguais à main (_cenarios precisa de tela); equilíbrio em 756 lutas por versão,
+  acerto 68,7% -> 68,4%, desvio entre lutadores 0,084 -> 0,082 (as lutas automáticas não usam o aquecimento).
+- Teste novo: `tools/testes/_engasgo.tscn` (com tela; `-- --modo=luta|batida|partes`, `ENGASGO_RESULT`).
 
 ## Versão 5.10.27 (2026-12-26) — reconstrução dos corpos, postura reta e fim do sacolejo
 Autorizada pelo Sanka (backup: branch `backup-fudjango-5.10.25`). Junta as branches `fudjango-tres-personagens`, `fudjango-sem-rato-neon` e `fudjango-lucas-braco`.

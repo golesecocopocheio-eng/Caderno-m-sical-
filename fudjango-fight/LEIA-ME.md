@@ -11,6 +11,17 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste (branch fudjango-sanka-forte, 26/12/2026) — Sanka Brunelli mais forte
+Pedido do Sanka; só o lutador dele mudou. Sai da 5.10.28 (b893164).
+- Mesma força do Gaston, conferida golpe a golpe, normal e transformado (`tools/testes/_forca_sanka.tscn`, `FORCA_RESULT`);
+  mesma velocidade e alcance parecido.
+- Um poder diferente em cada direção do SP: Acorde das Boas Vibrações, Arrastão do Clandestino (→), Giro do Violão (←) e
+  Onda das Boas Vibrações (↓). No Modo Boas Vibrações viram Acorde Hipnótico, Arrastão da Bahia, Ciclone de Notas e
+  Tsunami de Som, e os botões A, B, X e Y ganham golpes próprios.
+- Pernas 42 pixels mais compridas nas quatro artes (`tools/pernas_sanka.py`); cabeça, camisa, violão e botas com os mesmos pixels.
+- As duas mãos nunca largam o violão (POSTURA "violao"): quem golpeia é a ponta do violão, levada pelo tronco.
+- Falta: a gravação do Sanka com "Espere! Vai pra onde? Vai pra onde?" no lugar de "Tá viajando, é?".
+
 ## Versão 5.10.28 (2026-12-26) — sem engasgo na pancada (na main, a pedido do Sanka)
 Vem da branch `fudjango-engasgo` (APK de teste 5.10.25-teste aprovado pelo Sanka), por cima da 5.10.27.
 Visual, golpes, dano, vozes e lutadores iguais. Cópia de antes: commit 3693562 (5.10.27).

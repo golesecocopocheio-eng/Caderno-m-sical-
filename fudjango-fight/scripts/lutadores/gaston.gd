@@ -13,8 +13,9 @@ const INFO := {
 	"bio": "De máscara de rato, capa vermelha, cabelo cacheado e barba, o Gaston é forte, ligeirinho, provocador e imprevisível. Quando a fome bate, ele chama a Pizza Faminta.",
 	"style": "Imprevisível: finta, provoca, morde e manda pizza gigante na cara do adversário.",
 	"color": Color(0.95, 0.55, 0.15),
-	"speed": 3.9,
-	"power": 1.257,
+	"speed": 4.00,
+	"ritmo": 0.77,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Pizza Faminta",
 		"spin": "Rodopio do Rato",
@@ -46,7 +47,7 @@ const KIT := {
 		["Chute de Chinelo", {"push": 1.3, "fx": "spark"}],
 		["Voadora Muchacho", {"launch": true, "lunge": 0.4, "fx": "rock"}],
 	],
-	"spc": {"projectile": {"fx": "pizza", "psize": 1.35, "pspeed": 7.0, "dmg_mul": 1.15}},
+	"spc": {"projectile": {"fx": "pizza", "psize": 1.35, "pspeed": 7.0}},
 	"sig": {"kind": "dash", "name": "Mordida de Rato", "mech": "multi", "hits": 3, "fx": "pizza"},
 	"def": {"name": "Finta do Rato", "type": "evade"},
 	## RATO PODEROSO: fica gigante e musculoso, com mordida, investida, golpes de cauda e combos próprios.
@@ -61,7 +62,6 @@ const KIT := {
 		"col": Color(0.85, 0.65, 0.45),
 		"scale": 1.25,
 		"spd": 1.12,
-		"dmg": 1.3,
 		"pose": "wild",
 		"sp": "Mordida do Rato Poderoso",
 		"names": {"projectile": "Pizza Gigante", "spin": "Chicote de Cauda", "sweep": "Rabada Rasteira"},
@@ -69,13 +69,13 @@ const KIT := {
 	## golpes do rato gigante (A, B, X, Y)
 	"tr_n": [
 		["Mordida", {"limb": "head", "drain": 6.0, "fx": "star"}],
-		["Investida do Rato", {"lunge": 0.5, "kd": true, "dmg": 1.15, "fx": "rock"}],
+		["Investida do Rato", {"lunge": 0.5, "kd": true, "fx": "rock"}],
 		["Rabada", {"limb": "cauda", "low": true, "kd": true, "reach": 0.25, "fx": "spark"}],
 		["Chicote de Cauda", {"limb": "cauda", "launch": true, "hits": 2, "reach": 0.3, "fx": "rock"}],
 	],
 	"spc_tr": {
-		"spin": {"mech": "multi", "hits": 3, "fx": "rock", "dmg_mul": 1.2, "reach": 0.3},
-		"sweep": {"fx": "rock", "dmg_mul": 1.15},
+		"spin": {"mech": "multi", "hits": 3, "fx": "rock", "reach": 0.3},
+		"sweep": {"fx": "rock"},
 	},
 
 	"ult": {"name": "Rodízio de Pizza", "fx": "pizza", "finish": "explode"},

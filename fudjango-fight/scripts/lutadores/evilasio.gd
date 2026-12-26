@@ -15,8 +15,9 @@ const INFO := {
 	"bio": "Onde ele chega a resenha começa: caixa de som no ombro, copo na mão e uma capa de rei. O grave da caixa derruba qualquer um.",
 	"style": "Capoeirista: ginga, esquiva, bênção, meia-lua, rasteira e armada; de longe, o grave da caixa de som.",
 	"color": Color(1.0, 0.8, 0.2),
-	"speed": 3.6,
-	"power": 1.233,
+	"speed": 4.00,
+	"ritmo": 0.76,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Grave Pesado",
 		"spin": "Armada Rodada",
@@ -44,15 +45,15 @@ const POSTURA := {"stance": 0.06, "lean": 2.0, "guard": 0.4, "bounce": 1.0, "swa
 const KIT := {
 	"n": [
 		## golpes de capoeira (sem o som do super: o berimbau só toca na Roda de Capoeira)
-		["Bênção", {"dmg": 1.25, "spd": 0.85, "push": 1.5, "pose": "k1", "reach": 0.3}],
-		["Meia-lua de Frente", {"kd": true, "dmg": 1.15, "pose": "k2", "reach": 0.2}],
-		["Rasteira", {"low": true, "kd": true, "dmg": 1.35, "spd": 0.85, "pose": "lk"}],
+		["Bênção", {"spd": 0.85, "push": 1.5, "pose": "k1", "reach": 0.3}],
+		["Meia-lua de Frente", {"kd": true, "pose": "k2", "reach": 0.2}],
+		["Rasteira", {"low": true, "kd": true, "spd": 0.85, "pose": "lk"}],
 		["Armada", {"launch": true, "pose": "k2", "reach": 0.15}],
 	],
 	"spc": {
 		"projectile": {"fx": "note"},
 		## Armada Rodada: gira com a capa e passa a perna duas vezes
-		"spin": {"mech": "multi", "hits": 2, "fx": "wind", "dmg_mul": 1.15, "name": "Armada Rodada"},
+		"spin": {"mech": "multi", "hits": 2, "fx": "wind", "name": "Armada Rodada"},
 		## Rasteira do Rei: rasteira baixa que derruba
 		"sweep": {"fx": "wind", "name": "Rasteira do Rei"},
 	},
@@ -66,7 +67,6 @@ const KIT := {
 		"col": Color(1.0, 0.8, 0.25),
 		"scale": 1.06,
 		"spd": 1.12,
-		"dmg": 1.25,
 		"pose": "tall",
 		"sp": "Paredão de Som",
 		## segunda postura: troca para a segunda foto (hang loose, caixa de som no alto)

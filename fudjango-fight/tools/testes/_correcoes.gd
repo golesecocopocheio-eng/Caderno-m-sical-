@@ -114,8 +114,8 @@ func _ready() -> void:
 				antes = p2.state
 			chk(caps >= 1, "nikoloco %s: não prendeu nenhuma vez" % golpe)
 			chk(caps == 1 or menor >= 12, "nikoloco %s, rival %s: %d capturas, só %d quadros livres entre elas" % [golpe, fuga, caps, menor])
-	# ---- chefão: no tempo esgotado contam as vidas; sem vida extra, vale a barra
-	for caso in [[5, 300.0, 100.0, 1], [2, 900.0, 10.0, 1], [1, 300.0, 100.0, 0], [1, 100.0, 300.0, 1]]:
+	# ---- chefão: no tempo esgotado contam as recargas; sem recarga, vale a barra
+	for caso in [[5, 300.0, 100.0, 1], [1, 900.0, 10.0, 1], [0, 300.0, 100.0, 0], [0, 100.0, 300.0, 1]]:
 		monta({"mode": "arcade", "opponent": "fujango", "ladder": ["leo", "milly", "fujango"], "arcade_stage": 2})
 		fight.sim_mode = true; fight.wins = [0, 0]
 		p2.vidas = caso[0]; p1.hp = caso[1]; p2.hp = caso[2]
@@ -126,7 +126,7 @@ func _ready() -> void:
 	chk(p2.model.negro_target == 1.0, "chefão não começou Gato Negro")
 	p2.energy = 100.0; p2._start_supreme()
 	chk(p2.model.negro_target == 1.0, "o pelo negro sumiu no supremo")
-	chk(p2.supreme and p2._supreme_mul() > 1.0, "o supremo do chefão perdeu a força")
+	chk(p2.supreme and p2._turbo_mul() == 1.2, "o turbo do chefão não é +20% como o de todos")
 	chk(not p2.kit.tr2.has("pele"), "a ficha do Fudjango foi alterada")
 	# ---- Torneio continua Torneio; Arcade e volta do bônus continuam Arcade
 	for caso in [["tournament", "tournament"], ["arcade", "arcade"], ["bonus", "arcade"]]:

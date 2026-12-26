@@ -11,7 +11,7 @@ class_name ClanSuperPowerSystem
 ##   win   : animação de vitória (pose + efeito)
 ##
 ## Modificadores dos golpes normais (todos opcionais):
-##   dmg (×), spd (× tempo de preparação), reach (+m), hits (nº de acertos), launch (joga para o alto),
+##   spd (× tempo de preparação), reach (+m), hits (nº de acertos), launch (joga para o alto),
 ##   kd (derruba), low (baixo), over (aéreo/por cima), armor (não é interrompido), lunge (+avanço m),
 ##   stun (tonto s), drain (rouba energia), pull (puxa), hypno, push (× empurrão), fx (efeito do impacto)
 ##
@@ -83,13 +83,10 @@ static func mod_normal(id: String, nm: String, a: Dictionary, transformed: bool)
 	if i < 0:
 		if k.has("extra") and k.extra.has(nm):
 			a["move_name"] = String(k.extra[nm])
-		if transformed:
-			a.dmg = float(a.dmg) * float(k.tr.get("dmg", 1.0))
 		return a
 	var lista: Array = k.tr_n if transformed and k.has("tr_n") else k.n
 	var m: Dictionary = lista[i][1]
 	a["move_name"] = String(lista[i][0])
-	a.dmg = float(a.dmg) * float(m.get("dmg", 1.0))
 	a.startup = float(a.startup) * float(m.get("spd", 1.0))
 	a.reach = float(a.get("reach", 1.3)) + float(m.get("reach", 0.0))
 	if m.has("push"): a.push = float(a.get("push", 1.5)) * float(m.push)
@@ -108,7 +105,6 @@ static func mod_normal(id: String, nm: String, a: Dictionary, transformed: bool)
 		a.active = maxf(float(a.active), 0.07 * hits)
 	a["fx"] = String(m.get("fx", "spark"))
 	if transformed:
-		a.dmg = float(a.dmg) * float(k.tr.get("dmg", 1.0))
 		a.startup = float(a.startup) * 0.92
 	return a
 
@@ -133,7 +129,6 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 			a.active = maxf(float(a.active), 0.09 * int(sig.hits))
 		if sig.get("pull", false): a["pull"] = true
 		if transformed:
-			a.dmg = float(a.dmg) * 1.35
 			a["hits"] = int(a.get("hits", 1)) + 1
 			a.active = maxf(float(a.active), 0.09 * int(a.hits))
 			a["big"] = true
@@ -144,7 +139,6 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 		if st.has("fx"): a["fx"] = String(st.fx)
 		_extras(st, a)
 	if transformed:
-		a.dmg = float(a.dmg) * float(k.tr.get("dmg", 1.0))
 		if kind == "projectile":
 			a["psize"] = float(a.get("psize", 1.0)) * 1.4
 			a["pspeed"] = float(a.get("pspeed", 8.0)) * 1.2
@@ -152,15 +146,13 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 
 
 ## Poderes com captura, mixagem ou projétil próprio (pizza, vinil, garrafas...)
-const EXTRAS := ["pshape", "pmotion", "pcolor", "psize", "pspeed", "cap", "cap_t", "cap_dmg", "mix", "hypno", "knockdown", "launch", "low", "reach", "speed", "hits", "startup", "active", "recovery", "toca", "frase", "kb", "ruge"]
+const EXTRAS := ["pshape", "pmotion", "pcolor", "psize", "pspeed", "cap", "cap_t", "mix", "hypno", "knockdown", "launch", "low", "reach", "speed", "hits", "startup", "active", "recovery", "toca", "frase", "kb", "ruge"]
 
 
 static func _extras(src: Dictionary, a: Dictionary) -> void:
 	for key in EXTRAS:
 		if src.has(key):
 			a[key] = src[key]
-	if src.has("dmg_mul"):
-		a.dmg = float(a.dmg) * float(src.dmg_mul)
 	if a.has("cap") and not src.has("knockdown"):
 		a.erase("knockdown")
 

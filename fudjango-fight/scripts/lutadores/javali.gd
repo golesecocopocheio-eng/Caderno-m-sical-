@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Avanços brutais e muita resistência.",
 	"color": Color(0.55, 0.3, 0.2),
 	"speed": 2.7,
-	"power": 0.949,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Bufada Selvagem",
 		"spin": "Presas Giratórias",
@@ -37,7 +37,7 @@ const POSTURA := {"alcance": 1.020, "stance": 0.09, "lean": 12.0, "guard": 0.5, 
 const KIT := {
 	"n": [
 		["Fuçada", {"push": 1.4, "fx": "rock"}],
-		["Presa Afiada", {"kd": true, "dmg": 1.1, "fx": "slash"}],
+		["Presa Afiada", {"kd": true, "fx": "slash"}],
 		["Coice Selvagem", {"armor": true, "fx": "rock"}],
 		["Investida Curta", {"lunge": 0.4, "armor": true, "kd": true, "fx": "rock"}],
 	],
@@ -49,7 +49,6 @@ const KIT := {
 		"col": Color(0.9, 0.3, 0.15),
 		"scale": 1.14,
 		"spd": 1.1,
-		"dmg": 1.3,
 		"armor": true,
 		"pose": "heavy",
 		"sp": "Estouro Selvagem",

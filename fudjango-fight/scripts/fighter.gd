@@ -35,15 +35,24 @@ class FInput:
 		jump = false; punch = false; kick = false; punch_h = false; kick_h = false; special = false; super_ = false; block_pressed = false
 		transform = false
 
+# ---- MESMA FORÇA PARA TODOS (pedido do Sanka, 26/12/2026): o dano sai só destas tabelas, nunca da ficha.
+## poder = 90 no total, super = 330 no total, turbo = +20%. Golpe de vários acertos, vários tiros ou
+## captura divide o total (_dano_igual): ninguém bate mais forte por ter mais acertos.
+const DANO_PODER := 90.0
+const DANO_SUPER := 330.0
+const TURBO_DANO := 1.2
+const CAP_PARTE := 0.6        # poder que prende: 40% na pancada, 60% ao soltar
+const ALMA_PARTE := 40.0 / 330.0   # Desenha a Alma (Mathias): a alma leva a parte dela de dentro do total
+
 # ---- golpes normais (tempo em segundos)
 const ATK := {
-	"hp": {"startup": 0.16, "active": 0.09, "recovery": 0.3, "dmg": 82.0, "reach": 1.45, "hy": 1.35, "hitstun": 0.48, "blockstun": 0.26, "push": 3.2, "sound": "kick", "limb": "hand_n", "knockdown": false},
+	"hp": {"startup": 0.16, "active": 0.09, "recovery": 0.3, "dmg": 85.0, "reach": 1.45, "hy": 1.35, "hitstun": 0.48, "blockstun": 0.26, "push": 3.2, "sound": "kick", "limb": "hand_n", "knockdown": false},
 	"lk": {"startup": 0.1, "active": 0.1, "recovery": 0.26, "dmg": 50.0, "reach": 1.55, "hy": 0.3, "hitstun": 0.38, "blockstun": 0.2, "push": 1.8, "sound": "kick", "limb": "foot_n", "low": true},
 	"cp": {"startup": 0.07, "active": 0.08, "recovery": 0.15, "dmg": 32.0, "reach": 1.2, "hy": 0.8, "hitstun": 0.3, "blockstun": 0.16, "push": 1.4, "sound": "punch", "limb": "hand_n", "chain_k": "lk"},
-	"p1": {"startup": 0.07, "active": 0.08, "recovery": 0.14, "dmg": 38.0, "reach": 1.3, "hy": 1.3, "hitstun": 0.32, "blockstun": 0.18, "push": 1.6, "sound": "punch", "chain_p": "p2", "chain_k": "k1", "limb": "hand_n"},
+	"p1": {"startup": 0.07, "active": 0.08, "recovery": 0.14, "dmg": 40.0, "reach": 1.3, "hy": 1.3, "hitstun": 0.32, "blockstun": 0.18, "push": 1.6, "sound": "punch", "chain_p": "p2", "chain_k": "k1", "limb": "hand_n"},
 	"p2": {"startup": 0.08, "active": 0.08, "recovery": 0.18, "dmg": 45.0, "reach": 1.35, "hy": 1.3, "hitstun": 0.34, "blockstun": 0.2, "push": 1.8, "sound": "punch", "chain_k": "k2", "limb": "hand_f"},
-	"k1": {"startup": 0.11, "active": 0.1, "recovery": 0.24, "dmg": 58.0, "reach": 1.6, "hy": 0.9, "hitstun": 0.36, "blockstun": 0.22, "push": 2.2, "sound": "kick", "chain_k": "k2", "limb": "foot_n"},
-	"k2": {"startup": 0.13, "active": 0.12, "recovery": 0.34, "dmg": 78.0, "reach": 1.65, "hy": 1.2, "hitstun": 0.5, "blockstun": 0.26, "push": 3.0, "sound": "kick", "knockdown": true, "limb": "foot_n"},
+	"k1": {"startup": 0.11, "active": 0.1, "recovery": 0.24, "dmg": 60.0, "reach": 1.6, "hy": 0.9, "hitstun": 0.36, "blockstun": 0.22, "push": 2.2, "sound": "kick", "chain_k": "k2", "limb": "foot_n"},
+	"k2": {"startup": 0.13, "active": 0.12, "recovery": 0.34, "dmg": 80.0, "reach": 1.65, "hy": 1.2, "hitstun": 0.5, "blockstun": 0.26, "push": 3.0, "sound": "kick", "knockdown": true, "limb": "foot_n"},
 	"el": {"startup": 0.09, "active": 0.08, "recovery": 0.22, "dmg": 55.0, "reach": 1.05, "hy": 1.3, "hitstun": 0.4, "blockstun": 0.2, "push": 2.2, "sound": "punch", "limb": "hand_n"},
 	"kn": {"startup": 0.1, "active": 0.1, "recovery": 0.26, "dmg": 62.0, "reach": 1.0, "hy": 0.95, "hitstun": 0.45, "blockstun": 0.22, "push": 2.6, "sound": "kick", "limb": "knee_n"},
 	"jp": {"startup": 0.06, "active": 0.2, "recovery": 0.1, "dmg": 45.0, "reach": 1.2, "hy": 1.0, "hitstun": 0.34, "blockstun": 0.18, "push": 1.5, "sound": "punch", "limb": "hand_n", "overhead": true},
@@ -147,7 +156,9 @@ var prev_dir := 0
 var kit := {}
 var transformed := false
 var tr_t := 0.0          # tempo restante da transformação
-var vidas := 0           # chefe com vidas extras (Gato Negro: 7); 0 = normal
+var vidas := 0           # recargas de 1/3 da barra que ainda restam (chefão Fudjango: 7); 0 = normal
+var escala_uid := -1     # último golpe que acertou e o desconto de combo dele
+var escala_val := 1.0
 var forma_fixa := false  # transformação que não acaba (chefe)
 var base_speed := 1.0
 var def_t := 0.0         # tempo restante da defesa especial
@@ -253,6 +264,8 @@ func step(dt: float) -> void:
 	_track_dir()
 	feed_input()
 	_power_timers(dt)
+	if vidas > 0 and not super_victim and state != "captured":
+		_vida_extra()   # dano aguentado ou de raspão também pode levar aos 10%
 	buffer_t -= dt
 	if buffer_t <= 0:
 		buffer = ""
@@ -627,7 +640,8 @@ func _start_attack(nm: String, air := false) -> void:
 				cur_atk["limb"] = ATK[pz].get("limb", cur_atk.get("limb", ""))
 				cur_atk["sound"] = ATK[pz].get("sound", cur_atk.get("sound", ""))
 				cur_atk["hy"] = ATK[pz].get("hy", cur_atk.get("hy", 1.0))
-	cur_atk.dmg = float(cur_atk.dmg) * _supreme_mul()
+	_ritmo(cur_atk)
+	cur_atk.dmg = float(ATK[nm].dmg) * _turbo_mul() / maxi(int(cur_atk.get("hits", 1)), 1)
 	_tag_attack(nm)
 	# no meio do combo exclusivo o golpe não derruba (senão o combo quebra); só o finalizador derruba
 	var cl := ClanSuperPowerSystem.combo_len(char_id)
@@ -871,9 +885,11 @@ func _try_hit(a: Dictionary) -> String:
 		if not _in_reach(a):
 			return "miss"
 		point = Vector3(pos.x + facing * minf(float(a.get("reach", 1.3)), absf(opponent.pos.x - pos.x)), pos.y + float(a.get("hy", 1.0)), 0.3)
-	# sequência de socos (Mama Cadela): só o último soco derruba, senão os outros se perdem
-	if String(a.get("anim", "")) == "rajada" and hits_done + 1 < int(a.get("hits", 1)):
-		a = a.duplicate(); a.erase("knockdown")
+	# golpe de vários acertos: só o último derruba, agarra ou prende. Antes o primeiro derrubava e os outros se
+	# perdiam, e o golpe tirava menos vida que o dos outros lutadores
+	if hits_done + 1 < int(a.get("hits", 1)):
+		a = a.duplicate()
+		for fl in ["knockdown", "launch", "throw", "cap", "stagger_t", "hypno"]: a.erase(fl)
 	var res := opponent.receive_hit(self, a)
 	if res != "whiff":
 		hits_done += 1
@@ -895,7 +911,7 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 				return "whiff"
 			"counter":
 				if state == "skill" and not a.get("projectile", false):
-					attacker.hp = maxf(attacker.hp - 60.0 * float(data.get("power", 1.0)), 1.0)
+					attacker.hp = maxf(attacker.hp - 60.0, 1.0)
 					attacker.stagger(0.6)
 					attacker.model.set_flash(1.0, ClanSuperPowerSystem.color(char_id))
 					def_t = 0.0; gain(10)
@@ -951,7 +967,11 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		flash_t = 0.12
 		gain(3); attacker.gain(4)
 		return "hit"
+	# em combo cada golpe seguinte tira menos; os acertos do mesmo golpe contam como um só
 	var scale := pow(0.88, maxi(combo_taken - 1, 0))
+	if combo_taken > 0 and int(a.get("uid", -1)) >= 0 and int(a.uid) == escala_uid:
+		scale = escala_val
+	escala_uid = int(a.get("uid", -1)); escala_val = scale
 	var dmg := float(a.dmg) * scale * float(attacker.data.get("power", 1.0))
 	# CONTRA-GOLPE: acertou enquanto este lutador ainda preparava o golpe dele (o super não conta)
 	var contra := state in ["attack", "special"] and not cur_atk.is_empty() and cur_name != "super" \
@@ -960,8 +980,6 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	var punido := not contra and state == "attack" and not cur_atk.is_empty() and _phase() >= 2.0
 	if contra: dmg *= CONTRA_DMG
 	elif punido: dmg *= PUNI_DMG
-	if vidas > 1:
-		dmg *= 2.5   # cada vida do chefe dura menos que uma barra inteira
 	if training_dummy:
 		dmg = minf(dmg, hp - 1.0)
 	# espinhos: quem bate de perto também se machuca
@@ -1000,7 +1018,7 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	if a.has("mix") and hp > 0:
 		mix_t = float(a.mix)
 		emit_signal("power_event", self, "mix", "")
-	if hp <= 0 and _vida_extra():
+	if _vida_extra():
 		set_state("knockdown"); vel = Vector2(dirx * 6.5, 7.0)
 	elif hp <= 0:
 		hp = 0; ko = true
@@ -1096,7 +1114,7 @@ func _cap_release() -> void:
 		if dirx == 0.0: dirx = -float(facing)
 	hp -= cap_dmg
 	emit_signal("power_event", self, "cap_end", k)
-	if hp <= 0 and _vida_extra():
+	if _vida_extra():
 		set_state("knockdown"); vel = Vector2(dirx * 5.0, 7.0)
 	elif hp <= 0:
 		hp = 0; ko = true
@@ -1122,7 +1140,6 @@ func _start_special(kind: String) -> void:
 	cur_name = kind
 	cur_atk = CombatData.mod_special(cd, kind, SPC[kind]) if not cd.is_empty() else SPC[kind].duplicate()
 	cur_atk = ClanSuperPowerSystem.mod_special(char_id, kind, cur_atk, transformed)
-	cur_atk.dmg = float(cur_atk.dmg) * _supreme_mul()
 	cur_atk["kind"] = kind
 	_tag_attack(kind)
 	cur_atk["name"] = ClanSuperPowerSystem.special_name(char_id, kind, transformed)
@@ -1133,10 +1150,10 @@ func _start_special(kind: String) -> void:
 	multi_t = -9.0
 	spin_angle = 0
 	_apply_mech(cur_atk)
+	if kind != "super": _ritmo(cur_atk)
+	_dano_igual(cur_atk, kind)
 	if kind == "super":
 		set_state("super"); super_step = 0; invuln = 0.6
-		if transformed:
-			cur_atk.dmg = float(cur_atk.dmg) * float(kit.tr.get("dmg", 1.0))
 		model.show_fx("aura", true)
 		emit_signal("power_event", self, "ult_start", ClanSuperPowerSystem.special_name(char_id, "super"))
 	else:
@@ -1239,7 +1256,7 @@ func _special_update(dt: float) -> void:
 				if t >= act_s and hits_done == 0:
 					hits_done = 1
 					var pt := a.duplicate(); pt["projectile"] = true; pt["trap"] = true
-					pt["stagger_t"] = 0.9; pt.dmg = float(a.dmg) * 0.6
+					pt["stagger_t"] = 0.9
 					emit_signal("spawn_projectile", self, pt)
 			else:
 				model.show_fx("bolt", t >= act_s - 0.04 and t <= act_e + 0.08)
@@ -1293,7 +1310,8 @@ func _super_update(dt: float) -> void:
 	var n := super_step - 1
 	if n < times.size() and t >= times[n]:
 		var final := n == times.size() - 1
-		var dmg := float(a.dmg) / times.size() * (2.5 if opponent.vidas > 1 else 1.0)
+		var alma := String(kit.get("ult", {}).get("finish", "")) == "alma"
+		var dmg := float(a.dmg) * ((1.0 - ALMA_PARTE) if alma else 1.0) / times.size()
 		if opponent.training_dummy:
 			dmg = minf(dmg, opponent.hp - 1.0)
 		opponent.hp -= dmg
@@ -1305,12 +1323,12 @@ func _super_update(dt: float) -> void:
 		if final:
 			opponent.super_victim = false
 			var dirx := float(facing)
-			if opponent.hp <= 0 and not opponent._vida_extra():
+			if not opponent._vida_extra() and opponent.hp <= 0:
 				opponent.hp = 0; opponent.ko = true
 			opponent.set_state("knockdown"); opponent.vel = Vector2(dirx * 7.0, 10.0)
 			if String(kit.get("ult", {}).get("finish", "")) == "alma" and not opponent.ko:
 				# Desenha a Alma: a alma sai do corpo, é desenhada no ar e volta (rouba energia)
-				opponent._cap_start(self, {"cap": "alma", "cap_t": 2.2, "cap_dmg": 40.0})
+				opponent._cap_start(self, {"cap": "alma", "cap_t": 2.2, "cap_dmg": float(a.dmg) * ALMA_PARTE})
 				var roubo := minf(opponent.energy, 40.0)
 				opponent.energy -= roubo; gain(roubo)
 			match String(kit.get("ult", {}).get("finish", "launch")):
@@ -1337,7 +1355,7 @@ func _apoio_super() -> void:
 	if ap.is_empty():
 		return
 	var cn := Apoio.cena(ap)
-	var dmg := float(cur_atk.dmg) * (2.5 if opponent.vidas > 1 else 1.0)
+	var dmg := float(cur_atk.dmg)
 	if opponent.training_dummy:
 		dmg = minf(dmg, opponent.hp - 1.0)
 	super_step = SUPER_APOIO
@@ -1367,12 +1385,14 @@ func _power_timers(dt: float) -> void:
 			_end_transform()
 
 
-## Chefe com vidas: em vez de cair nocauteado, perde uma vida e volta com a vida cheia.
+## Chefão (pedido do Sanka, 26/12/2026): é uma luta só. Quando a vida chega a 10%, gasta uma das 7 recargas e
+## recupera 1/3 da barra. Sem recarga, morre como qualquer lutador.
+const RECARGA_EM := 0.1
 func _vida_extra() -> bool:
-	if vidas <= 1:
+	if vidas <= 0 or hp > MAX_HP * RECARGA_EM:
 		return false
 	vidas -= 1
-	hp = MAX_HP
+	hp = maxf(hp, 0.0) + MAX_HP / 3.0
 	invuln = 1.2
 	emit_signal("power_event", self, "vida", str(vidas))
 	return true
@@ -1432,11 +1452,35 @@ func _start_supreme() -> void:
 	emit_signal("power_event", self, "tr_in", String(kit.tr2.name))
 
 
-## Multiplicador extra de dano no supremo (por cima do da transformação).
-func _supreme_mul() -> float:
-	if not supreme:
-		return 1.0
-	return float(kit.tr2.get("dmg", 1.0)) / maxf(float(kit.tr.get("dmg", 1.0)), 0.01)
+## Equilíbrio sem mexer na força: "ritmo" da ficha deixa os golpes um pouco mais rápidos (<1) ou lentos (>1).
+func _ritmo(a: Dictionary) -> void:
+	var r := float(data.get("ritmo", 1.0))
+	a.startup = float(a.startup) * r
+	a.recovery = float(a.recovery) * r
+
+
+## Turbo: +20% de dano, igual para todos (o segundo turbo do Fudjango também).
+func _turbo_mul() -> float:
+	return TURBO_DANO if transformed else 1.0
+
+
+## Dano de um poder ou do super, igual para todos: o total da tabela dividido pelos acertos possíveis.
+func _dano_igual(a: Dictionary, kind: String) -> void:
+	if kind == "super":
+		a.dmg = DANO_SUPER * _turbo_mul()
+		return
+	var total := DANO_PODER * _turbo_mul()
+	var n := maxi(int(a.get("hits", 1)), 1)
+	if kind == "projectile" or String(a.get("mech", "")) in ["shot", "capzone", "trap"]:
+		var mov := String(a.get("pmotion", Powers.get_for(char_id).get("motion", "")))
+		n = 3 if mov == "spread" else (2 if a.get("double", false) else 1)
+	if a.has("cap"):
+		# captura: a rede do Lucas ainda tem as mordidas dos peixes, que saem de dentro do total
+		a["cap_dmg"] = total * CAP_PARTE
+		if String(a.cap) == "rede":
+			a.cap_dmg = maxf(float(a.cap_dmg) - MORDIDA_DANO * floorf(float(a.get("cap_t", 0.0)) / MORDIDA_T - 0.001), 0.0)
+		total *= 1.0 - CAP_PARTE
+	a.dmg = total / n
 
 
 func _end_transform() -> void:
@@ -1507,7 +1551,7 @@ func _apply_mech(a: Dictionary) -> void:
 				a["pull"] = true
 			"cross":
 				# garras cruzadas: um corte forte em X que derruba e joga longe
-				a["knockdown"] = true; a.dmg = float(a.dmg) * 1.25; a["hits"] = 1; a["kb"] = 1.6; a.reach = 1.7; a["limb"] = "hand_n"
+				a["knockdown"] = true; a["hits"] = 1; a["kb"] = 1.6; a.reach = 1.7; a["limb"] = "hand_n"
 
 
 # ============================================================ visual

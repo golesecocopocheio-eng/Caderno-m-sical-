@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Muito rápido, pulos e golpes curtos. Ataca com a guitarra e com ondas de som.",
 	"color": Color(0.95, 0.55, 0.15),
 	"speed": 3.8,
-	"power": 1.059,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Cantoria do Curumim",
 		"spin": "Pião da Feira",
@@ -58,7 +58,6 @@ const KIT := {
 		"col": Color(1.0, 0.88, 0.25),
 		"scale": 1.08,
 		"spd": 1.2,
-		"dmg": 1.15,
 		"pose": "wild",
 		"sp": "Solo Hipnótico",
 		"sp_mech": "hypno",

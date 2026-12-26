@@ -90,7 +90,7 @@ func _super_sanka(vs: String) -> void:
 	for fr in 420:
 		await get_tree().process_frame
 		if p1.state == "super" and p1.super_step == Fighter.SUPER_APOIO and esperado == 0.0:
-			esperado = float(p1.cur_atk.dmg) * (2.5 if p2.vidas > 1 else 1.0)
+			esperado = float(p1.cur_atk.dmg)
 		if p2.state == "captured" and p2.cap_kind == "remix":
 			disco = true; t_preso += 1
 			if hp_preso < 0.0: hp_preso = p2.hp
@@ -134,7 +134,7 @@ func _super_barolo(vs: String) -> void:
 	var viu := ""; var esc := 0.0; var bateu := false; var acertos := 0; var hp0 := p2.hp; var dmg := 0.0
 	for fr in 300:
 		await get_tree().process_frame
-		if p1.state == "super" and dmg == 0.0: dmg = float(p1.cur_atk.dmg) * (2.5 if p2.vidas > 1 else 1.0)
+		if p1.state == "super" and dmg == 0.0: dmg = float(p1.cur_atk.dmg)
 		if p2.hp < hp0: acertos += 1; hp0 = p2.hp
 		if fight.juntos.has(p1):
 			viu = fight.juntos[p1].ap.char_id; esc = maxf(esc, fight.juntos[p1].ap.scale.x)

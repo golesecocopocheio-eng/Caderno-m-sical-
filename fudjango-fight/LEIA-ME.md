@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.29 (código 102), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.25-teste (código 99), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.30-teste (código 103), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,16 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.30-teste (2026-12-26) — força igual, chefão com 7 recargas e postura (só na versão de teste)
+Branch `fudjango-teste-5.10.30`, a partir da main 5.10.29 (cópia de antes: commit a2162a4). Falta o "pode" do Sanka para ir à main.
+- Força igual para todos: os socos, chutes, especial, supremo e turbo tiram a mesma vida em todos os lutadores (teste `_forca`, 450 conferências).
+  Turbo = +20% para todos. Golpe de vários acertos: só o último derruba, agarra ou prende.
+- Equilíbrio só por velocidade do golpe (`"ritmo"`) e de andar (`"speed"`): nas lutas automáticas foi de 28%-72% para 34%-61%.
+- Fudjango: uma luta só, sem relógio, 7 recargas de 1/3 da barra (patinhas embaixo da vida).
+- Sanka: o cinto fica no quadril e a calça não deixa sobra embaixo do violão. Todos: nos socos o corpo fica mais de pé.
+- Lutadores, rostos, vozes, golpes, duplas e história iguais aos da 5.10.29.
+- Chave de teste nova: desinstalar o "Fudjango TESTE" antigo antes. O jogo oficial não é afetado.
 
 ## Versão 5.10.29 (2026-12-26) — Mama Cadela (na main, a pedido do Sanka)
 - Lutadora nova, MAMA CADELA, no lugar do Javali (`scripts/lutadores/mamacadela.gd`): boxe brasileiro, agarrão com giro, chute afro,

@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.21 (código 94), pacote Android `com.clandestino.fujangofight`, 29 lutadores.
+Versão oficial: 5.10.23 (código 96), pacote Android `com.clandestino.fujangofight`, 29 lutadores.
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,12 +11,20 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Em teste (branch `fudjango-lucas-canto`, ainda fora da main) — o Lucas Curumim canta
+## Versão 5.10.23 (2026-12-25) — o Lucas Curumim canta
 
-- Gravação real do Lucas cantando (só corte, grave de fundo e volume): `lucas_especial.ogg` em A Maré Tá Cheia e
-  `lucas_vaca.ogg` ("No tempo da vaca preta") na Vaca Preta, pela chave nova `voz` do poder em `scripts/lutadores/lucas.gd`.
-- Os geradores de voz de computador pulam o Lucas. Rosto, arte, golpes e os outros lutadores não mudaram.
-- Teste novo: `tools/testes/_canto_lucas.tscn`. Backup: branch `backup-fudjango-5.10.21`.
+- Gravação real do Lucas cantando (só corte, grave de fundo e volume): a frase inteira em A Maré Tá Cheia
+  (`lucas_especial.ogg`) e "No tempo da vaca preta" na Vaca Preta (`lucas_vaca.ogg`, chave nova `voz` do poder em `scripts/lutadores/lucas.gd`).
+- As falas do Lucas da 5.10.22, rosto, arte, golpes e os outros lutadores não mudaram.
+- Teste novo: `tools/testes/_canto_lucas.tscn`. Backup: branch `backup-fudjango-5.10.22`.
+
+## Versão 5.10.22 (2026-12-25) — voz oficial do Lucas Curumim
+
+- O LUCAS CURUMIM não tinha voz. As 7 falas de luta saem da gravação dele, aprovada pelo Sanka (ruído reduzido e volume igualado,
+  sem mudar tom nem timbre): golpe, provocação, entrada e vitória. Textos na tela iguais ao que ele fala.
+- Ainda sem voz: os poderes (A Maré Tá Cheia, Vaca Preta e O Farol) e o fatality, até o Lucas gravar as frases cantadas.
+- Os geradores de voz (`tools/make_voices*.py`) pulam o Lucas. O Curumim (Cara de Rato), rostos, artes, golpes e os outros lutadores não mudaram.
+- Teste novo: `tools/testes/_voz_lucas.tscn`. Backup: branch `backup-fudjango-5.10.21`.
 
 ## Versão 5.10.21 (2026-12-25) — o Sanka canta
 

@@ -42,7 +42,7 @@ def junta_pernas(im):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
-FORTE = 1.24      # pernas mais fortes (Sanka, 26/12/2026): largura no meio da coxa e na panturrilha
+FORTE = 1.34      # pernas mais fortes (Sanka, 26/12/2026): largura no meio da coxa e na panturrilha
 
 
 def pernas_fortes(im):
@@ -132,6 +132,19 @@ def oculos_fones(im, fones=True):
     return r
 
 
+CORPO = 1.08      # corpo mais cheio do pescoço para baixo (Sanka: "ficou mais magrinha"); rosto e boné iguais
+
+
+def encorpa(im):
+    H, W = im.shape[:2]; NW = int(round(W * CORPO))
+    pre = im.astype(np.float32); pre[..., :3] *= pre[..., 3:] / 255
+    k = np.clip((np.arange(H) / H - .135) / .075, 0, 1); k = 1 + (CORPO - 1) * k * k * (3 - 2 * k)
+    c = .4975; xx = np.arange(NW, dtype=np.float32)
+    mx = (c * W + (xx[None] - c * NW) / k[:, None]).astype(np.float32); my = np.tile(np.arange(H, dtype=np.float32)[:, None], (1, NW))
+    o = cv2.remap(pre, mx, my, cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0)); o[..., :3] /= np.maximum(o[..., 3:], 1) / 255
+    return np.clip(o, 0, 255).astype(np.uint8)
+
+
 def recorta(im):
     ys, xs = np.where(im[..., 3] > 20)
     return im[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
@@ -149,8 +162,9 @@ if __name__ == "__main__":
     alvo = (int(round(W * AL / H)), AL)
     hip = oculos_fones(im)
     im = oculos_fones(im, False)   # óculos escuros sempre (Sanka, 26/12/2026); os fones só na Hipnose
+    s = int(.215 * H); cx = int(.4975 * W); retrato = im[0:s, cx - s // 2:cx - s // 2 + s]
+    im, hip = encorpa(im), encorpa(hip); alvo = (int(round(im.shape[1] * AL / H)), AL)
     cv2.imwrite(os.path.join(ROOT, "assets/sprites/mamacadela.png"), reduz(im, *alvo))
     cv2.imwrite(os.path.join(ROOT, "assets/sprites/mamacadela_2.png"), reduz(hip, *alvo))
-    s = int(.215 * H); cx = int(.4975 * W)
-    cv2.imwrite(os.path.join(ROOT, "assets/img/portrait_mamacadela.png"), reduz(im[0:s, cx - s // 2:cx - s // 2 + s], 256, 256))
+    cv2.imwrite(os.path.join(ROOT, "assets/img/portrait_mamacadela.png"), reduz(retrato, 256, 256))
     print("ok", alvo)

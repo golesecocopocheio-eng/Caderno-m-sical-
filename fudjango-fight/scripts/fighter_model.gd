@@ -892,6 +892,7 @@ func _update_feet(f, st: String, dt: float) -> void:
 	var ground_states := ["idle", "intro", "prejump", "walk", "block", "blockstun", "crouch", "hitstun", "stagger", "attack", "special", "getup", "victory", "defeat", "dodge", "super", "transform", "transform_out", "skill", "charge"]
 	var on_ground: bool = f.on_ground() and st in ground_states
 	var lead := _lead(f)
+	if mset.get("frontal", false): lead *= 0.6   # passo mais curto: o joelho não abre para fora
 	# 5.10.25: levantando, os pés ficam na abertura do desenho (vinham da queda mais fechados e o
 	# joelho dobrava de lado para alcançar)
 	var levanta := natural and LEVANTA_RETO and st == "getup"
@@ -1186,7 +1187,12 @@ func _apply_rig(f = null) -> void:
 		if k == "f" and rp.kick > 0.001:
 			var ka := deg_to_rad(rp.kang)
 			var kt := P + Vector2(sin(ka) * fs, -cos(ka)) * full
-			tl = tl.lerp(kt, clampf(rp.kick, 0, 1))
+			if mset.get("frontal", false):
+				# a perna sobe esticada, em arco (em linha reta o joelho dobrava e a coxa subia demais)
+				var v0 := tl - P; var v1 := kt - P; var kk := clampf(rp.kick, 0, 1)
+				tl = P + Vector2.from_angle(lerp_angle(v0.angle(), v1.angle(), kk)) * lerpf(v0.length(), full * 1.025, kk)
+			else:
+				tl = tl.lerp(kt, clampf(rp.kick, 0, 1))
 		if rp.flat > 0.001:
 			# deitado: pernas juntas e esticadas embaixo do quadril
 			# (continuando a linha do tronco: o corpo inteiro fica reto no chão)
@@ -1574,17 +1580,23 @@ func _hair(g: Dictionary, w: float, sweep: float) -> void:
 
 func _rig_targets(f, st: String, t: float) -> Dictionary:
 	var g := _rig_targets_base(f, st, t)
-	if mset.get("frontal", false) and st in ["attack", "special", "super", "victory"]:
-		# desenhada de frente (Mama Cadela): o corpo fica de pé e quem bate é o braço da frente. Antes o tronco
-		# e o quadril deitavam juntos, e o braço de trás passava por trás do peito e saía pelo meio dele
-		if g.bpunch > g.fpunch:
-			g.fpunch = g.bpunch; g.fpang = 20.0   # o soco "de trás" sai mais alto, com o mesmo braço
-		g.bpunch = 0.0
-		var chute := clampf(g.kick, 0.0, 1.0)
-		var kc := 0.7 if st in ["super", "victory"] else lerpf(0.2, 0.7, chute)
-		g.lean *= kc; g.hip *= kc; g.chest *= kc
-		if st == "attack" and chute < 0.05: g.hx *= 0.4
-		if st == "special" or (st == "attack" and f.cur_name != "lk"): g.hy *= 0.4
+	if mset.get("frontal", false):
+		# desenhada de frente (Mama Condessa). Padrão aprovado pelo Sanka em 26/12/2026: corpo de pé e braços soltos em
+		# todo movimento; só o braço que soca estica para a frente. Nada de cotovelo levantado nem corpo deitado.
+		if g.bpunch > g.fpunch: g.fpunch = g.bpunch
+		g.bpunch = 0.0; g.fpang = 4.0; g.guard = 0.0; g.canta = 0.0
+		g.fhx = 0.0; g.fhy = 0.0; g.bhx = 0.0; g.bhy = 0.0
+		if st not in ["idle", "intro", "walk"]:
+			var apanha := st in ["hitstun", "superhit", "stagger", "blockstun"]
+			var kc := 0.4 if apanha else 0.12
+			g.lean *= kc; g.hip *= kc; g.chest *= kc; g.hx *= 0.4; g.nod *= 0.5; g.tuck *= 0.22
+			if g.kick > 0.05: g.kang = minf(g.kang, 58.0) if st != "attack" or f.cur_name != "lk" else g.kang
+			if st == "crouch" or (st == "attack" and f.cur_name == "lk"): g.hy *= 0.6
+			elif f.on_ground(): g.hy *= 0.3
+			if st in ["block", "blockstun"]: g.lean = -4.0
+			if st == "victory":
+				# comemora no balanço, com os pés no chão
+				g.hip = 5.0 * sin(t * 4.0); g.lean = -4.0 * sin(t * 4.0); g.kick = 0.0; g.fpunch = 0.0; g.tuck = 0.0
 	return g
 
 

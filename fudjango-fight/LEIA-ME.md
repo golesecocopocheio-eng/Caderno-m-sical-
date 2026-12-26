@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.29 (código 102), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.32-teste (código 105), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.33-teste (código 106), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,11 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.33-teste (2026-12-26) — Mama Condessa no padrão aprovado (só na versão de teste)
+- Padrão escolhido pelo Sanka (a primeira fileira da folha de poses): corpo de pé e braços soltos em todo movimento; só o braço
+  que soca estica. Sem cotovelo levantado na vitória, na transformação e na defesa. Chute mais baixo e esticado, passo mais curto.
+- Corpo 8% mais cheio do pescoço para baixo e pernas mais fortes (`CORPO` e `FORTE` em `mamacadela_arte.py`); rosto, boné e óculos iguais.
 
 ## Versão 5.10.32-teste (2026-12-26) — Mama Condessa: nome novo, provocação e movimento sem ficar torto (só na versão de teste)
 - Nome na tela: MAMA CONDESSA (o id continua `mamacadela`, o progresso salvo não muda). Também na história, no mapa e na Hipnose Mama Condessa.

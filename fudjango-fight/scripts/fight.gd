@@ -2928,6 +2928,11 @@ func _taunts(dt: float) -> void:
 		if not taunt_t.has(f):
 			taunt_t[f] = randf_range(5.0, 10.0)
 		taunt_t[f] -= dt
+		# não corta uma fala ou canto que ainda está tocando (A Maré Tá Cheia do Lucas, canto do Sanka...):
+		# a provocação espera a voz calar e mais um respiro, para o canto que vem logo depois da fala entrar
+		if not Sfx.fala_agora(f.char_id).is_empty():
+			taunt_t[f] = maxf(taunt_t[f], 1.5)
+			continue
 		var other: Fighter = p2 if f == p1 else p1
 		var falando: bool = taunt_lbl.has(other) and is_instance_valid(taunt_lbl[other])
 		if taunt_t[f] <= 0.0 and f.state in ["idle", "walk", "crouch"] and not falando:

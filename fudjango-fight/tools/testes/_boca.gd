@@ -23,8 +23,9 @@ func _ready() -> void:
 				atraso = maxf(atraso, absf((Time.get_ticks_usec() - t0) / 1e6 - float(ag[1])))
 				# o som anda em blocos: lê antes e depois de mexer a boca, vale o que tocou nesse meio-tempo
 				var dep: Array = Sfx.fala_agora(id)
-				var i := int(float(ag[1]) * 30.0); var j := int(float(dep[1]) * 30.0) if not dep.is_empty() else s.length()
-				if j < i:   # virada do bloco de som: o tempo pode recuar um instante
+				# fala acabou entre as duas leituras: vale do instante lido até o fim da fala (boca fechada)
+				var i := int(float(ag[1]) * 30.0); var j := int(float(dep[1]) * 30.0) if not dep.is_empty() else maxi(i, s.length())
+				if not dep.is_empty() and j < i:   # virada do bloco de som: o tempo pode recuar um instante
 					recuo = maxf(recuo, float(ag[1]) - float(dep[1])); recuos += 1
 					var tr := i; i = j; j = tr
 				var perto := s.substr(maxi(0, i - 1), j - i + 3) + ("0" if j >= s.length() - 1 or i < 1 else "")

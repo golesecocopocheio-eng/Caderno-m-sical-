@@ -43,6 +43,9 @@ var land_t := 0.0
 var rig_style := ""
 var sec_a := 0.0     # ângulo do rabo/acessórios (mola)
 var sec_w := 0.0
+var cauda_off := 0.0     # deitado: quanto o rabo gira a mais para não entrar no chão (só peça "tail")
+var cauda_lado := 0.0    # para que lado ele girou da última vez (não fica trocando de lado)
+var tem_cauda := false
 var mixa_t := 0.0       # Milly mixando o adversário dentro do vinil (a luta renova a cada quadro)
 var mixa_f := 0.0
 ## parceiro de APOIO fazendo de DJ (Milly miniatura no Super Disco do Sanka). A luta preenche a cada quadro:
@@ -177,6 +180,11 @@ func _load_rig(id: String) -> void:
 	for hq in hull:
 		if int(hq[1]) == 13 and (not rpiv.has("cauda") or rpiv.sec.distance_to(hq[0]) > rpiv.sec.distance_to(rpiv.cauda)):
 			rpiv["cauda"] = hq[0]
+	tem_cauda = false
+	for ly in data.get("layers", []):
+		if typeof(ly) == TYPE_DICTIONARY and String(ly.get("name", "")) == "tail":
+			tem_cauda = true
+	cauda_off = 0.0; cauda_lado = 0.0
 	if data.has("layers"):
 		_build_layers(data["layers"], id)
 	rig_style = CombatData.style_id(char_id)
@@ -861,10 +869,13 @@ func _update_feet(f, st: String, dt: float) -> void:
 	var ground_states := ["idle", "intro", "prejump", "walk", "block", "blockstun", "crouch", "hitstun", "stagger", "attack", "special", "getup", "victory", "defeat", "dodge", "super", "transform", "transform_out", "skill", "charge"]
 	var on_ground: bool = f.on_ground() and st in ground_states
 	var lead := _lead(f)
+	# 5.10.25: levantando, os pés ficam na abertura do desenho (vinham da queda mais fechados e o
+	# joelho dobrava de lado para alcançar)
+	var levanta := natural and LEVANTA_RETO and st == "getup"
 	for k in ["f", "b"]:
 		var ft: Dictionary = feet[k]
 		var rest_w: float = f.pos.x + _rest_x(k) * img2w
-		if not on_ground or is_nan(float(ft.planted)):
+		if not on_ground or levanta or is_nan(float(ft.planted)):
 			ft.planted = rest_w; ft.stepping = false
 			continue
 		if ft.stepping:
@@ -875,7 +886,7 @@ func _update_feet(f, st: String, dt: float) -> void:
 			if ft.t >= 1.0:
 				ft.stepping = false; ft.planted = ft.to
 				_dust_puff(3, 0.2)
-	if not on_ground:
+	if not on_ground or levanta:
 		return
 	var moving := absf(f.vel.x) > 0.3
 	if natural and moving and st == "walk":
@@ -954,6 +965,7 @@ const PERNA_DEITA := 1.02    # caído: perna quase esticada
 const PERNA_HYMIN := 0.06    # o quadril desce no máximo 6% da altura para o pé alcançar
 const PERNA_MOLA := 13.0     # mola do quadril (sem tranco a cada passo)
 const PERNA_RETA := 0.995    # perna até 99,5% do comprimento (joelho até ~11 graus)
+const LEVANTA_RETO := true   # 5.10.25: levantando, pernas quase retas como de pé (false = volta a ajoelhar)
 var hy_pe := 0.0
 var hy_pe_v := 0.0
 var pe_reto := false
@@ -1001,7 +1013,7 @@ func _apply_rig(f = null) -> void:
 	var fs := float(art_face)
 	var hy_ef: float = rp.hy
 	if f != null:
-		var alvo_k := 1.0 if (natural and f.state in ["idle", "intro", "walk"] and f.on_ground() and not mset.has("flutua")) else 0.0
+		var alvo_k := 1.0 if (natural and (f.state in ["idle", "intro", "walk"] or (LEVANTA_RETO and f.state == "getup")) and f.on_ground() and not mset.has("flutua")) else 0.0
 		pe_k = move_toward(pe_k, alvo_k, 0.12)
 		if pe_k > 0.0:
 			hy_ef = lerpf(rp.hy, minf(rp.hy, hy_pe if PERNA_MOLA > 0.0 else _hy_pernas(f)), pe_k)
@@ -1102,7 +1114,14 @@ func _apply_rig(f = null) -> void:
 			var td2 := _tronco_dir()
 			var lado := Vector2(td2.y, -td2.x) * (0.05 if k == "f" else -0.05) * fs * (sprite_h / 1.9)
 			var px: Vector2 = Vector2(float(rpiv.hip.x), P.y) + lado
-			tl = tl.lerp(px - td2 * full * (PERNA_DEITA if natural else 0.97), clampf(rp.flat, 0, 1))
+			var deit := px - td2 * full * (PERNA_DEITA if natural else 0.97)
+			if natural and LEVANTA_RETO and f != null and f.state == "getup":
+				# 5.10.25: levantando, a perna vai do deitado para o pé no chão girando no quadril e com o
+				# mesmo comprimento (a mistura em linha reta encurtava a perna e o joelho dobrava de lado)
+				var va := tl - P; var vb := deit - P; var kf := clampf(rp.flat, 0, 1)
+				tl = P + Vector2.from_angle(lerp_angle(va.angle(), vb.angle(), kf)) * lerpf(va.length(), vb.length(), kf)
+			else:
+				tl = tl.lerp(deit, clampf(rp.flat, 0, 1))
 		var lc := _chain(root, P, K, A, tl, _bend(P, K, A, fs))  # joelho dobra como no desenho (reto: para a frente)
 		# o pé fica reto em relação ao chão quando apoiado (desfaz a rotação do quadril)
 		var shin: Transform2D = lc[1]
@@ -1120,7 +1139,7 @@ func _apply_rig(f = null) -> void:
 		# gira em volta do tornozelo: o pé nunca se separa da canela
 		lc[2] = Transform2D(foot_a, ank_w - Transform2D(foot_a, Vector2.ZERO) * A)
 		legs.append_array(lc)
-	var sec := root * _rot_about(rpiv.sec, -sec_a * fs) if rpiv.has("sec") else root
+	var sec := root * _rot_about(rpiv.sec, -(sec_a + cauda_off) * fs) if rpiv.has("sec") else root
 	var bones := [root, torso, head, arms[0], arms[1], arms[2], arms[3], legs[0], legs[1], legs[3], legs[4], legs[2], legs[5], sec]
 	last_bones = bones
 	# pontos do corpo desenhado (caixas de dano e ponto de impacto dos golpes)
@@ -1296,9 +1315,66 @@ func _update_secondary(f, st: String, t: float, dt: float) -> void:
 	if arma != 0.0 or absf(sec_a) > 0.75:
 		# chicotada: a cauda vai direto para o golpe e volta, sem o limite do balanço
 		sec_a = lerpf(sec_a, arma, clampf(1.0 - exp(-34.0 * dt), 0, 1)); sec_w = 0.0
-		return
-	sec_w += (k * (target - sec_a) - c * sec_w) * dt
-	sec_a = clampf(sec_a + sec_w * dt, -0.7, 0.7)
+	else:
+		sec_w += (k * (target - sec_a) - c * sec_w) * dt
+		sec_a = clampf(sec_a + sec_w * dt, -0.7, 0.7)
+	_cauda_no_chao(f, st, dt)
+
+
+## Deitado, o rabo (peça "tail") não entra no chão: o chão escondia quase todo o rabo e só a ponta
+## enrolada ficava de fora, como um pedacinho solto no chão (Puma caída). Gira o rabo o mínimo
+## para ele ficar deitado em cima do chão.
+const CAUDA_EST := ["knockdown", "getup", "defeat"]
+func _cauda_low(fl: float, a: float) -> float:
+	# ponto mais baixo do rabo (no mundo) com o ângulo a, acima (+) ou abaixo (-) do chão fl
+	var fs := float(art_face)
+	var T: Transform2D = (last_bones[0] as Transform2D) * _rot_about(rpiv.sec, -a * fs)
+	var gt: Transform3D = quad.global_transform
+	var lo := INF
+	for hp in hull:
+		if int(hp[1]) != 13:
+			continue
+		var p2: Vector2 = T * (hp[0] as Vector2)
+		lo = minf(lo, (gt * Vector3(-p2.x if flip_now else p2.x, p2.y, 0.0)).y)
+	return lo - fl
+
+
+func _cauda_no_chao(f, st: String, dt: float, so_sobe := false) -> void:
+	var alvo := 0.0
+	var fl := INF
+	if tem_cauda and f != null and st in CAUDA_EST and quad != null and last_bones.size() > 13 and rpiv.has("sec"):
+		# o chão (no ar também), com 2 cm de sobra: o giro usa o quadro anterior e a queda é rápida
+		fl = f.global_position.y - float(f.pos.y) + 0.02
+		if _cauda_low(fl, sec_a + cauda_off) < 0.0 or absf(cauda_off) > 0.001:
+			# o menor giro (a partir do balanço normal) que deixa o rabo todo em cima do chão; procura
+			# primeiro do lado para onde ele já girou (trocar de lado faria o rabo atravessar o chão)
+			var melhor := INF
+			var lados: Array = [cauda_lado, -cauda_lado] if cauda_lado != 0.0 else [0.0]
+			for lado in lados:
+				for i in range(0, 32):
+					var d := float(i) * 0.1
+					for sg in ([lado] if lado != 0.0 else [1.0, -1.0]):
+						if (i == 0 and sg < 0.0) or melhor != INF:
+							continue
+						if _cauda_low(fl, sec_a + d * sg) >= 0.0:
+							melhor = d * sg
+					if melhor != INF:
+						break
+				if melhor != INF:
+					break
+			if melhor != INF:
+				alvo = melhor
+				if absf(melhor) > 0.05:
+					cauda_lado = signf(melhor)
+	else:
+		cauda_lado = 0.0
+	if alvo != 0.0 and signf(alvo) == signf(cauda_off + alvo * 0.001) and absf(alvo) > absf(cauda_off):
+		cauda_off = alvo   # entrando no chão: sai na hora (a queda é rápida; devagar a ponta ficava solta)
+	elif not so_sobe:
+		# voltando: devagar, e só por onde o rabo não entra no chão
+		var nv := lerpf(cauda_off, alvo, clampf(1.0 - exp(-25.0 * dt), 0, 1))
+		if fl == INF or _cauda_low(fl, sec_a + nv) >= 0.0 or _cauda_low(fl, sec_a + cauda_off) < 0.0:
+			cauda_off = nv
 
 
 func _strike(ph: float) -> float:
@@ -1472,6 +1548,11 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			if mv < 0.0 and not f.running:
 				# recuando: guarda alta, braços quietos, passo mais curto e corpo um pouco para trás
 				g.guard = maxf(g.guard, 0.85); g.fhx *= 0.4; g.bhx *= 0.4; g.hip *= 0.5; g.lean = -2.0 * spdk
+				if natural and not mset.has("guarda"):
+					# 5.10.25: no pôster de frente a guarda puxava a mão para o ombro e o cotovelo
+					# dobrava para o lado (parecia quebrado). Recuando, o braço fica como no desenho
+					# (ou no descanso), quieto. Quem tem guarda própria (POSTURA "guarda") continua com ela.
+					g.guard = 0.0
 			if f.running and mset.get("proud_run", false):
 				# corrida exageradamente confiante: peito estufado, inclinado para trás, braços balançando largo
 				g.lean = -7.0 * spdk; g.chest = 6.0 * spdk; g.nod = -8.0 * spdk
@@ -1733,6 +1814,15 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			else:
 				var a3 := (u - 0.75) / 0.25
 				g.hy = lerpf(-0.1, -0.02, a3) * hs; g.lean = lerpf(12.0, 3.0, a3); g.guard = lerpf(0.5, 1.0, a3)
+			if natural and LEVANTA_RETO:
+				# 5.10.25: levantar sem ajoelhar. O pôster é de frente e o joelho só dobra de lado
+				# (parecia quebrado). O corpo sobe girando em volta dos pés (giro do desenho, igual a
+				# antes) com o tronco à frente e a mão empurrando o chão; a altura do quadril vem das
+				# pernas quase retas (LEVANTA_RETO em _apply_rig) e o "agachado" fica no achatamento do
+				# desenho (sy). Os braços voltam para o desenho, sem guarda que entorta o cotovelo.
+				g.hy = 0.0
+				if not mset.has("guarda"):
+					g.guard = 0.0
 		"dodge":
 			g.lean = -15.0; g.hy = -0.1 * hs; g.guard = 0.7; g.hip = -10.0
 		"transform":
@@ -2275,7 +2365,7 @@ func sprite_update(f, dt: float) -> void:
 		land_t = maxf(land_t - dt, 0.0)
 		mixa_t = maxf(mixa_t - dt, 0.0); mixa_f += dt
 		_update_secondary(f, st, t, dt)
-		pe_reto = st in ["idle", "intro", "walk"]
+		pe_reto = st in ["idle", "intro", "walk"] or (LEVANTA_RETO and st == "getup")
 		_update_feet(f, st, dt)
 		if natural and PERNA_MOLA > 0.0:
 			# altura do quadril pelas pernas, com mola (sem tranco a cada passo)
@@ -2313,6 +2403,16 @@ func sprite_update(f, dt: float) -> void:
 		if below > 0.0:
 			var ps: float = maxf(body.get_parent().global_transform.basis.y.length(), 0.01)
 			body.position.y += below / ps
+	if tem_cauda and rigged and st in CAUDA_EST:
+		# o rabo confere de novo com o corpo já no lugar deste quadro (na hora em que bate no chão o
+		# giro pula 20 graus de um quadro para o outro e a ponta do rabo ficava de fora, solta)
+		var antes_c := cauda_off
+		_cauda_no_chao(f, st, dt, true)
+		if cauda_off != antes_c and last_bones.size() > 13:
+			last_bones[13] = (last_bones[0] as Transform2D) * _rot_about(rpiv.sec, -(sec_a + cauda_off) * float(art_face))
+			if rpiv.has("cauda"):
+				pts["cauda"] = (last_bones[13] as Transform2D) * (rpiv.cauda as Vector2)
+			_sp("bone_q", _dual_quats(last_bones))
 	var al: float = spv.alpha
 	if f.def_t > 0.0 and f.def_type == "phase":
 		al *= 0.45   # intocável: fica meio transparente

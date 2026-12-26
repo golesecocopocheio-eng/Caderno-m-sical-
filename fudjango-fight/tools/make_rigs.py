@@ -259,7 +259,10 @@ OVERRIDE = {
                      "fua": [(73, 15), (80, 14), (88, 18), (95, 23), (99, 28), (97, 32), (90, 31), (82, 30), (76, 32), (73, 26)],
                      # antebraço tatuado + mão + garrafa
                      "ffa": [(80, 20), (86, 19), (92, 22), (97, 28), (100, 31), (100, 37), (96, 40), (88, 42), (80, 42), (76, 40), (76, 30)]},
-              "ombro_cap": 0.05},
+              "ombro_cap": 0.05,
+              # virilha: o corpo guarda o desenho do short entre as pernas, até o gancho (andando e
+              # chutando não abre fresta escura até a cintura)
+              "preencher": [{"poly": [(30, 46), (70, 46), (68, 56), (55, 60), (47, 61), (40, 59), (32, 55)], "desenho": True}]},
     # Milly DJ Milagros: arte pintada nova (24/12/2026, do Sanka): braços soltos ao lado do corpo
     "milly": {"neck": 0.16, "shoulder": 0.21, "hip": 0.50,
               "joints": {"fsh": (0.80, 0.22), "fel": (0.89, 0.40), "fhand": (0.93, 0.56),
@@ -273,7 +276,14 @@ OVERRIDE = {
                   "bfa": [(7, 40), (16, 39), (16, 45), (14, 50), (15, 56), (13, 62), (6, 62), (0, 58), (1, 48), (4, 44)]},
               "ombro_cap": 0.05, "sem_sec": True,
               # braços levam só a pele (a alça do top e a beira da saia ficam no corpo)
-              "arm_skin": ["fua", "ffa", "bua", "bfa"]},
+              "arm_skin": ["fua", "ffa", "bua", "bfa"],
+              # saia inteira com o quadril e as coxas começando na barra da saia: a saia não gira com a
+              # coxa (a ponta preta saía embaixo da barra) e não fica pedaço de coxa solto na beira da saia
+              "attach_poly": {"bth": {"poly": [(16.5, 55), (50, 55), (50, 70), (15, 70), (15, 59.5)]},
+                              "fth": {"poly": [(50, 55), (84, 55), (84, 70), (50, 70)]},
+                              "hips": {"poly": [(17, 44), (80, 44), (81.5, 52), (83.5, 60), (84, 61.8), (70, 61.2), (58, 61.1), (52, 60.8), (50, 60.6), (45, 60.9),
+                                                (40, 59.9), (30, 58.3), (20, 58.1), (15.1, 59.6), (15.1, 57.4), (16.2, 56.5), (16.5, 52)], "so_roupa": True}},
+              "legtop_sem_pele": True},
 }
 
 
@@ -403,6 +413,9 @@ ETAPA4 = {
         "fundo": [{"poly": [(13, 21), (22, 19.6), (80, 18.6), (87, 21), (85, 28), (79, 33), (77, 43), (21, 43), (20.5, 39), (16, 32)], "de": (42, 24, 67, 34)},
                   {"linha": [(24, 38.6), (40, 40.4), (58, 39.6), (76, 41)], "cor": (12, 9, 10), "larg": 0.5},
                   {"linha": [(74, 21), (72, 28), (74, 36)], "cor": (10, 8, 9), "larg": 0.5}],
+        # virilha: o corpo guarda o desenho do short no alto das coxas (andando e chutando não abre
+        # fresta escura entre as pernas do short); só a roupa escura, a pele fica na perna
+        "preencher": [{"poly": [(28, 47), (74, 47), (70, 57), (60, 63), (50, 66), (40, 63), (30, 57)], "desenho": True, "escuro": 90}],
         # coqueteleira inteira por baixo dos dedos da mão da frente
         "fundo_bfa": [{"poly": [(16, 30.6), (31, 30.2), (41, 39.9), (28.5, 41.8), (24, 39)], "passo": (2.75, 2.7), "vezes": 5, "ate": 31.0}]},
     "barolo": {
@@ -958,6 +971,10 @@ def rig(id_, face):
             hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
             pm &= ((hsv_[..., 0] <= 6) | (hsv_[..., 0] >= 168)) & (hsv_[..., 1] > 110)
             pm = ndimage.binary_fill_holes(ndimage.binary_closing(pm, iterations=2)) & a
+        if spec.get("so_roupa"):
+            # só a roupa (escura ou zíper claro): a pele clara e alaranjada continua onde está
+            hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
+            pm &= ~((hsv_[..., 0] >= 3) & (hsv_[..., 0] <= 28) & (hsv_[..., 1] > 90) & (hsv_[..., 2] > 80))
         cor = None
         if spec.get("menos_so_pele"):
             # dentro das mãos, só o que não tem cor de instrumento sai com a mão (vermelho,
@@ -1065,6 +1082,12 @@ def rig(id_, face):
     # o corpo também tem preenchimento por baixo do alto das coxas (não abre buraco na virilha)
     yy_, xx_ = np.mgrid[0:H, 0:W]
     legtop = (own["fleg"] | own["bleg"]) & (yy_ < hip_y + h * 0.08) & ~rabo
+    if o.get("legtop_sem_pele"):
+        # saia curta: a pele do alto da coxa fica só na perna (o corpo não guarda uma cópia
+        # dela, que ficava como um pedaço de coxa solto embaixo da saia quando a perna se mexe)
+        hsv_l = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
+        pele_l = (hsv_l[..., 0] >= 3) & (hsv_l[..., 0] <= 28) & (hsv_l[..., 1] > 50) & (hsv_l[..., 2] > 35)
+        legtop &= ~ndimage.binary_dilation(ndimage.binary_closing(pele_l, iterations=2), iterations=1)
     core = (core | legtop) & ~rabo   # o corpo nunca pinta uma cópia do rabo
     own = ilhas_soltas(own, a, h, fixo)
     rw = max(8, int(round(WRES * W / H)))
@@ -1365,8 +1388,12 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
                 pq = poly_mask(qq, W, H) & a & ~mk
                 if o.get("preencher_fora_coxa") and legtop is not None:
                     pq &= ~legtop & ~own["bleg"]   # só o vão (a perna de trás fica atrás do corpo: não pinta por cima dela)
+                if isinstance(q, dict) and "escuro" in q:
+                    # só a roupa escura (short, saia): a pele da coxa continua só na perna
+                    esc_ = cv2.cvtColor(arr[..., :3], cv2.COLOR_RGB2HSV)[..., 2] < q["escuro"]
+                    pq &= ndimage.binary_opening(ndimage.binary_closing(esc_, iterations=2), iterations=1)   # beira lisa, sem fiapo
                 cheio |= pq
-                if isinstance(q, dict) and "cor" in q:
+                if isinstance(q, dict) and ("cor" in q or q.get("desenho")):
                     liso.append((pq, q))
             fill = fill | cheio
             hole = fill.astype(np.uint8) * 255
@@ -1376,6 +1403,11 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             paint = fill & ~legtop if legtop is not None else fill
             layer[..., :3] = np.where(paint[..., None], rgb, arr[..., :3])
             for pq, q in liso:
+                if q.get("desenho"):
+                    # o próprio desenho da roupa, inteiro (parado fica igual; andando e chutando a
+                    # roupa do alto da coxa continua no corpo e não abre fresta na virilha)
+                    layer[..., :3] = np.where(pq[..., None], arr[..., :3], layer[..., :3])
+                    continue
                 ys_ = np.where(pq.any(1))[0]
                 if len(ys_):
                     t_ = np.clip((np.arange(H)[:, None] - ys_[0]) / max(ys_[-1] - ys_[0], 1), 0, 1)
@@ -1385,6 +1417,9 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             # o preenchimento some aos poucos na borda (não vira um recorte duro)
             fa = np.where(cheio, 1.0, np.clip((reach - dist) / (reach * 0.35), 0, 1))
             alpha = np.where(mk, arr[..., 3] / 255.0, np.where(fill, fa, 0.0))
+            for pq, q in liso:
+                if q.get("desenho"):
+                    alpha = np.where(pq, arr[..., 3] / 255.0, alpha)
             if capfade is not None:
                 alpha = np.where(mk, alpha * capfade, alpha)
             if o.get("fundo"):

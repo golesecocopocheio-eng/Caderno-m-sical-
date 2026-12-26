@@ -122,7 +122,7 @@ func _ready() -> void:
 		check(tela() == "menu", "voltar do celular: %s -> menu (%s)" % [nome, tela()])
 
 	# luta: pausa e Continuar pelo toque, e voltar do celular
-	Game.match_cfg = {"mode": "quick", "player": "curumim", "opponent": "ze", "arena": "brasil", "difficulty": 0}
+	Game.match_cfg = {"mode": "quick", "player": Elenco.PADRAO, "opponent": "ze", "arena": "brasil", "difficulty": 0}
 	await abrir("fight")
 	var f = main.current
 	var t := 0.0

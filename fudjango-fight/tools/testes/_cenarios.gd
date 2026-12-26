@@ -30,7 +30,7 @@ func _proxima() -> void:
 	if i >= arenas.size():
 		print("CEN_RESULT cenarios=%d ok=%d" % [arenas.size(), ok])
 		get_tree().quit(); return
-	Game.match_cfg = {"mode": "arcade", "player": "curumim", "opponent": "milly", "arena": arenas[i], "difficulty": 1, "autoplay": true, "weather": ""}
+	Game.match_cfg = {"mode": "arcade", "player": Elenco.PADRAO, "opponent": "milly", "arena": arenas[i], "difficulty": 1, "autoplay": true, "weather": ""}
 	main.show_screen("fight"); t = 0.0; shot = 0
 
 func _process(dt: float) -> void:

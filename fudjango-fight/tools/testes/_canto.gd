@@ -11,6 +11,8 @@ func chk(c: bool, txt: String) -> void:
 
 func nova(id: String, modo := "training") -> void:
 	Game.match_cfg = {"mode": modo, "player": id, "opponent": "leo", "arena": "sertao", "difficulty": 1}
+	if modo in ["arcade", "tournament"]:   # como a tela de escolha monta: escada de lutas e fase atual
+		Game.match_cfg["ladder"] = ["leo", "ze"]; Game.match_cfg["arcade_stage"] = 0
 	fight = load("res://scripts/fight.gd").new(); add_child(fight)
 	await get_tree().process_frame
 	fight.ai.mode = "idle"; fight.phase = "fight"; fight.timer = 99999.0

@@ -2,7 +2,7 @@ extends RefCounted
 ## LUCAS CURUMIM — O Menino da Bahia
 ## Arte: o Lucas do pôster novo que o Sanka mandou (25/12/2026): em pé, dreads, barba, regata branca, bermuda
 ## jeans estampada, chinelo, violão preto e microfone. O rosto não foi mexido.
-## Lutador novo e independente: não é o CURUMIM (Cara de Rato), que continua no jogo, nem o Sanka.
+## Lutador novo e independente: não é o CURUMIM (Cara de Rato), que saiu do jogo em 26/12/2026 (Elenco.FORA_DO_JOGO), nem o Sanka.
 ## Etapa 1: corpo, retrato e golpes. As cenas dos outros dois poderes (rugido da vaca preta,
 ## farol com o Sanka) e a voz entram nas próximas etapas; por enquanto os outros poderes usam os efeitos comuns do jogo.
 ## Etapa 2: A Maré Tá Cheia (onda, rede e peixes) pronta. Etapa 3: Vaca Preta (rugido) pronta. Etapa 4: O Farol (com o Sanka) pronto.

@@ -1123,7 +1123,7 @@ def _estacao(parte, coll, kit, rng, cfg):
             lib.cube('lampiao', (side * 14, 22.8, 5.8), (0.4, 0.4, 0.6), (0, 0, 0), lib.mat_emissivo('lamp', (1.0, 0.75, 0.45), 6.0), coll, bevel=0.02)
 
 
-@mundo('telhados_luar', nome='Telhados ao Luar', seed=291, sol=(0.4, -0.6, -0.7), expo=1.0, ceu=0.01, sol_e=0.35, sol_cor=(0.55, 0.65, 1.0), ceu_cor=(0.08, 0.12, 0.25),
+@mundo('telhados_luar', nome='Telhados ao Luar', seed=291, sol=(0.4, -0.6, -0.7), expo=1.0, ceu=0.01, sol_e=0.9, sol_cor=(0.55, 0.65, 1.0), ceu_cor=(0.08, 0.12, 0.25),
        chao=lambda t: lib.mat_terra('laje', (0.12, 0.115, 0.11), (0.07, 0.07, 0.07), wet=0.2, folhas=0.0, pedrinhas=0.3, grama=0.0, tile=t, poca=0.2, rough=0.85))
 def _telhados(parte, coll, kit, rng, cfg):
     jon = lib.mat_emissivo('jon', (1.0, 0.75, 0.45), 2.5)
@@ -1139,7 +1139,12 @@ def _telhados(parte, coll, kit, rng, cfg):
         for i in range(220):
             x = rng.uniform(-260, 260); y = rng.uniform(62, 420)
             h = rng.uniform(8, 30)
-            lib.predio(coll, (x, y, -30), rng.uniform(8, 16), rng.uniform(8, 14), h + 30 - 6, rng.choice(paredes), rng, jon, joff, 0.3)
+            w_ = rng.uniform(8, 16); d_ = rng.uniform(8, 14)
+            lib.predio(coll, (x, y, -30), w_, d_, h + 30 - 6, rng.choice(paredes), rng, jon, joff, 0.3)
+            if rng.random() < 0.45:
+                # telhado de duas águas, de telha
+                lado = d_ / math.sqrt(2.0) * 0.9
+                lib.cube('telhado', (x, y, h - 6 + 0.6), (w_ + 0.6, lado, lado), (math.pi / 4, 0, 0), telha, coll, bevel=0.02)
             if rng.random() < 0.5:
                 lib.cylinder('chamine', (x + rng.uniform(-3, 3), y, h - 6 + 0.6), 0.4, 0.4, 2.0, 8, rng.choice(paredes), coll)
             if rng.random() < 0.15:
@@ -1148,6 +1153,9 @@ def _telhados(parte, coll, kit, rng, cfg):
         lib.cone_mesh('agulha', 5, 20, 16, coll).location = (60, 300, 60)
         lua = lib.ico('lua', (-120, 700, 260), 22, 3, lib.mat_emissivo('lua', (0.85, 0.88, 1.0), 6.0), coll)
         lib.nevoa(coll, (0.3, 0.35, 0.5), 0.004, centro=(0, 400, -20), tam=(1000, 800, 50), altura=40)
+        # brilho alaranjado das ruas subindo entre os prédios
+        brilho = lib.cube('brilho_ruas', (0, 260, -26), (1000, 420, 14), mat=None, coll=coll, bevel=0)
+        brilho.data.materials.append(lib.mat_volume('brilho_m', (1.0, 0.7, 0.4), 0.002, 14.0, -33.0, 0.02, 0.3, emis=((1.0, 0.55, 0.25), 0.05)))
     else:
         for side in (-1, 1):
             x = side * 25

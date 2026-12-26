@@ -44,7 +44,7 @@ M = [
     ('beco_neon', 'Beco da Chuva Neon', 'cidade', 'jamaica', ['chuva', 'noite'], 'water_ripple', '', (0.3, 0.6, -0.74), {'noite': True, 'rim': (1.0, 0.3, 0.7)}),
     ('arena_terra', 'Arena de Terra Batida', 'cidade', 'brasil', ['poeira'], 'poeira', 'passaros', (0.6, 0.5, -0.62), {'plateia': True}),
     ('estacao_trem', 'Estação de Trem Velha', 'cidade', 'italia', ['fumaca'], 'poeira', 'passaros', (0.6, 0.5, -0.62), {}),
-    ('telhados_luar', 'Telhados ao Luar', 'cidade', 'grecia', ['noite'], 'poeira', 'morcegos', (0.4, -0.6, -0.7), {'noite': True, 'rim': (0.6, 0.7, 1.0)}),
+    ('telhados_luar', 'Telhados ao Luar', 'cidade', 'grecia', ['noite'], 'poeira', 'morcegos', (0.4, -0.6, -0.7), {'noite': True, 'rim': (0.6, 0.7, 1.0), 'chao_tint': (0.36, 0.3, 0.24)}),
     ('porto_carga', 'Porto de Carga', 'cidade', 'portugal', ['maresia'], 'water_ripple', 'gaivotas', (0.6, 0.5, -0.62), {}),
     # ---------------- 6 final
     ('vulcao', 'Vulcão Desperto', 'final', 'fight', ['brasas', 'fumaca'], 'brasa', '', (0.55, 0.55, -0.63), {'rim': (1.0, 0.45, 0.15)}),

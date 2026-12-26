@@ -301,6 +301,7 @@ func _start_round() -> void:
 		p2.forma_de_chefe()   # o Gato Negro luta sempre transformado
 	if round_n == 1:
 		p1.energy = 0; p2.energy = 0
+		if not sim_mode and not bonus: _parceiros_carrega()
 	if training:
 		p1.energy = 100
 	if bonus:
@@ -417,6 +418,7 @@ func _tick(dt: float) -> void:
 		_bonus_logic(dt)
 	else:
 		_phase_logic(dt)
+	_baile_tick(dt)
 	_update_camera(dt)
 	_update_hud(dt)
 	if net_host and ultimo_passo:
@@ -683,7 +685,7 @@ func _present_card(f: Fighter, left: bool) -> void:
 	var x1 := 40.0 if left else vp.x - w - 40.0
 	card.position = Vector2(x0, y)
 	# retrato do lutador no cartão e o bordão dele escrito; quem tem arte de apresentação
-	# (assets/img/intro_<id>.png, ex.: o Sanka sentado tocando) mostra ela grande acima do cartão
+	# (assets/img/intro_<id>.png) mostra ela grande acima do cartão
 	var ip := "res://assets/img/intro_%s.png" % f.char_id
 	if ResourceLoader.exists(ip):
 		var it := TextureRect.new(); it.texture = load(ip)
@@ -696,6 +698,10 @@ func _present_card(f: Fighter, left: bool) -> void:
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		tr.size = Vector2(190, 190); tr.position = Vector2(w - 202 if left else 12, 0)
 		card.add_child(tr)
+		var cabe := w - 202.0 - 34.0 - 14.0   # nome comprido encolhe para não ficar embaixo do retrato
+		var larg := nm.get_minimum_size().x
+		if larg > cabe:
+			nm.pivot_offset = Vector2(0, nm.get_minimum_size().y * 0.5); nm.scale = Vector2.ONE * (cabe / larg)
 		nm.position.x = 34 if left else 214; tt.position.x = 38 if left else 218; st.position.x = 38 if left else 218
 	var bordao2 := BORDOES_2.has(f.char_id) and randf() < 0.5
 	var frase := UI.label("\"" + String((BORDOES_2 if bordao2 else BORDOES).get(f.char_id, "")) + "\"", 26, Color(1.0, 0.85, 0.35), true, 6)
@@ -847,7 +853,9 @@ func _finish_round(w: int) -> void:
 	var canto: Dictionary = winner.data.get("canto", {})
 	if not canto.is_empty() and wins[w] >= WINS_NEEDED and randi() % (quotes.size() + 1) == 0:
 		frase = String(canto.frase); vtipo = String(canto.vitoria); frase_canto = frase
-	if not sim_mode:
+	if cantou_fatal and not canto.is_empty():   # já está cantando desde o fatality: segue a mesma música
+		frase = String(canto.frase); vtipo = String(canto.vitoria); frase_canto = frase
+	if not sim_mode and not cantou_fatal:
 		var wid := winner.char_id
 		get_tree().create_timer(0.5).timeout.connect(func(): Sfx.voice(wid, vtipo, 1.0, true))
 	_victory_prop(winner)
@@ -879,6 +887,9 @@ func _do_fatality() -> void:
 	var F := Fatalities.of(winner.char_id)
 	var col := ClanSuperPowerSystem.color(winner.char_id)
 	var fx := String(F.fx)
+	if String(F.kind) == "baile":
+		_baile_comeca(winner, loser, F)
+		return
 	# o vencedor chega perto e prepara o golpe
 	winner.pos.x = loser.pos.x - winner.facing * 1.25
 	winner._start_attack("hp")
@@ -923,6 +934,90 @@ func _do_fatality() -> void:
 		Sfx.play("crowd", 1.0, 1.2))
 	tw.tween_interval(1.6)
 	tw.tween_callback(func(): _finish_round(w))
+
+
+# ---------------------------------------------------------------- fatality com canto (Boas Vibrações, do Sanka)
+var baile := {}            # cena em andamento: quem canta, quem dança, desenho, tempo
+var cantou_fatal := false  # o canto continua na comemoração: a frase de vitória não corta a música
+
+
+func _baile_comeca(winner: Fighter, loser: Fighter, F: Dictionary) -> void:
+	# lugar para os dois: o cantor fica a 1,9 m, dentro do cenário
+	winner.pos.x = loser.pos.x - winner.facing * 1.9
+	if absf(winner.pos.x) > 6.5:
+		winner.pos.x = clampf(winner.pos.x, -6.5, 6.5); loser.pos.x = winner.pos.x + winner.facing * 1.9
+	winner.set_state("idle"); loser.set_state("victory")
+	var sp := Powers.sprite(String(F.img), 1.5)
+	sp.flip_h = winner.facing < 0
+	sp.position = Vector3(winner.pos.x, 0.75, 0.25); add_child(sp)
+	winner.model.visible = false
+	baile = {"w": winner, "l": loser, "F": F, "sp": sp, "t": 0.0, "v": loser.model.mset.get("v", "flex"), "nota": 0.0, "vira": 0}
+	loser.model.mset["v"] = "dance"
+	cantou_fatal = true
+	Sfx.music("")
+	Sfx.voice(winner.char_id, String(F.canto), 1.0, true)
+	_screen_flash(0.4)
+	_power_burst(Vector3(winner.pos.x, 1.0, 0.4), ClanSuperPowerSystem.color(winner.char_id), "ring", 2.2, winner.facing)
+	_announce("", "", UI.ORANGE)
+	touch.visible = false   # os botões não cobrem a cena
+	if touch2: touch2.visible = false
+
+
+## cada quadro: o cantor balança no compasso, o adversário e a plateia dançam, notas saem do violão
+func _baile_tick(dt: float) -> void:
+	if baile.is_empty():
+		return
+	var b := baile
+	var w: Fighter = b.w; var l: Fighter = b.l; var sp: Sprite3D = b.sp
+	b.t += dt
+	var bt := float(b.t) * float(b.F.bpm) / 60.0   # batidas
+	arena.dancar(float(b.F.bpm))
+	if b.has("fim"):
+		return
+	var pulso := absf(sin(bt * PI))
+	sp.scale = Vector3(1.0 + 0.015 * pulso, 1.0 - 0.02 * pulso, 1.0)
+	sp.position.y = 0.75 - 0.015 * pulso
+	sp.rotation.z = sin(bt * PI * 0.5) * 0.035
+	# o adversário não resiste: dança e troca de lado a cada quatro batidas
+	if int(bt / 4.0) != int(b.vira):
+		b.vira = int(bt / 4.0); l.facing *= -1
+	b.nota -= dt
+	if b.nota <= 0.0:
+		b.nota = 60.0 / float(b.F.bpm)
+		_power_burst(Vector3(w.pos.x + w.facing * 0.3, 1.1, 0.4), [Color(0.95, 0.25, 0.2), Color(1.0, 0.85, 0.2), Color(0.3, 0.85, 0.35)][int(bt) % 3], "note", 1.0, w.facing)
+	# qualquer toque depois de 1,5 s adianta o fim
+	var pular := float(b.t) > 1.5 and Input.is_anything_pressed()
+	if float(b.t) >= float(b.F.dur) or pular:
+		b.fim = true
+		_baile_fim()
+
+
+## último acorde: a onda de som manda o adversário para o alto e o cantor volta para a comemoração
+func _baile_fim() -> void:
+	var w: Fighter = baile.w; var l: Fighter = baile.l; var sp: Sprite3D = baile.sp
+	var m: FighterModel = l.model
+	var col := ClanSuperPowerSystem.color(w.char_id)
+	var mid := Vector3(l.pos.x, 1.0, 0.3)
+	Sfx.play("ko", 0.8, 0.7); shake = 0.5; _screen_flash(0.6)
+	for i in 3:
+		_power_burst(mid + Vector3(randf_range(-0.4, 0.4), randf_range(-0.5, 0.6), 0), col, "note", 2.2, w.facing)
+	_power_burst(mid, Color(1, 1, 1), "ring", 2.6, w.facing)
+	var tw := create_tween()
+	tw.tween_property(m, "rotation_degrees:z", -720.0 * w.facing, 1.0)
+	tw.parallel().tween_method(func(v: float): l.pos = Vector2(l.pos.x + w.facing * 0.12, v), 0.0, 9.0, 1.0)
+	tw.tween_callback(func():
+		m.visible = false
+		_announce("FATALITY!", String(baile.F.name).to_upper(), Color(0.95, 0.1, 0.1))
+		Sfx.play("crowd", 1.0, 0.6))
+	tw.tween_interval(1.6)
+	tw.tween_property(sp, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(func():
+		sp.queue_free()
+		m.mset["v"] = baile.v
+		w.model.visible = true
+		var i := 0 if w == p1 else 1
+		baile = {}
+		_finish_round(i))
 
 
 # ================================================================ golpes e efeitos
@@ -1731,6 +1826,12 @@ func _update_camera(dt: float) -> void:
 		target_pos = c + Vector3(sin(ang) * (3.2 + float(cs[2])) * lado, 0.6 + ph * 0.05 + float(cs[1]), cos(ang) * (3.2 + float(cs[2])))
 		target_look = c
 		speed = 4.0
+	elif not baile.is_empty():
+		# plano aberto: o cantor, o adversário dançando e a plateia atrás
+		var xb: float = (baile.w.pos.x * 0.55 + baile.sp.position.x * 0.45 + baile.sp.position.x + baile.w.facing * 1.9) * 0.5
+		target_pos = Vector3(xb + sin(float(baile.t) * 0.5) * 0.35, 1.35, 4.7 - minf(float(baile.t) * 0.08, 0.5))
+		target_look = Vector3(xb, 1.05, 0)
+		speed = 3.5
 	elif phase == "match_end" or (phase == "round_end"):
 		var w: Fighter = p1 if p1.state == "victory" else p2
 		target_pos = Vector3(w.pos.x + w.facing * 0.7, 1.55, 3.6)
@@ -1852,6 +1953,10 @@ func _make_pause() -> Control:
 	var moves := "Combos: A-A-X  |  A-B-Y  |  A-X-X  |  ↓X-A  |  no ar A-X\n"
 	for mv in ClanSuperPowerSystem.move_list(cfg.player):
 		moves += "%s: %s\n" % [mv[0], mv[1]]
+	var pn := []
+	for q in [Apoio.de(cfg.player, "super"), Apoio.de(cfg.player, "super_junto")]:
+		for id in q.get("quens", [q.quem] if q.has("quem") else []): pn.append(String(CharDB.get_char(String(id)).name).capitalize())
+	if pn.size() > 0: moves += "Apoio no supremo: %s\n" % " ou ".join(pn)
 	moves += "Golpes médios: → + A soco médio  |  → + X chute médio\n"
 	moves += "Corrida: frente, frente  |  Recuo rápido: trás, trás\n"
 	moves += "Contra-golpe: acertar quando ele começa um golpe  |  Punição: acertar quando ele erra\n"
@@ -2833,16 +2938,43 @@ var juntos := {}   # dono do super -> {ap, x, face, t, sai}
 const JUNTO_GOLPES := {1: "p1", 3: "hp", 5: "k2"}   # em que pancada do super ele bate (k2 = Garrafada)
 
 
+## parceiro desta luta para o lutador: sorteado uma vez entre os dele (nunca o próprio adversário; "" = não entra)
+var parceiros := {}
+var parceiro_tex := []   # figuras do parceiro já carregadas: a entrada dele não engasga no celular
+func _parceiro(f: Fighter) -> String:
+	if not parceiros.has(f):
+		var cfg := Apoio.de(f.char_id, "super_junto")
+		var lst: Array = Array(cfg.get("quens", [cfg.get("quem", "")])).filter(func(q): return String(q) != "" and f.opponent != null and String(q) != f.opponent.char_id)
+		parceiros[f] = String(lst[randi() % lst.size()]) if lst.size() > 0 else ""
+	return String(parceiros[f])
+
+
+func _parceiros_carrega() -> void:
+	for f in [p1, p2]:
+		var q := _parceiro(f)
+		var arq := "res://assets/rigs/%s.json" % q
+		if q == "" or not FileAccess.file_exists(arq): continue
+		var d = JSON.parse_string(FileAccess.get_file_as_string(arq))
+		if not (d is Dictionary): continue
+		for l in d.get("layers", []):
+			for k in ["tex", "wtex"]:
+				var tp := "res://assets/rigs/" + String(l.get(k, ""))
+				if l.has(k) and ResourceLoader.exists(tp): parceiro_tex.append(load(tp))
+
+
 ## chamado a cada pancada do super (0 a 6): entra na primeira, bate junto e fecha na última
 func _junto_golpe(f: Fighter, n: int, point: Vector3) -> void:
 	var cfg := Apoio.de(f.char_id, "super_junto")
-	if cfg.is_empty() or f.opponent == null or f.opponent.char_id == String(cfg.quem):
+	if cfg.is_empty() or f.opponent == null:
+		return
+	var quem := _parceiro(f)
+	if quem == "":
 		return   # contra o próprio parceiro ele não entra (não repete personagem na tela)
 	if n == 0:
 		_junto_sai(f)
 		var x := clampf(f.opponent.pos.x + f.facing * 0.9, -Fighter.ARENA_HALF + 0.3, Fighter.ARENA_HALF - 0.3)
-		juntos[f] = {"ap": Apoio.criar(String(cfg.quem), 0.01, self), "x": x, "face": -f.facing, "t": 0.0, "sai": -1.0, "escala": float(cfg.escala)}
-		_popup("%s NO APOIO!" % String(CharDB.get_char(String(cfg.quem)).name).to_upper(), Color(1.0, 0.85, 0.35))
+		juntos[f] = {"ap": Apoio.criar(quem, 0.01, self), "x": x, "face": -f.facing, "t": 0.0, "sai": -1.0, "escala": float(cfg.escala)}
+		_popup("%s NO APOIO!" % String(CharDB.get_char(quem).name).to_upper(), Color(1.0, 0.85, 0.35))
 		_power_burst(Vector3(x, 0.5, 0.3), Color(1.0, 0.85, 0.35), "star", 1.2, f.facing)
 		_power_burst(Vector3(x, 0.5, 0.3), Color(1.0, 0.8, 0.25), "ring", 1.3, f.facing)
 	if not juntos.has(f):
@@ -2851,13 +2983,21 @@ func _junto_golpe(f: Fighter, n: int, point: Vector3) -> void:
 	if JUNTO_GOLPES.has(n) and is_instance_valid(j.ap):
 		j.ap._start_attack(String(JUNTO_GOLPES[n]))
 		j.ap.state = "attack"; j.ap.state_t = 0.0
+	var garrafada := quem == "alexandre"
 	if n == 4 and not sim_mode:
-		Sfx.voice(String(cfg.quem), "golpe_3", 1.0, true)   # "Toma, campeão!"
+		if garrafada: Sfx.voice(quem, "golpe_3", 1.0, true)   # "Toma, campeão!"
+		else: Sfx.voice(quem, "golpe", 1.0)
 	if n == 6:
-		# a garrafada fecha junto com a última pancada
-		_power_burst(point, Color(0.75, 0.92, 1.0), "glass", 1.6, -f.facing)
-		_power_burst(point, Color(1.0, 0.82, 0.25), "coin", 1.4, -f.facing)
-		Sfx.play("bottle", 1.0, 1.0)
+		if garrafada:
+			# a garrafada fecha junto com a última pancada
+			_power_burst(point, Color(0.75, 0.92, 1.0), "glass", 1.6, -f.facing)
+			_power_burst(point, Color(1.0, 0.82, 0.25), "coin", 1.4, -f.facing)
+			Sfx.play("bottle", 1.0, 1.0)
+		else:
+			# cada parceiro fecha com o efeito do supremo dele
+			var cp := ClanSuperPowerSystem.color(quem)
+			_power_burst(point, cp, String(ClanSuperPowerSystem.kit(quem).get("ult", {}).get("fx", "star")), 1.6, -f.facing)
+			_power_burst(point, cp.lightened(0.4), "ring", 1.4, -f.facing)
 		j.sai = 0.75
 
 

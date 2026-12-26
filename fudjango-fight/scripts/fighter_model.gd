@@ -2441,7 +2441,7 @@ func sprite_update(f, dt: float) -> void:
 			var fc := float(f.facing)
 			chao_prop.flip_h = (fc * float(art_face)) < 0.0
 			chao_x = global_position.x + chao_dx * fc * float(art_face)
-		chao_prop.global_position = Vector3(chao_x, 0.0, global_position.z - 0.06)
+		chao_prop.global_transform = Transform3D(Basis.IDENTITY, Vector3(chao_x, 0.0, global_position.z - 0.06))   # não inclina com ele
 	rotation_degrees.y = 0.0
 
 

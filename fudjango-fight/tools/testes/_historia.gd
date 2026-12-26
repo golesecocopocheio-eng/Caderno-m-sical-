@@ -129,7 +129,7 @@ func _escolha_arcade() -> void:
 	var s = main.current
 	check(s != null and s.pick, "tela de escolha do arcade abre")
 	if s == null: return
-	check(not s.me_btns.has("fujango") and not s.me_btns.has("curumim") and s.me_btns.size() == 27, "Fudjango e Curumim fora da tela de escolha")
+	check(not s.me_btns.has("fujango") and not s.me_btns.has("curumim") and s.me_btns.size() == 26, "Fudjango e Curumim fora da tela de escolha")
 	s.me = "kelvin"; s._go()
 	await espera(1.2)
 	var c := Game.match_cfg

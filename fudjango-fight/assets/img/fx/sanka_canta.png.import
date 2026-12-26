@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qk0djlh2a663"
-path="res://.godot/imported/intro_sanka.png-d8c848046289009be1dfcbec138caa7a.ctex"
+uid="uid://dvwaijddyfk8b"
+path="res://.godot/imported/sanka_canta.png-8c04832712ce61fb2bfa4a90ed956f55.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/intro_sanka.png"
-dest_files=["res://.godot/imported/intro_sanka.png-d8c848046289009be1dfcbec138caa7a.ctex"]
+source_file="res://assets/img/fx/sanka_canta.png"
+dest_files=["res://.godot/imported/sanka_canta.png-8c04832712ce61fb2bfa4a90ed956f55.ctex"]
 
 [params]
 

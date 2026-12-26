@@ -463,6 +463,7 @@ func _tumbleweed() -> void:
 func _process(delta: float) -> void:
 	t += delta
 	cheer = maxf(0.0, cheer - delta * 0.6)
+	baile_t = maxf(0.0, baile_t - delta)
 	if not bichos.is_empty():
 		_update_bichos(delta)
 	if not figs.is_empty() or not enfeites.is_empty():
@@ -485,6 +486,11 @@ func _process(delta: float) -> void:
 		var a0: Node3D = c.get_node("arm0")
 		var a1: Node3D = c.get_node("arm1")
 		var raise := 160.0 * cheer + 10.0
+		c.rotation.z = 0.0
+		if baile_t > 0.0:
+			var bt := t * baile_bpm / 60.0 + ph * 0.1
+			c.position.y = absf(sin(bt * PI)) * 0.12; c.rotation.z = sin(bt * PI) * 0.16
+			raise = 100.0 + 55.0 * sin(bt * PI)
 		a0.rotation_degrees.z = -raise - sin(t * sp + ph) * 15.0
 		a1.rotation_degrees.z = raise + sin(t * sp + ph) * 15.0
 
@@ -515,6 +521,13 @@ func _rain() -> void:
 		env_ref.ambient_light_energy *= 0.8
 	if sun:
 		sun.light_energy *= 0.6
+
+
+## Baile: a plateia inteira dança no compasso enquanto alguém canta (a luta chama a cada quadro).
+var baile_t := 0.0
+var baile_bpm := 100.0
+func dancar(bpm: float) -> void:
+	baile_t = 0.3; baile_bpm = bpm
 
 
 func excite(v: float) -> void:
@@ -877,8 +890,17 @@ func _update_figurantes(dt: float) -> void:
 					f.acenando -= dt
 					pose = 1 if fmod(t * 3.0 + f.fase, 1.0) < 0.6 else 0
 				y = absf(sin(t * 1.6 + f.fase)) * 0.02   # respirando
+			var dx := 0.0
+			if baile_t > 0.0:
+				# dança: passo para um lado e para o outro, braços alternando na batida
+				var bt := t * baile_bpm / 60.0 + float(int(f.pessoa) % 2)
+				pose = 2 if int(bt) % 2 == 0 else 1
+				dx = sin(bt * PI) * 0.22; y = absf(sin(bt * PI)) * 0.14
+				sp.rotation.z = sin(bt * PI) * 0.1
+			elif sp.rotation.z != 0.0:
+				sp.rotation.z = 0.0
 			sp.frame = base + pose
-			sp.position = Vector3(f.x, y, f.z)
+			sp.position = Vector3(f.x + dx, y, f.z)
 		else:
 			var v: float = f.vel * (2.2 if susto > 0.0 else 1.0)
 			f.x += f.dir * v * dt

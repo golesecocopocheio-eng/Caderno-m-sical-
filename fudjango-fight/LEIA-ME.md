@@ -17,6 +17,12 @@ por isso o APK tem a permissão de rede além da de vibração.
   `backup-fudjango-5.10.25`. Ficam 27 lutadores (26 de escolha livre e o Fudjango chefão).
 - História: a Raposa Astuta (já existente) rouba o sino, é a chefe da Torre da Raposa (saga 1) e a semifinal (saga 3); a
   abertura mostra ela. A fala dela na Toca (saga 2) lembra a luta da torre. Quem estava com o Rato Neon escolhido volta para o Léo.
+- Sanka: nome na tela agora é SANKA BRUNELLI; o desenho "boas vibrações" saiu da apresentação e virou o fatality dele
+  (kind `baile` em scripts/fatalities.gd, cena `_baile_*` em scripts/fight.gd): ele senta e canta a gravação dele (vitoria_5), o
+  adversário e a plateia dançam (`Arena.dancar`) e no fim da frase o adversário voa. Teste: `_fatal_sanka.tscn`.
+- Parceiros de apoio para todos (`Apoio.PARCEIROS`): no supremo o parceiro entra em miniatura, bate junto e fecha com o efeito
+  dele; dano igual. Sanka+Milly, Lucas+Sanka e Barolo+Alexandre continuam como eram. Contra o único parceiro, ninguém entra.
+- Nome comprido encolhe no cartão da apresentação para não ficar embaixo do retrato.
 - Corpos (fichas `CORPOS_51026` em `tools/make_rigs.py`; rostos, vozes, golpes e desenhos iguais): Jacaré e Carneiro com a mão
   do braço de trás (`tools/partes_corpos/mao.png`), peito do Jacaré, capa e tênis do Evilásio, braço da Milly. A caixa de som do
   Evilásio fica parada onde o round começa (`chao_x` em `scripts/fighter_model.gd`) e foi completada (`tools/evilasio_caixa.py`).

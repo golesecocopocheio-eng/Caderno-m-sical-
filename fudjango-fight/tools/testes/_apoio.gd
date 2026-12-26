@@ -25,13 +25,22 @@ func _ready() -> void:
 	var juntos_ids := []
 	for id in Elenco.ROSTER:
 		if not Apoio.de(id, "super_junto").is_empty(): juntos_ids.append(id)
-	_check(juntos_ids == ["barolo"] and String(Apoio.de("barolo", "super_junto").quem) == "alexandre", "só o Barolo tem parceiro que bate junto, o Alexandre (%s)" % str(juntos_ids))
+	_check(juntos_ids.size() == Elenco.ROSTER.size() - 2 and not ("sanka" in juntos_ids) and not ("lucas" in juntos_ids), "todos os outros têm parceiro que bate junto (%d)" % juntos_ids.size())
+	_check(String(Apoio.de("barolo", "super_junto").quem) == "alexandre", "o do Barolo continua o Alexandre")
+	for id in Apoio.PARCEIROS:
+		for q in Apoio.PARCEIROS[id]:
+			_check(Elenco.ROSTER.has(q) and q != id, "parceiro de %s existe: %s" % [id, q])
 	_check(String(Apoio.de("sanka", "super").quem) == "milly", "a parceira do Sanka é a Milly")
 	_check(ClanSuperPowerSystem.special_name("sanka", "super") == "Super Disco da Destruição", "nome do super do Sanka")
 	for vs in Elenco.ROSTER:
 		await _super_sanka(vs)
 	for vs in Elenco.ROSTER:
 		await _super_barolo(vs)
+	for id in Apoio.PARCEIROS:
+		if Elenco.ROSTER.has(id):
+			await _parceiro_novo(id, "kelvin" if id != "kelvin" else "leo")
+	await _parceiro_novo("ze", "jurema")   # contra o próprio parceiro: ninguém entra
+	await _parceiro_novo("mathias", "gaston")   # quem tem dois chama o outro
 	await _barolo_round()
 	await _milly_normal()
 	await _chefe()
@@ -152,6 +161,32 @@ func _super_barolo(vs: String) -> void:
 	await _frames(3)
 
 
+## parceiros de 26/12/2026: entra um dos dele (nunca o adversário), bate junto, dano igual e sai da arena
+func _parceiro_novo(id: String, vs: String) -> void:
+	await _novo(id, vs)
+	await _solta_super()
+	var lst: Array = Apoio.PARCEIROS[id].filter(func(q): return q != vs)
+	var viu := ""; var esc := 0.0; var bateu := false; var acertos := 0; var hp0 := p2.hp; var dmg := 0.0; var cai := 0.0
+	for fr in 330:
+		await get_tree().process_frame
+		if p1.state == "super" and dmg == 0.0: dmg = float(p1.cur_atk.dmg) * (2.5 if p2.vidas > 1 else 1.0)
+		if p2.hp < hp0 and p1.state == "super" and p1.super_step > 0:
+			acertos += 1; cai += hp0 - p2.hp
+		hp0 = p2.hp
+		if fight.juntos.has(p1):
+			viu = fight.juntos[p1].ap.char_id; esc = maxf(esc, fight.juntos[p1].ap.scale.x)
+			if fight.juntos[p1].ap.state == "attack": bateu = true
+	var pre := "Supremo de %s x %s:" % [id, vs]
+	if lst.is_empty():
+		_check(viu == "", "%s não repete o adversário" % pre)
+	else:
+		_check(viu in lst and bateu and esc > 0.55 and esc < 0.8, "%s entrou %s e bateu junto (%.2f)" % [pre, viu, esc])
+	_check(acertos == 7 and absf(cai - dmg) < 1.0, "%s 7 pancadas, dano igual %d (%d)" % [pre, dmg, cai])
+	_check(_apoios_na_luta() == 0 and fight.juntos.is_empty(), "%s o parceiro saiu da arena" % pre)
+	fight.queue_free()
+	await _frames(3)
+
+
 ## o round recomeça no meio do super: o Alexandre não fica preso na arena
 func _barolo_round() -> void:
 	await _novo("barolo", "leo")
@@ -167,7 +202,7 @@ func _barolo_round() -> void:
 	await _frames(3)
 
 
-## o super da própria Milly continua igual (sem apoio, sequência de golpes)
+## o super da própria Milly continua igual (sequência de golpes, agora com o Sanka batendo junto)
 func _milly_normal() -> void:
 	await _novo("milly", "fabio")
 	await _solta_super()
@@ -176,7 +211,7 @@ func _milly_normal() -> void:
 		await get_tree().process_frame
 		if p2.cap_kind == "remix": remix = true
 		if p2.hp < hp0: acertos += 1; hp0 = p2.hp
-	_check(not remix and acertos >= 5 and _apoios_na_luta() == 0, "super da Milly continua igual (%d acertos, sem apoio)" % acertos)
+	_check(not remix and acertos >= 5 and _apoios_na_luta() == 0, "super da Milly continua igual (%d acertos)" % acertos)
 	fight.queue_free()
 	await _frames(3)
 

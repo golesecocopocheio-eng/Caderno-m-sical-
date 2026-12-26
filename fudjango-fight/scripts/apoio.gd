@@ -11,8 +11,38 @@ extends RefCounted
 ##     golpe  = golpe que chama o parceiro ("super" = o parceiro faz a cena no lugar do super; "super_junto" = entra no meio do super)
 ##     cena   = qual participação (CENAS abaixo)
 ##     escala = tamanho da miniatura (1.0 = tamanho normal)
-## Hoje têm apoio: Sanka (Milly, no Super Disco), Lucas Curumim (Sanka, no Farol) e Barolo (Alexandre, bate junto).
-## Os outros lutadores não têm.
+## Cena própria (no KIT): Sanka (Milly, no Super Disco), Lucas Curumim (Sanka, no Farol) e Barolo (Alexandre, bate junto).
+## Todos os outros usam PARCEIROS abaixo: o parceiro entra no super, bate junto com os golpes dele e fecha com o
+## efeito do supremo dele. O dano é o mesmo de sempre (é só visual).
+
+## parceiro ideal de cada lutador (pedido do Sanka, 26/12/2026). Mais de um = muda de uma luta para outra.
+const PARCEIROS := {
+	"milly": ["sanka"],                    # música: a DJ e o violão
+	"alexandre": ["barolo", "mathias"],    # pedidas pelo Sanka
+	"mathias": ["alexandre", "gaston"],    # pedidas pelo Sanka
+	"gaston": ["mathias"],                 # pedida pelo Sanka
+	"nikoloco": ["barolo"],                # pedida pelo Sanka
+	"evilasio": ["fabio", "lucas"],        # pedidas pelo Sanka
+	"fabio": ["evilasio"],                 # pedida pelo Sanka
+	"kelvin": ["sanka"],                   # o barman e o dono do Clandestino
+	"ze": ["jurema"],                      # festa no sertão
+	"jurema": ["ze"],
+	"leo": ["raposa"],                     # na história ele é o guarda-costas dela
+	"raposa": ["leo"],
+	"jaguar": ["onca"],                    # rei e rainha da selva
+	"onca": ["jaguar"],
+	"pantera": ["puma"],                   # as duas caçadoras
+	"puma": ["pantera"],
+	"javali": ["touro"],                   # estouro da manada e da boiada
+	"touro": ["javali"],
+	"jacare": ["tatubala"],                # os dois cascudos
+	"tatubala": ["jacare"],
+	"carneiro": ["roqueiro"],              # reggae e rock
+	"roqueiro": ["carneiro"],
+	"macaco": ["evilasio"],                # zoeira e resenha
+	"fujango": ["nikoloco"],               # o gato pirata e o pirata do barco
+}
+const ESCALA_JUNTO := 0.62
 
 ## cenas de participação que o jogo sabe fazer
 const CENAS := {
@@ -33,8 +63,12 @@ const CENAS := {
 ## parceiro de apoio do lutador `id` para o golpe `golpe` ({} se não tiver)
 static func de(id: String, golpe: String) -> Dictionary:
 	var k := ClanSuperPowerSystem.kit(id)
-	if k.is_empty() or not k.has("apoio"):
+	if k.is_empty():
 		return {}
+	if not k.has("apoio"):
+		if golpe != "super_junto" or not PARCEIROS.has(id):
+			return {}
+		return {"quem": PARCEIROS[id][0], "quens": PARCEIROS[id], "golpe": golpe, "cena": "bate_junto", "escala": ESCALA_JUNTO}
 	var a: Dictionary = k.apoio
 	if String(a.get("golpe", "")) != golpe or not CENAS.has(String(a.get("cena", ""))):
 		return {}
@@ -54,6 +88,8 @@ static func criar(quem: String, escala: float, pai: Node) -> Fighter:
 	ap.name = "apoio_" + quem
 	pai.add_child(ap)
 	ap.setup(quem)
+	if ap.model and is_instance_valid(ap.model.chao_prop):   # a caixa de som do Evilásio não vem com a miniatura
+		ap.model.chao_prop.queue_free(); ap.model.chao_prop = null
 	ap.scale = Vector3.ONE * escala
 	ap.set_state("idle")
 	return ap

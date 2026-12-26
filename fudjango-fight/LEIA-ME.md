@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.24 (código 97), pacote Android `com.clandestino.fujangofight`, 28 lutadores (o Curumim está guardado fora do jogo).
+Versão oficial: 5.10.25 (código 98), pacote Android `com.clandestino.fujangofight`, 28 lutadores (o Curumim está guardado fora do jogo).
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,22 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.25 (2026-12-26) — levantar sem ajoelhar de lado, rabos em cima do chão e testes em dia
+- Levantar (scripts/fighter_model.gd, LEVANTA_RETO): o corpo sobe com as pernas quase retas, pés na abertura do
+  desenho e a perna girando no quadril (sem encurtar). Mesmo tempo (0,55 s) e mesma invencibilidade. Joelho a mais
+  que a arte levantando: 34-75 -> 1-27 graus.
+- Andando para trás, quem não tem guarda própria fica com o braço como parado (o cotovelo não entorta para o lado):
+  Léo, Barolo, Milly, Ratoneon, Mathias e Alexandre.
+- Rabo caído/levantando/derrotado gira o mínimo para ficar em cima do chão (_cauda_no_chao): Puma, Onça, Touro,
+  Jurema, Roqueiro, Ratoneon, Jaguar, Pantera e Tatu Bala (antes sobrava só a ponta, solta no chão).
+- tools/make_rigs.py: Milly com a saia inteira no quadril (attach_poly so_roupa, legtop_sem_pele); Kelvin e Nikoloco
+  com a virilha preenchida pelo desenho do short (preencher com desenho/escuro).
+- scripts/fight.gd: a provocação espera a voz/canto do lutador acabar (+1,5 s); não corta mais o Lucas.
+- Testes: _boca sem erro de índice; _canto e _voz_lucas montam a escada do arcade; _canto_lucas com caso novo;
+  _cenarios e _telas usam Elenco.PADRAO. 21 testes iguais à 5.10.24; equilíbrio igual em 756 lutas (acerto 68,5% -> 68,3%).
+- Achados não corrigidos: fresta menor no short do Fábio andando; Gaston desce 0,14 m caído/levantando; Evilásio
+  balança a cabeça; Kelvin termina o levantar com a guarda do modo próprio.
 
 ## Versão 5.10.24 (2026-12-26) — lutadores sem perna torta, juntas no lugar e Curumim fora do jogo
 - Pernas retas de pé (scripts/fighter_model.gd, constantes PERNA_*): parado e andando, o quadril fica na altura

@@ -26,11 +26,11 @@ M = [
     ('caverna_mar', 'Caverna do Mar', 'litoral', 'maldivas', ['maresia', 'gotas'], 'water_ripple', 'morcegos', (0.35, -0.85, -0.4), {}),
     ('palafitas', 'Vila de Palafitas', 'litoral', 'taiti', ['humid_mist'], 'water_ripple', 'gaivotas', (0.62, 0.5, -0.6), {}),
     # ---------------- 3 montanha e gelo
-    ('trilha_neblina', 'Trilha da Neblina', 'montanha', 'japao', ['humid_mist'], 'poeira', 'passaros', (0.55, 0.6, -0.58), {}),
+    ('trilha_neblina', 'Trilha da Neblina', 'montanha', 'japao', ['humid_mist'], 'poeira', 'passaros', (0.55, 0.6, -0.58), {'chao_tint': (0.5, 0.44, 0.48)}),
     ('mosteiro_nuvens', 'Mosteiro nas Nuvens', 'montanha', 'china', ['vento'], 'poeira', 'passaros', (0.6, 0.55, -0.58), {}),
     ('lago_congelado', 'Lago Congelado', 'montanha', 'canada', ['neve'], 'neve', '', (0.6, 0.6, -0.5), {'wet': 0.0}),
     ('geleira_azul', 'Geleira Azul', 'montanha', 'alemanha', ['neve', 'vento'], 'neve', '', (0.65, 0.5, -0.57), {'wet': 0.0}),
-    ('ponte_pedra', 'Ponte de Pedra do Vale', 'montanha', 'italia', [], 'poeira', 'passaros', (0.6, 0.5, -0.62), {}),
+    ('ponte_pedra', 'Ponte de Pedra do Vale', 'montanha', 'italia', [], 'poeira', 'passaros', (0.6, 0.5, -0.62), {'chao_tint': (0.48, 0.42, 0.48)}),
     ('mina', 'Mina Abandonada', 'montanha', 'grecia', ['poeira'], 'poeira', 'morcegos', (0.6, 0.55, -0.58), {}),
     # ---------------- 4 deserto
     ('canion', 'Cânion Vermelho', 'deserto', 'eua', ['poeira'], 'poeira', 'passaros', (0.65, 0.4, -0.65), {}),

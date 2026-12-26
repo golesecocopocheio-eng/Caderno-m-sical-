@@ -1026,6 +1026,10 @@ func _apply_rig(f = null) -> void:
 		if String(mset.get("mao_fixa", "")) == k:
 			# a mão que segura o objeto só balança um pouco junto com o corpo
 			tgt = base + Vector2(rp[k + "hx"] * fs, rp[k + "hy"]) * 0.2
+		elif String(mset.get("mao_leve", "")) == k and f != null and f.state != "victory":
+			# mão já perto do rosto na arte (microfone do Lucas): acompanha o corpo de leve, senão o
+			# braço dobrado vira por cima do rosto nos chutes e pulos. O soco e a vitória não mudam
+			tgt = base + Vector2(rp[k + "hx"] * fs, rp[k + "hy"]) * 0.25
 		# guarda de luta própria (POSTURA "guarda": {"f"/"b": [frente, altura]}, em comprimentos de braço
 		# a partir do ombro): para quem foi desenhado sem guarda (mão na cintura). Vem ANTES do soco,
 		# então o soco sai da guarda e estica o braço inteiro (sem ser puxado de volta para a cintura).

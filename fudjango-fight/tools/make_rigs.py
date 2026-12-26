@@ -641,6 +641,28 @@ for _id, _j in JUNTAS_ANATOMIA.items():
 # Lucas sem a tampa do ombro (a tampa copiava o ombro do braço antigo, dobrado para a boca,
 # e ficava como um toco no ombro quando o braço novo (partes_lucas) se mexe)
 OVERRIDE["lucas"]["ombro_cap"] = 0.0
+# Lucas (26/12/2026): o violão é desenhado de novo POR CIMA do braço do microfone e das pernas, como na arte
+# (o braço passa por trás do braço do violão). Pontos em pixels do desenho (404 x 760).
+_px = lambda pts: [(x * 100.0 / 404, y * 100.0 / 760) for x, y in pts]
+OVERRIDE["lucas"]["frente"] = {"nome": "violao", "osso": 1, "polys": [
+    # braço e mão do violão (contorno justo: em volta dele é o braço do microfone)
+    _px([(200, 270), (222, 261), (240, 253), (260, 246), (280, 238), (300, 230), (320, 222), (330, 218), (337, 212), (341, 200), (347, 197),
+         (354, 202), (357, 195), (363, 191), (368, 196), (370, 189), (377, 187), (382, 193), (388, 190), (404, 205), (403, 224), (391, 229),
+         (396, 236), (389, 242), (381, 236), (381, 243), (373, 244), (368, 241), (368, 247), (361, 251), (352, 241), (338, 240), (320, 246),
+         (300, 254), (280, 263), (262, 271), (240, 280), (225, 300)]),
+    # caixa do violão com a mão das cordas
+    _px([(44, 372), (46, 290), (58, 268), (84, 268), (100, 250), (120, 251), (145, 256), (165, 246), (180, 235), (194, 231), (208, 234),
+         (218, 245), (226, 262), (240, 268), (250, 290), (254, 315), (248, 340), (232, 354), (210, 360), (190, 364), (178, 376), (162, 390),
+         (150, 401), (136, 409), (118, 412), (100, 408), (84, 396), (70, 382)])]}
+# atrás do violão a bermuda é pintada na perna (antes a perna levava um pedaço preto do violão junto)
+OVERRIDE["lucas"]["crop4"] = True
+OVERRIDE["lucas"]["perna_sem_frente"] = {"passo": (0, 52)}
+# barba inteira atrás do microfone (aparecia cortada quando o microfone saía da frente)
+OVERRIDE["lucas"]["fundo_corpo"] = [{"poly": _px([(243, 97), (256, 95), (264, 98), (265, 106), (261, 116), (254, 125), (246, 130), (242, 120)]), "de": (55.7, 14.9, 60.4, 17.9)}]
+# ponta da coxa de trás que ia com a perna da frente (virava um bico preto no chute)
+OVERRIDE["lucas"]["para_bleg"] = _px([(160, 390), (190, 390), (186, 440), (181, 468), (174, 490), (160, 490)])
+# virilha da própria arte também no corpo (abria uma fresta clara no pulo e no chute)
+OVERRIDE["lucas"]["preencher"] = [{"poly": _px([(168, 420), (216, 420), (210, 455), (192, 474), (180, 474), (172, 455)]), "arte": True}]
 
 
 # ficha do Gaston antigo (até 23/12/2026): a arte do Rato Poderoso foi feita dela e não muda
@@ -1313,6 +1335,17 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
         # braço da frente inteiro (do ombro ao cotovelo) desenhado ATRÁS do corpo: parado fica escondido;
         # no soco liga a manga ao antebraço (o meio do braço estava atrás do violão no desenho)
         camadas.insert(0, ("fua_baixo", [3], 3))
+    if "para_bleg" in o:
+        mv_ = poly_mask(o["para_bleg"], W, H) & own["fleg"]
+        own["fleg"] = own["fleg"] & ~mv_; own["bleg"] = own["bleg"] | mv_
+    frente = np.zeros((H, W), bool)
+    if "frente" in o:
+        # objeto do corpo desenhado também por cima dos braços e das pernas (o violão do Lucas)
+        for pl_ in o["frente"]["polys"]:
+            frente |= poly_mask(pl_, W, H)
+        frente &= a & (own["body"] | own["fleg"] | own["bleg"])
+        own[o["frente"]["nome"]] = frente
+        camadas.append((o["frente"]["nome"], [o["frente"]["osso"]], o["frente"]["osso"]))
     for name, bones, main in camadas:
         if name == "fua_baixo":
             yy, xx = np.mgrid[0:H, 0:W].astype(float)
@@ -1374,6 +1407,9 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             layer = arr.copy()
             # no alto das coxas fica o próprio desenho da calça (não a mancha do preenchimento)
             paint = fill & ~legtop if legtop is not None else fill
+            for q in o.get("preencher", []):
+                if isinstance(q, dict) and q.get("arte"):
+                    paint &= ~poly_mask(q["poly"], W, H)   # aqui fica o próprio desenho, sem mancha
             layer[..., :3] = np.where(paint[..., None], rgb, arr[..., :3])
             for pq, q in liso:
                 ys_ = np.where(pq.any(1))[0]
@@ -1387,6 +1423,12 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             alpha = np.where(mk, arr[..., 3] / 255.0, np.where(fill, fa, 0.0))
             if capfade is not None:
                 alpha = np.where(mk, alpha * capfade, alpha)
+            if o.get("fundo_corpo"):
+                # pedaço do corpo que a mão tapava no desenho (só onde estava tapado; o resto não muda)
+                cc_, mc_ = pinta_fundo(arr, o["fundo_corpo"], W, H, 0.0)
+                pc2 = (mc_ > 0) & ~mk
+                layer[..., :3] = np.where(pc2[..., None], np.clip(cc_, 0, 255), layer[..., :3]).astype(np.uint8)
+                alpha = np.where(pc2, np.maximum(mc_, alpha), alpha); mk = mk | pc2
             if o.get("fundo"):
                 # tronco pintado: cobre tudo que os braços escondiam
                 cor_, masc_ = pinta_fundo(arr, o["fundo"], W, H)
@@ -1447,6 +1489,11 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             dist_c = np.hypot(xx - hx, yy - hy)
             fade = np.where(mk, 1.0, np.clip((r - dist_c) / (r * 0.35), 0, 1))
             alpha = soft * fade * arr[..., 3] / 255.0
+            if "perna_sem_frente" in o:
+                dx_, dy_ = o["perna_sem_frente"]["passo"]
+                gr = cv2.dilate(frente.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+                src_ = np.roll(arr[..., :3], (-dy_, -dx_), (0, 1))
+                layer[..., :3] = np.where((gr & mk2)[..., None], src_, layer[..., :3])
             mk = mk2
         elif name in ("ffa", "bfa"):
             # antebraço por cima, com uma "tampa" redonda no cotovelo que esconde a emenda
@@ -1533,6 +1580,9 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             pad = 4
             cy0, cy1 = max(0, ys_[0] - pad), min(H, ys_[-1] + pad + 1)
             cx0, cx1 = max(0, xs_[0] - pad), min(W, xs_[-1] + pad + 1)
+            if o.get("crop4"):
+                # lado múltiplo de 4: a compressão de vídeo repetia a última linha (pontinho embaixo do chinelo)
+                cy0 = max(0, cy0 - (-(cy1 - cy0)) % 4); cx0 = max(0, cx0 - (-(cx1 - cx0)) % 4)
             layer = layer[cy0:cy1, cx0:cx1]
             crop = [round(cx0 / W, 6), round(cy0 / H, 6), round((cx1 - cx0) / W, 6), round((cy1 - cy0) / H, 6)]
         Image.fromarray(np.ascontiguousarray(layer), "RGBA").save(os.path.join(OUT, fn))

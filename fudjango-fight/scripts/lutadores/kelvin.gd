@@ -42,7 +42,7 @@ const POSTURA := {"stance": 0.04, "lean": 4.0, "guard": 1.0, "bounce": 0.6, "swa
 	"base": 0.7,
 	## arte nova (24/12/2026): parado segura a coqueteleira com as duas mãos, como no desenho;
 	## a mão de trás (a da coqueteleira) não sai para golpear
-	"sem_descanso": true, "mao_fixa": "b"}
+	"sem_descanso": true, "mao_fixa": "b", "cotovelo": {"f": "baixo"}}
 
 const KIT := {
 	"n": [

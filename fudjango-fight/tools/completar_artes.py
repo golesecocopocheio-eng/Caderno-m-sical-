@@ -71,6 +71,7 @@ def leo(a):
 
 
 def jaguar(a):
+    a = apaga(a, [(69.5, 12), (71, 12), (72.5, 20), (72.2, 23), (70.6, 22), (70, 17)], (hsv(a)[..., 2] < 70).astype(np.float32))
     a = opaco(a, (20, 18, 22), [[(69, 8), (83, 8), (83, 19.4), (73, 21.6), (70.2, 25), (69, 18)]])
     return por_baixo(a, [(45, 20), (52, 17), (68, 21), (66, 40), (60, 45), (46, 45), (47, 32)], (24, 22, 27), (14, 13, 17), 1.0)
 
@@ -107,7 +108,7 @@ def cranio(a, cx, cy, rx, ry, y_lim):
     q = np.hypot((xx - cx * W / 100) / (rx * W / 100), (yy - cy * H / 100) / (ry * H / 100))
     px = min(rx * W, ry * H) / 100
     m = np.clip((1 - q) * px + 0.5, 0, 1) * (yy < y_lim * H / 100) * (xx > (cx - rx * .35) * W / 100)
-    solido = ndimage.binary_erosion(a[..., 3] > 250, iterations=3)
+    solido = ndimage.binary_erosion(a[..., 3] > 250, iterations=5)
     falta = (m > 0) & ~solido
     y0, y1, x0, x1 = int((cy - ry - 2) * H / 100), int((y_lim + 3) * H / 100), int((cx - rx - 3) * W / 100), int((cx + rx + 3) * W / 100)
     y0 = max(y0, 0)
@@ -129,13 +130,14 @@ def cranio(a, cx, cy, rx, ry, y_lim):
 
 
 def barolo(a):
-    a = cranio(a, 61.55, 16.6, 7.5, 8.9, 15.4)
+    a = cranio(a, 61.4, 16.6, 7.25, 8.9, 15.4)
     a = por_baixo(a, [(50.6, 31), (55.5, 32), (59, 41), (59, 44), (53, 41), (50.4, 37)], (46, 42, 42), (28, 25, 26), 1.0)
     return por_baixo(a, [(63.4, 32.5), (68, 32.5), (67.4, 42), (62.4, 44)], (46, 42, 42), (28, 25, 26), 1.0)
 
 
 def pantera(a):
     h = hsv(a)
+    a = apaga(a, [(73.6, 23.6), (77.5, 24.5), (79.6, 27), (79.4, 31.4), (76.6, 31.6), (74.2, 29.6)], ndimage.binary_dilation((h[..., 0] < 14) & (h[..., 1] < 175) & (h[..., 2] < 205), iterations=1).astype(np.float32))
     a = apaga(a, [(70.6, 19.5), (77.5, 24.5), (79.8, 27), (79.6, 32.6), (77, 33), (74.2, 30.6), (73, 26)], ndimage.binary_dilation(ndimage.binary_opening(((h[..., 0] < 13) | (h[..., 0] > 172)) & (h[..., 1] < 150) & (h[..., 2] > 60) & (h[..., 2] < 200), iterations=1), iterations=1).astype(np.float32))
     return apaga(a, [(95.6, 91.5), (100, 91.5), (100, 98), (97, 98), (96.8, 95)], (h[..., 1] < 70).astype(np.float32))
 
@@ -148,16 +150,39 @@ def jurema(a):
 
 def jacare(a):
     a = apaga(a, [(78.4, 12.6), (83, 12.6), (83, 16.8), (78.6, 16.2)])
-    a = por_baixo(a, [(61.5, 10.2), (66, 11.7), (71, 13.1), (75.6, 14.3), (78.2, 15.4), (77.4, 16.2), (70, 16), (62, 14)], (150, 168, 44), (96, 116, 26), 0.35)
     a = apaga(a, [(100.5, 28), (95.5, 29), (98.4, 31.6), (99.4, 33.6), (100, 36), (100.5, 36)])
     return apaga(a, [(100.5, 42), (94.6, 41.6), (98, 39.8), (99.4, 38.2), (100, 36), (100.5, 36)])
 
 
+def sem_risco(a):
+    """tira risquinhos soltos do recorte (pedaços pequenos sem cor, longe do corpo); pingos de tinta ficam"""
+    l, n = ndimage.label(a[..., 3] > 3, structure=np.ones((3, 3)))
+    tam = np.bincount(l.ravel()); s = hsv(a)[..., 1]; a = a.copy()
+    for k in range(1, n + 1):
+        if k != tam[1:].argmax() + 1 and tam[k] < l.size * 0.002:
+            q = l == k
+            if np.median(s[q]) < 120 or tam[k] < 60:
+                a[q] = 0
+    return a
+
+
+def alexandre(a):
+    return sem_risco(a)
+
+
+def roqueiro(a):
+    # sombra desenhada no chão: grudava no tênis quando ele levantava o pé
+    for p in ([(38.6, 91), (56, 91), (63, 95.5), (65, 97.4), (65, 100), (39, 100), (39, 96)], [(60, 98.7), (100, 98.7), (100, 100), (60, 100)], [(0, 97.4), (32, 98), (32, 100), (0, 100)]):
+        a = apaga(a, p)
+    return a
+
+
 def mathias(a):
+    a = sem_risco(a)
     return por_baixo(a, [(57, 25.5), (67, 25.5), (67, 32), (57, 32)], (34, 32, 40), (26, 25, 32), 1.0)
 
 
-FAZ = {f.__name__: f for f in (leo, jaguar, puma, macaco, touro, nikoloco, barolo, pantera, jurema, jacare, mathias)}
+FAZ = {f.__name__: f for f in (leo, jaguar, puma, macaco, touro, nikoloco, barolo, pantera, jurema, jacare, mathias, alexandre, roqueiro)}
 
 if __name__ == "__main__":
     for i in (sys.argv[1:] or FAZ):

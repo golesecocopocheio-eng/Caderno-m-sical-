@@ -31,7 +31,8 @@ const ESTILO := "tecnico"
 const PODER := {"shape": "ring", "color": Color(0.7, 0.8, 1.0), "motion": "wave"}
 
 ## postura e personalidade da animação (FighterModel)
-const POSTURA := {"stance": 0.07, "lean": 5.0, "guard": 0.7, "bounce": 0.5, "swag": 0.1, "v": "howl", "d": "kneel"}
+const POSTURA := {"stance": 0.07, "lean": 5.0, "guard": 0.7, "bounce": 0.5, "swag": 0.1, "v": "howl", "d": "kneel",
+	"cotovelo": {"f": "baixo"}}
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {

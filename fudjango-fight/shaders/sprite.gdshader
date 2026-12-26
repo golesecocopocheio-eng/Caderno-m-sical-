@@ -4,7 +4,7 @@ shader_type spatial;
 // Também: inclinação (shear), espelho, flash e rastro.
 render_mode unshaded, cull_disabled, blend_mix, depth_prepass_alpha;
 
-uniform sampler2D tex : source_color, filter_linear_mipmap;
+uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable;   // sem repetir: a borda de cima aparecia como um risco solto embaixo da peça
 // peça recortada: a imagem cobre só este retângulo do desenho inteiro (x, y, largura, altura)
 uniform vec4 crop = vec4(0.0, 0.0, 1.0, 1.0);
 // pesos dos ossos, 3 por imagem (RGB):

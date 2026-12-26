@@ -46,6 +46,7 @@ const POSTURA := {
 	"d": "dizzy_hair",
 	"hair": true,
 	"proud_run": true,
+	"mao_fixa": "b",   # a mão da cerveja não atravessa o corpo; quem golpeia é a outra
 }
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória

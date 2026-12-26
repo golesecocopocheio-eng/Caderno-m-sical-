@@ -1054,6 +1054,7 @@ func _apply_rig(f = null) -> void:
 	var head := torso * _rot_about(rpiv.neck, -deg_to_rad(rp.nod) * fs)
 	# braços (alvo da mão no espaço do tronco)
 	var arms := []
+	var cot0: Dictionary = mset.get("cotovelo", {})
 	for k in ["f", "b"]:
 		var S: Vector2 = rpiv[k + "sh"]; var E: Vector2 = rpiv[k + "el"]; var Hd: Vector2 = rpiv[k + "hand"]
 		var full := (S.distance_to(E) + E.distance_to(Hd)) * 0.98
@@ -1090,7 +1091,11 @@ func _apply_rig(f = null) -> void:
 			var ang := deg_to_rad(rp.fpang if k == "f" else 0.0)
 			# "alcance" < 1: o soco não estica o braço até travar (cotovelo continua levemente dobrado)
 			var reach := S + Vector2(cos(ang) * fs, sin(ang)) * full * float(mset.get("alcance", 1.0))
-			if _solto(k):
+			if k == "b" and mset.has("soco_tras"):
+				# a mão de trás passa por baixo do queixo, não na frente do rosto
+				var at := deg_to_rad(float(mset.soco_tras))
+				reach = S + Vector2(cos(at) * fs, sin(at)) * full * 0.9
+			if _solto(k) or (cot0.get(k) is String):
 				# braço que desce ao lado do corpo: sobe em arco, esticado (em linha reta o cotovelo entortava)
 				var d0 := tgt - S; var d1 := reach - S; var kp := clampf(pw, 0, 1)
 				tgt = S + Vector2.from_angle(lerp_angle(d0.angle(), d1.angle(), kp)) * lerpf(d0.length(), d1.length(), kp)
@@ -1110,7 +1115,7 @@ func _apply_rig(f = null) -> void:
 				# lado em todo golpe e agachado, com cara de braço torto)
 				pg = clampf((pg - 0.7) / 0.3, 0.0, 1.0)
 				if not desc_auto.has(k):
-					gd = S + Vector2(0.52 * fs, -0.3) * full if k == "f" else base
+					gd = S + Vector2(0.45 * fs, -0.12) * full if k == "f" else base
 			tgt = tgt.lerp(gd, pg)
 		if k == "f" and rp.canta > 0.001:
 			# cantando: o microfone vai para a boca, como no desenho (Lucas Curumim)
@@ -1136,7 +1141,10 @@ func _apply_rig(f = null) -> void:
 				tgt.y = minf(tgt.y, nk.y - sprite_h * 0.07)
 		var bs := _bend(S, E, Hd, -fs)
 		var cot: Dictionary = mset.get("cotovelo", {})
-		if cot.has(k):
+		if cot.has(k) and cot[k] is String:
+			# "baixo": o cotovelo fica sempre do lado de baixo (braço natural, sem asa)
+			bs = 1.0 if (_ik(S, E, Hd, tgt, 1.0)[1] as Vector2).y < (_ik(S, E, Hd, tgt, -1.0)[1] as Vector2).y else -1.0
+		elif cot.has(k):
 			bs = float(cot[k]) * fs   # lado em que o cotovelo dobra (fixo: cotovelo para baixo na guarda)
 		var ac := _chain(torso, S, E, Hd, tgt, bs)
 		arms.append_array([ac[0], ac[1]])
@@ -1527,7 +1535,7 @@ func _hair(g: Dictionary, w: float, sweep: float) -> void:
 		return
 	var fs := float(art_face)
 	var hd: Vector2 = rpiv.fhand
-	var top: Vector2 = rpiv.neck + Vector2(0.0, sprite_h * 0.085)
+	var top: Vector2 = rpiv.neck + Vector2(0.0, sprite_h * 0.13)
 	top.x += -fs * sprite_h * (0.02 + 0.07 * sweep)   # desliza para trás da cabeça
 	top.y += sprite_h * 0.015 * sin(sweep * PI)
 	g.fhx = lerpf(g.fhx, (top.x - hd.x) / fs, w)
@@ -1690,6 +1698,10 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 					g.bhx = lerpf(-0.06, 0.32, sw2) * hs * maxf(wind, ap)
 					g.lean = -8.0 * wind + 18.0 * ap; g.nod = 10.0 * ap; g.hip = 14.0 * a
 					g.hx = 0.06 * a * hs; g.hy = -0.04 * hs * ap; g.guard = 0.4
+					if String(mset.get("mao_fixa", "")) == "b":
+						# a garrafa está na mão da frente: é ela que sobe e desce em arco
+						g.bhy = 0.0; g.bhx = 0.0; g.fpunch = maxf(ap, wind * 0.5); g.fpang = lerpf(75.0, 0.0, sw2)
+						g.lean = -4.0 * wind + 11.0 * ap; g.hip = 8.0 * a; g.nod = 4.0 * ap
 					return g
 			match n:
 				"p1":  # jab: braço da frente, rápido, pouco corpo

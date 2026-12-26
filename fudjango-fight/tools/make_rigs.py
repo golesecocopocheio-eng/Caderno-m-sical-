@@ -1112,6 +1112,10 @@ def rig(id_, face):
             hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
             pm &= ((hsv_[..., 0] <= 6) | (hsv_[..., 0] >= 168)) & (hsv_[..., 1] > 110)
             pm = ndimage.binary_fill_holes(ndimage.binary_closing(pm, iterations=2)) & a
+        elif spec.get("cor") == "vermelho_puro":
+            # só o pano vermelho, sem fechar buracos (não leva a calça junto)
+            hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
+            pm &= ndimage.binary_dilation(ndimage.binary_opening(((hsv_[..., 0] <= 6) | (hsv_[..., 0] >= 168)) & (hsv_[..., 1] > 110) & (hsv_[..., 2] > 60), iterations=1), iterations=2)
         if spec.get("so_roupa"):
             # só a roupa (escura ou zíper claro): a pele clara e alaranjada continua onde está
             hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
@@ -1270,6 +1274,38 @@ def rig(id_, face):
 
 # camadas, de trás para a frente, e os ossos que cada uma usa (índices de NAMES)
 # o braço de trás fica atrás do corpo, mas o antebraço/punho de trás fica na frente
+
+# 26/12/2026 (reconstrução autorizada pelo Sanka): coxas inteiras em cada perna (antes metade da coxa ficava no
+# quadril e virava retalho no chute), panos da cintura presos ao quadril e rabos inteiros numa peça só.
+RECONSTRUCAO = {
+    "ze": {"fth": [(69, 55), (76, 57), (88, 65), (88, 72), (72, 72), (62, 64), (50, 61), (49, 52), (61, 52), (62, 61), (68, 61.5)],
+           "bth": [(40, 54), (49, 52), (49, 62), (38, 68), (30, 73), (18, 73), (24, 64), (30, 59)]},
+    "raposa": {"fth": [(60, 50), (82, 48), (88, 52), (96, 60), (98, 72), (70, 72), (66, 64), (60, 58)],
+               "bth": [(22, 50), (60, 50), (56, 62), (46, 74), (18, 74), (20, 60)]},
+    "puma": {"fth": [(62, 48), (88, 48), (99, 68), (97, 74), (74, 74), (66, 64), (60, 60)],
+             "bth": [(20, 50), (55, 50), (54, 62), (40, 72), (30, 76), (14, 76), (20, 64)],
+             "hips": {"poly": [(14, 40), (95, 40), (95, 63), (14, 63)], "cor": "vermelho_puro"}},
+    "jacare": {"fth": [(62, 53), (84, 52), (90, 62), (88, 76), (56, 76), (58, 64)],
+               "bth": [(24, 52), (60, 53), (56, 64), (44, 78), (14, 78), (18, 62)]},
+    "macaco": {"fth": [(20, 53), (56, 53), (56, 64), (44, 76), (4, 76), (8, 62)],
+               "bth": [(57, 53), (82, 53), (92, 70), (90, 78), (60, 78), (58, 64)],
+               "torso": [(14, 35.2), (34, 35.2), (34, 43), (14, 43)]},   # a ponta da manga fica no casaco
+    "leo": {"fth": [(22, 56), (50, 56), (44, 66), (39, 78), (10, 78), (14, 68)],
+            "bth": [(51, 56), (82, 56), (83, 78), (60, 78), (57, 66)],
+            "hips": {"poly": [(44, 60), (52, 58), (59, 68), (58, 81), (40, 84), (40, 72)], "cor": "vermelho"}},
+    "touro": {"hips": {"poly": [(44, 47), (61, 47), (61, 75), (43, 75)], "cor": "vermelho"}},
+}
+for _i, _e in RECONSTRUCAO.items():
+    _a = OVERRIDE[_i].setdefault("attach_poly", {})
+    for _b, _v in _e.items():
+        _v = _v if isinstance(_v, dict) else {"poly": _v}
+        _a[_b] = ([_a[_b]] if isinstance(_a.get(_b), dict) else list(_a.get(_b, []))) + [_v]
+OVERRIDE["touro"]["sem_sec"] = True      # o "rabo" era um pedaço do colete (abria um buraco na axila)
+OVERRIDE["jaguar"]["rabo"] = {"raiz": (0.30, 0.60), "linha": [(22, 61.4, 2.7), (28, 60.4, 2.7), (34, 58, 2.5)],
+    "polys": [[(0, 41), (14, 41), (26, 42.6), (26, 51), (18, 52), (12, 54), (11, 57), (15, 59), (24, 57.6), (27.4, 58), (26, 62), (23, 66), (14, 68), (4, 65), (0, 56)]]}
+OVERRIDE["roqueiro"]["rabo"] = {"raiz": (0.68, 0.58), "linha": [(74, 62.6, 0.9), (68, 60, 0.9)],
+    "polys": [[(73.4, 53), (85, 53), (85, 66.5), (74, 66.5), (71, 62.4), (72.4, 60)]]}
+
 # (nas guardas de luta os dois punhos ficam na frente do peito)
 LAYERS = [("bua", [5], 5), ("tail", [13], 13), ("bleg", [9, 10, 12], 9), ("body", [0, 1, 2], 0),
           ("fleg", [7, 8, 11], 7), ("bfa", [6], 6), ("fua", [3], 3), ("ffa", [4], 4)]

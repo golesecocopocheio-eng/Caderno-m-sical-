@@ -40,8 +40,8 @@ const PODER := {"shape": "note", "color": Color(0.25, 0.75, 1.0), "motion": "wav
 
 ## postura: em pé com o violão, como no desenho
 const POSTURA := {"stance": 0.03, "lean": 2.0, "guard": 0.5, "bounce": 0.6, "swag": 0.4, "v": "point", "d": "head_shake",
-	"mao_fixa": "b", "mao_leve": "f", "toca": true,
-	"descanso": {"f": [0.16, -0.27]}}   # 26/12/2026: a mão fica no braço do violão; o microfone (sem fio) só aparece cantando   # a mão de trás fica nas cordas do violão; os golpes saem da mão do microfone
+	"mao_fixa": "b", "mao_leve": "f", "toca": true, "cotovelo": {"f": "baixo"},
+	"descanso": {"f": [0.44, -0.24]}}   # 26/12/2026: a mão fica no braço do violão; o microfone (sem fio) só aparece cantando   # a mão de trás fica nas cordas do violão; os golpes saem da mão do microfone
 	# parado, o braço fica como na arte: microfone perto da boca, por trás do violão (pedido do Sanka, 26/12/2026)
 
 const KIT := {

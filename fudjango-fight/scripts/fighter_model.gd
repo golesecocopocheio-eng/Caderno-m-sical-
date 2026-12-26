@@ -1958,6 +1958,10 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 		if natural and not (mixa_t > 0.0 and st == "idle"):
 			g.hy = 0.0   # a altura do quadril vem das pernas (_hy_pernas); a Milly mixando continua pulsando
 		g.hx *= 0.6
+	# postura bonita também batendo (Sanka, 26/12/2026): no soco o corpo fica de pé, a força vem do braço e do ombro.
+	# Antes o tronco e o quadril juntos deitavam o lutador até uns 34 graus. Chute, agarrão e golpe próprio não mudam.
+	if st == "attack" and f.cur_name in ["p1", "p2", "hp", "cp"] and g.kick < 0.05 and String(f.cur_atk.get("anim", "")) == "" and forma_anim(f, f.cur_name) == "":
+		g.lean *= 0.6; g.hip *= 0.6
 	if not dj.is_empty() and st == "idle":
 		_dj_pose(g, hs)
 	# 5/6. aterrissagem: joelhos absorvem o impacto e o corpo volta à guarda

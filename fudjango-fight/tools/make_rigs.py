@@ -792,6 +792,19 @@ OVERRIDE["fujango"]["polys"]["body"] = [(62.5, 76.5) if q == (59, 75) else q for
 OVERRIDE["mamacadela_2"] = dict(OVERRIDE["mamacadela"])
 
 
+# Sanka (26/12/2026, pelas fotos que ele mandou): a perna inteira da calça vai com a coxa e o cinto fica no quadril.
+# Antes sobrava uma ponta da calça embaixo do violão andando, e o cinto subia junto com a perna no chute.
+for _id in ("sanka", "sanka_2", "sanka_3"):
+    _t = OVERRIDE[_id].get("attach_poly", {}).get("torso")
+    OVERRIDE[_id]["attach_poly"] = {
+        "hips": {"poly": [(24, 49), (59, 49), (59.5, 53), (47, 56), (41, 57.5), (36, 56), (24, 54)]},
+        "bth": {"poly": [(26, 60.8), (31, 57.6), (36, 56), (41, 58), (39, 63), (36, 71), (18, 71), (19, 62.5)]},
+        "fth": {"poly": [(41, 58), (46, 55), (59.5, 52.6), (62, 60), (62, 71), (45, 71), (43, 63)]}, "torso": _t}
+    # cós e cinto inteiros no quadril (a coxa não leva cópia) e nada da calça solta abaixo do gancho
+    OVERRIDE[_id]["corpo_com"] = [[(30, 49), (59.5, 49), (59.5, 54.5), (52, 57.5), (45, 59.5), (38, 58.5), (30, 56)]]
+    OVERRIDE[_id]["corpo_sem"] = [[(16, 61), (20, 60.7), (24.6, 59.8), (30.8, 56.4), (34, 57.3), (38, 59), (45, 60), (52, 58.5), (62, 55.5), (62, 72), (14, 72)]]
+
+
 # ficha do Gaston antigo (até 23/12/2026): a arte do Rato Poderoso foi feita dela e não muda
 GASTON_ANTIGO = {"neck": 0.15, "shoulder": 0.20, "hip": 0.50,
                "joints": {"fsh": (0.719, 0.22), "fel": (0.819, 0.416), "fhand": (0.912, 0.543),

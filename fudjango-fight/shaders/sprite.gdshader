@@ -129,10 +129,17 @@ void fragment() {
 		base = mix(base, grey, fur * stripes);
 	}
 	if (negro > 0.001) {
-		vec3 hn = rgb2hsv(base);
-		float semcor = 1.0 - smoothstep(0.2, 0.38, hn.y);
+		// 5.10.30: o que é "sem cor" é decidido pela cor média da vizinhança (5 pontos), e não
+		// pixel a pixel: antes o pelo bege/cinza ficava salpicado de manchas escuras (cara de camuflado)
+		vec2 px = 3.0 / vec2(textureSize(tex, 0));
+		vec3 med = (base + texture(tex, UV + vec2(px.x, 0.0)).rgb + texture(tex, UV - vec2(px.x, 0.0)).rgb
+			+ texture(tex, UV + vec2(0.0, px.y)).rgb + texture(tex, UV - vec2(0.0, px.y)).rgb) * 0.2;
+		vec3 hn = rgb2hsv(med);
+		float semcor = 1.0 - smoothstep(0.16, 0.42, hn.y);
 		float ln = dot(base, vec3(0.3, 0.55, 0.15));
-		vec3 escuro = vec3(pow(ln, 2.2) * 0.36) + vec3(0.015, 0.01, 0.035);
+		// 5.10.30: escurece em linha reta (a curva forte de antes realçava os quadradinhos da imagem
+		// comprimida e as faixas de cor no rosto e no peito)
+		vec3 escuro = vec3(ln * ln * 0.22 + ln * 0.1) + vec3(0.015, 0.01, 0.035);
 		base = mix(base, escuro, semcor * negro);
 	}
 	vec3 col = base * tint;

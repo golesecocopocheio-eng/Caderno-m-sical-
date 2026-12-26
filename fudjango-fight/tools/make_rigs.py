@@ -781,6 +781,12 @@ OVERRIDE["fujango"]["arm_polys"] = {
     "ffa": [(14.5, 38), (15.5, 34), (18, 31), (21, 29.8), (26, 31.6), (31, 33), (34, 36), (33.6, 41), (36.2, 43.8), (38.5, 47), (38.5, 53), (34, 55), (10, 55), (9, 44), (14, 41)],
     "fua": [(21.5, 36), (21, 32.5), (22.5, 30), (27, 28.5), (26, 25), (37, 20.4), (45.5, 21.5), (47, 24), (50, 30), (49, 34), (44.5, 37), (39.5, 39.5), (34.5, 37.5), (31, 35), (24, 34)]}
 OVERRIDE["fujango"].update({"braco_tras_frente": True, "grossura": {"fua": 0.06}, "braco_de": {"fua": (27, 27.5, 41, 33.5), "bua": (72, 37, 80, 43)}, "ombro_cap": 0.05, "tampa_sem_vermelho": True})
+# 5.10.30: o pedaço escondido do braço (que liga a manga ao antebraço no soco e no deitado) era uma cor
+# lisa, e aparecia como uma mancha (Puma no soco, Jurema, Touro caído). Agora leva a textura do próprio
+# braço do desenho, com volume ("braco_de", caixas em %). Rosto, roupa e o resto do desenho não mudam.
+OVERRIDE["puma"].setdefault("braco_de", {}).update({"fua": (80, 31, 89, 38), "bua": (23, 29, 32, 35)})
+OVERRIDE["jurema"].setdefault("braco_de", {}).update({"fua": (71, 31, 79, 38), "bua": (28, 33, 35, 40)})
+OVERRIDE["touro"].setdefault("braco_de", {}).update({"bua": (12, 40, 20, 44)})
 # a ponta da faixa vermelha que cai entre as pernas é toda do quadril (não vai com a coxa no chute)
 OVERRIDE["fujango"]["polys"]["body"] = [(66.5, 61.5) if q == (64, 62) else q for q in OVERRIDE["fujango"]["polys"]["body"]]
 OVERRIDE["fujango"]["polys"]["body"] = [(66, 71) if q == (63, 75) else q for q in OVERRIDE["fujango"]["polys"]["body"]]

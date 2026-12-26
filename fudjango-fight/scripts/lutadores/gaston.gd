@@ -37,7 +37,8 @@ const PODER := {"shape": "img:pizza", "color": Color(1.0, 0.7, 0.2), "motion": "
 
 ## corpo reto, braços sempre para baixo ao lado do corpo (também na defesa); só saem no soco, que estica
 ## reto para a frente ("soco_reto") e volta
-const POSTURA := {"stance": 0.004, "lean": 0.0, "guard": 0.0, "base": 1.0, "bounce": 0.6, "swag": 0.2, "v": "hop_punch", "d": "head_shake", "guarda": {"f": [0.297, -0.975], "b": [-0.297, -0.975]}, "alcance": 1.03, "soco_reto": true}
+const POSTURA := {"stance": 0.004, "lean": 0.0, "guard": 0.0, "base": 1.0, "bounce": 0.6, "swag": 0.2, "v": "hop_punch", "d": "head_shake", "guarda": {"f": [0.297, -0.975], "b": [-0.297, -0.975]}, "alcance": 1.03, "soco_reto": true,
+	"braco_tras_atras": true}   # 5.10.30: braço de trás passa por trás da camiseta (sem buraco no peito)
 
 const KIT := {
 	"n": [

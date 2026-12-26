@@ -91,7 +91,7 @@ func build(id: String, art := "", ajuste := {}) -> void:
 	# referências a nós que acabaram de ser apagados (troca de arte no meio da luta)
 	visual_id = ""; visual_t = 0.0
 	glow = null; glow_mat = null; aura_root = null; aura_bits.clear(); hypno_fx = null; cape = null; chao_prop = null
-	mao_mat = null; layer_mats.clear(); fx_nodes.clear(); hull.clear(); feet.clear(); trail_prev.clear()
+	mao_mat = null; layer_mats.clear(); layer_nodes.clear(); fx_nodes.clear(); hull.clear(); feet.clear(); trail_prev.clear()
 	var r := Node3D.new(); r.name = "rig"; add_child(r)
 	joints["rig"] = r
 	_build_sprite(r, "res://assets/sprites/%s.png" % art_id, id)
@@ -204,6 +204,8 @@ func _load_rig(id: String) -> void:
 	if not kt.is_empty():
 		mset["v"] = String(kt.win.pose)   # vitória própria do lutador
 	_descanso_auto()
+	if mset.get("braco_tras_atras", false):
+		_braco_tras_atras()
 	base_mset = mset.duplicate()
 	natural = not (char_id in SEM_NATURAL)
 	reto = 0.0
@@ -248,6 +250,7 @@ const RETO_MAX := 9.0         # graus, no máximo
 var reto := 0.0
 var natural := false
 var rv := {}              # velocidade de cada parâmetro do esqueleto (molas do movimento natural)
+var layer_nodes := {}      # nome da peça -> MeshInstance3D (5.10.30)
 var desc_auto := {}       # braço -> true quando o descanso foi calculado aqui
 
 
@@ -280,8 +283,28 @@ func _descanso_auto() -> void:
 ## Troca o plano único por várias peças empilhadas: braço de trás, rabo, perna de trás,
 ## corpo, perna da frente, braço da frente. Cada peça gira inteira com o seu osso, então
 ## não estica nem rasga; o corpo tem o desenho preenchido por baixo dos membros.
+## 5.10.30: braço de trás desenhado na frente do corpo no recorte, mas que deve passar POR TRÁS do
+## tronco quando cruza o peito (Gaston: no soco de trás e na vitória a pele do braço aparecia
+## no meio da camiseta, como um buraco). Fica logo atrás do corpo e na frente da capa e da perna
+## de trás. POSTURA "braco_tras_atras": true. A arte e as peças não mudam.
+func _braco_tras_atras() -> void:
+	if not (layer_nodes.has("body") and layer_nodes.has("bua") and layer_nodes.has("bfa")):
+		return
+	var corpo: MeshInstance3D = layer_nodes["body"]
+	var pc := (corpo.material_override as ShaderMaterial).render_priority
+	for nm in layer_nodes:
+		var mi: MeshInstance3D = layer_nodes[nm]
+		var m := mi.material_override as ShaderMaterial
+		m.render_priority = m.render_priority * 3
+	for j in 2:
+		var mi: MeshInstance3D = layer_nodes[["bua", "bfa"][j]]
+		(mi.material_override as ShaderMaterial).render_priority = pc * 3 - 2 + j
+		mi.position.z = corpo.position.z - 0.003 + 0.001 * j
+
+
 func _build_layers(layers: Array, id: String) -> void:
 	quad.visible = false
+	layer_nodes.clear()
 	var i := 0
 	for L in layers:
 		var tp := "res://assets/rigs/%s" % String(L["tex"])
@@ -325,6 +348,7 @@ func _build_layers(layers: Array, id: String) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.position.z = 0.004 * i
 		body.add_child(mi)
+		layer_nodes[String(L["name"])] = mi
 		layer_mats.append(mat)
 		i += 1
 	if layer_mats.is_empty():
@@ -1132,6 +1156,10 @@ func _apply_rig(f = null) -> void:
 				side = hp0 + (nk0 - hp0) * (0.3 if k == "f" else 0.18)
 				if String(mset.get("mao_fixa", "")) == k:
 					side = hp0 + (nk0 - hp0) * 0.55 + Vector2(0.05 * fs * sprite_h, 0.0)
+			if k in mset.get("deitado_desenho", []):
+				# 5.10.30: deitado, este braço fica dobrado como no desenho (Touro: esticado, aparecia o
+				# preenchimento liso por baixo da manga, como uma mancha rosa embaixo do peito)
+				side = Hd
 			tgt = tgt.lerp(side, clampf(rp.flat, 0, 1))
 		if gl.has(k) and pw < 0.5 and rp.flat < 0.5:
 			# quem tem guarda própria nunca tapa o rosto com o punho: perto da cabeça, a mão
@@ -1144,7 +1172,7 @@ func _apply_rig(f = null) -> void:
 		if cot.has(k) and cot[k] is String:
 			# "baixo": o cotovelo fica sempre do lado de baixo (braço natural, sem asa)
 			bs = 1.0 if (_ik(S, E, Hd, tgt, 1.0)[1] as Vector2).y < (_ik(S, E, Hd, tgt, -1.0)[1] as Vector2).y else -1.0
-		elif cot.has(k):
+		elif cot.has(k) and rp.flat < 0.5:   # 5.10.30: deitado o braço descansa na barriga (sem lado fixo do cotovelo)
 			bs = float(cot[k]) * fs   # lado em que o cotovelo dobra (fixo: cotovelo para baixo na guarda)
 		var ac := _chain(torso, S, E, Hd, tgt, bs)
 		arms.append_array([ac[0], ac[1]])

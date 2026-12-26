@@ -274,7 +274,8 @@ static func move_list(id: String) -> Array:
 	else:
 		var pd := _desc(k.spc.projectile) if k.has("spc") and k.spc.has("projectile") else ""
 		out.append(["↓↘→ + SP", _item(special_name(id, "projectile"), pd)])
-	out.append([_sig_cmd(String(k.sig.kind)), _item(String(k.sig.name), _desc(k.sig))])
+	if String(k.sig.kind) != "projectile":   # assinatura no SP parado já está na linha de cima
+		out.append([_sig_cmd(String(k.sig.kind)), _item(String(k.sig.name), _desc(k.sig))])
 	if k.has("spc"):
 		for kind in k.spc:
 			if kind != "projectile" and kind != String(k.sig.kind) and k.spc[kind].has("name"):

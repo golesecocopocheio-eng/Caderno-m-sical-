@@ -10,9 +10,9 @@ class_name Elenco
 const FORA_DO_JOGO := ["curumim", "javali", "tatubala", "onca"]
 const PADRAO := "leo"   # lutador inicial do jogador
 
-const ROSTER := ["fujango", "ze", "gaston", "leo", "barolo", "jaguar", "pantera", "fabio", "kelvin", "nikoloco", "milly", "evilasio", "jacare", "macaco", "puma", "raposa", "carneiro", "touro", "jurema", "roqueiro", "mathias", "alexandre", "sanka", "lucas"]
+const ROSTER := ["fujango", "ze", "gaston", "leo", "barolo", "jaguar", "pantera", "fabio", "kelvin", "nikoloco", "milly", "mamacadela", "evilasio", "jacare", "macaco", "puma", "raposa", "carneiro", "touro", "jurema", "roqueiro", "mathias", "alexandre", "sanka", "lucas"]
 ## adversários da CPU (todos menos o Fudjango, que é o herói da história)
-const OPPONENTS := ["ze", "gaston", "leo", "barolo", "jaguar", "pantera", "fabio", "kelvin", "nikoloco", "milly", "evilasio", "jacare", "macaco", "puma", "raposa", "carneiro", "touro", "jurema", "roqueiro", "mathias", "alexandre", "sanka", "lucas"]
+const OPPONENTS := ["ze", "gaston", "leo", "barolo", "jaguar", "pantera", "fabio", "kelvin", "nikoloco", "milly", "mamacadela", "evilasio", "jacare", "macaco", "puma", "raposa", "carneiro", "touro", "jurema", "roqueiro", "mathias", "alexandre", "sanka", "lucas"]
 
 const ARQ := {
 	"fujango": preload("res://scripts/lutadores/fujango.gd"),
@@ -28,6 +28,7 @@ const ARQ := {
 	"nikoloco": preload("res://scripts/lutadores/nikoloco.gd"),
 	"milly": preload("res://scripts/lutadores/milly.gd"),
 	"javali": preload("res://scripts/lutadores/javali.gd"),
+	"mamacadela": preload("res://scripts/lutadores/mamacadela.gd"),
 	"evilasio": preload("res://scripts/lutadores/evilasio.gd"),
 	"jacare": preload("res://scripts/lutadores/jacare.gd"),
 	"macaco": preload("res://scripts/lutadores/macaco.gd"),

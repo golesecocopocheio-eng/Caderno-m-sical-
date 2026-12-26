@@ -263,6 +263,21 @@ OVERRIDE = {
               # virilha: o corpo guarda o desenho do short entre as pernas, até o gancho (andando e
               # chutando não abre fresta escura até a cintura)
               "preencher": [{"poly": [(30, 46), (70, 46), (68, 56), (55, 60), (47, 61), (40, 59), (32, 55)], "desenho": True}]},
+    # Mama Cadela: arte oficial de frente (Sanka, 26/12/2026), preparada em tools/mamacadela_arte.py. O cabelo
+    # comprido cai na frente dos ombros: os braços levam só a pele, o cabelo fica com o tronco
+    "mamacadela": {"neck": 0.145, "shoulder": 0.20, "hip": 0.445,
+                   "joints": {"fsh": (0.77, 0.222), "fel": (0.812, 0.354), "fhand": (0.94, 0.52),
+                              "bsh": (0.237, 0.222), "bel": (0.194, 0.354), "bhand": (0.06, 0.52),
+                              "fhip": (0.64, 0.46), "fknee": (0.685, 0.68), "fankle": (0.76, 0.875),
+                              "bhip": (0.36, 0.46), "bknee": (0.315, 0.68), "bankle": (0.29, 0.875)},
+                   "arm_polys": {"fua": [(74.3, 19.2), (80.3, 19.4), (83.6, 22.9), (84.9, 27.8), (86.2, 33.3), (86.8, 35.0), (86.5, 36.2), (84.8, 37.2), (82.2, 37.7), (79.3, 37.6), (77.0, 36.9), (75.7, 35.8), (75.0, 32.6), (74.3, 28.5), (73.0, 24.3)],
+                                 "ffa": [(75.8, 36.0), (76.0, 34.6), (78.0, 33.5), (81.2, 33.1), (84.5, 33.5), (86.5, 34.6), (86.7, 36.0), (89.5, 38.2), (93.4, 43.1), (96.7, 46.5), (100.0, 51.4), (100.0, 58.3), (89.5, 58.3), (88.2, 52.8), (84.9, 45.8), (78.9, 41.0), (75.7, 37.8)],
+                                 "bua": [(27.0, 19.2), (20.4, 19.4), (16.8, 22.9), (15.5, 27.8), (14.1, 33.3), (13.9, 35.0), (14.2, 36.2), (15.8, 37.2), (18.4, 37.7), (21.3, 37.6), (23.7, 36.9), (24.9, 35.8), (25.7, 32.6), (26.3, 28.5), (28.3, 24.3)],
+                                 "bfa": [(24.8, 36.0), (24.7, 34.6), (22.6, 33.5), (19.4, 33.1), (16.2, 33.5), (14.2, 34.6), (14.0, 36.0), (10.9, 38.2), (6.6, 43.1), (3.3, 46.5), (0.0, 51.4), (0.0, 58.3), (10.5, 58.3), (11.8, 51.4), (15.1, 45.8), (21.7, 41.0), (25.0, 37.8)]},
+                   # coxas inteiras com a perna: o quadril vai só até o gancho da calça
+                   "attach_poly": {"bth": {"poly": [(18, 50.5), (47.5, 50.5), (49, 53), (47, 66), (40, 72), (18, 72)]},
+                                   "fth": {"poly": [(52, 50.5), (82, 50.5), (82, 72), (60, 72), (53, 66), (50.5, 53)]}},
+                   "arm_skin": ["fua", "bua"], "ombro_cap": 0.05, "sem_sec": True},
     # Milly DJ Milagros: arte pintada nova (24/12/2026, do Sanka): braços soltos ao lado do corpo
     "milly": {"neck": 0.16, "shoulder": 0.21, "hip": 0.50,
               "joints": {"fsh": (0.80, 0.22), "fel": (0.89, 0.40), "fhand": (0.93, 0.56),
@@ -771,6 +786,10 @@ OVERRIDE["fujango"]["polys"]["body"] = [(66.5, 61.5) if q == (64, 62) else q for
 OVERRIDE["fujango"]["polys"]["body"] = [(66, 71) if q == (63, 75) else q for q in OVERRIDE["fujango"]["polys"]["body"]]
 OVERRIDE["fujango"]["polys"]["body"] = [(62.5, 76.5) if q == (59, 75) else q for q in OVERRIDE["fujango"]["polys"]["body"]]
 
+
+
+# Hipnose da Mama Cadela (óculos e fones): mesmo corpo e mesmas juntas
+OVERRIDE["mamacadela_2"] = dict(OVERRIDE["mamacadela"])
 
 
 # ficha do Gaston antigo (até 23/12/2026): a arte do Rato Poderoso foi feita dela e não muda

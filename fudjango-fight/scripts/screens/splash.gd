@@ -74,7 +74,7 @@ func _monta_roteiro() -> void:
 	no_titulo = false
 	pular.visible = true
 	var s := 0.0
-	roteiro.append([s, _frase.bind("23 GUERREIROS", UI.CREAM, 0)]); s += 0.85
+	roteiro.append([s, _frase.bind("24 GUERREIROS", UI.CREAM, 0)]); s += 0.85
 	roteiro.append([s, _frase.bind("UM SÓ CAMPEÃO", UI.ORANGE, 1)]); s += 0.95
 	var lista := CORTES.duplicate()
 	lista.shuffle()

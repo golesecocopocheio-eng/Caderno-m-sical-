@@ -141,7 +141,7 @@ func _voz_carregada(id: String, tipo: String) -> String:
 ## Carrega antes da luta as falas que saem no meio dela (antes cada uma era lida do aparelho na hora
 ## em que saía, e a pancada com grito atrasava). Não toca nada.
 func precarrega_vozes(id: String) -> void:
-	for tipo in ["golpe", "provoca", "especial", "ult", "fatal", "transforma", "vitoria"]:
+	for tipo in ["golpe", "provoca", "especial", "ult", "fatal", "transforma", "resposta", "vitoria"]:
 		for t in _variantes(id, tipo):
 			_voz_carregada(id, String(t))
 

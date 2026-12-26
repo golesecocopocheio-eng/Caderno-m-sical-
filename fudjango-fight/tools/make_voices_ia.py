@@ -48,6 +48,7 @@ VOZ = {
     "kelvin":    ({"pm_alex": 0.7, "pm_santa": 0.3}, 1.03, -0.5),
     "leo":       ({"pm_alex": 0.5, "pm_santa": 0.5}, 0.98, -0.5),
     "macaco":    ({"pm_alex": 0.6, "pf_dora": 0.4}, 1.15, 1.5),
+    "mamacadela": ({"pf_dora": 0.9, "pm_alex": 0.1}, 1.10, -0.5),   # provisória, até ter gravação
     "milly":     ({"pf_dora": 1.0}, 1.06, 0.0),                      # amostra natural aprovada
     "nikoloco":  ({"pm_santa": 0.5, "pm_alex": 0.5}, 1.00, 0.0),
     "onca":      ({"pf_dora": 0.85, "pm_alex": 0.15}, 0.95, -1.0),

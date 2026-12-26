@@ -2,6 +2,21 @@ class_name GanhosVoz
 ## Gerado por tools/medir_vozes.py (não editar à mão): ajuste de volume de cada fala, em dB.
 
 const DB := {
+	"mamacadela_entrada": 0.5,
+	"mamacadela_especial": 0.5,
+	"mamacadela_fatal": 0.8,
+	"mamacadela_golpe": 0.2,
+	"mamacadela_golpe_2": 0.6,
+	"mamacadela_golpe_3": 0.0,
+	"mamacadela_provoca": 0.3,
+	"mamacadela_provoca_2": 0.6,
+	"mamacadela_resposta": 0.7,
+	"mamacadela_transforma": 0.6,
+	"mamacadela_ult": 0.5,
+	"mamacadela_vitoria": 0.4,
+	"mamacadela_vitoria_2": 0.4,
+	"mamacadela_vitoria_3": 0.5,
+	"mamacadela_vitoria_4": 0.9,
 	"alexandre_entrada": 9.3,
 	"alexandre_especial": 8.6,
 	"alexandre_fatal": 8.6,

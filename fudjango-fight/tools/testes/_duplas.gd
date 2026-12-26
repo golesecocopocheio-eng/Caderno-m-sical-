@@ -6,7 +6,7 @@ const LISTA := [["sanka", "milly"], ["lucas", "sanka"], ["barolo", "alexandre"],
 	["mathias", "alexandre"], ["gaston", "mathias"], ["nikoloco", "barolo"], ["fujango", "nikoloco"], ["evilasio", "fabio"],
 	["fabio", "evilasio"], ["macaco", "evilasio"], ["carneiro", "roqueiro"], ["roqueiro", "carneiro"], ["ze", "jurema"],
 	["jurema", "ze"], ["leo", "raposa"], ["raposa", "leo"], ["jaguar", "pantera"], ["pantera", "puma"],
-	["puma", "pantera"], ["touro", "jacare"], ["jacare", "touro"], ["milly", "leo"]]
+	["puma", "pantera"], ["touro", "jacare"], ["jacare", "touro"], ["milly", "leo"], ["mamacadela", "sanka"]]
 var fight: Node
 var p1: Fighter
 var p2: Fighter
@@ -46,7 +46,7 @@ func _fecha() -> void:
 func _em_cena() -> Array:
 	var v := []
 	for ch in fight.get_children():
-		if ch is Fighter and ch != p1 and ch != p2 and ch.visible: v.append(ch)
+		if ch is Fighter and ch != p1 and ch != p2 and ch.visible and not String(ch.name).begins_with("dancarino"): v.append(ch)
 	return v
 
 
@@ -99,11 +99,14 @@ func _dupla(id: String, q: String) -> void:
 	var res := []
 	for kind in ["projectile", "dash", "spin", "sweep", "super"]:
 		var n := 420 if kind == "super" else 150
+		q = Apoio.parceiro(id, kind)   # golpe com parceiro próprio (Sanka + Mama Cadela)
 		await _novo(id, vs, false); var sem := await _roda(kind, n); await _fecha()
 		await _novo(id, vs); var com := await _roda(kind, n)
 		var sobrou: int = _em_cena().size() + fight.juntos.size(); await _fecha()
 		var pre := "%s %s:" % [id, kind]
 		_check(sem.max == 0 or (kind == "super" and id in ["sanka", "lucas"]), pre + " desligado não entra")
+		if kind == "super" and id == "mamacadela":   # no supremo dela só os dançarinos
+			_check(com.max == 0 and com.dano > 300.0 and com.traco == sem.traco, pre + " só os dançarinos (%s, dano %d)" % [com.quem.keys(), com.dano]); continue
 		_check(com.quem.keys() == [q] and com.max == 1, pre + " só entra %s (%s, max %d)" % [q, com.quem.keys(), com.max])
 		_check(sobrou == 0, pre + " saiu da arena")
 		var igual: bool = com.traco == sem.traco
@@ -183,7 +186,7 @@ func _cantos() -> void:
 		for lado in [1.0, -1.0]:
 			await _novo(l[0], "macaco" if not (l[0] in ["macaco", "evilasio"]) else "leo", true, "sertao", lado * 7.5, lado * 8.6)
 			var r := await _roda("super", 300)
-			_check(r.quem.keys() == [l[1]] and (r.perto > 0.55 or l[0] == "lucas"), "%s no canto: parceiro a %.2f m" % [l[0], r.perto])
+			_check((l[0] == "mamacadela" and r.max == 0) or r.quem.keys() == [l[1]] and (r.perto > 0.55 or l[0] == "lucas"), "%s no canto: parceiro a %.2f m" % [l[0], r.perto])
 			await _fecha()
 			await _novo(l[0], "macaco" if not (l[0] in ["macaco", "evilasio"]) else "leo", true, "sertao", lado * 8.6, lado * 6.0)
 			r = await _roda("projectile", 100)
@@ -199,6 +202,6 @@ func _arenas() -> void:
 		for kind in ["projectile", "super"]:
 			await _novo(l[0], "kelvin" if l[0] != "kelvin" else "leo", true, a)
 			var r := await _roda(kind, 420 if kind == "super" else 120)
-			_check(r.quem.keys() == [l[1]] and r.max == 1 and _em_cena().is_empty(), "arena %s, %s %s" % [a, l[0], kind])
+			_check((l[0] == "mamacadela" and kind == "super" and r.max == 0) or r.quem.keys() == [l[1]] and r.max == 1 and _em_cena().is_empty(), "arena %s, %s %s" % [a, l[0], kind])
 			await _fecha()
 	print("  arenas: %d" % Arena.ALL.size())

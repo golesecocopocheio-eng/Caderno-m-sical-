@@ -26,6 +26,7 @@ const LISTA := {
 	"jurema": {"name": "Dança da Despedida", "kind": "vanish", "fx": "heart"},
 	"leo": {"name": "Uivo da Lua", "kind": "launch", "fx": "star"},
 	"macaco": {"name": "Chuva de Banana", "kind": "crush", "fx": "star"},
+	"mamacadela": {"name": "Último Passo do Baile", "kind": "vanish", "fx": "note"},
 	"mathias": {"name": "Obra Final", "kind": "vanish", "fx": "paint"},
 	"onca": {"name": "Garra da Rainha", "kind": "explode", "fx": "slash"},
 	"pantera": {"name": "Último Passo", "kind": "vanish", "fx": "star"},

@@ -20,7 +20,8 @@ Pedido do Sanka; só o lutador dele mudou. Já junta com a 5.10.29 (Mama Cadela)
   Tsunami de Som, e os botões A, B, X e Y ganham golpes próprios.
 - Pernas 42 pixels mais compridas nas quatro artes (`tools/pernas_sanka.py`); cabeça, camisa, violão e botas com os mesmos pixels.
 - As duas mãos nunca largam o violão (POSTURA "violao"): quem golpeia é a ponta do violão, levada pelo tronco.
-- Falta: a gravação do Sanka com "Espere! Vai pra onde? Vai pra onde?" no lugar de "Tá viajando, é?".
+- Fala nova gravada pelo Sanka: "Espere! Vai pra onde? Vai pra onde?" no lugar de "Tá viajando, é?" (provocação e vitória; no golpe, só o
+  "Espere!"). Ruído reduzido e volume igualado, sem mudar tom nem timbre.
 ## Versão 5.10.29 (2026-12-26) — Mama Cadela (na main, a pedido do Sanka)
 - Lutadora nova, MAMA CADELA, no lugar do Javali (`scripts/lutadores/mamacadela.gd`): boxe brasileiro, agarrão com giro, chute afro,
   sequência de socos; especial Hipnose Mama Cadela (põe óculos e fones, o adversário dança) e supremo Dança em Grupo.

@@ -25,7 +25,7 @@ const INFO := {
 	"win_quotes": [
 		"Tem que ter dendê, meu bem!",
 		"Vem cá pra ver, neném, o que tem pra ser?",
-		"Qual foi? Tá viajando, é?",
+		"Espere! Vai pra onde? Vai pra onde?",
 	],
 	# o Sanka cantando a música dele (gravação dele): um trecho curto no Super Disco, logo depois da fala,
 	# e o refrão inteiro como mais uma opção de comemoração quando ele vence a luta

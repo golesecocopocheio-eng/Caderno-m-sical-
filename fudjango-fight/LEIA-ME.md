@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.29 (código 102), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.30-teste (código 103), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.31-teste (código 104), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,11 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.31-teste (2026-12-26) — Mama Cadela igual à arte, óculos escuros e pernas mais fortes (só na versão de teste)
+- Quadril refeito (`divisa_perna`/`divisa_corpo` em `make_rigs.py`): sem o degrau na calça e sem o cinto repetido na perna.
+- Pedido do Sanka: óculos escuros sempre (os fones só na Hipnose) e pernas mais fortes, com a postura mais aberta, como na arte.
+- Mesma chave da 5.10.30-teste: instala por cima.
 
 ## Versão 5.10.30-teste (2026-12-26) — força igual, chefão com 7 recargas e postura (só na versão de teste)
 Branch `fudjango-teste-5.10.30`, a partir da main 5.10.29 (cópia de antes: commit a2162a4). Falta o "pode" do Sanka para ir à main.

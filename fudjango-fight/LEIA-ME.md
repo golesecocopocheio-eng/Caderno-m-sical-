@@ -58,6 +58,14 @@ por isso o APK tem a permissão de rede além da de vibração.
   _cenarios e _telas usam Elenco.PADRAO. 21 testes iguais à 5.10.24; equilíbrio igual em 756 lutas (acerto 68,5% -> 68,3%).
 - Achados não corrigidos: fresta menor no short do Fábio andando; Gaston desce 0,14 m caído/levantando; Evilásio
   balança a cabeça; Kelvin termina o levantar com a guarda do modo próprio.
+## Lucas Curumim, braço e boneco (2026-12-26) — em teste na branch `fudjango-lucas-braco`
+
+- A pedido do Sanka: parado, andando e defendendo, o braço do microfone fica como na arte (microfone perto da boca, atrás
+  do violão). Antes descia por cima do violão (`descanso`, que saiu). Só no Lucas; o rosto não mudou.
+- Violão desenhado também por cima dos braços e das pernas (peça `violao`, opção `frente` do `make_rigs.py`).
+- `mao_leve` (POSTURA): nos chutes e pulos o braço não vira por cima do rosto. Soco e vitória iguais.
+- Falhas corrigidas: pedaço preto do violão na perna de trás, ponta e fresta da bermuda no chute e no pulo, barba cortada
+  quando o microfone saía da frente e pontinho embaixo do chinelo. Dano, alcance e tempo dos golpes iguais. Backup: `backup-fudjango-5.10.24`.
 
 ## Versão 5.10.24 (2026-12-26) — lutadores sem perna torta, juntas no lugar e Curumim fora do jogo
 - Pernas retas de pé (scripts/fighter_model.gd, constantes PERNA_*): parado e andando, o quadril fica na altura

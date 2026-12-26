@@ -45,5 +45,50 @@ rgb = cv2.inpaint(fonte, (buraco | ~(dono & ~resto)).astype(np.uint8) * 255 & (c
 out = np.dstack([np.where(buraco[..., None], rgb, im[..., :3]), np.where(cheio, np.maximum(im[..., 3], buraco * 255), 0)]).astype(np.uint8)
 ys, xs = np.where(out[..., 3] > 0)
 out = out[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def completa(cx):
+    """5.10.25: a caixa agora fica sozinha no cenário, então o pedaço que a perna tapava é refeito com as peças
+    da própria caixa (alto-falante, painel, alça e coroa), no lugar do borrão do inpaint."""
+    e = 3
+    g = cv2.resize(cx, None, fx=e, fy=e, interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    h, w = g.shape[:2]; orig = g.copy()
+    P = lambda *p: np.float32(p)
+    def mascara(pts, blur=1.2):
+        m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [np.int32(pts)], 255, cv2.LINE_AA)
+        return cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), blur)[..., None]
+    def poe(src, m):
+        g[:] = g * (1 - m) + np.dstack([src[..., :3], np.full((h, w), 255.0)]) * m
+    def cola(de, para):
+        t = cv2.warpPerspective(orig, cv2.getPerspectiveTransform(P(*de), P(*para)), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        poe(t, mascara(para, 0.8))
+    # chão cinza da arte embaixo da caixa: sai
+    chao = np.zeros((h, w), np.uint8); cv2.fillPoly(chao, [np.int32([(215, 512), (640, 446), (684, 446), (700, 446), (812, 426), (812, 512)])], 255)
+    # frente lisa, com o degradê do painel
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    base = np.dstack([46 - 0.03 * (yy - 130), 38 - 0.03 * (yy - 130), 40 - 0.03 * (yy - 130)])
+    poe(base, mascara([(478, 134), (808, 119), (808, 366), (470, 428)]))
+    # embaixo da frente: base preta
+    poe(np.dstack([np.full((h, w), 16.0)] * 3), mascara([(428, 436), (808, 364), (808, 402), (684, 424), (640, 447), (300, 498), (260, 498)]))
+    cola([(212, 155), (418, 140), (418, 440), (218, 468)], [(634, 131), (800, 121), (800, 360), (634, 394)])
+    # painel do meio: os botões continuam e a coroa volta para o centro
+    cola([(436, 160), (494, 157), (494, 196), (436, 200)], [(494, 157), (626, 151), (626, 184), (494, 196)])
+    k = cv2.warpAffine(orig, cv2.getAffineTransform(P((50, 280), (135, 280), (50, 372)), P((512, 232), (616, 222), (512, 338))), (w, h), flags=cv2.INTER_LINEAR)
+    ouro = np.clip((k[..., 2] - k[..., 0] - 25) / 30, 0, 1)[..., None] * mascara([(508, 226), (620, 214), (620, 336), (508, 346)])
+    poe(k, ouro)
+    for x0, y0, x1, y1 in ((628, 131, 628, 394), (205, 141, 805, 119), (420, 437, 805, 362)):
+        l = np.zeros((h, w), np.uint8); cv2.line(l, (x0, y0), (x1, y1), 255, 3, cv2.LINE_AA)
+        poe(np.dstack([np.full((h, w), 78.0), np.full((h, w), 70.0), np.full((h, w), 72.0)]), (l.astype(np.float32) / 255 * 0.8)[..., None])
+    # tampa de cima e alça inteira (a metade que faltava é a outra, espelhada)
+    g[:122, 484:] = 0
+    m_ = orig[:122, 328:485][:, ::-1]; g[:122, 485:485 + m_.shape[1]] = m_
+    g[:21] = 0   # resto da capa por cima da alça
+    amar = (g[:60, :380, 2] - g[:60, :380, 0]) > 40; g[:60, :380][cv2.dilate(amar.astype(np.uint8), np.ones((9, 9))) > 0] = 0
+    g[..., 3][chao > 0] = 0
+    g[:, :][g[..., 3] < 2] = 0
+    return np.clip(cv2.resize(g, (cx.shape[1], cx.shape[0]), interpolation=cv2.INTER_AREA), 0, 255).astype(np.uint8)
+
+
+out = completa(out)
 cv2.imwrite(os.path.join(ROOT, "assets", "img", "fx", "evilasio_caixa.png"), out)
 print(out.shape, "altura %.3f, centro x %.3f, base %.3f" % ((ys.max() - ys.min() + 1) / H, (xs.min() + xs.max()) / 2 / W, ys.max() / H))

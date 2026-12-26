@@ -5,7 +5,7 @@ const TITLE := "A Jornada do Sino Sagrado"
 
 const INTRO := [
 	"No coração do sertão fica a Vila do Sertão, onde o Sino Sagrado toca toda manhã para chamar a chuva.",
-	"Numa noite sem lua, o temido Rato Neon saiu das sombras e levou o sino para sua torre nas nuvens de tempestade.",
+	"Numa noite sem lua, a Raposa Astuta enganou os guardas e levou o sino para sua torre nas nuvens de tempestade.",
 	"Sem o sino, a chuva não vem. Mas um lutador da vila não aceita isso calado...",
 	"Você parte em viagem pelos mundos para recuperar o Sino Sagrado!",
 ]
@@ -22,7 +22,7 @@ const WORLDS := [
 		"map_pos": Vector2(0.12, 0.72), "color": Color(0.95, 0.65, 0.25),
 		"mission": "win", "mission_text": "Vencer o Lucas Curumim",
 		"before": "Na saída da vila, o Lucas Curumim bloqueia a estrada com o violão: \"Quer passar? Paga pedágio, forasteiro!\"",
-		"after": "O Lucas Curumim conta que viu um brilho de neon fugir em direção ao mar. Você segue para a Praia Tropical.",
+		"after": "O Lucas Curumim conta que viu a Raposa Astuta fugir em direção ao mar. Você segue para a Praia Tropical.",
 	},
 	{
 		"saga": 0, "id": "praia", "name": "Praia Tropical", "arena": "fiji", "boss": "gaston", "difficulty": 1,
@@ -42,14 +42,14 @@ const WORLDS := [
 		"saga": 0, "id": "nuvens", "name": "Ilha das Nuvens", "arena": "peru", "boss": "leo", "difficulty": 2,
 		"map_pos": Vector2(0.7, 0.3), "color": Color(0.95, 0.8, 0.95),
 		"mission": "perfect_rounds", "mission_text": "Vencer sem perder nenhum round",
-		"before": "Léo Lobo, guarda-costas do Rato Neon, vigia a ponte de nuvens. \"Daqui ninguém passa.\"",
-		"after": "Derrotado, Léo aponta para a tempestade: \"A torre é lá. Mas ele está esperando você.\"",
+		"before": "Léo Lobo, guarda-costas da Raposa Astuta, vigia a ponte de nuvens. \"Daqui ninguém passa.\"",
+		"after": "Derrotado, Léo aponta para a tempestade: \"A torre é lá. Mas ela está esperando você.\"",
 	},
 	{
-		"saga": 0, "id": "torre", "name": "Torre do Rato Neon", "arena": "china", "boss": "ratoneon", "difficulty": 2,
+		"saga": 0, "id": "torre", "name": "Torre da Raposa", "arena": "china", "boss": "raposa", "difficulty": 2,
 		"map_pos": Vector2(0.88, 0.55), "color": Color(0.6, 0.35, 0.85),
-		"mission": "boss", "mission_text": "Derrotar o Rato Neon e recuperar o Sino",
-		"before": "No topo da torre, entre raios, os olhos do Rato Neon brilham no escuro: \"Veio buscar o sino, forasteiro?\"",
+		"mission": "boss", "mission_text": "Derrotar a Raposa Astuta e recuperar o Sino",
+		"before": "No topo da torre, entre raios, a Raposa Astuta sorri no escuro: \"Veio buscar o sino, forasteiro?\"",
 		"after": "O Sino Sagrado volta para a Vila do Sertão. Ele toca, e a chuva cai sobre o sertão. Você virou lenda!",
 	},
 	{
@@ -133,7 +133,7 @@ const WORLDS := [
 		"saga": 1, "id": "toca", "icon": "torre", "name": "Toca da Raposa", "arena": "canada", "boss": "raposa", "difficulty": 2,
 		"map_pos": Vector2(0.330, 0.50), "color": Color(0.3, 0.75, 0.3),
 		"mission": "specials:2", "mission_text": "Acertar 2 golpes especiais e vencer",
-		"before": "Na toca, a Raposa Astuta sorri: \"Força você tem. Esperteza... vamos ver.\"",
+		"before": "De volta à toca, sem o sino, a Raposa Astuta sorri: \"Você de novo? Força você tem. Esperteza... vamos ver.\"",
 		"after": "A Raposa conta o segredo: \"O Fábio quer o Sino Sagrado para mandar no vento e no mar de todos os mundos. O Carneiro guarda o caminho.\"",
 	},
 	{
@@ -256,11 +256,11 @@ const WORLDS := [
 		"after": "O Barolo faz reverência. Atrás do castelo, outro carro esperando: FASE BÔNUS!",
 	},
 	{
-		"saga": 2, "id": "t_semifinal", "icon": "torre", "name": "SEMIFINAL", "arena": "china", "boss": "ratoneon", "difficulty": 2,
+		"saga": 2, "id": "t_semifinal", "icon": "torre", "name": "SEMIFINAL", "arena": "china", "boss": "raposa", "difficulty": 2,
 		"map_pos": Vector2(0.270, 0.72), "color": Color(0.6, 0.35, 0.85),
-		"mission": "win", "mission_text": "Vencer a semifinal contra o Rato Neon",
-		"before": "SEMIFINAL! No pagode iluminado pela lua, os olhos do Rato Neon brilham: \"Lembra de mim? Desta vez eu não vou fugir.\"",
-		"after": "O Rato Neon cai. Só falta um: o CHEFÃO FINAL. Um barco pirata se aproxima...",
+		"mission": "win", "mission_text": "Vencer a semifinal contra a Raposa Astuta",
+		"before": "SEMIFINAL! No pagode iluminado pela lua, a Raposa Astuta aparece: \"Lembra de mim? Desta vez eu não vou fugir.\"",
+		"after": "A Raposa Astuta cai. Só falta um: o CHEFÃO FINAL. Um barco pirata se aproxima...",
 	},
 	{
 		"saga": 2, "id": "t_chefao", "icon": "chefao", "name": "CHEFÃO FINAL", "arena": "vietna", "boss": "fujango", "difficulty": 2,

@@ -74,7 +74,7 @@ func _monta_roteiro() -> void:
 	no_titulo = false
 	pular.visible = true
 	var s := 0.0
-	roteiro.append([s, _frase.bind("24 GUERREIROS", UI.CREAM, 0)]); s += 0.85
+	roteiro.append([s, _frase.bind("23 GUERREIROS", UI.CREAM, 0)]); s += 0.85
 	roteiro.append([s, _frase.bind("UM SÓ CAMPEÃO", UI.ORANGE, 1)]); s += 0.95
 	var lista := CORTES.duplicate()
 	lista.shuffle()
@@ -260,7 +260,7 @@ func _titulo() -> void:
 	tw.tween_property(blink, "modulate:a", 1.0, 0.3)
 
 
-## faixa com os 24 lutadores passando (duas cópias seguidas para não ter emenda)
+## faixa com os lutadores passando (duas cópias seguidas para não ter emenda)
 func _faixa(sz: Vector2) -> Control:
 	var f := Control.new(); f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var lado := 104.0

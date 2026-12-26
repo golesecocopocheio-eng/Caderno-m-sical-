@@ -1,11 +1,14 @@
 class_name Fatalities
 ## Fatality de cada lutador: o golpe final depois da última vitória ("TERMINE!").
 ## kind: explode (vira poeira de efeito), launch (voa para fora da tela), crush (achatado
-## no chão), burn (escurece e se desfaz), vanish (some num redemoinho). fx = efeito visual.
+## no chão), burn (escurece e se desfaz), vanish (some num redemoinho), baile (o vencedor canta e
+## todo mundo dança antes do golpe). fx = efeito visual.
 ## Nada de sangue: é tudo no estilo desenho animado.
 
 const LISTA := {
-	"sanka": {"name": "Último Acorde", "kind": "launch", "fx": "note"},
+	# o Sanka senta com o violão e canta (gravação dele): todo mundo dança, e no fim da frase o adversário voa.
+	# img = desenho dele (fx/), canto = fala cantada, dur = fim da primeira frase da gravação (s), bpm = compasso da dança
+	"sanka": {"name": "Boas Vibrações", "kind": "baile", "fx": "note", "img": "sanka_canta", "canto": "vitoria_5", "dur": 6.6, "bpm": 95.0},
 	"lucas": {"name": "O Farol", "kind": "launch", "fx": "note"},
 	"alexandre": {"name": "Saideira Final", "kind": "explode", "fx": "glass"},
 	"barolo": {"name": "Macarrão Estrangulador", "kind": "vanish", "fx": "pasta"},
@@ -28,7 +31,6 @@ const LISTA := {
 	"pantera": {"name": "Último Passo", "kind": "vanish", "fx": "star"},
 	"puma": {"name": "Fim da Caçada", "kind": "explode", "fx": "slash"},
 	"raposa": {"name": "Truque Final", "kind": "vanish", "fx": "fire"},
-	"ratoneon": {"name": "Curto-Circuito", "kind": "burn", "fx": "neon"},
 	"roqueiro": {"name": "Último Acorde", "kind": "explode", "fx": "note"},
 	"tatubala": {"name": "Bala de Canhão", "kind": "launch", "fx": "rock"},
 	"evilasio": {"name": "Paredão Final", "kind": "explode", "fx": "note"},

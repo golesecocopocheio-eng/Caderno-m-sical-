@@ -6,7 +6,7 @@ extends RefCounted
 ## Rascunho para o Sanka aprovar: poderes, frase e voz ainda podem mudar.
 
 const INFO := {
-	"name": "SANKA",
+	"name": "SANKA BRUNELLI",
 	"title": "Boas Vibrações",
 	"height": 1.8,
 	"face": 1,

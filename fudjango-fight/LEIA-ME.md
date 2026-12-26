@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.25 (código 98), pacote Android `com.clandestino.fujangofight`, 28 lutadores (o Curumim está guardado fora do jogo).
-Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.25-teste (código 99), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,28 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão de teste 5.10.25-teste (2026-12-26) — sem engasgo na pancada (branch `fudjango-engasgo`, não está na main)
+Por cima da main 5.10.25 (41ea575). Visual, golpes, dano, vozes e lutadores iguais.
+- Medição (PC de teste com placa de vídeo por software, luta Zé x Fábio no Sertão, cache de desenho vazio): a 1ª pancada
+  de cada luta travava 0,9 a 1,9 s; depois, cada pancada custava só ~15% a mais que um quadro normal. A travada é a placa
+  de vídeo preparando, na 1ª vez, o desenho dos efeitos (faísca, anel, vento, rastro do golpe, poder). O código do
+  golpe em si leva menos de 1 ms. A pausa de impacto (hitstop) é de propósito e não mudou.
+- `scripts/fight.gd` (`_aquecer_efeitos`): no 1º quadro da luta, ainda coberto pela tela preta da troca de tela,
+  os efeitos de pancada dos dois lutadores, o rastro do golpe e o poder que eles atiram aparecem minúsculos por 3
+  quadros (longe e perto da luz do poder) e somem. Não roda nas lutas automáticas (`sim_mode`).
+- `scripts/fight.gd` (`_malha`, `_malhas`): as formas dos efeitos (bola, raios, anéis, garras e faíscas) são feitas
+  uma vez só e reaproveitadas, com as mesmas medidas e cores; antes eram criadas de novo a cada pancada.
+- `scripts/sfx.gd` (`precarrega_vozes`): as falas dos dois lutadores (golpe, provocação, especial, ult, fatal,
+  transformação e vitória) são carregadas antes da luta; antes cada uma era lida do aparelho na hora em que saía.
+- Resultado no mesmo PC (3 lutas de cada, cache vazio): 1ª pancada 0,9-1,9 s -> 0,16-0,38 s; pior quadro da luta
+  0,9-3,4 s -> 0,9-1,0 s; desenhos novos preparados no meio da luta 10 -> 4.
+- Testes: 24 iguais à main 5.10.25 (_cenarios precisa de tela e não roda sem ela, nas duas versões). Equilíbrio:
+  756 lutas automáticas por versão, acerto 68,7% -> 68,4%, tempo médio 57,8 -> 58,1 s, desvio entre lutadores
+  0,084 -> 0,082 (as lutas automáticas não usam o aquecimento; a diferença é o sorteio normal das lutas).
+- Teste novo: `tools/testes/_engasgo.tscn` (com tela; `-- --modo=luta|batida|partes`, `ENGASGO_RESULT`).
+- APK de teste assinado com uma chave de teste nova: desinstale o Fudjango TESTE antigo antes de instalar.
+  O jogo oficial não é tocado.
 
 ## Versão 5.10.25 (2026-12-26) — levantar sem ajoelhar de lado, rabos em cima do chão e testes em dia
 - Levantar (scripts/fighter_model.gd, LEVANTA_RETO): o corpo sobe com as pernas quase retas, pés na abertura do

@@ -145,6 +145,81 @@ func _ready() -> void:
 	var mus := "music_" + String(Arena.THEMES.get(ar, {}).get("music", ar))
 	arena_music = mus if Sfx.streams.has(mus) else "music_fight"
 	Sfx.music(arena_music)
+	# sem engasgo na 1ª pancada: vozes dos dois já carregadas e efeitos de impacto já preparados na placa de vídeo
+	if not sim_mode:
+		Sfx.precarrega_vozes(p1.char_id); Sfx.precarrega_vozes(p2.char_id)
+		_aquecer_efeitos()
+
+
+## Aquecimento (tarefa do engasgo, 2026-12-26): na 1ª vez que um efeito aparece, a placa de vídeo prepara o
+## desenho dele e a luta trava (0,6 a 2,6 s no PC de teste). Aqui cada efeito de pancada dos dois lutadores,
+## o rastro do golpe e o poder que eles atiram aparecem num só quadro, minúsculos, no 1º quadro da luta, que
+## ainda está coberto pela tela preta da troca de tela. No quadro seguinte tudo some. Nada muda na luta.
+func _aquecer_efeitos() -> void:
+	var antes := get_child_count()
+	# duas vezes: longe de luz e dentro da luz que o poder acende (a placa prepara um desenho para cada caso)
+	var alvos := [Vector3(-1.5, 1.2, 0.3), Vector3(1.5, 1.2, 0.3)]
+	var fxs := ["ring", "star", "wind", "rock"]
+	for f in [p1, p2]:
+		_fx_do_kit(ClanSuperPowerSystem.kit(f.char_id), fxs)
+	var sw := FighterModel._get_swoosh_tex()
+	var nos: Array = []
+	for alvo in alvos:
+		var i0 := get_child_count()
+		_spark(alvo, Color(1, 0.85, 0.3), 1.0)
+		_spark(alvo, Color(0.5, 0.8, 1.0), 0.7)
+		for f in [p1, p2]:
+			if f.char_id in Fighter.CLAW_USERS:
+				_claw_marks(alvo, 1, 1, false)
+		for fx in fxs:
+			_power_burst(alvo, ClanSuperPowerSystem.color(p1.char_id), fx, 0.8, 1)
+		# rastro do golpe (sai em todo soco e chute): o mesmo tipo de material do _spawn_swoosh do fighter_model
+		var rastro := MeshInstance3D.new(); rastro.mesh = QuadMesh.new()
+		var rm := StandardMaterial3D.new()
+		rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		rm.albedo_texture = sw; rm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		rastro.material_override = rm; add_child(rastro)
+		for f in [p1, p2]:
+			var pw := Powers.get_for(f.char_id)   # o poder que o lutador atira
+			add_child(Powers.build(String(pw.shape), pw.color, 1))
+		for i in range(i0, get_child_count()):
+			var n := get_child(i)
+			nos.append(n)
+			if n is Node3D:
+				(n as Node3D).global_position = alvo
+				(n as Node3D).scale = Vector3.ONE * 0.01
+			_particulas_presas(n)
+	# luz do poder, bem fraquinha (não se vê), só no 2º grupo; o chão e o cenário perto dela também se preparam
+	var luz := OmniLight3D.new(); luz.light_energy = 0.001; luz.omni_range = 2.6; luz.position = alvos[1]
+	add_child(luz); nos.append(luz)
+	effects = effects.filter(func(e): return not nos.has(e.node))   # não crescem como efeito de verdade
+	# o material novo só fica pronto no quadro seguinte: ficam 3 quadros (ainda debaixo da tela preta) e somem
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	for n in nos:
+		if is_instance_valid(n):
+			n.queue_free()
+
+
+## faíscas do aquecimento andam junto com o efeito minúsculo (sem isso voariam do tamanho normal pela tela)
+func _particulas_presas(n: Node) -> void:
+	if n is CPUParticles3D:
+		(n as CPUParticles3D).local_coords = true
+	for ch in n.get_children():
+		_particulas_presas(ch)
+
+
+## todos os efeitos ("fx") que os golpes e poderes de um lutador usam
+func _fx_do_kit(v, lista: Array) -> void:
+	if v is Dictionary:
+		for k in v:
+			if k == "fx" and v[k] is String and String(v[k]) != "" and not lista.has(v[k]):
+				lista.append(String(v[k]))
+			else:
+				_fx_do_kit(v[k], lista)
+	elif v is Array:
+		for x in v:
+			_fx_do_kit(x, lista)
 
 
 # ================================================================ HUD
@@ -1225,6 +1300,28 @@ func _victory_fx(w: Fighter) -> void:
 
 
 static var _bmesh := {}
+static var _malhas := {}   # formas dos efeitos de pancada, feitas uma vez só (mesmas medidas de antes)
+
+
+static func _malha(tipo: String, t: float) -> Mesh:
+	var k := "%s_%.3f" % [tipo, t]
+	if _malhas.has(k):
+		return _malhas[k]
+	var m: Mesh
+	match tipo:
+		"bola":
+			var sm := SphereMesh.new(); sm.radius = 0.25 * t; sm.height = 0.5 * t; sm.radial_segments = 10; sm.rings = 5; m = sm
+		"raio":
+			var bm := BoxMesh.new(); bm.size = Vector3(0.06, 0.06, 0.7) * t; m = bm
+		"anel_spark":
+			var tm := TorusMesh.new(); tm.inner_radius = 0.28; tm.outer_radius = 0.34; tm.rings = 24; tm.ring_segments = 4; m = tm
+		"anel_poder":
+			var tp := TorusMesh.new(); tp.inner_radius = 0.34; tp.outer_radius = 0.42; tp.rings = 24; tp.ring_segments = 4; m = tp
+		"garra":
+			var bg := BoxMesh.new(); bg.size = Vector3(0.05, t, 0.02); m = bg
+	_malhas[k] = m
+	return m
+
 
 static func _burst_mesh(kind: String) -> Mesh:
 	if _bmesh.has(kind):
@@ -1296,7 +1393,7 @@ func _power_burst(p: Vector3, col: Color, fx: String, size: float, facing: int) 
 			return
 		"ring":
 			var ring := MeshInstance3D.new()
-			var tm := TorusMesh.new(); tm.inner_radius = 0.34; tm.outer_radius = 0.42; tm.rings = 24; tm.ring_segments = 4
+			var tm := _malha("anel_poder", 1.0)
 			var rm := StandardMaterial3D.new()
 			rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			rm.albedo_color = Color(col.r, col.g, col.b, 0.9); rm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
@@ -1332,22 +1429,26 @@ func _power_burst(p: Vector3, col: Color, fx: String, size: float, facing: int) 
 	parts.gravity = Vector3(0, float(cfgp.g), 0)
 	parts.angular_velocity_min = -360; parts.angular_velocity_max = 360
 	parts.scale_amount_min = 0.7 * size; parts.scale_amount_max = 1.3 * size
-	var pm := StandardMaterial3D.new()
-	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	pm.vertex_color_use_as_albedo = fx == "paint"
-	pm.albedo_color = Color.WHITE if fx == "paint" else col.lightened(0.15)
+	var pk := "%s|%s|%s" % [String(cfgp.mesh), fx if fx in ["paint", "nhoque_solto"] else "", col.to_html()]
+	if not _malhas.has(pk):
+		var pm := StandardMaterial3D.new()
+		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pm.vertex_color_use_as_albedo = fx == "paint"
+		pm.albedo_color = Color.WHITE if fx == "paint" else col.lightened(0.15)
+		if fx == "nhoque_solto":
+			pm.albedo_color = Color.WHITE
+			pm.albedo_texture = load("res://assets/img/fx/nhoque.png")
+			pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			pm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			pm.billboard_keep_scale = true
+		var mesh: Mesh = _burst_mesh(String(cfgp.mesh)).duplicate()
+		if mesh is PrimitiveMesh:
+			(mesh as PrimitiveMesh).material = pm
+		_malhas[pk] = mesh
 	if fx == "nhoque_solto":
-		pm.albedo_color = Color.WHITE
-		pm.albedo_texture = load("res://assets/img/fx/nhoque.png")
-		pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		pm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		pm.billboard_keep_scale = true
 		parts.angle_min = -180.0; parts.angle_max = 180.0
 		parts.scale_amount_min = 0.7 * minf(size, 1.3); parts.scale_amount_max = 1.15 * minf(size, 1.3)   # não tapa a luta
-	var mesh: Mesh = _burst_mesh(String(cfgp.mesh)).duplicate()
-	if mesh is PrimitiveMesh:
-		(mesh as PrimitiveMesh).material = pm
-	parts.mesh = mesh
+	parts.mesh = _malhas[pk]
 	if fx == "paint":
 		var gr := Gradient.new()
 		gr.offsets = PackedFloat32Array([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
@@ -1393,25 +1494,22 @@ func _spark(p: Vector3, col: Color, size: float) -> void:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_color = col
 	var flash := MeshInstance3D.new()
-	var sm := SphereMesh.new(); sm.radius = 0.25 * size; sm.height = 0.5 * size; sm.radial_segments = 10; sm.rings = 5
-	flash.mesh = sm; flash.material_override = m
+	flash.mesh = _malha("bola", size); flash.material_override = m
 	root.add_child(flash)
 	for i in 6:
 		var ray := MeshInstance3D.new()
-		var bm := BoxMesh.new(); bm.size = Vector3(0.06, 0.06, 0.7) * size
-		ray.mesh = bm; ray.material_override = m
+		ray.mesh = _malha("raio", size); ray.material_override = m
 		ray.rotation = Vector3(randf() * TAU, randf() * TAU, 0)
 		root.add_child(ray)
 	effects.append({"node": root, "t": 0.0, "life": 0.22, "mat": m, "kind": "spark"})
 	# anel de impacto
 	var ring := MeshInstance3D.new()
-	var tm := TorusMesh.new(); tm.inner_radius = 0.28; tm.outer_radius = 0.34; tm.rings = 24; tm.ring_segments = 4
 	var rm := StandardMaterial3D.new()
 	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	rm.albedo_color = Color(col.r, col.g, col.b, 0.9)
 	rm.emission_enabled = true; rm.emission = col; rm.emission_energy_multiplier = 2.0
-	ring.mesh = tm; ring.material_override = rm
+	ring.mesh = _malha("anel_spark", 1.0); ring.material_override = rm
 	ring.rotation_degrees = Vector3(90, 0, 0)
 	var rroot := Node3D.new(); rroot.position = p; add_child(rroot); rroot.add_child(ring)
 	effects.append({"node": rroot, "t": 0.0, "life": 0.3, "mat": rm, "kind": "ring", "grow": 2.6 * size})
@@ -1424,13 +1522,17 @@ func _spark(p: Vector3, col: Color, size: float) -> void:
 	parts.initial_velocity_min = 3.0; parts.initial_velocity_max = 7.5
 	parts.gravity = Vector3(0, -9, 0)
 	parts.scale_amount_min = 0.5; parts.scale_amount_max = 1.2
-	var qm := BoxMesh.new(); qm.size = Vector3(0.03, 0.03, 0.16)
-	var pm := StandardMaterial3D.new()
-	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	pm.albedo_color = col.lightened(0.3)
-	pm.emission_enabled = true; pm.emission = col; pm.emission_energy_multiplier = 3.0
-	qm.material = pm
-	parts.mesh = qm
+	# a faísca não muda depois de criada: a mesma (forma e cor) serve para todas as pancadas dessa cor
+	var qk := "faisca_" + col.to_html()
+	if not _malhas.has(qk):
+		var qm := BoxMesh.new(); qm.size = Vector3(0.03, 0.03, 0.16)
+		var pm := StandardMaterial3D.new()
+		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pm.albedo_color = col.lightened(0.3)
+		pm.emission_enabled = true; pm.emission = col; pm.emission_energy_multiplier = 3.0
+		qm.material = pm
+		_malhas[qk] = qm
+	parts.mesh = _malhas[qk]
 	parts.particle_flag_align_y = true
 	parts.position = p
 	add_child(parts)
@@ -1452,8 +1554,7 @@ func _claw_marks(p: Vector3, facing: int, sets: int, upward: bool) -> void:
 		var ang := (-35.0 if not upward else 35.0) * facing
 		for i in 3:
 			var mi := MeshInstance3D.new()
-			var bm := BoxMesh.new(); bm.size = Vector3(0.05, 0.75 - absf(i - 1) * 0.15, 0.02)
-			mi.mesh = bm; mi.material_override = m
+			mi.mesh = _malha("garra", 0.75 - absf(i - 1) * 0.15); mi.material_override = m
 			mi.position = Vector3((i - 1) * 0.13, 0, 0)
 			root.add_child(mi)
 		root.rotation_degrees = Vector3(0, 0, ang)

@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.23 (código 96), pacote Android `com.clandestino.fujangofight`, 29 lutadores.
+Versão oficial: 5.10.24 (código 97), pacote Android `com.clandestino.fujangofight`, 28 lutadores (o Curumim está guardado fora do jogo).
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,23 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.24 (2026-12-26) — lutadores sem perna torta, juntas no lugar e Curumim fora do jogo
+- Pernas retas de pé (scripts/fighter_model.gd, constantes PERNA_*): parado e andando, o quadril fica na altura
+  em que as pernas alcançam o chão quase retas (o pôster é de frente e o joelho só dobra de lado; abaixar o corpo
+  entortava as pernas), com mola; pés na abertura do desenho; o pé do passo sobe 55%; caído, perna esticada.
+  Joelho a mais que a arte (média): parado 46 -> 12 graus, andando 44 -> 30, caído 34 -> 18.
+- Juntas no lugar da anatomia em 14 lutadores (tools/make_rigs.py, JUNTAS_ANATOMIA): Léo, Barolo, Gaston, Fábio,
+  Nikoloco, Macaco, Alexandre, Raposa, Javali, Roqueiro, Touro, Evilásio, Lucas e Ratoneon. As joelhadas do
+  Roqueiro e do Evilásio (que dobravam o joelho para trás) voltaram ao alcance normal; alguns chutes mudam 3-8 cm.
+- Pedaços: Lucas sem o toco do braço antigo no ombro (ombro_cap 0); Léo com o pano vermelho preso ao quadril
+  (attach_fixo) e a virilha pintada (sem fresta entre as coxas).
+- Curumim (o rato) fora do jogo a pedido do Sanka: fora da escolha, arcade, história e telas de abertura. Os
+  arquivos dele continuam (Elenco.FORA_DO_JOGO); para voltar, pôr "curumim" de novo em ROSTER e OPPONENTS.
+  O Lucas Curumim é o chefe da Vila do Sertão; o lutador inicial é o Léo (Elenco.PADRAO) e um save com o
+  Curumim escolhido passa para ele.
+- Testes iguais à 5.10.23 (_historia agora confere 27 lutadores livres). Equilíbrio: 756 lutas por versão,
+  acerto dos golpes 68,5% -> 68,1%, mesmo espalhamento.
 
 ## Versão 5.10.23 (2026-12-25) — o Lucas Curumim canta
 

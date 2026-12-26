@@ -60,6 +60,15 @@ func menor_letra(n: Node) -> int:
 	return m
 
 
+## nome do primeiro botão que passa da borda da tela ("" = nenhum)
+func fora_da_tela(n: Node) -> String:
+	var r := get_viewport().get_visible_rect().grow(1.0)
+	for b in n.find_children("*", "Button", true, false):
+		if b.is_visible_in_tree() and not r.encloses(b.get_global_rect()):
+			return "%s %s" % [b.text if b.text != "" else b.tooltip_text, b.get_global_rect()]
+	return ""
+
+
 func abrir(nome: String, args := {}) -> void:
 	main.show_screen(nome, args)
 	await espera(0.9)
@@ -104,6 +113,7 @@ func _ready() -> void:
 	await voltar_celular()
 	check(tela() == "menu", "voltar do celular: mapa -> menu (%s)" % tela())
 	check(menor_letra(main.current) >= UI.MIN_LETRA, "letras do menu >= %d (menor %d)" % [UI.MIN_LETRA, menor_letra(main.current)])
+	check(fora_da_tela(main.current) == "", "botões do menu dentro da tela: " + fora_da_tela(main.current))
 	await voltar_celular()
 	check(tela() == "menu", "voltar do celular no menu não sai do jogo")
 
@@ -113,6 +123,19 @@ func _ready() -> void:
 		var b := achar_botao(main.current, "◀ Voltar")
 		check(b != null and b.get_global_rect().position.y < 120, "Voltar fixo no alto da escolha (%s)" % modo)
 		check(menor_letra(main.current) >= UI.MIN_LETRA, "letras da escolha >= %d (%s, menor %d)" % [UI.MIN_LETRA, modo, menor_letra(main.current)])
+		var sel = main.current
+		check(sel.find_children("*", "ScrollContainer", true, false).is_empty(), "escolha sem rolagem (%s)" % modo)
+		check(fora_da_tela(sel) == "", "tudo dentro da tela na escolha (%s): %s" % [modo, fora_da_tela(sel)])
+		for id in CharDB.ESCOLHA:
+			await toque_no(sel.me_btns[id])
+			check(sel.me == id, "toque escolhe %s (%s)" % [id, modo])
+		if not sel.pick:
+			for id in ["ze", "lucas"]:
+				await toque_no(sel.opp_btns[id])
+				check(sel.opp == id and sel.me != id, "toque escolhe o adversário %s (%s)" % [id, modo])
+			await toque_no(sel.mundo_btn); await espera(0.2)
+			await toque_no(sel.arena_btns["japao"]); await espera(0.4)
+			check(sel.arena == "japao" and not sel.mundos.visible, "toque escolhe o mundo (%s)" % modo)
 		if b:
 			await toque_no(b); await espera(0.9)
 			check(tela() == "menu", "Voltar da escolha pelo toque (%s -> %s)" % [modo, tela()])

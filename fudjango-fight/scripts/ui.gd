@@ -92,6 +92,37 @@ static func back_button(parent: Node, cb: Callable, text := "◀ Voltar") -> But
 	return b
 
 
+## botão com moldura de madeira ou ouro (assets/telas/, gerado por tools/make_telas.py)
+static func tex_style(tex: Texture2D, borda := 34, fora := 14.0) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	sb.set_texture_margin_all(borda)
+	sb.set_expand_margin_all(fora)   # a sombra e o brilho ficam para fora do botão
+	sb.set_content_margin_all(4)
+	return sb
+
+
+static func wood_button(text: String, size := 26, ouro := false) -> Button:
+	var b := button(text, size, 0)
+	var normal := tex_style(preload("res://assets/telas/botao_ouro.png") if ouro else preload("res://assets/telas/botao.png"))
+	var toque := tex_style(preload("res://assets/telas/botao_toque.png"))
+	b.add_theme_stylebox_override("normal", normal)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("hover", normal if ouro else toque)
+	b.add_theme_stylebox_override("pressed", toque)
+	return b
+
+
+## imagem que ocupa o retângulo sem deformar e sem pegar toque
+static func image(tex: Texture2D, modo := TextureRect.STRETCH_KEEP_ASPECT_CENTERED) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = tex
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = modo
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
 static func full_rect(c: Control) -> void:
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	c.offset_left = 0; c.offset_top = 0; c.offset_right = 0; c.offset_bottom = 0

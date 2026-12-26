@@ -15,32 +15,18 @@ var fails := 0
 
 
 func _ready() -> void:
-	# o Sanka tem a Milly no super; o Lucas Curumim tem o Sanka no Farol (testado em _lucas.gd)
-	var com_apoio := []
+	# cena própria no supremo: só Sanka (disco) e Lucas (Farol, testado em _lucas.gd); as duplas estão em _duplas.gd
+	var com_cena := []
 	for id in Elenco.ROSTER:
-		for g in ["super", "special", "projectile", "spin", "sweep", "dash"]:
-			if not Apoio.de(id, g).is_empty():
-				com_apoio.append("%s/%s" % [id, g])
-	_check(com_apoio == ["sanka/super", "lucas/super"], "só o Sanka e o Lucas têm apoio, no super (%s)" % str(com_apoio))
-	var juntos_ids := []
-	for id in Elenco.ROSTER:
-		if not Apoio.de(id, "super_junto").is_empty(): juntos_ids.append(id)
-	_check(juntos_ids.size() == Elenco.ROSTER.size() - 2 and not ("sanka" in juntos_ids) and not ("lucas" in juntos_ids), "todos os outros têm parceiro que bate junto (%d)" % juntos_ids.size())
-	_check(String(Apoio.de("barolo", "super_junto").quem) == "alexandre", "o do Barolo continua o Alexandre")
-	for id in Apoio.PARCEIROS:
-		for q in Apoio.PARCEIROS[id]:
-			_check(Elenco.ROSTER.has(q) and q != id, "parceiro de %s existe: %s" % [id, q])
+		if not Apoio.de(id, "super").is_empty(): com_cena.append(id)
+	com_cena.sort()
+	_check(com_cena == ["lucas", "sanka"], "cena própria: %s" % str(com_cena))
 	_check(String(Apoio.de("sanka", "super").quem) == "milly", "a parceira do Sanka é a Milly")
 	_check(ClanSuperPowerSystem.special_name("sanka", "super") == "Super Disco da Destruição", "nome do super do Sanka")
 	for vs in Elenco.ROSTER:
 		await _super_sanka(vs)
 	for vs in Elenco.ROSTER:
 		await _super_barolo(vs)
-	for id in Apoio.PARCEIROS:
-		if Elenco.ROSTER.has(id):
-			await _parceiro_novo(id, "kelvin" if id != "kelvin" else "leo")
-	await _parceiro_novo("ze", "jurema")   # contra o próprio parceiro: ninguém entra
-	await _parceiro_novo("mathias", "gaston")   # quem tem dois chama o outro
 	await _barolo_round()
 	await _milly_normal()
 	await _chefe()
@@ -124,9 +110,12 @@ func _super_sanka(vs: String) -> void:
 	var dano := Fighter.MAX_HP - p2.hp
 	var pre := "Super Disco x %s:" % vs
 	_check(disco, "%s adversário virou disco" % pre)
-	_check(milly and milly_id == "milly", "%s Milly apareceu sozinha (%s)" % [pre, milly_id])
-	_check(esc_max > 0.45 and esc_max < 0.65, "%s Milly em miniatura (%.2f)" % [pre, esc_max])
-	_check(dj_final, "%s Milly fez o golpe final de DJ" % pre)
+	if vs == "milly":
+		_check(not milly, "%s a Milly não repete, só o disco toca" % pre)
+	else:
+		_check(milly and milly_id == "milly", "%s Milly apareceu sozinha (%s)" % [pre, milly_id])
+		_check(esc_max > 0.45 and esc_max < 0.65, "%s Milly em miniatura (%.2f)" % [pre, esc_max])
+		_check(dj_final, "%s Milly fez o golpe final de DJ" % pre)
 	_check(giro > 6.0, "%s o disco girou (%.1f rad)" % [pre, giro])
 	_check(not dano_antes, "%s dano só na explosão" % pre)
 	_check(absf(dano - esperado) < 1.0 and dano > 0.0, "%s dano do super %d (esperado %d)" % [pre, dano, esperado])
@@ -154,35 +143,9 @@ func _super_barolo(vs: String) -> void:
 	if vs == "alexandre":
 		_check(viu == "", "%s não repete o Alexandre" % pre)
 	else:
-		_check(viu == "alexandre" and bateu and esc > 0.55 and esc < 0.8, "%s Alexandre entrou e bateu junto (%.2f)" % [pre, esc])
+		_check(viu == "alexandre" and bateu and esc > 0.55 and esc < 0.65, "%s Alexandre entrou e bateu junto (%.2f)" % [pre, esc])
 	_check(acertos == 7 and absf(Fighter.MAX_HP - p2.hp - dmg) < 1.0, "%s 7 pancadas, dano igual %d (%d)" % [pre, dmg, Fighter.MAX_HP - p2.hp])
 	_check(_apoios_na_luta() == 0 and fight.juntos.is_empty() and p1.state == "idle", "%s Alexandre saiu e o Barolo volta a lutar" % pre)
-	fight.queue_free()
-	await _frames(3)
-
-
-## parceiros de 26/12/2026: entra um dos dele (nunca o adversário), bate junto, dano igual e sai da arena
-func _parceiro_novo(id: String, vs: String) -> void:
-	await _novo(id, vs)
-	await _solta_super()
-	var lst: Array = Apoio.PARCEIROS[id].filter(func(q): return q != vs)
-	var viu := ""; var esc := 0.0; var bateu := false; var acertos := 0; var hp0 := p2.hp; var dmg := 0.0; var cai := 0.0
-	for fr in 330:
-		await get_tree().process_frame
-		if p1.state == "super" and dmg == 0.0: dmg = float(p1.cur_atk.dmg) * (2.5 if p2.vidas > 1 else 1.0)
-		if p2.hp < hp0 and p1.state == "super" and p1.super_step > 0:
-			acertos += 1; cai += hp0 - p2.hp
-		hp0 = p2.hp
-		if fight.juntos.has(p1):
-			viu = fight.juntos[p1].ap.char_id; esc = maxf(esc, fight.juntos[p1].ap.scale.x)
-			if fight.juntos[p1].ap.state == "attack": bateu = true
-	var pre := "Supremo de %s x %s:" % [id, vs]
-	if lst.is_empty():
-		_check(viu == "", "%s não repete o adversário" % pre)
-	else:
-		_check(viu in lst and bateu and esc > 0.55 and esc < 0.8, "%s entrou %s e bateu junto (%.2f)" % [pre, viu, esc])
-	_check(acertos == 7 and absf(cai - dmg) < 1.0, "%s 7 pancadas, dano igual %d (%d)" % [pre, dmg, cai])
-	_check(_apoios_na_luta() == 0 and fight.juntos.is_empty(), "%s o parceiro saiu da arena" % pre)
 	fight.queue_free()
 	await _frames(3)
 

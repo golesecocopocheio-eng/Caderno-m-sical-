@@ -11,7 +11,7 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Em teste na branch fudjango-sem-rato-neon (26/12/2026) — NÃO está na main
+## Em teste na branch fudjango-teste-5.10.26 (26/12/2026) — NÃO está na main
 
 - Rato Neon excluído do jogo a pedido do Sanka: ficha, arte, esqueleto, vozes, fatality e listas. Para recuperar: branch
   `backup-fudjango-5.10.25`. Ficam 27 lutadores (26 de escolha livre e o Fudjango chefão).
@@ -20,8 +20,10 @@ por isso o APK tem a permissão de rede além da de vibração.
 - Sanka: nome na tela agora é SANKA BRUNELLI; o desenho "boas vibrações" saiu da apresentação e virou o fatality dele
   (kind `baile` em scripts/fatalities.gd, cena `_baile_*` em scripts/fight.gd): ele senta e canta a gravação dele (vitoria_5), o
   adversário e a plateia dançam (`Arena.dancar`) e no fim da frase o adversário voa. Teste: `_fatal_sanka.tscn`.
-- Parceiros de apoio para todos (`Apoio.PARCEIROS`): no supremo o parceiro entra em miniatura, bate junto e fecha com o efeito
-  dele; dano igual. Sanka+Milly, Lucas+Sanka e Barolo+Alexandre continuam como eram. Contra o único parceiro, ninguém entra.
+- 5.10.26, DUPLAS FIXAS DE APOIO (`Apoio.DUPLAS` em scripts/apoio.gd): cada lutador tem um parceiro só, sem sorteio.
+  Ele entra no especial (ao lado do dono, bate junto e pula fora) e no supremo (do outro lado do adversário, acerta nas 7
+  pancadas). Nunca há mais de um apoio na arena; contra o próprio parceiro só a entrada dele é cancelada. É só visual: a luta
+  fica idêntica quadro a quadro com e sem parceiro. Teste: `_duplas.tscn` (variável PARTE=1..6 roda em pedaços).
 - Nome comprido encolhe no cartão da apresentação para não ficar embaixo do retrato.
 - Corpos (fichas `CORPOS_51026` em `tools/make_rigs.py`; rostos, vozes, golpes e desenhos iguais): Jacaré e Carneiro com a mão
   do braço de trás (`tools/partes_corpos/mao.png`), peito do Jacaré, capa e tênis do Evilásio, braço da Milly. A caixa de som do

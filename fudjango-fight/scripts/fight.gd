@@ -879,6 +879,7 @@ func _finish_round(w: int) -> void:
 func _do_fatality() -> void:
 	if fatal_started or fatal_w < 0:
 		return
+	for d in juntos.keys(): _junto_sai(d)
 	fatal_started = true
 	phase = "fatality"; phase_t = 0
 	var w := fatal_w
@@ -1112,6 +1113,10 @@ func _on_special(f: Fighter, kind: String) -> void:
 		if sg.get("ruge", false): _vaca_espirito(f)
 		for k in 3:
 			_power_burst(Vector3(f.pos.x + f.facing * (0.2 + 0.25 * k), f.pos.y + 1.3 + 0.25 * k, 0.4), [Color(0.3, 0.85, 0.35), Color(1.0, 0.85, 0.2), Color(0.95, 0.25, 0.2)][k], "note", 0.9, f.facing)
+	if kind == "super":
+		for d in juntos.keys(): _junto_sai(d)   # no supremo o parceiro entra quando a sequência acerta
+	else:
+		_junto_entra(f, "especial", kind)
 	if kind != "super" and not sim_mode:
 		slow = 0.4; slow_t = 0.32          # câmera lenta no início do especial
 		_screen_flash(0.18)
@@ -1953,10 +1958,8 @@ func _make_pause() -> Control:
 	var moves := "Combos: A-A-X  |  A-B-Y  |  A-X-X  |  ↓X-A  |  no ar A-X\n"
 	for mv in ClanSuperPowerSystem.move_list(cfg.player):
 		moves += "%s: %s\n" % [mv[0], mv[1]]
-	var pn := []
-	for q in [Apoio.de(cfg.player, "super"), Apoio.de(cfg.player, "super_junto")]:
-		for id in q.get("quens", [q.quem] if q.has("quem") else []): pn.append(String(CharDB.get_char(String(id)).name).capitalize())
-	if pn.size() > 0: moves += "Apoio no supremo: %s\n" % " ou ".join(pn)
+	var pn := Apoio.parceiro(cfg.player)
+	if pn != "": moves += "Dupla de apoio (especiais e supremo): %s\n" % String(CharDB.get_char(pn).name).capitalize()
 	moves += "Golpes médios: → + A soco médio  |  → + X chute médio\n"
 	moves += "Corrida: frente, frente  |  Recuo rápido: trás, trás\n"
 	moves += "Contra-golpe: acertar quando ele começa um golpe  |  Punição: acertar quando ele erra\n"
@@ -2697,7 +2700,7 @@ func _farol_update(f: Fighter, c: Dictionary, dt: float) -> void:
 	f.model.rotation.z = sin(t * 2.2) * 0.1
 	f.model.set_flash(0.1 * ar + 0.1 * kick + 0.15 * fecha, Color(1.0, 0.85, 0.4))
 	# ---- o Sanka entra tocando, ao lado do Lucas
-	var cfg := Apoio.de(quem.char_id, "super") if is_instance_valid(quem) else {}
+	var cfg := Apoio.de(quem.char_id, "super") if is_instance_valid(quem) and Apoio.parceiro_na_luta(quem) != "" else {}
 	if t >= 0.5 and not c.has("ap") and not cfg.is_empty():
 		var ap := Apoio.criar(String(cfg.quem), 0.01, self)
 		c["ap"] = ap; c["ap_t"] = 0.0
@@ -2882,12 +2885,12 @@ func _remix_update(f: Fighter, c: Dictionary, dt: float) -> void:
 		c.luz.light_energy = (1.5 + 5.0 * kick) * clampf(t / 0.3, 0, 1) * (1.6 if final else 1.0)
 	var quem: Fighter = f.cap_by
 	# ---- o parceiro de apoio aparece (miniatura) e mixa
-	var ap_cfg := Apoio.de(quem.char_id, "super") if is_instance_valid(quem) else {}
+	var ap_cfg := Apoio.de(quem.char_id, "super") if is_instance_valid(quem) and Apoio.parceiro_na_luta(quem) != "" else {}
 	if t >= REMIX_ENTRA and not c.has("ap") and not ap_cfg.is_empty():
 		var ap := Apoio.criar(String(ap_cfg.quem), 0.01, self)
 		c["ap"] = ap; c["ap_t"] = 0.0; c["dj_f"] = 0.0
 		var lado: int = quem.facing   # do lado de lá do disco (o Sanka fica do lado de cá)
-		c["ap_x"] = clampf(f.pos.x + lado * 0.62, -Fighter.ARENA_HALF + 0.4, Fighter.ARENA_HALF - 0.4)
+		c["ap_x"] = clampf(f.pos.x + lado * 0.62, -Fighter.ARENA_HALF - 0.7, Fighter.ARENA_HALF + 0.7)
 		c["ap_face"] = -1 if c.ap_x > f.pos.x else 1
 		var nome := String(CharDB.get_char(String(ap_cfg.quem)).get("name", "")).to_upper()
 		_popup("DJ %s NO REMIX!" % nome, Color(1.0, 0.55, 1.0))
@@ -2933,56 +2936,78 @@ func _remix_update(f: Fighter, c: Dictionary, dt: float) -> void:
 		shake = maxf(shake, 0.05 + 0.04 * vel + 0.03 * float(nb % 4 == 0))
 
 
-# ---- parceiro que BATE JUNTO no super (Barolo + Alexandre, cena "bate_junto" de scripts/apoio.gd)
-var juntos := {}   # dono do super -> {ap, x, face, t, sai}
-const JUNTO_GOLPES := {1: "p1", 3: "hp", 5: "k2"}   # em que pancada do super ele bate (k2 = Garrafada)
-
-
-## parceiro desta luta para o lutador: sorteado uma vez entre os dele (nunca o próprio adversário; "" = não entra)
-var parceiros := {}
-var parceiro_tex := []   # figuras do parceiro já carregadas: a entrada dele não engasga no celular
-func _parceiro(f: Fighter) -> String:
-	if not parceiros.has(f):
-		var cfg := Apoio.de(f.char_id, "super_junto")
-		var lst: Array = Array(cfg.get("quens", [cfg.get("quem", "")])).filter(func(q): return String(q) != "" and f.opponent != null and String(q) != f.opponent.char_id)
-		parceiros[f] = String(lst[randi() % lst.size()]) if lst.size() > 0 else ""
-	return String(parceiros[f])
+# ---- DUPLAS DE APOIO (scripts/apoio.gd): o parceiro entra no especial e no supremo, bate junto e sai.
+# Só visual: fica fora do passo da luta (sem dano, sem colisão, sem mexer no controle).
+var apoio_ligado := true   # os testes desligam para comparar a luta com e sem parceiro
+var juntos := {}       # dono -> {ap, modo, x, t, sai, n, ...}  (nunca mais de um na arena)
+var parceiros := {}    # dono -> boneco do parceiro já montado e escondido (a entrada não engasga no celular)
+const JUNTO_ENTRA := 0.2     # corrida de entrada
+const JUNTO_SAI := 0.28      # pulo de saída
+const JUNTO_Z := -0.35       # um passo atrás dos lutadores: os corpos não se atravessam
+const JUNTO_FORA := 1.0     # dono encostado no canto: o parceiro pode ficar um pouco além do limite
+const JUNTO_SUPER := ["p1", "p2", "k1", "hp", "p1", "k1", "k2"]   # um golpe para cada pancada do supremo
+const JUNTO_ESPECIAL := {"projectile": ["hp", "p1"], "dash": ["hp", "k1"], "spin": ["k2", "p2"], "sweep": ["k1", "hp"], "burst": ["hp", "k2"]}
 
 
 func _parceiros_carrega() -> void:
 	for f in [p1, p2]:
-		var q := _parceiro(f)
-		var arq := "res://assets/rigs/%s.json" % q
-		if q == "" or not FileAccess.file_exists(arq): continue
-		var d = JSON.parse_string(FileAccess.get_file_as_string(arq))
-		if not (d is Dictionary): continue
-		for l in d.get("layers", []):
-			for k in ["tex", "wtex"]:
-				var tp := "res://assets/rigs/" + String(l.get(k, ""))
-				if l.has(k) and ResourceLoader.exists(tp): parceiro_tex.append(load(tp))
+		var q := Apoio.parceiro_na_luta(f)
+		if q != "": _junto_boneco(f, q)
 
 
-## chamado a cada pancada do super (0 a 6): entra na primeira, bate junto e fecha na última
-func _junto_golpe(f: Fighter, n: int, point: Vector3) -> void:
-	var cfg := Apoio.de(f.char_id, "super_junto")
-	if cfg.is_empty() or f.opponent == null:
-		return
-	var quem := _parceiro(f)
-	if quem == "":
-		return   # contra o próprio parceiro ele não entra (não repete personagem na tela)
-	if n == 0:
-		_junto_sai(f)
-		var x := clampf(f.opponent.pos.x + f.facing * 0.9, -Fighter.ARENA_HALF + 0.3, Fighter.ARENA_HALF - 0.3)
-		juntos[f] = {"ap": Apoio.criar(quem, 0.01, self), "x": x, "face": -f.facing, "t": 0.0, "sai": -1.0, "escala": float(cfg.escala)}
+func _junto_boneco(f: Fighter, quem: String) -> Fighter:
+	var ap: Fighter = parceiros.get(f)
+	if not is_instance_valid(ap):
+		ap = Apoio.criar(quem, 0.01, self)
+		ap.name = "guardado_" + quem; ap.visible = false
+		parceiros[f] = ap
+	return ap
+
+
+## modo "especial" (ao lado do dono) ou "super" (do outro lado do adversário)
+func _junto_entra(f: Fighter, modo: String, golpe := "") -> void:
+	var quem := Apoio.parceiro_na_luta(f)
+	if quem == "" or bonus or not apoio_ligado: return
+	if modo == "especial" and juntos.has(f) and juntos[f].modo == modo and float(juntos[f].sai) < 0.0:
+		juntos[f].n = 0; juntos[f].t0 = float(juntos[f].t); juntos[f].golpe = golpe
+		return   # já está em cena: continua batendo, não entra outro
+	for d in juntos.keys(): _junto_sai(d)   # um apoio de cada vez na arena
+	var ap := _junto_boneco(f, quem)
+	ap.model.reset_visual(); ap.cur_atk = {}; ap.spin_angle = 0.0
+	ap.name = "apoio_" + quem; ap.visible = true
+	ap.running = true; ap.set_state("walk")
+	var j := {"ap": ap, "modo": modo, "t": 0.0, "t0": 0.0, "sai": -1.0, "n": 0, "golpe": golpe, "x": 0.0}
+	juntos[f] = j
+	var alvo := _junto_lugar(f, j)
+	j.x = alvo.x - alvo.y * 1.3   # vem correndo de trás do lugar dele
+	var cor := ClanSuperPowerSystem.color(quem)
+	_power_burst(Vector3(alvo.x, 0.3, 0.2), cor, String(ClanSuperPowerSystem.kit(quem).get("ult", {}).get("fx", "star")), 0.9, int(alvo.y))
+	if modo == "super":
 		_popup("%s NO APOIO!" % String(CharDB.get_char(quem).name).to_upper(), Color(1.0, 0.85, 0.35))
-		_power_burst(Vector3(x, 0.5, 0.3), Color(1.0, 0.85, 0.35), "star", 1.2, f.facing)
-		_power_burst(Vector3(x, 0.5, 0.3), Color(1.0, 0.8, 0.25), "ring", 1.3, f.facing)
-	if not juntos.has(f):
-		return
+		_power_burst(Vector3(alvo.x, 0.5, 0.3), Color(1.0, 0.8, 0.25), "ring", 1.3, f.facing)
+	_junto_anima(f, j, 0.0)
+
+
+## lugar do parceiro (x) e para onde ele olha (y = 1 ou -1)
+func _junto_lugar(f: Fighter, j: Dictionary) -> Vector2:
+	var lim := Fighter.ARENA_HALF + JUNTO_FORA
+	if j.modo == "super":
+		return Vector2(clampf(f.opponent.pos.x + f.facing * 0.95, -lim, lim), -f.facing)
+	return Vector2(clampf(f.pos.x - f.facing * (0.75 + f.model.body_radius()), -lim, lim), f.facing)
+
+
+## faz o parceiro bater de modo que o golpe dele chegue em `falta` segundos
+func _junto_bate(ap: Fighter, nm: String, falta: float) -> void:
+	ap._start_attack(nm)
+	ap.cur_atk.startup = maxf(falta, 0.04)
+	ap.cur_atk.recovery = minf(float(ap.cur_atk.recovery), 0.2)
+
+
+## efeito de cada pancada do supremo (0 a 6), chamado junto com ela
+func _junto_golpe(f: Fighter, n: int, point: Vector3) -> void:
+	if not juntos.has(f) or juntos[f].modo != "super": return
 	var j: Dictionary = juntos[f]
-	if JUNTO_GOLPES.has(n) and is_instance_valid(j.ap):
-		j.ap._start_attack(String(JUNTO_GOLPES[n]))
-		j.ap.state = "attack"; j.ap.state_t = 0.0
+	var quem: String = j.ap.char_id
 	var garrafada := quem == "alexandre"
 	if n == 4 and not sim_mode:
 		if garrafada: Sfx.voice(quem, "golpe_3", 1.0, true)   # "Toma, campeão!"
@@ -2998,37 +3023,82 @@ func _junto_golpe(f: Fighter, n: int, point: Vector3) -> void:
 			var cp := ClanSuperPowerSystem.color(quem)
 			_power_burst(point, cp, String(ClanSuperPowerSystem.kit(quem).get("ult", {}).get("fx", "star")), 1.6, -f.facing)
 			_power_burst(point, cp.lightened(0.4), "ring", 1.4, -f.facing)
-		j.sai = 0.75
 
 
 func _junto_update(dt: float) -> void:
+	# o supremo acertou: o parceiro entra na hora em que a sequência começa (vale também para quem entrou na sala)
+	for f in [p1, p2]:
+		if is_instance_valid(f) and f.state == "super" and f.super_step >= 1 and f.super_step <= 7 \
+				and not (juntos.has(f) and juntos[f].modo == "super") and Apoio.de(f.char_id, "super").is_empty():
+			_junto_entra(f, "super")
 	for f in juntos.keys():
 		var j: Dictionary = juntos[f]
 		if not is_instance_valid(f) or not is_instance_valid(j.ap):
 			_junto_sai(f)
 			continue
-		j.t += dt
-		if j.sai < 0.0 and (f.state != "super" or j.t > 3.0):
-			j.sai = 0.2   # o super acabou antes da última pancada: ele sai junto
-		var u := clampf(j.t / 0.2, 0.0, 1.0)
-		var s: float = u * (1.0 + 0.25 * sin(u * PI))
-		if j.sai >= 0.0:
-			j.sai -= dt
-			if j.sai <= 0.0:
+		if net_guest or hitstop <= 0.0 or float(j.sai) >= 0.0: j.t += dt * slow   # para junto com a luta na pausa do impacto
+		var ap: Fighter = j.ap
+		var tp: float = float(j.t) - float(j.t0)
+		if float(j.sai) < 0.0:
+			var acabou := false
+			if j.modo == "super":
+				acabou = f.state != "super" or f.super_step > 7
+				if not acabou and int(j.n) < 7:
+					var falta: float = float(Fighter.SUPER_TEMPOS[j.n]) - f.state_t
+					if falta <= 0.13:
+						_junto_bate(ap, JUNTO_SUPER[j.n], falta); j.n += 1
+				elif acabou and ap.state == "attack": acabou = f.state != "super"   # termina o último golpe antes de sair
+			else:
+				# bate junto com o golpe do dono e emenda outro
+				var chega: float = maxf(float(f.cur_atk.get("startup", 0.24)) if f.state == "special" else 0.0, 0.26)
+				var gs: Array = JUNTO_ESPECIAL.get(j.golpe, JUNTO_ESPECIAL.dash)
+				if int(j.n) < 2 and f.state == "special" and tp >= chega + 0.28 * int(j.n) - 0.12:
+					_junto_bate(ap, gs[j.n], 0.12); j.n += 1
+				acabou = f.state in ["hitstun", "stagger", "knockdown", "captured", "frozen", "superhit", "super"] or f.ko \
+					or (f.state != "special" and ap.state != "attack" and tp > 0.12)   # na sala Wi-Fi o aviso do golpe chega antes do estado
+			if phase != "fight" and phase != "ko": acabou = true
+			if acabou:
+				j.sai = 0.0; ap.cur_atk = {}; ap.running = false; ap.set_state("jump")
+				j["xs"] = j.x
+		if float(j.sai) >= 0.0:
+			j.sai += dt
+			if float(j.sai) >= JUNTO_SAI:
 				_junto_sai(f)
 				continue
-			s *= clampf(j.sai / 0.2, 0.0, 1.0)
-		var ap: Fighter = j.ap
-		ap.scale = Vector3.ONE * maxf(float(j.escala) * s, 0.01)
-		if ap.state == "attack" and not ap.cur_atk.is_empty() and ap.state_t > float(ap.cur_atk.startup) + float(ap.cur_atk.active) + float(ap.cur_atk.recovery):
+		_junto_anima(f, j, dt)
+
+
+func _junto_anima(f: Fighter, j: Dictionary, dt: float) -> void:
+	var ap: Fighter = j.ap
+	var alvo := _junto_lugar(f, j)
+	var y := 0.0; var esc := 1.0
+	if float(j.sai) >= 0.0:
+		# sai pulando para trás e some
+		var u := clampf(float(j.sai) / JUNTO_SAI, 0.0, 1.0)
+		j.x = float(j.xs) - ap.facing * 1.1 * u
+		y = 0.7 * sin(u * PI); esc = 1.0 - u * u
+		ap.vel = Vector2(-ap.facing * 4.0, 4.0 * cos(u * PI))
+		alvo.y = ap.facing
+	else:
+		var u := clampf(float(j.t) / JUNTO_ENTRA, 0.0, 1.0)
+		esc = lerpf(0.5, 1.0, u)
+		var antes: float = j.x
+		j.x = move_toward(antes, alvo.x, maxf(9.0, absf(alvo.x - antes) * 10.0) * dt)
+		ap.vel = Vector2((float(j.x) - antes) / maxf(dt, 0.001), 0.0)
+		if ap.state == "walk" and u >= 1.0 and absf(float(j.x) - alvo.x) < 0.05:
+			ap.running = false; ap.set_state("idle")
+		if ap.state == "attack" and ap.state_t > float(ap.cur_atk.startup) + float(ap.cur_atk.active) + float(ap.cur_atk.recovery):
 			ap.cur_atk = {}; ap.set_state("idle")
-		Apoio.animar(ap, float(j.x), -0.35, int(j.face), dt)
+	ap.scale = Vector3.ONE * maxf(Apoio.ESCALA_JUNTO * esc, 0.01)
+	Apoio.animar(ap, float(j.x), JUNTO_Z, int(alvo.y), dt, y)
 
 
 func _junto_sai(f) -> void:
 	if juntos.has(f):
-		if is_instance_valid(juntos[f].ap):
-			juntos[f].ap.queue_free()
+		var ap = juntos[f].ap
+		if is_instance_valid(ap):
+			ap.visible = false; ap.name = "guardado_" + ap.char_id
+			ap.cur_atk = {}; ap.running = false; ap.set_state("idle")
 		juntos.erase(f)
 
 

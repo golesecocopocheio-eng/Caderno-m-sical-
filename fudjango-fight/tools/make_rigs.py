@@ -281,8 +281,8 @@ OVERRIDE = {
                                    "fth": {"poly": [(83, 47.4), (77, 48), (68, 49.4), (60, 51.2), (54, 52.6), (50.5, 53.4), (53, 66), (60, 72), (83, 72)]}},
                    "divisa_perna": [(0, 51), (19, 50.2), (23, 49), (27, 47.9), (32, 47), (40, 47), (45, 49), (50, 51.5), (55, 49), (60, 47), (68, 47), (73, 47.9), (77, 49), (81, 50.2), (100, 51)],
                    "divisa_corpo": [(0, 48.0), (20, 48.4), (24, 49.6), (30, 51.5), (38, 52.6), (50, 53), (62, 52.6), (70, 51.5), (77, 49.6), (81, 48.4), (100, 48.0)],
-                   "gancho": 50, "gancho_y": 53, "braco_so_pele": True,
-                   "corpo_sem_pele": [[(12, 22), (29, 22), (29, 36), (12, 36)], [(74.6, 22), (88, 22), (88, 36), (74.6, 36)]], "ombro_redondo": 0.036,
+                   "gancho": 50, "gancho_y": 53, "braco_so_pele": True, "braco_frente_atras": True, "braco_espelho": True,
+                   "corpo_sem_pele": [[(12, 22), (29, 22), (29, 36), (12, 36)], [(74.6, 22), (88, 22), (88, 36), (74.6, 36)], [(71.6, 28.6), (76, 28.6), (76, 36), (71.6, 36)]], "ombro_redondo": 0.032,
                    "arm_skin": ["fua", "bua"], "ombro_cap": 0.05, "sem_sec": True},
     # Milly DJ Milagros: arte pintada nova (24/12/2026, do Sanka): braços soltos ao lado do corpo
     "milly": {"neck": 0.16, "shoulder": 0.21, "hip": 0.50,
@@ -1574,6 +1574,10 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
     if o.get("braco_tras_frente"):
         bt = camadas.pop(0)
         camadas.insert([c[0] for c in camadas].index("bfa"), bt)
+    if o.get("braco_frente_atras"):
+        # o cabelo comprido cai na frente do ombro: o braço da frente passa por baixo dele
+        bf_ = camadas.pop([c[0] for c in camadas].index("fua"))
+        camadas.insert([c[0] for c in camadas].index("body"), bf_)
     if o.get("perna_atras"):
         # saia: a perna da frente também passa por trás do corpo
         pf = camadas.pop([c[0] for c in camadas].index("fleg"))
@@ -1732,7 +1736,7 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
                 if o.get("ombro_redondo"):
                     yy_, xx_ = np.mgrid[0:H, 0:W]   # menos o disco do ombro
                     for s_ in ("fsh", "bsh"): lim_ &= np.hypot(xx_ - J[s_][0], yy_ - J[s_][1]) > o["ombro_redondo"] * h
-                alpha = np.where(lim_ & ndimage.binary_dilation(cor_pele(arr), iterations=2), 0.0, alpha)
+                alpha = alpha * (1 - cv2.GaussianBlur((lim_ & ndimage.binary_dilation(cor_pele(arr), iterations=2)).astype(np.float32), (0, 0), 0.9))
             if o.get("divisa_corpo"):
                 qd_ = a & ~(own["fua"] | own["ffa"] | own["bua"] | own["bfa"]) & (np.arange(H)[:, None] > 0.41 * H)
                 layer[..., :3] = np.where(qd_[..., None], arr[..., :3], layer[..., :3]); alpha = np.where(qd_, arr[..., 3] / 255.0, alpha)   # quadril com o próprio desenho
@@ -1777,7 +1781,22 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
                 pl_ = ndimage.binary_opening(cor_pele(arr) & mk, iterations=4)
                 lb_, nl_ = ndimage.label(pl_)
                 if nl_ > 1: pl_ = lb_ == 1 + int(np.argmax(ndimage.sum(pl_, lb_, range(1, nl_ + 1))))
-                alpha = alpha * np.clip(cv2.GaussianBlur(ndimage.binary_dilation(pl_, iterations=5).astype(np.float32), (0, 0), 0.8), 0, 1)
+                # traços de cabelo desenhados por cima da pele: pinta com a pele do próprio braço
+                ch_ = ndimage.binary_fill_holes(cv2.morphologyEx(pl_.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)) > 0)
+                dentro_ = ndimage.binary_erosion(ch_, iterations=3)
+                fio_ = ndimage.binary_dilation(dentro_ & ~ndimage.binary_erosion(cor_pele(arr), iterations=1), iterations=1) & ch_
+                layer[..., :3] = cv2.inpaint(layer[..., :3].copy(), fio_.astype(np.uint8) * 255, 3, cv2.INPAINT_TELEA)
+                alpha = alpha * np.clip(cv2.GaussianBlur(ndimage.binary_dilation(pl_, iterations=3).astype(np.float32), (0, 0), 0.8), 0, 1)
+            if name == "fua" and o.get("braco_espelho"):
+                # o cabelo tapava metade do braço da frente no desenho: usa o braço de trás inteiro, espelhado
+                eixo_ = (J["fsh"][0] + J["bsh"][0]); M_ = np.float32([[-1, 0, eixo_], [0, 1, J["fsh"][1] - J["bsh"][1]]])
+                pl_ = ndimage.binary_opening(cor_pele(arr) & own["bua"], iterations=4)
+                am_ = ndimage.binary_dilation(pl_, iterations=3) & a & own["bua"]
+                am_ = np.clip(cv2.GaussianBlur(am_.astype(np.float32), (0, 0), 0.8), 0, 1) * arr[..., 3] / 255.0
+                pm_ = arr[..., :3].astype(np.float32) * am_[..., None]
+                am2_ = cv2.warpAffine(am_.astype(np.float32), M_, (W, H)); pm2_ = cv2.warpAffine(pm_, M_, (W, H))
+                layer[..., :3] = np.clip(pm2_ / np.maximum(am2_, 1e-3)[..., None], 0, 255).astype(np.uint8)
+                alpha = am2_; mk = am2_ > 0.5
         elif name in ("fleg", "bleg"):
             # perna com "tampa" redonda no quadril: o alto da coxa leva junto um círculo do
             # quadril, então ao levantar a perna no chute não aparece a quina reta (o "corte na coxa")

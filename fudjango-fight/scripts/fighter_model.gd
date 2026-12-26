@@ -1023,7 +1023,7 @@ func _foot_target(f, k: String) -> Vector2:
 		var u: float = clampf(ft.t, 0, 1)
 		var e := u * u * (3.0 - 2.0 * u)
 		wx = lerpf(ft.from, ft.to, e)
-		lift = sin(u * PI) * float(pers.step_h) * (PERNA_PASSO_H if (natural and pe_reto) else 1.0)
+		lift = sin(u * PI) * float(pers.step_h) * (PERNA_PASSO_H if (natural and pe_reto) else 1.0) * (0.45 if mset.get("frontal", false) else 1.0)
 	return Vector2(_foot_world_to_img(f, wx), ank.y + lift)
 
 
@@ -1179,7 +1179,11 @@ func _apply_rig(f = null) -> void:
 				tl = P + Vector2.from_angle(lerp_angle(va.angle(), vb.angle(), kf)) * lerpf(va.length(), vb.length(), kf)
 			else:
 				tl = tl.lerp(deit, clampf(rp.flat, 0, 1))
-		var lc := _chain(root, P, K, A, tl, _bend(P, K, A, fs))  # joelho dobra como no desenho (reto: para a frente)
+		var dob := _bend(P, K, A, fs)
+		if mset.get("frontal", false):
+			dob = fs if k == "f" else -fs   # de frente: cada joelho dobra para o seu lado de fora, não os dois para o mesmo lado
+			if k == "b" and rp.tuck > 0.3: dob = fs
+		var lc := _chain(root, P, K, A, tl, dob)  # joelho dobra como no desenho (reto: para a frente)
 		# o pé fica reto em relação ao chão quando apoiado (desfaz a rotação do quadril)
 		var shin: Transform2D = lc[1]
 		var ank_w := shin * A             # o tornozelo de verdade (ponta da canela)
@@ -1547,6 +1551,21 @@ func _hair(g: Dictionary, w: float, sweep: float) -> void:
 
 
 func _rig_targets(f, st: String, t: float) -> Dictionary:
+	var g := _rig_targets_base(f, st, t)
+	if mset.get("frontal", false) and st in ["attack", "special", "super", "victory"]:
+		# desenhada de frente (Mama Cadela): o corpo fica de pé e quem bate é o braço da frente. Antes o tronco
+		# e o quadril deitavam juntos, e o braço de trás passava por trás do peito e saía pelo meio dele
+		if g.bpunch > g.fpunch:
+			g.fpunch = g.bpunch; g.fpang = 20.0   # o soco "de trás" sai mais alto, com o mesmo braço
+		g.bpunch = 0.0
+		var chute := clampf(g.kick, 0.0, 1.0)
+		var kc := 0.7 if st in ["super", "victory"] else lerpf(0.2, 0.7, chute)
+		g.lean *= kc; g.hip *= kc; g.chest *= kc
+		if st == "special" or (st == "attack" and f.cur_name != "lk"): g.hy *= 0.4
+	return g
+
+
+func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 	var g := {}
 	for k in RIG_KEYS:
 		g[k] = 0.0

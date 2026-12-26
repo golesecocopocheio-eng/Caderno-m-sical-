@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.29 (código 102), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.31-teste (código 104), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.32-teste (código 105), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,10 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.32-teste (2026-12-26) — movimento da Mama Cadela sem ficar torto (só na versão de teste)
+- POSTURA "frontal" (só ela): nos golpes o corpo fica de pé, quem bate é o braço da frente, cada joelho dobra para o seu lado e o passo é mais baixo.
+- Braço da frente inteiro (`braco_espelho`), por baixo do cabelo (`braco_frente_atras`): sem emenda no ombro nem fio de cabelo no braço.
 
 ## Versão 5.10.31-teste (2026-12-26) — Mama Cadela igual à arte, óculos escuros e pernas mais fortes (só na versão de teste)
 - Quadril refeito (`divisa_perna`/`divisa_corpo` em `make_rigs.py`): sem o degrau na calça e sem o cinto repetido na perna.

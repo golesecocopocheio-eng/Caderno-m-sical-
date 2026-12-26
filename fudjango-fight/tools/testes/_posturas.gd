@@ -17,7 +17,8 @@ func _ready() -> void:
 			for i in por:
 				if pg * por + i >= ids.size(): break
 				var f := Fighter.new(); add_child(f); f.setup(ids[pg * por + i]); f.reset_round(0); f.facing = 1
-				f.pos = Vector2(-larg * 0.5 + larg * (i + 0.5) / por, 0); fs.append(f)
+				var frames0 := 40 + (17 if est == "walk2" else 0)
+				f.pos = Vector2(-larg * 0.5 + larg * (i + 0.5) / por - (1.6 * frames0 / 60.0 if est.begins_with("walk") else 0.0), 0); fs.append(f)
 			var frames := 40 + (17 if est == "walk2" else 0)
 			for q in frames:
 				for f in fs:
@@ -31,6 +32,7 @@ func _ready() -> void:
 					if st == "walk": f.vel.x = 1.6
 					if st == "attack": f.state_t = minf(f.state_t, float(f.cur_atk.startup) + float(f.cur_atk.active) * 0.5)
 					if st == "special": f.state_t = minf(f.state_t, 0.3)
+					if st == "walk": f.pos.x += f.vel.x / 60.0
 					var px: float = f.pos.x
 					f.position = Vector3(px, 0, 0); f._animate(1.0 / 60.0)
 				await get_tree().process_frame

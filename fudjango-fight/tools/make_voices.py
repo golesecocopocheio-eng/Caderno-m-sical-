@@ -32,6 +32,7 @@ VOZ = {
     "jurema":    ("br4", 1.05, 160, "Dança comigo da próxima vez, meu bem!", "Olé!"),
     "leo":       ("br3", 0.95, 155, "A alcateia nunca perde!", "Auuuuuuuuuuu!"),
     "macaco":    ("br3", 1.15, 175, "Zoeira total! Hahaha!", "Hihi!"),
+    "mamacadela": ("br4", 0.98, 165, "A dança virou arma, meu amor!", "Toma!"),
     "mathias":   ("br1", 0.96, 140, "Mais uma obra assinada por Mathias!", "Aí, brow!"),
     "onca":      ("br4", 0.90, 150, "Rainha da selva, querido!", "Grrr!"),
     "pantera":   ("br4", 1.05, 160, "Linda e perigosa!", "Rá!"),
@@ -51,7 +52,11 @@ VOZ_GOLPE = {"barolo": "it3", "gaston": "es2"}
 # frase da transformação (toca quando o lutador se transforma)
 TRANSFORMA = {"fujango": "Eu sou o Gato Negro!",
               "gaston": "¡Dale, dale! ¡Ahora van a conocer al verdadero ratón!",
-              "milly": "Rainha do Vinil! Solta o som!"}
+              "milly": "Rainha do Vinil! Solta o som!",
+              "mamacadela": "Dona do Baile! Aumenta o som!"}
+
+# fala de quem leva golpe (KIT "resposta")
+RESPOSTA = {"mamacadela": "O quê? Me chamou de Mama Cadela?!"}
 VOZ_TRANSFORMA = {"gaston": "es2"}
 
 # frase de entrada (apresentação antes da luta): o bordão de cada um
@@ -62,6 +67,7 @@ ENTRADA = {
     "gaston": "Dale, dale, arriba muchacho!", "kelvin": "Mistura, serve e faz a festa!", "milly": "Dois passinhos pra lá, dois pra cá!", "nikoloco": "Fernet com cola, vem!", "fabio": "Quando o vento chama, o oceano obedece!",
     "jacare": "Calma... vem cá.", "jaguar": "O rei chegou!", "javali": "Sai da frente!",
     "jurema": "Vem dançar comigo, meu bem!", "leo": "Auuuuuuuuuuu!", "macaco": "Hihi! Bora zoar!",
+    "mamacadela": "O quê? Me chamou de Mama Cadela?",
     "mathias": "Aí, brow!", "onca": "A rainha chegou!",
     "pantera": "Linda e perigosa!", "puma": "A caçada começou!", "raposa": "Esperta demais pra você!",
     "roqueiro": "Rock and roll, bebê!", "tatubala": "Rolando pra cima de você!",
@@ -109,7 +115,7 @@ def falas_extras(id_):
     g = open(os.path.join(LUT, id_ + ".gd"), encoding="utf-8").read()
     m = re.search(r'"win_quotes":\s*\[(.*?)\]', g, re.S)
     wq = re.findall(r'"([^"]+)"', m.group(1)) if m else []
-    out = {}
+    out = {"resposta": RESPOSTA[id_]} if id_ in RESPOSTA else {}
     for i, txt in enumerate(f.get("golpe", [])):
         out["golpe_%d" % (i + 2)] = txt
     for i, txt in enumerate(f.get("provoca", [])):

@@ -118,21 +118,39 @@ var voice_vars := {}   # "id_tipo" -> variações que existem (tipo, tipo_2, tip
 
 ## Fala do lutador. Sorteia entre as variações gravadas (golpe, golpe_2, golpe_3...);
 ## exact = true toca exatamente aquele arquivo.
-func voice(id: String, tipo: String, vol := 1.0, exact := false) -> void:
-	if not exact:
-		var vk := id + "_" + tipo
-		if not voice_vars.has(vk):
-			var lst := [tipo]
-			for n in range(2, 6):
-				if ResourceLoader.exists("res://assets/audio/voz/%s_%s_%d.ogg" % [id, tipo, n]):
-					lst.append("%s_%d" % [tipo, n])
-			voice_vars[vk] = lst
-		var vs: Array = voice_vars[vk]
-		tipo = String(vs[randi() % vs.size()])
+## as falas de um tipo (golpe, golpe_2, golpe_3...) que existem para o lutador
+func _variantes(id: String, tipo: String) -> Array:
+	var vk := id + "_" + tipo
+	if not voice_vars.has(vk):
+		var lst := [tipo]
+		for n in range(2, 6):
+			if ResourceLoader.exists("res://assets/audio/voz/%s_%s_%d.ogg" % [id, tipo, n]):
+				lst.append("%s_%d" % [tipo, n])
+		voice_vars[vk] = lst
+	return voice_vars[vk]
+
+
+func _voz_carregada(id: String, tipo: String) -> String:
 	var key := "voz_%s_%s" % [id, tipo]
 	if not streams.has(key):
 		var path := "res://assets/audio/voz/%s_%s.ogg" % [id, tipo]
 		streams[key] = load(path) if ResourceLoader.exists(path) else null
+	return key
+
+
+## Carrega antes da luta as falas que saem no meio dela (antes cada uma era lida do aparelho na hora
+## em que saía, e a pancada com grito atrasava). Não toca nada.
+func precarrega_vozes(id: String) -> void:
+	for tipo in ["golpe", "provoca", "especial", "ult", "fatal", "transforma", "resposta", "vitoria"]:
+		for t in _variantes(id, tipo):
+			_voz_carregada(id, String(t))
+
+
+func voice(id: String, tipo: String, vol := 1.0, exact := false) -> void:
+	if not exact:
+		var vs: Array = _variantes(id, tipo)
+		tipo = String(vs[randi() % vs.size()])
+	var key := _voz_carregada(id, tipo)
 	if streams[key] == null or sfx_vol <= 0.01:
 		return
 	var p: AudioStreamPlayer = voice_players.get(id)

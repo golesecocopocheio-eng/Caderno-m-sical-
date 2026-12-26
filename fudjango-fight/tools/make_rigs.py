@@ -473,6 +473,9 @@ ETAPA4 = {
                   {"poly": [(65, 36.6), (78.5, 33.2), (78.5, 37.6), (65, 41.2)], "passo": (12, -3.2), "vezes": 1}]},
     "gaston": {
         "preencher": [[(50.5, 49), (83.5, 49), (87.5, 60), (69, 61), (47.5, 62)]], "corpo_fixo": True,
+        # 5.10.30: o que é pintado por baixo da bermuda fica na cor da bermuda (a mistura com a pele das
+        # pernas deixava um retângulo marrom claro aparecendo no quadril quando ele anda ou chuta)
+        "fill_cor": [{"poly": [(40, 46), (90, 46), (90, 66), (40, 66)], "cor": (34, 34, 37)}],
         # a perna da frente da bermuda vai inteira com a coxa
         "attach_poly": {"fth": [(69, 58.5), (87.5, 58), (92.6, 66.8), (85, 69.2), (74, 70.4)],
                         "bth": [(47.3, 58.5), (68, 58.5), (66.5, 62), (63.2, 71.2), (57, 71.3), (47, 69.8), (42.8, 68), (45.3, 63)]},
@@ -1644,6 +1647,14 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
                 if isinstance(q, dict) and q.get("arte"):
                     paint &= ~poly_mask(q["poly"], W, H)   # aqui fica o próprio desenho, sem mancha
             layer[..., :3] = np.where(paint[..., None], rgb, arr[..., :3])
+            for q in o.get("fill_cor", []):
+                # 5.10.30: só o que foi pintado por baixo (não o desenho): na cor pedida, com a luz da pintura
+                pq = poly_mask(q["poly"], W, H) & paint
+                if pq.any():
+                    lum = layer[..., :3].astype(np.float32).mean(-1)
+                    k_ = np.clip(lum / max(float(lum[pq].mean()), 1.0), 0.7, 1.3)
+                    cq = np.clip(np.array(q["cor"], np.float32)[None, None, :] * k_[..., None], 0, 255)
+                    layer[..., :3] = np.where(pq[..., None], cq, layer[..., :3]).astype(np.uint8)
             for pq, q in liso:
                 if q.get("desenho"):
                     # o próprio desenho da roupa, inteiro (parado fica igual; andando e chutando a

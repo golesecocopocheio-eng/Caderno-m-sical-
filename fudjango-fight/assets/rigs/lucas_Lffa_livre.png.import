@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlc4evmf8dhgd"
-path="res://.godot/imported/lucas_Lffa_livre.png-1e7bd9ac52ee4b2e319d95c9c0d5e48e.ctex"
+path.s3tc="res://.godot/imported/lucas_Lffa_livre.png-1e7bd9ac52ee4b2e319d95c9c0d5e48e.s3tc.ctex"
+path.etc2="res://.godot/imported/lucas_Lffa_livre.png-1e7bd9ac52ee4b2e319d95c9c0d5e48e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/rigs/lucas_Lffa_livre.png"
-dest_files=["res://.godot/imported/lucas_Lffa_livre.png-1e7bd9ac52ee4b2e319d95c9c0d5e48e.ctex"]
+dest_files=["res://.godot/imported/lucas_Lffa_livre.png-1e7bd9ac52ee4b2e319d95c9c0d5e48e.s3tc.ctex", "res://.godot/imported/lucas_Lffa_livre.png-1e7bd9ac52ee4b2e319d95c9c0d5e48e.etc2.ctex"]
 
 [params]
 

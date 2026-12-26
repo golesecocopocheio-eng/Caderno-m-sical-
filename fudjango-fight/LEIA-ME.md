@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.29 (código 102), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.25-teste (código 99), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.29-corpos-teste (código 103), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,28 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Branch fudjango-corpos (2026-12-26) — defeitos no corpo dos lutadores (TESTE, fora da main)
+Pedido do Sanka: "Arrumar todos defeitos corporais dos personagens" (pernas, braço, corpo, rosto, partes faltando).
+Revisão com `tools/testes/_defeitos.tscn` (novo, com tela): cada lutador em 16 poses (parado, andando, agachado,
+defesa, soco, chutes, apanhando, pulo, caído, levantando, vitória e a forma de poder). `TINGIR=1` pinta cada peça de
+uma cor; `OCULTAR=peça` esconde uma peça; `CAM=tamanho,x,y` chega perto.
+- Mama Cadela: no pulo, na vitória e caída o cotovelo ia para dentro da barriga e o braço virava um toco no ombro.
+  POSTURA "cotovelo": {"f": 1.0, "b": -1.0} (cotovelo para fora). Deitado o cotovelo fixo não vale (fighter_model.gd).
+- Gaston: o braço de trás cruzava na frente da camiseta e a pele aparecia como um buraco no peito (vitória, soco de
+  trás). POSTURA "braco_tras_atras": o braço de trás fica logo atrás do corpo (`_braco_tras_atras`, sem mudar a arte).
+  Retângulo marrom no quadril andando/chutando: o que é pintado por baixo da bermuda fica na cor da bermuda
+  (make_rigs.py, opção nova "fill_cor"; só `gaston_Lbody.png` mudou).
+- Touro caído: o braço de trás esticava e mostrava o preenchimento liso (mancha rosa embaixo do peito). POSTURA
+  "deitado_desenho": ["b"] (deitado, o braço fica dobrado como no desenho).
+- Puma, Jurema e Touro: o pedaço escondido do braço (que liga a manga ao antebraço no soco) era cor lisa; agora leva a
+  textura do próprio braço ("braco_de" em make_rigs.py; só as peças de braço `_Lfua`/`_Lbua` mudaram).
+- Fábio no kite: caído, a prancha nos pés não segura mais o corpo no ar (`_folga_extra`, só com "flutua").
+- Chefão FUDJANGO (Gato Negro): de perto o pelo ficava salpicado de manchas (cara de camuflado). `sprite.gdshader`
+  (negro): a parte "sem cor" é decidida pela média de 5 pontos e o escurecer é suave. Desenho e rosto iguais.
+- Testes (main 5.10.29 x branch): 24 iguais; `_boca` oscila 0 ou 1 falha de tempo nas duas.
+- Não mexidos (pequenos): braço/capa entrando uns centímetros no chão quando caído (de propósito desde a 5.10.13),
+  Barolo caído apoiado no rolo, short do Kelvin no chute alto, fresta pequena no short do Alexandre e do Fábio.
 
 ## Versão 5.10.29 (2026-12-26) — Mama Cadela (na main, a pedido do Sanka)
 - Lutadora nova, MAMA CADELA, no lugar do Javali (`scripts/lutadores/mamacadela.gd`): boxe brasileiro, agarrão com giro, chute afro,

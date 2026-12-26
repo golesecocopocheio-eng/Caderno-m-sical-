@@ -2640,6 +2640,10 @@ func _folga_extra(hp: Array) -> float:
 	var b: int = hp[1]
 	if b == 13:
 		return 1.0    # rabo/capa: deita junto e não levanta o corpo (pode passar por baixo do chão)
+	if mset.has("flutua") and b in [11, 12]:
+		return 1.0    # 5.10.30: prancha presa nos pés (Fábio no kite): caído, ela não deixa o corpo em pé no ar
+	if mset.has("flutua") and b in [8, 10]:
+		return 0.5
 	if _longe_atras(hp):
 		return 0.35   # capa/objeto bem atrás das costas: deita por baixo do corpo (como a capa no chão)
 	if b in OSSOS_BRACO or b > 2 or _na_frente(hp):

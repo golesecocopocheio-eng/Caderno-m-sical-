@@ -1,10 +1,10 @@
 extends RefCounted
-## MATHIAS — O Pintor
+## MATHIAS ARTE VIDA — O Pintor
 ## Tudo deste lutador num lugar só: ficha, estilo de luta, poder à distância,
 ## postura/animação e kit de superpoderes (ClanSuperPowerSystem).
 
 const INFO := {
-	"name": "MATHIAS",
+	"name": "MATHIAS ARTE VIDA",
 	"title": "O Pintor",
 	"height": 1.76,   # mais baixinho
 	"face": -1,

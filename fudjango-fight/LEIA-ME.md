@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.25 (código 98), pacote Android `com.clandestino.fujangofight`, 28 lutadores (o Curumim está guardado fora do jogo).
+Versão oficial: 5.10.26 (código 99), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,22 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.26 (2026-12-26) — Kelvin, Milly e Fudjango com os braços inteiros; três lutadores fora do jogo
+- Kelvin e Milly recortados de novo das artes reenviadas pelo Sanka (tools/recorte_contorno.py): ombros e cintura do
+  Kelvin sem borda roída, vãos e sombra do chão limpos. Cabeça idêntica pixel a pixel à de antes.
+- Milly: os dois braços inteiros (antes metade ficava presa no corpo e o braço afinava no soco); o braço da frente sai
+  de trás do busto; as coxas continuam por baixo da saia, que fica na frente das duas pernas.
+- Kelvin: cotovelo sem ponta, mão aberta sem metal entre os dedos, coqueteleira inteira, short sem pontas no chute.
+- Fudjango: braço listrado ligado ao punho em todos os golpes; sem retalhos do colete no antebraço nem cópia da faixa
+  vermelha na coxa. Tudo em tools/make_rigs.py (opções novas: so_mao, objeto_inteiro, tampa_cotovelo, perna_atras,
+  braco_atras, coxa_sob_roupa, tampa_sem_vermelho).
+- Fora do jogo a pedido do Sanka: Javali, Tatu Bala e Onça Negra (Elenco.FORA_DO_JOGO, com o Curumim). Os arquivos
+  continuam; para voltar, pôr o id de novo em ROSTER e OPPONENTS.
+- Modo história: mesmas fases e mesmo progresso salvo; os chefes trocados são Zé (Lamaçal), Léo (Selva Escura) e
+  Sanka (Estrada).
+- O Mathias agora se chama MATHIAS ARTE VIDA.
+- Backup: branch `backup-fudjango-5.10.25`.
 
 ## Versão 5.10.25 (2026-12-26) — levantar sem ajoelhar de lado, rabos em cima do chão e testes em dia
 - Levantar (scripts/fighter_model.gd, LEVANTA_RETO): o corpo sobe com as pernas quase retas, pés na abertura do

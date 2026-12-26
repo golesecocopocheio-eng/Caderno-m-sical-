@@ -655,6 +655,46 @@ for _id, _j in JUNTAS_ANATOMIA.items():
 # e ficava como um toco no ombro quando o braço novo (partes_lucas) se mexe)
 OVERRIDE["lucas"]["ombro_cap"] = 0.0
 
+# 26/12/2026 (Sanka reenviou as artes): Kelvin, Milly e Fudjango com os braços inteiros. Só recorte e juntas:
+# nenhum pixel do rosto, do cabelo ou da roupa é repintado.
+OVERRIDE["milly"]["joints"].update({"fsh": (0.815, 0.225), "fel": (0.855, 0.395), "bel": (0.14, 0.385)})
+OVERRIDE["milly"]["arm_polys"] = {
+    # braço de trás inteiro, até encostar no top (antes ia só a metade de fora e a outra ficava no corpo)
+    "bua": [(30, 17.2), (32.5, 21), (32.5, 24.6), (29.4, 27.8), (28, 32), (26, 36.4), (22, 39.5), (6, 40.5), (7, 34.7), (11, 27.8), (14, 22.9), (19, 19), (25, 17.2)],
+    "bfa": [(5.5, 39), (24, 38), (21, 43), (17, 47.5), (13, 51), (13, 56), (12, 62), (6, 62), (0, 58), (0, 49), (3, 44)],
+    # braço da frente: só a pele de fora do top; a parte escondida atrás do busto é a peça "fua_baixo"
+    "fua": [(77, 19.4), (81.5, 19.2), (87, 21.5), (90.5, 26), (92, 31), (93.5, 36), (95.5, 41), (77.5, 41), (78.5, 38.4), (79.6, 37), (82, 36), (86.6, 33.6), (88.6, 30.6), (88, 27), (85.4, 23.6), (81, 21)],
+    "ffa": [(77.5, 39.5), (95.5, 38.5), (98, 45), (100, 52), (100, 61), (93, 62), (89, 59), (88, 53), (84, 47.5), (80, 43)]}
+# a quina da saia atrás da mão é da saia, e o contorno da coxa logo abaixo é da coxa
+OVERRIDE["milly"]["attach_poly"]["hips"]["poly"][11:15] = [(20, 58.1), (12, 58.4), (10.5, 57), (15.2, 55.6)]
+OVERRIDE["milly"]["arm_skin"] = ["bua", "bfa"]
+OVERRIDE["milly"].update({"braco_tras_frente": True, "grossura": {"fua": 0.034, "bua": 0.034}, "braco_baixo": {"r": 0.034, "de": (17, 25, 28, 30)},
+                          # a coxa continua por baixo da saia, e as duas pernas passam por trás dela
+                          "perna_atras": True, "braco_atras": True,
+                          "coxa_sob_roupa": {"r": 0.074, "eixo_f": (0.655, 0.555, 0.655, 0.64), "eixo_b": (0.335, 0.52, 0.325, 0.62), "ate_f": 0.613, "ate_b": 0.592, "de_f": (56, 65, 72, 70), "de_b": (22, 61, 42, 68)}})
+OVERRIDE["kelvin"]["arm_polys"].update({
+    # o cotovelo dobrado (a quina de fora) é do braço; o antebraço começa dentro dele, sem a ponta que
+    # ficava espetada quando o braço esticava
+    "fua": [(73, 20), (80, 18), (90, 18.6), (94, 23), (96, 27), (98, 30.8), (95, 31.4), (94.6, 36), (92, 37.6), (84, 35.4), (76, 34.6), (71.7, 31), (70.8, 29.6), (72, 25)],
+    "ffa": [(18.4, 33), (22, 31.8), (27, 31.6), (33, 32.8), (31.6, 30.8), (36, 31.8), (41, 33.8), (46, 35.2), (60, 35.4), (66, 34.6), (72, 33.9), (78, 34.4), (84, 35.2), (90, 36.6), (93, 37.4), (92.3, 39), (89, 40.6), (80, 41.3), (72, 41.2), (60, 40.4), (50, 39.7), (40, 40), (34, 39.3), (24, 39.9), (21.6, 38.7), (18.8, 37.9), (16.6, 36.3), (16.8, 34.9), (19.5, 34.1)]})
+OVERRIDE["kelvin"].pop("apagar", None)     # o recorte novo já não tem o fiapo do fundo
+OVERRIDE["kelvin"].update({"tampa_cotovelo": 0.022, "objeto_inteiro": True})
+OVERRIDE["kelvin"]["fundo"] = [{"poly": [(13, 21), (22, 19.6), (74, 16.6), (83, 17.4), (88, 21), (85, 28), (79, 33), (77, 43), (21, 43), (20.5, 39), (16, 32)], "de": (42, 24, 67, 34)}] + OVERRIDE["kelvin"]["fundo"][1:]
+OVERRIDE["kelvin"]["so_mao"] = ["ffa"]      # o metal entre os dedos fica com a coqueteleira
+# virilha: o desenho do short só até o gancho (no chute sobravam duas pontas penduradas)
+OVERRIDE["kelvin"]["preencher"] = [{"poly": [(28, 47), (74, 47), (69, 55), (60, 60), (50, 61.6), (41, 60), (31, 55)], "desenho": True, "escuro": 90}]
+OVERRIDE["fujango"]["joints"].update({"fsh": (0.40, 0.27), "fel": (0.25, 0.335)})
+OVERRIDE["fujango"]["arm_polys"] = {
+    # o antebraço começa na faixa do punho; as franjas do colete ficam no ombro
+    "ffa": [(14.5, 38), (15.5, 34), (18, 31), (21, 29.8), (26, 31.6), (31, 33), (34, 36), (33.6, 41), (36.2, 43.8), (38.5, 47), (38.5, 53), (34, 55), (10, 55), (9, 44), (14, 41)],
+    "fua": [(21.5, 36), (21, 32.5), (22.5, 30), (27, 28.5), (26, 25), (37, 20.4), (45.5, 21.5), (47, 24), (50, 30), (49, 34), (44.5, 37), (39.5, 39.5), (34.5, 37.5), (31, 35), (24, 34)]}
+OVERRIDE["fujango"].update({"braco_tras_frente": True, "grossura": {"fua": 0.06}, "braco_de": {"fua": (27, 27.5, 41, 33.5), "bua": (72, 37, 80, 43)}, "ombro_cap": 0.05, "tampa_sem_vermelho": True})
+# a ponta da faixa vermelha que cai entre as pernas é toda do quadril (não vai com a coxa no chute)
+OVERRIDE["fujango"]["polys"]["body"] = [(66.5, 61.5) if q == (64, 62) else q for q in OVERRIDE["fujango"]["polys"]["body"]]
+OVERRIDE["fujango"]["polys"]["body"] = [(66, 71) if q == (63, 75) else q for q in OVERRIDE["fujango"]["polys"]["body"]]
+OVERRIDE["fujango"]["polys"]["body"] = [(62.5, 76.5) if q == (59, 75) else q for q in OVERRIDE["fujango"]["polys"]["body"]]
+
+
 
 # ficha do Gaston antigo (até 23/12/2026): a arte do Rato Poderoso foi feita dela e não muda
 GASTON_ANTIGO = {"neck": 0.15, "shoulder": 0.20, "hip": 0.50,
@@ -885,10 +925,22 @@ def rig(id_, face):
                     big = np.argmax(ndimage.sum(sk, lab_, range(1, n_ + 1))) + 1
                     sk = lab_ == big
                 pm = pm & ndimage.binary_dilation(sk, iterations=3)
+            if bone in o.get("so_mao", []):
+                # mão em cima de um objeto de metal: cinza claro sem cor é do objeto, não da mão; e a roupa
+                # preta em volta (mais longe que o contorno) fica no corpo
+                hsv_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
+                pele_ = (hsv_[..., 0] >= 3) & (hsv_[..., 0] <= 28) & (hsv_[..., 1] > 90) & (hsv_[..., 2] > 60) & pm
+                pele_ = ndimage.binary_closing(pele_, iterations=2)
+                lab_, n_ = ndimage.label(pele_)
+                if n_:
+                    pele_ = lab_ == np.argmax(ndimage.sum(pele_, lab_, range(1, n_ + 1))) + 1
+                metal_ = ndimage.binary_opening((hsv_[..., 1] < 70) & (hsv_[..., 2] > 80), iterations=1)
+                pm = pm & ndimage.binary_dilation(pele_, iterations=2) & ~metal_
             # leva junto o contorno preto do desenho em volta do braço (senão fica uma
             # linha fina "solta" no corpo quando o braço se mexe)
             dk = max(3, int(h * 0.008)) | 1
-            pm = cv2.dilate(pm.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dk, dk))).astype(bool) & a
+            if bone not in o.get("so_mao", []):
+                pm = cv2.dilate(pm.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dk, dk))).astype(bool) & a
             freed = m[bone] & ~pm
             for k in NAMES:
                 m[k] = m[k] & ~pm
@@ -1003,6 +1055,8 @@ def rig(id_, face):
         if nt_:
             tam_ = ndimage.sum(np.ones_like(lt_), lt_, range(1, nt_ + 1))
             fixo |= np.isin(lt_, [k_ + 1 for k_ in range(nt_) if tam_[k_] > (h * 0.04) ** 2])
+    if o.get("objeto_inteiro"):
+        fixo |= m["bfa"] & a   # a ponta do objeto que aparece embaixo da outra mão continua com ele
     if "rabo" in o:
         # rabo inteiro numa peça só, girando em volta de onde nasce no quadril
         pm = np.zeros((H, W), bool)
@@ -1332,10 +1386,18 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
     if o.get("braco_tras_frente"):
         bt = camadas.pop(0)
         camadas.insert([c[0] for c in camadas].index("bfa"), bt)
+    if o.get("perna_atras"):
+        # saia: a perna da frente também passa por trás do corpo
+        pf = camadas.pop([c[0] for c in camadas].index("fleg"))
+        camadas.insert([c[0] for c in camadas].index("body"), pf)
     if o.get("braco_baixo"):
         # braço da frente inteiro (do ombro ao cotovelo) desenhado ATRÁS do corpo: parado fica escondido;
         # no soco liga a manga ao antebraço (o meio do braço estava atrás do violão no desenho)
         camadas.insert(0, ("fua_baixo", [3], 3))
+    if o.get("braco_atras"):
+        # o braço da frente sai de trás do busto, como no desenho (o antebraço continua na frente)
+        ba = camadas.pop([c[0] for c in camadas].index("fua"))
+        camadas.insert([c[0] for c in camadas].index("body"), ba)
     for name, bones, main in camadas:
         if name == "fua_baixo":
             yy, xx = np.mgrid[0:H, 0:W].astype(float)
@@ -1475,6 +1537,11 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             r = max(h * 0.055, 0.45 * np.hypot(kx - hx, ky - hy) * 0.5)
             cap = a & (np.hypot(xx - hx, yy - hy) < r) & ~own.get("ffa", mk & False) & ~own.get("fua", mk & False)
             cap &= ~own.get("bfa", mk & False)
+            if o.get("tampa_sem_vermelho"):
+                # a faixa vermelha é do quadril: a tampa da coxa não leva uma cópia dela
+                c0_ = arr[..., :3].astype(int)
+                verm_ = (c0_[..., 0] > 70) & (c0_[..., 0] > c0_[..., 1] * 1.6) & (c0_[..., 0] > c0_[..., 2] * 1.6)
+                cap &= ~ndimage.binary_dilation(verm_, iterations=3)
             mk2 = mk | cap
             layer = arr.copy()
             soft = cv2.GaussianBlur(cv2.dilate(mk2.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
@@ -1483,17 +1550,33 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             fade = np.where(mk, 1.0, np.clip((r - dist_c) / (r * 0.35), 0, 1))
             alpha = soft * fade * arr[..., 3] / 255.0
             mk = mk2
+            if o.get("coxa_sob_roupa"):
+                # coxa continua por baixo da saia (pele da própria coxa), escondida quando está parado
+                cs_ = o["coxa_sob_roupa"]; rc = cs_["r"] * h
+                ex_ = cs_["eixo_" + name[0]]
+                q_ = seg_dist(xx.astype(float), yy.astype(float), (ex_[0] * W, ex_[1] * H), (ex_[2] * W, ex_[3] * H)) / rc
+                pele0 = own[name]
+                tb = a & ~pele0 & (q_ < 1) & (yy < cs_["ate_" + name[0]] * H)
+                u0, v0, u1, v1 = cs_["de_" + name[0]]
+                src = arr[int(v0 * H / 100):int(v1 * H / 100), int(u0 * W / 100):int(u1 * W / 100), :3]
+                ty, tx = np.where(q_ < 1); y0, y1, x0, x1 = ty.min(), ty.max() + 1, tx.min(), tx.max() + 1
+                tex_ = np.zeros((H, W, 3), np.float32)
+                tex_[y0:y1, x0:x1] = cv2.resize(src, (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC)
+                luz = 0.92 - 0.25 * q_ ** 3 - 0.6 * np.clip((q_ - 0.92) / 0.08, 0, 1)
+                layer[..., :3] = np.where(tb[..., None], np.clip(tex_ * luz[..., None], 0, 255), arr[..., :3]).astype(np.uint8)
+                mk = pele0 | tb
+                alpha = np.where(tb, np.clip((1 - q_) * rc, 0, 1), np.where(pele0, 1.0, 0.0)) * arr[..., 3] / 255.0
         elif name in ("ffa", "bfa"):
             # antebraço por cima, com uma "tampa" redonda no cotovelo que esconde a emenda
             ex, ey = J[name[0] + "el"]
             yy, xx = np.mgrid[0:H, 0:W]
-            cap = own[name[0] + "ua"] & (np.hypot(xx - ex, yy - ey) < h * 0.035)
+            cap = own[name[0] + "ua"] & (np.hypot(xx - ex, yy - ey) < h * o.get("tampa_cotovelo", 0.035))
             mk2 = mk | cap
             layer = arr.copy()
             if name == "bfa" and o.get("fundo_bfa"):
                 # objeto da mão de trás inteiro por baixo da mão da frente
                 cb_, mb_ = pinta_fundo(arr, o["fundo_bfa"], W, H, 0.0)
-                pb_ = a & own["ffa"] & (mb_ > 0.5)
+                pb_ = a & (own["ffa"] | (own["bfa"] if o.get("objeto_inteiro") else False)) & (mb_ > 0.5)
                 layer[..., :3] = np.where(pb_[..., None], cb_, layer[..., :3])
                 mk2 = mk2 | pb_
             soft = cv2.GaussianBlur(cv2.dilate(mk2.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0

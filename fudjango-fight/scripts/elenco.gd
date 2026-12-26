@@ -7,12 +7,12 @@ class_name Elenco
 
 ## Fora do jogo por pedido do Sanka (26/12/2026): continuam com arquivo, arte, voz e esqueleto;
 ## para voltar, é só pôr o id de novo em ROSTER e OPPONENTS (e tirar daqui).
-const FORA_DO_JOGO := ["curumim"]
+const FORA_DO_JOGO := ["curumim", "javali", "tatubala", "onca"]
 const PADRAO := "leo"   # lutador inicial do jogador
 
-const ROSTER := ["fujango", "ze", "gaston", "leo", "barolo", "ratoneon", "jaguar", "pantera", "fabio", "kelvin", "nikoloco", "milly", "javali", "evilasio", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "tatubala", "jurema", "roqueiro", "mathias", "alexandre", "sanka", "lucas"]
+const ROSTER := ["fujango", "ze", "gaston", "leo", "barolo", "ratoneon", "jaguar", "pantera", "fabio", "kelvin", "nikoloco", "milly", "evilasio", "jacare", "macaco", "puma", "raposa", "carneiro", "touro", "jurema", "roqueiro", "mathias", "alexandre", "sanka", "lucas"]
 ## adversários da CPU (todos menos o Fudjango, que é o herói da história)
-const OPPONENTS := ["ze", "gaston", "leo", "barolo", "ratoneon", "jaguar", "pantera", "fabio", "kelvin", "nikoloco", "milly", "javali", "evilasio", "jacare", "macaco", "puma", "raposa", "carneiro", "onca", "touro", "tatubala", "jurema", "roqueiro", "mathias", "alexandre", "sanka", "lucas"]
+const OPPONENTS := ["ze", "gaston", "leo", "barolo", "ratoneon", "jaguar", "pantera", "fabio", "kelvin", "nikoloco", "milly", "evilasio", "jacare", "macaco", "puma", "raposa", "carneiro", "touro", "jurema", "roqueiro", "mathias", "alexandre", "sanka", "lucas"]
 
 const ARQ := {
 	"fujango": preload("res://scripts/lutadores/fujango.gd"),

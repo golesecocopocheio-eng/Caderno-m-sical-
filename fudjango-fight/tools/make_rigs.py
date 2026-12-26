@@ -186,7 +186,6 @@ OVERRIDE = {
            "ombro_cap": 0.05,
            # só o martelo (cabeça + cabo) vai com a mão
            "attach": {"bfa": [(0.15, 0.0, 0.40, 0.135), (0.11, 0.27, 0.215, 0.37)], "hips": [(0.24, 0.38, 0.36, 0.60), (0.60, 0.44, 0.71, 0.60)]}},
-    "ratoneon": {"joints": {'fsh': (0.731, 0.314), 'fel': (0.846, 0.479), 'fhand': (0.923, 0.622), 'bsh': (0.327, 0.314), 'bel': (0.231, 0.465), 'bhand': (0.188, 0.615), 'fhip': (0.635, 0.602), 'fknee': (0.76, 0.779), 'fankle': (0.76, 0.943), 'bhip': (0.452, 0.602), 'bknee': (0.433, 0.779), 'bankle': (0.427, 0.943)}},
     # elenco novo (dez/2026): desenhos aprovados de corpo inteiro, de frente
     # Gaston com o corpo do pôster e os dois braços soltos ao lado, punhos fechados (dez/2026):
     # o punho é o do desenho do chute no pôster; o braço de trás é o da frente espelhado
@@ -392,10 +391,6 @@ ETAPA4 = {
             {"linha": [(43, 20), (46.5, 24), (45, 28), (37, 31.3)], "cor": (20, 12, 18), "larg": 0.55}]},
     # (alexandre: braços recortados à mão da arte antiga saíram em 24/12/2026 com a arte nova)
     # rabos: a peça vai da ponta até o quadril, também por trás das pernas ("linha": centro e meia largura)
-    "ratoneon": {"rabo": {"raiz": (0.625, 0.69),
-        "polys": [[(15.5, 30), (15.5, 36), (8.5, 52), (6, 63), (9.5, 74), (17, 80), (27, 84.8), (37.7, 86.2), (39.3, 87.3), (40.7, 91.3), (30, 92.5), (15, 87.5), (3, 78), (0, 66), (0, 55), (9, 38), (12.5, 30)],
-                  [(51.5, 80), (53.5, 77.7), (56, 74.3), (59.5, 71.6), (62.5, 72.8), (66.6, 75.2), (64, 80.5), (57, 86), (50, 89.3), (45.8, 90.2), (46.7, 87), (48.3, 84.5), (51.7, 82.5)]],
-        "linha": [(34, 88.7, 2.2), (40, 88.8, 2.3), (45, 88.2, 2.4), (50, 86.4, 2.5), (55, 82.8, 2.9), (59, 78.3, 3.2), (62, 73, 3.4), (63, 67, 3.3)]}},
     "jurema_rabo": {"rabo": {"raiz": (0.40, 0.58),
         "polys": [[(0, 53), (18.5, 53), (18.5, 60), (12, 62), (11, 65), (15, 67), (23.3, 66.6), (22.2, 68.9), (24.7, 70.6), (25, 71.7), (28.3, 72.8), (27, 74.7), (18, 76), (8, 74), (0, 67)]],
         "linha": [(20, 71.2, 3.2), (26, 70.6, 3.0), (32, 68.6, 2.8), (37, 65, 2.7), (40, 60.5, 2.6), (41, 56, 2.6)]}},
@@ -645,7 +640,6 @@ JUNTAS_ANATOMIA = {
     "touro": {"fknee": (0.79, 0.73), "bknee": (0.21, 0.72)},
     "evilasio": {"fknee": (0.64, 0.74)},
     "lucas": {"bsh": (0.28, 0.23)},
-    "ratoneon": {"fsh": (0.79, 0.34)},
 }
 for _id, _j in JUNTAS_ANATOMIA.items():
     OVERRIDE.setdefault(_id, {}).setdefault("joints", {}).update(_j)

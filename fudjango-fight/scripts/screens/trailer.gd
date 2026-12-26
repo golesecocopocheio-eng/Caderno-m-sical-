@@ -18,8 +18,8 @@ const LINEUP := ["lucas", "jurema", "fabio", "fujango", "gaston", "roqueiro", "p
 # [início, texto, subtítulo]
 const CAPTIONS := [
 	[0.6, "No coração do sertão encantado...", ""],
-	[3.4, "o Sino Sagrado foi roubado.", "RATO NEON"],
-	[6.4, "28 guerreiros entram na luta.", ""],
+	[3.4, "o Sino Sagrado foi roubado.", "RAPOSA ASTUTA"],
+	[6.4, "27 guerreiros entram na luta.", ""],
 	[10.0, "", "FUDJANGO"],
 	[11.2, "", "JUREMA"],
 	[12.4, "", "GORILA DO MORRO"],
@@ -29,7 +29,7 @@ const CAPTIONS := [
 
 func _ready() -> void:
 	var ar := Arena.new(); add_child(ar); ar.build(Game.settings.shadows, "noite", "")
-	var villain := _fighter("ratoneon", Vector3(-9.0, 0, -1.5), 1)
+	var villain := _fighter("raposa", Vector3(-9.0, 0, -1.5), 1)
 	villain.set_state("victory")
 	for i in LINEUP.size():
 		var f := _fighter(LINEUP[i], Vector3(-4.5 + i * 1.5, 0, 0), 1 if i < 3 else -1)
@@ -87,7 +87,7 @@ func _process(delta: float) -> void:
 	t += dt
 	for f in fighters.values():
 		f.step(dt)
-		if f.char_id != "ratoneon":
+		if f.char_id != "raposa":
 			f.facing = 1 if f.pos.x < 0 else -1
 	_camera()
 	_texts()
@@ -112,7 +112,7 @@ func _camera() -> void:
 	elif t < 6.2:
 		# o vilão
 		var u := (t - 3.2) / 3.0
-		var h := _head("ratoneon")
+		var h := _head("raposa")
 		_cam_to(h + Vector3(lerpf(1.6, 1.0, u), -0.1, lerpf(2.4, 1.7, u)), h + Vector3(0, -0.15, 0))
 	elif t < 9.8:
 		# travelling pela fila de lutadores

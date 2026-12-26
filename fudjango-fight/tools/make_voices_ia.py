@@ -54,7 +54,6 @@ VOZ = {
     "pantera":   ({"pf_dora": 1.0}, 0.98, 0.5),
     "puma":      ({"pf_dora": 0.9, "pm_santa": 0.1}, 1.08, -0.5),
     "raposa":    ({"pm_alex": 0.8, "pf_dora": 0.2}, 1.10, 0.5),
-    "ratoneon":  ({"pm_santa": 0.6, "pf_dora": 0.4}, 1.10, 1.5),
     "roqueiro":  ({"pm_santa": 0.6, "pm_alex": 0.4}, 1.05, -1.0),
     "tatubala":  ({"pm_alex": 0.5, "pm_santa": 0.5}, 1.10, 0.5),
     "touro":     ({"pm_santa": 1.0}, 0.92, -2.0),

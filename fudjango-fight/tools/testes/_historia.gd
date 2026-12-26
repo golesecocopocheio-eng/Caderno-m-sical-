@@ -57,7 +57,7 @@ func _dados() -> void:
 	check(String(StoryDB.WORLDS[35].boss) == CharDB.CHEFAO and not StoryDB.em_breve(35), "chefão final do Torneio é o Fudjango")
 	for i in 35:
 		check(String(StoryDB.WORLDS[i].boss) != CharDB.CHEFAO, "Fudjango só aparece no fim (capítulo %d)" % i)
-	check(not (CharDB.CHEFAO in CharDB.ESCOLHA) and CharDB.ESCOLHA.size() == 27 and not ("curumim" in CharDB.ESCOLHA), "27 lutadores livres, Fudjango e Curumim fora da escolha")
+	check(not (CharDB.CHEFAO in CharDB.ESCOLHA) and CharDB.ESCOLHA.size() == 26 and not ("curumim" in CharDB.ESCOLHA), "26 lutadores livres, Fudjango e Curumim fora da escolha")
 	check(StoryDB.WORLDS[34].name.begins_with("SEMIFINAL"), "luta 9 do Torneio é a semifinal")
 	var bonus := []
 	for i in StoryDB.WORLDS.size():
@@ -154,7 +154,7 @@ func _mapa_saga3() -> void:
 	m._play(34)
 	await espera(1.2)
 	check(main.current != null and str(main.current.name) == "story_text", "semifinal abre a história")
-	check(Game.match_cfg.opponent == "ratoneon" and Game.match_cfg.player == StoryDB.player_id(), "semifinal com o lutador escolhido")
+	check(Game.match_cfg.opponent == "raposa" and Game.match_cfg.player == StoryDB.player_id(), "semifinal com o lutador escolhido")
 	# chefão final: Fudjango com sete vidas, sempre transformado
 	Game.match_cfg = {"mode": "story", "world": 35, "player": "jurema", "opponent": CharDB.CHEFAO, "arena": StoryDB.WORLDS[35].arena, "difficulty": 2, "sim": true}
 	main.show_screen("fight")

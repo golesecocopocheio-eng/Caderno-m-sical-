@@ -27,7 +27,7 @@ const THEMES := {
 		"sand_a": Color(0.75, 0.7, 0.55), "sand_b": Color(0.5, 0.55, 0.45), "path": Color(0.8, 0.76, 0.62)},
 	"nuvens": {"name": "Ilha das Nuvens", "sky_top": Color(0.35, 0.55, 0.98), "horizon": Color(1.0, 0.85, 0.95), "fog": Color(1.0, 0.92, 0.98), "fog_d": 0.01, "sun": Color(1.0, 0.95, 0.9), "sun_e": 1.2, "amb": 1.0,
 		"sand_a": Color(0.82, 0.84, 0.92), "sand_b": Color(0.68, 0.72, 0.86), "path": Color(0.88, 0.9, 0.97)},
-	"torre": {"name": "Torre do Rato Neon", "sky_top": Color(0.08, 0.06, 0.18), "horizon": Color(0.45, 0.22, 0.4), "fog": Color(0.3, 0.2, 0.35), "fog_d": 0.02, "sun": Color(0.75, 0.7, 1.0), "sun_e": 0.9, "amb": 0.65,
+	"torre": {"name": "Torre da Raposa", "sky_top": Color(0.08, 0.06, 0.18), "horizon": Color(0.45, 0.22, 0.4), "fog": Color(0.3, 0.2, 0.35), "fog_d": 0.02, "sun": Color(0.75, 0.7, 1.0), "sun_e": 0.9, "amb": 0.65,
 		"sand_a": Color(0.45, 0.4, 0.42), "sand_b": Color(0.3, 0.27, 0.3), "path": Color(0.55, 0.5, 0.5)},
 	"selva": {"name": "Selva Encantada", "sky_top": Color(0.25, 0.55, 0.6), "horizon": Color(0.7, 0.9, 0.65), "fog": Color(0.45, 0.65, 0.45), "fog_d": 0.03, "sun": Color(1.0, 0.95, 0.75), "sun_e": 1.1, "amb": 0.9,
 		"sand_a": Color(0.36, 0.52, 0.22), "sand_b": Color(0.26, 0.4, 0.16), "path": Color(0.5, 0.4, 0.25)},
@@ -311,7 +311,7 @@ func _church() -> void:
 	add(cross, mat(Color(0.95, 0.8, 0.3), 0.3), Vector3(0, 10.5, -10.6))
 	cross = BoxMesh.new(); cross.size = Vector3(0.55, 0.12, 0.12)
 	add(cross, mat(Color(0.95, 0.8, 0.3), 0.3), Vector3(0, 10.65, -10.6))
-	# janela do sino (vazia: o Rato Neon roubou o sino!)
+	# janela do sino (vazia: a Raposa roubou o sino!)
 	var hole := BoxMesh.new(); hole.size = Vector3(1.1, 1.4, 0.1)
 	add(hole, mat(Color(0.12, 0.08, 0.06)), Vector3(0, 7.0, -9.58))
 	var door := BoxMesh.new(); door.size = Vector3(1.4, 2.4, 0.1)

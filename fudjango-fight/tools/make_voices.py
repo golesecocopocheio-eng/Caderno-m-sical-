@@ -37,7 +37,6 @@ VOZ = {
     "pantera":   ("br4", 1.05, 160, "Linda e perigosa!", "Rá!"),
     "puma":      ("br4", 1.00, 160, "A caçada acabou!", "Rá!"),
     "raposa":    ("br3", 1.05, 165, "Esperta demais pra você!", "Rá!"),
-    "ratoneon":  ("br3", 1.15, 175, "Apagou, já era!", "Zap!"),
     "roqueiro":  ("br1", 0.93, 160, "Rock and roll, bebê!", "Iéé!"),
     "tatubala":  ("br3", 0.98, 170, "Rolei por cima de você!", "Bum!"),
     "evilasio":  ("br1", 0.92, 155, "Chegou o Rei da Resenha!", "Me chama de Evilásio Madeira!"),
@@ -65,7 +64,7 @@ ENTRADA = {
     "jurema": "Vem dançar comigo, meu bem!", "leo": "Auuuuuuuuuuu!", "macaco": "Hihi! Bora zoar!",
     "mathias": "Aí, brow!", "onca": "A rainha chegou!",
     "pantera": "Linda e perigosa!", "puma": "A caçada começou!", "raposa": "Esperta demais pra você!",
-    "ratoneon": "Liga o neon!", "roqueiro": "Rock and roll, bebê!", "tatubala": "Rolando pra cima de você!",
+    "roqueiro": "Rock and roll, bebê!", "tatubala": "Rolando pra cima de você!",
     "evilasio": "Chegou o Rei da Resenha! Aumenta o som!", "touro": "Olé! Vem, toureiro!", "ze": "Bora trabalhar!",
 }
 VOZ_ENTRADA = {"barolo": "it3", "gaston": "es2"}

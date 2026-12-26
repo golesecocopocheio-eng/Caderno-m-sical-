@@ -28,7 +28,6 @@ const LISTA := {
 	"pantera": {"name": "Último Passo", "kind": "vanish", "fx": "star"},
 	"puma": {"name": "Fim da Caçada", "kind": "explode", "fx": "slash"},
 	"raposa": {"name": "Truque Final", "kind": "vanish", "fx": "fire"},
-	"ratoneon": {"name": "Curto-Circuito", "kind": "burn", "fx": "neon"},
 	"roqueiro": {"name": "Último Acorde", "kind": "explode", "fx": "note"},
 	"tatubala": {"name": "Bala de Canhão", "kind": "launch", "fx": "rock"},
 	"evilasio": {"name": "Paredão Final", "kind": "explode", "fx": "note"},

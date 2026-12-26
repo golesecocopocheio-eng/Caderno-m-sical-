@@ -40,13 +40,13 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-## cada capítulo usa um cenário pintado; sagas 1 e 2 sem repetir
+## cada capítulo usa um mundo realista (36 capítulos, 36 mundos); sagas 1 e 2 sem repetir
 func _dados() -> void:
 	var usados := {}
 	for i in StoryDB.WORLDS.size():
 		var w: Dictionary = StoryDB.WORLDS[i]
 		var a := String(w.arena)
-		check(Arena.THEMES.has(a) and Arena.THEMES[a].get("painted", false), "capítulo %s usa cenário pintado (%s)" % [w.id, a])
+		check(Arena.THEMES.has(a) and Arena.THEMES[a].get("realista", false), "capítulo %s usa mundo realista (%s)" % [w.id, a])
 		if int(w.saga) < 2:
 			check(not usados.has(a), "cenário %s sem repetir nas sagas 1 e 2" % a)
 			usados[a] = true
@@ -136,7 +136,7 @@ func _escolha_arcade() -> void:
 	check(c.mode == "arcade" and c.player == "kelvin", "arcade com o Kelvin")
 	check(not ("kelvin" in (c.ladder as Array)) or (c.ladder as Array)[-1] == "kelvin", "Kelvin não luta contra ele mesmo")
 	check((c.ladder as Array).size() == 8 and (c.ladder as Array)[-1] == "fujango", "8 lutas e o Gato Negro no fim")
-	check(Arena.THEMES[c.arena].get("painted", false), "arcade começa num cenário pintado")
+	check(Arena.THEMES[c.arena].get("realista", false), "arcade começa num mundo realista")
 	check(String(Game.progress.lutador_escolhido) == "kelvin", "escolha guardada")
 	check(main.current != null and main.current.p1.char_id == "kelvin", "luta abre com o Kelvin")
 

@@ -18,7 +18,7 @@ const INTRO := [
 #   boss           -> vencer o chefe final
 const WORLDS := [
 	{
-		"saga": 0, "id": "sertao", "name": "Vila do Sertão", "arena": "arena_terra", "boss": "lucas", "difficulty": 0,
+		"saga": 0, "id": "sertao", "name": "Vila do Sertão", "arena": "cidade_barro", "boss": "lucas", "difficulty": 0,
 		"map_pos": Vector2(0.12, 0.72), "color": Color(0.95, 0.65, 0.25),
 		"mission": "win", "mission_text": "Vencer o Lucas Curumim",
 		"before": "Na saída da vila, o Lucas Curumim bloqueia a estrada com o violão: \"Quer passar? Paga pedágio, forasteiro!\"",
@@ -95,7 +95,7 @@ const WORLDS := [
 		"after": "O Alexandre senta na areia e aponta para a lama: \"O Zé Carpinteiro tá te esperando com a motosserra ligada...\"",
 	},
 	{
-		"saga": 1, "id": "lamacal", "icon": "sertao", "name": "Lamaçal do Zé", "arena": "pantano", "boss": "ze", "difficulty": 2,
+		"saga": 1, "id": "lamacal", "icon": "sertao", "name": "Lamaçal do Zé", "arena": "salinas", "boss": "ze", "difficulty": 2,
 		"map_pos": Vector2(0.890, 0.16), "color": Color(0.55, 0.3, 0.2),
 		"mission": "win", "mission_text": "Vencer o Zé Carpinteiro",
 		"before": "O chão treme. No meio da lama, o Zé Carpinteiro liga a motosserra: \"Quero a minha revanche!\"",
@@ -172,21 +172,21 @@ const WORLDS := [
 		"after": "O Sanka sorri e guarda o violão: \"Boa vibração! Agora ouve essa sanfona... é a Jurema no forró.\"",
 	},
 	{
-		"saga": 1, "id": "forro", "icon": "sertao", "name": "Arraial do Forró", "arena": "cidade_barro", "boss": "jurema", "difficulty": 2,
+		"saga": 1, "id": "forro", "icon": "sertao", "name": "Arraial do Forró", "arena": "telhados_luar", "boss": "jurema", "difficulty": 2,
 		"map_pos": Vector2(0.470, 0.84), "color": Color(0.9, 0.2, 0.2),
 		"mission": "specials:2", "mission_text": "Acertar 2 golpes especiais e vencer",
 		"before": "No arraial iluminado, a Jurema rodopia a saia: \"Quer passar? Primeiro dança comigo, parceiro!\"",
 		"after": "A Jurema sorri, sem fôlego: \"Dança bem e luta melhor! O Barolo te espera no alto da serra.\"",
 	},
 	{
-		"saga": 1, "id": "dojo", "icon": "nuvens", "name": "Dojô da Serra", "arena": "mosteiro_nuvens", "boss": "barolo", "difficulty": 2,
+		"saga": 1, "id": "dojo", "icon": "nuvens", "name": "Dojô da Serra", "arena": "ponte_pedra", "boss": "barolo", "difficulty": 2,
 		"map_pos": Vector2(0.610, 0.84), "color": Color(0.85, 0.1, 0.1),
 		"mission": "perfect_rounds", "mission_text": "Vencer sem perder nenhum round",
 		"before": "No dojô entre as nuvens, o Barolo estala os dedos: \"Allora! Mostre o que sabe, forasteiro!\"",
 		"after": "O Barolo faz reverência: \"Você é digno. Mas antes do Fábio, enfrente o show do Porco Aranha.\"",
 	},
 	{
-		"saga": 1, "id": "palco", "icon": "torre", "name": "Palco do Rock", "arena": "telhados_luar", "boss": "roqueiro", "difficulty": 2,
+		"saga": 1, "id": "palco", "icon": "torre", "name": "Palco do Rock", "arena": "porto_carga", "boss": "roqueiro", "difficulty": 2,
 		"map_pos": Vector2(0.750, 0.84), "color": Color(0.9, 0.2, 0.15),
 		"mission": "time:50", "mission_text": "Vencer em até 50 segundos",
 		"before": "Luzes, guitarra e fumaça! O Porco Aranha agarra o microfone: \"Essa luta é o meu show, galera!\"",
@@ -200,14 +200,14 @@ const WORLDS := [
 		"after": "O gigante cai. Os vinte e um campeões te erguem nos ombros: você é o campeão da Liga dos Bichos!",
 	},
 	{
-		"saga": 2, "id": "t_manila", "icon": "praia", "name": "Cais de Manila", "arena": "pier_por_do_sol", "boss": "leo", "difficulty": 1,
+		"saga": 2, "id": "t_manila", "icon": "praia", "name": "Cais de Manila", "arena": "navio_areia", "boss": "leo", "difficulty": 1,
 		"map_pos": Vector2(0.050, 0.22), "color": Color(0.35, 0.6, 0.95),
 		"mission": "win", "mission_text": "Vencer o Léo Lobo",
 		"before": "Um cartaz dourado chega pelo correio: \"TORNEIO MUNDIAL. Oito lutas, duas fases bônus, uma semifinal e o chefão.\" No cais de Manila, o Léo Lobo cruza os braços: \"A primeira luta é comigo.\"",
 		"after": "O Léo aperta a sua mão: \"Passou. A Pantera está te esperando na Grécia.\"",
 	},
 	{
-		"saga": 2, "id": "t_santorini", "icon": "nuvens", "name": "Escadarias de Santorini", "arena": "ponte_pedra", "boss": "pantera", "difficulty": 1,
+		"saga": 2, "id": "t_santorini", "icon": "nuvens", "name": "Escadarias de Santorini", "arena": "geleira_azul", "boss": "pantera", "difficulty": 1,
 		"map_pos": Vector2(0.270, 0.22), "color": Color(0.95, 0.35, 0.45),
 		"mission": "time:50", "mission_text": "Vencer em até 50 segundos",
 		"before": "Nas escadas brancas de Santorini, a Linda Pantera amarra a faixa vermelha: \"Comigo é rapidinho, querido.\"",
@@ -221,28 +221,28 @@ const WORLDS := [
 		"after": "O Gaston volta para a pizza: \"Vai, vai! O Macaco tá zoando todo mundo no mercado da Tailândia.\"",
 	},
 	{
-		"saga": 2, "id": "t_mercado", "icon": "submarino", "name": "Mercado Flutuante", "arena": "palafitas", "boss": "macaco", "difficulty": 1,
+		"saga": 2, "id": "t_mercado", "icon": "submarino", "name": "Mercado Flutuante", "arena": "lago_congelado", "boss": "macaco", "difficulty": 1,
 		"map_pos": Vector2(0.710, 0.22), "color": Color(0.95, 0.8, 0.15),
 		"mission": "specials:1", "mission_text": "Acertar 1 golpe especial e vencer",
 		"before": "No mercado flutuante, o Macaco Mané pula de barco em barco: \"Ô mané! Me pega se for capaz!\"",
 		"after": "O Macaco cai na água. Na beira do rio tem um carro velho parado... é a FASE BÔNUS!",
 	},
 	{
-		"saga": 2, "id": "t_inca", "icon": "nuvens", "name": "Trilha Inca", "arena": "trilha_neblina", "boss": "puma", "difficulty": 2,
+		"saga": 2, "id": "t_inca", "icon": "nuvens", "name": "Trilha Inca", "arena": "vulcao", "boss": "puma", "difficulty": 2,
 		"map_pos": Vector2(0.930, 0.22), "color": Color(0.85, 0.55, 0.2),
 		"mission": "win", "mission_text": "Vencer a Puma Furiosa",
 		"before": "No alto de Machu Picchu, a Puma Furiosa observa entre as pedras: \"Você é a minha presa.\"",
 		"after": "A Puma recua: \"Boa caçada. Na Jamaica o som já está ligado.\"",
 	},
 	{
-		"saga": 2, "id": "t_kingston", "icon": "praia", "name": "Som de Kingston", "arena": "beco_neon", "boss": "evilasio", "difficulty": 2,
+		"saga": 2, "id": "t_kingston", "icon": "praia", "name": "Som de Kingston", "arena": "campo_lava", "boss": "evilasio", "difficulty": 2,
 		"map_pos": Vector2(0.930, 0.72), "color": Color(0.2, 0.7, 0.3),
 		"mission": "specials:2", "mission_text": "Acertar 2 golpes especiais e vencer",
 		"before": "Na praia da Jamaica, o Evilásio liga a caixa de som: \"Chegou o Rei da Resenha! Vem pra resenha!\"",
 		"after": "O Evilásio abaixa o som: \"Respeito! A Jurema está dançando no México.\"",
 	},
 	{
-		"saga": 2, "id": "t_tulum", "icon": "sertao", "name": "Festa de Tulum", "arena": "templo_mata", "boss": "jurema", "difficulty": 2,
+		"saga": 2, "id": "t_tulum", "icon": "sertao", "name": "Festa de Tulum", "arena": "floresta_queimada", "boss": "jurema", "difficulty": 2,
 		"map_pos": Vector2(0.710, 0.72), "color": Color(0.9, 0.2, 0.2),
 		"mission": "time:45", "mission_text": "Vencer em até 45 segundos",
 		"before": "Na festa ao pé da pirâmide de Tulum, a Jurema rodopia a saia: \"Quer passar? Primeiro dança comigo!\"",

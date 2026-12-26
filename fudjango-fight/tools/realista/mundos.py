@@ -469,8 +469,9 @@ def _farol(parte, coll, kit, rng, cfg):
         lib.mar(coll, 62, (0.01, 0.03, 0.035), 1.6, espuma=1.0, seed=9, z=-0.6)
         for i in range(10):
             lib.montanha(coll, (rng.uniform(-60, 80), rng.uniform(80, 120), -14), (rng.uniform(14, 26), rng.uniform(12, 18), rng.uniform(16, 24)), rocha, seed=i, sub=5, forca=0.35)
-        lib.montanha(coll, (35, 112, -20), (34, 26, 46), rocha, seed=20, sub=5, forca=0.3)
-        lib.farol(coll, (35, 112, 22), 26, rng)
+        # farol mais baixo e à esquerda, para não ficar atrás do placar
+        lib.montanha(coll, (-45, 112, -30), (30, 24, 40), rocha, seed=20, sub=5, forca=0.3)
+        lib.farol(coll, (-45, 112, 8), 17, rng)
         for i in range(30):
             lib.rock('pm', (rng.uniform(-140, 140), rng.uniform(70, 100), -2), (rng.uniform(1.5, 5), rng.uniform(1.5, 4), rng.uniform(1, 3)), kit.pedra((0.1, 0.095, 0.09), 0.4, wet=0.6), coll, rough=0.6)
         lib.nevoa(coll, (0.78, 0.8, 0.82), 0.007, altura=50, ruido=0.01)

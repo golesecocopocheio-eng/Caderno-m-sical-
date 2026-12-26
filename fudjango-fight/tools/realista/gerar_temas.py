@@ -21,7 +21,7 @@ M = [
     # ---------------- 2 litoral
     ('praia_negra', 'Praia das Pedras Negras', 'litoral', 'seychelles', ['maresia'], 'poeira', 'gaivotas', (0.6, 0.6, -0.52), {}),
     ('pier_por_do_sol', 'Píer dos Pescadores ao Pôr do Sol', 'litoral', 'filipinas', ['maresia'], 'poeira', 'gaivotas', (0.55, -0.79, -0.27), {'por_do_sol': True}),
-    ('farol_ventania', 'Farol na Ventania', 'litoral', 'portugal', ['maresia', 'vento'], 'poeira', 'gaivotas', (0.5, 0.65, -0.57), {}),
+    ('farol_ventania', 'Farol na Ventania', 'litoral', 'portugal', ['maresia', 'vento'], 'poeira', 'gaivotas', (0.5, 0.65, -0.57), {'chao_tint': (0.5, 0.42, 0.5)}),
     ('recife_mare', 'Recife na Maré Baixa', 'litoral', 'fiji', [], 'water_ripple', 'gaivotas', (0.55, 0.45, -0.7), {}),
     ('caverna_mar', 'Caverna do Mar', 'litoral', 'maldivas', ['maresia', 'gotas'], 'water_ripple', 'morcegos', (0.35, -0.85, -0.4), {}),
     ('palafitas', 'Vila de Palafitas', 'litoral', 'taiti', ['humid_mist'], 'water_ripple', 'gaivotas', (0.62, 0.5, -0.6), {}),
@@ -90,12 +90,12 @@ def entrada(m, pasta):
         '"sky_top": %s' % cor(topo), '"horizon": %s' % cor(hor * 0.8), '"fog": %s' % cor(hor), '"fog_d": 0.0',
         '"sun": %s' % cor(luz), '"sun_e": %.2f' % (0.35 if noite else 1.2), '"amb": %.2f' % (0.35 if noite else 0.72),
         '"haze": %s' % cor(chao), '"rim": %s' % cor(rim), '"rim_e": %.2f' % (0.9 if noite else 0.6),
-        '"chao_tint": %s' % cor((0.6, 0.6, 0.6) if not noite else (0.9, 0.9, 0.9)),
+        '"chao_tint": %s' % cor(extra.get('chao_tint', (0.6, 0.6, 0.6) if not noite else (0.9, 0.9, 0.9))),
         '"tile": 6.0', '"sol": Vector3(%.3f, %.3f, %.3f)' % sol_game,
         '"sand_a": Color(0.3, 0.3, 0.27)', '"sand_b": Color(0.22, 0.22, 0.2)', '"path": Color(0.3, 0.3, 0.27)',
     ]
     for k, v in extra.items():
-        if k in ('rim',):
+        if k in ('rim', 'chao_tint'):
             continue
         if isinstance(v, bool):
             campos.append('"%s": %s' % (k, 'true' if v else 'false'))

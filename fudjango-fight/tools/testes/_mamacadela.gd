@@ -40,7 +40,8 @@ func _ready() -> void:
 		if p1.super_step >= 1: break
 	for k in 6: await _q(20); await _foto("3_super_%d" % k)
 	await _q(120)
-	await _zera(1.2); fight.resposta_em.clear(); p2._start_attack("hp"); await _q(26); await _foto("4_resposta")
+	await _zera(4.0); fight.apelido_cd.clear(); fight.apelido_de.clear(); fight._apelido(p1); await _q(25); await _foto("4_apelido_a"); await _q(55); await _foto("4_apelido_b"); await _q(12); await _foto("4_apelido_c")
+	await _zera(1.2); p2._start_attack("hp"); await _q(26); await _foto("4_resposta")
 	await _zera(2.4); p1._start_transform(); await _q(60); await _foto("5_turbo")
 	await _zera(2.4); p1.set_state("knockdown"); p1.vel = Vector2(-3, 6); await _q(55); await _foto("6_caida")
 	fight.queue_free(); await _q(3)

@@ -167,6 +167,8 @@ var def_type := ""
 var combo_done := []     # botões do combo atual (para o combo exclusivo)
 var multi_t := -9.0      # tempo do último acerto de um golpe de vários acertos
 const GETUP_T := 0.55
+var furia_t := 0.0       # furiosa com a provocação (Mama Condessa): anda mais rápido e vai para cima; a força não muda
+var furia_ida := 0.0     # ida automática para cima do adversário (só se o jogador não estiver apertando nada)
 var burst_cd := 0.0      # espera da explosão em área (não pode repetir sem parar)
 var supreme := false     # 2º nível da transformação (kit "tr2", ex.: Fudjango Supremo)
 const BURST_CD := 4.0
@@ -216,7 +218,7 @@ func reset_round(x: float) -> void:
 		transformed = false
 		model.set_power_mode(false, {})
 	supreme = false
-	tr_t = 0.0; def_t = 0.0; def_cd = 0.0; def_type = ""; speed_mul = base_speed; combo_done = []; burst_cd = 0.0
+	tr_t = 0.0; def_t = 0.0; def_cd = 0.0; def_type = ""; speed_mul = base_speed; combo_done = []; burst_cd = 0.0; furia_t = 0.0; furia_ida = 0.0
 	combo_log = {}; combo_uid = -1; stale = 0; jump_buf = 0.0
 	facing = 1 if x < 0 else -1
 	_update_transform()
@@ -584,6 +586,11 @@ func _ground_control(_dt: float) -> void:
 		if state != "block": set_state("block")
 		vel.x = 0
 		return
+	if furia_ida > 0.0:
+		if inp.x == 0 and opponent != null and absf(opponent.pos.x - pos.x) > 1.2:
+			inp.x = 1 if opponent.pos.x > pos.x else -1
+			running = true
+		elif inp.x != 0: furia_ida = 0.0   # o jogador manda
 	# corrida: tocar duas vezes para frente
 	var d := dir_rel()
 	if d > 0 and prev_dir <= 0:
@@ -609,6 +616,7 @@ func _ground_control(_dt: float) -> void:
 		var spd := (3.6 * (1.0 + 0.3 * accel) if d > 0 else 2.9) * speed_mul
 		if running:
 			spd = 6.4 * speed_mul
+		if furia_t > 0.0 and d > 0: spd *= 1.2
 		# inércia: arranca e muda de direção com peso, sem velocidade instantânea
 		var acc := 32.0 if signf(vel.x) == signf(inp.x) or absf(vel.x) < 0.05 else 42.0
 		vel.x = move_toward(vel.x, inp.x * spd, acc * _dt)
@@ -1371,6 +1379,7 @@ func _apoio_super() -> void:
 func _power_timers(dt: float) -> void:
 	def_cd -= dt
 	burst_cd -= dt
+	furia_t = maxf(furia_t - dt, 0.0); furia_ida = maxf(furia_ida - dt, 0.0)
 	if def_t > 0.0:
 		def_t -= dt
 		if def_type == "heal":

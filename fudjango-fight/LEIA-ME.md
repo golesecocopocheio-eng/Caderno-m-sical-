@@ -11,7 +11,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Versão 5.10.32-teste (2026-12-26) — movimento da Mama Cadela sem ficar torto (só na versão de teste)
+## Versão 5.10.32-teste (2026-12-26) — Mama Condessa: nome novo, provocação e movimento sem ficar torto (só na versão de teste)
+- Nome na tela: MAMA CONDESSA (o id continua `mamacadela`, o progresso salvo não muda). Também na história, no mapa e na Hipnose Mama Condessa.
+- Provocação (`_apelido`/`_furia` em `fight.gd`): o adversário a chama de "Mama Cadela!" ou "Vem, Cadela!" (quando ela usa o poder, quando
+  acertam nela e de vez em quando); ela fica furiosa, corre para cima e responde "Brazilian boxe! Uhaaa! Tum, tá! Toma! Sou uma dama!".
+  No máximo a cada 12 s; por 4,5 s anda 20% mais rápido; a força não muda. Se o jogador aperta algo, ele manda.
+  Vozes `<id>_apelido` em Kokoro. Sanka, Lucas, Mathias, Gaston e Alexandre têm voz própria: só a legenda, até o Sanka gravar.
+- Teste novo: `_apelido`.
 - POSTURA "frontal" (só ela): nos golpes o corpo fica de pé, quem bate é o braço da frente, cada joelho dobra para o seu lado e o passo é mais baixo.
 - Braço da frente inteiro (`braco_espelho`), por baixo do cabelo (`braco_frente_atras`): sem emenda no ombro nem fio de cabelo no braço.
 

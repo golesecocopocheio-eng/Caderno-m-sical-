@@ -56,7 +56,9 @@ TRANSFORMA = {"fujango": "Eu sou o Gato Negro!",
               "mamacadela": "Dona do Baile! Aumenta o som!"}
 
 # fala de quem leva golpe (KIT "resposta")
-RESPOSTA = {"mamacadela": "O quê? Me chamou de Mama Cadela?!"}
+RESPOSTA = {"mamacadela": "Brazilian boxe! Uhááá! Tum, tá! Toma! Sou uma dama!"}
+# provocação dos adversários da Mama Condessa (KIT "apelido" dela)
+APELIDO = ["Mama Cadela!", "Vem, Cadela!"]
 VOZ_TRANSFORMA = {"gaston": "es2"}
 
 # frase de entrada (apresentação antes da luta): o bordão de cada um
@@ -116,6 +118,8 @@ def falas_extras(id_):
     m = re.search(r'"win_quotes":\s*\[(.*?)\]', g, re.S)
     wq = re.findall(r'"([^"]+)"', m.group(1)) if m else []
     out = {"resposta": RESPOSTA[id_]} if id_ in RESPOSTA else {}
+    if id_ != "mamacadela":
+        out["apelido"], out["apelido_2"] = APELIDO
     for i, txt in enumerate(f.get("golpe", [])):
         out["golpe_%d" % (i + 2)] = txt
     for i, txt in enumerate(f.get("provoca", [])):

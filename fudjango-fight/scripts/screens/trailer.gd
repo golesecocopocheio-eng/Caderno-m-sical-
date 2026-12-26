@@ -14,7 +14,7 @@ var done := false
 var shown := -1
 var t0_ms := 0
 
-const LINEUP := ["curumim", "jurema", "fabio", "fujango", "gaston", "roqueiro", "pantera"]
+const LINEUP := ["lucas", "jurema", "fabio", "fujango", "gaston", "roqueiro", "pantera"]
 # [início, texto, subtítulo]
 const CAPTIONS := [
 	[0.6, "No coração do sertão encantado...", ""],

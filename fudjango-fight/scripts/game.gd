@@ -25,7 +25,7 @@ var progress := {
 	"training_minutes": 0.0,
 	"tournaments_won": 0,
 	"saga3_cleared": 0,            # Torneio Mundial (Saga 3) tem progresso próprio
-	"lutador_escolhido": "curumim", # lutador livre na história, arcade e torneio
+	"lutador_escolhido": "leo", # lutador livre na história, arcade e torneio
 	"bonus_carros": 0,             # carros destruídos nas fases bônus
 }
 
@@ -33,7 +33,7 @@ var progress := {
 var match_cfg := {
 	"mode": "quick",        # quick | story | arcade | training
 	"player": "fujango",
-	"opponent": "curumim",
+	"opponent": "ze",
 	"arena": "vila_sertao",
 	"difficulty": 1,
 	"arcade_stage": 0,

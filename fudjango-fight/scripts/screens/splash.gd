@@ -6,12 +6,12 @@ extends Node
 ## Um toque em qualquer momento pula tudo (vale depois de meio segundo de relógio de verdade).
 
 ## lutadores dos cortes rápidos (a ordem é sorteada a cada volta)
-const CORTES := ["curumim", "mathias", "milly", "fabio", "jurema", "gaston", "leo", "jacare",
+const CORTES := ["lucas", "mathias", "milly", "fabio", "jurema", "gaston", "leo", "jacare",
 	"roqueiro", "kelvin", "pantera", "nikoloco", "alexandre", "barolo", "evilasio", "touro"]
 ## quantos cortes e quanto tempo cada um fica (vai acelerando)
 const RITMO := [0.62, 0.58, 0.52, 0.47, 0.43, 0.40, 0.38, 0.36, 0.52]
 ## confrontos do "VS" (um por volta)
-const DUELOS := [["curumim", "mathias"], ["milly", "gaston"], ["fabio", "jacare"], ["leo", "jurema"],
+const DUELOS := [["lucas", "mathias"], ["milly", "gaston"], ["fabio", "jacare"], ["leo", "jurema"],
 	["kelvin", "roqueiro"], ["alexandre", "pantera"], ["nikoloco", "barolo"]]
 const CHEFE := "fujango"
 ## segundos na tela do título antes da abertura passar de novo

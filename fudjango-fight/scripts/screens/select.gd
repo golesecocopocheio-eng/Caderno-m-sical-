@@ -4,7 +4,7 @@ extends Node
 var args := {}
 var show: Showcase
 var opp := "gaston"
-var me := "curumim"   # o Fudjango é o chefão final: fica fora da escolha
+var me := Elenco.PADRAO   # o Fudjango é o chefão final: fica fora da escolha
 var me_btns := {}
 var arena := "sertao"
 var diff := 1

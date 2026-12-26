@@ -83,7 +83,10 @@ OVERRIDE = {
                 "bua": [(72, 21), (82, 21), (88, 26), (91, 34), (92, 42), (90, 47), (80, 47), (78, 40), (76, 32), (74, 26)],
                 "bfa": [(78, 45), (92, 45), (96, 50), (98, 56), (97, 62), (88, 64), (83, 60), (80, 54)]},
             "ombro_cap": 0.05, "sem_sec": True,
-            "attach": {"hips": [(0.40, 0.60, 0.58, 0.84, "vermelho")]}},
+            # pano vermelho com dono fixo (attach_poly marca "fixo"; a caixa comum ia parar na coxa
+            # da frente pela limpeza de ilhas) e virilha pintada no corpo (não abre fresta entre as coxas)
+            "attach": {"hips": [(0.40, 0.60, 0.58, 0.84, "vermelho")]}, "attach_fixo": True,
+            "preencher": [{"poly": [(38, 60), (62, 60), (62, 63), (56, 66), (44, 66), (38, 63)], "cor": (16, 28, 60), "cor2": (14, 24, 52)}], "preencher_fora_coxa": True},
     # Evilásio Pakadelao, o Rei da Resenha: arte pintada nova (24/12/2026, do Sanka): copo na mão da
     # frente, mão de trás na cintura, caixa de som no chão ao lado (vai com o quadril), capa solta
     "evilasio": {"neck": 0.18, "shoulder": 0.25, "hip": 0.52,
@@ -612,6 +615,33 @@ for _id, _e in ETAPA4.items():
         OVERRIDE[_id]["ombro_cap"] = 0.05
         OVERRIDE[_id]["braco_tras_frente"] = True
 
+# juntas no lugar da anatomia (dez/2026): cotovelo no cotovelo, joelho no joelho, tornozelo no
+# alto do pé, conferidas na folha de cada lutador. Só a junta muda; arte, rosto e roupa não.
+JUNTAS_ANATOMIA = {
+    "barolo": {"fknee": (0.42, 0.725), "fankle": (0.40, 0.87), "bknee": (0.73, 0.71), "bankle": (0.74, 0.87)},
+    "gaston": {"fhip": (0.75, 0.55), "fknee": (0.83, 0.735), "fankle": (0.81, 0.89)},
+    "fabio": {"bknee": (0.235, 0.74), "bankle": (0.145, 0.91), "fhip": (0.51, 0.53), "fknee": (0.525, 0.74), "fankle": (0.51, 0.91)},
+    "nikoloco": {"bhip": (0.33, 0.52), "bknee": (0.25, 0.725), "bankle": (0.165, 0.925), "fknee": (0.68, 0.74), "fankle": (0.69, 0.925)},
+    "leo": {"fhip": (0.32, 0.56), "fknee": (0.255, 0.71), "fankle": (0.20, 0.885), "bhip": (0.67, 0.56), "bknee": (0.70, 0.71), "bankle": (0.71, 0.885),
+            "fsh": (0.17, 0.29), "fel": (0.10, 0.45), "bsh": (0.82, 0.29), "bel": (0.875, 0.45)},
+    "macaco": {"bankle": (0.62, 0.86), "fknee": (0.26, 0.71), "fankle": (0.16, 0.86)},
+    "alexandre": {"bknee": (0.245, 0.73)},
+    "raposa": {"fankle": (0.70, 0.845)},
+    "javali": {"bknee": (0.24, 0.71), "fknee": (0.79, 0.71)},
+    "roqueiro": {"fknee": (0.31, 0.70)},
+    "touro": {"fknee": (0.79, 0.73), "bknee": (0.21, 0.72)},
+    "evilasio": {"fknee": (0.64, 0.74)},
+    "lucas": {"bsh": (0.28, 0.23)},
+    "ratoneon": {"fsh": (0.79, 0.34)},
+}
+for _id, _j in JUNTAS_ANATOMIA.items():
+    OVERRIDE.setdefault(_id, {}).setdefault("joints", {}).update(_j)
+
+
+# Lucas sem a tampa do ombro (a tampa copiava o ombro do braço antigo, dobrado para a boca,
+# e ficava como um toco no ombro quando o braço novo (partes_lucas) se mexe)
+OVERRIDE["lucas"]["ombro_cap"] = 0.0
+
 
 # ficha do Gaston antigo (até 23/12/2026): a arte do Rato Poderoso foi feita dela e não muda
 GASTON_ANTIGO = {"neck": 0.15, "shoulder": 0.20, "hip": 0.50,
@@ -879,6 +909,7 @@ def rig(id_, face):
                 m[kk] = m[kk] & ~sel
             m[k] = m[k] | sel
     # objetos presos a um osso (armas, instrumentos): caixas em frações da imagem
+    presos = []
     for bone, boxes in o.get("attach", {}).items():
         for box in boxes:
             x0, y0, x1, y1 = box[:4]
@@ -904,9 +935,13 @@ def rig(id_, face):
             for k in NAMES:
                 m[k] = m[k] & ~bx
             m[bone] = m[bone] | bx
+            if o.get("attach_fixo"):
+                presos.append(bx)   # dono escolhido à mão; a limpeza de ilhas não muda
     # objeto com contorno à mão (ex.: a guitarra do Curumim): vai inteiro com um osso, menos
     # as mãos que estão em cima dele (continuam com os braços)
     fixo = np.zeros((H, W), bool)   # pixels com dono escolhido à mão (a limpeza de ilhas não mexe)
+    for bx_ in presos:
+        fixo |= bx_
     ap = []
     for bone, spec in o.get("attach_poly", {}).items():
         for sp_ in (spec if isinstance(spec, list) else [spec]):
@@ -1328,6 +1363,8 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
                 # buraco quando a perna sai da frente ({"poly", "cor", "cor2"}: tecido liso, de cima para baixo)
                 qq = q["poly"] if isinstance(q, dict) else q
                 pq = poly_mask(qq, W, H) & a & ~mk
+                if o.get("preencher_fora_coxa") and legtop is not None:
+                    pq &= ~legtop & ~own["bleg"]   # só o vão (a perna de trás fica atrás do corpo: não pinta por cima dela)
                 cheio |= pq
                 if isinstance(q, dict) and "cor" in q:
                     liso.append((pq, q))

@@ -18,11 +18,11 @@ const INTRO := [
 #   boss           -> vencer o chefe final
 const WORLDS := [
 	{
-		"saga": 0, "id": "sertao", "name": "Vila do Sertão", "arena": "brasil", "boss": "curumim", "difficulty": 0,
+		"saga": 0, "id": "sertao", "name": "Vila do Sertão", "arena": "brasil", "boss": "lucas", "difficulty": 0,
 		"map_pos": Vector2(0.12, 0.72), "color": Color(0.95, 0.65, 0.25),
-		"mission": "win", "mission_text": "Vencer o Curumim",
-		"before": "Na saída da vila, o Curumim Cara de Rato bloqueia a estrada: \"Quer passar? Paga pedágio, forasteiro!\"",
-		"after": "O Curumim conta que viu um brilho de neon fugir em direção ao mar. Você segue para a Praia Tropical.",
+		"mission": "win", "mission_text": "Vencer o Lucas Curumim",
+		"before": "Na saída da vila, o Lucas Curumim bloqueia a estrada com o violão: \"Quer passar? Paga pedágio, forasteiro!\"",
+		"after": "O Lucas Curumim conta que viu um brilho de neon fugir em direção ao mar. Você segue para a Praia Tropical.",
 	},
 	{
 		"saga": 0, "id": "praia", "name": "Praia Tropical", "arena": "fiji", "boss": "gaston", "difficulty": 1,
@@ -373,5 +373,5 @@ static func bonus_after(i: int) -> bool:
 
 ## lutador escolhido pelo jogador (história, arcade e torneio)
 static func player_id() -> String:
-	var id := String(Game.progress.get("lutador_escolhido", "curumim"))
-	return id if id in CharDB.ESCOLHA else "curumim"   # o Fudjango é o chefão: não dá para escolher
+	var id := String(Game.progress.get("lutador_escolhido", Elenco.PADRAO))
+	return id if id in CharDB.ESCOLHA else Elenco.PADRAO   # o Fudjango é o chefão: não dá para escolher

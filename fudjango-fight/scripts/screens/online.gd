@@ -3,7 +3,7 @@ extends Control
 ## Um cria a sala e recebe um código; o outro digita o código ou toca na sala da lista.
 
 var args := {}
-var me := "curumim"
+var me := Elenco.PADRAO
 var status: Label
 var code_lbl: Label
 var rooms_box: VBoxContainer
@@ -24,9 +24,9 @@ const ARENAS := Arena.ALL
 
 func _ready() -> void:
 	UI.full_rect(self)
-	me = String(Game.match_cfg.get("player", "curumim"))
+	me = String(Game.match_cfg.get("player", Elenco.PADRAO))
 	if not (me in CharDB.ESCOLHA):   # o Fudjango é o chefão: fora do Wi-Fi também
-		me = "curumim"; Game.match_cfg.player = me
+		me = Elenco.PADRAO; Game.match_cfg.player = me
 	var bg := ColorRect.new(); bg.color = Color(0.1, 0.05, 0.12); UI.full_rect(bg); add_child(bg)
 	var m := MarginContainer.new(); UI.full_rect(m)
 	for k in ["left", "right", "top", "bottom"]: m.add_theme_constant_override("margin_" + k, 28)

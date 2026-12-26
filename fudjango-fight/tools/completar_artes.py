@@ -148,8 +148,57 @@ def jurema(a):
     return apaga(a, [(66, 16.5), (70.5, 19), (77, 26.5), (76.6, 31), (71.3, 30), (70, 27.6), (66.2, 26.4), (65.6, 21)], c)
 
 
+def focinho(a):
+    """Jacaré: faltava o alto do focinho (do olho até a narina), cortado em linha reta. Pinta em 5x por baixo
+    do desenho, no verde escamado da própria testa. Pontos no recorte (59,0) ampliado 5 vezes."""
+    H, W = a.shape[:2]; k = 5; ox = int(.25 * W); w, h = 160, 100
+    M = np.zeros((h * k, w * k, 3), np.float32); al = np.zeros((h * k, w * k), np.uint8)
+    # contorno de cima em curva: pálpebra do segundo olho, descida do focinho e narina
+    p = np.array([(396, 214), (440, 226), (478, 230), (497, 242), (500, 256), (490, 270), (489, 284), (500, 306), (516, 328), (536, 346), (556, 354), (575, 366), (588, 384), (592, 398),
+                  (560, 392), (520, 380), (470, 356), (420, 326), (396, 306)], np.float32)
+    d = np.linspace(0, 1, 12, endpoint=False)[:, None]
+    n = len(p); cur = []
+    for j in range(13):   # Catmull-Rom só na borda de cima
+        a0, a1, a2, a3 = p[max(j - 1, 0)], p[j], p[j + 1], p[min(j + 2, n - 1)]
+        cur.append(0.5 * (2 * a1 + (a2 - a0) * d + (2 * a0 - 5 * a1 + 4 * a2 - a3) * d ** 2 + (3 * a1 - a0 - 3 * a2 + a3) * d ** 3))
+    c = np.vstack(cur + [p[13:]])
+    cv2.fillPoly(al, [np.round(c).astype(np.int32)], 255, cv2.LINE_AA)
+    dt = cv2.distanceTransform((al > 127).astype(np.uint8), cv2.DIST_L2, 5)
+    yy, xx = np.mgrid[0:h * k, 0:w * k].astype(np.float32)
+    # distância até a borda de cima: escuro no contorno, verde vivo, amarelado perto do lábio
+    lab = np.interp(xx, [396, 420, 470, 520, 592], [306, 326, 356, 380, 398]); t = np.clip((lab - yy) / 70, 0, 1)
+    baixo, meio, alto = np.array((186, 176, 74.)), np.array((122, 140, 40.)), np.array((64, 84, 24.))
+    M = np.where(t[..., None] < .45, baixo + (meio - baixo) * (t / .45)[..., None], meio + (alto - meio) * ((t - .45) / .55)[..., None])
+    rng = np.random.default_rng(11)
+    for _ in range(150):   # escamas: gominhos com luz em cima e sombra embaixo
+        cx, cy = rng.uniform(396, 590), rng.uniform(225, 395); r = rng.uniform(4, 8)
+        g = np.exp(-(((xx - cx) / r) ** 2 + ((yy - cy) / (r * .75)) ** 2)); g2 = np.exp(-(((xx - cx - 2) / r) ** 2 + ((yy - cy - r * .8) / (r * .5)) ** 2))
+        M = M + 26 * g[..., None] * np.array((1, 1, .5)) - 30 * g2[..., None]
+    M *= (0.25 + 0.75 * np.clip(dt / 9, 0, 1))[..., None]
+    ol = np.zeros_like(al)   # segundo olho, meio fechado na sombra do boné
+    cv2.ellipse(ol, (462, 243), (21, 8), 8, 0, 360, 255, -1, cv2.LINE_AA)
+    e = cv2.GaussianBlur(ol, (0, 0), 1.2)[..., None] / 255.0
+    M = M * (1 - e) + np.array((26, 30, 12.)) * e
+    cv2.ellipse(ol := np.zeros_like(al), (466, 244), (12, 5), 8, 0, 360, 255, -1, cv2.LINE_AA)
+    e = cv2.GaussianBlur(ol, (0, 0), 1)[..., None] / 255.0; M = M * (1 - e) + np.array((190, 196, 60.)) * e
+    cv2.ellipse(ol := np.zeros_like(al), (468, 244), (3, 5), 0, 0, 360, 255, -1, cv2.LINE_AA)
+    e = ol[..., None] / 255.0; M = M * (1 - e)
+    e = np.exp(-(((xx - 556) / 9) ** 2 + ((yy - 367) / 4) ** 2))[..., None]; M = M * (1 - .85 * e)   # narina
+    M *= (0.45 + 0.55 * np.clip((yy - 226) / 34, 0, 1))[..., None]   # sombra da aba
+    cor = np.zeros((H, W, 3), np.float32); m = np.zeros((H, W), np.float32)
+    cor[:h, ox:ox + w] = cv2.resize(np.clip(M, 0, 255).astype(np.float32), (w, h), interpolation=cv2.INTER_AREA)
+    m[:h, ox:ox + w] = cv2.resize(al, (w, h), interpolation=cv2.INTER_AREA) / 255.0
+    # a beirada serrilhada do corte sai antes, só onde o pedaço novo cobre
+    junto = cv2.GaussianBlur((a[..., 3] < 200).astype(np.float32), (0, 0), 1.3)
+    zona = np.zeros((H, W), np.float32); zona[46:80, ox + 80:ox + 112] = 1
+    k_ = np.clip(junto * 1.8, 0, 1) * m * zona
+    b = a.astype(np.float32); b[..., :3] = b[..., :3] * (1 - k_[..., None]) + cor * k_[..., None]
+    return compoe(np.clip(b, 0, 255).astype(np.uint8), cor, m)
+
+
 def jacare(a):
-    a = apaga(a, [(78.4, 12.6), (83, 12.6), (83, 16.8), (78.6, 16.2)])
+    a = apaga(a, [(77.2, 12.6), (83, 12.6), (83, 16.8), (74.4, 16.8), (75.2, 15.2), (77.2, 15)])
+    a = focinho(a)
     a = apaga(a, [(100.5, 28), (95.5, 29), (98.4, 31.6), (99.4, 33.6), (100, 36), (100.5, 36)])
     return apaga(a, [(100.5, 42), (94.6, 41.6), (98, 39.8), (99.4, 38.2), (100, 36), (100.5, 36)])
 

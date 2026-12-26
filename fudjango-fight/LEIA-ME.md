@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.26 (código 99), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão em teste: 5.10.27 (código 100), branch `fudjango-reconstrucao`; a oficial na main continua a 5.10.25, pacote Android `com.clandestino.fujangofight`, 24 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,20 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.27 (2026-12-26, em teste) — reconstrução dos corpos, postura reta e fim do sacolejo
+Autorizada pelo Sanka. Junta as branches `fudjango-tres-personagens`, `fudjango-sem-rato-neon` e `fudjango-lucas-braco`.
+- Parado, o boneco fica quieto; andando, só pernas e um balanço leve dos braços (`QUIETO` em fighter_model.gd). O
+  computador pula e recua menos (ai_brain.gd).
+- Postura: parte da inclinação do desenho é desfeita no tronco (`RETO_PARTE`, no máximo 9 graus); a cabeça não muda.
+- Braços: quem tem o braço solto (Milly, Léo) só levanta a mão na defesa; o soco sobe em arco, esticado; POSTURA
+  "cotovelo": "baixo", "soco_tras", "toca" (mãos no violão).
+- Lucas: sem microfone na mão (tools/lucas_mao_livre.py); ele só aparece quando canta. A mão descansa no braço do violão.
+- Artes (tools/completar_artes.py): alto da cabeça do Barolo, alto do focinho do Jacaré, sandália do Nikoloco, tênis do
+  Léo, peito do Jaguar, manga do Macaco, sobras de fundo. Só o que faltava foi pintado. Retratos: tools/retratos_completos.py.
+- Peças (RECONSTRUCAO em make_rigs.py): coxas inteiras em cada perna, rabo do Jaguar inteiro, faixa do Touro sem rasgar.
+- Risquinhos soltos ao lado do corpo: a textura da peça repetia na borda (sprite.gdshader, repeat_disable).
+- Ordem para refazer: completar_artes.py (uma vez, nas artes antigas), make_rigs.py, lucas_mao_livre.py.
 
 ## Versão 5.10.26 (2026-12-26) — Kelvin, Milly e Fudjango com os braços inteiros; três lutadores fora do jogo
 - Kelvin e Milly recortados de novo das artes reenviadas pelo Sanka (tools/recorte_contorno.py): ombros e cintura do

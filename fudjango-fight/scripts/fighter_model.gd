@@ -408,6 +408,7 @@ const POSES := {
 func reset_visual() -> void:
 	# o fatality pode ter escondido, achatado ou girado o boneco: volta ao normal
 	visible = true; scale = Vector3.ONE; rotation = Vector3.ZERO
+	chao_x = NAN
 	spv = {"sx": 1.0, "sy": 1.0, "shear": 0.0, "rot": 0.0, "ox": 0.0, "oy": 0.0, "alpha": 1.0, "tint": 1.0}
 	kd_landed = false; kd_bounce_t = -1.0; land_t = 0.0; kd_rot = -88.0
 	for k in rp.keys():
@@ -2335,14 +2336,18 @@ func sprite_update(f, dt: float) -> void:
 		shadow.scale = Vector3.ONE * clampf(1.0 - hgt * 0.35, 0.4, 1.0) * (1.6 if st == "knockdown" and f.on_ground() else 1.0)
 		shadow.global_position = Vector3(global_position.x, 0.015, global_position.z)
 	if chao_prop:
-		var fc := float(f.facing)
-		chao_prop.flip_h = (fc * float(art_face)) < 0.0
-		chao_prop.global_position = Vector3(global_position.x + chao_dx * fc * float(art_face), 0.0, global_position.z - 0.06)
+		# fica parada onde o round começou: só se ajeita na entrada, depois ele anda e ela não vai junto
+		if is_nan(chao_x) or st == "intro":
+			var fc := float(f.facing)
+			chao_prop.flip_h = (fc * float(art_face)) < 0.0
+			chao_x = global_position.x + chao_dx * fc * float(art_face)
+		chao_prop.global_position = Vector3(chao_x, 0.0, global_position.z - 0.06)
 	rotation_degrees.y = 0.0
 
 
 var chao_prop: Sprite3D = null   # objeto no chão (ficha "no_chao")
 var chao_dx := 0.0
+var chao_x := NAN                # lugar dela no cenário (NAN = ainda não colocada neste round)
 
 ## Capa nas costas (ficha com "capa"): presa nos ombros, segue o tronco e balança com o movimento
 var cape: Sprite3D = null

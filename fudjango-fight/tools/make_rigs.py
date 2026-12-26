@@ -106,7 +106,8 @@ OVERRIDE = {
                                  "menos_pele": [[(30, 69), (41, 69), (39.5, 76), (36.5, 82), (35.5, 87), (27, 87), (28, 80), (29, 74)]],
                                  "menos": [[(27.5, 86), (28.1, 86.3), (32.7, 86.9), (34, 89.1), (34.6, 91.3), (34.6, 93.6), (33.3, 95.2), (30.7, 96.3),
                                             (26.1, 98), (21.6, 99.1), (20.3, 98), (21.6, 96.3), (24.8, 95.2), (27.5, 94.1), (28.8, 92.4),
-                                            (28.1, 90.2), (27.5, 88)]]}],
+                                            (28.1, 90.2), (27.5, 88)],
+                                           [(19.9, 97.6), (20.8, 95.7), (22.8, 94.4), (26, 93.1), (28, 90.6), (34.6, 91), (35.2, 95), (33.2, 97), (30, 98.8), (27, 99.7), (21.5, 99.6)]]}],
                  "attach_poly": {
                      # a capa inteira vai com o tronco (só o tecido preto e dourado)
                      "torso": [{"cor": "capa", "poly": [(20, 24), (28, 20), (26, 27), (22, 30), (21, 38), (23, 44), (28, 50), (32, 54), (32, 70),
@@ -638,6 +639,91 @@ for _id, _j in JUNTAS_ANATOMIA.items():
     OVERRIDE.setdefault(_id, {}).setdefault("joints", {}).update(_j)
 
 
+def peito_escamas(cor, W, H):
+    """Peito do Jacaré por baixo dos braços cruzados: colete de couro com dobras e a barriga de placas."""
+    e = 6
+    g = cv2.resize(cor, (W * e, H * e), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    yy, xx = np.mgrid[0:H * e, 0:W * e].astype(np.float32); u = xx / (W * e) * 100; v = yy / (H * e) * 100
+    # colete: brilho do couro em dobras inclinadas
+    dob = np.sin((u * 0.42 + v * 0.55) + 1.3 * np.sin(v * 0.35)) * 0.5 + 0.5
+    luz = 16 + 30 * dob ** 3 + 12 * np.exp(-((u - 38) / 9) ** 2)
+    g[:] = np.dstack([luz * 0.95, luz * 0.98, luz * 1.35])
+    # barriga: abertura do colete em V, placas curvas com brilho em cima e sombra embaixo
+    esq = 53.5 + (v - 22) * 0.22 - 1.2 * np.sin((v - 22) * 0.2); dire = 74.5 + (v - 22) * 0.02
+    meio = (esq + dire) / 2; lar = (dire - esq) / 2
+    q = np.clip((u - meio) / lar, -1.2, 1.2)
+    f = ((v + 1.5 * q ** 2 - 1.2) % 3.1) / 3.1
+    vol = (1 - 0.55 * q ** 2) * (0.62 + 0.55 * np.sin(np.clip(f, 0, 1) * np.pi) ** 0.6) * (1.05 - 0.012 * (v - 24))
+    bar = np.dstack([206 * vol, 170 * vol, 92 * vol])
+    risco = np.clip((0.1 - np.minimum(f, 1 - f)) / 0.1, 0, 1)[..., None]
+    bar = bar * (1 - 0.72 * risco) + np.array([52, 36, 14]) * 0.72 * risco
+    den = np.clip((1 - np.abs(q)) * 14, 0, 1)[..., None]
+    g = g * (1 - den) + bar * den
+    # beira do colete: contorno escuro, costura clara e sombra em cima da barriga
+    for b_, s_ in ((esq, -1), (dire, 1)):
+        d = (u - b_) * s_
+        som = np.exp(-((d + 1.2) / 1.6) ** 2)[..., None] * 0.55; g *= 1 - som
+        g *= 1 - 0.9 * np.exp(-(d / 0.55) ** 2)[..., None]
+        co = np.exp(-((d - 1.6) / 0.35) ** 2)[..., None] * 0.6
+        g = g * (1 - co) + np.array([104, 98, 116]) * co
+    g = cv2.resize(np.clip(g, 0, 255), (W, H), interpolation=cv2.INTER_AREA)
+    gr = cv2.GaussianBlur(np.random.default_rng(3).normal(0, 1, (H, W)).astype(np.float32), (0, 0), 0.7)
+    return np.clip(g * (1 + 0.07 * gr / gr.std())[..., None], 0, 255).astype(np.uint8)
+
+
+# 5.10.25 (26/12/2026): corpos do Jacaré, Carneiro, Evilásio, Rato Neon e Milly. O desenho (sprites/) e os
+# rostos não mudam; só as peças do corpo que se mexem.
+#  mao: mão que os braços cruzados escondiam ({"pulso", "ang" em graus, "larg" do pulso em % da altura, "cor"})
+#  corpo_com: roupa que continua inteira no corpo mesmo quando a perna leva a parte dela (não abre fresta)
+#  tapar: pedaço branco que o recorte do fundo apagou; capa_livre/barra: capa inteira atrás das pernas
+#  espelho_baixo: braço inteiro (o outro, espelhado) por trás do corpo, liga o ombro ao antebraço no soco
+CORPOS_51025 = {
+    "jacare": {"peito": peito_escamas,
+        "mao": {"bfa": {"pulso": (65.5, 36.6), "ang": -84, "larg": 4.7, "tex": (22, 27, 44, 38), "cor": [(10, 16, 4), (70, 92, 12), (178, 190, 62)]}}},
+    "carneiro": {
+        "mao": {"bfa": {"pulso": (64.5, 36.8), "ang": -80, "larg": 4.2, "cor": [(34, 22, 16), (150, 122, 104), (240, 224, 206)]}}},
+    "ratoneon": {
+        "joints": {"bsh": (0.36, 0.33), "bel": (0.255, 0.468), "bhand": (0.188, 0.615), "fsh": (0.815, 0.33), "fel": (0.885, 0.465), "fhand": (0.94, 0.62), "fknee": (0.80, 0.755), "bknee": (0.43, 0.755)},
+        "ombro_cap": 0.05, "braco_tras_frente": True, "sem_sec": True, "corpo_fixo": True,
+        "arm_polys": {
+            "bua": [(34, 27.5), (38, 28), (41.5, 30), (43, 35), (42.8, 42), (40, 46), (36.5, 49), (32, 51.5), (21.5, 47.5), (23, 44), (29, 41), (32, 36), (32.5, 30)],
+            "bfa": [(21.5, 45), (36.8, 48), (33.5, 52), (29, 57), (28, 61), (31, 66), (29, 70), (25.5, 69), (25.5, 73), (23, 77), (18, 74), (14.5, 67), (15.5, 61), (17.5, 54), (19.5, 48)],
+            "fua": [(79.5, 28.5), (83, 27.5), (86, 32), (87.5, 38), (91, 43), (95, 47.5), (87.5, 50.8), (83, 48), (79, 44.5), (78.4, 38), (79.4, 33)],
+            "ffa": [(85, 46.5), (92.5, 43.5), (97, 50), (100, 57), (100, 64), (98, 70), (91, 72), (88, 67), (84.5, 63), (85, 58), (90, 55), (88.5, 51)]},
+        # cinto, fivela e bolsos ficam com o quadril
+        "attach_poly": {"hips": {"poly": [(38, 53), (82, 53), (84.5, 64), (78, 63), (70, 61.2), (56, 61.2), (49, 65), (37, 70), (34, 69), (38, 60)]}},
+        "corpo_com": [[(40, 58), (80, 58), (84, 68), (80, 73), (66, 72.5), (63, 74), (58, 77), (44, 76), (38, 70)]]},
+    "milly": {
+        "arm_skin": [], "braco_tras_frente": True, "corpo_fixo": True,
+        "apagar_claro": [[(8.2, 53), (11, 53), (11.4, 58.5), (8.2, 58.5)]],
+        "arm_polys": {
+            "bua": [(24, 16.6), (31, 16.6), (37, 17.6), (38.5, 20), (36, 23.4), (32.4, 27.4), (29.6, 31), (27.5, 34), (24, 37), (21.5, 42.2), (3.6, 42), (6, 36), (10, 28), (14, 22), (19, 18.4)],
+            "bfa": [(4, 39.6), (21.4, 40), (19.4, 42), (15.4, 47), (13, 50.4), (13.6, 53), (13.4, 57), (11.6, 60), (6, 59), (0, 57), (0, 50), (2, 45)],
+            "fua": [(82, 21), (84, 20.6), (87, 22.6), (90, 28), (91, 34), (95.5, 42), (80, 42.4), (78, 38), (81, 36.8), (85.4, 34), (88, 30.4), (86.4, 27), (83.6, 24)],
+            "ffa": [(79.4, 40), (95.6, 40), (97, 47), (99, 52), (100, 58), (95, 62), (88.6, 61.4), (88.6, 52), (85.4, 48), (81.6, 44)]},
+        # a coxa inteira vai com a perna (antes a beirada de fora ficava presa na saia)
+        "attach_poly": {"bth": {"poly": [(14.4, 57.6), (17, 50), (24, 48.5), (46, 48.5), (50, 60.6), (49.4, 66), (47, 73), (18, 73), (14, 64)]},
+                        "fth": {"poly": [(50, 60.6), (54, 48.5), (78, 48.5), (82, 55), (84, 61.8), (83, 66), (80, 73), (56, 73), (50.6, 66)]}},
+        "espelho_baixo": True, "braco_sem_azul": True,
+        "corpo_sem": [[(8, 57.9), (15, 58.2), (36, 59.2), (50, 60.6), (66, 61.2), (84, 62), (90, 70), (8, 70)]],
+        "corpo_com": [[(28, 36.6), (52, 38.4), (80, 41), (83.4, 61.4), (66, 60.6), (50, 60), (36, 58.6), (15, 57.6), (12, 56), (19, 45)]]},
+    "evilasio": {
+        "tapar": [{"poly": [(19.9, 97.6), (20.8, 95.7), (22.8, 94.4), (26, 93.1), (28, 90.6), (34.6, 91), (35.2, 95), (33.2, 97), (30, 98.8), (27, 99.7), (21.5, 99.6)], "cor": (238, 238, 242)}],
+        "corpo_sem": [[(28, 55), (37.6, 55), (39.4, 63.5), (28, 63.5)]],
+        "apagar": [[(39.6, 77.8), (43, 79.2), (46, 80), (46, 92), (40, 97), (35.6, 98), (35.4, 92), (35.5, 88.5), (37, 84), (39, 80)], [(17.5, 73.4), (31, 73.4), (29.6, 79), (17.5, 79)],
+                   [(26, 81), (29.4, 81), (29.2, 86), (26, 86.6)], [(39.2, 75.4), (42, 75.4), (42, 85), (36.9, 85), (38, 80.5)]],
+        "corpo_com": [[(37, 49), (62, 50), (61.4, 57), (56, 61), (50, 60.4), (44, 61), (38.4, 57)]],
+        "attach_poly": {"bth": {"poly": [(32, 51), (36.5, 50), (46, 51), (50, 60.6), (47, 66), (46, 71.5), (30, 69.5)], "menos_pele": [[(28, 44), (46, 44), (46, 55), (28, 55)]]}},
+        "capa_livre": [(30, 26), (68, 26), (72, 42), (86, 62), (87, 74), (76, 78.6), (68, 76.4), (56, 77), (47, 79), (38, 78.8), (28, 77), (20, 77.4), (12, 76.4), (14, 62), (24, 46)],
+        "barra": [(0, 76.2), (5, 75.4), (10, 76.4), (16, 77), (22, 76), (30, 77.4), (38, 79), (47, 79.2), (56, 77.2), (64, 75.8), (70, 77.2)],
+        "tecido_de": (69, 47, 84, 73), "refaz": [(33.5, 56), (64, 56), (68, 66), (69.4, 80), (3, 80), (12, 73.4), (27, 73.4), (31, 60)]},
+}
+for _id, _e in CORPOS_51025.items():
+    _e = dict(_e)
+    OVERRIDE.setdefault(_id, {}).setdefault("joints", {}).update(_e.pop("joints", {}))
+    OVERRIDE[_id].update(_e)
+
+
 # Lucas sem a tampa do ombro (a tampa copiava o ombro do braço antigo, dobrado para a boca,
 # e ficava como um toco no ombro quando o braço novo (partes_lucas) se mexe)
 OVERRIDE["lucas"]["ombro_cap"] = 0.0
@@ -735,6 +821,15 @@ def rig(id_, face):
             for q in sp_.get("menos", []):
                 mk0 &= ~poly_mask(q, im.width, im.height)
             arr0[..., 3][mk0] = 0
+        im = Image.fromarray(arr0, "RGBA")
+    if o.get("tapar"):
+        arr0 = np.array(im)
+        for q in o["tapar"]:
+            mk0 = poly_mask(q["poly"], im.width, im.height)
+            al0 = arr0[..., 3:].astype(float) / 255.0
+            novo0 = arr0[..., :3] * al0 + np.array(q["cor"], float) * (1 - al0)
+            arr0[..., :3] = np.where(mk0[..., None], novo0, arr0[..., :3]).astype(np.uint8)
+            arr0[..., 3][mk0] = 255
         im = Image.fromarray(arr0, "RGBA")
     a = np.array(im)[..., 3] > 60
     H, W = a.shape
@@ -872,6 +967,9 @@ def rig(id_, face):
                     big = np.argmax(ndimage.sum(sk, lab_, range(1, n_ + 1))) + 1
                     sk = lab_ == big
                 pm = pm & ndimage.binary_dilation(sk, iterations=3)
+            if o.get("braco_sem_azul"):
+                hz_ = cv2.cvtColor(np.array(im)[..., :3], cv2.COLOR_RGB2HSV).astype(int)
+                pm &= ~ndimage.binary_dilation((hz_[..., 0] > 95) & (hz_[..., 0] < 135) & (hz_[..., 1] > 120) & (hz_[..., 2] > 50), iterations=3)
             # leva junto o contorno preto do desenho em volta do braço (senão fica uma
             # linha fina "solta" no corpo quando o braço se mexe)
             dk = max(3, int(h * 0.008)) | 1
@@ -1313,8 +1411,24 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
         # braço da frente inteiro (do ombro ao cotovelo) desenhado ATRÁS do corpo: parado fica escondido;
         # no soco liga a manga ao antebraço (o meio do braço estava atrás do violão no desenho)
         camadas.insert(0, ("fua_baixo", [3], 3))
+    if o.get("capa_livre"):
+        camadas.insert(1, camadas.pop(0))   # a capa fica atrás também do braço de trás
+    if o.get("espelho_baixo"):
+        camadas.insert(0, ("fua_baixo", [3], 3))
     for name, bones, main in camadas:
-        if name == "fua_baixo":
+        if name == "fua_baixo" and o.get("espelho_baixo"):
+            # o braço de trás inteiro, espelhado no lugar do braço da frente (escondido atrás do corpo)
+            bs_, be_, fs_, fe_ = (np.array(J[k_], float) for k_ in ("bsh", "bel", "fsh", "fel"))
+            c0, c1 = complex(-(be_ - bs_)[0], (be_ - bs_)[1]), complex(*(fe_ - fs_))
+            z_ = c1 / c0
+            M_ = np.array([[-z_.real, -z_.imag, 0], [-z_.imag, z_.real, 0]])
+            M_[:, 2] = fs_ - M_[:, :2] @ bs_
+            src_ = arr[..., :3].copy(); yy_, xx_ = np.mgrid[0:H, 0:W].astype(float)
+            am_ = ((own["bua"] & (seg_dist(xx_, yy_, tuple(bs_ + 0.22 * (be_ - bs_)), tuple(be_)) < h * 0.047)) * 255).astype(np.uint8)
+            layer = np.dstack([cv2.warpAffine(src_, M_, (W, H), flags=cv2.INTER_AREA), np.zeros((H, W), np.uint8)])
+            alpha = cv2.warpAffine(am_, M_, (W, H)).astype(float) / 255.0 * (arr[..., 3] / 255.0)
+            own[name] = alpha > 0.5
+        elif name == "fua_baixo":
             yy, xx = np.mgrid[0:H, 0:W].astype(float)
             sj, ej = J["fsh"], J["fel"]; rb = o["braco_baixo"]["r"] * h
             q_ = seg_dist(xx, yy, sj, ej) / rb
@@ -1390,12 +1504,20 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             if o.get("fundo"):
                 # tronco pintado: cobre tudo que os braços escondiam
                 cor_, masc_ = pinta_fundo(arr, o["fundo"], W, H)
+                if o.get("peito"):
+                    cor_ = o["peito"](cor_, W, H)
                 bracos = own["fua"] | own["ffa"] | own["bua"] | own["bfa"]
                 pb = a & bracos & ~own[name] & (masc_ > 0)
                 topo = np.where(pb, np.where(mk, alpha, 0.0), 0.0)[..., None]   # tampa do ombro por cima
                 layer[..., :3] = np.where(pb[..., None], np.clip(arr[..., :3] * topo + cor_ * (1 - topo), 0, 255), layer[..., :3]).astype(np.uint8)
                 alpha = np.where(bracos & ~mk & ~pb, 0.0, np.where(pb, np.maximum(masc_, topo[..., 0]), alpha))
                 mk = mk | pb
+            for q in o.get("corpo_com", []):
+                cq_ = poly_mask(q, W, H) & a & (own["fleg"] | own["bleg"] | own["body"])
+                layer[..., :3] = np.where(cq_[..., None], arr[..., :3], layer[..., :3])
+                alpha = np.where(cq_, arr[..., 3] / 255.0, alpha); mk = mk | cq_
+            for q in o.get("corpo_sem", []):
+                alpha = np.where(poly_mask(q, W, H), 0.0, alpha)
         elif name in ("fua", "bua"):
             # braço: pinta por baixo de onde o antebraço passava por cima dele
             sib = own[name[0] + "fa"]
@@ -1440,6 +1562,8 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             r = max(h * 0.055, 0.45 * np.hypot(kx - hx, ky - hy) * 0.5)
             cap = a & (np.hypot(xx - hx, yy - hy) < r) & ~own.get("ffa", mk & False) & ~own.get("fua", mk & False)
             cap &= ~own.get("bfa", mk & False)
+            if o.get("corpo_com"):
+                cap &= ~own["body"]   # a roupa já fica inteira no corpo: a coxa não leva cinto nem fivela
             mk2 = mk | cap
             layer = arr.copy()
             soft = cv2.GaussianBlur(cv2.dilate(mk2.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
@@ -1471,10 +1595,14 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             for (x0, y0, r0), (x1, y1, r1) in zip(ln, ln[1:]):
                 for t in np.linspace(0, 1, 40):
                     tubo |= np.hypot(xx - (x0 + (x1 - x0) * t) * W / 100, yy - (y0 + (y1 - y0) * t) * H / 100) < (r0 + (r1 - r0) * t) * H / 100
-            if "inteira" in o["rabo"]:
+            if o.get("capa_livre"):
+                tubo |= poly_mask(o["capa_livre"], W, H); bones, main = [1], 1
+            elif "inteira" in o["rabo"]:
                 tubo |= poly_mask(o["rabo"]["inteira"], W, H)
                 bones, main = [1], 1   # capa: anda com o tronco
-            esc_ = tubo & a & ~mk
+            if "refaz" in o:
+                mk = mk & ~poly_mask(o["refaz"], W, H)   # retalhos entre as pernas e da caixa de som: tecido novo
+            esc_ = tubo & ~mk & (a | bool(o.get("capa_livre")))
             layer = arr.copy()
             dentro = cv2.erode(mk.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
             layer[..., :3] = np.where(esc_[..., None], smooth_fill(arr[..., :3], dentro, esc_), arr[..., :3])
@@ -1483,6 +1611,13 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
                 gr_ = cv2.GaussianBlur(np.random.default_rng(7).normal(0, 1, (H, W)).astype(np.float32), (0, 0), H * 0.0016)
                 cl_ = np.array(o["rabo"]["cor"], float) * (1 + 0.1 * gr_ / max(gr_.std(), 1e-6))[..., None]
                 layer[..., :3] = np.where(esc_[..., None], np.clip(cl_, 0, 255), layer[..., :3]).astype(np.uint8)
+            if o.get("capa_livre"):
+                # tecido de verdade da capa (com as dobras) esticado atrás das pernas
+                u0, v0, u1, v1 = o["tecido_de"]
+                src = arr[int(v0 * H / 100):int(v1 * H / 100), int(u0 * W / 100):int(u1 * W / 100), :3]
+                ty, tx = np.where(tubo); y0, y1, x0, x1 = ty.min(), ty.max() + 1, tx.min(), tx.max() + 1
+                tec_ = layer[..., :3].copy(); tec_[y0:y1, x0:x1] = cv2.resize(src, (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC)
+                layer[..., :3] = np.where(esc_[..., None], tec_, layer[..., :3])
             if o["rabo"].get("dobras"):
                 cd_, _ = pinta_fundo(layer, [{"linha": q_, "cor": (74, 12, 16), "larg": 0.7} for q_ in o["rabo"]["dobras"]], W, H, 0.0)
                 layer[..., :3] = np.where(esc_[..., None], cd_, layer[..., :3])
@@ -1495,6 +1630,16 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             alpha = soft * arr[..., 3] / 255.0
             if "desenho" in o["rabo"]:
                 alpha = al_
+            if o.get("capa_livre"):
+                alpha = np.where(mk, np.maximum(soft * np.where(esc_, 1.0, arr[..., 3] / 255.0), 0), 0)
+                # barra de baixo: curva lisa com contorno, sem os cortes que a caixa de som deixava
+                bx_, by_ = zip(*o["barra"])
+                lim_ = np.interp(np.arange(W) * 100.0 / W, bx_, by_) * H / 100.0
+                lim_ = cv2.GaussianBlur(lim_[None].astype(np.float32), (0, 0), W * 0.012)[0]
+                lim_ = np.where(np.arange(W) * 100.0 / W > bx_[-1], H * 2.0, lim_)
+                d_ = lim_[None, :] - yy
+                alpha = alpha * np.clip(d_, 0, 1)
+                layer[..., :3] = (layer[..., :3] * np.clip(d_ / 3.0, 0.12, 1)[..., None]).astype(np.uint8)
         else:
             layer = arr.copy()
             soft = cv2.GaussianBlur(cv2.dilate(mk.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
@@ -1509,6 +1654,29 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             # peça desenhada à parte, no mesmo tamanho do desenho do lutador
             pc_ = np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), o["pecas"][name])).convert("RGBA"))
             layer = pc_.copy(); alpha = pc_[..., 3] / 255.0; mk = alpha > 0.5
+        if name in o.get("mao", {}):
+            # mão pintada (tools/partes_corpos/mao.png) na cor do lutador, por baixo da ponta do antebraço
+            q = o["mao"][name]
+            mm_ = np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "partes_corpos", "mao.png"))).astype(np.float32)[4:]
+            cs_ = np.array(q["cor"], float); l_ = mm_[..., 0]
+            rgb_ = np.dstack([np.interp(l_, [20, 160, 216], cs_[:, c_]) for c_ in range(3)]).astype(np.float32)
+            if "tex" in q:   # escamas do próprio braço por cima da mão
+                u0, v0, u1, v1 = q["tex"]
+                tx_ = cv2.cvtColor(arr[int(v0 * H / 100):int(v1 * H / 100), int(u0 * W / 100):int(u1 * W / 100), :3], cv2.COLOR_RGB2GRAY).astype(np.float32)
+                tx_ = cv2.resize(tx_ / np.maximum(cv2.GaussianBlur(tx_, (0, 0), 6), 20), (l_.shape[1], l_.shape[0]), interpolation=cv2.INTER_CUBIC)
+                rgb_ = np.clip(rgb_ * np.clip(0.35 + 0.65 * tx_, 0.45, 1.3)[..., None], 0, 255).astype(np.float32)
+            am_ = mm_[..., 3] / 255.0
+            es_ = q["larg"] * H / 100.0 / 27.0; t_ = np.deg2rad(q["ang"])
+            A_ = np.array([[np.cos(t_), -np.sin(t_)], [np.sin(t_), np.cos(t_)]]) * es_ @ np.diag([float(q.get("vira", 1)), 1.0])
+            pw_ = np.array([q["pulso"][0] * W / 100.0, q["pulso"][1] * H / 100.0])
+            M_ = np.hstack([A_, (pw_ - A_ @ np.array([26.0, 0.0]))[:, None]])
+            f_ = 4   # reduz com calma: borda lisa
+            Mg_ = M_ * f_
+            pm_ = cv2.resize(cv2.warpAffine(np.dstack([rgb_ * am_[..., None], am_ * 255]), Mg_, (W * f_, H * f_), flags=cv2.INTER_LINEAR), (W, H), interpolation=cv2.INTER_AREA)
+            ma_ = pm_[..., 3] / 255.0
+            tot_ = alpha + ma_ * (1 - alpha)
+            layer[..., :3] = np.clip((layer[..., :3] * alpha[..., None] + pm_[..., :3] * (1 - alpha[..., None])) / np.maximum(tot_, 1e-3)[..., None], 0, 255).astype(np.uint8)
+            alpha = tot_; mk = mk | (ma_ > 0.5)
         # migalhas soltas (pedacinho de preenchimento ou de borda que não encosta no resto da
         # peça): saem, senão ficam "voando" do lado do lutador quando a peça se mexe
         vis_ = alpha > 0.03

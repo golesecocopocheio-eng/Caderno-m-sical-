@@ -11,6 +11,17 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste na branch fudjango-corpos-5.10.25 (26/12/2026) — corpos de cinco lutadores (NÃO está na main)
+
+Autorizado pelo Sanka. Desenhos (assets/sprites), rostos, vozes, golpes e força não mudaram. Backup: branch
+`backup-fudjango-5.10.24`. Fichas em `CORPOS_51025` (`tools/make_rigs.py`).
+- Jacaré: ganhou a mão do braço de trás; o remendo do peito virou barriga de placas com o colete.
+- Carneiro: ganhou a mão do braço de trás. A mão dos dois é `tools/partes_corpos/mao.png` (arte do próprio jogo, recolorida).
+- Evilásio: capa inteira atrás das pernas, tênis branco completo, short sem recorte. A caixa de som fica parada onde o
+  round começa (`chao_x` em `scripts/fighter_model.gd`) e foi completada (`tools/evilasio_caixa.py`).
+- Rato Neon: cinto e calça ficam no corpo no chute; braços recortados à mão.
+- Milly: braço inteiro no soco, saia inteira no chute, sem restos de braço no ombro.
+
 ## Versão 5.10.24 (2026-12-26) — lutadores sem perna torta, juntas no lugar e Curumim fora do jogo
 - Pernas retas de pé (scripts/fighter_model.gd, constantes PERNA_*): parado e andando, o quadril fica na altura
   em que as pernas alcançam o chão quase retas (o pôster é de frente e o joelho só dobra de lado; abaixar o corpo

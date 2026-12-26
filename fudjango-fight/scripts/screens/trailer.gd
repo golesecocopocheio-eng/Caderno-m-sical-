@@ -19,7 +19,7 @@ const LINEUP := ["lucas", "jurema", "fabio", "fujango", "gaston", "roqueiro", "p
 const CAPTIONS := [
 	[0.6, "No coração do sertão encantado...", ""],
 	[3.4, "o Sino Sagrado foi roubado.", "RAPOSA ASTUTA"],
-	[6.4, "24 guerreiros entram na luta.", ""],
+	[6.4, "25 guerreiros entram na luta.", ""],
 	[10.0, "", "FUDJANGO"],
 	[11.2, "", "JUREMA"],
 	[12.4, "", "GORILA DO MORRO"],

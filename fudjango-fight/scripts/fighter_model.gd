@@ -1691,6 +1691,19 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 					g.hy = -0.05 * hs * (ap + wind)
 					g.fhx -= 0.12 * hs * pull; g.bhx -= 0.1 * hs * pull
 					return g
+				"rajada":
+					# sequência de socos (Mama Cadela): os braços se alternam, um soco para cada acerto do golpe
+					var nr := maxi(int(f.cur_atk.get("hits", 3)), 1)
+					var ur := clampf(ph - 1.0, 0.0, 0.999) * nr
+					var par := int(ur) % 2 == 0
+					var est := sin(clampf(fmod(ur, 1.0) * 1.15, 0.0, 1.0) * PI)
+					if ph >= 2.0: est = ap; par = nr % 2 == 1
+					g.fpunch = (est if par else 0.0) if ph >= 1.0 else 0.0
+					g.bpunch = (0.0 if par else est) if ph >= 1.0 else 0.25 * wind
+					g.fpang = 5.0; g.guard = 0.5
+					g.hip = (12.0 if par else -12.0) * est; g.chest = (-9.0 if par else 9.0) * est
+					g.lean = 9.0 * a; g.hx = 0.07 * a * hs; g.hy = -0.03 * hs * a
+					return g
 				"bottle":
 					# garrafada: ergue a garrafa por trás da cabeça e desce em arco
 					var sw2 := clampf((ph - 0.9) / 0.6, 0, 1)
@@ -1828,6 +1841,10 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			# preso: encolhido, braços para cima batendo no vidro / tentando sair
 			g.fpunch = 0.5 + 0.5 * sin(t * 9.0); g.bpunch = 0.5 + 0.5 * sin(t * 9.0 + 1.6)
 			g.lean = sin(t * 7.0) * 6.0; g.hy = -0.12 * hs; g.guard = 0.0
+		"stagger" when f.hypno_t > 0.0 and is_instance_valid(f.opponent) and f.opponent.kit.get("hipnose_danca", false):
+			# hipnose da Mama Cadela: não resiste e dança; no fim fica tonto
+			_victory_pose(g, "dance", t, hs)
+			g.nod = sin(t * 7.0) * 9.0
 		"stagger":
 			# perde o equilíbrio e balança antes de se recuperar
 			var kk2 := 1.0 - clampf(f.state_t / maxf(f.stun_t, 0.1), 0, 1)
@@ -2704,6 +2721,13 @@ func _make_fx(rig: Node3D) -> void:
 func show_fx(nm: String, on: bool) -> void:
 	if fx_nodes.has(nm):
 		fx_nodes[nm].visible = on
+
+
+## Silhueta de luz de uma cor só (dançarinos da Dança em Grupo).
+func set_silhueta(cor: Color) -> void:
+	_sp("ghost", 0.72)
+	_sp("ghost_color", Vector3(cor.r, cor.g, cor.b))
+	_sp("alpha_mul", 0.8)
 
 
 func set_flash(v: float, col := Color.WHITE) -> void:

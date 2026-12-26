@@ -729,7 +729,7 @@ const BORDOES := {
 	"milly": "Dois passinhos pra lá, dois pra cá!", "nikoloco": "Fernet com cola, vem!", "fabio": "Quando o vento chama, o oceano obedece!",
 	"jacare": "Calma... vem cá.", "jaguar": "O rei chegou!", "javali": "Sai da frente!",
 	"jurema": "Vem dançar comigo, meu bem!", "leo": "Auuuuuuuu!", "macaco": "Hihi! Bora zoar!",
-	"mathias": "Vamos fazer muitas coisas lá, mano!", "onca": "A rainha chegou!",
+	"mamacadela": "O quê? Me chamou de Mama Cadela?", "mathias": "Vamos fazer muitas coisas lá, mano!", "onca": "A rainha chegou!",
 	"pantera": "Linda e perigosa!", "puma": "A caçada começou!", "raposa": "Esperta demais pra você!",
 	"roqueiro": "Rock and roll, bebê!", "tatubala": "Rolando pra cima de você!",
 	"evilasio": "Chegou o Rei da Resenha!", "sanka": "Tem que ter dendê, meu bem!", "lucas": "A maré tá cheia!", "touro": "Olé! Vem, toureiro!", "ze": "Bora trabalhar!",
@@ -1118,6 +1118,7 @@ func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dicti
 				var chance := 0.7 if attacker.char_id == "barolo" else (0.5 if attacker.char_id in BORDAO else (0.45 if heavy else 0.0))
 				if randf() < chance:
 					Sfx.voice(attacker.char_id, "golpe", 0.9)
+			_responde(defender)
 			Sfx.play(String(atk.get("sound", "punch")))
 			_spark(point, Color(1, 0.85, 0.3) if not heavy else Color(1, 0.5, 0.1), 1.4 if heavy else 1.0)
 			# impacto diferente por tipo: chute solta um corte de vento, poder solta estrelas
@@ -3052,24 +3053,27 @@ const JUNTO_ESPECIAL := {"projectile": ["hp", "p1"], "dash": ["hp", "k1"], "spin
 
 func _parceiros_carrega() -> void:
 	for f in [p1, p2]:
-		var q := Apoio.parceiro_na_luta(f)
-		if q != "": _junto_boneco(f, q)
+		if f.kit.get("ult", {}).has("grupo"): _grupo_monta(f)
+		for g in ["", "projectile", "dash", "spin", "sweep"]:
+			var q := Apoio.parceiro_na_luta(f, g)
+			if q != "": _junto_boneco(f, q)
 
 
 func _junto_boneco(f: Fighter, quem: String) -> Fighter:
-	var ap: Fighter = parceiros.get(f)
+	if not parceiros.has(f): parceiros[f] = {}
+	var ap: Fighter = parceiros[f].get(quem)
 	if not is_instance_valid(ap):
 		ap = Apoio.criar(quem, 0.01, self)
 		ap.name = "guardado_" + quem; ap.visible = false
-		parceiros[f] = ap
+		parceiros[f][quem] = ap
 	return ap
 
 
 ## modo "especial" (ao lado do dono) ou "super" (do outro lado do adversário)
 func _junto_entra(f: Fighter, modo: String, golpe := "") -> void:
-	var quem := Apoio.parceiro_na_luta(f)
+	var quem := Apoio.parceiro_na_luta(f, golpe)
 	if quem == "" or bonus or not apoio_ligado: return
-	if modo == "especial" and juntos.has(f) and juntos[f].modo == modo and float(juntos[f].sai) < 0.0:
+	if modo == "especial" and juntos.has(f) and juntos[f].modo == modo and juntos[f].ap.char_id == quem and float(juntos[f].sai) < 0.0:
 		juntos[f].n = 0; juntos[f].t0 = float(juntos[f].t); juntos[f].golpe = golpe
 		return   # já está em cena: continua batendo, não entra outro
 	for d in juntos.keys(): _junto_sai(d)   # um apoio de cada vez na arena
@@ -3130,7 +3134,8 @@ func _junto_update(dt: float) -> void:
 	# o supremo acertou: o parceiro entra na hora em que a sequência começa (vale também para quem entrou na sala)
 	for f in [p1, p2]:
 		if is_instance_valid(f) and f.state == "super" and f.super_step >= 1 and f.super_step <= 7 \
-				and not (juntos.has(f) and juntos[f].modo == "super") and Apoio.de(f.char_id, "super").is_empty():
+				and not (juntos.has(f) and juntos[f].modo == "super") and Apoio.de(f.char_id, "super").is_empty() \
+				and not f.kit.get("ult", {}).has("grupo"):
 			_junto_entra(f, "super")
 	for f in juntos.keys():
 		var j: Dictionary = juntos[f]
@@ -3227,6 +3232,69 @@ func _spin_model(f: Fighter, a: float, sc: float, cy: float) -> void:
 
 
 # ---- falas espontâneas no meio da luta (com legenda em cima da cabeça)
+# ---------------------------------------------------------------- Dança em Grupo (super da Mama Cadela)
+## Os dançarinos são silhuetas de luz com o corpo e a dança da própria lutadora, até chegar a arte deles.
+## É só visual: o dano é o do super (330, igual ao de todos).
+var grupo := {}          # {dono, t, bon: [Fighter...], sai}
+var grupo_pronto := {}   # dono -> silhuetas já montadas e escondidas (a entrada não engasga)
+const GRUPO_LUGAR := [Vector2(-1.7, -0.7), Vector2(-0.75, -1.15), Vector2(1.75, -1.15), Vector2(2.7, -0.7)]   # x a partir do dono, z
+const GRUPO_COR := [Color(0.95, 0.3, 0.9), Color(0.6, 0.35, 1.0), Color(1.0, 0.75, 0.25), Color(0.35, 0.7, 1.0)]
+
+
+func _grupo_monta(f: Fighter) -> Array:
+	if not grupo_pronto.has(f):
+		var l := []
+		for i in mini(int(f.kit.ult.grupo), GRUPO_LUGAR.size()):
+			var b := Apoio.criar(f.char_id, 0.9, self)
+			b.name = "dancarino_%d" % i; b.visible = false
+			b.model.mset["v"] = "dance"
+			b.model.set_silhueta(GRUPO_COR[i])
+			l.append(b)
+		grupo_pronto[f] = l
+	return grupo_pronto[f]
+
+
+func _grupo_update(dt: float) -> void:
+	if grupo.is_empty():
+		for f in [p1, p2]:
+			if is_instance_valid(f) and f.state == "super" and f.super_step >= 1 and f.super_step <= 7 and f.kit.get("ult", {}).has("grupo"):
+				grupo = {"f": f, "t": 0.0, "bon": _grupo_monta(f), "sai": -1.0, "n": 0}
+				for d in juntos.keys(): _junto_sai(d)
+				_popup("DANÇA EM GRUPO!", Color(1.0, 0.45, 0.95))
+				for b in grupo.bon: b.visible = true; b.set_state("victory")
+		if grupo.is_empty(): return
+	var f: Fighter = grupo.f
+	if not is_instance_valid(f): grupo = {}; return
+	grupo.t += dt
+	if float(grupo.sai) < 0.0 and (f.state != "super" or f.super_step > 7 or phase not in ["fight", "ko"]):
+		grupo.sai = 0.0
+	if float(grupo.sai) >= 0.0: grupo.sai += dt
+	var u := clampf(float(grupo.t) / 0.25, 0.0, 1.0) * (1.0 - clampf(float(grupo.sai) / 0.35, 0.0, 1.0))
+	arena.dancar(120.0)
+	# a cada pancada, dois dançarinos avançam e batem junto
+	var bate: int = f.super_step - 1
+	if bate > int(grupo.n) and bate <= 6:
+		grupo.n = bate
+	for i in grupo.bon.size():
+		var b: Fighter = grupo.bon[i]
+		var lug: Vector2 = GRUPO_LUGAR[i]
+		var falta := 9.0
+		if float(grupo.sai) < 0.0 and f.super_step >= 1 and f.super_step <= 7:
+			falta = float(Fighter.SUPER_TEMPOS[f.super_step - 1]) - f.state_t
+		var vez: bool = f.super_step == 7 or (f.super_step + i) % 2 == 0
+		if vez and falta < 0.12 and falta > 0.0 and b.state != "attack":
+			b._start_attack("p1" if i % 2 == 0 else "k1"); b.cur_atk.startup = 0.1; b.cur_atk.recovery = 0.12
+		if b.state == "attack" and b.state_t > float(b.cur_atk.startup) + float(b.cur_atk.active) + float(b.cur_atk.recovery):
+			b.cur_atk = {}; b.set_state("victory")
+		var x: float = f.pos.x + f.facing * lug.x
+		var olha := 1 if f.opponent.pos.x > x else -1
+		b.scale = Vector3.ONE * maxf(0.9 * u, 0.01)
+		Apoio.animar(b, x + (0.25 * olha if b.state == "attack" else 0.0), lug.y, olha, dt, 0.0)
+	if float(grupo.sai) > 0.35:
+		for b in grupo.bon: b.visible = false; b.cur_atk = {}
+		grupo = {}
+
+
 var taunt_t := {}
 var taunt_lbl := {}
 var props := {}   # vencedor -> objeto na mão (Campari do Barolo...)
@@ -3254,6 +3322,18 @@ func _taunts(dt: float) -> void:
 			var i := randi() % linhas.size()
 			Sfx.voice(f.char_id, "provoca" if i == 0 else "provoca_%d" % (i + 1), 1.0, true)
 			_legenda(f, String(linhas[i]))
+
+
+## fala de quem leva golpe (kit "resposta", Mama Cadela): no máximo uma vez a cada 10 s
+const RESPOSTA_ESPERA := 10.0
+var resposta_em := {}
+func _responde(f: Fighter) -> void:
+	var txt := String(f.kit.get("resposta", ""))
+	if txt == "" or sim_mode or f.ko or phase != "fight" or float(resposta_em.get(f, -99.0)) + RESPOSTA_ESPERA > f.anim_t:
+		return
+	resposta_em[f] = f.anim_t
+	Sfx.voice(f.char_id, "resposta", 1.0, true)
+	_legenda(f, txt)
 
 
 func _legenda(f: Fighter, txt: String) -> void:
@@ -3311,6 +3391,7 @@ func _update_props(dt: float) -> void:
 
 func _update_status_fx(dt: float) -> void:
 	_junto_update(dt)
+	_grupo_update(dt)
 	_taunts(dt)
 	_update_props(dt)
 	for f in [p1, p2]:

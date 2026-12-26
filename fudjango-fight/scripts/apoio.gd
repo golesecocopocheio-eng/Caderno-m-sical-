@@ -8,6 +8,7 @@ extends RefCounted
 ##   - um apoio de cada vez na arena; se o parceiro for o adversário da luta, só a entrada do apoio é cancelada
 ##   - especial: ele corre para o lado do dono e bate junto; supremo: entra do outro lado do adversário e
 ##     acompanha as 7 pancadas
+##   - quem tem supremo com dançarinos (kit ult "grupo": Mama Cadela) só chama o parceiro no especial
 ##   - Sanka e Lucas têm cena própria no supremo (CENAS abaixo, chave "apoio" no KIT deles)
 
 ## a dupla oficial de cada lutador
@@ -19,21 +20,25 @@ const DUPLAS := {
 	"leo": "raposa", "raposa": "leo", "pantera": "puma", "puma": "pantera",
 	# Onça, Javali e Tatu Bala saíram do jogo (26/12/2026): quem fazia dupla com eles ganhou outro parceiro
 	"jaguar": "pantera", "touro": "jacare", "jacare": "touro",
+	"mamacadela": "sanka",   # e ela entra num dos golpes dele (POR_GOLPE)
 	"milly": "leo",   # pedido do Sanka (26/12/2026)
 }
+## golpe com parceiro próprio (pedido do Sanka, 26/12/2026): na Onda das Boas Vibrações (↓ + SP) quem entra com o
+## Sanka é a Mama Cadela; nos outros golpes e no Super Disco continua a Milly
+const POR_GOLPE := {"sanka": {"sweep": "mamacadela"}}
 const ESCALA_JUNTO := 0.62
 
 
 ## parceiro fixo do lutador ("" = não tem ou está fora do elenco)
-static func parceiro(id: String) -> String:
-	var q := String(DUPLAS.get(id, ""))
+static func parceiro(id: String, golpe := "") -> String:
+	var q := String(POR_GOLPE.get(id, {}).get(golpe, DUPLAS.get(id, "")))
 	return q if Elenco.ROSTER.has(q) and q != id else ""
 
 
 ## parceiro nesta luta: "" se ele for o próprio adversário (não repete personagem na arena)
-static func parceiro_na_luta(f: Fighter) -> String:
+static func parceiro_na_luta(f: Fighter, golpe := "") -> String:
 	if not is_instance_valid(f) or f.opponent == null: return ""
-	var q := parceiro(f.char_id)
+	var q := parceiro(f.char_id, golpe)
 	return "" if q == f.opponent.char_id else q
 
 

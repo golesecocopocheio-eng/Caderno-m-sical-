@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.28 (código 101), pacote Android `com.clandestino.fujangofight`, 24 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.29 (código 102), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.25-teste (código 99), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,17 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.29 (2026-12-26) — Mama Cadela (na main, a pedido do Sanka)
+- Lutadora nova, MAMA CADELA, no lugar do Javali (`scripts/lutadores/mamacadela.gd`): boxe brasileiro, agarrão com giro, chute afro,
+  sequência de socos; especial Hipnose Mama Cadela (põe óculos e fones, o adversário dança) e supremo Dança em Grupo.
+- Dupla: ela chama o Sanka, e na Onda das Boas Vibrações do Sanka (↓ + SP) quem entra é ela (`Apoio.POR_GOLPE`). Nos outros golpes dele
+  continua a Milly.
+- Quando leva golpe responde "O QUÊ? ME CHAMOU DE MAMA CADELA?" (KIT "resposta", no máximo uma vez a cada 10 s).
+- História: chefe do 7º capítulo da Saga 2 (Praça da Mama Cadela). Nenhum capítulo saiu, o progresso salvo continua.
+- Provisórios: voz (Kokoro, igual aos outros), óculos e fones desenhados por cima da arte (`tools/mamacadela_arte.py`) e os dançarinos,
+  que são silhuetas de luz dela mesma, até chegar a arte e a gravação.
+- Só ela muda: força, golpes, rostos e vozes dos outros lutadores iguais.
 
 ## Versão 5.10.28 (2026-12-26) — sem engasgo na pancada (na main, a pedido do Sanka)
 Vem da branch `fudjango-engasgo` (APK de teste 5.10.25-teste aprovado pelo Sanka), por cima da 5.10.27.

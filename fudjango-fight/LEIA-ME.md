@@ -11,6 +11,22 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Branch fudjango-golpes (2026-12-26, sobre a 5.10.31, versão de teste, ainda fora da main) — golpes que fazem o que prometem
+- Teste novo tools/testes/_efeitos: solta cada golpe que promete um efeito (puxa, deixa tonto, hipnotiza, joga
+  para o alto, derruba, rouba energia, agarra, vários acertos, aparece atrás, salto, onda) num adversário parado,
+  nos 28 lutadores, e confere o efeito. Na 5.10.24: 211 certos e 15 falhas em 6 lutadores; agora 226 e 0.
+- Puxar: Chicote de Espaguete e Enrolada Total (Barolo), Chama pra Roda e Paredão de Som (Evilásio) empurravam o
+  adversário para longe. Agora o golpe que puxa e derruba faz cair perto de quem bateu (PUXA_QUEDA); a investida
+  que puxa para de avançar depois de pegar; nos golpes de vários acertos o puxão vem depois do ajuste deles (PUXA_MULTI).
+- Deixar tonto: a Garrafada do Alexandre (Y) derrubava; golpe com "stun" no kit e sem kd/launch não derruba mais.
+- Vários acertos: Investida Felina e Bote do Gato Negro (Fudjango), Mordida de Rato e Chicote de Cauda (Gaston),
+  Disparo do Tatu, Ricochete e Enrola e Bate (Tatu Bala) só acertavam uma vez (o 1º acerto derrubava). Agora só o
+  último acerto derruba ou joga para o alto, sem tranco para cima nos do meio, e o dano de cada acerto é dividido
+  para o total ficar igual ao do golpe de um acerto (MULTI_TOTAL em clan_super_power.gd). A onda pelo chão também
+  divide. Transformado, golpe de um acerto que derruba, joga ou agarra continua com um acerto.
+- Equilíbrio (1512 lutas por versão, sertão, nível 2): faixa de vitórias 34-60% -> 41-71%, desvio igual (0,064),
+  acerto 68,5% -> 69,0%. Quem mais subiu: Alexandre 55% -> 71%. Variação de sorte entre rodadas da própria main:
+  cerca de 10 pontos por lutador.
 ## Versão 5.10.31 (2026-12-26) — 36 mundos realistas no lugar dos 27 países (na main, a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.30`.
 - A pedido do Sanka ("deixa gráfico realista", "Substituir todos", "Fazer os 34"): 36 mundos novos no lugar dos 27 países,

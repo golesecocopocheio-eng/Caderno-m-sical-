@@ -24,9 +24,14 @@ por isso o APK tem a permissão de rede além da de vibração.
   último acerto derruba ou joga para o alto, sem tranco para cima nos do meio, e o dano de cada acerto é dividido
   para o total ficar igual ao do golpe de um acerto (MULTI_TOTAL em clan_super_power.gd). A onda pelo chão também
   divide. Transformado, golpe de um acerto que derruba, joga ou agarra continua com um acerto.
-- Equilíbrio (1512 lutas por versão, sertão, nível 2): faixa de vitórias 34-60% -> 41-71%, desvio igual (0,064),
-  acerto 68,5% -> 69,0%. Quem mais subiu: Alexandre 55% -> 71%. Variação de sorte entre rodadas da própria main:
-  cerca de 10 pontos por lutador.
+- Golpe especial com vários acertos vindo da lista "spc" do kit (ex.: Arrastão do Clandestino do Sanka) também divide
+  o dano; teste _forca_sanka: Sanka com 97% da força do Gaston (na main 100%).
+- Mesma força para todos (pedido do Sanka, 26/12): só o número "power" mudou, em 19 lutadores (Alexandre, Barolo,
+  Carneiro, Evilásio, Fábio, Fudjango, Jacaré, Jurema, Léo, Macaco, Mathias, Milly, Nikoloco, Pantera, Puma, Raposa,
+  Roqueiro, Touro, Zé), em rodadas de lutas automáticas (sertão, nível 2). Sanka e Gaston ficam com 1,257, como a
+  5.10.30 pediu. Na 5.10.29, 1200 lutas por versão: vitórias de 36-64% (main) para 40-61%. Com 48 lutas por
+  lutador a sorte muda uns 7 pontos de uma rodada para outra, então isso é o máximo que as lutas automáticas medem.
+
 ## Versão 5.10.31 (2026-12-26) — 36 mundos realistas no lugar dos 27 países (na main, a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.30`.
 - A pedido do Sanka ("deixa gráfico realista", "Substituir todos", "Fazer os 34"): 36 mundos novos no lugar dos 27 países,

@@ -130,6 +130,7 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 		if sp.has("mech"): a["mech"] = String(sp.mech)
 		if sp.has("fx"): a["fx"] = String(sp.fx)
 		_extras(sp, a)
+		if sp.has("hits"): _divide_multi(a, int(sp.hits), hits0)
 	if kind == String(sig.kind):
 		a["mech"] = String(sig.get("mech", ""))
 		_extras(sig, a)
@@ -154,6 +155,7 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 		if st.has("mech"): a["mech"] = String(st.mech)
 		if st.has("fx"): a["fx"] = String(st.fx)
 		_extras(st, a)
+		if st.has("hits"): _divide_multi(a, int(st.hits), hits0)
 	if transformed:
 		a.dmg = float(a.dmg) * float(k.tr.get("dmg", 1.0))
 		if kind == "projectile":
@@ -170,8 +172,9 @@ const MULTI_TOTAL := 1.15
 
 
 static func _divide_multi(a: Dictionary, hits: int, hits_base: int) -> void:
-	if hits > 1 and (a.get("knockdown", false) or a.get("launch", false)) and hits_base <= 1:
+	if hits > 1 and (a.get("knockdown", false) or a.get("launch", false)) and hits_base <= 1 and not a.get("dividido", false):
 		a.dmg = float(a.dmg) * MULTI_TOTAL / hits
+		a["dividido"] = true
 
 
 ## Poderes com captura, mixagem ou projétil próprio (pizza, vinil, garrafas...)

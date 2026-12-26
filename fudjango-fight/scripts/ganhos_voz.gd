@@ -340,6 +340,7 @@ const DB := {
 	"roqueiro_vitoria_2": 0.7,
 	"roqueiro_vitoria_3": 0.4,
 	"roqueiro_vitoria_4": 0.7,
+	"sanka_boas": 0.2,
 	"sanka_canto": 0.4,
 	"sanka_entrada": 0.1,
 	"sanka_especial": 0.2,

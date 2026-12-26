@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.29 (código 102), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.30 (código 103), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.25-teste (código 99), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,8 +11,8 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Em teste (branch fudjango-sanka-forte, 26/12/2026) — Sanka Brunelli mais forte
-Pedido do Sanka; só o lutador dele mudou. Já junta com a 5.10.29 (Mama Cadela).
+## Versão 5.10.30 (2026-12-26) — Sanka Brunelli mais forte e com falas novas (na main, a pedido do Sanka)
+Só o lutador dele mudou. A versão anterior está guardada na branch `backup-fudjango-5.10.29`.
 - Mesma força do Gaston, conferida golpe a golpe, normal e transformado (`tools/testes/_forca_sanka.tscn`, `FORCA_RESULT`);
   mesma velocidade e alcance parecido.
 - Um poder diferente em cada direção do SP: Acorde das Boas Vibrações, Arrastão do Clandestino (→), Giro do Violão (←) e
@@ -22,6 +22,8 @@ Pedido do Sanka; só o lutador dele mudou. Já junta com a 5.10.29 (Mama Cadela)
 - As duas mãos nunca largam o violão (POSTURA "violao"): quem golpeia é a ponta do violão, levada pelo tronco.
 - Fala nova gravada pelo Sanka: "Espere! Vai pra onde? Vai pra onde?" no lugar de "Tá viajando, é?" (provocação e vitória; no golpe, só o
   "Espere!"). Ruído reduzido e volume igualado, sem mudar tom nem timbre.
+- No fatality Boas Vibrações ele diz "Boas vibrações, sinta o som" (gravação dele, `sanka_boas.ogg`) e só então canta.
+
 ## Versão 5.10.29 (2026-12-26) — Mama Cadela (na main, a pedido do Sanka)
 - Lutadora nova, MAMA CADELA, no lugar do Javali (`scripts/lutadores/mamacadela.gd`): boxe brasileiro, agarrão com giro, chute afro,
   sequência de socos; especial Hipnose Mama Cadela (põe óculos e fones, o adversário dança) e supremo Dança em Grupo.

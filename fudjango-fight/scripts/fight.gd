@@ -1031,12 +1031,20 @@ func _baile_comeca(winner: Fighter, loser: Fighter, F: Dictionary) -> void:
 	loser.model.mset["v"] = "dance"
 	cantou_fatal = true
 	Sfx.music("")
-	Sfx.voice(winner.char_id, String(F.canto), 1.0, true)
+	Sfx.voice(winner.char_id, String(F.get("fala", F.canto)), 1.0, true)   # fala primeiro, canta em seguida (_baile_canta)
 	_screen_flash(0.4)
 	_power_burst(Vector3(winner.pos.x, 1.0, 0.4), ClanSuperPowerSystem.color(winner.char_id), "ring", 2.2, winner.facing)
 	_announce("", "", UI.ORANGE)
 	touch.visible = false   # os botões não cobrem a cena
 	if touch2: touch2.visible = false
+
+
+## acabou a fala ("Boas vibrações, sinta o som"): começa o canto, uma vez só
+func _baile_canta() -> void:
+	if baile.has("canta") or not baile.F.has("fala"):
+		return
+	baile.canta = true
+	Sfx.voice(baile.w.char_id, String(baile.F.canto), 1.0, true)
 
 
 ## cada quadro: o cantor balança no compasso, o adversário e a plateia dançam, notas saem do violão
@@ -1046,6 +1054,8 @@ func _baile_tick(dt: float) -> void:
 	var b := baile
 	var w: Fighter = b.w; var l: Fighter = b.l; var sp: Sprite3D = b.sp
 	b.t += dt
+	var intro := float(b.F.get("intro", 0.0))
+	if float(b.t) >= intro: _baile_canta()
 	var bt := float(b.t) * float(b.F.bpm) / 60.0   # batidas
 	arena.dancar(float(b.F.bpm))
 	if b.has("fim"):
@@ -1063,7 +1073,7 @@ func _baile_tick(dt: float) -> void:
 		_power_burst(Vector3(w.pos.x + w.facing * 0.3, 1.1, 0.4), [Color(0.95, 0.25, 0.2), Color(1.0, 0.85, 0.2), Color(0.3, 0.85, 0.35)][int(bt) % 3], "note", 1.0, w.facing)
 	# qualquer toque depois de 1,5 s adianta o fim
 	var pular := float(b.t) > 1.5 and Input.is_anything_pressed()
-	if float(b.t) >= float(b.F.dur) or pular:
+	if float(b.t) >= intro + float(b.F.dur) or pular:
 		b.fim = true
 		_baile_fim()
 
@@ -1074,6 +1084,7 @@ func _baile_fim() -> void:
 	var m: FighterModel = l.model
 	var col := ClanSuperPowerSystem.color(w.char_id)
 	var mid := Vector3(l.pos.x, 1.0, 0.3)
+	_baile_canta()   # adiantaram a cena no meio da fala: o canto segue na comemoração
 	Sfx.play("ko", 0.8, 0.7); shake = 0.5; _screen_flash(0.6)
 	for i in 3:
 		_power_burst(mid + Vector3(randf_range(-0.4, 0.4), randf_range(-0.5, 0.6), 0), col, "note", 2.2, w.facing)

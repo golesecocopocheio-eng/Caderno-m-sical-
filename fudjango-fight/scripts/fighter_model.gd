@@ -413,6 +413,7 @@ func reset_visual() -> void:
 	for k in rp.keys():
 		rp[k] = 0.0; rv[k] = 0.0
 	trail_prev.clear()
+	hy_pe = 0.0; hy_pe_v = 0.0; pe_k = 0.0
 	for k in feet.keys():
 		feet[k] = {"planted": NAN, "from": 0.0, "to": 0.0, "t": 0.0, "stepping": false}
 
@@ -941,7 +942,39 @@ func _alvo_pe(f, k: String, lead: float) -> float:
 const STANCE := 0.85   # postura reta: pés quase na abertura do desenho (fechar demais entorta os joelhos)
 func _rest_x(k: String) -> float:
 	var c: float = (rpiv.fhip.x + rpiv.bhip.x) * 0.5
+	if natural and pe_reto:
+		return c + (float(rpiv[k + "ankle"].x) - c) * maxf(float(mset.get("base", STANCE)), PERNA_BASE)
 	return c + (float(rpiv[k + "ankle"].x) - c) * float(mset.get("base", STANCE))
+
+## Pernas retas de pé (5.10.24): parado e andando, o quadril fica na altura em que as pernas alcançam o chão
+## quase retas, porque o pôster é de frente e o joelho só dobra de lado (abaixar o corpo entortava as pernas).
+const PERNA_BASE := 1.0      # pés na abertura do desenho
+const PERNA_PASSO_H := 0.55  # o pé do passo sobe 55% do que subia
+const PERNA_DEITA := 1.02    # caído: perna quase esticada
+const PERNA_HYMIN := 0.06    # o quadril desce no máximo 6% da altura para o pé alcançar
+const PERNA_MOLA := 13.0     # mola do quadril (sem tranco a cada passo)
+const PERNA_RETA := 0.995    # perna até 99,5% do comprimento (joelho até ~11 graus)
+var hy_pe := 0.0
+var hy_pe_v := 0.0
+var pe_reto := false
+var pe_k := 0.0
+## Altura mais alta do quadril (deslocamento hy, <= 0) em que os dois pés alcançam o alvo com a
+## perna quase reta: no máximo PERNA_RETA do comprimento (0,995 = joelho dobra até ~11 graus), e
+## nunca mais reta que no desenho.
+func _hy_pernas(f) -> float:
+	var fs := float(art_face)
+	var r0 := Transform2D(0.0, Vector2(rp.hx * fs, 0.0)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip) * fs)
+	var hy := 0.0
+	for k in ["f", "b"]:
+		var P: Vector2 = rpiv[k + "hip"]; var K: Vector2 = rpiv[k + "knee"]; var A: Vector2 = rpiv[k + "ankle"]
+		var lref := minf((P.distance_to(K) + K.distance_to(A)) * PERNA_RETA, P.distance_to(A))
+		var T := _foot_target(f, k)
+		var Pw := r0 * P
+		var dx := T.x - Pw.x
+		var vy := sqrt(maxf(lref * lref - dx * dx, 0.0))
+		hy = minf(hy, T.y + vy - Pw.y)
+	# pé longe demais (empurrão, passo grande): o quadril desce no máximo PERNA_HYMIN da altura
+	return maxf(hy, -PERNA_HYMIN * sprite_h / 1.9)
 
 
 func _foot_target(f, k: String) -> Vector2:
@@ -955,7 +988,7 @@ func _foot_target(f, k: String) -> Vector2:
 		var u: float = clampf(ft.t, 0, 1)
 		var e := u * u * (3.0 - 2.0 * u)
 		wx = lerpf(ft.from, ft.to, e)
-		lift = sin(u * PI) * float(pers.step_h)
+		lift = sin(u * PI) * float(pers.step_h) * (PERNA_PASSO_H if (natural and pe_reto) else 1.0)
 	return Vector2(_foot_world_to_img(f, wx), ank.y + lift)
 
 
@@ -966,7 +999,13 @@ var last_bones := []    # ossos da última pose (para o contorno)
 
 func _apply_rig(f = null) -> void:
 	var fs := float(art_face)
-	var root := Transform2D(0.0, Vector2(rp.hx * fs, rp.hy)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip) * fs)
+	var hy_ef: float = rp.hy
+	if f != null:
+		var alvo_k := 1.0 if (natural and f.state in ["idle", "intro", "walk"] and f.on_ground() and not mset.has("flutua")) else 0.0
+		pe_k = move_toward(pe_k, alvo_k, 0.12)
+		if pe_k > 0.0:
+			hy_ef = lerpf(rp.hy, minf(rp.hy, hy_pe if PERNA_MOLA > 0.0 else _hy_pernas(f)), pe_k)
+	var root := Transform2D(0.0, Vector2(rp.hx * fs, hy_ef)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip) * fs)
 	# contrapposto: o tronco gira ao contrário da pelve (rp.chest)
 	var torso := root * _rot_about(rpiv.hip, -deg_to_rad(rp.lean + rp.chest) * fs)
 	var head := torso * _rot_about(rpiv.neck, -deg_to_rad(rp.nod) * fs)
@@ -1063,7 +1102,7 @@ func _apply_rig(f = null) -> void:
 			var td2 := _tronco_dir()
 			var lado := Vector2(td2.y, -td2.x) * (0.05 if k == "f" else -0.05) * fs * (sprite_h / 1.9)
 			var px: Vector2 = Vector2(float(rpiv.hip.x), P.y) + lado
-			tl = tl.lerp(px - td2 * full * 0.97, clampf(rp.flat, 0, 1))
+			tl = tl.lerp(px - td2 * full * (PERNA_DEITA if natural else 0.97), clampf(rp.flat, 0, 1))
 		var lc := _chain(root, P, K, A, tl, _bend(P, K, A, fs))  # joelho dobra como no desenho (reto: para a frente)
 		# o pé fica reto em relação ao chão quando apoiado (desfaz a rotação do quadril)
 		var shin: Transform2D = lc[1]
@@ -1735,6 +1774,8 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 		g.lean = clampf(g.lean * (0.5 if run else 0.3), -6.0 if run else -3.0, 6.0 if run else 3.0)
 		g.hip *= 0.45; g.chest *= 0.5; g.nod *= 0.6
 		g.hy = maxf(g.hy, -0.045 * hs)   # não fica agachado à toa
+		if natural and not (mixa_t > 0.0 and st == "idle"):
+			g.hy = 0.0   # a altura do quadril vem das pernas (_hy_pernas); a Milly mixando continua pulsando
 		g.hx *= 0.6
 	if not dj.is_empty() and st == "idle":
 		_dj_pose(g, hs)
@@ -2234,7 +2275,14 @@ func sprite_update(f, dt: float) -> void:
 		land_t = maxf(land_t - dt, 0.0)
 		mixa_t = maxf(mixa_t - dt, 0.0); mixa_f += dt
 		_update_secondary(f, st, t, dt)
+		pe_reto = st in ["idle", "intro", "walk"]
 		_update_feet(f, st, dt)
+		if natural and PERNA_MOLA > 0.0:
+			# altura do quadril pelas pernas, com mola (sem tranco a cada passo)
+			var alvo_hy := _hy_pernas(f)
+			var hh := minf(dt, 0.05); var wm := PERNA_MOLA
+			hy_pe_v += (wm * wm * (alvo_hy - hy_pe) - 2.0 * wm * hy_pe_v) * hh
+			hy_pe += hy_pe_v * hh
 		_apply_rig(f)
 	var fac: float = float(f.facing)
 	# quique: bate no chão, sobe um pouco, bate de novo menor e assenta

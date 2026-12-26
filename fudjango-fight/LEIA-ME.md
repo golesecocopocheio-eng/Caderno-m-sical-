@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão em teste: 5.10.27 (código 100), branch `fudjango-reconstrucao`; a oficial na main continua a 5.10.25, pacote Android `com.clandestino.fujangofight`, 24 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.27 (código 100), pacote Android `com.clandestino.fujangofight`, 24 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.1-teste (código 76), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,8 +11,8 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Versão 5.10.27 (2026-12-26, em teste) — reconstrução dos corpos, postura reta e fim do sacolejo
-Autorizada pelo Sanka. Junta as branches `fudjango-tres-personagens`, `fudjango-sem-rato-neon` e `fudjango-lucas-braco`.
+## Versão 5.10.27 (2026-12-26) — reconstrução dos corpos, postura reta e fim do sacolejo
+Autorizada pelo Sanka (backup: branch `backup-fudjango-5.10.25`). Junta as branches `fudjango-tres-personagens`, `fudjango-sem-rato-neon` e `fudjango-lucas-braco`.
 - Parado, o boneco fica quieto; andando, só pernas e um balanço leve dos braços (`QUIETO` em fighter_model.gd). O
   computador pula e recua menos (ai_brain.gd).
 - Postura: parte da inclinação do desenho é desfeita no tronco (`RETO_PARTE`, no máximo 9 graus); a cabeça não muda.

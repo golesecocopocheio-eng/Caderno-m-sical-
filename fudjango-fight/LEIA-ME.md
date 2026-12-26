@@ -11,6 +11,16 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste na branch fudjango-sem-rato-neon (26/12/2026) — NÃO está na main
+
+- Rato Neon excluído do jogo a pedido do Sanka: ficha, arte, esqueleto, vozes, fatality e listas. Para recuperar: branch
+  `backup-fudjango-5.10.25`. Ficam 27 lutadores (26 de escolha livre e o Fudjango chefão).
+- História: a Raposa Astuta (já existente) rouba o sino, é a chefe da Torre da Raposa (saga 1) e a semifinal (saga 3); a
+  abertura mostra ela. A fala dela na Toca (saga 2) lembra a luta da torre. Quem estava com o Rato Neon escolhido volta para o Léo.
+- Corpos (fichas `CORPOS_51026` em `tools/make_rigs.py`; rostos, vozes, golpes e desenhos iguais): Jacaré e Carneiro com a mão
+  do braço de trás (`tools/partes_corpos/mao.png`), peito do Jacaré, capa e tênis do Evilásio, braço da Milly. A caixa de som do
+  Evilásio fica parada onde o round começa (`chao_x` em `scripts/fighter_model.gd`) e foi completada (`tools/evilasio_caixa.py`).
+
 ## Versão 5.10.25 (2026-12-26) — levantar sem ajoelhar de lado, rabos em cima do chão e testes em dia
 - Levantar (scripts/fighter_model.gd, LEVANTA_RETO): o corpo sobe com as pernas quase retas, pés na abertura do
   desenho e a perna girando no quadril (sem encurtar). Mesmo tempo (0,55 s) e mesma invencibilidade. Joelho a mais

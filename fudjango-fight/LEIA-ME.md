@@ -11,7 +11,7 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Em teste na branch fudjango-teste-5.10.26 (26/12/2026) — NÃO está na main
+## Versão 5.10.26 (2026-12-26) — duplas fixas de apoio, fatality do Sanka Brunelli e Rato Neon fora do jogo
 
 - Rato Neon excluído do jogo a pedido do Sanka: ficha, arte, esqueleto, vozes, fatality e listas. Para recuperar: branch
   `backup-fudjango-5.10.25`. Ficam 27 lutadores (26 de escolha livre e o Fudjango chefão).

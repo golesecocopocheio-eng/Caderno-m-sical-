@@ -11,7 +11,7 @@ class_name ClanSuperPowerSystem
 ##   win   : animação de vitória (pose + efeito)
 ##
 ## Modificadores dos golpes normais (todos opcionais):
-##   dmg (×), spd (× tempo de preparação), reach (+m), hits (nº de acertos), launch (joga para o alto),
+##   spd (× tempo de preparação), reach (+m), hits (nº de acertos), launch (joga para o alto),
 ##   kd (derruba), low (baixo), over (aéreo/por cima), armor (não é interrompido), lunge (+avanço m),
 ##   stun (tonto s), drain (rouba energia), pull (puxa), hypno, push (× empurrão), fx (efeito do impacto)
 ##
@@ -83,14 +83,11 @@ static func mod_normal(id: String, nm: String, a: Dictionary, transformed: bool)
 	if i < 0:
 		if k.has("extra") and k.extra.has(nm):
 			a["move_name"] = String(k.extra[nm])
-		if transformed:
-			a.dmg = float(a.dmg) * float(k.tr.get("dmg", 1.0))
 		return a
 	var lista: Array = k.tr_n if transformed and k.has("tr_n") else k.n
 	var m: Dictionary = lista[i][1]
 	a["move_name"] = String(lista[i][0])
-	a.dmg = float(a.dmg) * float(m.get("dmg", 1.0))
-	a.startup = float(a.startup) * float(m.get("spd", 1.0))
+	# o "spd" do kit não vale mais nos golpes normais: o preparo é igual para todos (27/12/2026)
 	a.reach = float(a.get("reach", 1.3)) + float(m.get("reach", 0.0))
 	if m.has("push"): a.push = float(a.get("push", 1.5)) * float(m.push)
 	for f in ["launch", "low", "armor", "pull", "hypno", "throw"]:
@@ -112,7 +109,6 @@ static func mod_normal(id: String, nm: String, a: Dictionary, transformed: bool)
 		a.active = maxf(float(a.active), 0.07 * hits)
 	a["fx"] = String(m.get("fx", "spark"))
 	if transformed:
-		a.dmg = float(a.dmg) * float(k.tr.get("dmg", 1.0))
 		a.startup = float(a.startup) * 0.92
 	return a
 
@@ -140,7 +136,6 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 			a.active = maxf(float(a.active), 0.09 * int(sig.hits))
 		if sig.get("pull", false): a["pull"] = true
 		if transformed:
-			a.dmg = float(a.dmg) * 1.35
 			# turbinada: um acerto a mais. Golpe de um acerto só que derruba, joga ou agarra continua com um
 			# acerto (antes o acerto extra nunca entrava, porque o 1º já derrubava; agora ele tiraria a queda)
 			var derruba: bool = a.get("knockdown", false) or a.get("launch", false) or a.get("throw", false) \
@@ -157,7 +152,6 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 		_extras(st, a)
 		if st.has("hits"): _divide_multi(a, int(st.hits), hits0)
 	if transformed:
-		a.dmg = float(a.dmg) * float(k.tr.get("dmg", 1.0))
 		if kind == "projectile":
 			a["psize"] = float(a.get("psize", 1.0)) * 1.4
 			a["pspeed"] = float(a.get("pspeed", 8.0)) * 1.2
@@ -179,15 +173,13 @@ static func _divide_multi(a: Dictionary, hits: int, hits_base: int) -> void:
 
 
 ## Poderes com captura, mixagem ou projétil próprio (pizza, vinil, garrafas...)
-const EXTRAS := ["pshape", "pmotion", "pcolor", "psize", "pspeed", "cap", "cap_t", "cap_dmg", "mix", "hypno", "knockdown", "launch", "low", "reach", "speed", "hits", "startup", "active", "recovery", "toca", "frase", "kb", "ruge"]
+const EXTRAS := ["pshape", "pmotion", "pcolor", "psize", "pspeed", "cap", "cap_t", "mix", "hypno", "knockdown", "launch", "low", "reach", "speed", "hits", "startup", "active", "recovery", "toca", "frase", "kb", "ruge"]
 
 
 static func _extras(src: Dictionary, a: Dictionary) -> void:
 	for key in EXTRAS:
 		if src.has(key):
 			a[key] = src[key]
-	if src.has("dmg_mul"):
-		a.dmg = float(a.dmg) * float(src.dmg_mul)
 	if a.has("cap") and not src.has("knockdown"):
 		a.erase("knockdown")
 
@@ -308,6 +300,8 @@ static func move_list(id: String) -> Array:
 			if kind != "projectile" and kind != String(k.sig.kind) and k.spc[kind].has("name"):
 				out.append([_sig_cmd(String(kind)), _item(String(k.spc[kind].name), _desc(k.spc[kind]))])
 	out.append(["DEF + SP", "%s (%s)" % [String(k.def.name), DEF_INFO.get(String(k.def.type), "")]])
+	out.append(["↓ + B e pulo", "Gancho que lança: suba atrás e acerte até 3 golpes no ar"])
+	out.append(["3 golpes pesados", "Quebram a guarda de quem só defende"])
 	out.append(["TRF", "%s: %s" % [String(k.tr.name), String(k.tr.sp)]])
 	out.append(["ULT (barra cheia)", String(k.ult.name)])
 	out.append([combo_text(id), "Combo %s" % String(k.combo.name)])

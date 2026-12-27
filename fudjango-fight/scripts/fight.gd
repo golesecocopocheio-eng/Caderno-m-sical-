@@ -1280,6 +1280,13 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 		"punicao":
 			_popup("PUNIÇÃO!", Color(1.0, 0.45, 0.3))
 			return
+		"quebra":
+			_popup("GUARDA QUEBRADA!", Color(0.45, 0.8, 1.0))
+			Sfx.play("block", 0.6, 1.0)
+			f.model.set_flash(0.35, Color(0.5, 0.85, 1.0))
+			_power_burst(mid, Color(0.5, 0.85, 1.0), "star", 1.5, f.facing)
+			shake = maxf(shake, 0.22); hitstop = maxf(hitstop, 0.12)
+			return
 		"vida":
 			# o Gato Negro perde uma vida e volta
 			_popup("%s VIDA%s!" % [text, "S" if int(text) > 1 else ""], Color(0.55, 1.0, 0.5))
@@ -1738,9 +1745,8 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 		"mare": y = 1.0; spd = 6.4
 		"rugido": y = 1.15; spd = 5.5
 	var a2 := atk.duplicate()
-	if n > 1: a2.dmg = float(atk.dmg) * 0.45
 	if pw.get("hypno", false):
-		a2["hypno"] = true; a2.dmg = float(atk.dmg) * 0.6   # menos dano, mas hipnotiza
+		a2["hypno"] = true
 	next_proj_id += 1
 	var pr := {"id": next_proj_id, "node": node, "x": f.pos.x + f.facing * 0.9, "y": y, "vy": vy, "dir": float(f.facing), "owner": f, "atk": a2,
 		"life": 2.6 * 8.0 / maxf(spd, 4.0), "speed": spd, "r": 0.24 * psize, "motion": motion, "t": 0.0,
@@ -2552,6 +2558,12 @@ class HudDraw extends Control:
 		var c1 := Color(0.25, 0.9, 0.35) if hp > 0.5 else (Color(1.0, 0.8, 0.15) if hp > 0.25 else Color(1.0, 0.25, 0.1))
 		_fill(bx, by, bw, h, sk, hp, right, c1)
 		_fill(bx, by, bw, h * 0.4, sk * 0.4, hp, right, Color(1, 1, 1, 0.22))
+		# guarda: risco azul embaixo da vida, só aparece quando está gasta; pisca em vermelho perto de quebrar
+		if f.guarda < Fighter.GUARDA_MAX - 0.5:
+			var gf: float = f.guarda / Fighter.GUARDA_MAX
+			var gc := Color(0.45, 0.8, 1.0) if gf > 0.36 else Color(1.0, 0.35, 0.25).lerp(Color.WHITE, 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.02))
+			draw_colored_polygon(_slant(bx, by + h, bw, 7.0, 4, right), Color(0.06, 0.03, 0.01, 0.92))
+			_fill(bx, by + h + 1, bw, 5.0, 3, gf, right, gc)
 		# nome e título
 		var nm: String = f.data.name
 		var fs := 24

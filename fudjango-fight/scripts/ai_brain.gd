@@ -13,6 +13,7 @@ var lv := {}
 var think_t := 0.0
 var plan := ""
 var plan_t := 0.0
+var segue_ar := false; var segue_vai := false   # combo aéreo
 var combo_left := 0
 var press_t := 0.0
 var mode := "fight"   # fight | idle | block | attack (modo treino)
@@ -71,6 +72,17 @@ func update(dt: float, projectiles: Array) -> void:
 	plan_t -= dt
 	press_t -= dt
 
+	# combo aéreo: lançou, sobe atrás e bate
+	if me.state == "attack" and me.cur_atk.get("lancou", false):
+		if o.ar_left > 0 and not segue_ar:
+			segue_ar = true; segue_vai = rng.randf() < lv.combo + 0.15
+		if segue_vai: i.jump = true
+		return
+	segue_ar = false
+	if o.ar_left > 0 and not o.on_ground() and d < 1.9 and press_t <= 0.0:
+		if me.state == "jump" and o.pos.y - me.pos.y < 1.2:
+			i.punch = o.ar_left > 1; i.kick = not i.punch; press_t = 0.09
+			return
 	# continuar combo
 	if combo_left > 0 and me.state == "attack" and me.hits_done > 0 and press_t <= 0:
 		# combo exclusivo do lutador: aperta o próximo botão da sequência dele
@@ -193,6 +205,10 @@ func _attack(i: Fighter.FInput, toward: int, d: float) -> void:
 	no_combo_ex = false
 	var r2 := rng.randf()
 	var forte := float(lv.get("forte", 0.0))   # pesado: prefere os golpes fortes
+	if d < 1.25 and rng.randf() < lv.combo * 0.22:
+		i.down = true; i.punch_h = true       # lança para o combo aéreo
+		combo_left = 0; press_t = 0.1
+		return
 	if r2 < 0.15:
 		i.down = true; i.kick = true          # chute baixo
 	elif r2 < 0.3 + forte * 0.5:

@@ -19,7 +19,7 @@ func _ready() -> void:
 		print("SUPER %-10s dano %s energia roubada %s" % [id, r.map(func(x): return snappedf(x[0], 0.1)), r.map(func(x): return snappedf(x[1], 0.1))])
 		for n in 4:
 			var x: Array = r[n]
-			_check(absf(float(x[0]) - (Fighter.SUPER_DANO_FORMA if n % 2 == 1 else Fighter.SUPER_DANO)) < 1.0, "%s: supremo tira %.0f" % [id, x[0]])
+			_check(absf(float(x[0]) - Fighter.DANO_SUPER * (Fighter.TURBO_DANO if n % 2 == 1 else 1.0)) < 1.0, "%s: supremo tira %.0f" % [id, x[0]])
 			_check(float(x[1]) < 1.0, "%s: supremo rouba %.0f de energia" % [id, x[1]])
 		var nome := String(ClanSuperPowerSystem.special_name(id, "super"))
 		_check(nome != "" and not nomes.has(nome), "%s: nome de supremo repetido (%s)" % [id, nome]); nomes[nome] = id

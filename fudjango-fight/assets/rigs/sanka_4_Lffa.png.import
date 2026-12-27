@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6ox21kidaad1"
+uid="uid://cjljkary4vjdt"
 path.s3tc="res://.godot/imported/sanka_4_Lffa.png-7340fa6ee61c4294b5f41258f71e3def.s3tc.ctex"
 path.etc2="res://.godot/imported/sanka_4_Lffa.png-7340fa6ee61c4294b5f41258f71e3def.etc2.ctex"
 metadata={
@@ -25,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

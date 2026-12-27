@@ -226,26 +226,6 @@ OVERRIDE = {
                            (50, 42), (40, 42), (30, 41)]},
                # a mão da frente cruza o peito: o antebraço e o braço levam só a pele (a camiseta fica no corpo)
                "arm_skin": ["ffa", "bua"], "ombro_cap": 0.055},
-    # SANKA BRUNELLI (dez/2026): as artes pintadas que o Sanka mandou, todas tocando o violão. O violão inteiro
-    # vai com o tronco, como a guitarra do Curumim; as mãos continuam com os braços. A 1 (dreads) é o boneco
-    # normal; a 2 e a 3 têm o mesmo corpo e o mesmo enquadramento e só trocam a figura nos golpes especiais
-    # e no super; a 4 é o Modo Boas Vibrações (kit.tr.arte).
-    # arte 1: dreads e óculos
-    "sanka": {"neck": 0.213, "shoulder": 0.28, "hip": 0.539,
-              "joints": {'fsh': (0.544, 0.284), 'fel': (0.616, 0.416), 'fhand': (0.743, 0.363), 'bsh': (0.108, 0.294), 'bel': (0.037, 0.377), 'bhand': (0.251, 0.456), 'fhip': (0.489, 0.543), 'fknee': (0.521, 0.715), 'fankle': (0.537, 0.881), 'bhip': (0.33, 0.543), 'bknee': (0.283, 0.719), 'bankle': (0.235, 0.886)},
-              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(3.3, 44.1), (6.8, 39.7), (14.0, 36.8), (25.1, 35.0), (36.2, 34.2), (45.7, 34.8), (51.7, 36.8), (61.6, 33.8), (83.8, 28.4), (96.5, 26.2), (100.0, 29.1), (94.1, 32.1), (82.2, 32.6), (61.6, 37.9), (52.4, 41.8), (51.6, 48.0), (47.3, 51.6), (39.4, 53.6), (30.2, 55.5), (23.8, 59.2), (15.6, 60.0), (7.9, 57.7), (3.8, 51.9)]}}},
-    # arte 2: turbante e óculos
-    "sanka_2": {"neck": 0.213, "shoulder": 0.28, "hip": 0.539,
-              "joints": {'fsh': (0.544, 0.284), 'fel': (0.616, 0.416), 'fhand': (0.743, 0.363), 'bsh': (0.108, 0.294), 'bel': (0.037, 0.377), 'bhand': (0.251, 0.456), 'fhip': (0.489, 0.543), 'fknee': (0.521, 0.715), 'fankle': (0.537, 0.881), 'bhip': (0.33, 0.543), 'bknee': (0.283, 0.719), 'bankle': (0.235, 0.886)},
-              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(3.3, 44.1), (6.8, 39.7), (14.0, 36.8), (25.1, 35.0), (36.2, 34.2), (45.7, 34.8), (51.7, 36.8), (61.6, 33.8), (83.8, 28.4), (96.5, 26.2), (100.0, 29.1), (94.1, 32.1), (82.2, 32.6), (61.6, 37.9), (52.4, 41.8), (51.6, 48.0), (47.3, 51.6), (39.4, 53.6), (30.2, 55.5), (23.8, 59.2), (15.6, 60.0), (7.9, 57.7), (3.8, 51.9)]}}},
-    # arte 3: turbante sem óculos
-    "sanka_3": {"neck": 0.213, "shoulder": 0.28, "hip": 0.539,
-              "joints": {'fsh': (0.544, 0.284), 'fel': (0.616, 0.416), 'fhand': (0.743, 0.363), 'bsh': (0.108, 0.294), 'bel': (0.037, 0.377), 'bhand': (0.251, 0.456), 'fhip': (0.489, 0.543), 'fknee': (0.521, 0.715), 'fankle': (0.537, 0.881), 'bhip': (0.33, 0.543), 'bknee': (0.283, 0.719), 'bankle': (0.235, 0.886)},
-              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(3.3, 44.1), (6.8, 39.7), (14.0, 36.8), (25.1, 35.0), (36.2, 34.2), (45.7, 34.8), (51.7, 36.8), (61.6, 33.8), (83.8, 28.4), (96.5, 26.2), (100.0, 29.1), (94.1, 32.1), (82.2, 32.6), (61.6, 37.9), (52.4, 41.8), (51.6, 48.0), (47.3, 51.6), (39.4, 53.6), (30.2, 55.5), (23.8, 59.2), (15.6, 60.0), (7.9, 57.7), (3.8, 51.9)]}}},
-    # arte 4: turbante maior, barra da calça dobrada
-    "sanka_4": {"neck": 0.261, "shoulder": 0.31, "hip": 0.557,
-              "joints": {'fsh': (0.595, 0.324), 'fel': (0.652, 0.47), 'fhand': (0.726, 0.387), 'bsh': (0.128, 0.334), 'bel': (0.062, 0.421), 'bhand': (0.226, 0.474), 'fhip': (0.456, 0.566), 'fknee': (0.489, 0.731), 'fankle': (0.57, 0.895), 'bhip': (0.325, 0.566), 'bknee': (0.325, 0.731), 'bankle': (0.325, 0.895)},
-              "attach_poly": {"torso": {"menos_so_pele": True, "poly": [(0.5, 47.9), (3.8, 43.6), (11.1, 41.1), (22.6, 39.2), (34.1, 37.8), (42.3, 37.3), (47.2, 39.2), (60.3, 36.8), (83.3, 31.9), (96.4, 29.3), (100.0, 32.4), (93.9, 35.8), (81.6, 36.3), (60.3, 41.1), (50.5, 45.0), (49.7, 50.8), (45.6, 54.7), (37.4, 57.1), (27.5, 58.6), (21.0, 62.0), (12.0, 62.0), (4.6, 59.5), (0.7, 54.7)]}}},
     # garrafa de Fernet Cola na mão da frente (vai junto com o antebraço)
     "nikoloco": {"neck": 0.14, "shoulder": 0.19, "hip": 0.48,
                  "joints": {"fsh": (0.80, 0.19), "fel": (0.97, 0.30), "fhand": (0.86, 0.37),
@@ -449,34 +429,6 @@ ETAPA4 = {
                         "bth": [(59.3, 64.5), (66, 67.5), (66, 72.5), (63, 75), (60.3, 75)]},
         "fundo": [{"poly": [(38, 23), (44, 24), (45, 35), (40, 37), (37, 31)], "cor": (40, 33, 36), "cor2": (24, 20, 24)},
                   {"poly": [(36, 41), (42, 41), (43, 55), (36, 54)], "cor": (44, 40, 52), "cor2": (24, 22, 30)}]},
-    "sanka": {"joints": {"fsh": (0.545, 0.275), "fel": (0.585, 0.395), "fhand": (0.74, 0.37)}, "corpo_fixo": True, "arm_skin": ["ffa"], "braco_baixo": {"r": 0.036, "de": (34, 26, 44, 34)}, "attach_poly": {"torso": [(3.3, 44.1), (0, 41), (0, 33), (12, 28), (45, 33), (51.7, 36.8), (54, 41.8), (53.5, 48), (52.6, 49.3), (47.3, 51.6), (39.4, 53.6), (30.2, 55.5), (23.8, 59.2), (15.6, 60.3), (7.9, 58), (3, 52)]},
-        "arm_polys": {
-            "bua": [(0, 0), (0.5, 0), (0, 0.5)], "bfa": [(0, 0), (0.5, 0), (0, 0.5)],
-            "fua": [(50.8, 23.5), (54, 24.8), (56, 28), (57.4, 30.2), (59.6, 33.2), (60.4, 34.9), (57, 36), (54.3, 36.8), (53.7, 35), (52.6, 31), (51.2, 27)],
-            "ffa": [(68.2, 35.4), (70, 34.2), (71.5, 33.9), (73.3, 32.7), (76, 33.8), (78.3, 36), (78.3, 38.7), (76, 41.2), (72, 42.7), (66, 44.1), (57.3, 44.4), (54.8, 42), (57.5, 40.7), (63, 39.3), (68.2, 39.9), (69.3, 38), (68.3, 37)]},
-        "fundo": [{"poly": [(47, 22), (54, 24), (57.5, 29), (60.6, 35.4), (54, 38), (49, 36)], "de": (34, 26, 44, 34)},
-                  {"poly": [(66, 34.6), (79, 31.2), (79, 35.2), (66, 38.9)], "passo": (12, -3.3), "vezes": 1}]},
-    "sanka_2": {"joints": {"fsh": (0.545, 0.275), "fel": (0.585, 0.395), "fhand": (0.74, 0.37)}, "corpo_fixo": True, "arm_skin": ["ffa"], "braco_baixo": {"r": 0.036, "de": (34, 26, 44, 34)}, "attach_poly": {"torso": [(3.3, 44.1), (0, 41), (0, 33), (12, 28), (45, 33), (51.7, 36.8), (54, 41.8), (53.5, 48), (52.6, 49.3), (47.3, 51.6), (39.4, 53.6), (30.2, 55.5), (23.8, 59.2), (15.6, 60.3), (7.9, 58), (3, 52)]},
-        "arm_polys": {
-            "bua": [(0, 0), (0.5, 0), (0, 0.5)], "bfa": [(0, 0), (0.5, 0), (0, 0.5)],
-            "fua": [(50.8, 23.5), (54, 24.8), (56, 28), (57.4, 30.2), (59.6, 33.2), (60.4, 34.9), (57, 36), (54.3, 36.8), (53.7, 35), (52.6, 31), (51.2, 27)],
-            "ffa": [(68.2, 35.4), (70, 34.2), (71.5, 33.9), (73.3, 32.7), (76, 33.8), (78.3, 36), (78.3, 38.7), (76, 41.2), (72, 42.7), (66, 44.1), (57.3, 44.4), (54.8, 42), (57.5, 40.7), (63, 39.3), (68.2, 39.9), (69.3, 38), (68.3, 37)]},
-        "fundo": [{"poly": [(47, 22), (54, 24), (57.5, 29), (60.6, 35.4), (54, 38), (49, 36)], "de": (34, 26, 44, 34)},
-                  {"poly": [(66, 34.6), (79, 31.2), (79, 35.2), (66, 38.9)], "passo": (12, -3.3), "vezes": 1}]},
-    "sanka_3": {"joints": {"fsh": (0.545, 0.275), "fel": (0.585, 0.395), "fhand": (0.74, 0.37)}, "corpo_fixo": True, "arm_skin": ["ffa"], "braco_baixo": {"r": 0.036, "de": (34, 26, 44, 34)}, "attach_poly": {"torso": [(3.3, 44.1), (0, 41), (0, 33), (12, 28), (45, 33), (51.7, 36.8), (54, 41.8), (53.5, 48), (52.6, 49.3), (47.3, 51.6), (39.4, 53.6), (30.2, 55.5), (23.8, 59.2), (15.6, 60.3), (7.9, 58), (3, 52)]},
-        "arm_polys": {
-            "bua": [(0, 0), (0.5, 0), (0, 0.5)], "bfa": [(0, 0), (0.5, 0), (0, 0.5)],
-            "fua": [(50.8, 23.5), (54, 24.8), (56, 28), (57.4, 30.2), (59.6, 33.2), (60.4, 34.9), (57, 36), (54.3, 36.8), (53.7, 35), (52.6, 31), (51.2, 27)],
-            "ffa": [(68.2, 35.4), (70, 34.2), (71.5, 33.9), (73.3, 32.7), (76, 33.8), (78.3, 36), (78.3, 38.7), (76, 41.2), (72, 42.7), (66, 44.1), (57.3, 44.4), (54.8, 42), (57.5, 40.7), (63, 39.3), (68.2, 39.9), (69.3, 38), (68.3, 37)]},
-        "fundo": [{"poly": [(47, 22), (54, 24), (57.5, 29), (60.6, 35.4), (54, 38), (49, 36)], "de": (34, 26, 44, 34)},
-                  {"poly": [(66, 34.6), (79, 31.2), (79, 35.2), (66, 38.9)], "passo": (12, -3.3), "vezes": 1}]},
-    "sanka_4": {"joints": {"fsh": (0.59, 0.305), "fel": (0.605, 0.43), "fhand": (0.73, 0.39)}, "corpo_fixo": True, "arm_skin": ["ffa"], "braco_baixo": {"r": 0.036, "de": (34, 30, 46, 36)}, "attach_poly": {"torso": [(0.3, 47.9), (2, 42), (4, 36), (15, 31), (42, 35), (48, 39.2), (52, 44), (52, 50.8), (45.6, 54.7), (37.4, 57.1), (27.5, 58.8), (21, 62.3), (12, 62.3), (4.6, 59.7), (0, 54.7)]},
-        "arm_polys": {
-            "bua": [(0, 0), (0.5, 0), (0, 0.5)], "bfa": [(0, 0), (0.5, 0), (0, 0.5)],
-            "fua": [(55.3, 27), (61, 28.8), (63.7, 32), (65.2, 35.5), (65.8, 36.3), (60, 38.6), (55, 40.4), (54.4, 38), (54.4, 32)],
-            "ffa": [(56.5, 43.7), (60, 42.6), (66, 40.2), (68.2, 41.5), (68.1, 39), (67, 37.7), (69, 37), (70.5, 36.3), (73, 34.9), (77.2, 37.4), (77.5, 40.6), (74, 44.6), (70, 48.2), (63.5, 49.8), (59.3, 48), (56.8, 45.2)]},
-        "fundo": [{"poly": [(53.5, 26), (61, 28), (64, 32), (66.5, 37), (60, 40), (53.5, 42)], "de": (34, 30, 46, 36)},
-                  {"poly": [(65, 36.6), (78.5, 33.2), (78.5, 37.6), (65, 41.2)], "passo": (12, -3.2), "vezes": 1}]},
     "gaston": {
         "preencher": [[(50.5, 49), (83.5, 49), (87.5, 60), (69, 61), (47.5, 62)]], "corpo_fixo": True,
         # 5.10.30: o que é pintado por baixo da bermuda fica na cor da bermuda (a mistura com a pele das
@@ -784,6 +736,10 @@ OVERRIDE["kelvin"]["fundo"] = [{"poly": [(13, 21), (22, 19.6), (74, 16.6), (83, 
 OVERRIDE["kelvin"]["so_mao"] = ["ffa"]      # o metal entre os dedos fica com a coqueteleira
 # virilha: o desenho do short só até o gancho (no chute sobravam duas pontas penduradas)
 OVERRIDE["kelvin"]["preencher"] = [{"poly": [(28, 47), (74, 47), (69, 55), (60, 60), (50, 61.6), (41, 60), (31, 55)], "desenho": True, "escuro": 90}]
+# 27/12/2026: Alexandre e Fábio guardam no corpo o próprio desenho do short no alto das coxas, até o gancho
+# (no chute baixo e no chute alto abria uma fresta do fundo entre a camisa e a coxa que subia)
+OVERRIDE["alexandre"]["preencher"] = [{"poly": [(20, 47.5), (70, 47.5), (70, 54), (62, 57.5), (50, 59.5), (43, 60), (36, 59), (26, 56), (20, 53)], "desenho": True}]
+OVERRIDE["fabio"]["preencher"] = [{"poly": [(17, 46), (64, 46), (64, 54), (56, 57.5), (47, 59.5), (42, 60.5), (36, 59), (26, 56), (18, 53)], "desenho": True}]
 OVERRIDE["fujango"]["joints"].update({"fsh": (0.40, 0.27), "fel": (0.25, 0.335)})
 OVERRIDE["fujango"]["arm_polys"] = {
     # o antebraço começa na faixa do punho; as franjas do colete ficam no ombro
@@ -802,6 +758,46 @@ OVERRIDE["fujango"]["polys"]["body"] = [(66, 71) if q == (63, 75) else q for q i
 OVERRIDE["fujango"]["polys"]["body"] = [(62.5, 76.5) if q == (59, 75) else q for q in OVERRIDE["fujango"]["polys"]["body"]]
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+# SANKA BRUNELLI (27/12/2026): artes novas que ele mandou (tools/sanka_artes_novas.py), todas tocando o violão.
+# O violão inteiro vai com o tronco e a mão de trás fica nele; só o braço da frente (o das casas) se mexe.
+# sanka, sanka_2 e sanka_3 têm o mesmo enquadramento e as mesmas peças (o jogo troca só a textura no golpe);
+# os dreads que caem atrás das pernas são a peça "tail" (tools/sanka_dreads.py). sanka_4 = turbante, sem dreads.
+import sanka_dreads
+_SANKA = {"neck": 0.163, "shoulder": 0.21, "hip": 0.485, "sem_sec": True, "corpo_fixo": True, "mipmaps": True, "corpo_some": (0.52, 0.55),
+    "joints": {"fsh": (0.545, 0.21), "fel": (0.585, 0.362), "fhand": (0.745, 0.305), "bsh": (0.16, 0.21), "bel": (0.05, 0.31), "bhand": (0.27, 0.395),
+               "fhip": (0.505, 0.50), "fknee": (0.56, 0.67), "fankle": (0.595, 0.885), "bhip": (0.345, 0.50), "bknee": (0.315, 0.685), "bankle": (0.295, 0.885)},
+    "braco_baixo": {"r": 0.034, "de": (32, 20, 42, 28)},
+    "attach_poly": {"torso": {"poly": [(4, 42), (1, 33), (4, 28), (12, 25), (45, 29), (50, 32), (53.6, 34.5), (54.6, 38), (54, 42), (51, 44.2), (43, 45.6), (36, 48),
+                              (30, 51.6), (25, 53.2), (19, 53.3), (13, 51.8), (8, 48)]}},
+    "arm_polys": {
+        "bua": [(0, 0), (0.5, 0), (0, 0.5)], "bfa": [(0, 0), (0.5, 0), (0, 0.5)],
+        "fua": [(51.2, 18), (54.8, 19.2), (57.4, 22), (58.6, 25), (60.6, 28), (62, 29.4), (61.2, 29.7), (55.6, 31.2), (55, 30), (53.7, 26), (52.5, 22)],
+        "ffa": [(68.4, 30.2), (69.4, 29.3), (71, 28.5), (72, 27.4), (73.8, 27), (75.6, 27.8), (78.5, 29.6), (78.3, 32.6), (75, 35.2), (73, 36.5), (70, 37.2),
+                (64, 39.1), (60, 39.5), (58, 38.8), (56, 37.7), (54.8, 35.9), (57, 35.1), (60, 34.3), (64.4, 33.2), (65.3, 33.7), (64.6, 34.1), (68.6, 34.2),
+                (70, 33), (69.7, 32), (68.8, 31.2)]},
+    "fundo": [{"poly": [(49, 17.2), (54.8, 19.4), (57.5, 22.5), (59, 27), (61.4, 30), (54.6, 32.8), (50, 31)], "de": (32, 20, 42, 28)},
+              {"poly": [(67, 28.9), (79.5, 26.1), (79.5, 29.4), (67, 32.7)], "passo": (12, -2.95), "vezes": 1}],
+    "coxa_sem_violao": {"poly": [(4, 42), (45, 29), (54.6, 38), (54, 42.4), (51, 45), (43, 46.4), (37, 48.8), (31, 52.4), (25, 54), (13, 53)], "passo": (0, 14.5)}}
+for _i in ("sanka", "sanka_2", "sanka_3"):
+    OVERRIDE[_i] = dict(_SANKA, rabo={"raiz": sanka_dreads.RAIZ, "linha": [], "polys": [], "mascara": sanka_dreads.mascara,
+                                      "desenho": (lambda i=_i: sanka_dreads.desenho(i))})
+OVERRIDE["sanka_4"] = {"neck": 0.222, "shoulder": 0.265, "hip": 0.515, "sem_sec": True, "corpo_fixo": True, "mipmaps": True, "corpo_some": (0.555, 0.582),
+    "joints": {"fsh": (0.585, 0.26), "fel": (0.615, 0.41), "fhand": (0.735, 0.33), "bsh": (0.14, 0.27), "bel": (0.05, 0.36), "bhand": (0.25, 0.42),
+               "fhip": (0.475, 0.53), "fknee": (0.565, 0.705), "fankle": (0.63, 0.885), "bhip": (0.325, 0.53), "bknee": (0.33, 0.705), "bankle": (0.345, 0.885)},
+    "braco_baixo": {"r": 0.034, "de": (55.5, 24.6, 62, 32)},
+    "attach_poly": {"torso": {"poly": [(0, 44), (0, 34), (3, 30), (10, 28), (42, 31), (47, 34.5), (52.8, 38.2), (52.6, 42), (50.6, 45.6), (46, 47.4), (38, 48.3), (34, 50.2),
+                              (30, 53.2), (24, 55.8), (19, 56.4), (12, 55.8), (6, 53.2), (2, 50.2)]}},
+    "arm_polys": {
+        "bua": [(0, 0), (0.5, 0), (0, 0.5)], "bfa": [(0, 0), (0.5, 0), (0, 0.5)],
+        "fua": [(55.4, 22.5), (60, 23.5), (61.6, 24.2), (63.8, 27), (64.8, 30), (65.6, 31), (64.8, 31.3), (54.6, 33.6), (54.6, 28)],
+        "ffa": [(67.7, 33.1), (68.4, 31.9), (69.6, 31.6), (70.6, 31.1), (71.9, 31.2), (72.2, 30), (73.5, 29.5), (75.5, 30.2), (77.8, 31.8), (78.1, 35), (76.2, 37.2),
+                (74, 39.4), (72, 40.8), (70, 42.6), (66.5, 43.8), (64, 44.7), (61.5, 44), (58, 42.7), (57.5, 41.2), (56.6, 40.2), (56.8, 39.4), (56, 38.5), (56.3, 38),
+                (60, 37.1), (67, 35.4), (68, 36), (68.1, 37.2), (68.8, 37.2), (69.3, 36), (69, 34.7), (68.2, 33.8)]},
+    "fundo": [{"poly": [(53.5, 21.8), (60, 23.6), (61.5, 26), (62.5, 30), (63, 32.4), (55, 35), (53, 35)], "de": (55.5, 24.6, 62, 32)},
+              {"poly": [(66.5, 31.5), (79, 28.7), (79, 32.2), (66.5, 35.1)], "passo": (12, -2.7), "vezes": 1}],
+    "coxa_sem_violao": {"poly": [(0, 44), (42, 31), (52.8, 38.2), (52.6, 43), (50.6, 46.4), (46, 48.2), (38, 49), (34, 51), (30, 54), (24, 56.6), (12, 56.6)], "passo": (0, 13.5)}}
 
 # Hipnose da Mama Cadela (óculos e fones): mesmo corpo e mesmas juntas
 OVERRIDE["mamacadela_2"] = dict(OVERRIDE["mamacadela"])
@@ -1189,6 +1185,8 @@ def rig(id_, face):
         pm = np.zeros((H, W), bool)
         for q in o["rabo"]["polys"]:
             pm |= poly_mask(q, W, H) & a
+        if "mascara" in o["rabo"]:
+            pm |= o["rabo"]["mascara"](np.array(im)) & a   # dreads do Sanka: achados pela cor
         solto = m["sec"] & ~pm
         for k in NAMES:
             m[k] = m[k] & ~pm
@@ -1733,6 +1731,10 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
                 alpha = np.where(cq_, arr[..., 3] / 255.0, alpha); mk = mk | cq_
             for q in o.get("corpo_sem", []):
                 alpha = np.where(poly_mask(q, W, H), 0.0, alpha)
+            if o.get("corpo_some"):
+                # o alto da coxa que fica no corpo some aos poucos antes do rasgo da calça (senão o rasgo aparecia dobrado)
+                y0_, y1_ = o["corpo_some"]
+                alpha = np.where(own[name], alpha, alpha * np.clip((y1_ - np.arange(H)[:, None] / H) / (y1_ - y0_), 0, 1))
             if o.get("corpo_sem_pele"):
                 # resto do braço que ficou no tronco, na beira do cabelo (aparecia ao levantar o braço)
                 lim_ = np.zeros((H, W), bool)
@@ -1829,6 +1831,10 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             dist_c = np.hypot(xx - hx, yy - hy)
             fade = np.where(mk, 1.0, np.clip((r - dist_c) / (r * 0.35), 0, 1))
             alpha = soft * fade * arr[..., 3] / 255.0
+            if "coxa_sem_violao" in o:
+                # onde o violão tapava a coxa, o jeans da própria perna (o violão fica só no tronco)
+                gr = poly_mask(o["coxa_sem_violao"]["poly"], W, H); dy_ = int(o["coxa_sem_violao"]["passo"][1] * H / 100)
+                layer[..., :3] = np.where((gr & mk2)[..., None], np.roll(arr[..., :3], -dy_, 0), layer[..., :3])
             if "perna_sem_frente" in o:
                 dx_, dy_ = o["perna_sem_frente"]["passo"]
                 gr = cv2.dilate(frente.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
@@ -1993,6 +1999,9 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
         # peça: compressão de vídeo (ETC2/ASTC no celular, 4x menos memória) e mipmaps
         if True:
             open(imp, "w").write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://assets/rigs/%s"\n\n[params]\n\ncompress/mode=2\nmipmaps/generate=false\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\n' % fn)
+        if o.get("mipmaps"):
+            # arte com muito detalhe (dreads, rasgos da calça): sem isso ela fica serrilhada quando aparece pequena
+            tx_ = open(imp).read().replace("mipmaps/generate=false", "mipmaps/generate=true"); open(imp, "w").write(tx_)
         wfn = "%s_L%s_w.png" % (id_, name)
         layer_weights(mk, bones, m, sig, rw).save(os.path.join(OUT, wfn))
         wimp = os.path.join(OUT, wfn + ".import")

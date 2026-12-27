@@ -126,7 +126,7 @@ func _ready() -> void:
 	chk(p2.model.negro_target == 1.0, "chefão não começou Gato Negro")
 	p2.energy = 100.0; p2._start_supreme()
 	chk(p2.model.negro_target == 1.0, "o pelo negro sumiu no supremo")
-	chk(p2.supreme and p2._supreme_mul() > 1.0, "o supremo do chefão perdeu a força")
+	chk(p2.supreme and p2._turbo_mul() > Fighter.TURBO_DANO, "o supremo do chefão perdeu a força")
 	chk(not p2.kit.tr2.has("pele"), "a ficha do Fudjango foi alterada")
 	# ---- Torneio continua Torneio; Arcade e volta do bônus continuam Arcade
 	for caso in [["tournament", "tournament"], ["arcade", "arcade"], ["bonus", "arcade"]]:

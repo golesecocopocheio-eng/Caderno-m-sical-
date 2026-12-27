@@ -63,7 +63,11 @@ func pressao(botoes: Array, extra := "", semente := 0, revida := false) -> Array
 		passo()
 		if p2.state == "attack": bateu = true
 		if p2.state in ["hitstun", "stagger"]: t += DT
-		else: t = 0.0
+		else:
+			t = 0.0
+			# 5.10.36: defendeu, caiu ou ficou livre = a sequência acabou. Sem isto, a tontura da quebra de guarda (que
+			# vem depois de defender, sem tirar vida) emendava a contagem com a sequência de antes da defesa
+			if p2.state in ["idle", "walk", "crouch", "block", "blockstun", "knockdown", "getup"]: n = 0
 		preso = maxf(preso, t)
 		if p2.hp < h - 0.01:
 			n = n + 1 if antes in ["hitstun", "stagger"] else 1

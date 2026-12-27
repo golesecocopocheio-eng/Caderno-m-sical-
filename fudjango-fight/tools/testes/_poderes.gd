@@ -157,7 +157,7 @@ func _test_char(id: String) -> void:
 	await _press(func(i): i.transform = true)
 	var entered := p1.state == "transform" and p1.transformed and events.any(func(e): return e[0] == "tr_in")
 	await _frames(60)
-	r["transf"] = entered and p1.state == "idle" and p1.model.power_on and is_equal_approx(p1.speed_mul, spd0 * float(kit.tr.get("spd", 1.0))) and absf(p1.energy - 50.0) < 0.01
+	r["transf"] = entered and p1.state == "idle" and p1.model.power_on and is_equal_approx(p1.speed_mul, spd0 * Fighter.TURBO_VEL) and absf(p1.energy - 50.0) < 0.01
 	if not r.transf: nota.append("transf state=%s on=%s" % [p1.state, p1.model.power_on])
 	# 2º nível (supremo), para quem tem
 	if kit.has("tr2"):

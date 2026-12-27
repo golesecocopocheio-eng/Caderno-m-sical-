@@ -1098,6 +1098,11 @@ func _apply_rig(f = null) -> void:
 			# mão já perto do rosto na arte (microfone do Lucas): acompanha o corpo de leve, senão o
 			# braço dobrado vira por cima do rosto nos chutes e pulos. O soco e a vitória não mudam
 			tgt = base + Vector2(rp[k + "hx"] * fs, rp[k + "hy"]) * 0.25
+		elif k in mset.get("bracos_desenho", []):
+			# 5.10.30: braço que fica como no desenho (Mama Cadela: braços soltos ao lado do corpo). No pulo e
+			# na vitória ele só balança um pouco, em vez de dobrar inteiro (ficava duro, de cotovelo para o alto);
+			# soco, chute e defesa continuam saindo daqui normalmente
+			tgt = base + Vector2(rp[k + "hx"] * fs, rp[k + "hy"]) * 0.08
 		# guarda de luta própria (POSTURA "guarda": {"f"/"b": [frente, altura]}, em comprimentos de braço
 		# a partir do ombro): para quem foi desenhado sem guarda (mão na cintura). Vem ANTES do soco,
 		# então o soco sai da guarda e estica o braço inteiro (sem ser puxado de volta para a cintura).

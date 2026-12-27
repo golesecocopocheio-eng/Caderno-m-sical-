@@ -32,7 +32,7 @@ const PODER := {"shape": "hypno", "color": Color(0.8, 0.25, 1.0), "motion": "str
 
 ## postura e personalidade da animação (FighterModel)
 const POSTURA := {"stance": 0.04, "lean": 0.0, "guard": 0.3, "bounce": 0.9, "swag": 0.9, "v": "dance", "d": "head_shake",
-	"cotovelo": {"f": 1.0, "b": -1.0}}   # 5.10.30: cotovelo para fora, como mão na cintura (antes ia para a barriga e o braço parecia quebrado)
+	"bracos_desenho": ["f", "b"]}   # 5.10.30: braços como no desenho no pulo e na vitória (antes o cotovelo ia para a barriga)
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {

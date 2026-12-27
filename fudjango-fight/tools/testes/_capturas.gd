@@ -79,7 +79,7 @@ func _alma() -> void:
 		if fight.caps.has(p2): visual = true
 		if preso and p2.state != "captured": solto = true
 	_check(preso and visual, "Desenha a Alma: a alma sai do corpo (captura + visual)")
-	_check(solto and p2.energy < 60.0, "Desenha a Alma: volta e rouba energia (%d)" % p2.energy)
+	_check(solto and p2.energy >= 60.0, "Desenha a Alma: volta sem roubar energia, igual aos outros supremos (%d)" % p2.energy)
 	_check(p2.hp < Fighter.MAX_HP, "Desenha a Alma: dano %d" % (Fighter.MAX_HP - p2.hp))
 	fight.queue_free()
 	await _frames(3)

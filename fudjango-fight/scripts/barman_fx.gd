@@ -175,9 +175,9 @@ static func fim(w, f: Fighter, c_kind: String, mid: Vector3) -> void:
 
 
 static func _parceira(w, q: Fighter, c: Dictionary, dt: float, entra: float, sai: float) -> void:
-	# a parceira (Milly) mixa atrás dele, como nos outros supremos
+	# o auxiliar escolhido mixa atrás dele, como nos outros supremos
 	var t: float = c.t; var lado := float(c.lado)
-	var cfg := Apoio.de(q.char_id, "super", q.super_var) if Apoio.parceiro_na_luta(q) != "" and w.apoio_ligado else {}
+	var cfg := Apoio.cena_de(q) if w.apoio_ligado else {}
 	if t >= entra and not c.has("ap") and not cfg.is_empty():
 		c["ap"] = Apoio.criar(String(cfg.quem), 0.01, w); c["ap_t"] = 0.0
 		c["ap_x"] = clampf(q.pos.x - lado * 1.35, -Fighter.ARENA_HALF - 0.6, Fighter.ARENA_HALF + 0.6)

@@ -26,6 +26,8 @@ var progress := {
 	"tournaments_won": 0,
 	"saga3_cleared": 0,            # Torneio Mundial (Saga 3) tem progresso próprio
 	"lutador_escolhido": "leo", # lutador livre na história, arcade e torneio
+	"duplas": {},                  # auxiliar escolhido para cada lutador
+	"ultimo_lutador": "",          # último lutador da luta rápida, treino e versus
 	"bonus_carros": 0,             # carros destruídos nas fases bônus
 }
 

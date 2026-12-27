@@ -30,6 +30,13 @@ var go: Button
 var rodape: Label
 var mundo_btn: Button
 var diff_btn: Button
+var auxiliar := ""        # auxiliar do jogador 1
+var auxiliar2 := ""       # do jogador 2 (só no versus)
+var jan_aux: Control      # segundo passo: escolher o auxiliar
+var aux_btns := {}
+var aux_ok: Button
+var aux_info: Label
+var aux_dono := 1
 var mundos: Control       # janela com todos os mundos
 
 
@@ -39,6 +46,8 @@ func _ready() -> void:
 	pick = PICK_TITLES.has(modo)
 	if pick:
 		me = StoryDB.player_id()
+	elif String(Game.progress.get("ultimo_lutador", "")) in CharDB.ESCOLHA:
+		me = Game.progress.ultimo_lutador
 	if me == opp:
 		_no_mirror(true)
 	_monta_cenario()
@@ -318,13 +327,94 @@ func _mark() -> void:
 
 
 func voltar() -> void:
+	if is_instance_valid(jan_aux):
+		_fecha_auxiliar()
+		if aux_dono == 2: _abre_auxiliar(1)
+		return
 	if mundos and mundos.visible:
 		mundos.visible = false
 		return
 	Game.goto("menu")
 
 
+## segundo passo: quem vai ser o seu auxiliar. Todos na tela, sem rolar; o último usado já vem marcado.
+func _abre_auxiliar(dono: int) -> void:
+	aux_dono = dono
+	var lut := me if dono == 1 else opp
+	var fora := [me, opp] if not pick else [me]
+	var q := Apoio.resolve(lut, opp if dono == 1 and not pick else me, Apoio.escolhido(lut))
+	if dono == 1: auxiliar = q
+	else: auxiliar2 = q
+	jan_aux = Control.new(); UI.full_rect(jan_aux); jan_aux.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(jan_aux)
+	var esc := ColorRect.new(); esc.color = Color(0.03, 0.01, 0.05, 0.88); UI.full_rect(esc); esc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	jan_aux.add_child(esc)
+	var t := root.size
+	var tit := UI.label(("JOGADOR %d: " % dono if String(args.get("mode", "")) == "versus" else "") + "ESCOLHA SEU AUXILIAR", 38, UI.ORANGE, true)
+	tit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tit.position = Vector2(0, 12); tit.size = Vector2(t.x, 50); jan_aux.add_child(tit)
+	var ex := UI.label("Ele luta junto nos especiais, te dá meia barra quando você está perdendo e entra no fatality.", 20)
+	ex.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ex.position = Vector2(0, 66); ex.size = Vector2(t.x, 28); jan_aux.add_child(ex)
+	var lista := CharDB.ESCOLHA.filter(func(id): return not (id in fora))
+	var g := GridContainer.new(); g.columns = 8
+	g.add_theme_constant_override("h_separation", 8); g.add_theme_constant_override("v_separation", 8)
+	var linhas := ceili(lista.size() / 8.0)
+	var lado := floorf(minf((t.x - 120.0) / 8.0 - 8.0, (t.y - 106.0 - 110.0) / linhas - 8.0))
+	aux_btns = {}
+	for id in lista:
+		var b := _face_btn(id); b.custom_minimum_size = Vector2(lado, lado)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.pressed.connect(func():
+			if aux_dono == 1: auxiliar = id
+			else: auxiliar2 = id
+			_marca_auxiliar())
+		g.add_child(b); aux_btns[id] = b
+	jan_aux.add_child(g)
+	g.position = Vector2((t.x - (lado + 8.0) * 8.0 + 8.0) * 0.5, 104)
+	aux_info = UI.label("", 26); aux_info.position = Vector2(200, t.y - 84); aux_info.size = Vector2(t.x - 200 - 420, 60)
+	aux_info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; aux_info.clip_text = true
+	jan_aux.add_child(aux_info)
+	aux_ok = UI.button("CONFIRMAR DUPLA", 30, 360); aux_ok.position = Vector2(t.x - 392, t.y - 92)
+	aux_ok.pressed.connect(_confirma_auxiliar); jan_aux.add_child(aux_ok)
+	var bv := UI.wood_button("◀ Voltar", 24); bv.position = Vector2(24, t.y - 84); bv.custom_minimum_size = Vector2(150, 60)
+	bv.pressed.connect(voltar); jan_aux.add_child(bv)
+	_marca_auxiliar()
+
+
+func _marca_auxiliar() -> void:
+	var q := auxiliar if aux_dono == 1 else auxiliar2
+	for id in aux_btns:
+		var b: Button = aux_btns[id]
+		b.modulate = Color.WHITE if id == q else Color(0.72, 0.7, 0.68)
+		b.get_node("Borda").add_theme_stylebox_override("panel", _moldura(id == q))
+	aux_info.text = "%s  +  %s" % [CharDB.get_char(me if aux_dono == 1 else opp).name, CharDB.get_char(q).name]
+
+
+func _fecha_auxiliar() -> void:
+	if is_instance_valid(jan_aux):
+		root.remove_child(jan_aux); jan_aux.queue_free()
+	jan_aux = null
+
+
+func _confirma_auxiliar() -> void:
+	Apoio.guarda(me if aux_dono == 1 else opp, auxiliar if aux_dono == 1 else auxiliar2)
+	_fecha_auxiliar()
+	if aux_dono == 1 and String(args.get("mode", "")) == "versus":
+		_abre_auxiliar(2)
+		return
+	Game.match_cfg.partner = auxiliar
+	if String(args.get("mode", "")) == "versus": Game.match_cfg.partner2 = auxiliar2
+	else: Game.match_cfg.erase("partner2")
+	_comeca()
+
+
 func _go() -> void:
+	if not is_instance_valid(jan_aux):
+		_abre_auxiliar(1)
+
+
+func _comeca() -> void:
 	if pick:
 		Game.progress.lutador_escolhido = me
 		Game.save_data()
@@ -337,6 +427,7 @@ func _go() -> void:
 	c.mode = "training" if args.get("mode") == "training" else "quick"
 	if args.get("mode") == "versus": c.mode = "versus"
 	c.player = me; c.opponent = opp; c.arena = arena; c.difficulty = diff
+	Game.progress.ultimo_lutador = me; Game.save_data()
 	Game.goto("fight")
 
 
@@ -353,7 +444,7 @@ func _start_arcade() -> void:
 	var c := Game.match_cfg
 	c.mode = "arcade"; c.player = me
 	# sete lutas (com fase bônus depois da 4ª) e, no fim, o chefão: o Gato Negro (Fudjango transformado, uma vida só e mais forte)
-	var lad := CharDB.ESCOLHA.duplicate(); lad.erase(me); lad.shuffle(); lad = lad.slice(0, 7); lad.append(CharDB.CHEFAO); c.ladder = lad
+	var lad := CharDB.ESCOLHA.duplicate(); lad.erase(me); lad.erase(auxiliar); lad.shuffle(); lad = lad.slice(0, 7); lad.append(CharDB.CHEFAO); c.ladder = lad
 	c.arena_seed = randi() % Arena.WORLD.size()
 	c.arcade_stage = 0; c.opponent = c.ladder[0]; c.arena = Arena.WORLD[c.arena_seed]
 	c.difficulty = Game.settings.difficulty
@@ -363,7 +454,7 @@ func _start_arcade() -> void:
 func _start_tournament() -> void:
 	var c := Game.match_cfg
 	var pool := CharDB.ESCOLHA.duplicate()
-	pool.erase(me)
+	pool.erase(me); pool.erase(auxiliar)   # o seu auxiliar não luta contra você
 	pool.shuffle()
 	c.mode = "tournament"; c.player = me
 	c.ladder = pool.slice(0, 3)

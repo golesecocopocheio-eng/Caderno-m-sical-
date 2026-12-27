@@ -450,6 +450,7 @@ static func _banda(w, f: Fighter, q: Fighter, c: Dictionary, dt: float, kx: floa
 		var h := 0.25 + (1.3 + 1.5 * ref) * absf(sin(t * (5.0 + k % 5) + k * 1.7)) * (0.45 + 0.55 * kick)
 		b.scale = Vector3(1.0, h, 1.0); b.position = Vector3(kx * 0.5 + (k - 7.5) * 0.42, h * 0.5, -0.85)
 		b.material_override.albedo_color.a = (0.22 + 0.4 * ref) * clampf((t - BA_1) / 0.5, 0.0, 1.0) * clampf((BA_FIM - t) / 0.2, 0.0, 1.0)
+	BarmanFX._parceira(w, q, c, dt, BA_REFRAO - 0.25, BA_REFRAO)   # o auxiliar escolhido entra no refrão
 	if ref > 0.0 and bateu and t < BA_FIM - 0.1:
 		var cr: Color = CORES[nb % 3]; var pt := Vector3(f.pos.x, f.pos.y + 1.1, 0.4)
 		for s: Sprite3D in c.camadas: w._power_burst(s.global_position + Vector3(0, 0.3, 0.2), cr, "note", 0.9, int(lado))

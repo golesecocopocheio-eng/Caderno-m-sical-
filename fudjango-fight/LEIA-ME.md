@@ -39,6 +39,19 @@ por isso o APK tem a permissão de rede além da de vibração.
 - A pedido do Sanka, sai "Me chama de Evilásio Madeira!" e entram "Me chama de Evilásio, Evilazinho!" (`evilasio_golpe.ogg`) e
   "Chama de Evilásio, Evilazinho!" (`evilasio_golpe_2.ogg`), na mesma voz. "Aumenta!" e as outras falas não mudaram.
 
+## Versão 5.10.42-dupla-teste (2026-12-27) — auxiliar escolhido, socorro e fatality em dupla (branch `dupla-escolhida`, fora da main)
+Pedido do Sanka. Versão de segurança: branch `backup-fudjango-5.10.41`. Nenhum rosto, arte, voz ou golpe mudou.
+- Auxiliar escolhido (`select.gd`, `online.gd`, `Apoio.resolve`): segundo passo depois do lutador, em todos os modos. A dupla
+  oficial vem como sugestão e cada lutador lembra o último auxiliar (`progress.duplas`). Ele entra nos especiais e no supremo.
+  O Fudjango não pode ser auxiliar e luta sozinho. No arcade e no torneio o auxiliar sai da lista de adversários; na história
+  entra um reserva. O supremo Dança em Grupo (Mama Condessa) continua só com os dançarinos.
+- Socorro (`_socorro_tick`): abaixo de 25% da vida o auxiliar entra sozinho e dá meia barra, uma vez por luta, para os dois lados.
+- Fatality em dupla (`_fatal_dupla_*`): o auxiliar bate, segura o adversário, bate junto no golpe final e comemora. No do Sanka ele dança.
+  O Wi-Fi continua sem fatality, como antes.
+- Supremos iguais: o dano já ficou igual na 5.10.41 (`DANO_SUPER`); aqui o do Mathias também deixou de roubar energia (a cena da alma
+  ficou). Cada um mantém nome, efeito e final próprios.
+- Rede: `Net.PROTO` 6. Os dois celulares precisam da mesma versão.
+- Testes novos: `_dupla_escolhida` (`DUPLA_RESULT`) e `_supers` (`SUPERS_RESULT`).
 ## Versão 5.10.41 (2026-12-27) — todos iguais, quebra de guarda e combo aéreo (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.40`. Testada antes como 5.10.36, 37 e 39-teste (branch `fudjango-etapa2-padrao`).
 - Iguais para todos: vida, andar, correr, investida, dano, preparo e recuperação dos golpes normais, turbo (+20% de dano e

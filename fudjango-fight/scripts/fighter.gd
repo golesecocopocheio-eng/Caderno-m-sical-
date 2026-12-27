@@ -140,6 +140,8 @@ var pos := Vector2.ZERO
 var vel := Vector2.ZERO
 var facing := 1
 var hp := MAX_HP
+var parceiro_id := ""     # auxiliar desta luta ("" = regra antiga: dupla oficial, sem socorro)
+var sem_apoio := false    # o chefão luta sozinho
 ## Carga do turbo: segurar TRF (sem energia para transformar) enche a barra com o poder do lutador.
 ## Parado e sem defesa enquanto carrega: qualquer golpe interrompe.
 const CHARGE_RATE := 20.0   # energia por segundo
@@ -1560,10 +1562,8 @@ func _super_update(dt: float) -> void:
 				opponent.hp = 0; opponent.ko = true
 			opponent.set_state("knockdown"); opponent.vel = Vector2(dirx * 7.0, 10.0)
 			if String(kit.get("ult", {}).get("finish", "")) == "alma" and not opponent.ko:
-				# Desenha a Alma: a alma sai do corpo, é desenhada no ar e volta (rouba energia)
+				# Desenha a Alma: a alma sai do corpo, é desenhada no ar e volta (27/12/2026: não rouba mais energia, para os supremos serem iguais)
 				opponent._cap_start(self, {"cap": "alma", "cap_t": 2.2, "cap_dmg": float(a.dmg) * ALMA_PARTE})
-				var roubo := minf(opponent.energy, 40.0)
-				opponent.energy -= roubo; gain(roubo)
 			match String(kit.get("ult", {}).get("finish", "launch")):
 				"slam": opponent.vel = Vector2(dirx * 3.0, 3.0)
 				"spin": opponent.vel = Vector2(dirx * 10.0, 6.0)

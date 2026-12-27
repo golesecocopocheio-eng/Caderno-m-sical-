@@ -101,7 +101,7 @@ func _ready() -> void:
 				if cap and p1.state == "idle" and r.get("levantou", false) and p2.state == "idle": livre = true; break
 			confere(cap and absf(Fighter.MAX_HP - p2.hp - esp) < 1.0, "supremo %s x %s: dano %d de %d" % [v[2], vs, Fighter.MAX_HP - p2.hp, esp])
 			confere(livre and p2.model.visible and not r.fora and r.minx >= -0.001 and not fight.caps.has(p2) and p1.model.scale.is_equal_approx(Vector3.ONE), "supremo %s x %s: voa, cai, levanta e volta" % [v[2], vs])
-			confere(ap == ("" if vs == "milly" or v[2] == "banda" else "milly"), "supremo %s x %s: parceira (%s)" % [v[2], vs, ap])
+			confere(ap != "" and ap == Apoio.parceiro_na_luta(p1), "supremo %s x %s: parceira (%s)" % [v[2], vs, ap])
 	# velocidade com gelo, defesa e canto da arena
 	await monta(); zera(3.0); p2.gelado_t = 2.0
 	confere(absf(p2._lento() - 0.55) < 0.01, "gelo diminui a velocidade"); p2.gelado_t = 0.0; confere(p2._lento() == 1.0, "volta ao normal")

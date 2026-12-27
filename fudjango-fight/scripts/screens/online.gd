@@ -5,6 +5,10 @@ extends Control
 var args := {}
 var me := Elenco.PADRAO
 var status: Label
+var aux := ""               # auxiliar escolhido
+var escolhendo_aux := false # o toque nos rostos troca o auxiliar (e não o lutador)
+var b_lut: Button
+var b_aux: Button
 var code_lbl: Label
 var rooms_box: VBoxContainer
 var code_edit: LineEdit
@@ -35,7 +39,13 @@ func _ready() -> void:
 	var left := VBoxContainer.new(); left.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(left)
 	left.add_child(UI.label("JOGAR COM AMIGO (Wi-Fi)", 40, UI.ORANGE, true))
 	left.add_child(UI.label("Os dois celulares no mesmo Wi-Fi (ou um roteando para o outro). Não precisa de internet.", 18, UI.CREAM))
-	left.add_child(UI.label("Seu lutador", 24))
+	aux = Apoio.escolhido(me); Game.match_cfg.partner = aux
+	var abas := HBoxContainer.new(); abas.add_theme_constant_override("separation", 8); left.add_child(abas)
+	b_lut = UI.wood_button("", 18); b_aux = UI.wood_button("", 18)
+	for b in [b_lut, b_aux]:
+		b.custom_minimum_size = Vector2(285, 54); b.clip_text = true; abas.add_child(b)
+	b_lut.pressed.connect(func(): escolhendo_aux = false; _mark())
+	b_aux.pressed.connect(func(): escolhendo_aux = true; _mark())
 	var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; left.add_child(sc)
 	var g := GridContainer.new(); g.columns = 8; g.add_theme_constant_override("h_separation", 6); g.add_theme_constant_override("v_separation", 6)
 	sc.add_child(g)
@@ -45,7 +55,7 @@ func _ready() -> void:
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		tr.set_anchors_preset(Control.PRESET_FULL_RECT); tr.offset_left = 3; tr.offset_top = 3; tr.offset_right = -3; tr.offset_bottom = -3
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(tr)
-		b.pressed.connect(func(): me = id; Game.match_cfg.player = id; Sfx.play("click"); _mark())
+		b.pressed.connect(func(): _toca_rosto(id))
 		g.add_child(b); portrait_btns[id] = b
 	_mark()
 	right = VBoxContainer.new(); right.custom_minimum_size = Vector2(470, 0); right.add_theme_constant_override("separation", 12)
@@ -99,7 +109,23 @@ func _ready() -> void:
 
 func _mark() -> void:
 	for id in portrait_btns.keys():
-		portrait_btns[id].modulate = Color(1, 1, 1) if id == me else Color(0.6, 0.6, 0.6)
+		portrait_btns[id].modulate = Color(1, 1, 1) if id == (aux if escolhendo_aux else me) else Color(0.6, 0.6, 0.6)
+	b_lut.text = "LUTADOR: " + CharDB.get_char(me).name
+	b_aux.text = "AUXILIAR: " + CharDB.get_char(aux).name
+	b_lut.modulate = Color(0.65, 0.65, 0.65) if escolhendo_aux else Color.WHITE
+	b_aux.modulate = Color.WHITE if escolhendo_aux else Color(0.65, 0.65, 0.65)
+
+
+func _toca_rosto(id: String) -> void:
+	Sfx.play("click")
+	if escolhendo_aux:
+		if id == me: return
+		aux = id
+		Apoio.guarda(me, aux); Game.save_data()
+	else:
+		me = id; aux = Apoio.escolhido(me)
+	Game.match_cfg.player = me; Game.match_cfg.partner = aux
+	_mark()
 
 
 func _create() -> void:
@@ -210,7 +236,9 @@ func _process(dt: float) -> void:
 
 func _on_peer_joined(char_id: String) -> void:
 	# quem criou a sala decide arena e clima e começa a luta
-	var cfg := {"mode": "online", "player": me, "opponent": char_id, "arena": ARENAS[randi() % ARENAS.size()],
+	var d := Net.dupla(char_id)
+	char_id = d[0]
+	var cfg := {"mode": "online", "player": me, "opponent": char_id, "partner": aux, "partner2": d[1], "arena": ARENAS[randi() % ARENAS.size()],
 		"weather": "rain" if randf() < 0.25 else "", "difficulty": 1}
 	Game.match_cfg = cfg
 	status.text = "%s entrou! Começando..." % CharDB.get_char(char_id).name

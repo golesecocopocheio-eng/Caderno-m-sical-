@@ -155,14 +155,14 @@ func _mapa_saga3() -> void:
 	await espera(1.2)
 	check(main.current != null and str(main.current.name) == "story_text", "semifinal abre a história")
 	check(Game.match_cfg.opponent == "raposa" and Game.match_cfg.player == StoryDB.player_id(), "semifinal com o lutador escolhido")
-	# chefão final: Fudjango com sete vidas, sempre transformado
+	# chefão final: Fudjango numa vida só e mais forte, sempre transformado
 	Game.match_cfg = {"mode": "story", "world": 35, "player": "jurema", "opponent": CharDB.CHEFAO, "arena": StoryDB.WORLDS[35].arena, "difficulty": 2, "sim": true}
 	main.show_screen("fight")
 	await espera(1.0)
 	var f = main.current
-	check(f != null and "chefe_gato" in f and f.chefe_gato, "chefão da história usa o chefe de sete vidas")
+	check(f != null and "chefe_gato" in f and f.chefe_gato, "chefão da história usa o chefão final")
 	if f == null or not ("chefe_gato" in f): return
-	check(f.p2.vidas == 7, "chefão com 7 vidas (%d)" % f.p2.vidas)
+	check(f.p2.vidas == 0 and f.p2.chefe, "chefão sem recargas e mais forte (vidas %d, chefe %s)" % [f.p2.vidas, f.p2.chefe])
 	var t := 0.0
 	while f.phase != "fight" and t < 10.0:
 		await get_tree().process_frame; t += get_process_delta_time()

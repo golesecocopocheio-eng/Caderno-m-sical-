@@ -13,8 +13,9 @@ const INFO := {
 	"bio": "A DJ mais animada do baile: fones no pescoço, top azul de bolinhas e saia preta com zíperes. Dança, luta e faz a festa. Quem é que tá com ela?",
 	"style": "Luta no ritmo: passinhos, giros de quadril e o som que puxa e mistura o adversário.",
 	"color": Color(0.85, 0.3, 1.0),
-	"speed": 3.0,
-	"power": 0.961,
+	"speed": 2.85,
+	"ritmo": 1.09,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Disco Onda Sonora",
 		"spin": "Giro do Baile",
@@ -46,10 +47,10 @@ const KIT := {
 		["Chute da Batida", {"launch": true, "fx": "note"}],
 	],
 	"spc": {
-		"projectile": {"cap": "vinil", "cap_t": 2.6, "cap_dmg": 70.0, "fx": "vinil", "dmg_mul": 0.6},
+		"projectile": {"cap": "vinil", "cap_t": 2.6, "fx": "vinil"},
 	},
 	## Mixagem Corporal: onda de mixagem que vira o adversário de cabeça para baixo por 4 s
-	"sig": {"kind": "sweep", "name": "Mixagem Corporal", "mech": "shot", "pshape": "sound", "pmotion": "wave", "pcolor": Color(0.95, 0.4, 1.0), "mix": 4.0, "fx": "vinil", "dmg_mul": 0.55, "knockdown": false},
+	"sig": {"kind": "sweep", "name": "Mixagem Corporal", "mech": "shot", "pshape": "sound", "pmotion": "wave", "pcolor": Color(0.95, 0.4, 1.0), "mix": 4.0, "fx": "vinil", "knockdown": false},
 	"def": {"name": "Fone Abafador", "type": "reflect"},
 	"tr": {
 		"name": "Rainha do Vinil",
@@ -57,7 +58,6 @@ const KIT := {
 		"col": Color(0.9, 0.35, 1.0),
 		"scale": 1.05,
 		"spd": 1.15,
-		"dmg": 1.2,
 		"pose": "dance",
 		"sp": "Mixagem Dupla",
 	},

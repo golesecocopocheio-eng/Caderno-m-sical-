@@ -11,8 +11,9 @@ const INFO := {
 	"bio": "Carneiro de chifres enrolados, gorro e poncho nas cores do reggae. Prega a paz, mas dá cabeçadas que derrubam qualquer um.",
 	"style": "Calmo e resistente, cabeçadas fortíssimas.",
 	"color": Color(0.2, 0.7, 0.3),
-	"speed": 2.9,
-	"power": 1.367,
+	"speed": 3.26,
+	"ritmo": 0.80,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Vibração Positiva",
 		"spin": "Chifre Giratório",
@@ -37,7 +38,7 @@ const POSTURA := {"stance": 0.04, "lean": 0.0, "guard": 0.4, "bounce": 0.5, "swa
 const KIT := {
 	"n": [
 		["Paz no Peito", {"push": 1.2, "fx": "peace"}],
-		["Cabeçada Roots", {"kd": true, "dmg": 1.1, "fx": "peace"}],
+		["Cabeçada Roots", {"kd": true, "fx": "peace"}],
 		["Passo do Poncho", {"fx": "leaf"}],
 		["Chifrada Alta", {"launch": true, "fx": "peace"}],
 	],
@@ -49,7 +50,6 @@ const KIT := {
 		"col": Color(0.25, 0.85, 0.35),
 		"scale": 1.1,
 		"spd": 1.05,
-		"dmg": 1.25,
 		"armor": true,
 		"pose": "tall",
 		"sp": "Chifrada Cósmica",

@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Muito rápido; rola, foge e volta acertando.",
 	"color": Color(0.85, 0.5, 0.2),
 	"speed": 3.5,
-	"power": 0.806,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Bala de Casca",
 		"spin": "Rolamento Bala",
@@ -59,7 +59,6 @@ const KIT := {
 		"col": Color(1.0, 0.55, 0.2),
 		"scale": 1.06,
 		"spd": 1.4,
-		"dmg": 1.15,
 		"pose": "low",
 		"sp": "Ricochete",
 	},

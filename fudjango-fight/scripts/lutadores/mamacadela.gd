@@ -13,7 +13,8 @@ const INFO := {
 	"bio": "Dançarina de afro dance criada na roda e no ringue. Boné da patinha, fone no ouvido e resposta na ponta da língua: quem chama ela de Mama Cadela vê a dama virar boxeadora.",
 	"style": "Afro dance e boxe brasileiro: socos em sequência, giros e a hipnose que faz o adversário dançar.",
 	"color": Color(0.85, 0.2, 0.95),
-	"speed": 3.3,
+	"speed": 3.09,
+	"ritmo": 1.14,
 	"power": 1.0,
 	"specials": {
 		"projectile": "Hipnose Mama Condessa",
@@ -41,14 +42,14 @@ const KIT := {
 		["Soco de Boxe Brasileiro", {"spd": 0.9, "fx": "spark"}],
 		["Agarrão com Giro de Dança", {"throw": true, "reach": -0.3, "spd": 1.1, "anim": "grab", "fx": "note"}],
 		["Chute Afro", {"fx": "note"}],
-		["Sequência de Socos", {"hits": 3, "dmg": 0.36, "reach": -0.1, "anim": "rajada", "limb": "hand_n", "sound": "punch", "fx": "spark"}],
+		["Sequência de Socos", {"hits": 3, "reach": -0.1, "anim": "rajada", "limb": "hand_n", "sound": "punch", "fx": "spark"}],
 	],
 	"spc": {
 		"spin": {"name": "Giro da Rua", "mech": "multi", "hits": 2, "fx": "wind"},
 		"sweep": {"name": "Onda do Grave", "mech": "wave", "fx": "note"},
 	},
 	## Hipnose: põe os óculos e os fones, a onda roxa pega o adversário e ele dança sem querer
-	"sig": {"kind": "projectile", "name": "Hipnose Mama Condessa", "fx": "note", "pspeed": 8.0, "psize": 1.35, "dmg_mul": 1.5},
+	"sig": {"kind": "projectile", "name": "Hipnose Mama Condessa", "fx": "note", "pspeed": 8.0, "psize": 1.35},
 	"hipnose_danca": true,
 	"visuais": {"special": "mamacadela_2", "super": "mamacadela_2"},
 	"def": {"name": "Me Chamou de Quê?", "type": "counter"},
@@ -58,7 +59,6 @@ const KIT := {
 		"col": Color(0.95, 0.25, 0.85),
 		"scale": 1.06,
 		"spd": 1.15,
-		"dmg": 1.2,
 		"pose": "dance",
 		"sp": "Hipnose do Baile",
 	},
@@ -67,7 +67,7 @@ const KIT := {
 		["Direto no Ritmo", {"spd": 0.85, "fx": "note"}],
 		["Giro Arrastado", {"throw": true, "reach": -0.25, "anim": "grab", "fx": "wind"}],
 		["Chute do Tambor", {"kd": true, "fx": "ring"}],
-		["Rajada do Baile", {"hits": 4, "dmg": 0.28, "reach": -0.1, "anim": "rajada", "limb": "hand_n", "sound": "punch", "fx": "note"}],
+		["Rajada do Baile", {"hits": 4, "reach": -0.1, "anim": "rajada", "limb": "hand_n", "sound": "punch", "fx": "note"}],
 	],
 	## Dança em Grupo: os dançarinos entram, fazem a coreografia e batem junto (só visual: a soma é a do super de todos)
 	"ult": {"name": "Dança em Grupo", "fx": "note", "finish": "spin", "grupo": 4},

@@ -59,7 +59,7 @@ func _roda(kind: String, quadros: int) -> Dictionary:
 	for fr in quadros:
 		await get_tree().process_frame
 		if fr == 0: p1.inp.clear_presses()
-		if kind == "super" and r.esperado == 0.0 and p1.state == "super": r.esperado = float(p1.cur_atk.dmg) * (2.5 if p2.vidas > 1 else 1.0)
+		if kind == "super" and r.esperado == 0.0 and p1.state == "super": r.esperado = float(p1.cur_atk.dmg)
 		r.traco.append([snappedf(p1.pos.x, 0.0001), snappedf(p1.pos.y, 0.0001), p1.hp, p1.energy, p1.state, snappedf(p2.pos.x, 0.0001), snappedf(p2.pos.y, 0.0001), p2.hp, p2.energy, p2.state])
 		var v := _em_cena()
 		r.max = maxi(r.max, v.size())

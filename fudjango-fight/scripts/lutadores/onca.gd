@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Agressiva: pressão constante e garras pesadas.",
 	"color": Color(0.85, 0.6, 0.15),
 	"speed": 3.3,
-	"power": 1.002,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Rugido Selvagem",
 		"spin": "Garra Furacão",
@@ -49,7 +49,6 @@ const KIT := {
 		"col": Color(0.95, 0.7, 0.2),
 		"scale": 1.12,
 		"spd": 1.2,
-		"dmg": 1.25,
 		"pose": "wild",
 		"sp": "Rugido Ancestral",
 	},

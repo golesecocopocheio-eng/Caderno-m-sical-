@@ -14,8 +14,9 @@ const INFO := {
 	"bio": "Kitesurfista que virou super-herói: voa com o kite em velocidades absurdas, cria ondas gigantes com a prancha e manda no vento e no oceano.",
 	"style": "Veloz e de longe: ondas de energia que empurram para muito longe e voos rasantes com o kite.",
 	"color": Color(0.2, 0.6, 1.0),
-	"speed": 3.6,
-	"power": 1.165,
+	"speed": 3.89,
+	"ritmo": 0.86,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Onda de Energia",
 		"spin": "Rodopio do Kite",
@@ -44,7 +45,7 @@ const POSTURA := {"stance": 0.04, "lean": 0.0, "guard": 0.5, "bounce": 0.9, "swa
 const KIT := {
 	"n": [
 		["Tapa de Vento", {"push": 1.4, "fx": "wind"}],
-		["Barra do Kite", {"kd": true, "fx": "splash", "dmg": 1.1}],
+		["Barra do Kite", {"kd": true, "fx": "splash"}],
 		["Prancha Rasante", {"low": true, "push": 1.3, "fx": "splash"}],
 		["Batida de Prancha", {"launch": true, "fx": "splash"}],
 	],
@@ -52,9 +53,9 @@ const KIT := {
 		## Onda de Energia: leva o adversário para muito longe
 		"projectile": {"fx": "splash", "knockdown": true},
 		## Rodopio do Kite: gira no vento, dois golpes
-		"spin": {"mech": "multi", "hits": 2, "fx": "wind", "dmg_mul": 1.15, "name": "Rodopio do Kite"},
+		"spin": {"mech": "multi", "hits": 2, "fx": "wind", "name": "Rodopio do Kite"},
 		## Onda Gigante: a prancha levanta uma onda enorme que corre pelo chão
-		"sweep": {"mech": "wave", "fx": "splash", "dmg_mul": 1.1, "name": "Onda Gigante"},
+		"sweep": {"mech": "wave", "fx": "splash", "name": "Onda Gigante"},
 	},
 	## Voo do Kite: decola com o kite em velocidade absurda e cai por cima do adversário
 	"sig": {"kind": "dash", "name": "Voo do Kite", "mech": "pounce", "fx": "wind", "speed": 1.5},
@@ -66,7 +67,6 @@ const KIT := {
 		"col": Color(0.3, 0.75, 1.0),
 		"scale": 1.08,
 		"spd": 1.18,
-		"dmg": 1.25,
 		"pose": "float",
 		"sp": "Maremoto",
 		## sobe na prancha com o kite: troca a arte e flutua no vento

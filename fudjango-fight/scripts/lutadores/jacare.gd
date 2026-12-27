@@ -11,8 +11,9 @@ const INFO := {
 	"bio": "Jacaré de boné, colete de couro e calça camuflada. Fica de braços cruzados esperando você errar.",
 	"style": "Paciente e pesado: mordidas devastadoras.",
 	"color": Color(0.4, 0.65, 0.25),
-	"speed": 2.6,
-	"power": 1.162,
+	"speed": 2.69,
+	"ritmo": 0.93,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Bocada d'Água",
 		"spin": "Giro da Morte",
@@ -37,7 +38,7 @@ const POSTURA := {"stance": 0.06, "lean": 5.0, "guard": 0.6, "bounce": 0.1, "swa
 const KIT := {
 	"n": [
 		["Braço Cruzado", {"armor": true, "fx": "splash"}],
-		["Mordida de Aço", {"stun": 0.55, "dmg": 1.1, "fx": "slash"}],
+		["Mordida de Aço", {"stun": 0.55, "fx": "slash"}],
 		["Rabada Baixa", {"low": true, "reach": 0.35, "fx": "splash"}],
 		["Giro da Cauda", {"kd": true, "fx": "splash"}],
 	],
@@ -49,7 +50,6 @@ const KIT := {
 		"col": Color(0.3, 0.75, 0.45),
 		"scale": 1.14,
 		"spd": 1.0,
-		"dmg": 1.3,
 		"armor": true,
 		"pose": "heavy",
 		"sp": "Bocada Final",

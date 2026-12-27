@@ -11,8 +11,9 @@ const INFO := {
 	"bio": "Touro musculoso de colete vermelho e chifres afiados. A força do sertão em pessoa: quando avança, derruba tudo.",
 	"style": "Muito forte e resistente; investidas devastadoras.",
 	"color": Color(0.85, 0.15, 0.1),
-	"speed": 2.6,
-	"power": 0.983,
+	"speed": 2.63,
+	"ritmo": 1.00,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Bufo de Fogo",
 		"spin": "Chifrada Giratória",
@@ -37,7 +38,7 @@ const POSTURA := {"alcance": 0.775, "stance": 0.08, "lean": 11.0, "guard": 0.6, 
 const KIT := {
 	"n": [
 		["Murro de Arado", {"push": 1.4, "fx": "rock"}],
-		["Chifrada", {"kd": true, "dmg": 1.15, "armor": true, "fx": "fire"}],
+		["Chifrada", {"kd": true, "armor": true, "fx": "fire"}],
 		["Pisada", {"low": true, "fx": "rock"}],
 		["Coice do Sertão", {"launch": true, "fx": "fire"}],
 	],
@@ -49,7 +50,6 @@ const KIT := {
 		"col": Color(1.0, 0.25, 0.05),
 		"scale": 1.15,
 		"spd": 1.05,
-		"dmg": 1.35,
 		"armor": true,
 		"pose": "heavy",
 		"sp": "Chifre de Fogo",

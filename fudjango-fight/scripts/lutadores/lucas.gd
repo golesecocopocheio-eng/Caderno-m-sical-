@@ -15,8 +15,9 @@ const INFO := {
 	"bio": "Lucas Curumim, o Menino da Bahia: dreads, barba, chinelo no pé, violão preto e microfone na mão. Canta, encanta e faz a maré virar luta. Música, pesca e resistência!",
 	"style": "Luta solta, no balanço do mar: socos, chutes, golpes com o violão e ondas de som.",
 	"color": Color(0.15, 0.6, 0.95),
-	"speed": 3.4,
-	"power": 1.12,
+	"speed": 3.42,
+	"ritmo": 0.99,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Onda Sonora",
 		"spin": "Giro da Rede",
@@ -56,12 +57,12 @@ const KIT := {
 		## Golpe de perto, com força e custo iguais aos especiais dos outros (a manada saiu: estava apelão)
 		"dash": {"name": "Vaca Preta", "mech": "shot", "toca": true, "ruge": true, "voz": "vaca", "frase": "FOI NO TEMPO DA VACA PRETA, DEUS ZEBU E CABROBÓ!",
 			"pshape": "rugido", "pmotion": "rugido", "pcolor": Color(1.0, 0.75, 0.25),
-			"startup": 0.42, "active": 0.1, "recovery": 0.5, "dmg_mul": 0.9, "knockdown": false, "fx": "note"},
+			"startup": 0.42, "active": 0.1, "recovery": 0.5, "knockdown": false, "fx": "note"},
 	},
 	## SUPER 1: canta e toca, a onda corre pelo chão cheia de peixes, a rede prende e os peixes mordem
 	"sig": {"kind": "sweep", "name": "A Maré Tá Cheia", "mech": "shot", "toca": true,
 		"frase": "A MARÉ TÁ CHEIA, A MARÉ TÁ PRA PEIXE!", "pshape": "mare", "pmotion": "mare", "pcolor": Color(0.3, 0.7, 1.0),
-		"startup": 0.5, "active": 0.1, "recovery": 0.5, "cap": "rede", "cap_t": 2.4, "cap_dmg": 34.0, "dmg_mul": 0.45, "low": false, "fx": "splash"},
+		"startup": 0.5, "active": 0.1, "recovery": 0.5, "cap": "rede", "cap_t": 2.4, "low": false, "fx": "splash"},
 	"def": {"name": "Acorde da Paz", "type": "reflect"},
 	"tr": {
 		"name": "Energia Positiva",
@@ -69,7 +70,6 @@ const KIT := {
 		"col": Color(0.3, 0.8, 1.0),
 		"scale": 1.06,
 		"spd": 1.15,
-		"dmg": 1.15,
 		"sp": "Canto da Resistência",
 	},
 	"ult": {"name": "O Farol", "fx": "note", "finish": "launch"},

@@ -12,8 +12,9 @@ const INFO := {
 	"bio": "Cantoneiro de um barco pirata, de bandana de caveira e bermuda verde. Nunca larga a garrafa de Fernet Cola: joga o jato, prende o adversário dentro da garrafa ou congela ele.",
 	"style": "Malandro do convés: garrafa na mão, chute de chinelo e truques de pirata.",
 	"color": Color(0.35, 0.8, 0.3),
-	"speed": 3.1,
-	"power": 0.85,
+	"speed": 2.84,
+	"ritmo": 1.19,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Jato de Fernet com Cola",
 		"spin": "Garrafa Congelada",
@@ -47,10 +48,10 @@ const KIT := {
 	"spc": {
 		"projectile": {"fx": "fernet", "pspeed": 9.0},
 		## Garrafa Congelada: arremesso em curva; congela por 1,5 s e o gelo quebra
-		"spin": {"mech": "shot", "pshape": "img:garrafa_gelo", "pmotion": "arc", "pcolor": Color(0.6, 0.9, 1.0), "cap": "gelo", "cap_t": 1.5, "cap_dmg": 35.0, "fx": "gelo", "dmg_mul": 0.5, "name": "Garrafa Congelada"},
+		"spin": {"mech": "shot", "pshape": "img:garrafa_gelo", "pmotion": "arc", "pcolor": Color(0.6, 0.9, 1.0), "cap": "gelo", "cap_t": 1.5, "fx": "gelo", "name": "Garrafa Congelada"},
 	},
 	## Garrafa Aprisionadora: a garrafa aparece onde o adversário está e prende ele por 2,2 s
-	"sig": {"kind": "sweep", "name": "Garrafa Aprisionadora", "mech": "capzone", "pshape": "img:garrafa_prisao", "pcolor": Color(0.7, 0.9, 1.0), "cap": "garrafa", "cap_t": 2.2, "cap_dmg": 55.0, "fx": "vidro", "dmg_mul": 0.4, "low": false},
+	"sig": {"kind": "sweep", "name": "Garrafa Aprisionadora", "mech": "capzone", "pshape": "img:garrafa_prisao", "pcolor": Color(0.7, 0.9, 1.0), "cap": "garrafa", "cap_t": 2.2, "fx": "vidro", "low": false},
 	"def": {"name": "Gole de Coragem", "type": "heal"},
 	"tr": {
 		"name": "Capitão do Fernet",
@@ -58,7 +59,6 @@ const KIT := {
 		"col": Color(0.4, 0.85, 0.35),
 		"scale": 1.06,
 		"spd": 1.1,
-		"dmg": 1.2,
 		"pose": "tall",
 		"sp": "Garrafão Aprisionador",
 	},

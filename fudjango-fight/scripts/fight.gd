@@ -3,6 +3,7 @@ extends Node3D
 
 const ROUND_TIME := 60.0
 const WINS_NEEDED := 2
+const CHEFE_RECARGAS := 7   # chefão: uma luta só, sem relógio, 7 recargas de 1/3 da barra
 
 var chefe_gato := false
 var bonus := false        # fase bônus: destruir o carro (história e arcade, a cada 4 lutas)
@@ -103,14 +104,14 @@ func _ready() -> void:
 	p2 = Fighter.new(); add_child(p2); p2.setup(cfg.opponent)
 	p1.opponent = p2; p2.opponent = p1
 	p2.is_cpu = true
-	# chefão final do Arcade: o Fudjango (sempre na forma Gato Negro), com sete vidas
+	# chefão final do Arcade: o Fudjango (sempre na forma Gato Negro), com sete recargas de 1/3 da barra
 	chefe_gato = String(cfg.get("mode", "")) == "arcade" and String(cfg.opponent) == "fujango" \
 		and cfg.has("ladder") and int(cfg.get("arcade_stage", 0)) == (cfg.ladder as Array).size() - 1
-	# chefão final do Torneio Mundial (modo história): o mesmo Fudjango de sete vidas
+	# chefão final do Torneio Mundial (modo história): o mesmo Fudjango
 	if String(cfg.get("mode", "")) == "story" and String(cfg.opponent) == CharDB.CHEFAO:
 		chefe_gato = true
 	if chefe_gato:
-		p2.vidas = 7
+		p2.vidas = CHEFE_RECARGAS
 		p2.data = p2.data.duplicate(); p2.data.name = "FUDJANGO"
 	p2.training_dummy = training
 	for f in [p1, p2]:
@@ -829,7 +830,7 @@ func _phase_logic(dt: float) -> void:
 		"fight":
 			if not training:
 				if not (p1.cinematic or p2.cinematic):
-					timer -= dt
+					if not chefe_gato: timer -= dt   # contra o chefão não tem relógio
 					stats.fight_time += dt
 				if p1.ko or p2.ko:
 					phase = "ko"; phase_t = 0
@@ -841,7 +842,7 @@ func _phase_logic(dt: float) -> void:
 				elif timer <= 0:
 					timer = 0
 					phase = "ko"; phase_t = 0
-					_announce("TEMPO!", "Fudjango ainda tem %d vidas" % p2.vidas if _chefe_segura() else "")
+					_announce("TEMPO!", "Fudjango ainda tem %d recargas" % p2.vidas if _chefe_segura() else "")
 					Sfx.play("bell")
 			else:
 				# treino: recupera vida e energia
@@ -874,9 +875,14 @@ var fatal_started := false
 var frase_canto := ""      # o vencedor está cantando o refrão: a frase dele no resultado
 
 
+## vitórias para ganhar a luta: contra o chefão é uma só
+func precisa() -> int:
+	return 1 if chefe_gato else WINS_NEEDED
+
+
 ## tempo esgotado contra o chefão: as vidas que sobraram contam (a barra na tela é só a da vida atual)
 func _chefe_segura() -> bool:
-	return chefe_gato and p2.vidas > 1 and not p1.ko and not p2.ko
+	return chefe_gato and p2.vidas > 0 and not p1.ko and not p2.ko
 
 
 func _end_round() -> void:
@@ -892,7 +898,7 @@ func _end_round() -> void:
 	var loser: Fighter = p2 if w == 0 else p1
 	phase_t = 0
 	# última vitória da luta: o perdedor levanta tonto e o vencedor pode dar o FATALITY
-	if wins[w] >= WINS_NEEDED and not online and not training and not sim_mode:
+	if wins[w] >= precisa() and not online and not training and not sim_mode:
 		fatal_w = w; fatal_started = false
 		phase = "fatal_wait"
 		loser.ko = false
@@ -924,11 +930,11 @@ func _finish_round(w: int) -> void:
 	var qi := randi() % (quotes.size() + 1)
 	var frase := String(quotes[qi - 1]) if qi > 0 else ""
 	var vtipo := "vitoria" if qi == 0 else "vitoria_%d" % (qi + 1)
-	if frase == "" and quotes.size() > 0 and wins[w] >= WINS_NEEDED:
+	if frase == "" and quotes.size() > 0 and wins[w] >= precisa():
 		qi = 1 + randi() % quotes.size(); frase = String(quotes[qi - 1]); vtipo = "vitoria_%d" % (qi + 1)
 	# quem tem canto (Sanka): no fim da luta, o refrão entra no sorteio junto com as frases
 	var canto: Dictionary = winner.data.get("canto", {})
-	if not canto.is_empty() and wins[w] >= WINS_NEEDED and randi() % (quotes.size() + 1) == 0:
+	if not canto.is_empty() and wins[w] >= precisa() and randi() % (quotes.size() + 1) == 0:
 		frase = String(canto.frase); vtipo = String(canto.vitoria); frase_canto = frase
 	if cantou_fatal and not canto.is_empty():   # já está cantando desde o fatality: segue a mesma música
 		frase = String(canto.frase); vtipo = String(canto.vitoria); frase_canto = frase
@@ -937,7 +943,7 @@ func _finish_round(w: int) -> void:
 		get_tree().create_timer(0.5).timeout.connect(func(): Sfx.voice(wid, vtipo, 1.0, true))
 	_victory_prop(winner)
 	phase_t = 0
-	if wins[w] >= WINS_NEEDED:
+	if wins[w] >= precisa():
 		phase = "match_end"
 		stats.won = w == 0
 		if online:
@@ -1267,9 +1273,17 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 		"punicao":
 			_popup("PUNIÇÃO!", Color(1.0, 0.45, 0.3))
 			return
+		"quebra":
+			_popup("GUARDA QUEBRADA!", Color(0.45, 0.8, 1.0))
+			Sfx.play("block", 0.6, 1.0)
+			f.model.set_flash(0.35, Color(0.5, 0.85, 1.0))
+			_power_burst(mid, Color(0.5, 0.85, 1.0), "star", 1.5, f.facing)
+			shake = maxf(shake, 0.22); hitstop = maxf(hitstop, 0.12)
+			return
 		"vida":
-			# o Gato Negro perde uma vida e volta
-			_popup("%s VIDA%s!" % [text, "S" if int(text) > 1 else ""], Color(0.55, 1.0, 0.5))
+			# o Fudjango gasta uma recarga e recupera 1/3 da barra
+			_popup("FUDJANGO RECARREGOU!" if int(text) > 0 else "ÚLTIMA RECARGA!", Color(0.55, 1.0, 0.5))
+			if not sim_mode: Sfx.voice(f.char_id, "transforma", 1.0, true)
 			_screen_flash(0.35)
 			Sfx.play("meow", 0.7, 1.0); Sfx.play("thunder", 1.2, 0.6)
 			_power_burst(mid, Color(0.45, 1.0, 0.4), "ring", 2.8, f.facing)
@@ -1725,9 +1739,8 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 		"mare": y = 1.0; spd = 6.4
 		"rugido": y = 1.15; spd = 5.5
 	var a2 := atk.duplicate()
-	if n > 1: a2.dmg = float(atk.dmg) * 0.45
 	if pw.get("hypno", false):
-		a2["hypno"] = true; a2.dmg = float(atk.dmg) * 0.6   # menos dano, mas hipnotiza
+		a2["hypno"] = true
 	next_proj_id += 1
 	var pr := {"id": next_proj_id, "node": node, "x": f.pos.x + f.facing * 0.9, "y": y, "vy": vy, "dir": float(f.facing), "owner": f, "atk": a2,
 		"life": 2.6 * 8.0 / maxf(spd, 4.0), "speed": spd, "r": 0.24 * psize, "motion": motion, "t": 0.0,
@@ -1872,7 +1885,7 @@ func _update_effects(dt: float) -> void:
 		if combo_show_t <= 0:
 			combo_label.text = ""
 	if vidas_lbl:
-		vidas_lbl.text = "FUDJANGO — %d VIDA%s" % [maxi(p2.vidas, 1), "S" if p2.vidas > 1 else ""]
+		vidas_lbl.visible = false   # agora são 7 símbolos desenhados embaixo da barra (_side)
 	# música própria do super (ex.: o Evilásio joga capoeira e entra a roda de capoeira)
 	for f in [p1, p2]:
 		var mu := String(f.kit.get("ult", {}).get("musica", ""))
@@ -2467,10 +2480,10 @@ class HudDraw extends Control:
 		draw_colored_polygon(hexa, Color(0.08, 0.04, 0.02, 0.92))
 		hexa.append(hexa[0])
 		draw_polyline(hexa, UI.ORANGE, 4, true)
-		var tt := "∞" if fight.training else str(int(ceil(fight.timer)))
+		var tt := "∞" if fight.training or fight.chefe_gato else str(int(ceil(fight.timer)))
 		var fs := 44
 		var tw := tfont.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var tcol := UI.CREAM if fight.timer > 10 or fight.training else Color(1, 0.3, 0.2)
+		var tcol := UI.CREAM if fight.timer > 10 or fight.training or fight.chefe_gato else Color(1, 0.3, 0.2)
 		draw_string(tfont, tc + Vector2(-tw * 0.5, 15), tt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, tcol)
 		if fight.show_boxes:
 			_boxes()
@@ -2530,6 +2543,12 @@ class HudDraw extends Control:
 		var c1 := Color(0.25, 0.9, 0.35) if hp > 0.5 else (Color(1.0, 0.8, 0.15) if hp > 0.25 else Color(1.0, 0.25, 0.1))
 		_fill(bx, by, bw, h, sk, hp, right, c1)
 		_fill(bx, by, bw, h * 0.4, sk * 0.4, hp, right, Color(1, 1, 1, 0.22))
+		# guarda: risco azul embaixo da vida, só aparece quando está gasta; pisca em vermelho perto de quebrar
+		if f.guarda < Fighter.GUARDA_MAX - 0.5:
+			var gf: float = f.guarda / Fighter.GUARDA_MAX
+			var gc := Color(0.45, 0.8, 1.0) if gf > 0.36 else Color(1.0, 0.35, 0.25).lerp(Color.WHITE, 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.02))
+			draw_colored_polygon(_slant(bx, by + h, bw, 7.0, 4, right), Color(0.06, 0.03, 0.01, 0.92))
+			_fill(bx, by + h + 1, bw, 5.0, 3, gf, right, gc)
 		# nome e título
 		var nm: String = f.data.name
 		var fs := 24
@@ -2538,7 +2557,7 @@ class HudDraw extends Control:
 		draw_string_outline(font, Vector2(nx, by + h + 28), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0.08, 0.03, 0.0))
 		draw_string(font, Vector2(nx, by + h + 28), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UI.CREAM)
 		# vitórias (estrelas)
-		for i in fight.WINS_NEEDED:
+		for i in (0 if fight.chefe_gato else fight.WINS_NEEDED):
 			var sx: float = (bx + bw - 18 - i * 28) if not right else (bx + 18 + i * 28)
 			var c := Vector2(sx, by + h + 20)
 			var st := PackedVector2Array()
@@ -2546,6 +2565,17 @@ class HudDraw extends Control:
 				var a := -PI / 2 + k * PI / 5
 				st.append(c + Vector2(cos(a), sin(a)) * (11.0 if k % 2 == 0 else 5.0))
 			draw_colored_polygon(st, UI.ORANGE if i < wins else Color(0.25, 0.2, 0.17, 0.9))
+		# chefão: 7 patinhas de recarga; cada recarga usada apaga uma
+		if right and fight.chefe_gato:
+			for i in fight.CHEFE_RECARGAS:
+				var pc := Vector2(bx + bw - 22 - i * 34, by + h + 78)
+				var aceso: bool = i < f.vidas
+				var pcol := Color(0.5, 1.0, 0.45) if aceso else Color(0.25, 0.2, 0.17, 0.9)
+				for borda in [2.5, 0.0]:
+					var cc: Color = Color(0.06, 0.03, 0.01, 0.95) if borda > 0.0 else pcol
+					draw_circle(pc + Vector2(0, 5), 8.0 + borda, cc)
+					for d in [Vector2(-10, -3), Vector2(-4, -9), Vector2(4, -9), Vector2(10, -3)]:
+						draw_circle(pc + d, 3.8 + borda, cc)
 		# energia (segmentada)
 		var ew := bw * 0.62
 		var eh := 12.0

@@ -11,8 +11,9 @@ const INFO := {
 	"bio": "Macaco de boné para trás, óculos escuros e cordão de ouro. Pequeno, rápido e não para de zoar o adversário.",
 	"style": "Muito rápido e acrobático, golpes fracos mas sem parar.",
 	"color": Color(0.95, 0.8, 0.15),
-	"speed": 3.8,
-	"power": 1.044,
+	"speed": 3.50,
+	"ritmo": 1.18,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Banana Certeira",
 		"spin": "Cambalhota Maluca",
@@ -46,7 +47,7 @@ const POSTURA := {
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
 	"n": [
-		["Tapinha Zoeiro", {"spd": 0.7, "dmg": 0.85, "fx": "star"}],
+		["Tapinha Zoeiro", {"spd": 0.7, "fx": "star"}],
 		["Cascudo", {"stun": 0.3, "fx": "star"}],
 		["Chute de Galho", {"fx": "leaf"}],
 		["Cambalhota", {"over": true, "launch": true, "fx": "leaf"}],
@@ -59,7 +60,6 @@ const KIT := {
 		"col": Color(1.0, 0.9, 0.2),
 		"scale": 1.05,
 		"spd": 1.35,
-		"dmg": 1.1,
 		"pose": "wild",
 		"sp": "Chuva de Bananas",
 	},

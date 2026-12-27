@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Briga de rua sertaneja: rápido, acrobático e cheio de malandragem.",
 	"color": Color(0.85, 0.12, 0.08),
 	"speed": 3.3,
-	"power": 1.134,
+	"power": 1.0,
 	"specials": {
 		"projectile": "Patada do Sertão",
 		"spin": "Giro das Botas",
@@ -63,7 +63,6 @@ const KIT := {
 		"col": Color(0.4, 1.0, 0.45),
 		"scale": 1.14,
 		"spd": 1.32,
-		"dmg": 1.25,
 		"pose": "low",
 		"pele": "negro",
 		"anim": {"k1": "rasteira_felina", "k2": "bote"},
@@ -73,14 +72,14 @@ const KIT := {
 	## golpes da forma felina (A, B, X, Y)
 	"tr_n": [
 		["Patada Sombria", {"spd": 0.8, "fx": "slash"}],
-		["Garra Energizada", {"hits": 3, "fx": "cross", "dmg": 1.1}],
+		["Garra Energizada", {"hits": 3, "fx": "cross"}],
 		["Rasteira Felina", {"limb": "hand_n", "low": true, "kd": true, "fx": "slash"}],
 		["Salto do Gato Negro", {"limb": "hand_n", "launch": true, "lunge": 0.35, "reach": 0.2, "fx": "cross"}],
 	],
 	"spc_tr": {
 		"projectile": {"pcolor": Color(0.4, 1.0, 0.45), "psize": 1.3, "fx": "slash"},
-		"spin": {"mech": "multi", "hits": 4, "fx": "cross", "dmg_mul": 1.2},
-		"sweep": {"fx": "slash", "dmg_mul": 1.2},
+		"spin": {"mech": "multi", "hits": 4, "fx": "cross"},
+		"sweep": {"fx": "slash"},
 	},
 	"tr2": {
 		"name": "Fudjango Supremo",
@@ -88,7 +87,6 @@ const KIT := {
 		"col": Color(0.92, 0.95, 1.0),
 		"scale": 1.16,
 		"spd": 1.4,
-		"dmg": 1.35,
 		"pose": "low",
 		"sp": "Garras Supremas",
 		"stripes": 1.0,

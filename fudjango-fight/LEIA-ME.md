@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.32 (código 105), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.25-teste (código 99), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.34-teste (código 107), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,19 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.34-teste (2026-12-26) — quebra de guarda e combo aéreo (só na versão de teste)
+Branch `fudjango-teste-5.10.33`: a main 5.10.32 inteira mais o que espera o "pode" do Sanka.
+- Quebra de guarda (`GUARDA_*` em `fighter.gd`): defender gasta a guarda (leve 9, médio 15, poder 25, pesado 34, de 100). Zerou, fica tonto 0,9 s.
+  Volta sozinha depois de 1,2 s sem defender. Risco azul embaixo da vida, só quando está gasta; vermelho perto de quebrar.
+- Combo aéreo: ↓ + B lança o adversário (`_lancador`, 60 de dano para todos); apertar pulo leva direto para o ar e ele aguenta até 3 golpes
+  (`AR_MAX`). Quem cai de golpe comum continua sem levar golpe no ar. O computador também usa.
+- Força igual para todos: socos, chutes, especial, supremo e turbo (+20%) tiram a mesma vida (teste `_forca`). Golpe de vários acertos: só o último
+  derruba, agarra ou prende. O Sanka segue com a força do Gaston, porque agora todos têm a mesma; os poderes novos dele ficam.
+- Equilíbrio só pela velocidade do golpe (`"ritmo"`) e de andar (`"speed"`).
+- Fudjango: uma luta só, sem relógio, 7 recargas de 1/3 da barra (patinhas embaixo da vida).
+- Todos: nos socos o corpo fica mais de pé.
+- Teste novo: `_combo_ar`.
 
 ## Versão 5.10.32 (2026-12-26) — Mama Cadela agora é Mama Condessa (na main, a pedido do Sanka)
 Só ela mudou, mais a provocação dos adversários. A versão anterior está guardada na branch `backup-fudjango-5.10.31`.

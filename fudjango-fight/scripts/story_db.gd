@@ -256,11 +256,11 @@ const WORLDS := [
 		"after": "O Barolo faz reverência. Atrás do castelo, outro carro esperando: FASE BÔNUS!",
 	},
 	{
-		"saga": 2, "id": "t_semifinal", "icon": "torre", "name": "SEMIFINAL", "arena": "ponte_abismo", "boss": "raposa", "difficulty": 2,
+		"saga": 2, "id": "t_semifinal", "icon": "torre", "name": "SEMIFINAL", "arena": "ponte_abismo", "boss": "kelvin", "difficulty": 2,
 		"map_pos": Vector2(0.270, 0.72), "color": Color(0.6, 0.35, 0.85),
-		"mission": "win", "mission_text": "Vencer a semifinal contra a Raposa Astuta",
-		"before": "SEMIFINAL! No pagode iluminado pela lua, a Raposa Astuta aparece: \"Lembra de mim? Desta vez eu não vou fugir.\"",
-		"after": "A Raposa Astuta cai. Só falta um: o CHEFÃO FINAL. Um barco pirata se aproxima...",
+		"mission": "win", "mission_text": "Vencer o Kelvin, que recupera o poder a cada gole",
+		"before": "SEMIFINAL! Na ponte sobre o abismo, o Kelvin abre a garrafa da casa: \"A cada gole, o meu poder volta inteiro.\"",
+		"after": "O Kelvin fecha o bar. Só falta um: o CHEFÃO FINAL. Um barco pirata se aproxima...",
 	},
 	{
 		"saga": 2, "id": "t_chefao", "icon": "chefao", "name": "CHEFÃO FINAL", "arena": "cume_tempestade", "boss": "fujango", "difficulty": 2,
@@ -281,6 +281,7 @@ const SAGAS := ["Saga 1: O Sino Sagrado", "Saga 2: A Liga dos Bichos", "Saga 3: 
 const SAGA1_LAST := 4
 const SAGA2_LAST := 25     # último capítulo da Liga (Fábio)
 const SAGA3_FIRST := 26    # Torneio Mundial: progresso próprio em Game.progress.saga3_cleared
+const PENULTIMO := 34      # semifinal do Torneio Mundial: Kelvin, o penúltimo chefão (recupera o poder a cada gole)
 const BONUS_A_CADA := 4    # fase bônus (destruir o carro) a cada 4 lutas de uma saga
 const BONUS_ARENA := "cuba"
 

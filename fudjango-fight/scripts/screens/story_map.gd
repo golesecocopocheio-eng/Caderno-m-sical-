@@ -46,9 +46,9 @@ func _ready() -> void:
 	if args.has("just_cleared"):
 		var jc := int(args.just_cleared)
 		if jc == StoryDB.SAGA1_LAST:
-			get_tree().create_timer(0.4).timeout.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING, "theme": "brasil", "chars": [StoryDB.player_id()], "next": "story_map", "title": "FIM DA SAGA 1"}))
+			get_tree().create_timer(0.4).timeout.connect(func(): _final(StoryDB.ENDING, "FIM DA SAGA 1", "raposa", "cidade_barro"))
 		elif jc == StoryDB.SAGA2_LAST:
-			get_tree().create_timer(0.4).timeout.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING2, "theme": "mexico", "chars": [StoryDB.player_id(), "fabio"], "next": "story_map", "title": "CAMPEÃO DA LIGA"}))
+			get_tree().create_timer(0.4).timeout.connect(func(): _final(StoryDB.ENDING2, "CAMPEÃO DA LIGA", "fabio", "farol_ventania"))
 
 
 func _open_saga(k: int) -> void:
@@ -93,11 +93,11 @@ func _select(i: int) -> void:
 		info_v.add_child(b)
 	if StoryDB.is_done(StoryDB.SAGA1_LAST) and saga == 0:
 		var e := UI.button("Ver o final da Saga 1", 20, 380)
-		e.pressed.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING, "theme": "brasil", "chars": [StoryDB.player_id()], "next": "story_map", "title": "FIM DA JORNADA"}))
+		e.pressed.connect(func(): _final(StoryDB.ENDING, "FIM DA JORNADA", "raposa", "cidade_barro"))
 		info_v.add_child(e)
 	if StoryDB.is_done(StoryDB.SAGA2_LAST) and saga == 1:
 		var e2 := UI.button("Ver o final da Liga", 20, 380)
-		e2.pressed.connect(func(): Game.goto("story_text", {"lines": StoryDB.ENDING2, "theme": "mexico", "chars": [StoryDB.player_id(), "fabio"], "next": "story_map", "title": "CAMPEÃO DA LIGA"}))
+		e2.pressed.connect(func(): _final(StoryDB.ENDING2, "CAMPEÃO DA LIGA", "fabio", "farol_ventania"))
 		info_v.add_child(e2)
 
 
@@ -117,7 +117,15 @@ func _play(i: int) -> void:
 	var pl := StoryDB.player_id()
 	c.mode = "story"; c.world = i; c.player = pl; c.opponent = w.boss
 	c.arena = w.arena; c.difficulty = w.difficulty
-	Game.goto("story_text", {"lines": [w.before, "MISSÃO: " + w.mission_text], "theme": w.arena, "chars": [pl, w.boss], "next": "fight", "title": w.name})
+	Game.goto("cena", {"quadros": Roteiro.quadros(i, "antes") + [["", "MISSÃO: " + w.mission_text, "impacto"]], "theme": w.arena,
+		"me": pl, "boss": w.boss, "next": "fight", "title": w.name, "volta_args": {"saga": w.saga}})
+
+
+## final de uma saga, contado como cena
+func _final(falas: Array, titulo: String, outro: String, mundo: String) -> void:
+	var q := []
+	for k in falas.size(): q.append(["", falas[k], "impacto" if k == falas.size() - 1 else "aberto"])
+	Game.goto("cena", {"quadros": q, "theme": mundo, "me": StoryDB.player_id(), "boss": outro, "next": "story_map", "title": titulo, "fim": "CONTINUAR ▶"})
 
 
 func world_clicked(i: int) -> void:

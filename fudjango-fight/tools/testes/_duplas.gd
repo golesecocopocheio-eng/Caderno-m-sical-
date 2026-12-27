@@ -98,13 +98,13 @@ func _dupla(id: String, q: String) -> void:
 	var vs := "leo" if not (id in ["leo", "raposa", "milly"]) else "ze"
 	var res := []
 	for kind in ["projectile", "dash", "spin", "sweep", "super"]:
-		var n := 420 if kind == "super" else 150
+		var n := (600 if id == "kelvin" else 420) if kind == "super" else 150   # a cena do Kelvin dura 8,2 s
 		q = Apoio.parceiro(id, kind)   # golpe com parceiro próprio (Sanka + Mama Cadela)
 		await _novo(id, vs, false); var sem := await _roda(kind, n); await _fecha()
 		await _novo(id, vs); var com := await _roda(kind, n)
 		var sobrou: int = _em_cena().size() + fight.juntos.size(); await _fecha()
 		var pre := "%s %s:" % [id, kind]
-		_check(sem.max == 0 or (kind == "super" and id in ["sanka", "lucas"]), pre + " desligado não entra")
+		_check(sem.max == 0 or (kind == "super" and id in ["sanka", "lucas", "kelvin"]), pre + " desligado não entra")
 		if kind == "super" and id == "mamacadela":   # no supremo dela só os dançarinos
 			_check(com.max == 0 and com.dano > 300.0 and com.traco == sem.traco, pre + " só os dançarinos (%s, dano %d)" % [com.quem.keys(), com.dano]); continue
 		_check(com.quem.keys() == [q] and com.max == 1, pre + " só entra %s (%s, max %d)" % [q, com.quem.keys(), com.max])
@@ -115,7 +115,7 @@ func _dupla(id: String, q: String) -> void:
 			for i in com.traco.size():
 				if com.traco[i] != sem.traco[i]: print("     quadro ", i, " ", com.traco[i], " x ", sem.traco[i]); break
 		if kind == "super":
-			if id in ["sanka", "lucas"]:
+			if id in ["sanka", "lucas", "kelvin"]:
 				_check(absf(com.dano - com.esperado) < 1.0, pre + " dano %d" % com.dano)
 			else:
 				_check(com.acertos == 7 and com.sinc == 7, pre + " bateu nas 7 pancadas (%d/%d)" % [com.sinc, com.acertos])

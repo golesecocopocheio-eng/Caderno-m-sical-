@@ -1969,6 +1969,8 @@ func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 				g.canta = clampf(f.state_t / 0.3, 0.0, 1.0); g.guard = 0.0
 				g.nod = -8.0 + 6.0 * bl - 12.0 * fim; g.lean = -4.0 + 3.0 * bl - 5.0 * fim
 				g.hip = 8.0 * bl; g.chest = -5.0 * bl; g.hy = -0.035 * hs * absf(bl)
+			elif f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super").get("cena", "")) == "drinque_gigante":
+				_pose_barman(g, f.state_t, hs)
 			elif es == "capoeira":
 				_capoeira(g, f, t, hs)
 			elif es != "tecnico":
@@ -1977,6 +1979,19 @@ func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 				var even: bool = f.super_step % 2 == 0
 				g.fpunch = 1.0 if even else 0.0; g.bpunch = 0.0 if even else 0.6; g.kick = 0.0 if even else 1.0; g.kang = 95.0
 				g.lean = 12.0 if even else -10.0; g.hy = -0.05 * hs; g.hip = 15.0 if even else -12.0
+		"captured" when f.cap_kind == "drinque":
+			var tp: float = f.state_t
+			g.guard = 0.0
+			if tp < 1.8:
+				g.lean = -5.0; g.nod = -6.0; g.fhy = 0.08 * hs   # assustado, vendo ele beber
+			elif tp < 6.4:
+				g.lean = sin(t * 9.0) * 9.0; g.nod = sin(t * 9.0 + 0.7) * 12.0; g.hy = -0.05 * hs
+			else:
+				# pose de praia: uma mão atrás da cabeça, a outra leva a azeitona à boca, pernas cruzadas
+				g.bhy = 0.4 * hs; g.bhx = -0.12 * hs
+				var mord := 0.5 - 0.5 * cos((tp - 6.4) * TAU / 0.62)
+				g.fpunch = lerpf(0.55, 0.4, mord); g.fpang = lerpf(50.0, 88.0, mord)
+				g.kick = 0.22; g.kang = 38.0; g.nod = 7.0 + 3.0 * sin(t * 10.0); g.lean = -4.0
 		"captured":
 			# preso: encolhido, braços para cima batendo no vidro / tentando sair
 			g.fpunch = 0.5 + 0.5 * sin(t * 9.0); g.bpunch = 0.5 + 0.5 * sin(t * 9.0 + 1.6)
@@ -2071,6 +2086,9 @@ func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 			var resp := sin(f.state_t * 9.0) * 0.5 + 0.5
 			g.hy = (-0.1 - 0.03 * resp) * hs * c; g.lean = 10.0 * c; g.guard = c; g.nod = (8.0 + 4.0 * resp) * c
 			g.chest = -4.0 * resp * c
+			if f.kit.get("carga_bebe", false):
+				# Kelvin: de pé, cabeça para trás, virando a garrafa
+				g.hy = -0.02 * hs * resp * c; g.lean = -7.0 * c; g.guard = 0.0; g.nod = (-12.0 - 2.0 * resp) * c; g.fpunch = 0.75 * c; g.fpang = 35.0
 		"skill":
 			# postura da defesa especial: guarda fechada, firme
 			g.guard = 1.0; g.lean = -4.0; g.hy = -0.06 * hs; g.fhy = 0.05 * hs
@@ -2889,6 +2907,34 @@ func set_flash(v: float, col := Color.WHITE) -> void:
 	if smat:
 		_sp("flash", v)
 		_sp("flash_color", Vector3(col.r, col.g, col.b))
+
+
+## Coqueteleira Gigante (super do Kelvin): bebe, quebra a garrafa, estufa o peito, espreme, bate e serve.
+## Os tempos são os DR_* de fight.gd.
+func _pose_barman(g: Dictionary, t: float, hs: float) -> void:
+	g.guard = 0.0
+	if t < 1.35:                       # vira a garrafa
+		var c := clampf(t / 0.25, 0.0, 1.0)
+		g.fpunch = 0.75 * c; g.fpang = 35.0; g.lean = -8.0 * c; g.nod = -14.0 * c + 2.0 * sin(t * 18.0); g.chest = -4.0 * c
+	elif t < 2.0:                      # ergue e quebra na cabeça
+		var b := clampf((t - 1.62) / 0.18, 0.0, 1.0)
+		g.fpunch = lerpf(0.6, 1.0, b); g.fpang = lerpf(85.0, 8.0, b); g.lean = lerpf(-9.0, 15.0, b); g.hip = 10.0 * b; g.hx = 0.08 * hs * b
+	elif t < 3.4:                      # fortão: peito aberto, braços armados
+		var e := clampf((t - 2.0) / 0.3, 0.0, 1.0)
+		g.lean = -8.0 * e; g.nod = -10.0 * e; g.chest = -7.0 * e; g.fhy = 0.24 * hs * e; g.bhy = 0.12 * hs * e
+		g.fhx = 0.1 * hs * e; g.hy = 0.012 * hs * sin(t * 24.0) * (1.0 - clampf((t - 2.5) / 0.5, 0.0, 1.0))
+	elif t < 4.5:                      # espreme com os braços esticados, um tranco em cada aperto
+		var u := fmod((t - 3.4) / (1.1 / 3.0), 1.0)
+		var f3 := sin(clampf((u - 0.2) / 0.7, 0.0, 1.0) * PI)
+		g.fpunch = 0.85 + 0.15 * f3; g.fpang = 14.0; g.bpunch = 0.7; g.lean = 6.0 + 8.0 * f3; g.hy = (-0.05 - 0.05 * f3) * hs; g.nod = 6.0 * f3
+	elif t < 5.8:                      # gira a coqueteleira em volta do corpo, batendo o drinque
+		var fi := TAU * 3.0 * clampf((t - 4.5) / 1.3, 0.0, 1.0)
+		g.fpunch = 0.6 + 0.3 * sin(t * 34.0); g.fpang = 48.0; g.fhy = 0.1 * hs
+		g.hip = 14.0 * sin(fi); g.chest = -12.0 * sin(fi); g.lean = 5.0 * cos(fi); g.hy = -0.03 * hs * absf(sin(t * 17.0))
+	elif t < 6.7:                      # derrama por cima da taça
+		g.fpunch = 0.9; g.fpang = 40.0; g.lean = 7.0; g.nod = 5.0
+	else:                              # apresenta o drinque, orgulhoso
+		g.fpunch = 0.55; g.fpang = 6.0; g.lean = -4.0; g.nod = -6.0 + 3.0 * sin(t * 5.0); g.hip = 4.0 * sin(t * 2.5)
 
 
 ## Capoeira (super do Evilásio): ginga na entrada e, a cada pancada, um golpe da roda:

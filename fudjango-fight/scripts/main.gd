@@ -7,6 +7,7 @@ const SCREENS := {
 	"select": "res://scripts/screens/select.gd",
 	"story_map": "res://scripts/screens/story_map.gd",
 	"story_text": "res://scripts/screens/story_text.gd",
+	"cena": "res://scripts/screens/cena.gd",
 	"characters": "res://scripts/screens/gallery.gd",
 	"settings": "res://scripts/screens/settings.gd",
 	"fight": "res://scripts/fight.gd",

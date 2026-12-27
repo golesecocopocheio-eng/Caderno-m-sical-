@@ -1120,7 +1120,7 @@ func _cap_release() -> void:
 	elif hp <= 0:
 		hp = 0; ko = true
 		set_state("knockdown"); vel = Vector2(dirx * 5.0, 7.0)
-	elif k in ["coqueteleira", "vinil", "alma", "rede", "farol"]:
+	elif k in ["coqueteleira", "vinil", "alma", "rede", "farol", "drinque"]:
 		# devolvido à arena: sai voando e cai
 		set_state("knockdown"); vel = Vector2(dirx * 5.5, 8.5)
 	else:
@@ -1408,7 +1408,18 @@ func forma_de_chefe() -> void:
 	tr_t = 999.0
 
 
+## gole da garrafa (só o Kelvin chefão): dura GOLE_T parado e sem defesa; um golpe interrompe e ele perde o gole
+const GOLE_T := 1.2
+var gole_t := 0.0
+
+
+func toma_gole() -> void:
+	_start_charge()
+	gole_t = GOLE_T
+
+
 func _start_charge() -> void:
+	gole_t = 0.0
 	set_state("charge"); vel = Vector2.ZERO
 	charge_tick = 0.45
 	emit_signal("power_event", self, "tr_charge", String(kit.tr.name))
@@ -1416,6 +1427,14 @@ func _start_charge() -> void:
 
 func _charge_update(dt: float) -> void:
 	vel.x = 0
+	if gole_t > 0.0:
+		# gole do penúltimo chefão (Kelvin no modo história): se ninguém interromper, a barra volta cheia
+		gole_t -= dt
+		if gole_t <= 0.0:
+			energy = MAX_EN
+			emit_signal("power_event", self, "gole", "")
+			_end_charge(); set_state("idle")
+		return
 	gain(CHARGE_RATE * dt)
 	charge_tick -= dt
 	if charge_tick <= 0.0:

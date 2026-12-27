@@ -153,8 +153,8 @@ func _mapa_saga3() -> void:
 	await espera(0.2)
 	m._play(34)
 	await espera(1.2)
-	check(main.current != null and str(main.current.name) == "story_text", "semifinal abre a história")
-	check(Game.match_cfg.opponent == "raposa" and Game.match_cfg.player == StoryDB.player_id(), "semifinal com o lutador escolhido")
+	check(main.current != null and str(main.current.name) == "cena", "semifinal abre a história")
+	check(Game.match_cfg.opponent == "kelvin" and Game.match_cfg.player == StoryDB.player_id(), "semifinal com o lutador escolhido")
 	# chefão final: Fudjango com sete vidas, sempre transformado
 	Game.match_cfg = {"mode": "story", "world": 35, "player": "jurema", "opponent": CharDB.CHEFAO, "arena": StoryDB.WORLDS[35].arena, "difficulty": 2, "sim": true}
 	main.show_screen("fight")

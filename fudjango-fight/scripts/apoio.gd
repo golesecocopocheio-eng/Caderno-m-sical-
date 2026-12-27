@@ -52,6 +52,10 @@ const CENAS := {
 	# e toca violão enquanto ele canta; no fim a luz do farol fecha no adversário e explode.
 	# A luta desenha tudo em fight.gd (captura "farol"). dist = distância entre o Lucas e o adversário
 	"farol": {"cap": "farol", "dur": 5.6, "dist": 1.75},
+	# COQUETELEIRA GIGANTE (Kelvin, pedido do Sanka em 27/12/2026): bebe a garrafa inteira, quebra na cabeça do
+	# adversário, fica fortão, prende ele na coqueteleira gigante, espreme até caber na mão, gira, bate e serve na
+	# taça de martini. O parceiro mixa enquanto ele bate o drinque. A luta desenha em fight.gd (captura "drinque").
+	"drinque_gigante": {"cap": "drinque", "dur": 8.2, "dist": 1.4},
 }
 
 

@@ -5,6 +5,8 @@ const ROUND_TIME := 60.0
 const WINS_NEEDED := 2
 
 var chefe_gato := false
+var chefe_kelvin := false
+var gole_cd := 4.0        # tempo até o Kelvin chefão poder tomar outro gole
 var bonus := false        # fase bônus: destruir o carro (história e arcade, a cada 4 lutas)
 var vidas_lbl: Label
 var arena_music := ""
@@ -109,6 +111,9 @@ func _ready() -> void:
 	# chefão final do Torneio Mundial (modo história): o mesmo Fudjango de sete vidas
 	if String(cfg.get("mode", "")) == "story" and String(cfg.opponent) == CharDB.CHEFAO:
 		chefe_gato = true
+	# penúltimo chefão da história: o Kelvin recupera o poder a cada gole da garrafa
+	chefe_kelvin = String(cfg.get("mode", "")) == "story" and String(cfg.opponent) == "kelvin" \
+		and int(cfg.get("world", -1)) == StoryDB.PENULTIMO
 	if chefe_gato:
 		p2.vidas = 7
 		p2.data = p2.data.duplicate(); p2.data.name = "FUDJANGO"
@@ -1289,6 +1294,12 @@ func _on_power(f: Fighter, kind: String, text: String) -> void:
 			var tcol2: Color = f.kit.get("tr", {}).get("col", col)
 			_power_burst(Vector3(f.pos.x, f.pos.y + 0.2 + randf() * 1.2, 0.3), tcol2, _fx_da_aura(f), 0.8, f.facing)
 			f.model.set_flash(0.15 + 0.15 * randf(), tcol2)
+		"gole":
+			_popup("GOLE DA CASA: PODER CHEIO!", Color(1.0, 0.75, 0.25))
+			_power_burst(mid, Color(1.0, 0.7, 0.2), "ring", 2.4, f.facing)
+			_power_burst(mid, Color(1.0, 0.8, 0.3), "bubble", 1.8, f.facing)
+			_screen_flash(0.25); shake = maxf(shake, 0.2)
+			Sfx.play("special", 0.7, 0.9); Sfx.play("bottle", 0.8, 0.8)
 		"tr_charge_end":
 			if f.state != "super":
 				f.model.show_fx("aura", false)
@@ -1385,7 +1396,7 @@ func _fx_da_aura(f: Fighter) -> String:
 
 
 ## quem carrega o turbo bebendo (Alexandre, Barolo, Kelvin): a bebida aparece na mão durante a carga
-const CARGA_PROP := {"alexandre": "garrafa_fernet", "barolo": "campari", "kelvin": "martini"}
+const CARGA_PROP := {"alexandre": "garrafa_fernet", "barolo": "campari", "kelvin": "kv_garrafa"}
 
 
 func _carga_prop(f: Fighter) -> void:
@@ -1394,7 +1405,7 @@ func _carga_prop(f: Fighter) -> void:
 		return
 	if props.has(f) and is_instance_valid(props[f].node):
 		props[f].node.queue_free()
-	var sp := Powers.sprite(nome, 0.5)
+	var sp := Powers.sprite(nome, 0.62 if f.kit.get("carga_bebe", false) else 0.5)
 	add_child(sp)
 	props[f] = {"node": sp, "t": 0.0, "st": "charge"}
 
@@ -1889,7 +1900,7 @@ func _update_effects(dt: float) -> void:
 	var cine := p1.cinematic or p2.cinematic or (p1.state == "super" and p1.super_step == 0) or (p2.state == "super" and p2.super_step == 0)
 	# no Farol do Lucas o céu de pôr do sol faz esse papel (a tela escura apagaria a luz)
 	for q in caps:
-		if caps[q].kind == "farol": cine = false
+		if caps[q].kind in ["farol", "drinque"]: cine = false
 	darken.color.a = lerpf(darken.color.a, 0.55 if cine else 0.0, 1.0 - exp(-8.0 * dt))
 
 
@@ -1928,6 +1939,16 @@ func _update_camera(dt: float) -> void:
 		target_pos = Vector3(xm + sf.facing * (0.5 - 0.16 * tf), 1.45, 6.3 - 0.12 * tf - 0.5 * perto)
 		target_look = Vector3(xm, 1.75, 0)
 		speed = 3.5
+	elif sf and sf.super_step == Fighter.SUPER_APOIO and caps.has(sf.opponent) and caps[sf.opponent].kind == "drinque":
+		# Coqueteleira Gigante: perto no gole e na garrafada, aberto para a coqueteleira, perto de novo na taça
+		var td: float = caps[sf.opponent].t
+		var xo := sf.opponent.pos.x
+		var plano := [Vector3((sf.pos.x + xo) * 0.5, 1.35, 3.2), Vector3((sf.pos.x + xo) * 0.5, 1.85, 5.3), Vector3(lerpf(sf.pos.x, xo, 0.45), 1.55, 4.3), Vector3(lerpf(sf.pos.x, xo, 0.72), 1.75, 4.1)]
+		var np := 0 if td < DR_FORTE + 0.35 else (1 if td < DR_GIRA else (2 if td < DR_SERVE - 0.1 else 3))
+		var cp: Vector3 = plano[np]
+		target_pos = Vector3(cp.x + sf.facing * 0.25, cp.y + 0.1, cp.z)
+		target_look = Vector3(cp.x, cp.y, 0)
+		speed = 5.0
 	elif sf and sf.super_step == Fighter.SUPER_APOIO:
 		# Super com parceiro de apoio: a câmera chega perto do disco e do parceiro e gira devagar
 		var ce := Vector3(lerpf(sf.pos.x, sf.opponent.pos.x, 0.7), 1.1, 0)
@@ -2130,15 +2151,15 @@ func _show_result() -> void:
 		if mission_ok:
 			StoryDB.mark_done(wi)
 			title = "MISSÃO CUMPRIDA!"
-			msg += "\n\n" + world.after
-			next_label = "Voltar ao mapa"
-			next_action = func(): Game.goto("story_map", {"just_cleared": wi})
+			# a história continua de onde a luta parou: cena depois da vitória e, então, o mapa (ou o bônus)
+			next_label = "CONTINUAR A HISTÓRIA ▶"
+			next_action = func(): _cena_depois(wi, "story_map", {"just_cleared": wi}, "CONTINUAR ▶")
 			if StoryDB.bonus_after(wi):
 				# a cada 4 lutas: fase bônus antes de voltar ao mapa
 				next_label = "FASE BÔNUS: destrua o carro!"
-				next_action = func(): _go_bonus({"mode": "story", "wi": wi})
+				next_action = func(): _go_bonus({"mode": "story", "wi": wi}, true)
 				skip_label = "Pular o bônus"
-				skip_action = func(): Game.goto("story_map", {"just_cleared": wi})
+				skip_action = func(): _cena_depois(wi, "story_map", {"just_cleared": wi}, "CONTINUAR ▶")
 		else:
 			if won:
 				title = "MISSÃO FALHOU"
@@ -2213,12 +2234,20 @@ var bonus_destroyed := false
 
 
 ## no fim de uma luta: guarda para onde voltar e abre a fase bônus
-func _go_bonus(ret: Dictionary) -> void:
+## cena da história depois da vitória
+func _cena_depois(wi: int, prox: String, prox_args: Dictionary, fim: String) -> void:
+	var w: Dictionary = StoryDB.WORLDS[wi]
+	Game.goto("cena", {"quadros": Roteiro.quadros(wi, "depois"), "theme": w.arena, "me": String(cfg.player), "boss": w.boss,
+		"next": prox, "next_args": prox_args, "title": w.name, "fim": fim, "volta_args": {"just_cleared": wi}})
+
+
+func _go_bonus(ret: Dictionary, com_cena := false) -> void:
 	var c := Game.match_cfg
 	ret.opponent = c.opponent; ret.arena = c.arena; ret.difficulty = c.get("difficulty", 1)
 	c.bonus_ret = ret
 	c.mode = "bonus"; c.arena = StoryDB.BONUS_ARENA; c.opponent = c.player
-	Game.goto("fight")
+	if com_cena: _cena_depois(int(ret.wi), "fight", {}, "FASE BÔNUS ▶")
+	else: Game.goto("fight")
 
 
 ## próxima luta do arcade (usada pelo resultado e pela volta do bônus)
@@ -2580,6 +2609,8 @@ const CAP_INFO := {
 	"rede": {"img": "rede", "h": 2.25, "txt": "CAIU NA REDE!", "col": Color(0.45, 0.8, 1.0)},
 	# O Farol (Lucas Curumim com o Sanka): preso na energia da música enquanto o farol acende
 	"farol": {"img": "farol", "h": 4.6, "txt": "O FAROL!", "col": Color(1.0, 0.82, 0.3)},
+	# Coqueteleira Gigante (supremo do Kelvin)
+	"drinque": {"img": "kv_coqueteleira", "h": 3.5, "txt": "DRINQUE DA CASA!", "col": Color(1.0, 0.75, 0.25)},
 	"gelo": {"img": "gelo", "h": 2.2, "txt": "CONGELADO!", "col": Color(0.6, 0.9, 1.0)},
 	"alma": {"img": "", "h": 0.0, "txt": "DESENHOU A ALMA!", "col": Color(0.85, 0.95, 1.0)},
 }
@@ -2639,6 +2670,8 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 			Sfx.play("onda", 1.25, 0.8)
 		"farol":
 			_farol_monta(f, caps[f])
+		"drinque":
+			_drinque_monta(f, caps[f])
 		"gelo":
 			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
 			spr.modulate.a = 0.85
@@ -2719,6 +2752,8 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 				tw.tween_callback(px.queue_free)
 		"farol":
 			_farol_fim(f, mid)
+		"drinque":
+			_drinque_fim(f, mid)
 		"alma":
 			# a alma desenhada volta para o corpo
 			_power_burst(mid, Color(0.85, 0.95, 1.0), "ring", 2.0, f.facing)
@@ -2894,6 +2929,214 @@ func _farol_fim(f: Fighter, mid: Vector3) -> void:
 			var tw := create_tween()
 			tw.tween_property(s, "modulate:a", 0.0, 0.7)
 			tw.tween_callback(s.queue_free)
+
+
+## COQUETELEIRA GIGANTE (Kelvin). Tempos em segundos; as posições são relativas ao adversário.
+const DR_QUEBRA := 1.8     # a garrafa quebra na cabeça
+const DR_FORTE := 2.0      # fica fortão
+const DR_CAI := 2.75       # a coqueteleira gigante cai em cima do adversário
+const DR_APERTA := 3.4     # espreme com as mãos, em três apertos
+const DR_GIRA := 4.5       # gira e bate o drinque
+const DR_SERVE := 5.8      # serve na taça
+const DR_PRAIA := 6.4      # o adversário toma sol na taça, comendo azeitona
+const DR_TACA := 2.45      # altura da taça
+
+
+func _drinque_monta(f: Fighter, c: Dictionary) -> void:
+	var quem: Fighter = f.cap_by
+	c["lado"] = quem.facing if is_instance_valid(quem) else -f.facing
+	c.spr.visible = false
+	for nm in ["kv_garrafa", "kv_garrafa_vazia"]:
+		var g := Powers.sprite(nm, 0.72); c.node.add_child(g); g.top_level = true; c[nm] = g
+	for d in [["fundo", "kv_taca_fundo", DR_TACA, -0.1], ["sol", "kv_guarda_sol", 1.3, -0.06], ["frente", "kv_taca_frente", DR_TACA, 0.32], ["oliva", "kv_azeitona", 0.25, 0.42]]:
+		var s := Powers.sprite(String(d[1]), float(d[2])); s.visible = false
+		c.node.add_child(s); s.position.z = float(d[3]); c[d[0]] = s
+	c.oliva.top_level = true
+	if is_instance_valid(quem) and quem.model: quem.model.show_fx("aura", false)   # a aura cheia esconderia o Kelvin
+	Sfx.play("bottle", 0.7, 0.7)
+	if quem == p1:
+		stats.specials_hit += 1
+
+
+## roda `cb` uma vez só quando a cena passa de `t0`
+func _dr_uma(c: Dictionary, chave: String, t0: float, cb: Callable) -> void:
+	if float(c.t) >= t0 and not c.has(chave):
+		c[chave] = true
+		cb.call()
+
+
+func _drinque_update(f: Fighter, c: Dictionary, dt: float) -> void:
+	var t: float = c.t
+	var lado := float(c.lado)
+	var quem: Fighter = f.cap_by
+	if not is_instance_valid(quem) or quem.model == null:
+		return
+	var kx: float = quem.pos.x - f.pos.x
+	var ouro := Color(1.0, 0.75, 0.25)
+	var cheia: Sprite3D = c.kv_garrafa; var vazia: Sprite3D = c.kv_garrafa_vazia
+	# ---- 1. vira a garrafa inteira
+	if t < DR_QUEBRA:
+		var nivel := clampf((t - 0.3) / 1.0, 0.0, 1.0)
+		if t < 1.35:
+			for g in [cheia, vazia]: _bebe_garrafa(quem, g, clampf(t / 0.25, 0.0, 1.0), t)
+			_dr_uma(c, "g1", 0.45, func(): Sfx.play("bottle", 0.6, 0.5))
+			_dr_uma(c, "g2", 0.8, func(): Sfx.play("bottle", 0.66, 0.5))
+			_dr_uma(c, "g3", 1.15, func(): Sfx.play("bottle", 0.72, 0.5))
+		else:
+			# ergue por trás da cabeça e desce na cabeça do adversário
+			var ce := quem.model.sprite_point("head")
+			var alvo := f.model.sprite_point("head")
+			if ce == Vector3.INF: ce = Vector3(quem.pos.x, 1.6, 0)
+			if alvo == Vector3.INF: alvo = Vector3(f.pos.x, 1.6, 0)
+			var sobe := clampf((t - 1.35) / 0.25, 0.0, 1.0)
+			var bate := pow(clampf((t - 1.62) / 0.18, 0.0, 1.0), 2.0)
+			var alto := ce + Vector3(-lado * 0.1, 0.62 * sobe, 0.3)
+			for g in [cheia, vazia]:
+				g.position = alto.lerp(alvo + Vector3(-lado * 0.22, 0.3, 0.3), bate)
+				g.rotation.z = lerpf(lado * 0.7 * sobe, -lado * 1.7, bate)
+		cheia.modulate.a = 1.0 - nivel; vazia.modulate.a = 1.0
+		f.model.set_flash(0.0)
+	_dr_uma(c, "quebra", DR_QUEBRA, func():
+		cheia.visible = false; vazia.visible = false
+		var pc := Vector3(f.pos.x, f.pos.y + 1.7, 0.4)
+		_power_burst(pc, Color(0.75, 0.95, 0.85), "glass", 2.0, int(lado))
+		_power_burst(pc, Color(0.75, 0.95, 0.85), "vidro", 1.6, int(lado))
+		_spark(pc, Color(1, 0.9, 0.5), 1.6)
+		_popup("CRASH!", Color(1.0, 0.95, 0.7))
+		Sfx.play("bottle", 1.4, 1.2); Sfx.play("punch", 0.7, 1.0); Sfx.play("crowd", 1.1, 0.6)
+		_screen_flash(0.3); shake = maxf(shake, 0.4))
+	if t >= DR_QUEBRA and t < DR_CAI:
+		# o adversário fica tonto da pancada
+		var tonto := 1.0 - clampf((t - DR_QUEBRA) / 1.1, 0.0, 1.0)
+		f.model.rotation.z = sin(t * 9.0) * 0.12 - lado * 0.22 * tonto
+		f.model.set_flash(0.6 * clampf(1.0 - (t - DR_QUEBRA) / 0.25, 0.0, 1.0), Color(1, 0.9, 0.7))
+	# ---- 2. a bebida bate: fica fortão até servir
+	var forte := clampf((t - DR_FORTE) / 0.5, 0.0, 1.0) * (1.0 - clampf((t - DR_PRAIA) / 0.5, 0.0, 1.0))
+	var pulso := (sin(t * 22.0) * 0.5 + 0.5) * clampf(1.0 - (t - DR_FORTE) / 0.8, 0.0, 1.0)
+	quem.model.scale = Vector3(1.0 + 0.36 * forte + 0.04 * pulso * forte, 1.0 + 0.22 * forte, 1.0)
+	quem.model.set_flash(0.22 * forte * (0.4 + 0.6 * pulso), ouro)
+	_dr_uma(c, "forte", DR_FORTE, func():
+		_popup("FÚRIA DO BARMAN!", ouro)
+		var pk := Vector3(quem.pos.x, 1.1, 0.3)
+		_power_burst(pk, ouro, "ring", 2.6, int(lado)); _power_burst(pk, Color(1.0, 0.55, 0.15), "fire", 2.2, int(lado))
+		_power_burst(Vector3(quem.pos.x, 0.06, 0.1), ouro, "ring", 3.0, int(lado))
+		Sfx.play("special", 0.6, 1.0); Sfx.play("thunder", 1.2, 0.7); shake = maxf(shake, 0.3))
+	# ---- 3. a coqueteleira gigante cai, é espremida, gira
+	var sh: Sprite3D = c.spr
+	var hh: float = CAP_INFO.drinque.h
+	if t >= DR_CAI and t < DR_PRAIA + 0.35:
+		sh.visible = true
+		var cai := pow(clampf((t - DR_CAI) / 0.35, 0.0, 1.0), 2.0)
+		_dr_uma(c, "caiu", DR_CAI + 0.35, func():
+			f.model.visible = false; f.model.rotation.z = 0.0
+			_popup("COQUETELEIRA GIGANTE!", Color(0.92, 0.95, 1.0))
+			_power_burst(Vector3(f.pos.x, 0.08, 0.2), Color(0.9, 0.9, 0.95), "ring", 3.4, int(lado))
+			_power_burst(Vector3(f.pos.x, 0.3, 0.3), Color(0.8, 0.75, 0.65), "rock", 1.8, int(lado))
+			Sfx.play("bell", 0.5, 0.9); Sfx.play("thunder", 0.8, 0.8); shake = maxf(shake, 0.55))
+		# três apertos: cada um tira um pedaço do tamanho
+		var u := clampf((t - DR_APERTA) / (DR_GIRA - DR_APERTA), 0.0, 1.0) * 3.0
+		var passo := floorf(minf(u, 2.999)); var fr := smoothstep(0.35, 0.85, u - passo)
+		var tam := lerpf(1.0, 0.27, clampf((passo + (fr if u < 3.0 else 1.0)) / 3.0, 0.0, 1.0))
+		var espreme := sin(clampf((u - passo - 0.2) / 0.7, 0.0, 1.0) * PI) if u > 0.0 and u < 3.0 else 0.0
+		for k in 3:
+			_dr_uma(c, "ap%d" % k, DR_APERTA + (k + 0.45) * (DR_GIRA - DR_APERTA) / 3.0, func():
+				Sfx.play("block", 0.7 + 0.2 * k, 1.0); Sfx.play("punch", 0.8 + 0.2 * k, 0.8)
+				_power_burst(sh.global_position + Vector3(0, 0, 0.2), Color(1, 1, 1), "ring", 2.0 - 0.45 * k, int(lado))
+				if k == 0: _popup("ESPREME!", Color(1.0, 0.9, 0.6))
+				shake = maxf(shake, 0.25))
+		var u3 := clampf(u / 3.0, 0.0, 1.0)
+		var mao := Vector3(kx + lado * 0.62, 1.42, 0.45)   # na frente do peito do Kelvin
+		var chao := Vector3(0, hh * 0.5 * tam + 6.0 * (1.0 - cai), 0.45)
+		sh.position = chao.lerp(mao, u3 * u3)
+		sh.scale = Vector3(tam * (1.0 - 0.2 * espreme), tam * (1.0 + 0.08 * espreme), 1.0)
+		sh.rotation.z = sin(t * 34.0) * 0.05 * (1.0 if t > DR_CAI + 0.35 else 0.0)
+		if t >= DR_GIRA:
+			var g := clampf((t - DR_GIRA) / (DR_SERVE - DR_GIRA), 0.0, 1.0)
+			var fi := TAU * 3.0 * g * g * (3.0 - 2.0 * g)
+			sh.position = Vector3(kx + lado * cos(fi) * 0.8, 1.5 + 0.55 * sin(PI * g) + 0.16 * sin(fi * 2.0), 0.1 + sin(fi) * 0.5)
+			sh.rotation.z = -lado * fi * 1.5 + sin(t * 40.0) * 0.12
+			c.pulse -= dt
+			if c.pulse <= 0.0 and g < 1.0:
+				c.pulse = 0.13
+				Sfx.play("bottle", 1.5 + 0.3 * g, 0.45); Sfx.play("whoosh", 1.0 + 0.5 * g, 0.4)
+				_power_burst(sh.global_position, [Color(1.0, 0.5, 0.6), Color(0.35, 0.9, 0.95), ouro][int(t * 8.0) % 3], "bubble", 0.8, int(lado))
+				shake = maxf(shake, 0.06)
+		if t >= DR_SERVE:
+			# vai para cima da taça, vira e derrama
+			var v := smoothstep(0.0, 1.0, clampf((t - DR_SERVE) / 0.32, 0.0, 1.0))
+			sh.position = Vector3(kx + lado * 0.8, 1.5, 0.2).lerp(Vector3(-lado * 0.55, DR_TACA + 0.75, 0.2), v)
+			sh.rotation.z = lerpf(0.0, -lado * 2.2, v)
+			sh.modulate.a = 1.0 - clampf((t - DR_PRAIA - 0.05) / 0.3, 0.0, 1.0)
+		_dr_uma(c, "gira", DR_GIRA, func(): _popup("BATE O DRINQUE!", Color(0.6, 0.95, 1.0)))
+	else:
+		sh.visible = false
+	# ---- 4. serve na taça
+	if t >= DR_SERVE - 0.2:
+		var w := clampf((t - DR_SERVE + 0.2) / 0.35, 0.0, 1.0)
+		var cresce := 1.0 - pow(1.0 - w, 3.0) + 0.1 * sin(w * PI)
+		for n in ["fundo", "frente"]:
+			c[n].visible = true; c[n].scale = Vector3.ONE * cresce; c[n].position.y = DR_TACA * 0.5 * cresce - 0.08
+	_dr_uma(c, "serve", DR_PRAIA, func():
+		f.model.visible = true
+		_popup("SERVIDO NO MARTINI!", Color(0.6, 0.95, 1.0))
+		_power_burst(Vector3(f.pos.x, 2.0, 0.4), Color(0.35, 0.85, 0.95), "splash", 2.0, int(lado))
+		_power_burst(Vector3(f.pos.x, 2.0, 0.4), Color(1, 1, 1), "splash", 1.3, int(lado))
+		Sfx.play("onda", 1.6, 0.8); Sfx.play("bottle", 1.6, 0.7); Sfx.play("crowd", 1.0, 0.7))
+	if t >= DR_PRAIA:
+		# deitado de costas na borda, como numa espreguiçadeira, boiando de leve
+		var e := clampf((t - DR_PRAIA) / 0.3, 0.0, 1.0)
+		var boia := sin(t * 2.6)
+		_spin_model(f, float(f.facing) * (1.12 + 0.05 * boia), 0.74, lerpf(2.8, 1.96, e * e) + 0.03 * boia)
+		f.model.position.z = 0.05
+		c.sol.visible = true
+		c.sol.scale = Vector3.ONE * (1.0 - pow(1.0 - e, 3.0) + 0.12 * sin(e * PI))
+		c.sol.position = Vector3(-f.facing * 0.42, 2.45, -0.06); c.sol.rotation.z = f.facing * 0.2 + 0.03 * boia
+		# a azeitona vai da mão à boca e some mordida por mordida
+		var mf := f.model.sprite_point("hand_f")
+		c.oliva.visible = mf != Vector3.INF
+		var cb := f.model.sprite_point("head")
+		if mf != Vector3.INF and cb != Vector3.INF:
+			# boca: um pouco abaixo do alto da cabeça, na direção do corpo deitado
+			var bc := cb.lerp(Vector3(f.pos.x, f.pos.y + 1.96, 0), 0.24)
+			var leva := smoothstep(0.1, 0.9, 0.5 - 0.5 * cos((t - DR_PRAIA) * TAU / 0.62))
+			c.oliva.position = mf.lerp(bc, leva) + Vector3(0, 0.03, 0.42)
+		for k in 2:
+			_dr_uma(c, "nhac%d" % k, DR_PRAIA + 0.62 + 0.62 * k, func():
+				c.oliva.scale *= 0.72
+				Sfx.play("click", 0.7, 0.9)
+				if k == 0: _popup("NHAC!", Color(0.7, 0.95, 0.4)))
+	# ---- a parceira mixa enquanto ele bate o drinque
+	var cfg := Apoio.de(quem.char_id, "super") if Apoio.parceiro_na_luta(quem) != "" and apoio_ligado else {}
+	if t >= DR_FORTE + 0.3 and not c.has("ap") and not cfg.is_empty():
+		var ap := Apoio.criar(String(cfg.quem), 0.01, self)
+		c["ap"] = ap; c["ap_t"] = 0.0
+		c["ap_x"] = clampf(quem.pos.x - lado * 1.15, -Fighter.ARENA_HALF - 0.6, Fighter.ARENA_HALF + 0.6)
+		_power_burst(Vector3(c.ap_x, 0.5, 0.3), Color(0.95, 0.4, 1.0), "ring", 1.4, int(lado))
+		Sfx.play("scratch", 1.2, 0.6)
+	if is_instance_valid(c.get("ap")):
+		var ap: Fighter = c.ap
+		c.ap_t = float(c.ap_t) + dt
+		var bat := fmod(t, 0.32) / 0.32
+		var ue := clampf(float(c.ap_t) / 0.2, 0.0, 1.0)
+		ap.scale = Vector3.ONE * maxf(float(cfg.get("escala", 0.5)) * ue * (1.0 + 0.25 * sin(ue * PI)), 0.01)
+		ap.model.dj = {"fase": "remix", "beat": bat, "vel": 0.5, "f": c.ap_t, "t": 0.0}
+		Apoio.animar(ap, float(c.ap_x), -0.1, int(lado), dt)
+		if int(t / 0.32) != int((t - dt) / 0.32) and t > DR_GIRA and t < DR_SERVE:
+			Sfx.play("beat", 1.1, 0.7)
+
+
+## a taça quebra e o adversário volta para a arena (o dano entra agora)
+func _drinque_fim(f: Fighter, mid: Vector3) -> void:
+	_popup("SAÚDE!", Color(1.0, 0.85, 0.35))
+	var p := mid + Vector3(0, 0.9, 0)
+	_power_burst(p, Color(0.85, 0.97, 1.0), "glass", 2.4, f.facing)
+	_power_burst(p, Color(0.35, 0.85, 0.95), "splash", 2.6, f.facing)
+	_power_burst(mid, Color(1.0, 0.75, 0.25), "ring", 3.2, f.facing)
+	_screen_flash(0.45)
+	Sfx.play("bottle", 1.3, 1.2); Sfx.play("onda", 1.4, 0.8); Sfx.play("thunder", 1.1, 0.8); Sfx.play("punch", 0.7, 1.0)
+	shake = maxf(shake, 0.55)
+	if not sim_mode:
+		cam_punch = 0.4; slow = 0.45; slow_t = 0.35
 
 
 ## A MARÉ TÁ CHEIA: a onda cresce, corre pelo chão e os peixes pulam na frente dela
@@ -3230,6 +3473,9 @@ func _cap_fx_clear(f: Fighter) -> void:
 		# o parceiro de apoio sai junto (não pode ficar preso na arena)
 		if is_instance_valid(c.get("ap")):
 			c.ap.queue_free()
+		if c.kind == "drinque" and is_instance_valid(f.cap_by) and f.cap_by.model:
+			f.cap_by.model.scale = Vector3.ONE   # o Kelvin volta ao tamanho dele
+			f.cap_by.model.set_flash(0.0)
 		caps.erase(f)
 	if is_instance_valid(f) and f.model:
 		f.model.visible = true; f.model.scale = Vector3.ONE
@@ -3435,6 +3681,36 @@ func _victory_prop(f: Fighter) -> void:
 		_popup("UM CAMPARI PRA COMEMORAR!", Color(1.0, 0.3, 0.25))
 
 
+## põe a garrafa na boca do lutador, virada para cima: k = 0 na mão, 1 bebendo (posição na arena)
+func _bebe_garrafa(f: Fighter, g: Sprite3D, k: float, t: float) -> void:
+	var alt: float = g.texture.get_height() * g.pixel_size * g.scale.y
+	var boca := f.model.sprite_point("head")
+	var mao := f.model.sprite_point("hand_f")
+	if boca == Vector3.INF or mao == Vector3.INF:
+		return
+	boca += Vector3(f.facing * 0.06, -f.model.sprite_h * 0.105, 0)   # o ponto "head" é o alto da cabeça
+	# para onde aponta o fundo da garrafa: deitada na mão e, bebendo, cada vez mais para cima
+	var ang := lerpf(-1.2, 0.35 + 0.25 * clampf(t / 1.2, 0.0, 1.0) + 0.05 * sin(t * 13.0), k)
+	var fundo := Vector2(cos(ang) * f.facing, sin(ang))
+	var c := boca + Vector3(fundo.x, fundo.y, 0) * alt * 0.5
+	g.position = mao.lerp(c, k) + Vector3(0, 0, 0.3)
+	g.rotation.z = Vector2(0, 1).angle_to(-fundo)
+
+
+## penúltimo chefão: com a barra vazia e um respiro, o Kelvin toma um gole e enche o poder de novo
+func _kelvin_chefe(dt: float) -> void:
+	if not chefe_kelvin or phase != "fight" or net_guest:
+		return
+	gole_cd -= dt
+	if gole_cd <= 0.0 and p2.energy < 40.0 and p2.can_act() and p2.pos.y <= 0.01 and absf(p2.pos.x - p1.pos.x) > 1.5 \
+			and p1.state not in ["super", "special"]:
+		gole_cd = GOLE_ESPERA
+		p2.toma_gole()
+
+
+const GOLE_ESPERA := 12.0
+
+
 func _update_props(dt: float) -> void:
 	for fk in props.keys():
 		var f: Fighter = fk
@@ -3444,6 +3720,9 @@ func _update_props(dt: float) -> void:
 			props.erase(fk)
 			continue
 		pr.t += dt
+		if String(pr.st) == "charge" and f.kit.get("carga_bebe", false):
+			_bebe_garrafa(f, pr.node, clampf(pr.t / 0.35, 0.0, 1.0), pr.t)
+			continue
 		var hand := f.model.sprite_point("hand_f")
 		var head := f.model.sprite_point("head")
 		if hand == Vector3.INF:
@@ -3463,6 +3742,7 @@ func _update_status_fx(dt: float) -> void:
 	_taunts(dt)
 	_apelido_update(dt)
 	_update_props(dt)
+	_kelvin_chefe(dt)
 	for f in [p1, p2]:
 		if f == null or not is_instance_valid(f):
 			continue
@@ -3525,6 +3805,8 @@ func _update_status_fx(dt: float) -> void:
 					_rede_update(f, c, dt)
 				"farol":
 					_farol_update(f, c, dt)
+				"drinque":
+					_drinque_update(f, c, dt)
 				"gelo":
 					f.model.set_flash(0.55, Color(0.6, 0.85, 1.0))
 				"alma":

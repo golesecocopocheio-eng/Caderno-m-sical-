@@ -72,6 +72,10 @@ const KIT := {
 		"sp": "Coqueteleira Dupla",
 	},
 	"ult": {"name": "Drinque da Casa: Garrafadas", "fx": "vidro", "finish": "explode"},
+	## supremo com cena própria: Coqueteleira Gigante (ver Apoio.CENAS). O dano é o mesmo do supremo de todos.
+	"apoio": {"golpe": "super", "cena": "drinque_gigante", "escala": 0.5},
+	## a recarga de fúria (segurar TRF) é beber da garrafa: a mão da frente leva a garrafa à boca
+	"carga_bebe": true,
 	"combo": {"seq": ["punch", "punch_h", "punch_h"], "name": "Sequência de Garrafadas"},
 	"win": {"pose": "bow", "fx": "bubble"},
 	"react": true,

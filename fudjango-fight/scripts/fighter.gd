@@ -167,6 +167,8 @@ const CONTRA_DMG := 1.1      # contra-golpe: 10% a mais de dano
 const CONTRA_STUN := 0.1     # e 6 passos a mais de atordoamento
 const PUNI_DMG := 1.1        # punição (golpe errado ou defendido): 10% a mais de dano
 const STALE_MUL := 0.45      # quanto sobra do atordoamento a cada golpe repetido
+const PUXA_QUEDA := 2.0       # golpe que puxa e derruba: velocidade para perto de quem bateu
+const PUXA_MULTI := 2.4       # golpe que puxa e acerta várias vezes: puxão a cada acerto
 const COMBO_MAX := 12        # sequência máxima: depois disso o adversário cai e pode se levantar
 var combo_log := {}          # golpes já recebidos na sequência atual
 var combo_uid := -1          # último golpe contado (golpes de vários acertos contam uma vez)
@@ -1002,6 +1004,9 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	flash_t = 0.08
 	var dirx := signf(pos.x - attacker.pos.x)
 	if dirx == 0: dirx = -facing
+	# golpe de vários acertos: só o último derruba ou joga para o alto (os outros seguram no lugar)
+	var nh := int(a.get("hits", 1))
+	var ultimo: bool = nh <= 1 or bool(a.get("projectile", false)) or attacker.hits_done + 1 >= nh
 	if a.has("drain"):
 		var dr := minf(float(a.drain), energy)
 		energy -= dr; attacker.gain(dr)
@@ -1021,10 +1026,12 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		# agarrão: passa para o outro lado de quem agarrou e cai
 		pos.x = clampf(attacker.pos.x - attacker.facing * 0.6, -ARENA_HALF, ARENA_HALF)
 		set_state("knockdown"); vel = Vector2(-dirx * 5.5, 7.5)
-	elif a.get("launch", false):
+	elif a.get("launch", false) and ultimo:
 		set_state("knockdown"); vel = Vector2(dirx * 2.6, 9.5)
-	elif a.get("knockdown", false) or not on_ground() or combo_taken >= COMBO_MAX:
+	elif (a.get("knockdown", false) and ultimo) or not on_ground() or combo_taken >= COMBO_MAX:
 		set_state("knockdown"); vel = Vector2(dirx * 5.0 * float(a.get("kb", 1.0)), 6.0 + 1.5 * (float(a.get("kb", 1.0)) - 1.0))
+		if a.get("pull", false):
+			vel.x = -dirx * PUXA_QUEDA   # golpe que puxa: cai perto de quem bateu, não longe
 	elif a.get("hypno", false):
 		# canto hipnótico: fica tonto, sem atacar nem defender
 		set_state("stagger"); stun_t = 1.25; vel = Vector2.ZERO
@@ -1042,12 +1049,14 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 			if inten > 1.15 and on_ground():
 				vel.y = 1.6 * (inten - 1.0) * 3.0
 			stun_t *= 0.9 + 0.15 * inten
-		if a.get("pull", false):
-			vel.x = -dirx * 3.2   # puxa para perto de quem bateu
-			stun_t += 0.12
 		if int(a.get("hits", 1)) > 1:
 			stun_t = maxf(stun_t, float(a.get("active", 0.2)) + 0.12)   # segura para os próximos acertos
 			vel.x *= 0.3
+			vel.y = 0.0   # sem tranco para cima: no ar o próximo acerto derrubaria antes da hora
+		if a.get("pull", false):
+			# puxa para perto de quem bateu (depois do ajuste de vários acertos, que antes anulava o puxão)
+			vel.x = -dirx * (PUXA_MULTI if int(a.get("hits", 1)) > 1 else 3.2)
+			stun_t += 0.12
 	if contra and state in ["hitstun", "stagger"]:
 		stun_t += CONTRA_STUN   # segura um pouco mais: dá tempo de emendar o combo
 	if contra or punido:
@@ -1184,7 +1193,9 @@ func _special_update(dt: float) -> void:
 				var pb := a.duplicate(); pb["projectile"] = true; pb["py"] = 0.7
 				emit_signal("spawn_projectile", self, pb)
 		"dash":
-			if t >= act_s and t <= act_e:
+			# investida que puxa: depois de pegar, para de avançar (senão empurra o adversário para longe)
+			var pegou: bool = a.get("pull", false) and hits_done >= int(a.get("hits", 1))
+			if t >= act_s and t <= act_e and not pegou:
 				vel.x = facing * float(a.speed) * speed_mul
 				if a.has("leap") and on_ground() and t < act_s + 0.04:
 					vel.y = float(a.leap)   # acrobático: investida com salto
@@ -1513,6 +1524,7 @@ func _apply_mech(a: Dictionary) -> void:
 			"drain":
 				a["drain"] = 20.0
 			"wave":
+				ClanSuperPowerSystem._divide_multi(a, 2, int(a.get("hits", 1)))
 				a.reach = 3.6; a["low"] = true; a["hits"] = 2
 			"pull":
 				a["pull"] = true

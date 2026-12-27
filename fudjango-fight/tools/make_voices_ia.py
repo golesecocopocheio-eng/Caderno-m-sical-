@@ -67,6 +67,7 @@ GRAVADAS = {"barolo": {"provoca", "provoca_2", "entrada", "especial", "ult", "vi
 
 # Só a pronúncia muda (o texto que aparece no jogo continua igual).
 PRON = [
+    (r"\bBrazilian boxe\b", "Brazílian bóquissi"),
     (r"\bCHATGPT\b|\bChatGPT\b", "Tchat Gê Pê Tê"), (r"\bCHAT\b", "Tchat"),
     (r"\bShake\b", "Xêiqui"), (r"\bRock and roll\b", "Róque en rôu"), (r"\bRock\b", "Róque"),
     (r"\bHihihi\b", "Rirrirri"), (r"\bHihi\b", "Rirri"), (r"\bHahaha\b", "Rarrarrá"),

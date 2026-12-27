@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.31 (código 104), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.32 (código 105), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.25-teste (código 99), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,18 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.32 (2026-12-26) — Mama Cadela agora é Mama Condessa (na main, a pedido do Sanka)
+Só ela mudou, mais a provocação dos adversários. A versão anterior está guardada na branch `backup-fudjango-5.10.31`.
+- Nome na tela: MAMA CONDESSA (o id continua `mamacadela`, o progresso salvo não muda). Também na história, no mapa e na Hipnose Mama Condessa.
+- Provocação (`_apelido`/`_furia` em `fight.gd`): o adversário a chama de "Mama Cadela!" ou "Vem, Cadela!" (quando ela usa o poder, quando
+  acertam nela e de vez em quando); ela fica furiosa, corre para cima e responde "Brazilian boxe! Uhaaa! Tum, tá! Toma! Sou uma dama!".
+  No máximo a cada 12 s; por 4,5 s anda 20% mais rápido; a força não muda. Se o jogador aperta o direcional, ele manda.
+  Vozes `<id>_apelido` em Kokoro. Sanka, Lucas, Mathias, Gaston e Alexandre têm voz própria: só a legenda, até o Sanka gravar.
+- Corpo no padrão aprovado pelo Sanka (POSTURA "frontal", só ela): de pé e de braços soltos em todo movimento; só o braço que soca estica.
+  Quadril sem degrau (`divisa_perna`/`divisa_corpo`), braço da frente inteiro (`braco_espelho`), corpo 8% mais cheio e pernas mais fortes.
+- Óculos escuros sempre; os fones só na Hipnose e no supremo.
+- Testes novos: `_apelido` e a folha de poses `_posturas` (com tela).
 
 ## Versão 5.10.31 (2026-12-26) — 36 mundos realistas no lugar dos 27 países (na main, a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.30`.

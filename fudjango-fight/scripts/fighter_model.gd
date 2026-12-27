@@ -892,6 +892,7 @@ func _update_feet(f, st: String, dt: float) -> void:
 	var ground_states := ["idle", "intro", "prejump", "walk", "block", "blockstun", "crouch", "hitstun", "stagger", "attack", "special", "getup", "victory", "defeat", "dodge", "super", "transform", "transform_out", "skill", "charge"]
 	var on_ground: bool = f.on_ground() and st in ground_states
 	var lead := _lead(f)
+	if mset.get("frontal", false): lead *= 0.6   # passo mais curto: o joelho não abre para fora
 	# 5.10.25: levantando, os pés ficam na abertura do desenho (vinham da queda mais fechados e o
 	# joelho dobrava de lado para alcançar)
 	var levanta := natural and LEVANTA_RETO and st == "getup"
@@ -999,15 +1000,20 @@ var pe_k := 0.0
 func _hy_pernas(f) -> float:
 	var fs := float(art_face)
 	var r0 := Transform2D(0.0, Vector2(rp.hx * fs, 0.0)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip) * fs)
-	var hy := 0.0
+	var fr: bool = mset.get("frontal", false)
+	var hs2 := []
+	var hy := 0.03 * sprite_h if fr else 0.0   # de frente: com os pés juntos no passo o corpo sobe, em vez de o joelho entortar
 	for k in ["f", "b"]:
+		if fr and k == "f" and rp.kick > 0.05: continue
 		var P: Vector2 = rpiv[k + "hip"]; var K: Vector2 = rpiv[k + "knee"]; var A: Vector2 = rpiv[k + "ankle"]
-		var lref := minf((P.distance_to(K) + K.distance_to(A)) * PERNA_RETA, P.distance_to(A))
+		var lref := minf((P.distance_to(K) + K.distance_to(A)) * (1.0 if fr else PERNA_RETA), P.distance_to(A))
 		var T := _foot_target(f, k)
 		var Pw := r0 * P
 		var dx := T.x - Pw.x
 		var vy := sqrt(maxf(lref * lref - dx * dx, 0.0))
+		hs2.append(T.y + vy - Pw.y)
 		hy = minf(hy, T.y + vy - Pw.y)
+	if fr and hs2.size() == 2: hy = minf(0.03 * sprite_h, lerpf(hy, maxf(float(hs2[0]), float(hs2[1])), 0.4))   # o passo aberto não afunda o corpo
 	# pé longe demais (empurrão, passo grande): o quadril desce no máximo PERNA_HYMIN da altura
 	return maxf(hy, -PERNA_HYMIN * sprite_h / 1.9)
 
@@ -1023,7 +1029,7 @@ func _foot_target(f, k: String) -> Vector2:
 		var u: float = clampf(ft.t, 0, 1)
 		var e := u * u * (3.0 - 2.0 * u)
 		wx = lerpf(ft.from, ft.to, e)
-		lift = sin(u * PI) * float(pers.step_h) * (PERNA_PASSO_H if (natural and pe_reto) else 1.0)
+		lift = sin(u * PI) * float(pers.step_h) * (PERNA_PASSO_H if (natural and pe_reto) else 1.0) * (0.45 if mset.get("frontal", false) else 1.0)
 	return Vector2(_foot_world_to_img(f, wx), ank.y + lift)
 
 
@@ -1045,9 +1051,11 @@ func _apply_rig(f = null) -> void:
 	var hy_ef: float = rp.hy
 	if f != null:
 		var alvo_k := 1.0 if (natural and (f.state in ["idle", "intro", "walk"] or (LEVANTA_RETO and f.state == "getup")) and f.on_ground() and not mset.has("flutua")) else 0.0
+		if mset.get("frontal", false) and natural and f.on_ground() and (f.state in ["special", "super", "victory", "transform", "block", "blockstun", "hitstun", "stagger"] or (f.state == "attack" and f.cur_name != "lk")):
+			alvo_k = 1.0   # pernas retas como no desenho também batendo, dançando e defendendo
 		pe_k = move_toward(pe_k, alvo_k, 0.12)
 		if pe_k > 0.0:
-			hy_ef = lerpf(rp.hy, minf(rp.hy, hy_pe if PERNA_MOLA > 0.0 else _hy_pernas(f)), pe_k)
+			hy_ef = lerpf(rp.hy, _hy_pernas(f), pe_k) if mset.get("frontal", false) else lerpf(rp.hy, minf(rp.hy, hy_pe if PERNA_MOLA > 0.0 else _hy_pernas(f)), pe_k)
 	var root := Transform2D(0.0, Vector2(rp.hx * fs, hy_ef)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip) * fs)
 	# contrapposto: o tronco gira ao contrário da pelve (rp.chest)
 	var torso := root * _rot_about(rpiv.hip, -deg_to_rad(rp.lean + rp.chest) * fs)
@@ -1143,7 +1151,22 @@ func _apply_rig(f = null) -> void:
 			# Sanka: as duas mãos nunca largam o violão (o braço da frente não passa mais torto por cima
 			# dele); a mão de trás só bate nas cordas. Quem golpeia é o violão, junto com o tronco
 			tgt = Hd + (Vector2(rp.bhx * fs, rp.bhy) if k == "b" else Vector2.ZERO)
+		elif mset.get("frontal", false):
+			# desenhada de frente: a mão nunca cruza o peito (o braço de cima passa por trás do corpo e o antebraço
+			# pela frente, e os dois saíam separados do meio da barriga). Caída, os braços ficam ao longo do corpo.
+			tgt = tgt.lerp(Hd, clampf(rp.flat, 0, 1))
+			var fora := fs if k == "f" else -fs
+			var alt := clampf((tgt.y - S.y) / full + 0.75, 0.0, 1.0)   # quanto mais alta a mão, mais para fora
+			tgt.x = S.x + fora * maxf((tgt.x - S.x) * fora, (0.1 + 0.22 * alt) * full)
+			if tgt.distance_to(S) < 0.76 * full: tgt = S + (tgt - S).normalized() * 0.76 * full
 		var bs := _bend(S, E, Hd, -fs)
+		if mset.get("frontal", false): 
+			# cotovelo para fora do corpo e, no soco reto, para baixo
+			var lado_f := fs if k == "f" else -fs
+			var e1: Vector2 = _ik(S, E, Hd, tgt, 1.0)[1]; var e2: Vector2 = _ik(S, E, Hd, tgt, -1.0)[1]
+			bs = 1.0 if lado_f * e1.x - 0.4 * e1.y > lado_f * e2.x - 0.4 * e2.y else -1.0
+			if tgt.y < S.y - 0.5 * full and tgt.distance_to(S) > 0.88 * full:
+				bs = _bend(S, E, Hd, -fs)   # braço solto ao lado do corpo: igual ao desenho
 		var cot: Dictionary = mset.get("cotovelo", {})
 		if cot.has(k) and cot[k] is String:
 			# "baixo": o cotovelo fica sempre do lado de baixo (braço natural, sem asa)
@@ -1168,7 +1191,12 @@ func _apply_rig(f = null) -> void:
 		if k == "f" and rp.kick > 0.001:
 			var ka := deg_to_rad(rp.kang)
 			var kt := P + Vector2(sin(ka) * fs, -cos(ka)) * full
-			tl = tl.lerp(kt, clampf(rp.kick, 0, 1))
+			if mset.get("frontal", false):
+				# a perna sobe esticada, em arco (em linha reta o joelho dobrava e a coxa subia demais)
+				var v0 := tl - P; var v1 := kt - P; var kk := clampf(rp.kick, 0, 1)
+				tl = P + Vector2.from_angle(lerp_angle(v0.angle(), v1.angle(), kk)) * lerpf(v0.length(), full * 1.025, kk)
+			else:
+				tl = tl.lerp(kt, clampf(rp.kick, 0, 1))
 		if rp.flat > 0.001:
 			# deitado: pernas juntas e esticadas embaixo do quadril
 			# (continuando a linha do tronco: o corpo inteiro fica reto no chão)
@@ -1183,7 +1211,11 @@ func _apply_rig(f = null) -> void:
 				tl = P + Vector2.from_angle(lerp_angle(va.angle(), vb.angle(), kf)) * lerpf(va.length(), vb.length(), kf)
 			else:
 				tl = tl.lerp(deit, clampf(rp.flat, 0, 1))
-		var lc := _chain(root, P, K, A, tl, _bend(P, K, A, fs))  # joelho dobra como no desenho (reto: para a frente)
+		var dob := _bend(P, K, A, fs)
+		if mset.get("frontal", false):
+			dob = fs if k == "f" else -fs   # de frente: cada joelho dobra para o seu lado de fora, não os dois para o mesmo lado
+			if k == "b" and rp.tuck > 0.3: dob = fs
+		var lc := _chain(root, P, K, A, tl, dob)  # joelho dobra como no desenho (reto: para a frente)
 		# o pé fica reto em relação ao chão quando apoiado (desfaz a rotação do quadril)
 		var shin: Transform2D = lc[1]
 		var ank_w := shin * A             # o tornozelo de verdade (ponta da canela)
@@ -1584,6 +1616,28 @@ func _violao_golpe(g: Dictionary, f, st: String, t: float) -> void:
 
 
 func _rig_targets(f, st: String, t: float) -> Dictionary:
+	var g := _rig_targets_base(f, st, t)
+	if mset.get("frontal", false):
+		# desenhada de frente (Mama Condessa). Padrão aprovado pelo Sanka em 26/12/2026: corpo de pé e braços soltos em
+		# todo movimento; só o braço que soca estica para a frente. Nada de cotovelo levantado nem corpo deitado.
+		if g.bpunch > g.fpunch: g.fpunch = g.bpunch
+		g.bpunch = 0.0; g.fpang = 4.0; g.guard = 0.0; g.canta = 0.0
+		g.fhx = 0.0; g.fhy = 0.0; g.bhx = 0.0; g.bhy = 0.0
+		if st not in ["idle", "intro", "walk"]:
+			var apanha := st in ["hitstun", "superhit", "stagger", "blockstun"]
+			var kc := 0.4 if apanha else 0.12
+			g.lean *= kc; g.hip *= kc; g.chest *= kc; g.hx *= 0.4; g.nod *= 0.5; g.tuck *= 0.22
+			if g.kick > 0.05: g.kang = minf(g.kang, 58.0) if st != "attack" or f.cur_name != "lk" else g.kang
+			if st == "crouch" or (st == "attack" and f.cur_name == "lk"): g.hy *= 0.6
+			elif f.on_ground(): g.hy *= 0.3
+			if st in ["block", "blockstun"]: g.lean = -4.0
+			if st == "victory":
+				# comemora no balanço, com os pés no chão
+				g.hip = 5.0 * sin(t * 4.0); g.lean = -4.0 * sin(t * 4.0); g.kick = 0.0; g.fpunch = 0.0; g.tuck = 0.0
+	return g
+
+
+func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 	var g := {}
 	for k in RIG_KEYS:
 		g[k] = 0.0

@@ -268,15 +268,21 @@ OVERRIDE = {
     "mamacadela": {"neck": 0.145, "shoulder": 0.20, "hip": 0.445,
                    "joints": {"fsh": (0.77, 0.222), "fel": (0.812, 0.354), "fhand": (0.94, 0.52),
                               "bsh": (0.237, 0.222), "bel": (0.194, 0.354), "bhand": (0.06, 0.52),
-                              "fhip": (0.64, 0.46), "fknee": (0.685, 0.68), "fankle": (0.76, 0.875),
-                              "bhip": (0.36, 0.46), "bknee": (0.315, 0.68), "bankle": (0.29, 0.875)},
+                              "fhip": (0.64, 0.46), "fknee": (0.70, 0.68), "fankle": (0.80, 0.875),
+                              "bhip": (0.36, 0.46), "bknee": (0.30, 0.68), "bankle": (0.247, 0.875)},
                    "arm_polys": {"fua": [(74.3, 19.2), (80.3, 19.4), (83.6, 22.9), (84.9, 27.8), (86.2, 33.3), (86.8, 35.0), (86.5, 36.2), (84.8, 37.2), (82.2, 37.7), (79.3, 37.6), (77.0, 36.9), (75.7, 35.8), (75.0, 32.6), (74.3, 28.5), (73.0, 24.3)],
                                  "ffa": [(75.8, 36.0), (76.0, 34.6), (78.0, 33.5), (81.2, 33.1), (84.5, 33.5), (86.5, 34.6), (86.7, 36.0), (89.5, 38.2), (93.4, 43.1), (96.7, 46.5), (100.0, 51.4), (100.0, 58.3), (89.5, 58.3), (88.2, 52.8), (84.9, 45.8), (78.9, 41.0), (75.7, 37.8)],
                                  "bua": [(27.0, 19.2), (20.4, 19.4), (16.8, 22.9), (15.5, 27.8), (14.1, 33.3), (13.9, 35.0), (14.2, 36.2), (15.8, 37.2), (18.4, 37.7), (21.3, 37.6), (23.7, 36.9), (24.9, 35.8), (25.7, 32.6), (26.3, 28.5), (28.3, 24.3)],
                                  "bfa": [(24.8, 36.0), (24.7, 34.6), (22.6, 33.5), (19.4, 33.1), (16.2, 33.5), (14.2, 34.6), (14.0, 36.0), (10.9, 38.2), (6.6, 43.1), (3.3, 46.5), (0.0, 51.4), (0.0, 58.3), (10.5, 58.3), (11.8, 51.4), (15.1, 45.8), (21.7, 41.0), (25.0, 37.8)]},
                    # coxas inteiras com a perna: o quadril vai só até o gancho da calça
-                   "attach_poly": {"bth": {"poly": [(18, 50.5), (47.5, 50.5), (49, 53), (47, 66), (40, 72), (18, 72)]},
-                                   "fth": {"poly": [(52, 50.5), (82, 50.5), (82, 72), (60, 72), (53, 66), (50.5, 53)]}},
+                   # a divisa segue a dobra da calça, na altura da junta (em V até o gancho): girando a perna, o contorno
+                   # do quadril continua liso, sem o degrau de antes. O cós e o botão ficam só no quadril.
+                   "attach_poly": {"bth": {"poly": [(18, 47.4), (24, 48), (33, 49.4), (41, 51.2), (47, 52.6), (49.5, 53.4), (47, 66), (40, 72), (18, 72)]},
+                                   "fth": {"poly": [(83, 47.4), (77, 48), (68, 49.4), (60, 51.2), (54, 52.6), (50.5, 53.4), (53, 66), (60, 72), (83, 72)]}},
+                   "divisa_perna": [(0, 51), (19, 50.2), (23, 49), (27, 47.9), (32, 47), (40, 47), (45, 49), (50, 51.5), (55, 49), (60, 47), (68, 47), (73, 47.9), (77, 49), (81, 50.2), (100, 51)],
+                   "divisa_corpo": [(0, 48.0), (20, 48.4), (24, 49.6), (30, 51.5), (38, 52.6), (50, 53), (62, 52.6), (70, 51.5), (77, 49.6), (81, 48.4), (100, 48.0)],
+                   "gancho": 50, "gancho_y": 53, "braco_so_pele": True, "braco_frente_atras": True, "perna_atras": True, "braco_espelho": True,
+                   "corpo_sem_pele": [[(12, 22), (29, 22), (29, 36), (12, 36)], [(74.6, 22), (88, 22), (88, 36), (74.6, 36)], [(71.6, 28.6), (76, 28.6), (76, 36), (71.6, 36)]], "ombro_redondo": 0.032,
                    "arm_skin": ["fua", "bua"], "ombro_cap": 0.05, "sem_sec": True},
     # Milly DJ Milagros: arte pintada nova (24/12/2026, do Sanka): braços soltos ao lado do corpo
     "milly": {"neck": 0.16, "shoulder": 0.21, "hip": 0.50,
@@ -1521,6 +1527,31 @@ def ilhas_soltas(own, a, h, fixo=None):
     return own
 
 
+def cor_pele(arr):
+    c = cv2.cvtColor(arr[..., :3], cv2.COLOR_RGB2HSV)
+    return (c[..., 0] >= 4) & (c[..., 0] <= 22) & (c[..., 1] > 95) & (c[..., 2] > 110)
+
+
+def rampa(linha, W, H, mole=0.014):
+    """0 acima da linha (x, y em %), 1 abaixo, com passagem suave"""
+    xs = np.array([p_[0] for p_ in linha], float) * W / 100; ys = np.array([p_[1] for p_ in linha], float) * H / 100
+    y_ = np.interp(np.arange(W), xs, ys)[None, :]
+    t = np.clip((np.arange(H)[:, None] - y_) / (mole * H) + 0.5, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def soft_tudo(arr):
+    return arr[..., 3] / 255.0
+
+
+def lado_perna(name, W, H, o):
+    """cada coxa só leva o seu lado, dividido no gancho da calça"""
+    g = o.get("gancho", 50) * W / 100; x = np.arange(W)[None, :]
+    alto = np.arange(H)[:, None] < o.get("gancho_y", 54) * H / 100
+    ok = x >= g if name == "fleg" else x < g
+    return np.where(alto & ~ok, 0.0, 1.0)
+
+
 def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None, ombro=0.0, o={}):
     """Uma imagem por peça. O corpo ganha um preenchimento por baixo dos membros."""
     arr = np.array(im)
@@ -1530,6 +1561,10 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
     if o.get("braco_tras_frente"):
         bt = camadas.pop(0)
         camadas.insert([c[0] for c in camadas].index("bfa"), bt)
+    if o.get("braco_frente_atras"):
+        # o cabelo comprido cai na frente do ombro: o braço da frente passa por baixo dele
+        bf_ = camadas.pop([c[0] for c in camadas].index("fua"))
+        camadas.insert([c[0] for c in camadas].index("body"), bf_)
     if o.get("perna_atras"):
         # saia: a perna da frente também passa por trás do corpo
         pf = camadas.pop([c[0] for c in camadas].index("fleg"))
@@ -1681,6 +1716,18 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
                 alpha = np.where(cq_, arr[..., 3] / 255.0, alpha); mk = mk | cq_
             for q in o.get("corpo_sem", []):
                 alpha = np.where(poly_mask(q, W, H), 0.0, alpha)
+            if o.get("corpo_sem_pele"):
+                # resto do braço que ficou no tronco, na beira do cabelo (aparecia ao levantar o braço)
+                lim_ = np.zeros((H, W), bool)
+                for q in o["corpo_sem_pele"]: lim_ |= poly_mask(q, W, H)
+                if o.get("ombro_redondo"):
+                    yy_, xx_ = np.mgrid[0:H, 0:W]   # menos o disco do ombro
+                    for s_ in ("fsh", "bsh"): lim_ &= np.hypot(xx_ - J[s_][0], yy_ - J[s_][1]) > o["ombro_redondo"] * h
+                alpha = alpha * (1 - cv2.GaussianBlur((lim_ & ndimage.binary_dilation(cor_pele(arr), iterations=2)).astype(np.float32), (0, 0), 0.9))
+            if o.get("divisa_corpo"):
+                qd_ = a & ~(own["fua"] | own["ffa"] | own["bua"] | own["bfa"]) & (np.arange(H)[:, None] > 0.41 * H)
+                layer[..., :3] = np.where(qd_[..., None], arr[..., :3], layer[..., :3]); alpha = np.where(qd_, arr[..., 3] / 255.0, alpha)   # quadril com o próprio desenho
+                alpha = alpha * (1 - rampa(o["divisa_corpo"], W, H))   # o quadril termina em V, sumindo aos poucos por cima da coxa
         elif name in ("fua", "bua"):
             # braço: pinta por baixo de onde o antebraço passava por cima dele
             sib = own[name[0] + "fa"]
@@ -1716,6 +1763,32 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
             fa = np.clip((ra - dist) / (ra * 0.4), 0, 1)
             soft = cv2.GaussianBlur(cv2.dilate(mk.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0) / 255.0
             alpha = np.where(fill, fa, soft) * arr[..., 3] / 255.0
+            if o.get("braco_so_pele"):
+                # sem fio de cabelo grudado no braço
+                yy, xx = np.mgrid[0:H, 0:W]
+                cot_ = own[name[0] + "fa"] & a & (np.hypot(xx - J[name[0] + "el"][0], yy - J[name[0] + "el"][1]) < 0.027 * h)
+                layer[..., :3] = np.where(cot_[..., None], arr[..., :3], layer[..., :3]); alpha = np.where(cot_, arr[..., 3] / 255.0, alpha)
+                pl_ = ndimage.binary_opening(cor_pele(arr) & (mk | cot_), iterations=4)
+                lb_, nl_ = ndimage.label(pl_)
+                if nl_ > 1: pl_ = lb_ == 1 + int(np.argmax(ndimage.sum(pl_, lb_, range(1, nl_ + 1))))
+                # traços de cabelo desenhados por cima da pele: pinta com a pele do próprio braço
+                ch_ = ndimage.binary_fill_holes(cv2.morphologyEx(pl_.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)) > 0)
+                dentro_ = ndimage.binary_erosion(ch_, iterations=3)
+                fio_ = ndimage.binary_dilation(dentro_ & ~ndimage.binary_erosion(cor_pele(arr), iterations=1), iterations=1) & ch_
+                layer[..., :3] = cv2.inpaint(layer[..., :3].copy(), fio_.astype(np.uint8) * 255, 3, cv2.INPAINT_TELEA)
+                alpha = alpha * np.clip(cv2.GaussianBlur(ndimage.binary_dilation(pl_, iterations=3).astype(np.float32), (0, 0), 0.8), 0, 1)
+            if name == "fua" and o.get("braco_espelho"):
+                # o cabelo tapava metade do braço da frente no desenho: usa o braço de trás inteiro, espelhado
+                eixo_ = (J["fsh"][0] + J["bsh"][0]); M_ = np.float32([[-1, 0, eixo_], [0, 1, J["fsh"][1] - J["bsh"][1]]])
+                yy, xx = np.mgrid[0:H, 0:W]
+                cot_ = own["bfa"] & a & (np.hypot(xx - J["bel"][0], yy - J["bel"][1]) < 0.027 * h)   # vai até passar do cotovelo: dobrado, não abre fresta
+                pl_ = ndimage.binary_opening(cor_pele(arr) & (own["bua"] | cot_), iterations=4)
+                am_ = ndimage.binary_dilation(pl_, iterations=3) & a & (own["bua"] | cot_)
+                am_ = np.clip(cv2.GaussianBlur(am_.astype(np.float32), (0, 0), 0.8), 0, 1) * arr[..., 3] / 255.0
+                pm_ = arr[..., :3].astype(np.float32) * am_[..., None]
+                am2_ = cv2.warpAffine(am_.astype(np.float32), M_, (W, H)); pm2_ = cv2.warpAffine(pm_, M_, (W, H))
+                layer[..., :3] = np.clip(pm2_ / np.maximum(am2_, 1e-3)[..., None], 0, 255).astype(np.uint8)
+                alpha = am2_; mk = am2_ > 0.5
         elif name in ("fleg", "bleg"):
             # perna com "tampa" redonda no quadril: o alto da coxa leva junto um círculo do
             # quadril, então ao levantar a perna no chute não aparece a quina reta (o "corte na coxa")
@@ -1761,6 +1834,9 @@ def export_layers(id_, im, own, core, reach, W, H, h, m, sig, rw, J, legtop=None
                 layer[..., :3] = np.where(tb[..., None], np.clip(tex_ * luz[..., None], 0, 255), arr[..., :3]).astype(np.uint8)
                 mk = pele0 | tb
                 alpha = np.where(tb, np.clip((1 - q_) * rc, 0, 1), np.where(pele0, 1.0, 0.0)) * arr[..., 3] / 255.0
+            if o.get("divisa_perna"):
+                # o alto da coxa segue o V da calça e some aos poucos: sem cópia do cós, do botão nem da pele do quadril
+                alpha = np.where(mk | (own["body"] & a), soft_tudo(arr), alpha) * rampa(o["divisa_perna"], W, H) * lado_perna(name, W, H, o)
         elif name in ("ffa", "bfa"):
             # antebraço por cima, com uma "tampa" redonda no cotovelo que esconde a emenda
             ex, ey = J[name[0] + "el"]

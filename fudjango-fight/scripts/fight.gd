@@ -3520,6 +3520,16 @@ const JUNTO_ESPECIAL := {"projectile": ["hp", "p1"], "dash": ["hp", "k1"], "spin
 
 
 func _parceiros_carrega() -> void:
+	# arte do supremo (cabelo solto do Sanka) já na memória: a troca não engasga no celular
+	for f in [p1, p2]:
+		var nome := String(f.kit.get("arte_super", {}).get("arte", ""))
+		if nome == "" or f.has_meta("arte_super"): continue
+		var refs := [load("res://assets/sprites/%s.png" % nome)]
+		for i in 5: refs.append(load("res://assets/rigs/%s_w%d.png" % [nome, i]))
+		for L in JSON.parse_string(FileAccess.get_file_as_string("res://assets/rigs/%s.json" % nome)).layers:
+			for k in ["tex", "wtex"]:
+				if L.has(k): refs.append(load("res://assets/rigs/" + String(L[k])))
+		f.set_meta("arte_super", refs)
 	for f in [p1, p2]:
 		if f.kit.get("ult", {}).has("grupo"): _grupo_monta(f)
 		for g in ["", "projectile", "dash", "spin", "sweep"]:

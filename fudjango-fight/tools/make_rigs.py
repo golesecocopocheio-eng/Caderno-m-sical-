@@ -762,8 +762,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # SANKA BRUNELLI (27/12/2026): artes novas que ele mandou (tools/sanka_artes_novas.py), todas tocando o violão.
 # O violão inteiro vai com o tronco e a mão de trás fica nele; só o braço da frente (o das casas) se mexe.
-# sanka, sanka_2 e sanka_3 têm o mesmo enquadramento e as mesmas peças (o jogo troca só a textura no golpe);
-# os dreads que caem atrás das pernas são a peça "tail" (tools/sanka_dreads.py). sanka_4 = turbante, sem dreads.
+# sanka_4, sanka_2 e sanka_3 (cabelo solto) têm o mesmo enquadramento e as mesmas peças (o jogo troca só a textura no golpe);
+# os dreads que caem atrás das pernas são a peça "tail" (tools/sanka_dreads.py). sanka = turbante, o visual normal.
 import sanka_dreads
 _SANKA = {"neck": 0.163, "shoulder": 0.21, "hip": 0.485, "sem_sec": True, "corpo_fixo": True, "mipmaps": True, "corpo_some": (0.52, 0.55),
     "joints": {"fsh": (0.545, 0.21), "fel": (0.585, 0.362), "fhand": (0.745, 0.305), "bsh": (0.16, 0.21), "bel": (0.05, 0.31), "bhand": (0.27, 0.395),
@@ -780,10 +780,10 @@ _SANKA = {"neck": 0.163, "shoulder": 0.21, "hip": 0.485, "sem_sec": True, "corpo
     "fundo": [{"poly": [(49, 17.2), (54.8, 19.4), (57.5, 22.5), (59, 27), (61.4, 30), (54.6, 32.8), (50, 31)], "de": (32, 20, 42, 28)},
               {"poly": [(67, 28.9), (79.5, 26.1), (79.5, 29.4), (67, 32.7)], "passo": (12, -2.95), "vezes": 1}],
     "coxa_sem_violao": {"poly": [(4, 42), (45, 29), (54.6, 38), (54, 42.4), (51, 45), (43, 46.4), (37, 48.8), (31, 52.4), (25, 54), (13, 53)], "passo": (0, 14.5)}}
-for _i in ("sanka", "sanka_2", "sanka_3"):
+for _i in ("sanka_4", "sanka_2", "sanka_3"):
     OVERRIDE[_i] = dict(_SANKA, rabo={"raiz": sanka_dreads.RAIZ, "linha": [], "polys": [], "mascara": sanka_dreads.mascara,
                                       "desenho": (lambda i=_i: sanka_dreads.desenho(i))})
-OVERRIDE["sanka_4"] = {"neck": 0.222, "shoulder": 0.265, "hip": 0.515, "sem_sec": True, "corpo_fixo": True, "mipmaps": True, "corpo_some": (0.555, 0.582),
+OVERRIDE["sanka"] = {"neck": 0.222, "shoulder": 0.265, "hip": 0.515, "sem_sec": True, "corpo_fixo": True, "mipmaps": True, "corpo_some": (0.555, 0.582),
     "joints": {"fsh": (0.585, 0.26), "fel": (0.615, 0.41), "fhand": (0.735, 0.33), "bsh": (0.14, 0.27), "bel": (0.05, 0.36), "bhand": (0.25, 0.42),
                "fhip": (0.475, 0.53), "fknee": (0.565, 0.705), "fankle": (0.63, 0.885), "bhip": (0.325, 0.53), "bknee": (0.33, 0.705), "bankle": (0.345, 0.885)},
     "braco_baixo": {"r": 0.034, "de": (55.5, 24.6, 62, 32)},

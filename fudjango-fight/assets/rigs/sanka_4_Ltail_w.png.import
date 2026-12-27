@@ -2,22 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://br5lj45ukungc"
-path.s3tc="res://.godot/imported/sanka_Ltail.png-015173611eb7a0cffeb46bc8999f5429.s3tc.ctex"
-path.etc2="res://.godot/imported/sanka_Ltail.png-015173611eb7a0cffeb46bc8999f5429.etc2.ctex"
+uid="uid://1b6tfcphtf1f"
+path="res://.godot/imported/sanka_4_Ltail_w.png-0fee8b73b61b4cf92fd314bf6692b100.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rigs/sanka_Ltail.png"
-dest_files=["res://.godot/imported/sanka_Ltail.png-015173611eb7a0cffeb46bc8999f5429.s3tc.ctex", "res://.godot/imported/sanka_Ltail.png-015173611eb7a0cffeb46bc8999f5429.etc2.ctex"]
+source_file="res://assets/rigs/sanka_4_Ltail_w.png"
+dest_files=["res://.godot/imported/sanka_4_Ltail_w.png-0fee8b73b61b4cf92fd314bf6692b100.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -25,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

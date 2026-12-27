@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.41 (código 114), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.43 (código 116), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,8 +11,15 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Em teste (2026-12-27, branch `fudjango-sanka-musica`) — Sanka com 5 poderes e 3 supremos de música
-Pedido do Sanka, com o Kelvin de modelo. Fora da main. Junta a main 5.10.41, o Kelvin novo (`fudjango-kelvin-coqueteleira`) e o auxiliar
+## Versão 5.10.43 (2026-12-27) — Sanka de música, Kelvin novo e história em anime (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.42`. Entram as três partes abaixo (Sanka, Kelvin/história e falas do Evilásio).
+- Visual do Sanka: luta sempre de turbante (retrato também); cabelo solto só nos supremos (`arte_super` no kit, `_update_arte_super`) e no
+  Modo Boas Vibrações. Só trocou qual arte dele aparece em cada momento: nada foi repintado. `sanka.png` = turbante, `sanka_4.png` = dreads.
+  Corpo do mesmo tamanho nas duas artes. Teste: `_sanka_visual`.
+- Rede: `Net.PROTO` 7. Os dois celulares precisam da mesma versão.
+
+### Sanka com 5 poderes e 3 supremos de música
+Pedido do Sanka, com o Kelvin de modelo. Junta a main 5.10.41, o Kelvin novo (`fudjango-kelvin-coqueteleira`) e o auxiliar
 escolhido (`dupla-escolhida`). Rosto, artes, vozes e os golpes antigos do Sanka não mudaram.
 - Poderes: ↓↘→ + SP Cordas Cortantes; ↓↙← + SP Batida em Loop; →→ + SP Solo de Joelhos; ↓↓ + SP Fora do Ritmo (lento por 2,6 s);
   ←→ + SP Rebobina (puxa e dá a violada). Golpe, pose, desenho e som em `scripts/sanka_fx.gd`; artes e sons em `tools/make_fx_sanka.py`.
@@ -23,7 +30,7 @@ escolhido (`dupla-escolhida`). Rosto, artes, vozes e os golpes antigos do Sanka 
   (`Apoio.FAROL_COM`). Sugestão de auxiliar do Sanka: Lucas.
 - Teste: `_sanka_poderes`. CPU x CPU: Sanka venceu 54 de 96.
 
-## Em teste (2026-12-27, branch `fudjango-kelvin-coqueteleira`) — Kelvin novo, Coqueteleira Gigante e história em cenas de anime
+### Kelvin novo, Coqueteleira Gigante e história em cenas de anime
 
 - **Kelvin, arte nova** (três vistas do Sanka; entra a de frente, `tools/kelvin_novo.py`): esqueleto refeito, braços soltos, postura da
   arte, tênis e altura 2,02 (antes 1,85; o Mathias tem 1,76). Força, alcance e golpes não mudaram.
@@ -36,7 +43,7 @@ escolhido (`dupla-escolhida`). Rosto, artes, vozes e os golpes antigos do Sanka 
   lutas. Roteiro próprio: abertura, Saga 1, Bar Clandestino, castelo, semifinal e chefão; os outros usam os textos antigos em quadros.
 - Testes: `_barman` e `_cena`. Inclui as falas novas do Evilásio (abaixo).
 
-### Kelvin: 5 poderes de comando e 3 supremos (2026-12-27, mesma branch de teste)
+#### Kelvin: 5 poderes de comando e 3 supremos
 - Os 4 especiais antigos continuam nos mesmos botões. Novos (kit "cmds", `_comando_extra` e `_kv_update` em fighter.gd):
   ↓↘→ + SP Drink Flamejante; ↓↙← + SP Tornado de Coqueteleira; →→ + SP Escorregão do Balcão; ↓↓ + SP Chuva de Gelo (adversário anda a
   55% por 2,6 s); ←→ + SP Malabarismo Mortal. O botão SP mostra o nome na hora.
@@ -46,12 +53,12 @@ escolhido (`dupla-escolhida`). Rosto, artes, vozes e os golpes antigos do Sanka 
 - Rede: o estado do lutador ganhou 2 campos no fim (`super_var`, `gelado_t`); os dois celulares devem usar a mesma versão.
 - CPU x CPU: Kelvin venceu 32 de 92 (antes dos poderes, 34 de 92). Teste: `_kelvin_poderes`.
 
-## Em teste (2026-12-27, branch `fudjango-evilasio-evilazinho`) — falas de golpe do Evilásio
+### Falas de golpe do Evilásio
 
 - A pedido do Sanka, sai "Me chama de Evilásio Madeira!" e entram "Me chama de Evilásio, Evilazinho!" (`evilasio_golpe.ogg`) e
   "Chama de Evilásio, Evilazinho!" (`evilasio_golpe_2.ogg`), na mesma voz. "Aumenta!" e as outras falas não mudaram.
 
-## Versão 5.10.42-dupla-teste (2026-12-27) — auxiliar escolhido, socorro e fatality em dupla (branch `dupla-escolhida`, fora da main)
+## Versão 5.10.42 (2026-12-27) — auxiliar escolhido, socorro e fatality em dupla (na main, a pedido do Sanka)
 Pedido do Sanka. Versão de segurança: branch `backup-fudjango-5.10.41`. Nenhum rosto, arte, voz ou golpe mudou.
 - Auxiliar escolhido (`select.gd`, `online.gd`, `Apoio.resolve`): segundo passo depois do lutador, em todos os modos. A dupla
   oficial vem como sugestão e cada lutador lembra o último auxiliar (`progress.duplas`). Ele entra nos especiais e no supremo.

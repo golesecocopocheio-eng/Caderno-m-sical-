@@ -1,9 +1,9 @@
 """SANKA BRUNELLI: artes novas que ele mandou em 27/12/2026 (1000369606, 607, 610 e 611).
 Só recorta o fundo, alinha e reduz: rosto, cabelo, roupa e violão são os pixels da arte dele, nada é repintado.
-  sanka   = dreads (1000369607)              boneco normal
-  sanka_2 = dreads mais compridos (610)      golpe especial
+  sanka   = turbante vermelho e verde (606)  boneco normal (pedido dele em 27/12/2026: cabelo solto só no superpoder)
+  sanka_2 = dreads mais compridos (610)      Modo Boas Vibrações
   sanka_3 = dreads até o chão (611)          super
-  sanka_4 = turbante vermelho e verde (606)  Modo Boas Vibrações
+  sanka_4 = dreads (1000369607)              guardada, sem uso no jogo
 As três primeiras saem no MESMO enquadramento, com o violão e as botas no mesmo lugar (o jogo troca só a textura).
 Uso: python3 tools/sanka_artes_novas.py <607.png> <610.png> <611.png> <606.png>; depois make_rigs.py sanka sanka_2 sanka_3 sanka_4"""
 import os, sys
@@ -97,8 +97,8 @@ if __name__ == "__main__":
     a1, a2, a3, a4 = [recorta(p) for p in sys.argv[1:5]]
     a2 = alinha(a1, a2); a3 = alinha(a1, a3)
     cx = caixa([a1[1], a2[1], a3[1]])
-    for i, a in (("sanka", a1), ("sanka_2", a2), ("sanka_3", a3)): salva(i, a, cx)
-    salva("sanka_4", a4, caixa([a4[1]]))
+    for i, a in (("sanka_4", a1), ("sanka_2", a2), ("sanka_3", a3)): salva(i, a, cx)
+    salva("sanka", a4, caixa([a4[1]]))
     # retrato da tela de escolha: o rosto da arte 1, com o fundo dela
     im = cv2.imread(sys.argv[1]); im = cv2.copyMakeBorder(im, 24, 0, 0, 0, cv2.BORDER_REPLICATE)
     im[:30, 480:600] = np.where(im[:30, 480:600].min(2, keepdims=True) < 200, im[2, 20], im[:30, 480:600]) if im[24, 480:600].min() < 200 else im[:30, 480:600]

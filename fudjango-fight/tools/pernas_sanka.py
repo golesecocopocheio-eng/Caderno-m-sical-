@@ -12,7 +12,7 @@ import numpy as np
 RAIZ = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
 H0 = 720
 MAIS = 42                     # pixels a mais na altura da arte (720 -> 762)
-FAIXA = {"sanka": (0.606, 0.862), "sanka_2": (0.606, 0.862), "sanka_3": (0.606, 0.862), "sanka_4": (0.63, 0.875)}
+FAIXA = {"sanka_4": (0.606, 0.862), "sanka_2": (0.606, 0.862), "sanka_3": (0.606, 0.862), "sanka": (0.63, 0.875)}
 H1 = H0 + MAIS
 
 

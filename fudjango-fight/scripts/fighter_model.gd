@@ -522,6 +522,20 @@ func set_power_mode(on: bool, tr: Dictionary) -> void:
 		aura_bits.clear()
 
 
+## Outra arte só durante o supremo (kit.arte_super: o Sanka solta o cabelo). Volta depois que ele fica livre de novo.
+var arte_super_t := 0.0
+func _update_arte_super(f, st: String, dt: float) -> void:
+	var asu: Dictionary = ClanSuperPowerSystem.kit(char_id).get("arte_super", {})
+	if asu.is_empty() or not is_sprite or power_on: return
+	arte_super_t = 0.7 if st == "super" else maxf(arte_super_t - dt, 0.0)
+	var quer := String(asu.arte) if arte_super_t > 0.0 else char_id
+	if quer == art_id: return
+	build(char_id, quer, asu.get("forma", {}) if quer != char_id else {})
+	mset = base_mset.duplicate()
+	if st == "super": show_fx("aura", f.super_step != Fighter.SUPER_APOIO)
+	set_flash(0.9, Color(1.0, 0.95, 0.7)); f.flash_t = maxf(f.flash_t, 0.08)
+
+
 ## Troca só a figura (textura e pesos do esqueleto) durante golpes especiais e super, para lutadores
 ## com várias artes do mesmo corpo (kit.visuais, ex.: o Sanka). A figura fica pelo menos 1,4 s.
 func _update_visual(st: String, dt: float) -> void:
@@ -2429,6 +2443,7 @@ func sprite_update(f, dt: float) -> void:
 	var st: String = f.state
 	if st == "recuo":
 		st = "dodge"   # recuo rápido (trás, trás) usa a pose da esquiva, que já existe
+	_update_arte_super(f, st, dt)
 	_update_visual(st, dt)
 	var tg := {"sx": 1.0, "sy": 1.0, "shear": 0.0, "rot": 0.0, "ox": 0.0, "oy": 0.0, "alpha": 1.0, "tint": 1.0}
 	var speed := 14.0

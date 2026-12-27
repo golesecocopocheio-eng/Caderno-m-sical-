@@ -15,7 +15,7 @@ const PORT := 47777
 const DISC_PORT := 47778
 ## revisão do protocolo da luta em rede: mude sempre que mudar o que vai e volta
 ## (botões, estado do lutador...). Celulares com revisões diferentes não se conectam.
-const PROTO := 6   # 6: auxiliar escolhido e socorro
+const PROTO := 7   # 7: poderes de comando e três supremos (super_var, gelado_t)
 const MAGIC := "FUDJANGO%d" % PROTO
 
 var role := ""           # "host", "guest" ou ""

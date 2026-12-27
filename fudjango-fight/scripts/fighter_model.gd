@@ -247,6 +247,12 @@ const SEM_NATURAL := []
 const QUIETO := true
 const RETO_PARTE := 0.5       # quanto da inclinação do desenho é desfeita
 const RETO_MAX := 9.0         # graus, no máximo
+## POSTURA "pescoco_reto" (5.10.35, só o Léo): limites da coluna e da cabeça de pé, em graus
+const RETO_TRONCO := 9.0
+const RETO_CABECA := 2.0
+const PESCOCO_ESTADOS := ["idle", "intro", "prejump", "walk", "jump", "crouch", "block", "blockstun", "attack", "special",
+	"super", "transform", "transform_out", "victory", "dodge", "recuo"]
+var pescoco_k := 0.0
 var reto := 0.0
 var natural := false
 var rv := {}              # velocidade de cada parâmetro do esqueleto (molas do movimento natural)
@@ -1082,8 +1088,18 @@ func _apply_rig(f = null) -> void:
 			hy_ef = lerpf(rp.hy, _hy_pernas(f), pe_k) if mset.get("frontal", false) else lerpf(rp.hy, minf(rp.hy, hy_pe if PERNA_MOLA > 0.0 else _hy_pernas(f)), pe_k)
 	var root := Transform2D(0.0, Vector2(rp.hx * fs, hy_ef)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip) * fs)
 	# contrapposto: o tronco gira ao contrário da pelve (rp.chest)
-	var torso := root * _rot_about(rpiv.hip, -deg_to_rad(rp.lean + rp.chest) * fs)
-	var head := torso * _rot_about(rpiv.neck, -deg_to_rad(rp.nod) * fs)
+	var tronco: float = rp.lean + rp.chest
+	var cabeca: float = rp.nod
+	if mset.get("pescoco_reto", false) and f != null:
+		# 5.10.35: coluna e pescoço retos (Léo, pedido do Sanka em 27/12): de pé, o tronco inclina no máximo
+		# RETO_TRONCO e a cabeça fica em pé, como no desenho. Caído, levantando ou apanhando não muda.
+		pescoco_k = move_toward(pescoco_k, 1.0 if f.state in PESCOCO_ESTADOS else 0.0, 0.12)
+		var tot: float = rp.hip + tronco
+		var lim := clampf(tot, -RETO_TRONCO, RETO_TRONCO)
+		cabeca = lerpf(cabeca, clampf(tot + rp.nod, -RETO_CABECA, RETO_CABECA) - lim, pescoco_k)
+		tronco = lerpf(tronco, tronco + lim - tot, pescoco_k)
+	var torso := root * _rot_about(rpiv.hip, -deg_to_rad(tronco) * fs)
+	var head := torso * _rot_about(rpiv.neck, -deg_to_rad(cabeca) * fs)
 	# braços (alvo da mão no espaço do tronco)
 	var arms := []
 	var cot0: Dictionary = mset.get("cotovelo", {})

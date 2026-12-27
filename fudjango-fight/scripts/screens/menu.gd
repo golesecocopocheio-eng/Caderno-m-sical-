@@ -3,6 +3,7 @@ extends Node
 
 var args := {}
 var show: Showcase
+var confirma: ColorRect
 
 
 func _ready() -> void:
@@ -50,6 +51,39 @@ func _ready() -> void:
 	var off := UI.label("● Jogo offline", 18, Color(0.5, 1, 0.5))
 	off.position = Vector2(16, 690); off.anchor_top = 1.0; off.anchor_bottom = 1.0; off.offset_top = -36; off.offset_bottom = -8
 	root.add_child(off)
+	if pode_sair():
+		_botao_sair(root)
+
+
+## No navegador e no iPhone o jogo não pode se fechar sozinho: lá o botão não aparece.
+static func pode_sair() -> bool:
+	return not (OS.has_feature("web") or OS.has_feature("ios"))
+
+
+## 5.10.35: botão SAIR no canto de cima, com confirmação (um toque sem querer não fecha o jogo)
+func _botao_sair(root: Control) -> void:
+	var b := UI.button("SAIR", 26, 150, UI.RED)
+	b.name = "Sair"
+	b.position = Vector2(16, 16); b.size = Vector2(150, 62)
+	root.add_child(b)
+	confirma = ColorRect.new(); confirma.color = Color(0, 0, 0, 0.7); UI.full_rect(confirma)
+	confirma.visible = false; root.add_child(confirma)
+	var c := CenterContainer.new(); UI.full_rect(c); confirma.add_child(c)
+	var p := UI.panel(); c.add_child(p)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 20); p.add_child(v)
+	var t := UI.label("Sair do jogo?", 44, UI.ORANGE, true); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var linha := HBoxContainer.new(); linha.add_theme_constant_override("separation", 18); v.add_child(linha)
+	var nao := UI.button("Continuar jogando", 28, 300); nao.name = "Ficar"; linha.add_child(nao)
+	var sim := UI.button("Sair", 28, 200, UI.RED); sim.name = "Fechar"; linha.add_child(sim)
+	b.pressed.connect(func(): confirma.visible = true)
+	nao.pressed.connect(func(): confirma.visible = false)
+	sim.pressed.connect(func(): get_tree().quit())
+
+
+## botão voltar do celular: só fecha a pergunta (nunca fecha o jogo sozinho)
+func voltar() -> void:
+	if confirma: confirma.visible = false
 
 
 func _quick(mode: String) -> void:

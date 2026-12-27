@@ -11,6 +11,14 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.35-teste (2026-12-27) — Léo reto e botão SAIR (só teste, branch `fudjango-leo-sair`)
+A oficial 5.10.34 está guardada na branch `backup-fudjango-5.10.34`. Etapa 1 autorizada pelo Sanka; falta o "pode" para a main.
+- Léo: POSTURA "pescoco_reto" (`_apply_rig` em fighter_model.gd). De pé, batendo, defendendo, pulando, nos poderes e na
+  vitória a coluna inclina no máximo 9 graus (antes até 33) e a cabeça no máximo 2 (antes até 37). Apanhando, caído e
+  levantando continua igual. Arte, rosto, golpes, dano e alcance não mudaram. Nenhum outro lutador usa a opção.
+- Menu: botão SAIR no canto de cima, com pergunta antes de fechar. Só Android e PC (navegador e iPhone não deixam).
+- Teste novo: `tools/testes/_pescoco` (CHARS=ids para medir outros lutadores).
+
 ## Versão 5.10.34 (2026-12-27) — golpes que fazem o que prometem e mesma força para todos (na main, a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.33`. Feito na branch fudjango-golpes e juntado por cima da 5.10.33 (corpos).
 - Teste novo tools/testes/_efeitos: solta cada golpe que promete um efeito (puxa, deixa tonto, hipnotiza, joga

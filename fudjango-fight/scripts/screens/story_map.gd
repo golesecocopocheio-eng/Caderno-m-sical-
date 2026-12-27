@@ -116,6 +116,7 @@ func _play(i: int) -> void:
 		return
 	var pl := StoryDB.player_id()
 	c.mode = "story"; c.world = i; c.player = pl; c.opponent = w.boss
+	c.partner = Apoio.escolhido(pl); c.erase("partner2")
 	c.arena = w.arena; c.difficulty = w.difficulty
 	Game.goto("story_text", {"lines": [w.before, "MISSÃO: " + w.mission_text], "theme": w.arena, "chars": [pl, w.boss], "next": "fight", "title": w.name})
 

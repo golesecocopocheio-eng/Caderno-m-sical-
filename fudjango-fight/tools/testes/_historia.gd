@@ -130,7 +130,7 @@ func _escolha_arcade() -> void:
 	check(s != null and s.pick, "tela de escolha do arcade abre")
 	if s == null: return
 	check(not s.me_btns.has("fujango") and not s.me_btns.has("curumim") and s.me_btns.size() == 24, "Fudjango e Curumim fora da tela de escolha")
-	s.me = "kelvin"; s._go()
+	s.me = "kelvin"; s._go(); s._confirma_auxiliar()   # 27/12/2026: o segundo passo é o auxiliar
 	await espera(1.2)
 	var c := Game.match_cfg
 	check(c.mode == "arcade" and c.player == "kelvin", "arcade com o Kelvin")

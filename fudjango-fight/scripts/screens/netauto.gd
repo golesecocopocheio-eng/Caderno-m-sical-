@@ -11,7 +11,8 @@ func _ready() -> void:
 			Net.host("teste")
 			print("NET host criado, código ", Net.code_for(Net.local_ip()))
 			Net.peer_joined.connect(func(other: String):
-				var cfg := {"mode": "online", "player": c, "opponent": other, "arena": "sertao", "weather": "", "difficulty": 1, "autotest": true}
+				var d := Net.dupla(other)
+				var cfg := {"mode": "online", "player": c, "opponent": d[0], "partner": "", "partner2": d[1], "arena": "sertao", "weather": "", "difficulty": 1, "autotest": true}
 				Game.match_cfg = cfg
 				Net.send_begin(cfg)
 				Game.goto("fight"))

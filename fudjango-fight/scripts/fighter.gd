@@ -14,6 +14,10 @@ const GRAVITY := 40.0     # pulo rápido e firme (subida e descida curtas)
 const JUMP_V := 11.6
 const ARENA_HALF := 8.6
 const MAX_HP := 1000.0
+## 27/12/2026 (pedido do Sanka): o supremo tira o mesmo de todos, cada um com o seu poder. Antes a forma
+## transformada multiplicava pelo número de cada kit (399 a 601) e o do Mathias tirava 40 a mais e roubava energia.
+const SUPER_DANO := 330.0
+const SUPER_DANO_FORMA := 475.0   # transformado: o valor que já era o mais comum
 const MAX_EN := 100.0
 
 class FInput:
@@ -99,6 +103,8 @@ var pos := Vector2.ZERO
 var vel := Vector2.ZERO
 var facing := 1
 var hp := MAX_HP
+var parceiro_id := ""     # auxiliar desta luta ("" = regra antiga: dupla oficial, sem socorro)
+var sem_apoio := false    # o chefão luta sozinho
 ## Carga do turbo: segurar TRF (sem energia para transformar) enche a barra com o poder do lutador.
 ## Parado e sem defesa enquanto carrega: qualquer golpe interrompe.
 const CHARGE_RATE := 20.0   # energia por segundo
@@ -1161,8 +1167,7 @@ func _start_special(kind: String) -> void:
 	_apply_mech(cur_atk)
 	if kind == "super":
 		set_state("super"); super_step = 0; invuln = 0.6
-		if transformed:
-			cur_atk.dmg = float(cur_atk.dmg) * float(kit.tr.get("dmg", 1.0))
+		cur_atk.dmg = SUPER_DANO_FORMA if transformed else SUPER_DANO
 		model.show_fx("aura", true)
 		emit_signal("power_event", self, "ult_start", ClanSuperPowerSystem.special_name(char_id, "super"))
 	else:
@@ -1337,10 +1342,8 @@ func _super_update(dt: float) -> void:
 				opponent.hp = 0; opponent.ko = true
 			opponent.set_state("knockdown"); opponent.vel = Vector2(dirx * 7.0, 10.0)
 			if String(kit.get("ult", {}).get("finish", "")) == "alma" and not opponent.ko:
-				# Desenha a Alma: a alma sai do corpo, é desenhada no ar e volta (rouba energia)
-				opponent._cap_start(self, {"cap": "alma", "cap_t": 2.2, "cap_dmg": 40.0})
-				var roubo := minf(opponent.energy, 40.0)
-				opponent.energy -= roubo; gain(roubo)
+				# Desenha a Alma: a alma sai do corpo, é desenhada no ar e volta (só a cena: o dano é o de todos)
+				opponent._cap_start(self, {"cap": "alma", "cap_t": 2.2, "cap_dmg": 0.0})
 			match String(kit.get("ult", {}).get("finish", "launch")):
 				"slam": opponent.vel = Vector2(dirx * 3.0, 3.0)
 				"spin": opponent.vel = Vector2(dirx * 10.0, 6.0)

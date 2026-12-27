@@ -11,6 +11,20 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.38-dupla-teste (2026-12-27) — auxiliar escolhido, socorro e fatality em dupla (branch `dupla-escolhida`, fora da main)
+Pedido do Sanka. Versão de segurança: branch `backup-fudjango-5.10.37`. Nenhum rosto, arte, voz ou golpe mudou.
+- Auxiliar escolhido (`select.gd`, `online.gd`, `Apoio.resolve`): segundo passo depois do lutador, em todos os modos. A dupla
+  oficial vem como sugestão e cada lutador lembra o último auxiliar (`progress.duplas`). Ele entra nos especiais e no supremo.
+  O Fudjango não pode ser auxiliar e luta sozinho. No arcade e no torneio o auxiliar sai da lista de adversários; na história
+  entra um reserva. O supremo Dança em Grupo (Mama Condessa) continua só com os dançarinos.
+- Socorro (`_socorro_tick`): abaixo de 25% da vida o auxiliar entra sozinho e dá meia barra, uma vez por luta, para os dois lados.
+- Fatality em dupla (`_fatal_dupla_*`): o auxiliar bate, segura o adversário, bate junto no golpe final e comemora. No do Sanka ele dança.
+  O Wi-Fi continua sem fatality, como antes.
+- Supremos iguais (`Fighter.SUPER_DANO` 330, `SUPER_DANO_FORMA` 475 transformado). Antes: transformado ia de 399 a 601, e o do Mathias
+  tirava 40 a mais e roubava energia (a cena da alma ficou). Cada um mantém nome, efeito e final próprios.
+- Rede: `Net.PROTO` 6. Os dois celulares precisam da mesma versão.
+- Testes novos: `_dupla_escolhida` (`DUPLA_RESULT`) e `_supers` (`SUPERS_RESULT`).
+
 ## Versão 5.10.37 (2026-12-27) — escolha sem rolar a tela e chefão sem as 7 recargas (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.36`. Testada antes na branch `fudjango-escolha-chefe` (APK de teste 5.10.35-escolha-teste).
 Nenhum lutador, arte, voz ou golpe mudou.

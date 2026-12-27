@@ -1,7 +1,9 @@
 class_name Apoio
 extends RefCounted
 ## DUPLAS DE APOIO (pedido do Sanka, 26/12/2026)
-## Cada lutador tem UM parceiro fixo (DUPLAS), sem sorteio. O parceiro entra sozinho (sem botão extra) quando o
+## 27/12/2026 (pedido do Sanka): o jogador ESCOLHE o auxiliar (Fighter.parceiro_id); DUPLAS é só a sugestão e a dupla
+## do computador. O auxiliar também socorre (meia barra, uma vez por luta) e participa do fatality (fight.gd).
+## Cada lutador tem UM parceiro por luta, sem sorteio. O parceiro entra sozinho (sem botão extra) quando o
 ## lutador solta um golpe especial ou o supremo, luta junto e sai. É o próprio lutador do jogo, com a mesma arte,
 ## o mesmo esqueleto e as mesmas animações, só que menor. É só visual: não causa nem recebe dano.
 ## Regras (a luta cuida, em fight.gd, _junto_*):
@@ -35,9 +37,35 @@ static func parceiro(id: String, golpe := "") -> String:
 	return q if Elenco.ROSTER.has(q) and q != id else ""
 
 
+## sugestão para quem ainda não escolheu: a dupla oficial (ou o primeiro livre da lista)
+static func sugestao(id: String) -> String:
+	return resolve(id, "", "")
+
+
+## auxiliar guardado para este lutador (cada lutador lembra o dele)
+static func escolhido(id: String) -> String:
+	return resolve(id, "", String((Game.progress.get("duplas", {}) as Dictionary).get(id, "")))
+
+
+static func guarda(id: String, quem: String) -> void:
+	var d: Dictionary = (Game.progress.get("duplas", {}) as Dictionary).duplicate()
+	d[id] = quem
+	Game.progress.duplas = d
+
+
+## quem entra de auxiliar: o pedido, se puder; senão a dupla oficial; senão o primeiro livre. Nunca o próprio
+## lutador, o adversário, `evita` (auxiliar do outro lado) nem o chefão.
+static func resolve(id: String, adversario: String, pedido: String, evita := "") -> String:
+	for q in [pedido, String(DUPLAS.get(id, ""))] + CharDB.ESCOLHA:
+		if q in CharDB.ESCOLHA and not (q in [id, adversario, evita]):
+			return q
+	return ""
+
+
 ## parceiro nesta luta: "" se ele for o próprio adversário (não repete personagem na arena)
 static func parceiro_na_luta(f: Fighter, golpe := "") -> String:
-	if not is_instance_valid(f) or f.opponent == null: return ""
+	if not is_instance_valid(f) or f.opponent == null or f.sem_apoio: return ""
+	if f.parceiro_id != "": return f.parceiro_id
 	var q := parceiro(f.char_id, golpe)
 	return "" if q == f.opponent.char_id else q
 

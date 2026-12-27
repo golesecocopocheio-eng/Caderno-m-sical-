@@ -103,6 +103,7 @@ func _ready() -> void:
 	p2 = Fighter.new(); add_child(p2); p2.setup(cfg.opponent)
 	p1.opponent = p2; p2.opponent = p1
 	p2.is_cpu = true
+	_monta_duplas()
 	# chefão final do Arcade: o Fudjango (sempre na forma Gato Negro), uma vida só e mais forte (Fighter.chefe)
 	chefe_gato = String(cfg.get("mode", "")) == "arcade" and String(cfg.opponent) == "fujango" \
 		and cfg.has("ladder") and int(cfg.get("arcade_stage", 0)) == (cfg.ladder as Array).size() - 1
@@ -110,6 +111,7 @@ func _ready() -> void:
 	if String(cfg.get("mode", "")) == "story" and String(cfg.opponent) == CharDB.CHEFAO:
 		chefe_gato = true
 	if chefe_gato:
+		p2.sem_apoio = true
 		p2.chefe = true   # 27/12/2026: sem as 7 recargas, pedido do Sanka para dar para vencer
 		p2.data = p2.data.duplicate(); p2.data.name = "FUDJANGO"
 	p2.training_dummy = training
@@ -370,6 +372,7 @@ func _tapa_toques() -> void:
 # ================================================================ rounds
 func _start_round() -> void:
 	for d in juntos.keys(): _junto_sai(d)
+	for f in [p1, p2]: f_socorro_cura.erase(f)
 	p1.reset_round(-2.6)
 	p2.reset_round(2.6)
 	if chefe_gato:
@@ -486,6 +489,7 @@ func _tick(dt: float) -> void:
 		_update_projectiles(sdt)
 	if bonus:
 		_bonus_pin(dt)
+	_socorro_tick(sdt)
 	_update_status_fx(dt)
 	_poeira_quedas()
 	_update_effects(dt)
@@ -494,6 +498,7 @@ func _tick(dt: float) -> void:
 	else:
 		_phase_logic(dt)
 	_baile_tick(dt)
+	_fatal_dupla_tick(dt)
 	_update_camera(dt)
 	_update_hud(dt)
 	if net_host and ultimo_passo:
@@ -625,6 +630,7 @@ func net_event(ev: Array) -> void:
 		"superhit": _on_super_hit(_fx(ev[1]), ev[2], ev[3])
 		"apelido": _apelido_fala(_fx(ev[1]), int(ev[2]))
 		"furia": _furia(_fx(ev[1]))
+		"socorro": _socorro_cena(_fx(ev[1]))
 		"power": _on_power(_fx(ev[1]), ev[2], ev[3])
 		"proj": _on_projectile(_fx(ev[1]), ev[2])
 		"proj_end":
@@ -967,9 +973,14 @@ func _do_fatality() -> void:
 	var fx := String(F.fx)
 	if String(F.kind) == "baile":
 		_baile_comeca(winner, loser, F)
+		_fatal_dupla_entra(winner, loser, "baile")
 		return
 	# o vencedor chega perto e prepara o golpe
 	winner.pos.x = loser.pos.x - winner.facing * 1.25
+	if _fatal_dupla_entra(winner, loser, "golpe"):
+		winner.set_state("idle")
+		await get_tree().create_timer(DUPLA_PREPARO).timeout   # o auxiliar entra, bate e segura o adversário
+		if not is_inside_tree(): return
 	winner._start_attack("hp")
 	Sfx.voice(winner.char_id, "fatal")
 	Sfx.play("special", 0.6); Sfx.play("thunder", 0.7, 0.9)
@@ -982,7 +993,8 @@ func _do_fatality() -> void:
 		Sfx.play("ko", 0.8); shake = 0.5; _screen_flash(0.6)
 		for i in 3:
 			_power_burst(mid + Vector3(randf_range(-0.4, 0.4), randf_range(-0.5, 0.6), 0), col, fx, 2.2, winner.facing)
-		_power_burst(mid, Color(1, 1, 1), "ring", 2.6, winner.facing))
+		_power_burst(mid, Color(1, 1, 1), "ring", 2.6, winner.facing)
+		_fatal_dupla_bate(mid))
 	var m: FighterModel = loser.model
 	match String(F.kind):
 		"explode":
@@ -1008,7 +1020,7 @@ func _do_fatality() -> void:
 			tw.parallel().tween_property(m, "rotation_degrees:y", 900.0, 0.6)
 			tw.tween_callback(func(): m.visible = false)
 	tw.tween_callback(func():
-		_announce("FATALITY!", String(F.name).to_upper(), Color(0.95, 0.1, 0.1))
+		_fatal_anuncia(winner, String(F.name))
 		Sfx.play("crowd", 1.0, 1.2))
 	tw.tween_interval(1.6)
 	tw.tween_callback(func(): _finish_round(w))
@@ -1091,12 +1103,13 @@ func _baile_fim() -> void:
 	for i in 3:
 		_power_burst(mid + Vector3(randf_range(-0.4, 0.4), randf_range(-0.5, 0.6), 0), col, "note", 2.2, w.facing)
 	_power_burst(mid, Color(1, 1, 1), "ring", 2.6, w.facing)
+	_fatal_dupla_bate(mid)
 	var tw := create_tween()
 	tw.tween_property(m, "rotation_degrees:z", -720.0 * w.facing, 1.0)
 	tw.parallel().tween_method(func(v: float): l.pos = Vector2(l.pos.x + w.facing * 0.12, v), 0.0, 9.0, 1.0)
 	tw.tween_callback(func():
 		m.visible = false
-		_announce("FATALITY!", String(baile.F.name).to_upper(), Color(0.95, 0.1, 0.1))
+		_fatal_anuncia(w, String(baile.F.name))
 		Sfx.play("crowd", 1.0, 0.6))
 	tw.tween_interval(1.6)
 	tw.tween_property(sp, "modulate:a", 0.0, 0.25)
@@ -2074,8 +2087,8 @@ func _make_pause() -> Control:
 	var moves := "Combos: A-A-X  |  A-B-Y  |  A-X-X  |  ↓X-A  |  no ar A-X\n"
 	for mv in ClanSuperPowerSystem.move_list(cfg.player):
 		moves += "%s: %s\n" % [mv[0], mv[1]]
-	var pn := Apoio.parceiro(cfg.player)
-	if pn != "": moves += "Dupla de apoio (especiais e supremo): %s\n" % String(CharDB.get_char(pn).name).capitalize()
+	var pn := Apoio.parceiro_na_luta(p1)
+	if pn != "": moves += "Auxiliar (especiais, socorro com pouca vida e fatality): %s\n" % String(CharDB.get_char(pn).name).capitalize()
 	moves += "Golpes médios: → + A soco médio  |  → + X chute médio\n"
 	moves += "Corrida: frente, frente  |  Recuo rápido: trás, trás\n"
 	moves += "Contra-golpe: acertar quando ele começa um golpe  |  Punição: acertar quando ele erra\n"
@@ -2518,6 +2531,15 @@ class HudDraw extends Control:
 		if f.flash_t > 0:
 			draw_rect(Rect2(px, py, ps, ps), Color(1, 0.2, 0.1, 0.45))
 		draw_rect(Rect2(px - 3, py - 3, ps + 6, ps + 6), col.lightened(0.2), false, 3)
+		# auxiliar: retrato pequeno embaixo do lutador; apaga depois que ele já socorreu
+		if f.parceiro_id != "" and not f.sem_apoio and not fight.bonus:
+			var ap_s := 46.0
+			var ap_x := px if not right else px + ps - ap_s
+			var usado: bool = fight.f_socorro.has(f)
+			draw_rect(Rect2(ap_x - 2, py + ps + 6, ap_s + 4, ap_s + 4), Color(0.06, 0.03, 0.01, 0.95))
+			var at := _portrait(f.parceiro_id)
+			if at: draw_texture_rect(at, Rect2(ap_x, py + ps + 8, ap_s, ap_s), false, Color(0.4, 0.4, 0.42) if usado else Color.WHITE)
+			draw_rect(Rect2(ap_x - 2, py + ps + 6, ap_s + 4, ap_s + 4), Color(0.4, 0.4, 0.4) if usado else Color(0.45, 1.0, 0.55), false, 3)
 		# barra de vida
 		var h := 26.0
 		var sk := 14.0
@@ -2817,6 +2839,7 @@ func _farol_update(f: Fighter, c: Dictionary, dt: float) -> void:
 	f.model.set_flash(0.1 * ar + 0.1 * kick + 0.15 * fecha, Color(1.0, 0.85, 0.4))
 	# ---- o Sanka entra tocando, ao lado do Lucas
 	var cfg := Apoio.de(quem.char_id, "super") if is_instance_valid(quem) and Apoio.parceiro_na_luta(quem) != "" else {}
+	if not cfg.is_empty(): cfg.quem = Apoio.parceiro_na_luta(quem)
 	if t >= 0.5 and not c.has("ap") and not cfg.is_empty():
 		var ap := Apoio.criar(String(cfg.quem), 0.01, self)
 		c["ap"] = ap; c["ap_t"] = 0.0
@@ -3002,6 +3025,7 @@ func _remix_update(f: Fighter, c: Dictionary, dt: float) -> void:
 	var quem: Fighter = f.cap_by
 	# ---- o parceiro de apoio aparece (miniatura) e mixa
 	var ap_cfg := Apoio.de(quem.char_id, "super") if is_instance_valid(quem) and Apoio.parceiro_na_luta(quem) != "" else {}
+	if not ap_cfg.is_empty(): ap_cfg.quem = Apoio.parceiro_na_luta(quem)
 	if t >= REMIX_ENTRA and not c.has("ap") and not ap_cfg.is_empty():
 		var ap := Apoio.criar(String(ap_cfg.quem), 0.01, self)
 		c["ap"] = ap; c["ap_t"] = 0.0; c["dj_f"] = 0.0
@@ -3050,6 +3074,142 @@ func _remix_update(f: Fighter, c: Dictionary, dt: float) -> void:
 			_power_burst(Vector3(f.pos.x, 0.05, 0.1), Color(1.0, 0.5, 1.0), "ring", 2.6 + vel, f.facing)   # onda no chão
 			arena.excite(0.15)
 		shake = maxf(shake, 0.05 + 0.04 * vel + 0.03 * float(nb % 4 == 0))
+
+
+# ---- DUPLA ESCOLHIDA (pedido do Sanka, 27/12/2026)
+const SOCORRO_VIDA := 0.25       # abaixo de 25% da vida o auxiliar entra
+const SOCORRO_CURA := 0.5        # e dá metade da vida dele: meia barra
+const SOCORRO_TEMPO := 0.9       # a barra enche neste tempo (s); durante ele o dono não leva golpe
+const SOCORRO_CENA := 1.5        # tempo do auxiliar na arena
+const DUPLA_PREPARO := 1.15      # fatality: entrada, pancada e pegada do auxiliar antes do golpe final
+var f_socorro := {}        # quem já usou o socorro nesta luta (vale uma vez por luta, não por round)
+var f_socorro_cura := {}   # dono -> vida que ainda falta receber
+var dupla_fim := {}        # auxiliar no fatality e na comemoração
+
+
+## auxiliar de cada lado. Sem "partner" na luta (testes antigos) vale a regra antiga: dupla oficial, sem socorro.
+func _monta_duplas() -> void:
+	if not cfg.has("partner") or String(cfg.get("mode", "")) == "bonus": return
+	p1.parceiro_id = Apoio.resolve(p1.char_id, p2.char_id, String(cfg.partner))
+	var pedido := String(cfg.get("partner2", ""))
+	# o computador não repete o auxiliar do jogador; dois jogadores podem escolher o mesmo
+	p2.parceiro_id = Apoio.resolve(p2.char_id, p1.char_id, pedido, p1.parceiro_id if pedido == "" else "")
+
+
+## SOCORRO: com menos de 25% da vida o auxiliar entra sozinho e dá meia barra, uma vez por luta para cada lado
+func _socorro_tick(dt: float) -> void:
+	if phase != "fight":
+		f_socorro_cura.clear()
+		return
+	for f in [p1, p2]:
+		if f_socorro_cura.has(f):
+			var v := minf(Fighter.MAX_HP * SOCORRO_CURA / SOCORRO_TEMPO * dt, float(f_socorro_cura[f]))
+			f.hp = minf(f.hp + v, Fighter.MAX_HP)
+			f_socorro_cura[f] = float(f_socorro_cura[f]) - v
+			if float(f_socorro_cura[f]) <= 0.01: f_socorro_cura.erase(f)
+		elif f.parceiro_id != "" and not f.sem_apoio and not f_socorro.has(f) and not f.ko and f.hp > 0.0 \
+				and f.hp < Fighter.MAX_HP * SOCORRO_VIDA and not training and not bonus and apoio_ligado \
+				and not (p1.cinematic or p2.cinematic) and not (f.state in ["special", "super", "superhit", "captured", "frozen", "transform"]):
+			f_socorro_cura[f] = Fighter.MAX_HP * SOCORRO_CURA
+			f.invuln = maxf(f.invuln, SOCORRO_TEMPO + 0.1)
+			if net_host: Net.send_event(["socorro", _fi(f)])
+			_socorro_cena(f)
+
+
+func _socorro_cena(f: Fighter) -> void:
+	f_socorro[f] = true
+	if sim_mode: return
+	_junto_entra(f, "socorro")
+	_popup("%s TE DEU MEIA BARRA!" % String(CharDB.get_char(f.parceiro_id).name).to_upper() if f == _fx(me_idx) else "%s SOCORREU %s!" % [String(CharDB.get_char(f.parceiro_id).name).to_upper(), String(f.data.name).to_upper()], Color(0.5, 1.0, 0.55), 1.4)
+	if f.model: f.model.set_flash(0.5, Color(0.5, 1.0, 0.55))
+	for k in 3:
+		_power_burst(Vector3(f.pos.x, 0.5 + 0.5 * k, 0.35), Color(0.45, 1.0, 0.55), "ring" if k == 1 else "star", 1.4, f.facing)
+	Sfx.play("special", 1.4, 0.8)
+	Sfx.voice(f.parceiro_id, "golpe", 1.0)
+
+
+## FATALITY EM DUPLA: o auxiliar entra do outro lado, bate e segura; no golpe final batem juntos.
+## No fatality com canto (Sanka) ele dança e bate no último acorde. false = luta sem auxiliar.
+func _fatal_dupla_entra(w: Fighter, l: Fighter, tipo: String) -> bool:
+	var quem := w.parceiro_id
+	if quem == "" or w.sem_apoio or bonus or not apoio_ligado: return false
+	var ap := _junto_boneco(w, quem)
+	ap.model.reset_visual(); ap.cur_atk = {}; ap.spin_angle = 0.0
+	ap.name = "apoio_" + quem; ap.visible = true
+	ap.running = true; ap.set_state("walk")
+	var alvo := l.pos.x + w.facing * (0.95 if tipo == "golpe" else 1.15)
+	dupla_fim = {"w": w, "l": l, "ap": ap, "tipo": tipo, "t": 0.0, "x": alvo + w.facing * 2.6, "alvo": alvo,
+		"olha": -w.facing, "lx": l.pos.x, "fase": "entra"}
+	announcer.text = ""; sub_announcer.text = ""   # o "TERMINE!" e os botões não cobrem a cena
+	touch.visible = false
+	if touch2: touch2.visible = false
+	_popup("%s ENTRA NO FATALITY!" % String(CharDB.get_char(quem).name).to_upper(), Color(1.0, 0.85, 0.35), 1.1)
+	return true
+
+
+## a pancada do auxiliar junto com o golpe final do dono, com o efeito dele
+func _fatal_dupla_bate(mid: Vector3) -> void:
+	if dupla_fim.is_empty(): return
+	var ap: Fighter = dupla_fim.ap
+	dupla_fim.fase = "final"; dupla_fim.t = 0.0
+	_junto_bate(ap, "k2", 0.04)
+	var cor := ClanSuperPowerSystem.color(ap.char_id)
+	var fx := String(ClanSuperPowerSystem.kit(ap.char_id).get("ult", {}).get("fx", "star"))
+	for i in 2:
+		_power_burst(mid + Vector3(randf_range(-0.3, 0.3), randf_range(-0.4, 0.5), 0.05), cor, fx, 2.0, int(dupla_fim.olha))
+
+
+func _fatal_anuncia(w: Fighter, nome: String) -> void:
+	if dupla_fim.is_empty():
+		_announce("FATALITY!", nome.to_upper(), Color(0.95, 0.1, 0.1))
+	else:
+		_announce("FATALITY EM DUPLA!", "%s + %s\n%s" % [String(w.data.name).to_upper(), String(dupla_fim.ap.data.name).to_upper(), nome.to_upper()], Color(0.95, 0.1, 0.1))
+
+
+func _fatal_dupla_tick(dt: float) -> void:
+	if dupla_fim.is_empty(): return
+	var d := dupla_fim
+	var ap: Fighter = d.ap; var w: Fighter = d.w; var l: Fighter = d.l
+	if not is_instance_valid(ap): dupla_fim = {}; return
+	d.t = float(d.t) + dt
+	var t := float(d.t)
+	if ap.state == "attack" and ap.state_t > float(ap.cur_atk.startup) + float(ap.cur_atk.active) + float(ap.cur_atk.recovery):
+		ap.cur_atk = {}; ap.set_state("idle")
+	if phase != "fatality" and d.fase != "festa":
+		# acabou: vem para o lado do vencedor (o lado que o painel do resultado não cobre) e comemora junto
+		d.fase = "festa"; d.t = 0.0; d.alvo = w.pos.x - 1.05; ap.cur_atk = {}; ap.running = true; ap.set_state("walk")
+	var antes := float(d.x)
+	match String(d.fase):
+		"entra":
+			d.x = move_toward(antes, float(d.alvo), 8.0 * dt)
+			if absf(float(d.x) - float(d.alvo)) < 0.02:
+				ap.running = false
+				if d.tipo == "baile":
+					d.fase = "danca"; ap.model.mset["v"] = "dance"; ap.set_state("victory")
+				else:
+					d.fase = "pega"; d.t = 0.0; _junto_bate(ap, "hp", 0.1)
+					ap.cur_atk.active = DUPLA_PREPARO + 0.2   # fica com o braço esticado, segurando o adversário
+		"pega":
+			if t >= 0.12 and not d.has("bateu"):
+				d.bateu = true
+				var p := Vector3(float(d.lx), 1.1, 0.35)
+				_spark(p, ClanSuperPowerSystem.color(ap.char_id), 1.8)
+				_power_burst(p, ClanSuperPowerSystem.color(ap.char_id), String(ClanSuperPowerSystem.kit(ap.char_id).get("ult", {}).get("fx", "star")), 1.5, int(d.olha))
+				Sfx.play("punch", 0.9, 1.0); Sfx.voice(ap.char_id, "golpe", 1.0)
+				shake = maxf(shake, 0.25); l.model.set_flash(0.3, Color(1, 0.7, 0.3))
+			# o adversário vai preso do auxiliar para o vencedor, tremendo
+			if t >= 0.12: l.pos.x = float(d.lx) - w.facing * 0.12 + sin(t * 55.0) * 0.025
+		"danca":
+			ap.model.mset["v"] = "dance"
+		"festa":
+			if ap.state == "walk":
+				d.olha = signi(int(signf(float(d.alvo) - antes))) if absf(float(d.alvo) - antes) > 0.05 else int(d.olha)
+				d.x = move_toward(antes, float(d.alvo), 5.0 * dt)
+				if absf(float(d.x) - float(d.alvo)) < 0.02:
+					d.olha = 1; ap.running = false; ap.set_state("victory")
+	ap.vel = Vector2((float(d.x) - antes) / maxf(dt, 0.001), 0.0)
+	ap.scale = Vector3.ONE
+	Apoio.animar(ap, float(d.x), JUNTO_Z, int(d.olha), dt)
 
 
 # ---- DUPLAS DE APOIO (scripts/apoio.gd): o parceiro entra no especial e no supremo, bate junto e sai.
@@ -3101,6 +3261,8 @@ func _junto_entra(f: Fighter, modo: String, golpe := "") -> void:
 	j.x = alvo.x - alvo.y * 1.3   # vem correndo de trás do lugar dele
 	var cor := ClanSuperPowerSystem.color(quem)
 	_power_burst(Vector3(alvo.x, 0.3, 0.2), cor, String(ClanSuperPowerSystem.kit(quem).get("ult", {}).get("fx", "star")), 0.9, int(alvo.y))
+	if modo == "socorro":
+		ap.running = true
 	if modo == "super":
 		_popup("%s NO APOIO!" % String(CharDB.get_char(quem).name).to_upper(), Color(1.0, 0.85, 0.35))
 		_power_burst(Vector3(alvo.x, 0.5, 0.3), Color(1.0, 0.8, 0.25), "ring", 1.3, f.facing)
@@ -3168,6 +3330,9 @@ func _junto_update(dt: float) -> void:
 					if falta <= 0.13:
 						_junto_bate(ap, JUNTO_SUPER[j.n], falta); j.n += 1
 				elif acabou and ap.state == "attack": acabou = f.state != "super"   # termina o último golpe antes de sair
+			elif j.modo == "socorro":
+				if ap.state == "idle" and tp > JUNTO_ENTRA: ap.set_state("victory")   # incentiva o dono
+				acabou = tp > SOCORRO_CENA or f.ko or f.state in ["super", "superhit", "captured"]
 			else:
 				# bate junto com o golpe do dono e emenda outro
 				var chega: float = maxf(float(f.cur_atk.get("startup", 0.24)) if f.state == "special" else 0.0, 0.26)

@@ -15,7 +15,7 @@ const PORT := 47777
 const DISC_PORT := 47778
 ## revisão do protocolo da luta em rede: mude sempre que mudar o que vai e volta
 ## (botões, estado do lutador...). Celulares com revisões diferentes não se conectam.
-const PROTO := 5
+const PROTO := 6   # 6: auxiliar escolhido e socorro
 const MAGIC := "FUDJANGO%d" % PROTO
 
 var role := ""           # "host", "guest" ou ""
@@ -140,7 +140,7 @@ func _process(dt: float) -> void:
 func _on_peer_connected(id: int) -> void:
 	if OS.has_environment("NETDBG"): print("NET conectado peer=", id, " papel=", role)
 	if role == "guest" and id == 1:
-		rpc_id(1, "hello_v", Game.match_cfg.get("player", "fujango"), PROTO)
+		rpc_id(1, "hello_v", "%s+%s" % [Game.match_cfg.get("player", "fujango"), Game.match_cfg.get("partner", "")], PROTO)   # lutador+auxiliar
 	if role == "host":
 		hello_wait = 4.0
 
@@ -192,6 +192,12 @@ func begin(cfg: Dictionary) -> void:
 
 func send_begin(cfg: Dictionary) -> void:
 	rpc("begin", cfg)
+
+
+## "lutador+auxiliar" que veio de quem entrou na sala
+static func dupla(t: String) -> PackedStringArray:
+	var p := t.split("+")
+	return PackedStringArray([p[0], p[1] if p.size() > 1 else ""])
 
 
 ## tem alguém do outro lado agora?

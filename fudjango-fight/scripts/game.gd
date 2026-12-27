@@ -34,7 +34,7 @@ var match_cfg := {
 	"mode": "quick",        # quick | story | arcade | training
 	"player": "fujango",
 	"opponent": "ze",
-	"arena": "vila_sertao",
+	"arena": "ruinas",
 	"difficulty": 1,
 	"arcade_stage": 0,
 }

@@ -1172,6 +1172,10 @@ func _apply_rig(f = null) -> void:
 			var nk: Vector2 = rpiv.neck
 			if absf(tgt.x - nk.x) < sprite_h * 0.13:
 				tgt.y = minf(tgt.y, nk.y - sprite_h * 0.07)
+		if mset.has("violao"):
+			# Sanka: as duas mãos nunca largam o violão (o braço da frente não passa mais torto por cima
+			# dele); a mão de trás só bate nas cordas. Quem golpeia é o violão, junto com o tronco
+			tgt = Hd + (Vector2(rp.bhx * fs, rp.bhy) if k == "b" else Vector2.ZERO)
 		var bs := _bend(S, E, Hd, -fs)
 		var cot: Dictionary = mset.get("cotovelo", {})
 		if cot.has(k) and cot[k] is String:
@@ -1241,6 +1245,9 @@ func _apply_rig(f = null) -> void:
 		"hip_b": root * rpiv.bhip, "kn_b": legs[3] * rpiv.bknee, "foot_b": legs[4] * rpiv.bankle}
 	if rpiv.has("cauda"):
 		pts["cauda"] = sec * (rpiv.cauda as Vector2)
+	if mset.has("violao"):
+		var pv: Array = mset.violao   # ponta do violão no desenho [x, y], de 0 a 1
+		pts["violao"] = torso * Vector2((float(pv[0]) - 0.5) * sprite_w, (1.0 - float(pv[1])) * sprite_h)
 	# armas e instrumentos aumentam o alcance da mão que segura
 	var wr: Dictionary = WEAPON_REACH.get(char_id, {})
 	for k in ["f", "b"]:
@@ -1577,6 +1584,36 @@ func _hair(g: Dictionary, w: float, sweep: float) -> void:
 	g.fpunch = g.fpunch * (1.0 - w)
 	g.nod = lerpf(g.nod, -10.0 - 6.0 * sweep, w)
 	g.lean = lerpf(g.lean, -6.0, w * 0.7)
+
+
+## Sanka: soco vira golpe de violão. As mãos ficam nas cordas e no braço do violão; o tronco leva o
+## instrumento: estocada com a ponta (A), pancada de cima para baixo (B), virada de baixo para cima (agachado).
+func _violao_golpe(g: Dictionary, f, st: String, t: float) -> void:
+	var hs := sprite_h / 1.9
+	for k in ["fpunch", "bpunch", "fhx", "fhy", "bhx", "bhy", "guard", "canta"]:
+		g[k] = 0.0
+	if st == "attack" and String(f.cur_atk.get("limb", "")).begins_with("hand"):
+		var ph: float = f._phase()
+		var rec := clampf(ph - 1.0, 0.0, 1.0)            # preparação -> golpe
+		var volta := 1.0 - smoothstep(2.0, 3.0, ph)      # volta à pose
+		var arma := sin(clampf(ph, 0.0, 1.0) * PI * 0.5) * volta
+		var bate := smoothstep(0.0, 0.45, rec) * volta
+		var de := 0.0; var ate := 0.0; var avanco := 0.0
+		match String(f.cur_name):
+			"p1": de = -3.0; ate = 2.0; avanco = 0.2
+			"p2": de = 6.0; ate = -9.0; avanco = 0.2
+			"hp": de = -18.0; ate = 24.0; avanco = 0.3
+			"cp": de = 12.0; ate = -10.0; avanco = 0.16
+			"el": de = -12.0; ate = 16.0; avanco = 0.24
+			"jp": de = -8.0; ate = 16.0; avanco = 0.1
+			_: de = -8.0; ate = 10.0; avanco = 0.18
+		g.lean = lerpf(de * arma, ate * volta, bate)
+		g.hx = lerpf(-0.04 * hs * arma, avanco * hs, bate)
+		g.hip = 0.0; g.chest = 0.0
+		g.nod = -0.6 * float(g.lean)                     # o olhar fica no adversário
+	elif st in ["special", "super", "victory"]:
+		# tocando: a mão de trás vai e volta nas cordas
+		g.bhy = 0.022 * hs * sin(t * 20.0); g.bhx = 0.008 * hs * sin(t * 20.0)
 
 
 func _rig_targets(f, st: String, t: float) -> Dictionary:
@@ -2451,6 +2488,8 @@ func sprite_update(f, dt: float) -> void:
 		var rg := _rig_targets(f, st, t)
 		if mset.get("bio", false):
 			_bio(rg, f, st, t)
+		if mset.has("violao"):
+			_violao_golpe(rg, f, st, t)
 		if mset.has("giro"):
 			# tronco gira menos (o objeto da mão fixa não atravessa para o outro lado do corpo)
 			rg.chest = float(rg.chest) * float(mset.giro)

@@ -6,7 +6,7 @@ var show: Showcase
 var opp := "gaston"
 var me := Elenco.PADRAO   # o Fudjango é o chefão final: fica fora da escolha
 var me_btns := {}
-var arena := "sertao"
+var arena := "ruinas"
 var diff := 1
 var opp_btns := {}
 var arena_btns := {}
@@ -14,7 +14,7 @@ var diff_btns := []
 var info: Label
 var pick := false   # história, arcade e torneio: só escolhe o próprio lutador
 const PICK_TITLES := {"story": "MODO HISTÓRIA", "arcade": "ARCADE", "tournament": "TORNEIO"}
-const ARENAS := [["china", "China Antiga"], ["japao", "Japão Feudal"], ["brasil", "Brasil Colonial"], ["eua", "Velho Oeste (EUA)"], ["canada", "Canadá Selvagem"], ["alemanha", "Alemanha Medieval"], ["sertao", "Vila do Sertão"], ["praia", "Praia Tropical"], ["submarino", "Reino Submarino"], ["nuvens", "Ilha das Nuvens"], ["torre", "Torre da Raposa"], ["selva", "Selva Encantada"], ["noite", "Arraial de São João"], ["deserto", "Deserto dos Mandacarus"], ["palco", "Palco do Rock"]]
+const ARENAS := [["ruinas", "Ruínas de Pedra Musgosa"], ["cachoeira", "Cachoeira do Véu Negro"], ["ponte_cipo", "Ponte de Cipó do Abismo"], ["pantano", "Pântano dos Jacarés"], ["raizes", "Raízes da Árvore Gigante"], ["templo_mata", "Templo Engolido pela Mata"], ["praia_negra", "Praia das Pedras Negras"], ["pier_por_do_sol", "Píer dos Pescadores ao Pôr do Sol"], ["farol_ventania", "Farol na Ventania"], ["recife_mare", "Recife na Maré Baixa"], ["caverna_mar", "Caverna do Mar"], ["palafitas", "Vila de Palafitas"], ["trilha_neblina", "Trilha da Neblina"], ["mosteiro_nuvens", "Mosteiro nas Nuvens"], ["lago_congelado", "Lago Congelado"], ["geleira_azul", "Geleira Azul"], ["ponte_pedra", "Ponte de Pedra do Vale"], ["mina", "Mina Abandonada"], ["canion", "Cânion Vermelho"], ["dunas_entardecer", "Dunas ao Entardecer"], ["oasis", "Oásis das Palmeiras"], ["cidade_barro", "Cidade de Barro"], ["salinas", "Salinas Brancas"], ["navio_areia", "Navio Encalhado na Areia"], ["feira", "Feira do Mercado"], ["beco_neon", "Beco da Chuva Neon"], ["arena_terra", "Arena de Terra Batida"], ["estacao_trem", "Estação de Trem Velha"], ["telhados_luar", "Telhados ao Luar"], ["porto_carga", "Porto de Carga"], ["vulcao", "Vulcão Desperto"], ["floresta_queimada", "Floresta Queimada"], ["fortaleza", "Fortaleza em Ruínas"], ["campo_lava", "Campo de Lava"], ["ponte_abismo", "Ponte sobre o Abismo"], ["cume_tempestade", "Cume da Tempestade Final"], ["sertao", "Vila do Sertão"], ["praia", "Praia Tropical"], ["submarino", "Reino Submarino"], ["nuvens", "Ilha das Nuvens"], ["torre", "Torre da Raposa"], ["selva", "Selva Encantada"], ["noite", "Arraial de São João"], ["deserto", "Deserto dos Mandacarus"], ["palco", "Palco do Rock"]]
 
 
 func _ready() -> void:

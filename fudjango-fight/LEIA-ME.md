@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.29 (código 102), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.29-corpos-teste (código 103), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.31 (código 104), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.31-corpos-teste (código 105), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -11,13 +11,14 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Branch fudjango-corpos (2026-12-26) — defeitos no corpo dos lutadores (TESTE, fora da main)
+## Branch fudjango-corpos (2026-12-26, juntada com a 5.10.31) — defeitos no corpo dos lutadores (TESTE, fora da main)
 Pedido do Sanka: "Arrumar todos defeitos corporais dos personagens" (pernas, braço, corpo, rosto, partes faltando).
 Revisão com `tools/testes/_defeitos.tscn` (novo, com tela): cada lutador em 16 poses (parado, andando, agachado,
 defesa, soco, chutes, apanhando, pulo, caído, levantando, vitória e a forma de poder). `TINGIR=1` pinta cada peça de
 uma cor; `OCULTAR=peça` esconde uma peça; `CAM=tamanho,x,y` chega perto.
 - Mama Cadela: no pulo, na vitória e caída o cotovelo ia para dentro da barriga e o braço virava um toco no ombro.
-  POSTURA "cotovelo": {"f": 1.0, "b": -1.0} (cotovelo para fora). Deitado o cotovelo fixo não vale (fighter_model.gd).
+  POSTURA "bracos_desenho": ["f", "b"]: fora do soco, da defesa e do deitado os braços ficam soltos como no desenho
+  oficial (o Sanka mandou de novo a arte de frente, de costas e de lado em 27/12; a de frente é a mesma do jogo).
 - Gaston: o braço de trás cruzava na frente da camiseta e a pele aparecia como um buraco no peito (vitória, soco de
   trás). POSTURA "braco_tras_atras": o braço de trás fica logo atrás do corpo (`_braco_tras_atras`, sem mudar a arte).
   Retângulo marrom no quadril andando/chutando: o que é pintado por baixo da bermuda fica na cor da bermuda
@@ -32,6 +33,32 @@ uma cor; `OCULTAR=peça` esconde uma peça; `CAM=tamanho,x,y` chega perto.
 - Testes (main 5.10.29 x branch): 24 iguais; `_boca` oscila 0 ou 1 falha de tempo nas duas.
 - Não mexidos (pequenos): braço/capa entrando uns centímetros no chão quando caído (de propósito desde a 5.10.13),
   Barolo caído apoiado no rolo, short do Kelvin no chute alto, fresta pequena no short do Alexandre e do Fábio.
+## Versão 5.10.31 (2026-12-26) — 36 mundos realistas no lugar dos 27 países (na main, a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.30`.
+- A pedido do Sanka ("deixa gráfico realista", "Substituir todos", "Fazer os 34"): 36 mundos novos no lugar dos 27 países,
+  feitos em 3D no Blender (tools/realista/, só conteúdo feito aqui, sem texturas de terceiros) e postos no jogo como fundo + meio + chão.
+- 6 blocos: Selva, Litoral, Montanha, Deserto, Cidade e Final (lista em tools/realista/gerar_temas.py, que também escreve os THEMES em arena.gd).
+- Cada mundo tem clima (neblina, borrifo, maresia, poeira, vento, neve, chuva, tempestade com raios, fumaça, brasas), efeito nos passos
+  (água, poeira, neve, brasa), bichos ao fundo (pássaros, gaivotas, morcegos), marca no chão onde alguém cai e contra-luz.
+- Música: as 27 músicas dos países continuam, divididas por bloco (campo "music" de cada mundo). Nenhuma foi apagada.
+- Versus: os 36 mundos e depois os 9 cenários de código. Arcade e torneio sorteiam entre os 36. História: cada um dos 36 capítulos
+  com um mundo diferente (story_db.gd). Os 27 países continuam no código (THEMES), só não aparecem mais nas listas.
+- Versão de segurança: branch `fudjango-seguranca-cenarios-5.10.27`.
+- Testes (sobre a main 5.10.30): etapa1 1323/0, história 202/0, capturas 34/0, 36 mundos abrindo 36/36, memória de vídeo 71,1 MB.
+  APK de teste 5.10.30-realista-teste (código 104, pacote .teste): 150,8 MB.
+
+## Versão 5.10.30 (2026-12-26) — Sanka Brunelli mais forte e com falas novas (na main, a pedido do Sanka)
+Só o lutador dele mudou. A versão anterior está guardada na branch `backup-fudjango-5.10.29`.
+- Mesma força do Gaston, conferida golpe a golpe, normal e transformado (`tools/testes/_forca_sanka.tscn`, `FORCA_RESULT`);
+  mesma velocidade e alcance parecido.
+- Um poder diferente em cada direção do SP: Acorde das Boas Vibrações, Arrastão do Clandestino (→), Giro do Violão (←) e
+  Onda das Boas Vibrações (↓). No Modo Boas Vibrações viram Acorde Hipnótico, Arrastão da Bahia, Ciclone de Notas e
+  Tsunami de Som, e os botões A, B, X e Y ganham golpes próprios.
+- Pernas 42 pixels mais compridas nas quatro artes (`tools/pernas_sanka.py`); cabeça, camisa, violão e botas com os mesmos pixels.
+- As duas mãos nunca largam o violão (POSTURA "violao"): quem golpeia é a ponta do violão, levada pelo tronco.
+- Fala nova gravada pelo Sanka: "Espere! Vai pra onde? Vai pra onde?" no lugar de "Tá viajando, é?" (provocação e vitória; no golpe, só o
+  "Espere!"). Ruído reduzido e volume igualado, sem mudar tom nem timbre.
+- No fatality Boas Vibrações ele diz "Boas vibrações, sinta o som" (gravação dele, `sanka_boas.ogg`) e só então canta.
 
 ## Versão 5.10.29 (2026-12-26) — Mama Cadela (na main, a pedido do Sanka)
 - Lutadora nova, MAMA CADELA, no lugar do Javali (`scripts/lutadores/mamacadela.gd`): boxe brasileiro, agarrão com giro, chute afro,

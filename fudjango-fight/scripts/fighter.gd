@@ -776,6 +776,8 @@ func limb_world(limb: String) -> Vector3:
 		return model.sprite_point(limb)   # rabada e mordida (Rato Poderoso)
 	# desenho 2D: _n = braço/perna da frente, _f = de trás; a mão inclui a arma
 	# braço de trás fica longe do adversário no desenho: socos usam a mão da frente
+	if limb.begins_with("hand") and model.pts.has("violao"):
+		return model.sprite_point("violao")   # Sanka: quem bate é a ponta do violão
 	var k := "f" if limb.ends_with("_n") or limb.begins_with("hand") else "b"
 	var part := "tip_" if limb.begins_with("hand") else ("kn_" if limb.begins_with("knee") else "foot_")
 	return model.sprite_point(part + k)

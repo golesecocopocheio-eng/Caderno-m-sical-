@@ -92,10 +92,196 @@ const THEMES := {
 		"sand_a": Color(0.63, 0.61, 0.53), "sand_b": Color(0.53, 0.51, 0.45), "path": Color(0.66, 0.64, 0.56)},
 	"costa_rica": {"name": "Costa Rica", "painted": true, "music": "costa_rica", "sky_top": Color(0.16, 0.44, 0.75), "horizon": Color(0.91, 0.97, 0.94), "fog": Color(0.91, 0.97, 0.94), "fog_d": 0.0, "sun": Color(1.0, 0.96, 0.88), "sun_e": 1.1, "amb": 0.8,
 		"sand_a": Color(0.31, 0.44, 0.21), "sand_b": Color(0.26, 0.38, 0.18), "path": Color(0.33, 0.47, 0.22)},
+	# >>> mundos realistas (gerado por tools/realista/gerar_temas.py; não editar à mão)
+	"ruinas": {"name": "Ruínas de Pedra Musgosa", "realista": true, "bloco": "selva", "music": "costa_rica", "climas": ["humid_mist"], 
+		"chao_fx": "water_ripple", "bichos": "passaros", "sky_top": Color(0.472, 0.602, 0.737), "horizon": Color(0.172, 0.202, 0.206), 
+		"fog": Color(0.215, 0.253, 0.257), "fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.182, 0.222, 0.199), 
+		"rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.627, -0.574, -0.527), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"cachoeira": {"name": "Cachoeira do Véu Negro", "realista": true, "bloco": "selva", "music": "bali", "climas": ["mist_spray"], 
+		"chao_fx": "water_ripple", "bichos": "passaros", "sky_top": Color(0.498, 0.621, 0.748), "horizon": Color(0.136, 0.167, 0.152), 
+		"fog": Color(0.171, 0.209, 0.190), "fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.146, 0.183, 0.167), 
+		"rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.860, -0.400, -0.320), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27), "queda": [0.0, 1.8, 16.6, 3.6], "queda_x": 0.0, 
+		"queda_z": -46.0},
+	"ponte_cipo": {"name": "Ponte de Cipó do Abismo", "realista": true, "bloco": "selva", "music": "peru", "climas": ["humid_mist"], "chao_fx": "poeira", 
+		"bichos": "passaros", "sky_top": Color(0.517, 0.637, 0.766), "horizon": Color(0.133, 0.153, 0.142), "fog": Color(0.167, 0.191, 0.178), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.254, 0.277, 0.263), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.550, -0.560, -0.620), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"pantano": {"name": "Pântano dos Jacarés", "realista": true, "bloco": "selva", "music": "tailandia", "climas": ["humid_mist"], 
+		"chao_fx": "water_ripple", "bichos": "passaros", "sky_top": Color(0.483, 0.601, 0.725), "horizon": Color(0.107, 0.119, 0.095), 
+		"fog": Color(0.133, 0.149, 0.119), "fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.169, 0.209, 0.143), 
+		"rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.700, -0.550, -0.450), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"raizes": {"name": "Raízes da Árvore Gigante", "realista": true, "bloco": "selva", "music": "india", "climas": ["humid_mist"], "chao_fx": "poeira", 
+		"bichos": "passaros", "sky_top": Color(0.507, 0.614, 0.725), "horizon": Color(0.210, 0.233, 0.211), "fog": Color(0.262, 0.291, 0.264), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.196, 0.221, 0.172), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.500, -0.670, -0.550), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"templo_mata": {"name": "Templo Engolido pela Mata", "realista": true, "bloco": "selva", "music": "vietna", "climas": ["humid_mist"], 
+		"chao_fx": "water_ripple", "bichos": "passaros", "sky_top": Color(0.524, 0.642, 0.767), "horizon": Color(0.214, 0.239, 0.223), 
+		"fog": Color(0.268, 0.298, 0.279), "fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.252, 0.291, 0.258), 
+		"rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.620, -0.600, -0.500), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"praia_negra": {"name": "Praia das Pedras Negras", "realista": true, "bloco": "litoral", "music": "seychelles", "climas": ["maresia"], 
+		"chao_fx": "poeira", "bichos": "gaivotas", "sky_top": Color(0.493, 0.614, 0.743), "horizon": Color(0.322, 0.340, 0.360), 
+		"fog": Color(0.402, 0.425, 0.449), "fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.230, 0.252, 0.273), 
+		"rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.520, -0.600), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"pier_por_do_sol": {"name": "Píer dos Pescadores ao Pôr do Sol", "realista": true, "bloco": "litoral", "music": "filipinas", "climas": ["maresia"], 
+		"chao_fx": "poeira", "bichos": "gaivotas", "sky_top": Color(0.783, 0.823, 0.868), "horizon": Color(0.575, 0.542, 0.515), 
+		"fog": Color(0.719, 0.678, 0.644), "fog_d": 0.0, "sun": Color(1.000, 0.680, 0.420), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.781, 0.789, 0.798), 
+		"rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.550, -0.270, 0.790), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27), "por_do_sol": true},
+	"farol_ventania": {"name": "Farol na Ventania", "realista": true, "bloco": "litoral", "music": "portugal", "climas": ["maresia", "vento"], 
+		"chao_fx": "poeira", "bichos": "gaivotas", "sky_top": Color(0.337, 0.471, 0.614), "horizon": Color(0.306, 0.329, 0.349), 
+		"fog": Color(0.383, 0.412, 0.436), "fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.493, 0.536, 0.574), 
+		"rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, "chao_tint": Color(0.500, 0.420, 0.500), "tile": 6.0, "sol": Vector3(0.500, -0.570, -0.650), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"recife_mare": {"name": "Recife na Maré Baixa", "realista": true, "bloco": "litoral", "music": "fiji", "climas": [], "chao_fx": "water_ripple", 
+		"bichos": "gaivotas", "sky_top": Color(0.551, 0.662, 0.784), "horizon": Color(0.629, 0.641, 0.647), "fog": Color(0.786, 0.801, 0.808), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.519, 0.561, 0.581), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.550, -0.700, -0.450), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"caverna_mar": {"name": "Caverna do Mar", "realista": true, "bloco": "litoral", "music": "maldivas", "climas": ["maresia", "gotas"], 
+		"chao_fx": "water_ripple", "bichos": "morcegos", "sky_top": Color(0.141, 0.175, 0.207), "horizon": Color(0.366, 0.378, 0.386), 
+		"fog": Color(0.457, 0.472, 0.482), "fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.296, 0.324, 0.346), 
+		"rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.350, -0.400, 0.850), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"palafitas": {"name": "Vila de Palafitas", "realista": true, "bloco": "litoral", "music": "taiti", "climas": ["humid_mist"], 
+		"chao_fx": "water_ripple", "bichos": "gaivotas", "sky_top": Color(0.526, 0.645, 0.770), "horizon": Color(0.332, 0.368, 0.371), 
+		"fog": Color(0.415, 0.460, 0.464), "fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.497, 0.521, 0.531), 
+		"rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.620, -0.600, -0.500), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"trilha_neblina": {"name": "Trilha da Neblina", "realista": true, "bloco": "montanha", "music": "japao", "climas": ["humid_mist"], 
+		"chao_fx": "poeira", "bichos": "passaros", "sky_top": Color(0.493, 0.604, 0.725), "horizon": Color(0.118, 0.136, 0.136), 
+		"fog": Color(0.147, 0.169, 0.170), "fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.233, 0.245, 0.226), 
+		"rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, "chao_tint": Color(0.500, 0.440, 0.480), "tile": 6.0, "sol": Vector3(0.550, -0.580, -0.600), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"mosteiro_nuvens": {"name": "Mosteiro nas Nuvens", "realista": true, "bloco": "montanha", "music": "china", "climas": ["vento"], "chao_fx": "poeira", 
+		"bichos": "passaros", "sky_top": Color(0.557, 0.670, 0.793), "horizon": Color(0.357, 0.397, 0.443), "fog": Color(0.446, 0.496, 0.553), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.381, 0.439, 0.505), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.580, -0.550), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"lago_congelado": {"name": "Lago Congelado", "realista": true, "bloco": "montanha", "music": "canada", "climas": ["neve"], "chao_fx": "neve", 
+		"bichos": "", "sky_top": Color(0.512, 0.634, 0.764), "horizon": Color(0.241, 0.291, 0.333), "fog": Color(0.302, 0.363, 0.416), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.413, 0.485, 0.562), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.500, -0.600), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27), "wet": 0.0},
+	"geleira_azul": {"name": "Geleira Azul", "realista": true, "bloco": "montanha", "music": "alemanha", "climas": ["neve", "vento"], "chao_fx": "neve", 
+		"bichos": "", "sky_top": Color(0.525, 0.644, 0.770), "horizon": Color(0.328, 0.434, 0.522), "fog": Color(0.410, 0.543, 0.653), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.620, 0.693, 0.766), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.650, -0.570, -0.500), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27), "wet": 0.0},
+	"ponte_pedra": {"name": "Ponte de Pedra do Vale", "realista": true, "bloco": "montanha", "music": "italia", "climas": [], "chao_fx": "poeira", 
+		"bichos": "passaros", "sky_top": Color(0.536, 0.652, 0.776), "horizon": Color(0.286, 0.256, 0.232), "fog": Color(0.357, 0.320, 0.289), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.325, 0.358, 0.350), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.480, 0.420, 0.480), "tile": 6.0, "sol": Vector3(0.600, -0.620, -0.500), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"mina": {"name": "Mina Abandonada", "realista": true, "bloco": "montanha", "music": "grecia", "climas": ["poeira"], "chao_fx": "poeira", 
+		"bichos": "morcegos", "sky_top": Color(0.517, 0.627, 0.747), "horizon": Color(0.275, 0.248, 0.226), "fog": Color(0.344, 0.310, 0.282), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.331, 0.326, 0.324), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.580, -0.550), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"canion": {"name": "Cânion Vermelho", "realista": true, "bloco": "deserto", "music": "eua", "climas": ["poeira"], "chao_fx": "poeira", 
+		"bichos": "passaros", "sky_top": Color(0.493, 0.520, 0.575), "horizon": Color(0.346, 0.227, 0.166), "fog": Color(0.433, 0.284, 0.207), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.430, 0.284, 0.208), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.650, -0.650, -0.400), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"dunas_entardecer": {"name": "Dunas ao Entardecer", "realista": true, "bloco": "deserto", "music": "egito", "climas": ["poeira", "vento"], 
+		"chao_fx": "poeira", "bichos": "", "sky_top": Color(0.768, 0.814, 0.865), "horizon": Color(0.397, 0.360, 0.325), "fog": Color(0.497, 0.449, 0.406), 
+		"fog_d": 0.0, "sun": Color(1.000, 0.680, 0.420), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.432, 0.407, 0.377), "rim": Color(0.720, 0.880, 0.950), 
+		"rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.250, 0.750), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27), "por_do_sol": true},
+	"oasis": {"name": "Oásis das Palmeiras", "realista": true, "bloco": "deserto", "music": "africa_sul", "climas": [], "chao_fx": "poeira", 
+		"bichos": "passaros", "sky_top": Color(0.559, 0.667, 0.785), "horizon": Color(0.516, 0.494, 0.458), "fog": Color(0.645, 0.617, 0.572), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.590, 0.557, 0.505), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.620, -0.500), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"cidade_barro": {"name": "Cidade de Barro", "realista": true, "bloco": "deserto", "music": "marrocos", "climas": ["poeira"], "chao_fx": "poeira", 
+		"bichos": "passaros", "sky_top": Color(0.537, 0.646, 0.763), "horizon": Color(0.418, 0.348, 0.286), "fog": Color(0.522, 0.435, 0.358), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.497, 0.418, 0.352), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.620, -0.500), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"salinas": {"name": "Salinas Brancas", "realista": true, "bloco": "deserto", "music": "australia", "climas": [], "chao_fx": "poeira", "bichos": "", 
+		"sky_top": Color(0.516, 0.640, 0.772), "horizon": Color(0.394, 0.419, 0.460), "fog": Color(0.493, 0.524, 0.575), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.656, 0.702, 0.757), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.620, -0.500), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27), "wet": 0.4},
+	"navio_areia": {"name": "Navio Encalhado na Areia", "realista": true, "bloco": "deserto", "music": "mexico", "climas": ["poeira", "vento"], 
+		"chao_fx": "poeira", "bichos": "passaros", "sky_top": Color(0.543, 0.648, 0.762), "horizon": Color(0.492, 0.448, 0.413), 
+		"fog": Color(0.615, 0.560, 0.516), "fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.601, 0.548, 0.497), 
+		"rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.620, -0.500), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"feira": {"name": "Feira do Mercado", "realista": true, "bloco": "cidade", "music": "cuba", "climas": [], "chao_fx": "poeira", "bichos": "passaros", 
+		"sky_top": Color(0.536, 0.652, 0.776), "horizon": Color(0.462, 0.475, 0.480), "fog": Color(0.578, 0.594, 0.600), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.328, 0.338, 0.360), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.620, -0.500), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"beco_neon": {"name": "Beco da Chuva Neon", "realista": true, "bloco": "cidade", "music": "jamaica", "climas": ["chuva", "noite"], 
+		"chao_fx": "water_ripple", "bichos": "", "sky_top": Color(0.002, 0.049, 0.123), "horizon": Color(0.097, 0.118, 0.156), 
+		"fog": Color(0.122, 0.148, 0.195), "fog_d": 0.0, "sun": Color(0.550, 0.650, 1.000), "sun_e": 0.35, "amb": 0.35, "haze": Color(0.060, 0.077, 0.118), 
+		"rim": Color(1.000, 0.300, 0.700), "rim_e": 0.90, "chao_tint": Color(0.900, 0.900, 0.900), "tile": 6.0, "sol": Vector3(0.300, -0.740, -0.600), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27), "noite": true},
+	"arena_terra": {"name": "Arena de Terra Batida", "realista": true, "bloco": "cidade", "music": "brasil", "climas": ["poeira"], "chao_fx": "poeira", 
+		"bichos": "passaros", "sky_top": Color(0.555, 0.660, 0.774), "horizon": Color(0.338, 0.342, 0.330), "fog": Color(0.423, 0.427, 0.412), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.477, 0.427, 0.383), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.620, -0.500), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27), "plateia": true},
+	"estacao_trem": {"name": "Estação de Trem Velha", "realista": true, "bloco": "cidade", "music": "italia", "climas": ["fumaca"], "chao_fx": "poeira", 
+		"bichos": "passaros", "sky_top": Color(0.526, 0.635, 0.752), "horizon": Color(0.379, 0.340, 0.321), "fog": Color(0.474, 0.426, 0.401), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.307, 0.334, 0.345), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.620, -0.500), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"telhados_luar": {"name": "Telhados ao Luar", "realista": true, "bloco": "cidade", "music": "grecia", "climas": ["noite"], "chao_fx": "poeira", 
+		"bichos": "morcegos", "sky_top": Color(0.023, 0.107, 0.222), "horizon": Color(0.200, 0.151, 0.146), "fog": Color(0.250, 0.188, 0.183), "fog_d": 0.0, 
+		"sun": Color(0.550, 0.650, 1.000), "sun_e": 0.35, "amb": 0.35, "haze": Color(0.321, 0.259, 0.244), "rim": Color(0.600, 0.700, 1.000), "rim_e": 0.90, 
+		"chao_tint": Color(0.360, 0.300, 0.240), "tile": 6.0, "sol": Vector3(0.400, -0.700, 0.600), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27), "noite": true},
+	"porto_carga": {"name": "Porto de Carga", "realista": true, "bloco": "cidade", "music": "portugal", "climas": ["maresia"], "chao_fx": "water_ripple", 
+		"bichos": "gaivotas", "sky_top": Color(0.550, 0.642, 0.728), "horizon": Color(0.386, 0.415, 0.374), "fog": Color(0.482, 0.519, 0.467), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.403, 0.389, 0.370), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.620, -0.500), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"vulcao": {"name": "Vulcão Desperto", "realista": true, "bloco": "final", "music": "fight", "climas": ["brasas", "fumaca"], "chao_fx": "brasa", 
+		"bichos": "", "sky_top": Color(0.406, 0.357, 0.362), "horizon": Color(0.178, 0.103, 0.063), "fog": Color(0.222, 0.129, 0.079), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.316, 0.207, 0.133), "rim": Color(1.000, 0.450, 0.150), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.550, -0.630, -0.550), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"floresta_queimada": {"name": "Floresta Queimada", "realista": true, "bloco": "final", "music": "capoeira", "climas": ["brasas", "fumaca"], 
+		"chao_fx": "poeira", "bichos": "morcegos", "sky_top": Color(0.368, 0.407, 0.478), "horizon": Color(0.234, 0.184, 0.159), 
+		"fog": Color(0.292, 0.230, 0.199), "fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.202, 0.156, 0.131), 
+		"rim": Color(1.000, 0.500, 0.200), "rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.620, -0.500), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"fortaleza": {"name": "Fortaleza em Ruínas", "realista": true, "bloco": "final", "music": "alemanha", "climas": ["vento"], "chao_fx": "poeira", 
+		"bichos": "passaros", "sky_top": Color(0.366, 0.498, 0.639), "horizon": Color(0.278, 0.290, 0.301), "fog": Color(0.348, 0.363, 0.376), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.273, 0.284, 0.297), "rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.620, -0.500), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"campo_lava": {"name": "Campo de Lava", "realista": true, "bloco": "final", "music": "fight", "climas": ["brasas"], "chao_fx": "brasa", "bichos": "", 
+		"sky_top": Color(0.152, 0.140, 0.167), "horizon": Color(0.208, 0.079, 0.009), "fog": Color(0.260, 0.099, 0.011), "fog_d": 0.0, 
+		"sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.145, 0.091, 0.062), "rim": Color(1.000, 0.400, 0.100), "rim_e": 0.60, 
+		"chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.600, -0.620, -0.500), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"ponte_abismo": {"name": "Ponte sobre o Abismo", "realista": true, "bloco": "final", "music": "china", "climas": ["vento", "humid_mist"], 
+		"chao_fx": "poeira", "bichos": "morcegos", "sky_top": Color(0.229, 0.355, 0.517), "horizon": Color(0.153, 0.158, 0.181), 
+		"fog": Color(0.192, 0.197, 0.226), "fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.178, 0.185, 0.214), 
+		"rim": Color(0.720, 0.880, 0.950), "rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.500, -0.620, -0.600), 
+		"sand_a": Color(0.3, 0.3, 0.27), "sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	"cume_tempestade": {"name": "Cume da Tempestade Final", "realista": true, "bloco": "final", "music": "fight", "climas": ["tempestade"], 
+		"chao_fx": "brasa", "bichos": "", "sky_top": Color(0.027, 0.039, 0.068), "horizon": Color(0.084, 0.088, 0.102), "fog": Color(0.105, 0.110, 0.127), 
+		"fog_d": 0.0, "sun": Color(1.000, 0.900, 0.780), "sun_e": 1.20, "amb": 0.72, "haze": Color(0.112, 0.091, 0.092), "rim": Color(0.600, 0.700, 1.000), 
+		"rim_e": 0.60, "chao_tint": Color(0.600, 0.600, 0.600), "tile": 6.0, "sol": Vector3(0.400, -0.700, -0.600), "sand_a": Color(0.3, 0.3, 0.27), 
+		"sand_b": Color(0.22, 0.22, 0.2), "path": Color(0.3, 0.3, 0.27)},
+	# <<< mundos realistas
 }
 ## lutas pelo mundo: 27 países em cenários pintados (6 antigos + 21 paradisíacos)
-const WORLD := ["china", "japao", "brasil", "eua", "canada", "alemanha", "maldivas", "grecia", "tailandia", "bali", "mexico", "taiti", "fiji", "seychelles", "jamaica", "cuba", "egito", "marrocos", "india", "peru", "australia", "africa_sul", "italia", "portugal", "filipinas", "vietna", "costa_rica"]
-const ALL := ["china", "japao", "brasil", "eua", "canada", "alemanha", "maldivas", "grecia", "tailandia", "bali", "mexico", "taiti", "fiji", "seychelles", "jamaica", "cuba", "egito", "marrocos", "india", "peru", "australia", "africa_sul", "italia", "portugal", "filipinas", "vietna", "costa_rica", "sertao", "praia", "selva", "submarino", "noite", "nuvens", "deserto", "palco", "torre"]
+## 36 mundos realistas no lugar dos 27 países (pedido do Sanka, 2026-12-26). Os países seguem no THEMES, guardados.
+const MUNDOS_REAIS := ["ruinas", "cachoeira", "ponte_cipo", "pantano", "raizes", "templo_mata", "praia_negra", "pier_por_do_sol", "farol_ventania", "recife_mare", "caverna_mar", "palafitas", "trilha_neblina", "mosteiro_nuvens", "lago_congelado", "geleira_azul", "ponte_pedra", "mina", "canion", "dunas_entardecer", "oasis", "cidade_barro", "salinas", "navio_areia", "feira", "beco_neon", "arena_terra", "estacao_trem", "telhados_luar", "porto_carga", "vulcao", "floresta_queimada", "fortaleza", "campo_lava", "ponte_abismo", "cume_tempestade"]
+const PAISES := ["china", "japao", "brasil", "eua", "canada", "alemanha", "maldivas", "grecia", "tailandia", "bali", "mexico", "taiti", "fiji", "seychelles", "jamaica", "cuba", "egito", "marrocos", "india", "peru", "australia", "africa_sul", "italia", "portugal", "filipinas", "vietna", "costa_rica"]
+const WORLD := MUNDOS_REAIS
+const ALL := ["ruinas", "cachoeira", "ponte_cipo", "pantano", "raizes", "templo_mata", "praia_negra", "pier_por_do_sol", "farol_ventania", "recife_mare", "caverna_mar", "palafitas", "trilha_neblina", "mosteiro_nuvens", "lago_congelado", "geleira_azul", "ponte_pedra", "mina", "canion", "dunas_entardecer", "oasis", "cidade_barro", "salinas", "navio_areia", "feira", "beco_neon", "arena_terra", "estacao_trem", "telhados_luar", "porto_carga", "vulcao", "floresta_queimada", "fortaleza", "campo_lava", "ponte_abismo", "cume_tempestade", "sertao", "praia", "selva", "submarino", "noite", "nuvens", "deserto", "palco", "torre"]
 
 var theme := "sertao"
 var bubbles: Array[Node3D] = []
@@ -106,15 +292,28 @@ var flash_light: OmniLight3D
 
 
 var weather := ""
+var rim_light: DirectionalLight3D
+var chao_real: ShaderMaterial
+var passo := [{"t": 0.0, "y": 0.0, "lado": 1.0}, {"t": 0.0, "y": 0.0, "lado": 1.0}]
+var respingos: Array[CPUParticles3D] = []
+var passaros: Array = []
+var chao_fx := ""
+var queda_mat: ShaderMaterial
+var n_marca := 0
 
 
 func build(shadows := true, th := "sertao", wx := "auto") -> void:
 	theme = th if THEMES.has(th) else "sertao"
 	# clima: varia a cada luta (chuva em alguns cenários)
 	weather = wx
-	if wx == "auto":
+	if wx == "auto" and THEMES[theme].get("realista", false):
+		weather = ""
+	elif wx == "auto":
 		weather = "rain" if theme == "torre" or (theme in ["selva", "praia", "sertao"] and randf() < 0.3) else ""
 	_environment(shadows)
+	if THEMES[theme].get("realista", false):
+		_mundo_real()
+		return
 	_ground()
 	if weather == "rain":
 		_rain()
@@ -194,6 +393,9 @@ func _environment(shadows: bool) -> void:
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.1
 	env.adjustment_saturation = 1.12
+	if T.get("realista", false):
+		env.adjustment_contrast = 1.04
+		env.adjustment_saturation = 1.0
 	env.fog_enabled = true
 	env.fog_light_color = T.fog
 	env.fog_density = T.fog_d
@@ -213,8 +415,13 @@ func _environment(shadows: bool) -> void:
 	add_child(sun)
 	# luz de recorte (contra-luz) que destaca os lutadores do fundo
 	var rim := DirectionalLight3D.new()
+	rim_light = rim
 	rim.light_color = Color(0.75, 0.85, 1.0) if theme != "torre" else Color(0.9, 0.6, 1.0)
 	rim.light_energy = 0.55
+	if T.get("realista", false):
+		rim.light_color = T.rim; rim.light_energy = T.rim_e
+		# o sol vem do mesmo lado que no Blender (frente-esquerda), para as sombras baterem com o fundo
+		sun.basis = Basis.looking_at(T.get("sol", Vector3(0.627, -0.574, -0.527)), Vector3.UP)
 	rim.rotation_degrees = Vector3(-15, 160, 0)
 	rim.shadow_enabled = false
 	rim.light_cull_mask = 2  # só afeta a camada dos personagens
@@ -469,6 +676,8 @@ func _process(delta: float) -> void:
 	if not figs.is_empty() or not enfeites.is_empty():
 		_update_figurantes(delta)
 	_update_worlds(delta)
+	if THEMES[theme].get("realista", false):
+		_update_real(delta)
 	if windmill:
 		windmill.rotation_degrees.z += delta * 90.0
 	tumble_x += delta * 3.2
@@ -1319,3 +1528,367 @@ func _update_worlds(delta: float) -> void:
 			flash_light.light_energy = 6.0
 			Sfx.play("thunder", 0.6, 0.35)
 		flash_light.light_energy = maxf(0.0, flash_light.light_energy - delta * 20.0)
+
+
+# ================================================================ mundos realistas
+## Mundo feito em 3D de verdade no Blender (tools/realista/): fundo e meio em imagem renderizada,
+## chão com textura de verdade, névoa, bichos de fundo e efeitos no chão. Leve no celular:
+## 2 imagens + 3 texturas de chão + poucas partículas.
+const REAL_DIR := "res://assets/mundos/"
+
+func _mundo_real() -> void:
+	var T: Dictionary = THEMES[theme]
+	chao_fx = String(T.get("chao_fx", ""))
+	# fundo (céu, mata, templo) e meio (colunas, pedras, árvores), na mesma câmera da luta
+	for layer in [["far", Vector3(0, 15.75, -52), Vector2(140, 52.5), "jpg"], ["mid", Vector3(0, 10.95, -21), Vector2(72, 22.5), "png"]]:
+		var path := REAL_DIR + "%s_%s.%s" % [theme, layer[0], layer[3]]
+		if not ResourceLoader.exists(path):
+			continue
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_texture = load(path)
+		m.disable_fog = true
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if layer[0] == "mid":
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+		var q := QuadMesh.new(); q.size = layer[2]
+		var mi := add(q, m, layer[1])
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# chão: vai até o pé do fundo (z = -52), onde a imagem continua o mesmo chão
+	var pm := PlaneMesh.new(); pm.size = Vector2(120, 72)
+	chao_real = ShaderMaterial.new()
+	chao_real.shader = preload("res://shaders/ground_real.gdshader")
+	chao_real.set_shader_parameter("tex_cor", load(REAL_DIR + theme + "_chao_cor.png"))
+	chao_real.set_shader_parameter("tex_normal", load(REAL_DIR + theme + "_chao_normal.png"))
+	chao_real.set_shader_parameter("tex_brilho", load(REAL_DIR + theme + "_chao_brilho.png"))
+	var hz: Color = T.haze
+	chao_real.set_shader_parameter("haze_color", Vector3(hz.r, hz.g, hz.b))
+	var ti: Color = T.get("chao_tint", Color.WHITE)
+	chao_real.set_shader_parameter("tint", Vector3(ti.r, ti.g, ti.b))
+	chao_real.set_shader_parameter("ripples", 1.0 if chao_fx == "water_ripple" else 0.0)
+	if T.get("climas", []).has("chuva") or T.get("climas", []).has("tempestade"):
+		chao_real.set_shader_parameter("ripples", 1.6)
+	chao_real.set_shader_parameter("wet", float(T.get("wet", 1.0)))
+	chao_real.set_shader_parameter("tile", float(T.get("tile", 6.0)))
+	add(pm, chao_real, Vector3(0, 0, -16))
+	# respingos de água nos passos (um emissor por lutador)
+	for k in 2:
+		respingos.append(_respingo())
+	var nevoa_cor: Color = T.fog
+	for clima in T.get("climas", []):
+		match String(clima):
+			"humid_mist":
+				_neblina(nevoa_cor, 9, Vector2(-30, -6), 0.16)
+			"mist_spray":
+				_neblina(nevoa_cor, 8, Vector2(-30, -8), 0.12)
+				_borrifo(Vector3(float(T.get("queda_x", 0.0)), 1.0, float(T.get("queda_z", -40.0))))
+			"maresia":
+				_neblina(nevoa_cor.lightened(0.2), 6, Vector2(-34, -10), 0.1)
+			"poeira":
+				_neblina(Color(0.75, 0.62, 0.48), 6, Vector2(-30, -6), 0.1)
+				_graos(Color(0.8, 0.68, 0.5, 0.55), 70, 1.8)
+			"vento":
+				_graos(Color(0.9, 0.92, 0.95, 0.35), 40, 3.0)
+			"fumaca":
+				_neblina(Color(0.28, 0.26, 0.25), 8, Vector2(-34, -8), 0.18)
+			"brasas":
+				_brasas()
+			"neve":
+				_particulas("floco")
+			"gotas":
+				_rain_gotas()
+			"chuva":
+				_rain()
+			"tempestade":
+				_rain()
+				flash_light = OmniLight3D.new(); flash_light.position = Vector3(0, 20, -8); flash_light.omni_range = 80; flash_light.light_energy = 0.0
+				flash_light.light_color = Color(0.8, 0.85, 1.0)
+				add_child(flash_light)
+	if T.has("queda"):
+		_queda_animada(T.queda)
+	match String(T.get("bichos", "")):
+		"passaros":
+			_passaros(7, Color(0.75, 0.78, 0.8), 5.0)
+		"gaivotas":
+			_passaros(6, Color(1.3, 1.3, 1.3), 4.0)
+		"morcegos":
+			_passaros(9, Color(0.25, 0.22, 0.22), 8.0)
+
+
+## faixas de água descendo por cima da cachoeira do fundo (a imagem é parada; isto dá o movimento)
+func _queda_animada(q: Array) -> void:
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, fog_disabled;
+uniform float t_now = 0.0;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+void fragment() {
+	vec2 uv = UV;
+	float edge = smoothstep(0.0, 0.18, uv.x) * smoothstep(1.0, 0.82, uv.x) * smoothstep(1.0, 0.9, uv.y);
+	float a = vn(vec2(uv.x * 26.0, uv.y * 3.0 - t_now * 2.6)) * 0.6 + vn(vec2(uv.x * 60.0, uv.y * 7.0 - t_now * 4.1)) * 0.4;
+	a = smoothstep(0.55, 0.95, a) * edge;
+	ALBEDO = vec3(0.85, 0.9, 0.95) * a * 0.55;
+}"""
+	var m := ShaderMaterial.new(); m.shader = sh
+	var qm := QuadMesh.new(); qm.size = Vector2(float(q[3]), float(q[2]) - float(q[1]))
+	var mi := add(qm, m, Vector3(float(q[0]), (float(q[1]) + float(q[2])) * 0.5, -51.8))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	queda_mat = m
+
+
+func _textura_nevoa() -> Texture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1)); g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.45, Color(1, 1, 1, 0.55))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g; gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 128; gt.height = 128
+	return gt
+
+
+## nuvens baixas de neblina passando devagar atrás dos lutadores
+func _neblina(cor: Color, n: int, faixa_z: Vector2, alfa: float) -> void:
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new(); q.size = Vector2(14, 5)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = _textura_nevoa()
+	m.albedo_color = Color(cor.r * 1.15, cor.g * 1.15, cor.b * 1.15, alfa)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
+	m.vertex_color_use_as_albedo = true
+	m.disable_receive_shadows = true
+	q.material = m
+	p.mesh = q
+	p.amount = n
+	p.lifetime = 40.0
+	p.preprocess = 40.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(45, 1.0, (faixa_z.y - faixa_z.x) * 0.5)
+	p.position = Vector3(-10, 1.6, (faixa_z.x + faixa_z.y) * 0.5)
+	p.direction = Vector3(1, 0, 0); p.spread = 5.0
+	p.initial_velocity_min = 0.25; p.initial_velocity_max = 0.6
+	p.gravity = Vector3.ZERO
+	p.scale_amount_min = 0.8; p.scale_amount_max = 1.6
+	var cr := Gradient.new()
+	cr.set_color(0, Color(1, 1, 1, 0)); cr.set_color(1, Color(1, 1, 1, 0))
+	cr.add_point(0.2, Color(1, 1, 1, 1)); cr.add_point(0.8, Color(1, 1, 1, 1))
+	p.color_ramp = cr
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(p)
+
+
+## borrifo da cachoeira: névoa fina subindo do pé da queda d'água
+func _borrifo(onde: Vector3) -> void:
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new(); q.size = Vector2(5, 5)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = _textura_nevoa()
+	m.albedo_color = Color(0.9, 0.95, 1.0, 0.22)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
+	m.vertex_color_use_as_albedo = true
+	q.material = m
+	p.mesh = q
+	p.amount = 18
+	p.lifetime = 5.0
+	p.preprocess = 5.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(4, 0.5, 1)
+	p.position = onde
+	p.direction = Vector3(0, 1, 0.3); p.spread = 35.0
+	p.initial_velocity_min = 1.0; p.initial_velocity_max = 2.4
+	p.gravity = Vector3(0.15, 0.05, 0)
+	p.scale_amount_min = 0.7; p.scale_amount_max = 2.2
+	var cr := Gradient.new()
+	cr.set_color(0, Color(1, 1, 1, 0)); cr.set_color(1, Color(1, 1, 1, 0))
+	cr.add_point(0.25, Color(1, 1, 1, 1))
+	p.color_ramp = cr
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(p)
+
+
+func _respingo() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new(); q.size = Vector2(0.05, 0.05)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = _textura_nevoa()
+	match chao_fx:
+		"poeira":
+			m.albedo_color = Color(0.62, 0.55, 0.45, 0.6)
+		"neve":
+			m.albedo_color = Color(0.95, 0.97, 1.0, 0.85)
+		"brasa":
+			m.albedo_color = Color(1.0, 0.55, 0.15, 0.9)
+		_:
+			m.albedo_color = Color(0.85, 0.92, 1.0, 0.75)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	q.material = m
+	p.mesh = q
+	p.amount = 16
+	p.lifetime = 0.55
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.emitting = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.12
+	p.direction = Vector3(0, 1, 0); p.spread = 55.0
+	p.initial_velocity_min = 1.0; p.initial_velocity_max = 2.2
+	p.gravity = Vector3(0, -9.0, 0)
+	p.scale_amount_min = 0.6; p.scale_amount_max = 1.4
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(p)
+	return p
+
+
+## bando de pássaros cruzando o céu de vez em quando (folha de 4 quadros do bater de asas)
+func _passaros(n: int, cor := Color(0.75, 0.78, 0.8), vel := 5.0) -> void:
+	var path := REAL_DIR + "passaro.png"
+	if n <= 0 or not ResourceLoader.exists(path):
+		return
+	var tex: Texture2D = load(path)
+	for i in n:
+		var s := Sprite3D.new()
+		s.texture = tex; s.hframes = 4
+		s.pixel_size = 0.012
+		s.shaded = false
+		s.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		s.modulate = cor
+		add_child(s)
+		passaros.append({"s": s, "x": -70.0 - i * 3.0 - randf() * 4.0, "y": 13.0 + randf() * 4.0 + i * 0.4,
+			"z": -44.0 - randf() * 4.0, "v": vel * randf_range(0.85, 1.15), "ph": randf() * 4.0, "dy": randf() * 1.5})
+
+
+func _update_real(dt: float) -> void:
+	# contra-luz que mexe devagar (sol passando entre as folhas)
+	if rim_light:
+		var base: float = float(THEMES[theme].get("rim_e", 0.55))
+		rim_light.light_energy = base * (0.85 + 0.15 * sin(t * 0.7) + 0.1 * sin(t * 1.9 + 1.3))
+	# bando de pássaros: cruza o céu e volta depois de um tempo
+	var reinicia := not passaros.is_empty() and passaros.all(func(b): return b.x > 75.0)
+	for b in passaros:
+		if reinicia:
+			b.x -= 150.0 + randf() * 60.0
+		b.x += b.v * dt
+		var s: Sprite3D = b.s
+		s.visible = b.x > -72.0 and b.x < 72.0
+		s.position = Vector3(b.x, b.y + sin(t * 0.8 + b.ph) * 0.6 + b.dy, b.z)
+		s.frame = int((t + b.ph) * 9.0) % 4
+	if queda_mat:
+		queda_mat.set_shader_parameter("t_now", t)
+	if not chao_real:
+		return
+	chao_real.set_shader_parameter("t_now", t)
+	var f := get_parent()
+	if f == null or not ("p1" in f):
+		return
+	var lut := [f.p1, f.p2]
+	for k in 2:
+		var ft = lut[k]
+		if ft == null:
+			continue
+		var pp: Dictionary = passo[k]
+		var no_chao: bool = ft.pos.y < 0.06
+		var caiu: bool = no_chao and float(pp.y) > 0.5    # aterrissou de um pulo
+		var andando: bool = no_chao and absf(ft.vel.x) > 0.9
+		if caiu or (andando and t - float(pp.t) > 0.34):
+			pp.t = t
+			pp.lado = -float(pp.lado)
+			var x: float = ft.pos.x + float(pp.lado) * 0.12
+			var z: float = 0.1 * float(pp.lado)
+			var forca := 1.0 if caiu else 0.55
+			chao_real.set_shader_parameter("pe%d" % k, Vector4(x, forca, z, t))
+			if caiu:
+				# marca molhada/suja no chão onde aterrissou (some devagar)
+				chao_real.set_shader_parameter("marca%d" % (n_marca % 2), Vector4(ft.pos.x, 0.0, t, 0.55))
+				n_marca += 1
+			var rp: CPUParticles3D = respingos[k]
+			rp.position = Vector3(x, 0.03, z)
+			rp.amount = 26 if caiu else 12
+			rp.restart()
+			rp.emitting = true
+		pp.y = ft.pos.y
+
+
+## grãos de poeira/areia ou fiapos de vento passando de lado, na frente e atrás dos lutadores
+func _graos(cor: Color, n: int, vel: float) -> void:
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new(); q.size = Vector2(0.05, 0.05)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = _textura_nevoa()
+	m.albedo_color = cor
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	q.material = m
+	p.mesh = q
+	p.amount = n
+	p.lifetime = 6.0
+	p.preprocess = 6.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(20, 1.5, 6)
+	p.position = Vector3(-6, 1.6, -3)
+	p.direction = Vector3(1, 0.05, 0); p.spread = 8.0
+	p.initial_velocity_min = vel * 0.7; p.initial_velocity_max = vel * 1.3
+	p.gravity = Vector3(0, -0.05, 0)
+	p.scale_amount_min = 0.5; p.scale_amount_max = 1.6
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(p)
+
+
+## brasas subindo do chão (vulcão, lava, floresta queimada)
+func _brasas() -> void:
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new(); q.size = Vector2(0.06, 0.06)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_texture = _textura_nevoa()
+	m.albedo_color = Color(1.0, 0.5, 0.15, 1.0)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	q.material = m
+	p.mesh = q
+	p.amount = 60
+	p.lifetime = 5.0
+	p.preprocess = 5.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(18, 0.2, 7)
+	p.position = Vector3(0, 0.1, -4)
+	p.direction = Vector3(0.2, 1, 0); p.spread = 25.0
+	p.initial_velocity_min = 0.8; p.initial_velocity_max = 2.0
+	p.gravity = Vector3(0.3, 0.25, 0)
+	p.scale_amount_min = 0.5; p.scale_amount_max = 1.5
+	var cr := Gradient.new()
+	cr.set_color(0, Color(1, 1, 1, 0)); cr.set_color(1, Color(1, 0.3, 0.1, 0))
+	cr.add_point(0.15, Color(1, 0.9, 0.6, 1)); cr.add_point(0.7, Color(1, 0.45, 0.1, 0.8))
+	p.color_ramp = cr
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(p)
+
+
+## gotas pingando do teto da caverna
+func _rain_gotas() -> void:
+	var p := CPUParticles3D.new()
+	p.amount = 24; p.lifetime = 1.2; p.preprocess = 1.2
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(14, 0.2, 5)
+	p.position = Vector3(0, 9, -4); p.direction = Vector3(0, -1, 0); p.spread = 0
+	p.gravity = Vector3(0, -20, 0); p.initial_velocity_min = 0.0; p.initial_velocity_max = 0.5
+	var q := BoxMesh.new(); q.size = Vector3(0.02, 0.14, 0.02)
+	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color = Color(0.85, 0.92, 1.0, 0.55)
+	q.material = m; p.mesh = q
+	add_child(p)

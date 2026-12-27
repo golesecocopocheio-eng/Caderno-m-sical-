@@ -5,7 +5,7 @@ var main: Node
 var t := 0.0
 var ok := 0
 var ruim := 0
-var r := {"cena": 0.0, "danca": false, "escondido": false, "canto": false, "plateia": false}
+var r := {"cena": 0.0, "danca": false, "escondido": false, "canto": false, "fala": false, "plateia": false}
 var lado := 1
 var visto := false
 var fim := false
@@ -42,12 +42,14 @@ func _process(dt: float) -> void:
 			r.escondido = not s.model.visible
 			r.plateia = f.arena.baile_t > 0.0
 			var fala: Array = Sfx.fala_agora("sanka")
-			r.canto = not fala.is_empty() and String(fala[0]) == "vitoria_5"
+			var diz := "" if fala.is_empty() else String(fala[0])
+			if f.baile.t < 2.0: r.fala = r.fala or diz == "boas"
+			elif f.baile.t > 2.7: r.canto = diz == "vitoria_5"
 	if f.phase == "match_end" and f.phase_t > 1.0 or t > 90.0:
 		fim = true
-		chk(visto and r.cena > 6.5, "a cena toca a frase inteira (%.1f s)" % r.cena)
+		chk(visto and r.cena > 9.0, "a cena toca a frase inteira (%.1f s)" % r.cena)
 		chk(r.danca, "o adversário dança"); chk(r.plateia, "a plateia dança")
-		chk(r.escondido, "só o desenho cantando aparece"); chk(r.canto, "a gravação do Sanka toca")
+		chk(r.escondido, "só o desenho cantando aparece"); chk(r.fala, "ele diz Boas vibrações antes"); chk(r.canto, "a gravação do Sanka toca")
 		chk(s.model.visible and s.state == "victory" and f.baile.is_empty(), "o Sanka volta para a comemoração")
 		chk(String(a.model.mset.v) != "dance", "a pose do adversário volta ao normal")
 		print("BAILE_RESULT ok=%d falhas=%d" % [ok, ruim]); get_tree().quit()

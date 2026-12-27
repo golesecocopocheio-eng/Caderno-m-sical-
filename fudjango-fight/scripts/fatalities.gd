@@ -7,8 +7,8 @@ class_name Fatalities
 
 const LISTA := {
 	# o Sanka senta com o violão e canta (gravação dele): todo mundo dança, e no fim da frase o adversário voa.
-	# img = desenho dele (fx/), canto = fala cantada, dur = fim da primeira frase da gravação (s), bpm = compasso da dança
-	"sanka": {"name": "Boas Vibrações", "kind": "baile", "fx": "note", "img": "sanka_canta", "canto": "vitoria_5", "dur": 6.6, "bpm": 95.0},
+	# img = desenho dele (fx/), fala = o que ele diz antes de cantar e intro = quanto ela dura (s), canto = fala cantada, dur = fim da primeira frase da gravação (s), bpm = compasso da dança
+	"sanka": {"name": "Boas Vibrações", "kind": "baile", "fx": "note", "img": "sanka_canta", "canto": "vitoria_5", "fala": "boas", "intro": 2.6, "dur": 6.6, "bpm": 95.0},
 	"lucas": {"name": "O Farol", "kind": "launch", "fx": "note"},
 	"alexandre": {"name": "Saideira Final", "kind": "explode", "fx": "glass"},
 	"barolo": {"name": "Macarrão Estrangulador", "kind": "vanish", "fx": "pasta"},

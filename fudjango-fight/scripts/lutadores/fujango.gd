@@ -56,7 +56,7 @@ const KIT := {
 	"def": {"name": "Sete Vidas", "type": "evade"},
 	## GATO NEGRO: o pelo fica negro, cinza e listrado (os olhos verdes, o chapéu e a roupa ficam),
 	## garras com energia verde, mais rápido e mais forte, golpes próprios. "EU SOU O GATO NEGRO!"
-	## É também o chefão final do Arcade, com sete vidas.
+	## É também o chefão final do Arcade (uma vida só e mais forte, Fighter.chefe).
 	"tr": {
 		"name": "Gato Negro",
 		"aura": "claws",

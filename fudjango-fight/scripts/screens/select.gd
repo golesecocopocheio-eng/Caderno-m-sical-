@@ -352,7 +352,7 @@ func _start_story() -> void:
 func _start_arcade() -> void:
 	var c := Game.match_cfg
 	c.mode = "arcade"; c.player = me
-	# sete lutas (com fase bônus depois da 4ª) e, no fim, o chefão: o Gato Negro (Fudjango transformado, com sete vidas)
+	# sete lutas (com fase bônus depois da 4ª) e, no fim, o chefão: o Gato Negro (Fudjango transformado, uma vida só e mais forte)
 	var lad := CharDB.ESCOLHA.duplicate(); lad.erase(me); lad.shuffle(); lad = lad.slice(0, 7); lad.append(CharDB.CHEFAO); c.ladder = lad
 	c.arena_seed = randi() % Arena.WORLD.size()
 	c.arcade_stage = 0; c.opponent = c.ladder[0]; c.arena = Arena.WORLD[c.arena_seed]

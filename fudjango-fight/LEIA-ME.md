@@ -11,6 +11,20 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste na branch `fudjango-escolha-chefe` (27/12/2026) — NÃO está na main
+
+Por cima da main 5.10.35 (`bd33af0`, versão de segurança `backup-fudjango-5.10.35`). APK de teste 5.10.35-escolha-teste
+(código 109, pacote `.teste`, chave de teste nova: desinstalar o Fudjango TESTE antigo antes).
+- Escolha de lutador e de mundo SEM ROLAR a tela (pedido do Sanka, 26/12): a tela da branch `fudjango-telas-abertura`
+  (scripts/screens/select.gd, ui.gd, showcase.gd, assets/telas/) trazida para a 5.10.35. A janela dos mundos mostra os 45
+  de uma vez (5 colunas, `MUNDOS_COLUNAS`, tamanho do botão pela tela). O menu continua o da 5.10.35 (com SAIR); o menu
+  novo da `fudjango-telas-abertura` não entrou. Teste `_telas`: 208 ok, 0 falhas (escolha sem rolagem e mundos na tela).
+- Chefão FUDJANGO (pedido do Sanka, 27/12): sem as 7 vidas/recargas, uma barra só e mais forte (`Fighter.chefe`,
+  `CHEFE_VIDA` = 1,4x de vida e `CHEFE_DANO` = 1,12x de dano, além da forma Gato Negro). O código das vidas ficou, sem uso.
+  Lutas automáticas (24 lutadores x 4, jogador difícil x chefão normal, `tools/testes/_chefe_forca.tscn`): o jogador
+  vencia 8 de 96 na 5.10.35 e agora vence 38 de 96. Textos da história sem "sete vidas".
+- A quebra de guarda e o combo aéreo da `fudjango-teste-5.10.33` não entraram aqui.
+
 ## Versão 5.10.35 (2026-12-27) — Léo reto e botão SAIR (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.34`. Testada antes na branch `fudjango-leo-sair`.
 - Léo: POSTURA "pescoco_reto" (`_apply_rig` em fighter_model.gd). De pé, batendo, defendendo, pulando, nos poderes e na

@@ -149,6 +149,11 @@ var transformed := false
 var tr_t := 0.0          # tempo restante da transformação
 var vidas := 0           # chefe com vidas extras (Gato Negro: 7); 0 = normal
 var forma_fixa := false  # transformação que não acaba (chefe)
+## Chefão FUDJANGO (pedido do Sanka, 27/12/2026): uma barra de vida só, sem recargas, e mais forte.
+## Aguenta CHEFE_VIDA vezes mais pancada e bate CHEFE_DANO vezes mais forte (além da forma Gato Negro).
+var chefe := false
+const CHEFE_VIDA := 1.4
+const CHEFE_DANO := 1.12
 var base_speed := 1.0
 var def_t := 0.0         # tempo restante da defesa especial
 var def_cd := 0.0        # espera até poder usar de novo
@@ -974,6 +979,8 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	elif punido: dmg *= PUNI_DMG
 	if vidas > 1:
 		dmg *= 2.5   # cada vida do chefe dura menos que uma barra inteira
+	if chefe: dmg /= CHEFE_VIDA
+	if attacker.chefe: dmg *= CHEFE_DANO
 	if training_dummy:
 		dmg = minf(dmg, hp - 1.0)
 	# espinhos: quem bate de perto também se machuca
@@ -1314,7 +1321,7 @@ func _super_update(dt: float) -> void:
 	var n := super_step - 1
 	if n < times.size() and t >= times[n]:
 		var final := n == times.size() - 1
-		var dmg := float(a.dmg) / times.size() * (2.5 if opponent.vidas > 1 else 1.0)
+		var dmg := float(a.dmg) / times.size() * (2.5 if opponent.vidas > 1 else 1.0) * _fator_chefe()
 		if opponent.training_dummy:
 			dmg = minf(dmg, opponent.hp - 1.0)
 		opponent.hp -= dmg
@@ -1358,7 +1365,7 @@ func _apoio_super() -> void:
 	if ap.is_empty():
 		return
 	var cn := Apoio.cena(ap)
-	var dmg := float(cur_atk.dmg) * (2.5 if opponent.vidas > 1 else 1.0)
+	var dmg := float(cur_atk.dmg) * (2.5 if opponent.vidas > 1 else 1.0) * _fator_chefe()
 	if opponent.training_dummy:
 		dmg = minf(dmg, opponent.hp - 1.0)
 	super_step = SUPER_APOIO
@@ -1387,6 +1394,11 @@ func _power_timers(dt: float) -> void:
 		tr_t -= dt
 		if tr_t <= 0.0 or ko:
 			_end_transform()
+
+
+## dano do supremo contra o chefão (menos) ou do chefão (mais)
+func _fator_chefe() -> float:
+	return (1.0 / CHEFE_VIDA if opponent.chefe else 1.0) * (CHEFE_DANO if chefe else 1.0)
 
 
 ## Chefe com vidas: em vez de cair nocauteado, perde uma vida e volta com a vida cheia.

@@ -11,6 +11,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Teste (2026-12-27) — artes novas do Sanka Brunelli (branch `fudjango-sanka-visual`, falta o Sanka aprovar)
+- As quatro artes que ele mandou em 27/12 no lugar das antigas: normal = dreads (1000369607), golpe especial = dreads mais
+  compridos (610), super = dreads até o chão (611), Modo Boas Vibrações = turbante (606). Recorte: `tools/sanka_artes_novas.py`.
+- Nada repintado no rosto, cabelo, roupa ou violão. Os dreads que caem atrás das pernas são uma peça própria (`tools/sanka_dreads.py`).
+- Retrato novo. Golpes, força, vozes, altura e desenho do fatality não mudaram. As pernas já vêm compridas: não rodar `pernas_sanka.py`.
+- Testes: `_forca_sanka` igual à main, `_formas` 58/0, `_fatal_sanka` 10/0, `_chao --so=sanka` sem afundar.
+
 ## Versão 5.10.37 (2026-12-27) — escolha sem rolar a tela e chefão sem as 7 recargas (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.36`. Testada antes na branch `fudjango-escolha-chefe` (APK de teste 5.10.35-escolha-teste).
 Nenhum lutador, arte, voz ou golpe mudou.

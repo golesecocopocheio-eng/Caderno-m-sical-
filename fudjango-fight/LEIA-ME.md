@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.33 (código 106), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.34 (código 107), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.31-corpos-teste2 (código 106), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,29 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.34 (2026-12-27) — golpes que fazem o que prometem e mesma força para todos (na main, a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.33`. Feito na branch fudjango-golpes e juntado por cima da 5.10.33 (corpos).
+- Teste novo tools/testes/_efeitos: solta cada golpe que promete um efeito (puxa, deixa tonto, hipnotiza, joga
+  para o alto, derruba, rouba energia, agarra, vários acertos, aparece atrás, salto, onda) num adversário parado,
+  nos 28 lutadores, e confere o efeito. Na 5.10.24: 211 certos e 15 falhas em 6 lutadores; agora sem falha.
+- Puxar: Chicote de Espaguete e Enrolada Total (Barolo), Chama pra Roda e Paredão de Som (Evilásio) empurravam o
+  adversário para longe. Agora o golpe que puxa e derruba faz cair perto de quem bateu (PUXA_QUEDA); a investida
+  que puxa para de avançar depois de pegar; nos golpes de vários acertos o puxão vem depois do ajuste deles (PUXA_MULTI).
+- Deixar tonto: a Garrafada do Alexandre (Y) derrubava; golpe com "stun" no kit e sem kd/launch não derruba mais.
+- Vários acertos: Investida Felina e Bote do Gato Negro (Fudjango), Mordida de Rato e Chicote de Cauda (Gaston),
+  Disparo do Tatu, Ricochete e Enrola e Bate (Tatu Bala) só acertavam uma vez (o 1º acerto derrubava). Agora só o
+  último acerto derruba ou joga para o alto, sem tranco para cima nos do meio, e o dano de cada acerto é dividido
+  para o total ficar igual ao do golpe de um acerto (MULTI_TOTAL em clan_super_power.gd). A onda pelo chão também
+  divide. Transformado, golpe de um acerto que derruba, joga ou agarra continua com um acerto.
+- Golpe especial com vários acertos vindo da lista "spc" do kit (ex.: Arrastão do Clandestino do Sanka) também divide
+  o dano; teste _forca_sanka: Sanka com 97% da força do Gaston (na main 100%).
+- Mesma força para todos (pedido do Sanka, 26/12): só o número "power" mudou, em 19 lutadores (Alexandre, Barolo,
+  Carneiro, Evilásio, Fábio, Fudjango, Jacaré, Jurema, Léo, Macaco, Mathias, Milly, Nikoloco, Pantera, Puma, Raposa,
+  Roqueiro, Touro, Zé), em rodadas de lutas automáticas (sertão, nível 2). Gaston fica com 1,257. Sanka: com 1,257
+  (a força do Gaston, da 5.10.30) vencia 83%; a pedido dele baixou para 0,82 (cerca de 50-55%). Na 5.10.29, 1200 lutas por versão: vitórias de 36-64% (main) para 40-61%. Com 48 lutas por
+  lutador a sorte muda uns 7 pontos de uma rodada para outra, então isso é o máximo que as lutas automáticas medem.
+  Na 5.10.31, 600 lutas por versão: 33-85% (main, Sanka 85%) para 40-69% (Sanka 42%).
 
 ## Versão 5.10.33 (2026-12-27) — defeitos no corpo dos lutadores (na main, a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.32`. A Mama Condessa ficou como na 5.10.32 (postura frontal aprovada);

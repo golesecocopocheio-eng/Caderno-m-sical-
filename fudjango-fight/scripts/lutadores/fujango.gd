@@ -12,7 +12,7 @@ const INFO := {
 	"style": "Briga de rua sertaneja: rápido, acrobático e cheio de malandragem.",
 	"color": Color(0.85, 0.12, 0.08),
 	"speed": 3.3,
-	"power": 1.134,
+	"power": 1.093,
 	"specials": {
 		"projectile": "Patada do Sertão",
 		"spin": "Giro das Botas",

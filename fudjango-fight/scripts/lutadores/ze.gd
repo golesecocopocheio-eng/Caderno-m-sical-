@@ -13,7 +13,7 @@ const INFO := {
 	"style": "Marteladas pesadas, serra circular arremessada e a motosserra no corpo a corpo.",
 	"color": Color(0.85, 0.32, 0.15),
 	"speed": 3.0,
-	"power": 1.17,
+	"power": 1.264,
 	"specials": {
 		"projectile": "Serra Circular",
 		"spin": "Motosserra Giratória",

@@ -99,11 +99,15 @@ static func mod_normal(id: String, nm: String, a: Dictionary, transformed: bool)
 		if m.has(f): a[f] = m[f]
 	if m.get("kd", false): a["knockdown"] = true
 	if m.get("over", false): a["overhead"] = true
-	if m.has("stun"): a["stagger_t"] = float(m.stun)
+	if m.has("stun"):
+		a["stagger_t"] = float(m.stun)
+		# golpe que promete deixar tonto não derruba (o chute forte derruba por padrão), a não ser que o kit peça
+		if not m.get("kd", false) and not m.get("launch", false): a.erase("knockdown")
 	if m.has("drain"): a["drain"] = float(m.drain)
 	if m.has("lunge"): a["lunge"] = float(m.lunge)
 	var hits := int(m.get("hits", 1))
 	if hits > 1:
+		_divide_multi(a, hits, int(a.get("hits", 1)))
 		a["hits"] = hits
 		a.active = maxf(float(a.active), 0.07 * hits)
 	a["fx"] = String(m.get("fx", "spark"))
@@ -119,23 +123,31 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 	if k.is_empty():
 		return a
 	var sig: Dictionary = k.sig
+	var hits0 := int(a.get("hits", 1))   # acertos do golpe base, antes do kit
 	a["fx"] = String(sig.get("fx", "spark"))
 	if k.has("spc") and k.spc.has(kind):
 		var sp: Dictionary = k.spc[kind]
 		if sp.has("mech"): a["mech"] = String(sp.mech)
 		if sp.has("fx"): a["fx"] = String(sp.fx)
 		_extras(sp, a)
+		if sp.has("hits"): _divide_multi(a, int(sp.hits), hits0)
 	if kind == String(sig.kind):
 		a["mech"] = String(sig.get("mech", ""))
 		_extras(sig, a)
 		if sig.has("hits"):
+			_divide_multi(a, int(sig.hits), hits0)
 			a["hits"] = int(sig.hits)
 			a.active = maxf(float(a.active), 0.09 * int(sig.hits))
 		if sig.get("pull", false): a["pull"] = true
 		if transformed:
 			a.dmg = float(a.dmg) * 1.35
-			a["hits"] = int(a.get("hits", 1)) + 1
-			a.active = maxf(float(a.active), 0.09 * int(a.hits))
+			# turbinada: um acerto a mais. Golpe de um acerto só que derruba, joga ou agarra continua com um
+			# acerto (antes o acerto extra nunca entrava, porque o 1º já derrubava; agora ele tiraria a queda)
+			var derruba: bool = a.get("knockdown", false) or a.get("launch", false) or a.get("throw", false) \
+				or String(a.get("mech", "")) in ["pounce", "uppercut", "grab"]
+			if int(a.get("hits", 1)) > 1 or not derruba:
+				a["hits"] = int(a.get("hits", 1)) + 1
+				a.active = maxf(float(a.active), 0.09 * int(a.hits))
 			a["big"] = true
 			if k.tr.has("sp_mech"): a["mech2"] = String(k.tr.sp_mech)
 	if transformed and k.has("spc_tr") and k.spc_tr.has(kind):
@@ -143,12 +155,27 @@ static func mod_special(id: String, kind: String, a: Dictionary, transformed: bo
 		if st.has("mech"): a["mech"] = String(st.mech)
 		if st.has("fx"): a["fx"] = String(st.fx)
 		_extras(st, a)
+		if st.has("hits"): _divide_multi(a, int(st.hits), hits0)
 	if transformed:
 		a.dmg = float(a.dmg) * float(k.tr.get("dmg", 1.0))
 		if kind == "projectile":
 			a["psize"] = float(a.get("psize", 1.0)) * 1.4
 			a["pspeed"] = float(a.get("pspeed", 8.0)) * 1.2
 	return a
+
+
+## Golpe que derruba (chute forte, investida) virando golpe de vários acertos: antes só o 1º acerto
+## entrava (o adversário caía e os outros passavam por cima). Agora todos entram e só o último derruba;
+## o dano de cada acerto diminui para o total ficar igual ao do golpe de um acerto só (o 1,15 compensa a
+## redução normal de dano dentro da sequência).
+const MULTI_TOTAL := 1.15
+
+
+static func _divide_multi(a: Dictionary, hits: int, hits_base: int) -> void:
+	if hits > 1 and (a.get("knockdown", false) or a.get("launch", false)) and hits_base <= 1 and not a.get("dividido", false) \
+			and String(a.get("anim", "")) != "rajada":   # a rajada (Mama Cadela) já vem com o dano de cada soco no kit
+		a.dmg = float(a.dmg) * MULTI_TOTAL / hits
+		a["dividido"] = true
 
 
 ## Poderes com captura, mixagem ou projétil próprio (pizza, vinil, garrafas...)

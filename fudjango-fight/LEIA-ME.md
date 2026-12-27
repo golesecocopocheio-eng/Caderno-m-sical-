@@ -11,6 +11,18 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Versão 5.10.36-teste (2026-12-27) — todos iguais, quebra de guarda e combo aéreo (só teste, branch `fudjango-etapa2-iguais`)
+Sai da main 5.10.35 (guardada em `backup-fudjango-5.10.35`). Etapa 2 autorizada pelo Sanka; falta o "pode" para a main.
+- Iguais para todos: vida, andar, correr, investida, dano, preparo e recuperação dos golpes normais, turbo (+20% de dano e
+  +15% de velocidade). Dano sai de `Fighter.ATK`, `DANO_PODER` (90) e `DANO_SUPER` (330); vários acertos dividem o total.
+  "speed" e "power" da ficha agora só mudam o jeito do boneco se mexer. Continua próprio de cada um: golpes, alcance,
+  poderes, altura do pulo, armadura e contra-golpe do estilo. O chefão Fudjango não mudou.
+- Quebra de guarda (`GUARDA_*`): defender gasta a guarda; três pesados seguidos quebram e deixam tonto 0,9 s.
+- Combo aéreo: ↓ + B lança; pulo na hora sobe atrás; até 3 golpes no ar. O computador também usa.
+- Vieram do teste antigo `fudjango-teste-5.10.33`; o chefão de 7 recargas e a postura de lá NÃO entraram aqui.
+- Equilíbrio (1200 lutas automáticas, nível 2): vitórias de 27% (Evilásio) a 70% (Kelvin); a 5.10.35 tinha 40-62% (600 lutas).
+- Testes novos: `_iguais`, `_forca`, `_combo_ar`, `_ver_ar`, `_equilibrio`.
+
 ## Versão 5.10.35 (2026-12-27) — Léo reto e botão SAIR (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.34`. Testada antes na branch `fudjango-leo-sair`.
 - Léo: POSTURA "pescoco_reto" (`_apply_rig` em fighter_model.gd). De pé, batendo, defendendo, pulando, nos poderes e na

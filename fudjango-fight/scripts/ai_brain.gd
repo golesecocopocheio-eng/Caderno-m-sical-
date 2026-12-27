@@ -106,6 +106,11 @@ func update(dt: float, projectiles: Array) -> void:
 		_hold(i, toward)
 		return
 
+	# furiosa com a provocação: esquece a defesa e vai para cima
+	if me.furia_t > 0.0 and me.can_act():
+		if d > 1.2: plan = "approach"; _hold(i, toward)
+		else: _attack(i, toward, d)
+		return
 	# defesa especial (DEF + SP) quando o adversário ataca de perto
 	if (threat or proj_threat) and me.can_act() and me.energy >= ClanSuperPowerSystem.DEF_COST and me.def_cd <= 0.0 and not me.kit.is_empty() and rng.randf() < lv.block * 0.35:
 		i.block = true; i.special = true

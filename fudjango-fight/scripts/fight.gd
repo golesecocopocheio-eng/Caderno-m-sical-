@@ -623,6 +623,8 @@ func net_event(ev: Array) -> void:
 		"struck": _on_struck(_fx(ev[1]), _fx(ev[2]), ev[3], ev[4], ev[5])
 		"special": _on_special(_fx(ev[1]), ev[2])
 		"superhit": _on_super_hit(_fx(ev[1]), ev[2], ev[3])
+		"apelido": _apelido_fala(_fx(ev[1]), int(ev[2]))
+		"furia": _furia(_fx(ev[1]))
 		"power": _on_power(_fx(ev[1]), ev[2], ev[3])
 		"proj": _on_projectile(_fx(ev[1]), ev[2])
 		"proj_end":
@@ -1129,7 +1131,7 @@ func _on_struck(attacker: Fighter, defender: Fighter, result: String, atk: Dicti
 				var chance := 0.7 if attacker.char_id == "barolo" else (0.5 if attacker.char_id in BORDAO else (0.45 if heavy else 0.0))
 				if randf() < chance:
 					Sfx.voice(attacker.char_id, "golpe", 0.9)
-			_responde(defender)
+			_apelido(defender)
 			Sfx.play(String(atk.get("sound", "punch")))
 			_spark(point, Color(1, 0.85, 0.3) if not heavy else Color(1, 0.5, 0.1), 1.4 if heavy else 1.0)
 			# impacto diferente por tipo: chute solta um corte de vento, poder solta estrelas
@@ -1204,6 +1206,7 @@ func _on_special(f: Fighter, kind: String) -> void:
 		for d in juntos.keys(): _junto_sai(d)   # no supremo o parceiro entra quando a sequência acerta
 	else:
 		_junto_entra(f, "especial", kind)
+	if kind != "super": _apelido(f, 0.7)   # no poder dela o adversário provoca
 	if kind != "super" and not sim_mode:
 		slow = 0.4; slow_t = 0.32          # câmera lenta no início do especial
 		_screen_flash(0.18)
@@ -3327,6 +3330,8 @@ func _taunts(dt: float) -> void:
 		var falando: bool = taunt_lbl.has(other) and is_instance_valid(taunt_lbl[other])
 		if taunt_t[f] <= 0.0 and f.state in ["idle", "walk", "crouch"] and not falando:
 			taunt_t[f] = randf_range(9.0, 16.0)
+			if _provocada(other) and float(apelido_cd.get(other, 0.0)) <= 0.0 and randf() < 0.6:
+				_apelido(other); continue
 			var linhas := Falas.provoca(f.char_id)
 			if linhas.is_empty():
 				continue
@@ -3335,19 +3340,71 @@ func _taunts(dt: float) -> void:
 			_legenda(f, String(linhas[i]))
 
 
-## fala de quem leva golpe (kit "resposta", Mama Cadela): no máximo uma vez a cada 10 s
-const RESPOSTA_ESPERA := 10.0
-var resposta_em := {}
-func _responde(f: Fighter) -> void:
-	var txt := String(f.kit.get("resposta", ""))
-	if txt == "" or sim_mode or f.ko or phase != "fight" or float(resposta_em.get(f, -99.0)) + RESPOSTA_ESPERA > f.anim_t:
+## Provocação da Mama Condessa (kit "apelido" e "resposta", pedido do Sanka): o adversário a chama pelo apelido,
+## ela fica furiosa, vai para cima e responde. No máximo uma vez a cada 12 s. Na rede quem decide é quem criou a sala.
+const APELIDO_ESPERA := 12.0
+const FURIA_T := 4.5
+var furia_lbl := []    # a legenda da resposta acompanha a lutadora
+var apelido_cd := {}   # quem foi provocada -> tempo até poder de novo
+var apelido_de := {}   # quem foi provocada -> tempo até a resposta
+
+
+func _provocada(f: Fighter) -> bool:
+	var o: Fighter = p2 if f == p1 else p1
+	return f.kit.has("apelido") and o != null and not o.kit.has("apelido")
+
+
+func _apelido(f: Fighter, demora := 0.0) -> void:
+	if sim_mode or net_guest or phase != "fight" or f.ko or not _provocada(f) or float(apelido_cd.get(f, 0.0)) > 0.0 or apelido_de.has(f):
 		return
-	resposta_em[f] = f.anim_t
+	var o: Fighter = p2 if f == p1 else p1
+	if o.ko: return
+	apelido_cd[f] = APELIDO_ESPERA
+	apelido_de[f] = demora + 1.0
+	var n := randi() % (f.kit.apelido as Array).size()
+	if demora > 0.0:
+		get_tree().create_timer(demora).timeout.connect(func():
+			if is_instance_valid(self) and is_inside_tree() and phase == "fight": _apelido_fala(f, n))
+	else:
+		_apelido_fala(f, n)
+
+
+func _apelido_fala(f: Fighter, n: int) -> void:
+	if net_host: Net.send_event(["apelido", _fi(f), n])
+	var o: Fighter = p2 if f == p1 else p1
+	Sfx.voice(o.char_id, "apelido" if n == 0 else "apelido_%d" % (n + 1), 1.0, true)
+	_legenda(o, String(f.kit.apelido[n]))
+
+
+func _furia(f: Fighter) -> void:
+	if net_host: Net.send_event(["furia", _fi(f)])
 	Sfx.voice(f.char_id, "resposta", 1.0, true)
-	_legenda(f, txt)
+	_legenda(f, String(f.kit.get("resposta", "")), 2.8)
+	var lb: Label3D = taunt_lbl[f]
+	lb.modulate = Color(1.0, 0.45, 0.8); lb.outline_modulate = Color(0.12, 0.0, 0.08); lb.font_size = 38; lb.outline_size = 18; lb.position.y -= 0.05
+	furia_lbl = [f, lb]
+	f.model.set_flash(0.3, Color(1.0, 0.25, 0.6))
+	_power_burst(Vector3(f.pos.x, f.pos.y + 1.1, 0.4), Color(1.0, 0.2, 0.55), "ring", 1.3, f.facing)
+	if not net_guest:
+		f.furia_t = FURIA_T; f.furia_ida = 0.9
 
 
-func _legenda(f: Fighter, txt: String) -> void:
+func _apelido_update(dt: float) -> void:
+	if furia_lbl.size() == 2:
+		if is_instance_valid(furia_lbl[1]): furia_lbl[1].position.x = furia_lbl[0].pos.x
+		else: furia_lbl = []
+	for f in apelido_cd.keys(): apelido_cd[f] = maxf(float(apelido_cd[f]) - dt, 0.0)
+	for f in apelido_de.keys():
+		if phase != "fight" or f.ko:
+			apelido_de.erase(f); continue
+		apelido_de[f] = float(apelido_de[f]) - dt
+		# responde quando já pode ir para cima (não no meio do golpe, do supremo nem caída)
+		if float(apelido_de[f]) <= 0.0 and (f.state in ["idle", "walk", "crouch", "block"] or float(apelido_de[f]) < -4.0):
+			apelido_de.erase(f)
+			_furia(f)
+
+
+func _legenda(f: Fighter, txt: String, dur := 1.4) -> void:
 	if taunt_lbl.has(f) and is_instance_valid(taunt_lbl[f]):
 		taunt_lbl[f].queue_free()
 	var l := Label3D.new()
@@ -3359,8 +3416,8 @@ func _legenda(f: Fighter, txt: String) -> void:
 	add_child(l)
 	taunt_lbl[f] = l
 	var tw := create_tween()
-	tw.tween_property(l, "position:y", l.position.y + 0.25, 1.8)
-	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.6).set_delay(1.4)
+	tw.tween_property(l, "position:y", l.position.y + 0.25, dur + 0.4)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.6).set_delay(dur)
 	tw.tween_callback(l.queue_free)
 
 
@@ -3404,6 +3461,7 @@ func _update_status_fx(dt: float) -> void:
 	_junto_update(dt)
 	_grupo_update(dt)
 	_taunts(dt)
+	_apelido_update(dt)
 	_update_props(dt)
 	for f in [p1, p2]:
 		if f == null or not is_instance_valid(f):

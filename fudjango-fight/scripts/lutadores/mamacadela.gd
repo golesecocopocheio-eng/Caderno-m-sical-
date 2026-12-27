@@ -1,20 +1,22 @@
 extends RefCounted
-## MAMA CADELA — A Dança Virou Arma! (pedido do Sanka, 26/12/2026: entra no lugar do Javali)
+## MAMA CONDESSA — A Dança Virou Arma! (pedido do Sanka, 26/12/2026: entra no lugar do Javali)
+## O nome na tela era Mama Cadela: agora "Mama Cadela" é só a provocação dos adversários. O id do arquivo
+## continua "mamacadela" para não perder o progresso salvo.
 ## Tudo desta lutadora num lugar só: ficha, estilo de luta, poder à distância,
 ## postura/animação e kit de superpoderes (ClanSuperPowerSystem).
 
 const INFO := {
-	"name": "MAMA CADELA",
+	"name": "MAMA CONDESSA",
 	"title": "A Dança Virou Arma!",
 	"height": 1.78,
 	"face": 1,
-	"bio": "Dançarina de afro dance criada na roda e no ringue. Boné da patinha, fone no ouvido e resposta na ponta da língua: quem chama pelo apelido errado sai dançando.",
+	"bio": "Dançarina de afro dance criada na roda e no ringue. Boné da patinha, fone no ouvido e resposta na ponta da língua: quem chama ela de Mama Cadela vê a dama virar boxeadora.",
 	"style": "Afro dance e boxe brasileiro: socos em sequência, giros e a hipnose que faz o adversário dançar.",
 	"color": Color(0.85, 0.2, 0.95),
 	"speed": 3.3,
 	"power": 1.0,
 	"specials": {
-		"projectile": "Hipnose Mama Cadela",
+		"projectile": "Hipnose Mama Condessa",
 		"spin": "Giro da Rua",
 		"sweep": "Onda do Grave",
 		"dash": "Passo que Derruba",
@@ -31,8 +33,7 @@ const ESTILO := "rapido"
 const PODER := {"shape": "hypno", "color": Color(0.8, 0.25, 1.0), "motion": "straight", "hypno": true}
 
 ## postura e personalidade da animação (FighterModel)
-const POSTURA := {"stance": 0.04, "lean": 0.0, "guard": 0.3, "bounce": 0.9, "swag": 0.9, "v": "dance", "d": "head_shake",
-	"bracos_desenho": ["f", "b"], "postura_reta": true, "deitado_desenho": ["f", "b"]}   # 5.10.30: braços e corpo retos como no desenho (pedido do Sanka)
+const POSTURA := {"frontal": true, "stance": 0.0, "lean": 0.0, "guard": 0.3, "bounce": 0.9, "swag": 0.4, "v": "dance", "d": "head_shake"}
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
@@ -47,7 +48,7 @@ const KIT := {
 		"sweep": {"name": "Onda do Grave", "mech": "wave", "fx": "note"},
 	},
 	## Hipnose: põe os óculos e os fones, a onda roxa pega o adversário e ele dança sem querer
-	"sig": {"kind": "projectile", "name": "Hipnose Mama Cadela", "fx": "note", "pspeed": 8.0, "psize": 1.35, "dmg_mul": 1.5},
+	"sig": {"kind": "projectile", "name": "Hipnose Mama Condessa", "fx": "note", "pspeed": 8.0, "psize": 1.35, "dmg_mul": 1.5},
 	"hipnose_danca": true,
 	"visuais": {"special": "mamacadela_2", "super": "mamacadela_2"},
 	"def": {"name": "Me Chamou de Quê?", "type": "counter"},
@@ -72,6 +73,8 @@ const KIT := {
 	"ult": {"name": "Dança em Grupo", "fx": "note", "finish": "spin", "grupo": 4},
 	"combo": {"seq": ["punch", "kick", "punch", "kick_h"], "name": "Desce e Sobe"},
 	"win": {"pose": "dance", "fx": "note"},
-	## fala quando leva golpe (no máximo uma vez a cada 10 s)
-	"resposta": "O QUÊ? ME CHAMOU DE MAMA CADELA?",
+	## os adversários a chamam pelo apelido (quando ela usa o poder, quando acertam nela e de vez em quando);
+	## ela fica furiosa, vai para cima e responde (no máximo uma vez a cada 12 s; a força não muda)
+	"apelido": ["MAMA CADELA!", "VEM, CADELA!"],
+	"resposta": "BRAZILIAN BOXE!\nUHAAA! TUM, TÁ! TOMA!\nSOU UMA DAMA!",
 }

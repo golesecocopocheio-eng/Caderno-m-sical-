@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.41 (código 114), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.42 (código 115), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,7 +11,7 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Versão 5.10.42-dupla-teste (2026-12-27) — auxiliar escolhido, socorro e fatality em dupla (branch `dupla-escolhida`, fora da main)
+## Versão 5.10.42 (2026-12-27) — auxiliar escolhido, socorro e fatality em dupla (na main, a pedido do Sanka)
 Pedido do Sanka. Versão de segurança: branch `backup-fudjango-5.10.41`. Nenhum rosto, arte, voz ou golpe mudou.
 - Auxiliar escolhido (`select.gd`, `online.gd`, `Apoio.resolve`): segundo passo depois do lutador, em todos os modos. A dupla
   oficial vem como sugestão e cada lutador lembra o último auxiliar (`progress.duplas`). Ele entra nos especiais e no supremo.

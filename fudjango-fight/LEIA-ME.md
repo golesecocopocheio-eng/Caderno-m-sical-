@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.32 (código 105), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.25-teste (código 99), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.33 (código 106), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.31-corpos-teste2 (código 106), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -11,7 +11,10 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Branch fudjango-corpos (2026-12-26, juntada com a 5.10.31) — defeitos no corpo dos lutadores (TESTE, fora da main)
+## Versão 5.10.33 (2026-12-27) — defeitos no corpo dos lutadores (na main, a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.32`. A Mama Condessa ficou como na 5.10.32 (postura frontal aprovada);
+os ajustes dela desta branch ("bracos_desenho", "postura_reta", "deitado_desenho") continuam no código para quem precisar, mas ninguém usa.
+Testes: 26 de 26 sem falha (etapa1 1323/0, história 202/0, capturas 34/0, apelido 289/0, bonecos 25 sem balançar).
 Pedido do Sanka: "Arrumar todos defeitos corporais dos personagens" (pernas, braço, corpo, rosto, partes faltando).
 Revisão com `tools/testes/_defeitos.tscn` (novo, com tela): cada lutador em 16 poses (parado, andando, agachado,
 defesa, soco, chutes, apanhando, pulo, caído, levantando, vitória e a forma de poder). `TINGIR=1` pinta cada peça de

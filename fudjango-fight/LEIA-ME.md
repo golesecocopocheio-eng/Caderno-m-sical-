@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.43 (código 116), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.44 (código 117), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,8 +11,8 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Versão 5.10.43 (2026-12-27) — Sanka de música, Kelvin novo e história em anime (na main, a pedido do Sanka)
-Versão de segurança: branch `backup-fudjango-5.10.42`. Entram as três partes abaixo (Sanka, Kelvin/história e falas do Evilásio).
+## Versão 5.10.44 (2026-12-27) — Sanka de música, Kelvin novo e história em anime (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.43`. Entram as três partes abaixo (Sanka, Kelvin/história e falas do Evilásio).
 - Visual do Sanka: luta sempre de turbante (retrato também); cabelo solto só nos supremos (`arte_super` no kit, `_update_arte_super`) e no
   Modo Boas Vibrações. Só trocou qual arte dele aparece em cada momento: nada foi repintado. `sanka.png` = turbante, `sanka_4.png` = dreads.
   Corpo do mesmo tamanho nas duas artes. Teste: `_sanka_visual`.
@@ -57,6 +57,13 @@ escolhido (`dupla-escolhida`). Rosto, artes, vozes e os golpes antigos do Sanka 
 
 - A pedido do Sanka, sai "Me chama de Evilásio Madeira!" e entram "Me chama de Evilásio, Evilazinho!" (`evilasio_golpe.ogg`) e
   "Chama de Evilásio, Evilazinho!" (`evilasio_golpe_2.ogg`), na mesma voz. "Aumenta!" e as outras falas não mudaram.
+
+## Versão 5.10.43 (2026-12-27) — convite do Wi-Fi com o link da versão certa
+Versão de segurança: branch `backup-fudjango-5.10.42`. Só `scripts/screens/online.gd` mudou no jogo.
+- O convite baixava sempre a 5.9.13 (branch `fudjango-apk`, parada em 22/12) e a sala não conectava. Agora o link é o da
+  versão instalada no celular de quem convida (`link_do_jogo`), publicada pelo fluxo do APK.
+- Saiu do convite o link do Windows: o pronto também é o da 5.9.13 e não conectaria. Volta quando houver Windows na mesma versão.
+- `config/version` (project.godot) e `version/name` (export_presets.cfg) têm que ser iguais. Teste: `_convite` (`CONVITE_RESULT`).
 
 ## Versão 5.10.42 (2026-12-27) — auxiliar escolhido, socorro e fatality em dupla (na main, a pedido do Sanka)
 Pedido do Sanka. Versão de segurança: branch `backup-fudjango-5.10.41`. Nenhum rosto, arte, voz ou golpe mudou.

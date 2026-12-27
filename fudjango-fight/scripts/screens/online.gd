@@ -20,8 +20,8 @@ var right: VBoxContainer
 var share_row: HBoxContainer
 var versao_ruim := false   # o aviso de versões diferentes fica na tela quando a conexão cai logo depois
 
-const APK_LINK := "https://github.com/golesecocopocheio-eng/Caderno-m-sical-/raw/fudjango-apk/FudjangoFight.apk"
-const PC_LINK := "https://github.com/golesecocopocheio-eng/Caderno-m-sical-/raw/fudjango-apk/FudjangoFight-Windows.zip"
+## página de cada versão: o fluxo fudjango-apk.yml publica com este mesmo nome
+const APK_LINK := "https://github.com/golesecocopocheio-eng/Caderno-m-sical-/releases/download/fudjango-v%s/FudjangoFight3D-v%s.apk"
 
 const ARENAS := Arena.ALL
 
@@ -144,9 +144,15 @@ func _create() -> void:
 	share_row.visible = true
 
 
+## o convite leva sempre a versão instalada neste celular: com versões diferentes a sala não conecta
+static func link_do_jogo() -> String:
+	var v := String(ProjectSettings.get_setting("application/config/version"))
+	return APK_LINK % [v, v]
+
+
 func _invite() -> String:
 	return ("Bora lutar no FUDJANGO FIGHT! 🥊\n"
-		+ "1) Baixe o jogo (se ainda não tem)\n   Android: %s\n   Computador Windows: %s\n" % [APK_LINK, PC_LINK]
+		+ "1) Baixe ou atualize o jogo (Android, versão %s, a mesma que a minha):\n%s\n" % [ProjectSettings.get_setting("application/config/version"), link_do_jogo()]
 		+ "2) Entre no mesmo Wi-Fi que eu (ou no roteador do meu celular)\n"
 		+ "3) Abra o jogo > JOGAR COM AMIGO > ENTRAR NA SALA\n"
 		+ "Código da sala: %s" % code_lbl.text)

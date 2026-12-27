@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.38 (código 111), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.41 (código 114), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,8 +11,8 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Versão 5.10.39-teste (2026-12-27) — todos iguais, quebra de guarda e combo aéreo (só teste, branch `fudjango-etapa2-padrao`)
-Testes anteriores: 5.10.36-teste e 5.10.37-teste (branches de mesmo nome da etapa 2). Já junta a main 5.10.38. Falta o "pode" para a main.
+## Versão 5.10.41 (2026-12-27) — todos iguais, quebra de guarda e combo aéreo (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.40`. Testada antes como 5.10.36, 37 e 39-teste (branch `fudjango-etapa2-padrao`).
 - Iguais para todos: vida, andar, correr, investida, dano, preparo e recuperação dos golpes normais, turbo (+20% de dano e
   +15% de velocidade). Dano sai de `Fighter.ATK`, `DANO_PODER` (90) e `DANO_SUPER` (330); vários acertos dividem o total.
   "speed" e "power" da ficha agora só mudam o jeito do boneco se mexer. Continua próprio de cada um: golpes, alcance,
@@ -24,6 +24,26 @@ Testes anteriores: 5.10.36-teste e 5.10.37-teste (branches de mesmo nome da etap
 - Recarga PADRÃO (pedido do Sanka, 27/12): a energia ganha lutando enche a 50% para TODOS (`Fighter.RECARGA`), sem exceção.
   O ajuste individual de alcance e recarga de 9 lutadores (5.10.37-teste) foi retirado por inteiro.
 - Testes novos: `_iguais`, `_forca`, `_combo_ar`, `_ver_ar`, `_equilibrio`.
+
+## Versão 5.10.40 (2026-12-27) — artes novas do Sanka Brunelli (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.39`. Testada antes na branch `fudjango-sanka-visual`. Nenhum outro lutador mudou.
+- As quatro artes que ele mandou em 27/12 no lugar das antigas: normal = dreads (1000369607), golpe especial = dreads mais
+  compridos (610), super = dreads até o chão (611), Modo Boas Vibrações = turbante (606). Recorte: `tools/sanka_artes_novas.py`.
+- Nada repintado no rosto, cabelo, roupa ou violão. Os dreads que caem atrás das pernas são uma peça própria (`tools/sanka_dreads.py`).
+- Retrato novo. Golpes, força, vozes, altura e desenho do fatality não mudaram. As pernas já vêm compridas: não rodar `pernas_sanka.py`.
+- Testes: `_forca_sanka` igual à main, `_formas` 58/0, `_fatal_sanka` 10/0, `_chao --so=sanka` sem afundar.
+
+## Versão 5.10.39 (2026-12-27) — parado firme (na main, a pedido do Sanka)
+Etapa 1 da ficha nova do Sanka. Versão de segurança: branch `backup-fudjango-5.10.38`. Testada antes nas branches
+`fudjango-parado-v2` e `fudjango-parado-main`. Só `scripts/fighter_model.gd` mudou no jogo; golpes, força, vozes, rostos e artes iguais.
+- `PARADO_FIRME`: parado (e na apresentação) o corpo não estica, não encolhe e não entorta mais (antes a escala
+  ia e voltava 1,4% e a cabeça subia e descia ~1,5 cm sem parar). Todos os 25 ficam parados como o Léo: 0,0 cm.
+  A forma de prancha do Fábio continua no ar, mas sem a onda quando está parada. `false` volta o parado antigo.
+- Coluna e pescoço do Léo: ficam como entraram na 5.10.35 (`pescoco_reto`); esta versão não mexe neles.
+- Testes: 30 iguais à 5.10.37; 600 lutas automáticas sobre a 5.10.35: acerto 69,1% -> 69,5%.
+- Testes novos: `tools/testes/_parado.tscn` (`PARADO_RESULT`; CHARS escolhe lutadores) e `tools/testes/_parado_ver.tscn`
+  (vídeo com tela: MODO=parado ou golpes).
+
 ## Versão 5.10.38 (2026-12-27) — macacos na selva, ponte do Abismo, frestas e Barolo caído (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.37`. Testada antes na branch `fudjango-macacos-frestas`. Rostos, vozes, golpes e músicas não mudam.
 - Macacos de verdade no fundo dos 6 mundos da selva (Ruínas, Cachoeira, Ponte de Cipó, Pântano, Raízes, Templo):

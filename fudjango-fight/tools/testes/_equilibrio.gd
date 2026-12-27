@@ -5,13 +5,14 @@ func _ready() -> void:
 	var esc := Elenco.ROSTER
 	var pt := OS.get_environment("PARTE").split("/") if OS.get_environment("PARTE") != "" else PackedStringArray(["0", "1"])
 	var voltas := maxi(int(OS.get_environment("VOLTAS")), 1)
-	seed(100 + int(pt[0]))
+	seed(100 + int(pt[0]) + 1000 * int(OS.get_environment("SEMENTE")))
+	var foco: Array = Array(OS.get_environment("FOCO").split(",")) if OS.get_environment("FOCO") != "" else []
 	var v := {}; var n := {}; var k := 0; var sem := 0; var quebras := [0]; var lancados := 0; var tempo := 0.0
 	for id in esc: v[id] = 0.0; n[id] = 0
 	for volta in voltas:
 		for a in esc:
 			for b in esc:
-				if a == b: continue
+				if a == b or (foco.size() > 0 and not foco.has(a) and not foco.has(b)): continue
 				k += 1
 				if k % int(pt[1]) != int(pt[0]): continue
 				Game.match_cfg = {"mode": "quick", "player": a, "opponent": b, "arena": "japao", "difficulty": 2, "sim": true}

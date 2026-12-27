@@ -46,6 +46,25 @@ const STYLES := {
 }
 
 
+## AJUSTE de equilíbrio (autorizado pelo Sanka, 27/12/2026): só alcance dos golpes normais (em metros) e
+## recarga da energia que se ganha lutando (1.0 = normal; segurar o botão para carregar é igual para todos). Vida, força e velocidade continuam iguais para todos.
+const AJUSTE := {
+	"leo": {"alcance": -0.35, "recarga": 0.5},
+	"kelvin": {"alcance": -0.3, "recarga": 0.5},
+	"touro": {"alcance": -0.25, "recarga": 0.65},
+	"sanka": {"alcance": -0.25, "recarga": 0.55},
+	"nikoloco": {"alcance": -0.2, "recarga": 0.65},
+	"evilasio": {"alcance": 0.25, "recarga": 2.5},
+	"carneiro": {"alcance": 0.25, "recarga": 2.1},
+	"gaston": {"alcance": 0.25, "recarga": 1.8},
+	"mathias": {"alcance": 0.25, "recarga": 1.8},
+}
+
+
+static func ajuste(char_id: String, chave: String, padrao: float) -> float:
+	return float(AJUSTE.get(char_id, {}).get(chave, padrao))
+
+
 static func style_id(char_id: String) -> String:
 	return Elenco.estilo(char_id)
 

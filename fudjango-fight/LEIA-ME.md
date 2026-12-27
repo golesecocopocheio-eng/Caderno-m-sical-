@@ -11,8 +11,8 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Versão 5.10.36-teste (2026-12-27) — todos iguais, quebra de guarda e combo aéreo (só teste, branch `fudjango-etapa2-iguais`)
-Sai da main 5.10.35 (guardada em `backup-fudjango-5.10.35`). Etapa 2 autorizada pelo Sanka; falta o "pode" para a main.
+## Versão 5.10.37-teste (2026-12-27) — todos iguais, quebra de guarda e combo aéreo (só teste, branch `fudjango-etapa2-ajuste`)
+Foi testada antes como 5.10.36-teste (outra versão, o menu novo, saiu na main com esse número); já junta a main 5.10.36. Etapa 2 autorizada pelo Sanka; falta o "pode" para a main.
 - Iguais para todos: vida, andar, correr, investida, dano, preparo e recuperação dos golpes normais, turbo (+20% de dano e
   +15% de velocidade). Dano sai de `Fighter.ATK`, `DANO_PODER` (90) e `DANO_SUPER` (330); vários acertos dividem o total.
   "speed" e "power" da ficha agora só mudam o jeito do boneco se mexer. Continua próprio de cada um: golpes, alcance,
@@ -21,8 +21,24 @@ Sai da main 5.10.35 (guardada em `backup-fudjango-5.10.35`). Etapa 2 autorizada 
   Depois da quebra o lutador leva no máximo 6 golpes (`QUEBRA_GOLPES`) e cai, para poder se levantar.
 - Combo aéreo: ↓ + B lança; pulo na hora sobe atrás; até 3 golpes no ar. O computador também usa.
 - Vieram do teste antigo `fudjango-teste-5.10.33`; o chefão de 7 recargas e a postura de lá NÃO entraram aqui.
-- Equilíbrio (1200 lutas automáticas, nível 2): vitórias de 30% (Evilásio) a 73% (Léo), 16 de 25 entre 40% e 60%; a 5.10.35 tinha 40-62% (600 lutas).
+- Ajuste de equilíbrio (`CombatData.AJUSTE`, autorizado): só alcance dos golpes normais e recarga da energia ganha lutando, em 9
+  lutadores (Léo, Kelvin, Touro, Sanka e Nikoloco para baixo; Evilásio, Carneiro, Gaston e Mathias para cima). Segurar o botão
+  para carregar é igual para todos. Vida, força e velocidade não mudam.
+- Vitórias dos 9 em lutas automáticas (nível 2): antes 30-73%; depois 41-67%, com 8 dos 9 entre 40% e 60% (só o Léo acima).
+  Fora do ajuste, ainda fora da faixa: Milly 65%, Jaguar 37%, Fábio 31%.
 - Testes novos: `_iguais`, `_forca`, `_combo_ar`, `_ver_ar`, `_equilibrio`.
+## Versão 5.10.36 (2026-12-27) — abertura em batalha, logo novo e menu na tela toda (branch `fudjango-menu-tela-cheia`)
+Pedido do Sanka. Versão de segurança: branch `backup-fudjango-5.10.35`. Nenhum lutador, arte, voz ou golpe mudou.
+- Menu (`screens/menu.gd`): saiu o gato; as 9 opções são botões grandes na tela toda (`botao_neon.gd`: placa inclinada, cor e ícone
+  próprios), por cima de uma paisagem viva (`paisagem.gd`, imagens de `tools/make_paisagem.py`): praia no pôr do sol, farol
+  girando, mar e coqueiros se mexendo. A mesma paisagem fica atrás do logo na tela de título. Sem fundo marrom.
+- Abertura (`screens/splash.gd`): os 24 lutadores aparecem brigando em 12 duplas sorteadas, com nome e apelido, em 4
+  cenários realistas; no fim chega o logo, com um lutador de cada lado. O Fudjango não aparece (é o chefão surpresa).
+  As imagens da dupla seguinte são lidas em segundo plano durante a luta atual.
+- O trailer antigo não passa mais sozinho na primeira vez: fica só no botão TRAILER.
+- Logo só de letra e impacto: `tools/make_logo.py` (fonte Anton, licença OFL, também nos botões). A imagem de carregamento
+  (`assets/img/splash.png`) é o logo; a antiga tinha o gato e o Curumim, que já saiu do jogo.
+- Testes novos (com tela): `_menu` e `_abertura`.
 
 ## Versão 5.10.35 (2026-12-27) — Léo reto e botão SAIR (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.34`. Testada antes na branch `fudjango-leo-sair`.

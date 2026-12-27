@@ -672,6 +672,7 @@ func _start_attack(nm: String, air := false) -> void:
 	cur_name = nm
 	cur_atk = CombatData.mod_attack(cd, ATK[nm]) if not cd.is_empty() else ATK[nm].duplicate()
 	cur_atk = ClanSuperPowerSystem.mod_normal(char_id, nm, cur_atk, transformed)
+	cur_atk.reach = float(cur_atk.get("reach", 1.3)) + CombatData.ajuste(char_id, "alcance", 0.0)
 	# golpe com animação trocada pelo kit (ex.: chute no botão de soco): o acerto sai do membro
 	# certo (pé) e com o som certo
 	if not kit.is_empty():
@@ -1217,7 +1218,7 @@ func stagger(t: float) -> void:
 
 
 func gain(v: float) -> void:
-	energy = clampf(energy + v, 0, MAX_EN)
+	energy = clampf(energy + v * CombatData.ajuste(char_id, "recarga", 1.0), 0, MAX_EN)
 
 
 # ============================================================ especiais
@@ -1503,7 +1504,7 @@ func _start_charge() -> void:
 
 func _charge_update(dt: float) -> void:
 	vel.x = 0
-	gain(CHARGE_RATE * dt)
+	energy = clampf(energy + CHARGE_RATE * dt, 0, MAX_EN)   # segurar para carregar: igual para todos (sem o AJUSTE)
 	charge_tick -= dt
 	if charge_tick <= 0.0:
 		charge_tick = 0.45

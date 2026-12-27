@@ -21,4 +21,7 @@ func _ready() -> void:
 				chk(absf(rc / float(a.recovery) - 1.0) < 0.02, "%s %s%s recuperação x%.2f" % [id, nm, " turbo" if turbo else "", rc / float(a.recovery)])
 				chk(absf(st / float(a.startup) - (0.92 if turbo and nm in ["p1", "p2", "hp", "k1", "k2"] else 1.0)) < 0.07, "%s %s%s preparo x%.2f" % [id, nm, " turbo" if turbo else "", st / float(a.startup)])
 		f.queue_free()
+	for id in CombatData.AJUSTE:
+		var j: Dictionary = CombatData.AJUSTE[id]
+		chk(Elenco.ARQ.has(id) and j.keys() == ["alcance", "recarga"] and absf(j.alcance) <= 0.35 and j.recarga >= 0.5 and j.recarga <= 2.5, id + " ajuste fora do limite")
 	print("IGUAIS_RESULT ok=%d falhas=%d" % [ok, falhas]); get_tree().quit()

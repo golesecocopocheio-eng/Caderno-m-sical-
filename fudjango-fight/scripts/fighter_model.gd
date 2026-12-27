@@ -2926,10 +2926,10 @@ func _pose_barman(g: Dictionary, t: float, hs: float) -> void:
 	elif t < 4.5:                      # espreme com os braços esticados, um tranco em cada aperto
 		var u := fmod((t - 3.4) / (1.1 / 3.0), 1.0)
 		var f3 := sin(clampf((u - 0.2) / 0.7, 0.0, 1.0) * PI)
-		g.fpunch = 0.85 + 0.15 * f3; g.fpang = 14.0; g.bpunch = 0.7; g.lean = 6.0 + 8.0 * f3; g.hy = (-0.05 - 0.05 * f3) * hs; g.nod = 6.0 * f3
+		g.fpunch = 0.85 + 0.15 * f3; g.fpang = 14.0; g.bpunch = 0.85 + 0.15 * f3; g.lean = 6.0 + 8.0 * f3; g.hy = (-0.05 - 0.05 * f3) * hs; g.nod = 6.0 * f3
 	elif t < 5.8:                      # gira a coqueteleira em volta do corpo, batendo o drinque
 		var fi := TAU * 3.0 * clampf((t - 4.5) / 1.3, 0.0, 1.0)
-		g.fpunch = 0.6 + 0.3 * sin(t * 34.0); g.fpang = 48.0; g.fhy = 0.1 * hs
+		g.fpunch = 0.6 + 0.3 * sin(t * 34.0); g.fpang = 48.0; g.fhy = 0.1 * hs; g.bhy = 0.3 * hs; g.bhx = 0.12 * hs * sin(t * 34.0)
 		g.hip = 14.0 * sin(fi); g.chest = -12.0 * sin(fi); g.lean = 5.0 * cos(fi); g.hy = -0.03 * hs * absf(sin(t * 17.0))
 	elif t < 6.7:                      # derrama por cima da taça
 		g.fpunch = 0.9; g.fpang = 40.0; g.lean = 7.0; g.nod = 5.0

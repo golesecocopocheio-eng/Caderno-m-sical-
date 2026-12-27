@@ -194,7 +194,7 @@ func _test_char(id: String) -> void:
 	_reset(1.2)
 	await _press(func(i): i.super_ = true)
 	var cine := false
-	for fr in 400:
+	for fr in (640 if p1.char_id == "kelvin" else 400):   # a cena do Kelvin dura 8,2 s
 		if p1.cinematic: cine = true
 		await get_tree().process_frame
 	var udmg := Fighter.MAX_HP - p2.hp

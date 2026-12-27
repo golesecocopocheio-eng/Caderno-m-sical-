@@ -1,12 +1,12 @@
 extends RefCounted
 ## KELVIN SANTANA — O Barman do Clandestino
-## Arte oficial: boné preto, bigode e cavanhaque, camiseta preta, bermuda preta, corpo atlético e chinelo.
+## Arte oficial: boné preto, bigode e cavanhaque, camiseta preta, bermuda preta com listras cinza, corpo atlético e tênis (arte de 27/12/2026).
 ## Superpoderes: COQUETELEIRA HUMANA (prende, sacode e serve), SHAKE DUPLO e SEQUÊNCIA DE GARRAFADAS.
 
 const INFO := {
 	"name": "KELVIN",
 	"title": "O Barman do Clandestino",
-	"height": 1.85,
+	"height": 2.02,   # mais alto que o Mathias (pedido do Sanka, 27/12/2026); alcance e força não mudam
 	"face": 1,
 	"bio": "Barman clássico do bar Clandestino: boné preto, camiseta preta e braços fortes de tanto sacudir coqueteleira. Mistura, serve e faz a festa.",
 	"style": "Mão rápida de barman: sacudidas duplas, garrafas voando e a coqueteleira que prende o adversário.",
@@ -37,12 +37,10 @@ const POSTURA := {"stance": 0.04, "lean": 4.0, "guard": 1.0, "bounce": 0.6, "swa
 	## parado: braços como no desenho (o barman relaxado da referência); sem guarda cruzada
 	## biomecânica de luta: o corpo participa dos golpes (ver FighterModel._bio)
 	"bio": true,
-	## parado (dez/2026): braços soltos colados ao corpo (a mão cobre a lateral da bermuda) e
-	## pés mais juntos, para as pernas ficarem retas, sem joelho para dentro
-	"base": 0.7,
-	## arte nova (24/12/2026): parado segura a coqueteleira com as duas mãos, como no desenho;
-	## a mão de trás (a da coqueteleira) não sai para golpear
-	"sem_descanso": true, "mao_fixa": "b", "cotovelo": {"f": "baixo"}}
+	## parado na postura da arte: pernas abertas e firmes, como desenhado
+	"base": 1.0,
+	## arte nova (27/12/2026, três vistas do Sanka): de frente, braços soltos, punhos fechados e as duas mãos livres
+	"sem_descanso": true}
 
 const KIT := {
 	"n": [

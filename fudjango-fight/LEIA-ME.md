@@ -11,6 +11,19 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste (2026-12-27, branch `fudjango-kelvin-coqueteleira`) — Kelvin novo, Coqueteleira Gigante e história em cenas de anime
+
+- **Kelvin, arte nova** (três vistas do Sanka; entra a de frente, `tools/kelvin_novo.py`): esqueleto refeito, braços soltos, postura da
+  arte, tênis e altura 2,02 (antes 1,85; o Mathias tem 1,76). Força, alcance e golpes não mudaram.
+- **Supremo do Kelvin: Coqueteleira Gigante** (cena `drinque_gigante`, `_drinque_*` em fight.gd): bebe a garrafa, quebra na cabeça, fica
+  fortão, espreme o adversário na coqueteleira, gira, bate e serve na taça em pose de praia. Dano igual ao supremo de todos (330 de base).
+- **Recarga de fúria do Kelvin** (segurar TRF): bebe da garrafa. Peças em `tools/make_fx_kelvin.py`.
+- **Penúltimo chefão da história: Kelvin** (semifinal do Torneio Mundial, `StoryDB.PENULTIMO`). Com a barra baixa toma um gole e enche o
+  poder; um golpe interrompe; espera 12 s entre goles. O progresso salvo não muda (o capítulo é o mesmo).
+- **História em cenas de anime** (`scripts/screens/cena.gd`, roteiro em `scripts/story_roteiro.gd`): cena antes e depois de cada uma das 36
+  lutas. Roteiro próprio: abertura, Saga 1, Bar Clandestino, castelo, semifinal e chefão; os outros usam os textos antigos em quadros.
+- Testes: `_barman` e `_cena`. Inclui as falas novas do Evilásio (abaixo).
+
 ## Em teste (2026-12-27, branch `fudjango-evilasio-evilazinho`) — falas de golpe do Evilásio
 
 - A pedido do Sanka, sai "Me chama de Evilásio Madeira!" e entram "Me chama de Evilásio, Evilazinho!" (`evilasio_golpe.ogg`) e

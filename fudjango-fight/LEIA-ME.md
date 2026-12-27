@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.38 (código 111), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.39 (código 112), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,11 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.39 (2026-12-27) — abertura mais devagar
+Pedido do Sanka ("parece modo turbo"). Versão de segurança: tag `fudjango-v5.10.38`. Só `screens/splash.gd` mudou: cada dupla
+fica 4,3 s (antes 1,6 a 2,1), parada com os nomes no começo, chega andando, troca três golpes bem separados e abre espaço
+entre eles; bonecos a 72% da velocidade. A abertura inteira leva cerca de 55 s; um toque pula. A luta de verdade não mudou.
 
 ## Versão 5.10.38 (2026-12-27) — macacos na selva, ponte do Abismo, frestas e Barolo caído (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.37`. Testada antes na branch `fudjango-macacos-frestas`. Rostos, vozes, golpes e músicas não mudam.

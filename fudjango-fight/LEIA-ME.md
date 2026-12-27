@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.42 (código 115), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.43 (código 116), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.43 (2026-12-27) — convite do Wi-Fi com o link da versão certa
+Versão de segurança: branch `backup-fudjango-5.10.42`. Só `scripts/screens/online.gd` mudou no jogo.
+- O convite baixava sempre a 5.9.13 (branch `fudjango-apk`, parada em 22/12) e a sala não conectava. Agora o link é o da
+  versão instalada no celular de quem convida (`link_do_jogo`), publicada pelo fluxo do APK.
+- Saiu do convite o link do Windows: o pronto também é o da 5.9.13 e não conectaria. Volta quando houver Windows na mesma versão.
+- `config/version` (project.godot) e `version/name` (export_presets.cfg) têm que ser iguais. Teste: `_convite` (`CONVITE_RESULT`).
 
 ## Versão 5.10.42 (2026-12-27) — auxiliar escolhido, socorro e fatality em dupla (na main, a pedido do Sanka)
 Pedido do Sanka. Versão de segurança: branch `backup-fudjango-5.10.41`. Nenhum rosto, arte, voz ou golpe mudou.

@@ -2028,6 +2028,12 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 		if natural and not (mixa_t > 0.0 and st == "idle"):
 			g.hy = 0.0   # a altura do quadril vem das pernas (_hy_pernas); a Milly mixando continua pulsando
 		g.hx *= 0.6
+	if mset.get("postura_reta", false) and st in ["idle", "intro", "walk", "victory", "jump", "prejump"]:
+		# 5.10.30: corpo reto como no desenho (Mama Cadela, pedido do Sanka): sem gingado do quadril e sem
+		# inclinar o tronco ou a cabeça; golpes, defesa, queda e levantar continuam como antes
+		g.hip = 0.0; g.chest = 0.0; g.lean = reto; g.nod = -reto; g.hx = 0.0
+		if st == "victory":
+			g.hy = 0.0
 	if not dj.is_empty() and st == "idle":
 		_dj_pose(g, hs)
 	# 5/6. aterrissagem: joelhos absorvem o impacto e o corpo volta à guarda

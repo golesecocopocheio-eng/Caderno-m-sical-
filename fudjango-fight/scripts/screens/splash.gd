@@ -61,11 +61,27 @@ var guardadas := {}     # id -> imagens prontas (seguras na memória só enquant
 var vistos := {}        # quem já apareceu (testes)
 var acertos := 0        # pancadas que pegaram (testes)
 var titulo_i := 0
+var telao: MeshInstance3D   # fundo da tela de título: a mesma paisagem do menu
+var telao_vp: SubViewport
+var env_titulo: Environment
 
 
 func _ready() -> void:
 	mundo = Node3D.new(); add_child(mundo)
 	cam = Camera3D.new(); cam.fov = 36; mundo.add_child(cam); cam.current = true
+	# título: a paisagem é desenhada à parte e vai num telão bem atrás dos lutadores
+	telao_vp = SubViewport.new(); telao_vp.size = Vector2i(1280, int(1280.0 * _tela().y / _tela().x))
+	telao_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(telao_vp)
+	telao_vp.add_child(Paisagem.new(false))
+	telao = MeshInstance3D.new(); telao.mesh = QuadMesh.new(); telao.position = Vector3(0, 0, -30); telao.visible = false
+	var tm := StandardMaterial3D.new(); tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tm.albedo_texture = telao_vp.get_texture(); tm.disable_fog = true
+	telao.material_override = tm; telao.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cam.add_child(telao)
+	env_titulo = Environment.new(); env_titulo.background_mode = Environment.BG_COLOR
+	env_titulo.background_color = Color(0.2, 0.08, 0.4)
+	env_titulo.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env_titulo.ambient_light_color = Color(1.0, 0.9, 0.95); env_titulo.ambient_light_energy = 0.9
 	var layer := CanvasLayer.new(); add_child(layer)
 	root = Control.new(); UI.full_rect(root); root.mouse_filter = Control.MOUSE_FILTER_IGNORE; layer.add_child(root)
 	tinta = Tinta.new(); UI.full_rect(tinta); tinta.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(tinta)
@@ -120,7 +136,21 @@ func _monta_roteiro() -> void:
 
 func _de_novo() -> void:
 	_solta_dupla()
+	_mostra_paisagem(false)
 	_monta_roteiro()
+
+
+func _mostra_paisagem(sim: bool) -> void:
+	telao.visible = sim
+	telao_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if sim else SubViewport.UPDATE_DISABLED
+	var alt := 2.0 * 30.0 * tan(deg_to_rad(cam.fov * 0.5)) * 1.03
+	(telao.mesh as QuadMesh).size = Vector2(alt * _tela().x / _tela().y, alt)
+	cam.environment = env_titulo if sim else null
+	if arena:
+		for c in arena.get_children():
+			if c is VisualInstance3D and not c is Light3D:
+				c.visible = not sim
+		arena.set_process(not sim)
 
 
 func _cenario(i: int) -> String:
@@ -229,7 +259,7 @@ func _monta_cenario(c: String) -> void:
 ## uma dupla nova brigando; com_nome = placas com o nome dos dois
 func _luta(i: int, com_nome: bool) -> void:
 	_solta_dupla()
-	_monta_cenario(_cenario(i))
+	if not no_titulo: _monta_cenario(_cenario(i))
 	luta_t = 0.0; luta_i = i; co_i = 0; parada = 0.0; lento = 0.0
 	coreo = COREOS[(i + volta) % COREOS.size()]
 	for k in 2:
@@ -248,7 +278,7 @@ func _luta(i: int, com_nome: bool) -> void:
 	_camera(0.0)
 	# já pede a próxima dupla (e o próximo cenário), lidos em segundo plano enquanto esta briga
 	_pede_dupla(i + 1)
-	if (i + 1) % POR_CENARIO == 0 and i + 1 < ordem.size() / 2:
+	if not no_titulo and (i + 1) % POR_CENARIO == 0 and i + 1 < ordem.size() / 2:
 		_pede_cenario(_cenario(i + 1))
 	if com_nome:
 		_placas()
@@ -427,6 +457,7 @@ func _camera(delta: float) -> void:
 func _titulo() -> void:
 	var cena := _cena("titulo")
 	no_titulo = true
+	_mostra_paisagem(true)
 	pular.visible = false
 	titulo_i = randi() % (ordem.size() / 2)
 	# a última dupla fica ao lado do logo, sem buscar imagem nova nesta hora
@@ -622,9 +653,8 @@ class Tinta extends Control:
 				draw_line(Vector2(-60, h * 1.35), Vector2(s.x * 0.5, h * 0.95), cor, 5.0)
 				draw_line(Vector2(s.x * 0.5, h * 0.95), Vector2(s.x + 60, h * 0.55), cor2, 5.0)
 			"titulo":
-				draw_rect(Rect2(Vector2(-60, -60), s + Vector2(120, 120)), Color(0.05, 0.0, 0.03, 0.25))
-				draw_rect(Rect2(Vector2(-60, s.y * 0.69), Vector2(s.x + 120, s.y * 0.4)), Color(0.03, 0.0, 0.02, 0.6))
-				_linhas(Vector2(s.x, s.y * 0.68), 14, Color(1.0, 0.55, 0.2), 1.0, 500.0, 0.05, 0.2)
+				draw_rect(Rect2(Vector2(-60, s.y * 0.69), Vector2(s.x + 120, s.y * 0.4)), Color(0.14, 0.04, 0.34, 0.55))
+				_linhas(Vector2(s.x, s.y * 0.68), 14, Color(1.0, 0.8, 0.9), 1.0, 500.0, 0.03, 0.10)
 		for e in impactos:
 			_impacto(e)
 		if anel >= 0.0:

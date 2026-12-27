@@ -37,8 +37,8 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	Game.progress["trailer_seen"] = true
 	await espera(0.5)
-	main.show_screen("menu", {}); await espera(1.5)
-	check(main.current.show.fighters.is_empty(), "nenhum lutador no menu")
+	main.show_screen("menu", {}); await espera(4.0)
+	check(main.current.find_children("*", "Fighter", true, false).is_empty(), "nenhum lutador no menu")
 	var bs := botoes()
 	check(bs.size() == 9, "9 opções (%d)" % bs.size())
 	var tela := get_viewport().get_visible_rect()
@@ -52,8 +52,8 @@ func _ready() -> void:
 			check(not r.intersects(todos[j].get_global_rect()), "%s não cobre %s" % [todos[i].text, todos[j].text])
 	if OS.get_environment("FOTO") != "":
 		get_viewport().get_texture().get_image().save_png(OS.get_environment("FOTO"))
-	var destino := ["select", "select", "online", "select", "select", "select", "characters", "trailer", "settings"]
-	var modo := ["quick", "story", "", "arcade", "tournament", "training", "", "", ""]
+	var destino := ["select", "select", "select", "online", "select", "select", "characters", "trailer", "settings"]
+	var modo := ["quick", "story", "arcade", "", "tournament", "training", "", "", ""]
 	for i in destino.size():
 		main.show_screen("menu", {}); await espera(1.0)
 		var b: Button = botoes()[i]

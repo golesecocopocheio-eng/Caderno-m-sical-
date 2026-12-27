@@ -20,7 +20,7 @@ func q(n := 1) -> void:
 
 func monta(b := "leo", arena := "beco_neon") -> void:
 	if fight: fight.queue_free(); await q()
-	Game.match_cfg = {"mode": "quick", "player": "kelvin", "opponent": b, "arena": arena, "difficulty": 1}
+	Game.match_cfg = {"mode": "quick", "player": "kelvin", "opponent": b, "arena": arena, "difficulty": 1, "partner": OS.get_environment("DUPLA") if OS.get_environment("DUPLA") != "" else "jurema"}
 	fight = load("res://scripts/fight.gd").new(); add_child(fight); fight.presented = true
 	while fight.phase != "fight": await q()
 	p1 = fight.p1; p2 = fight.p2; fight.ai.mode = "idle"; fight.timer = 9999.0

@@ -21,7 +21,7 @@ func _ready() -> void:
 		if not Apoio.de(id, "super").is_empty(): com_cena.append(id)
 	com_cena.sort()
 	_check(com_cena == ["kelvin", "lucas", "sanka"], "cena própria: %s" % str(com_cena))
-	_check(String(Apoio.de("sanka", "super").quem) == "milly", "a parceira do Sanka é a Milly")
+	_check(String(Apoio.de("sanka", "super").quem) == "lucas", "a sugestão de auxiliar do Sanka é o Lucas (27/12/2026)")
 	_check(ClanSuperPowerSystem.special_name("sanka", "super") == "Super Disco da Destruição", "nome do super do Sanka")
 	for vs in Elenco.ROSTER:
 		await _super_sanka(vs)
@@ -110,17 +110,17 @@ func _super_sanka(vs: String) -> void:
 	var dano := Fighter.MAX_HP - p2.hp
 	var pre := "Super Disco x %s:" % vs
 	_check(disco, "%s adversário virou disco" % pre)
-	if vs == "milly":
-		_check(not milly, "%s a Milly não repete, só o disco toca" % pre)
+	if vs == "lucas":
+		_check(not milly, "%s o auxiliar não repete, só o disco toca" % pre)
 	else:
-		_check(milly and milly_id == "milly", "%s Milly apareceu sozinha (%s)" % [pre, milly_id])
-		_check(esc_max > 0.45 and esc_max < 0.65, "%s Milly em miniatura (%.2f)" % [pre, esc_max])
-		_check(dj_final, "%s Milly fez o golpe final de DJ" % pre)
+		_check(milly and milly_id == "lucas", "%s o auxiliar apareceu sozinha (%s)" % [pre, milly_id])
+		_check(esc_max > 0.45 and esc_max < 0.65, "%s o auxiliar em miniatura (%.2f)" % [pre, esc_max])
+		_check(dj_final, "%s o auxiliar fez o golpe final de DJ" % pre)
 	_check(giro > 6.0, "%s o disco girou (%.1f rad)" % [pre, giro])
 	_check(not dano_antes, "%s dano só na explosão" % pre)
 	_check(absf(dano - esperado) < 1.0 and dano > 0.0, "%s dano do super %d (esperado %d)" % [pre, dano, esperado])
 	_check(t_preso > 150 and t_preso < 200, "%s cena rápida: %d quadros (~3 s)" % [pre, t_preso])
-	_check(not fight.caps.has(p2) and _apoios_na_luta() == 0, "%s Milly saiu da arena" % pre)
+	_check(not fight.caps.has(p2) and _apoios_na_luta() == 0, "%s o auxiliar saiu da arena" % pre)
 	_check(p1.state == "idle" and not p1.cinematic, "%s Sanka volta a lutar" % pre)
 	_check(p2.model.visible and p2.model.scale == Vector3.ONE and p2.model.rotation == Vector3.ZERO, "%s adversário volta à forma normal" % pre)
 	fight.queue_free()

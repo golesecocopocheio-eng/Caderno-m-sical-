@@ -2,7 +2,7 @@ extends Node
 ## DUPLAS FIXAS DE APOIO (scripts/apoio.gd): cada lutador, nos 4 especiais e no supremo.
 ## Compara a mesma luta com e sem parceiro (posição, vida, energia e estado dos dois, quadro a quadro).
 ## Uso: godot --headless --path . --fixed-fps 60 tools/testes/_duplas.tscn  ->  "DUPLAS_RESULT ok=N falhas=M"
-const LISTA := [["sanka", "milly"], ["lucas", "sanka"], ["barolo", "alexandre"], ["kelvin", "milly"], ["alexandre", "barolo"],
+const LISTA := [["sanka", "lucas"], ["lucas", "sanka"], ["barolo", "alexandre"], ["kelvin", "milly"], ["alexandre", "barolo"],
 	["mathias", "alexandre"], ["gaston", "mathias"], ["nikoloco", "barolo"], ["fujango", "nikoloco"], ["evilasio", "fabio"],
 	["fabio", "evilasio"], ["macaco", "evilasio"], ["carneiro", "roqueiro"], ["roqueiro", "carneiro"], ["ze", "jurema"],
 	["jurema", "ze"], ["leo", "raposa"], ["raposa", "leo"], ["jaguar", "pantera"], ["pantera", "puma"],

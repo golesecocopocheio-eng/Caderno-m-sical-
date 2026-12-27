@@ -20,7 +20,7 @@ func q(n := 1) -> void:
 
 func monta(b := "leo", arena := "beco_neon") -> void:
 	if fight: fight.queue_free(); await q()
-	Game.match_cfg = {"mode": "quick", "player": "sanka", "opponent": b, "arena": arena, "difficulty": 1}
+	Game.match_cfg = {"mode": "quick", "player": "sanka", "opponent": b, "arena": arena, "difficulty": 1, "partner": OS.get_environment("DUPLA") if OS.get_environment("DUPLA") != "" else "jurema"}
 	fight = load("res://scripts/fight.gd").new(); add_child(fight); fight.presented = true
 	while fight.phase != "fight": await q()
 	p1 = fight.p1; p2 = fight.p2; fight.ai.mode = "idle"; fight.timer = 9999.0
@@ -98,10 +98,24 @@ func _ready() -> void:
 				await roda(1, r)
 				if p2.cap_kind == v[2]: cap = true
 				if fight.caps.has(p2) and is_instance_valid(fight.caps[p2].get("ap")): ap = fight.caps[p2].ap.char_id
-				if cap and p1.state == "idle" and r.get("levantou", false) and p2.state == "idle": livre = true; break
+				if cap and p1.state == "idle" and (r.get("levantou", false) or v[2] == "remix") and p2.state == "idle": livre = true; break
 			confere(cap and absf(Fighter.MAX_HP - p2.hp - esp) < 1.0, "supremo %s x %s: dano %d de %d" % [v[2], vs, Fighter.MAX_HP - p2.hp, esp])
 			confere(livre and p2.model.visible and not r.fora and r.minx >= -0.001 and not fight.caps.has(p2) and p1.model.scale.is_equal_approx(Vector3.ONE), "supremo %s x %s: voa, cai, levanta e volta" % [v[2], vs])
 			confere(ap != "" and ap == Apoio.parceiro_na_luta(p1), "supremo %s x %s: parceira (%s)" % [v[2], vs, ap])
+	# regra de 27/12/2026: O Farol é sempre Lucas + Sanka; nos outros golpes entra o auxiliar escolhido
+	for d in [["sanka", "kelvin", "kelvin"], ["lucas", "kelvin", "sanka"]]:
+		if fight: fight.queue_free(); await q()
+		Game.match_cfg = {"mode": "quick", "player": d[0], "opponent": "leo", "arena": "beco_neon", "difficulty": 1, "partner": d[1]}
+		fight = load("res://scripts/fight.gd").new(); add_child(fight); fight.presented = true
+		while fight.phase != "fight": await q()
+		p1 = fight.p1; p2 = fight.p2; fight.ai.mode = "idle"; fight.timer = 9999.0
+		zera(1.6); await comando([[0, false]], "super"); var ap := ""
+		for i in 500:
+			await q()
+			if fight.caps.has(p2) and is_instance_valid(fight.caps[p2].get("ap")): ap = fight.caps[p2].ap.char_id
+		confere(ap == d[2], "supremo do %s com %s escolhido: entrou %s" % [d[0], d[1], ap])
+		confere(Apoio.parceiro_na_luta(p1, "sweep") == d[1], "especial do %s: %s" % [d[0], d[1]])
+		confere(fight._fatal_dupla_entra(p1, p2, "golpe") and fight.dupla_fim.ap.char_id == d[2], "fatality do %s" % d[0])
 	# velocidade com gelo, defesa e canto da arena
 	await monta(); zera(3.0); p2.gelado_t = 2.0
 	confere(absf(p2._lento() - 0.55) < 0.01, "gelo diminui a velocidade"); p2.gelado_t = 0.0; confere(p2._lento() == 1.0, "volta ao normal")
@@ -119,9 +133,10 @@ func _ready() -> void:
 func video(ver: String) -> void:
 	var vs := OS.get_environment("VS") if OS.get_environment("VS") != "" else "leo"
 	await monta(vs, "pier_por_do_sol")
+	fight.timer = 60.0
 	if ver == "especiais":
 		for k in ["sk_loop", "sk_cordas", "sk_joelhos", "sk_fora", "sk_rebobina"]:
-			zera(DIST[k]); p1.anim_t += 2.0; await q(20); print("T %s %d" % [k, Engine.get_process_frames()]); await comando(CMD[k]); await q(150)
+			zera(DIST[k]); p2.energy = 0.0; p1.anim_t += 2.0; await q(20); print("T %s %d" % [k, Engine.get_process_frames()]); await comando(CMD[k]); await q(150)
 	else:
-		zera(1.6); await q(10); await comando([[1 if ver == "grava" else -1, false]], "super")
+		zera(1.6); p2.energy = 0.0; await q(10); print("T super %d" % Engine.get_process_frames()); await comando([[1 if ver == "grava" else -1, false]], "super")
 		await get_tree().create_timer(9.2).timeout

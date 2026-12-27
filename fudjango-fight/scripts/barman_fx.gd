@@ -164,9 +164,10 @@ static func fim(w, f: Fighter, c_kind: String, mid: Vector3) -> void:
 			else [[ROSA, "splash", 3.2], [AGUA, "splash", 2.6], [OURO, "fire", 3.0], [Color(0.85, 0.97, 1.0), "glass", 2.8], [OURO, "ring", 4.2], [Color(1, 0.95, 0.7), "bubble", 2.6]]):
 		w._power_burst(p, d[0], String(d[1]), float(d[2]), f.facing)
 	w._power_burst(Vector3(mid.x, 0.06, 0.1), GELO if gelada else ROSA, "ring", 5.0, f.facing)
+	var olha: int = f.facing
 	for k in 3:
-		w.get_tree().create_timer(0.07 * (k + 1)).timeout.connect(func():
-			w._power_burst(p + Vector3((k - 1) * 0.6, 0.35 * k, 0), [GELO, Color.WHITE, AGUA][k] if gelada else [OURO, AGUA, ROSA][k], "glass" if gelada else "splash", 2.0, f.facing))
+		w.create_tween().tween_interval(0.07 * (k + 1)).finished.connect(func():
+			w._power_burst(p + Vector3((k - 1) * 0.6, 0.35 * k, 0), [GELO, Color.WHITE, AGUA][k] if gelada else [OURO, AGUA, ROSA][k], "glass" if gelada else "splash", 2.0, olha))
 	w._screen_flash(0.55)
 	Sfx.play("kv_explode", 1.0 if gelada else 0.85, 1.4); Sfx.play("thunder", 0.9, 0.9); Sfx.play("bottle", 1.2, 1.0); Sfx.play("crowd", 1.0, 0.8)
 	w.shake = maxf(w.shake, 0.7)

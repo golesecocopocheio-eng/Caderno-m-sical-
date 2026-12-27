@@ -49,8 +49,8 @@ def corda():
             a = -.95 + 1.9 * i / 60; v = 5 * math.sin(i * 1.25) * math.sin(math.pi * i / 60)
             x = 130 + dx + (r + v) * math.cos(a); y = H / 2 + (r + v) * 1.12 * math.sin(a); c.line_to(x, y)
         c.set_line_width(w); c.set_source_rgba(*cor); c.stroke()
-    for k, (r, cor) in enumerate(((208, (1, .80, .25, 1)), (180, (.45, .95, .45, 1)), (152, (1, .42, .32, 1)))):
-        arco(r, 0, 22, INK + (.9,)); arco(r, 0, 13, cor); arco(r, 0, 4, (1, 1, .9, 1))
+    for k, (r, cor) in enumerate(((210, (1, .80, .25, 1)), (176, (.45, .95, .45, 1)), (142, (1, .42, .32, 1)))):
+        arco(r, 0, 32, INK + (1,)); arco(r, 0, 21, cor); arco(r, 0, 7, (1, 1, .9, 1))
     s.write_to_png(OUT + "sk_corda.png")
 
 def onda():
@@ -63,8 +63,8 @@ def onda():
             c.line_to(40 + u * 680, y)
         c.set_line_width(w); c.set_source_rgba(*cor); c.stroke()
     c.save(); c.translate(380, 230); c.scale(1, .6); c.set_source(rad(0, 0, 375, [(0, .75, .3, 1, .5), (.6, .5, .2, .95, .25), (1, .4, .1, .9, 0)])); c.arc(0, 0, 375, 0, 6.29); c.fill(); c.restore()
-    for k in range(5): ln(k, 19, INK + (.95,))
-    for k in range(5): ln(k, 9, [(1, .45, .9, 1), (.8, .5, 1, 1), (.5, .65, 1, 1), (.35, .95, 1, 1), (.6, 1, .6, 1)][k])
+    for k in range(5): ln(k, 26, INK + (.95,))
+    for k in range(5): ln(k, 15, [(1, .45, .9, 1), (.8, .5, 1, 1), (.5, .65, 1, 1), (.35, .95, 1, 1), (.6, 1, .6, 1)][k])
     for x, y, z, r, d in ((150, 190, 1.35, -.4, 0), (330, 330, 1.5, .5, 1), (520, 170, 1.3, .9, 0), (640, 350, 1.4, -.7, 0)):
         c.save(); c.translate(x, y); c.rotate(r); nota(c, 0, 0, z, (1, .92, .45, 1), bool(d)); c.restore()
     s.write_to_png(OUT + "sk_onda.png")

@@ -50,13 +50,13 @@ static func golpe(f: Fighter, a: Dictionary, kind: String, t: float, dt: float) 
 		"sk_cordas":
 			if f.hits_done < 3 and t >= act_s + 0.13 * f.hits_done:
 				var k := f.hits_done
-				_lanca(f, a, {"pshape": "img:sk_corda", "pmotion": "corda", "pcolor": CORES[k], "pspeed": 10.5, "py": [1.4, 1.1, 1.25][k], "psize": 1.0 + 0.1 * k, "knockdown": k == 2})
+				_lanca(f, a, {"pshape": "img:sk_corda", "pmotion": "corda", "pcolor": CORES[k], "pspeed": 9.0, "py": [1.4, 1.1, 1.25][k], "psize": 1.0 + 0.1 * k, "knockdown": k == 2})
 		"sk_loop":
 			if f.hits_done == 0 and t >= act_s:
 				_lanca(f, a, {"pshape": "img:sk_loop", "pmotion": "loop", "pcolor": VERDE, "pspeed": 0.0})
 		"sk_fora":
 			if f.hits_done == 0 and t >= act_s:
-				_lanca(f, a, {"pshape": "img:sk_onda", "pmotion": "torta", "pcolor": ROXO, "pspeed": 7.0, "py": 1.15, "gelado": true})
+				_lanca(f, a, {"pshape": "img:sk_onda", "pmotion": "torta", "pcolor": ROXO, "pspeed": 6.0, "py": 1.2, "gelado": true})
 		"sk_joelhos":
 			if t >= act_s and t <= act_e and f.hits_done == 0:
 				f.vel.x = f.facing * float(a.speed) * f.speed_mul * (1.0 - 0.45 * (t - act_s) / float(a.active))
@@ -99,6 +99,7 @@ static func loop_nasce(w, pr: Dictionary, f: Fighter) -> void:
 	var o: Fighter = w.p2 if f == w.p1 else w.p1
 	pr.x = clampf(f.pos.x + f.facing * clampf((o.pos.x - f.pos.x) * f.facing, 1.0, 2.2), -Fighter.ARENA_HALF, Fighter.ARENA_HALF)
 	pr.life = 1.3; pr.r = 0.2
+	(pr.node.get_child(0) as Sprite3D).no_depth_test = true; (pr.node.get_child(0) as Sprite3D).render_priority = -20   # deitado: o chão não corta o selo
 	Sfx.play("sk_rec", 1.0, 0.7); Sfx.play("sk_tambor", 1.2, 0.8)
 
 
@@ -118,14 +119,14 @@ static func projetil(w, pr: Dictionary, dt: float) -> void:
 			no.scale = Vector3(0.9 + 0.12 * sin(t * 70.0), clampf(t / 0.08, 0.3, 1.0) * (1.0 + 0.06 * sin(t * 53.0)), 1.0)
 			if int(t * 14.0) != int((t - dt) * 14.0): w._spark(no.position - Vector3(pr.dir * 0.25, randf_range(-0.3, 0.3), 0), pr.col, 0.6)
 		"torta":
-			var c := clampf(t / 0.35, 0.25, 1.0)
+			var c := clampf(t / 0.25, 0.45, 1.0)
 			no.scale = Vector3(c * (1.0 + 0.1 * sin(t * 17.0)), c * (1.0 + 0.16 * cos(t * 23.0)), 1.0); no.rotation.z = 0.22 * sin(t * 13.0)
 		"loop":
 			# deitado no chão (quase): gira e estoura a cada batida
 			var kick := 0.0
 			for p in LOOP_PULSOS: if t >= p: kick = exp(-(t - p) * 9.0)
 			no.position = Vector3(pr.x, 0.12, 0.35)
-			no.rotation.x = -1.18; no.rotation.y = 0.0
+			no.rotation.x = -1.3; no.rotation.y = 0.0
 			(no.get_child(0) as Node3D).rotation.z = -t * 5.0
 			no.scale = Vector3.ONE * (1.9 * clampf(t / 0.15, 0.0, 1.0) * clampf(pr.life / 0.15, 0.0, 1.0) * (1.0 + 0.3 * kick))
 			for k in LOOP_PULSOS.size():
@@ -359,14 +360,14 @@ static func _gravando(w, f: Fighter, q: Fighter, c: Dictionary, dt: float, kx: f
 	# placa REC piscando em cima do adversário; vira PLAY (some) quando devolve
 	c.spr.visible = t < GR_VOLTA and fmod(t, 0.5) < 0.36
 	c.spr.position = Vector3(0, f.model.sprite_h + 0.42, 0.4)
-	# rolos de fita em cima do Sanka
+	# rolos de fita atrás do Sanka
 	var ent := clampf((t - 0.25) / 0.25, 0.0, 1.0) * clampf((GR_GIGANTE - t) / 0.2, 0.0, 1.0)
 	var vel := 5.0 if t < GR_VOLTA else (-30.0 if t < GR_TOCA else 9.0)
 	c["giro"] = float(c.get("giro", 0.0)) + vel * dt
 	for k in 2:
 		var r: Sprite3D = c.rolos[k]
-		r.visible = ent > 0.0; r.position = Vector3(kx + (k * 2 - 1) * 0.52 - lado * 0.1, 2.62, -0.2); r.rotation.z = -float(c.giro) * lado; r.scale = Vector3.ONE * maxf(ent * (0.85 + 0.15 * (k if t < GR_VOLTA else 1 - k)), 0.01); r.render_priority = 30
-	c.fita.visible = ent > 0.0; c.fita.position = Vector3(kx - lado * 0.1, 3.02, -0.18); c.fita.scale = Vector3(0.95 * ent, 1.0, 1.0); c.fita.render_priority = 29
+		r.visible = ent > 0.0; r.position = Vector3(kx - lado * (0.82 + 0.86 * k), 2.0, -0.4); r.rotation.z = -float(c.giro) * lado; r.scale = Vector3.ONE * maxf(ent * (0.85 + 0.15 * (k if t < GR_VOLTA else 1 - k)), 0.01); r.render_priority = 30
+	c.fita.visible = ent > 0.0; c.fita.position = Vector3(kx - lado * 1.25, 2.4, -0.38); c.fita.scale = Vector3(0.85 * ent, 1.0, 1.0); c.fita.render_priority = 29
 	for k in 3:   # grava
 		var n: Node3D = c.ps[k]; var t0: float = GR_POE + GR_PASSO * k; var u: float = (t - t0) / 0.4
 		n.visible = u >= 0.0 and u < 1.0
@@ -410,7 +411,7 @@ static func _banda(w, f: Fighter, q: Fighter, c: Dictionary, dt: float, kx: floa
 	var t: float = c.t
 	var bt := maxf(t - BA_1, 0.0); var kick := exp(-fmod(bt, BA_BEAT) * 9.0); var nb := int(bt / BA_BEAT); var bateu := nb != int(maxf(bt - dt, 0.0) / BA_BEAT)
 	var ref := clampf((t - BA_REFRAO) / 0.3, 0.0, 1.0)
-	var onde := [Vector3(kx - lado * 1.0, 0.6, -0.3), Vector3(kx - lado * 0.45, 2.75, -0.3), Vector3(kx + lado * 1.05, 0.76, 0.3)]
+	var onde := [Vector3(kx - lado * 1.0, 0.6, -0.3), Vector3(kx - lado * 1.05, 2.1, -0.4), Vector3(kx + lado * 1.05, 0.76, 0.3)]
 	for k in 3:
 		var t0: float = [BA_1, BA_2, BA_3][k]; var s: Sprite3D = c.camadas[k]; var se: Sprite3D = c.selos[k]
 		s.visible = t >= t0; se.visible = t >= t0
@@ -418,7 +419,7 @@ static func _banda(w, f: Fighter, q: Fighter, c: Dictionary, dt: float, kx: floa
 			var u := clampf((t - t0) / 0.22, 0.0, 1.0); var pop := u * (1.0 + 0.35 * sin(u * PI))
 			s.position = onde[k]; s.scale = Vector3(1.0 + 0.09 * kick, 1.0 - 0.07 * kick, 1.0) * maxf(pop, 0.01); s.render_priority = [28, 28, 43][k]
 			if k == 1: s.rotation.z = lado * (0.95 + 0.12 * sin(t * 9.5)); s.position.y += 0.05 * sin(t * 4.0)
-			se.position = onde[k] + Vector3([0.0, 0.62 * lado, 0.0][k], [0.95, 0.35, 1.02][k], 0.05); se.rotation.z = -t * 4.0; se.scale = Vector3.ONE * maxf(pop * (0.8 + 0.25 * kick), 0.01)
+			se.position = onde[k] + Vector3([-0.62 * lado, -0.8 * lado, 0.0][k], [0.3, 0.1, 1.02][k], 0.05); se.rotation.z = -t * 4.0; se.scale = Vector3.ONE * maxf(pop * (0.8 + 0.25 * kick), 0.01)
 		if passou(t, dt, t0):
 			var p: Vector3 = onde[k] + Vector3(f.pos.x, 0, 0.2)
 			w._popup(["GRAVA A BATIDA!", "GRAVA O VIOLÃO!", "GRAVA O GRITO!"][k], CORES[k]); Sfx.play("sk_rec", 1.0 + 0.12 * k, 1.0)
@@ -463,8 +464,9 @@ static func fim(w, f: Fighter, kind: String, mid: Vector3) -> void:
 	var fx := String(f.kit.get("ult", {}).get("fx", "star")) if gr else "note"
 	w._popup("DEVOLVIDO!" if gr else "MAIS UM! MAIS UM!", OURO)
 	for d in [[cor, fx, 3.2], [OURO, "note", 2.8], [VERDE, "note", 2.2], [cor, "ring", 4.2], [Color.WHITE, "star", 2.2]]: w._power_burst(mid + Vector3(0, 0.15, 0), d[0], String(d[1]), float(d[2]), f.facing)
+	var olha: int = f.facing
 	for k in 3:
-		w.get_tree().create_timer(0.08 * (k + 1)).timeout.connect(func(): w._power_burst(mid + Vector3((k - 1) * 0.6, 0.35 * k, 0), CORES[k], "ring" if gr else "note", 2.2, f.facing))
+		w.create_tween().tween_interval(0.08 * (k + 1)).finished.connect(func(): w._power_burst(mid + Vector3((k - 1) * 0.6, 0.35 * k, 0), CORES[k], "ring" if gr else "note", 2.2, olha))
 	w._power_burst(Vector3(mid.x, 0.06, 0.1), cor, "ring", 5.0, f.facing)
 	w._screen_flash(0.5); w.shake = maxf(w.shake, 0.65)
 	Sfx.play("thunder", 1.0, 1.0); Sfx.play("sk_acorde", 0.75, 1.4); Sfx.play("sk_tambor", 0.7, 1.3); Sfx.play("crowd", 1.0, 0.8)

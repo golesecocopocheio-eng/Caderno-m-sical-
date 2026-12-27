@@ -113,6 +113,7 @@ func _fatal(a: String, q: String, lado: int) -> void:
 	fight._end_round()
 	_check(fight.phase == "fatal_wait", "%s: pode dar o fatality" % a)
 	fight._do_fatality()
+	if a == "lucas" and p1.opponent.char_id != "sanka" and p2.opponent.char_id != "sanka": q = "sanka"   # O Farol: sempre Lucas + Sanka (27/12/2026)
 	var cena := 0; var bateu := 0; var texto := false; var n := 0
 	while fight.phase == "fatality" and n < 1100:
 		await get_tree().process_frame

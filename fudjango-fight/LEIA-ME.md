@@ -11,6 +11,18 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste (2026-12-27, branch `fudjango-sanka-musica`) — Sanka com 5 poderes e 3 supremos de música
+Pedido do Sanka, com o Kelvin de modelo. Fora da main. Junta a main 5.10.41, o Kelvin novo (`fudjango-kelvin-coqueteleira`) e o auxiliar
+escolhido (`dupla-escolhida`). Rosto, artes, vozes e os golpes antigos do Sanka não mudaram.
+- Poderes: ↓↘→ + SP Cordas Cortantes; ↓↙← + SP Batida em Loop; →→ + SP Solo de Joelhos; ↓↓ + SP Fora do Ritmo (lento por 2,6 s);
+  ←→ + SP Rebobina (puxa e dá a violada). Golpe, pose, desenho e som em `scripts/sanka_fx.gd`; artes e sons em `tools/make_fx_sanka.py`.
+- Supremos: ULT Super Disco da Destruição; → + ULT Gravando! (usa o poder e o efeito do próprio adversário); ← + ULT Banda de Um Homem Só.
+- Kit para os próximos lutadores: "cmds" {meia, volta, frente, baixo, tras}, "cpu_cmds" {perto, meio, longe} e "ults" {frente, tras}.
+  "partes" em `Fighter.SPC` divide o dano para a soma dar `DANO_PODER` (corrige também os poderes do Kelvin, que somavam mais ao juntar com a 5.10.41).
+- Regra nova: ninguém é parceiro fixo do Sanka; entra o auxiliar escolhido. Só O Farol (supremo e fatality do Lucas) é sempre Lucas + Sanka
+  (`Apoio.FAROL_COM`). Sugestão de auxiliar do Sanka: Lucas.
+- Teste: `_sanka_poderes`. CPU x CPU: Sanka venceu 54 de 96.
+
 ## Em teste (2026-12-27, branch `fudjango-kelvin-coqueteleira`) — Kelvin novo, Coqueteleira Gigante e história em cenas de anime
 
 - **Kelvin, arte nova** (três vistas do Sanka; entra a de frente, `tools/kelvin_novo.py`): esqueleto refeito, braços soltos, postura da

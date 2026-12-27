@@ -212,7 +212,7 @@ func _load_rig(id: String) -> void:
 	if QUIETO and rpiv.has("neck") and rpiv.has("hip") and rpiv.has("fhip") and rpiv.has("bhip"):
 		var quad_c := Vector2((rpiv.fhip.x + rpiv.bhip.x) * 0.5, rpiv.hip.y)
 		var incl := rad_to_deg(atan2((float(rpiv.neck.x) - quad_c.x) * float(art_face), float(rpiv.neck.y) - quad_c.y))
-		reto = clampf(-incl * RETO_PARTE, -RETO_MAX, RETO_MAX)
+		reto = clampf(-incl * (1.0 if char_id in COLUNA_RETA else RETO_PARTE), -RETO_MAX, RETO_MAX)
 	reto = float(mset.get("reto", reto))
 	for k in RIG_KEYS:
 		rp[k] = 0.0; rv[k] = 0.0
@@ -246,6 +246,17 @@ const SEM_NATURAL := []
 ## inclinação que o desenho tem é desfeita no tronco e a cabeça compensa (o rosto fica como na arte).
 const QUIETO := true
 const RETO_PARTE := 0.5       # quanto da inclinação do desenho é desfeita
+## Parado firme (27/12/2026, ficha do Sanka, etapa 1): parado o boneco não pulsa, não estica nem encolhe
+## e não respira; fica numa pose firme e marcada, como o Léo. false volta o parado de antes.
+const PARADO_FIRME := true
+## Coluna reta (27/12/2026): quem está aqui tem toda a inclinação do desenho desfeita no tronco (não só a metade).
+const COLUNA_RETA := ["leo"]
+## Pescoço neutro (27/12/2026): quanto da inclinação da cabeça o pescoço desfaz, para o rosto ficar de pé
+## (olhar no nível) parado, andando, golpeando, defendendo e levantando. 0 = a cabeça vai junto com o tronco.
+const PESCOCO_NEUTRO := {"leo": 0.75}
+const PESCOCO_MAX := 8.0      # graus que a cabeça pode ficar torta, no máximo, fora da vitória e da queda
+const PESCOCO_ESTADOS := ["idle", "intro", "walk", "attack", "special", "super", "block", "blockstun", "hitstun",
+	"superhit", "stagger", "crouch", "jump", "prejump", "dodge", "getup", "charge", "skill", "transform", "transform_out"]
 const RETO_MAX := 9.0         # graus, no máximo
 var reto := 0.0
 var natural := false
@@ -1667,6 +1678,13 @@ func _rig_targets(f, st: String, t: float) -> Dictionary:
 			if st == "victory":
 				# comemora no balanço, com os pés no chão
 				g.hip = 5.0 * sin(t * 4.0); g.lean = -4.0 * sin(t * 4.0); g.kick = 0.0; g.fpunch = 0.0; g.tuck = 0.0
+	if PESCOCO_NEUTRO.has(char_id) and st in PESCOCO_ESTADOS:
+		# pescoço neutro: a cabeça desfaz parte da inclinação do tronco e fica de pé (alinhada, sem dobrar
+		# para o lado); só a cabeça gira, então mãos, pés e golpes continuam no mesmo lugar
+		var tronco: float = float(g.hip) + float(g.lean) + float(g.chest) - reto
+		var cab: float = tronco + float(g.nod) + reto   # inclinação da cabeça em relação à vertical
+		cab *= 1.0 - float(PESCOCO_NEUTRO[char_id])   # só endireita, nunca passa para o outro lado
+		g.nod = clampf(cab, -PESCOCO_MAX, PESCOCO_MAX) - tronco - reto
 	return g
 
 
@@ -2081,6 +2099,8 @@ func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 			g.lean += reto; g.nod -= reto   # desfaz parte da inclinação do desenho; a cabeça continua como na arte
 		if natural and not (mixa_t > 0.0 and st == "idle"):
 			g.hy = 0.0   # a altura do quadril vem das pernas (_hy_pernas); a Milly mixando continua pulsando
+		if char_id in COLUNA_RETA and st in ["idle", "intro"]:
+			g.lean = reto; g.chest = 0.0; g.hip = 0.0   # coluna de pé, sem inclinar para a frente nem para trás
 		g.hx *= 0.6
 	if mset.get("postura_reta", false) and st in ["idle", "intro", "walk", "victory", "jump", "prejump"]:
 		# 5.10.30: corpo reto como no desenho (Mama Cadela, pedido do Sanka): sem gingado do quadril e sem
@@ -2354,9 +2374,10 @@ func sprite_update(f, dt: float) -> void:
 	var speed := 14.0
 	match st:
 		"idle", "intro":
-			var b := sin(t * 3.2)
-			tg.sy = 1.0 + 0.014 * b; tg.sx = 1.0 - 0.008 * b
-			tg.shear = 0.02 * sin(t * 1.6)
+			if not PARADO_FIRME:
+				var b := sin(t * 3.2)
+				tg.sy = 1.0 + 0.014 * b; tg.sx = 1.0 - 0.008 * b
+				tg.shear = 0.02 * sin(t * 1.6)
 		"walk":
 			if f.running:
 				var r := absf(sin(t * 16.0))
@@ -2528,7 +2549,7 @@ func sprite_update(f, dt: float) -> void:
 			step_t = 0.16
 			_dust_puff(5, 0.3)
 	# respiração mais viva no idle e olhar desafiador
-	if st in ["idle", "intro"] and not rigged:
+	if st in ["idle", "intro"] and not rigged and not PARADO_FIRME:
 		tg.rot += sin(t * 1.3) * 1.2
 		tg.oy += absf(sin(t * 1.6)) * 0.012
 	# chutes com pulinho, socos fortes com avanço maior
@@ -2570,7 +2591,8 @@ func sprite_update(f, dt: float) -> void:
 		if mset.has("flutua") and st not in ["knockdown", "getup", "dead", "ko", "captured", "fatal"]:
 			# flutua em cima da prancha (Fábio): sobe um pouco e balança no vento, sem dar passos
 			var hs_ := sprite_h / 1.9
-			rg.hy = float(rg.hy) * 0.35 + float(mset.flutua) * hs_ + sin(t * 2.3) * 0.025 * hs_
+			var onda := 0.0 if (PARADO_FIRME and st in ["idle", "intro"]) else sin(t * 2.3) * 0.025 * hs_
+			rg.hy = float(rg.hy) * 0.35 + float(mset.flutua) * hs_ + onda
 		var ez: float = float(pers.ease) * (3.0 if st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty() else 1.35)   # golpe seco e rápido
 		var rk := clampf(1.0 - exp(-ez * dt), 0, 1)
 		var golpe: bool = st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty()

@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.34 (código 107), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.31-corpos-teste2 (código 106), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.34-parado-teste (código 108), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,20 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Parado firme com o Léo de modelo (2026-12-27) — em teste na branch `fudjango-parado`
+Etapa 1 da ficha nova do Sanka. Só `scripts/fighter_model.gd` mudou no jogo; golpes, força, vozes, rostos e artes iguais.
+- `PARADO_FIRME`: parado (e na apresentação) o corpo não estica, não encolhe e não entorta mais (antes a escala
+  ia e voltava 1,4% e a cabeça subia e descia ~1,5 cm sem parar). Todos os 25 ficam parados como o Léo: 0,0 cm.
+  A forma de prancha do Fábio continua no ar, mas sem a onda quando está parada. `false` volta o parado antigo.
+- `COLUNA_RETA` (Léo): toda a inclinação do desenho é desfeita no tronco (antes só a metade) e parado a coluna fica de pé.
+- `PESCOCO_NEUTRO` (Léo, 0,75) e `PESCOCO_MAX` (8°): a cabeça desfaz 75% da inclinação e fica de pé, sem dobrar
+  para o lado, parado, andando, golpeando, defendendo, apanhando e levantando. Só a cabeça gira: mãos, pés e acerto
+  dos golpes não mudam. Cabeça torta: soco forte 18,7° -> 4,7°, chute alto 26° -> 6,5°, rasteira 26° -> 6,5°,
+  levantando 27° -> 8°; maior pulo da cabeça de um quadro para o outro 13° -> 3°. A vitória (uivo) fica como era.
+- Testes novos: `tools/testes/_parado.tscn` (`PARADO_RESULT`, `COLUNA_RESULT`; CHARS e COLUNA escolhem lutadores) e
+  `tools/testes/_parado_ver.tscn` (vídeo com tela: MODO=parado ou golpes).
+- Backup: branch `backup-fudjango-5.10.34`.
 
 ## Versão 5.10.34 (2026-12-27) — golpes que fazem o que prometem e mesma força para todos (na main, a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.33`. Feito na branch fudjango-golpes e juntado por cima da 5.10.33 (corpos).

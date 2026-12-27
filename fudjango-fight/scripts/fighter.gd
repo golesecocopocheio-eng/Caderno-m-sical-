@@ -56,6 +56,7 @@ const GUARDA_MEDIO := 15.0
 const GUARDA_PODER := 25.0
 const GUARDA_PESADO := 34.0     # três golpes pesados defendidos seguidos quebram
 const QUEBRA_T := 0.9
+const QUEBRA_GOLPES := 6         # depois da quebra leva no máximo isto; no último cai e pode se levantar
 # ---- COMBO AÉREO: ↓ + B (soco pesado agachado) lança o adversário; no ar ele leva até AR_MAX golpes
 const AR_MAX := 3
 const AR_GRAV := 0.52           # quem foi lançado cai mais devagar, para dar tempo de subir e bater
@@ -143,6 +144,7 @@ var buffer := ""
 var buffer_t := 0.0
 var guarda := GUARDA_MAX  # quanto ainda aguenta defender
 var guarda_t := 0.0       # tempo até a guarda voltar a encher
+var quebrado := 0         # golpes que ainda pode levar nesta quebra (0 = não está quebrado)
 var pulo_ar := false      # pulo que segue o lançador
 var ar_left := 0          # golpes que ainda pode levar no ar depois de lançado (0 = não é combo aéreo)
 var combo_taken := 0       # golpes recebidos em sequência (para o contador)
@@ -234,7 +236,7 @@ func reset_round(x: float) -> void:
 	pos = Vector2(x, 0); vel = Vector2.ZERO
 	hp = MAX_HP
 	state = "intro"; state_t = 0.0
-	cur_atk = {}; invuln = 0; combo_taken = 0; guarda = GUARDA_MAX; guarda_t = 0.0; ar_left = 0; pulo_ar = false; spin_angle = 0; dodge_z = 0
+	cur_atk = {}; invuln = 0; combo_taken = 0; guarda = GUARDA_MAX; guarda_t = 0.0; quebrado = 0; ar_left = 0; pulo_ar = false; spin_angle = 0; dodge_z = 0
 	super_victim = false; cinematic = false; ko = false; won_round = false
 	model.show_fx("bolt", false); model.show_fx("aura", false)
 	model.reset_visual()
@@ -954,7 +956,7 @@ func _gasta_guarda(a: Dictionary) -> void:
 	if guarda <= 0.0:
 		guarda = GUARDA_MAX
 		combo_taken = 0
-		stagger(QUEBRA_T)
+		stagger(QUEBRA_T); quebrado = QUEBRA_GOLPES
 		emit_signal("power_event", self, "quebra", "")
 
 
@@ -1011,6 +1013,9 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		gain(3)
 		_gasta_guarda(a)
 		return "block"
+	var cai_quebra := false
+	if quebrado > 0:
+		quebrado -= 1; cai_quebra = quebrado == 0
 	last_hit_y = float(a.get("hy", 1.0))
 	if a.get("projectile", false) or a.has("kind"):
 		last_hit_kind = "special"
@@ -1107,7 +1112,7 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		set_state("knockdown"); vel = Vector2(-dirx * 5.5, 7.5)
 	elif a.get("launch", false) and ultimo:
 		set_state("knockdown"); vel = Vector2(dirx * 2.6, 9.5)
-	elif (a.get("knockdown", false) and ultimo) or not on_ground() or combo_taken >= COMBO_MAX:
+	elif (a.get("knockdown", false) and ultimo) or not on_ground() or combo_taken >= COMBO_MAX or cai_quebra:
 		set_state("knockdown"); vel = Vector2(dirx * 5.0 * float(a.get("kb", 1.0)), 6.0 + 1.5 * (float(a.get("kb", 1.0)) - 1.0))
 		if a.get("pull", false):
 			vel.x = -dirx * PUXA_QUEDA   # golpe que puxa: cai perto de quem bateu, não longe
@@ -1453,6 +1458,7 @@ func _power_timers(dt: float) -> void:
 	def_cd -= dt
 	burst_cd -= dt
 	guarda_t = maxf(guarda_t - dt, 0.0)
+	if quebrado > 0 and state not in ["stagger", "hitstun"]: quebrado = 0
 	if guarda_t <= 0.0: guarda = minf(guarda + GUARDA_VOLTA * dt, GUARDA_MAX)
 	if state != "knockdown" or (on_ground() and state_t > 0.1): ar_left = 0
 	furia_t = maxf(furia_t - dt, 0.0); furia_ida = maxf(furia_ida - dt, 0.0)

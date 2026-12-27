@@ -18,9 +18,10 @@ Sai da main 5.10.35 (guardada em `backup-fudjango-5.10.35`). Etapa 2 autorizada 
   "speed" e "power" da ficha agora só mudam o jeito do boneco se mexer. Continua próprio de cada um: golpes, alcance,
   poderes, altura do pulo, armadura e contra-golpe do estilo. O chefão Fudjango não mudou.
 - Quebra de guarda (`GUARDA_*`): defender gasta a guarda; três pesados seguidos quebram e deixam tonto 0,9 s.
+  Depois da quebra o lutador leva no máximo 6 golpes (`QUEBRA_GOLPES`) e cai, para poder se levantar.
 - Combo aéreo: ↓ + B lança; pulo na hora sobe atrás; até 3 golpes no ar. O computador também usa.
 - Vieram do teste antigo `fudjango-teste-5.10.33`; o chefão de 7 recargas e a postura de lá NÃO entraram aqui.
-- Equilíbrio (1200 lutas automáticas, nível 2): vitórias de 27% (Evilásio) a 70% (Kelvin); a 5.10.35 tinha 40-62% (600 lutas).
+- Equilíbrio (1200 lutas automáticas, nível 2): vitórias de 30% (Evilásio) a 73% (Léo), 16 de 25 entre 40% e 60%; a 5.10.35 tinha 40-62% (600 lutas).
 - Testes novos: `_iguais`, `_forca`, `_combo_ar`, `_ver_ar`, `_equilibrio`.
 
 ## Versão 5.10.35 (2026-12-27) — Léo reto e botão SAIR (na main, a pedido do Sanka)

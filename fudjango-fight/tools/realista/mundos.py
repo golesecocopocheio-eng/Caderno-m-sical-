@@ -1343,6 +1343,55 @@ def _lava(parte, coll, kit, rng, cfg):
             o = bpy.data.objects.new('pl', L); lib.link(o, coll); o.location = (side * 14, 26, 1.5)
 
 
+def _ponte_alta(coll, mat, y=250.0, deck=44.0, meia=330.0, vao=40.0, centro=48.0):
+    """27/12/2026: ponte de pedra em arcos cruzando o abismo de um lado ao outro, bem alta (a ponte do chão
+    some no horizonte vista da altura da luta). O vão do meio é mais largo para não tapar o portal."""
+    esp = 3.0
+    lib.cube('ponte_alta', (0, y, deck), (meia * 2, 7.0, esp), (0, 0, 0), mat, coll, bevel=0.15)
+    for x0 in (-1, 1):
+        lib.cube('parapeito', (0, y + x0 * 3.2, deck + esp / 2 + 0.6), (meia * 2, 0.6, 1.2), (0, 0, 0), mat, coll, bevel=0.05)
+    # pilares: vão do meio de "centro" metros; os outros de "vao" metros
+    xs = []
+    x = centro / 2
+    while x < meia:
+        xs += [x, -x]; x += vao
+    xs.sort()
+    base = -120.0
+    for x in xs:
+        lib.cube('pilar_alto', (x, y, (base + deck) / 2), (7.0, 8.0, deck - base), (0, 0, 0), mat, coll, bevel=0.2)
+    # arcos: parede entre dois pilares, do tabuleiro até a curva do arco
+    lim = [-meia] + xs + [meia]
+    for a, b in zip(lim[:-1], lim[1:]):
+        a2, b2 = a + 3.5, b - 3.5
+        if b2 - a2 < 4:
+            continue
+        topo = deck - esp / 2
+        r = (b2 - a2) / 2
+        alto = min(r, 14.0)   # altura do arco (achatado nos vãos largos)
+        pts = [(a2, topo), (b2, topo)]
+        n_ = 16
+        for k in range(n_ + 1):
+            t = k / n_
+            ang = math.pi * t
+            xx = (a2 + b2) / 2 + r * math.cos(ang)
+            zz = topo - 2.0 - alto + alto * math.sin(ang) - (0.0 if 0 < k < n_ else 0.0)
+            pts.append((xx, zz))
+        # contorno: canto direito de cima, curva da direita para a esquerda, canto esquerdo de cima
+        cont = [(b2, topo)] + pts[2:] + [(a2, topo)]
+        vs = [(px, y - 3.0, pz) for px, pz in cont]
+        o = lib.mesh_obj('arco', vs, [tuple(range(len(vs)))], coll)
+        so = o.modifiers.new('esp', 'SOLIDIFY'); so.thickness = 6.0; so.offset = 0.0
+        o.location = (0, 3.0, 0)
+        o.data.materials.append(mat)
+    # lampiões em cima da ponte (a ponte aparece de longe, mesmo com névoa)
+    fogo = lib.mat_emissivo('lampiao', (1.0, 0.55, 0.15), 30.0)
+    x = -meia + 10
+    while x < meia:
+        for lado in (-1, 1):
+            lib.ico('lampiao', (x, y + lado * 3.2, deck + esp / 2 + 2.2), 0.55, 2, fogo, coll, scale=(1, 1, 1.5))
+        x += 24.0
+
+
 @mundo('ponte_abismo', nome='Ponte sobre o Abismo', seed=351, sol=(0.5, 0.6, -0.62), expo=-0.6, ceu=0.08, poeira=6.0, sol_e=2.5, ceu_cor=(0.55, 0.55, 0.65),
        chao=lambda t: lib.mat_ground('ponte', stone=(0.16, 0.155, 0.15), mud=(0.04, 0.04, 0.04), moss=(0.06, 0.08, 0.04), puddles=0.25, moss_amt=0.25, cobble=1.4, tile=t))
 def _abismo(parte, coll, kit, rng, cfg):
@@ -1373,6 +1422,7 @@ def _abismo(parte, coll, kit, rng, cfg):
         for side in (-1, 1):
             for k in range(5):
                 lib.montanha(coll, (side * rng.uniform(150, 300), rng.uniform(200, 500), -150), (rng.uniform(50, 80), 50, rng.uniform(180, 240)), rocha, seed=k + 10 * side, sub=6, forca=0.35)
+        _ponte_alta(coll, p1)
         lib.nevoa(coll, (0.75, 0.78, 0.85), 0.012, centro=(0, 400, -150), tam=(1200, 800, 160), altura=150, ruido=0.006)
         lib.nevoa(coll, (0.7, 0.72, 0.8), 0.002, altura=60)
     else:

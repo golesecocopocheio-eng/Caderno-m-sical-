@@ -13,3 +13,7 @@ nenhuma textura, modelo ou foto de terceiros, então não há licença a seguir.
 No jogo (`scripts/arena.gd`, temas com `"realista": true`): fundo `<mundo>_far.jpg` (140 x 52,5 m em z -52),
 meio `<mundo>_mid.png` (72 x 22,5 m em z -21), chão `shaders/ground_real.gdshader` até z -52.
 Render final: `python3 mundo01_ruinas.py far 100 48 ruinas_far.png` (cerca de 4 min em 4 núcleos).
+- `macaco.py saída.png [amostras]`: folha de 8 quadros (160 px cada) do macaco do fundo dos mundos da selva
+  (0-3 andando, 4 sentado, 5 coçando, 6 pulando, 7 comendo). Corpo com o modificador Skin sobre um esqueleto de pontos.
+- Ponte sobre o Abismo: `python3 mundos.py ponte_abismo far 100 48 /tmp/ponte_abismo_far.png`, depois salvar em JPG
+  qualidade 90 em `assets/mundos/ponte_abismo_far.jpg`.

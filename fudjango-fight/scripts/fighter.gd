@@ -97,6 +97,18 @@ const SPC := {
 	"spin": {"limb": "foot_n", "startup": 0.1, "active": 0.5, "recovery": 0.3, "dmg": 52.0, "reach": 1.6, "hy": 1.0, "chip": 0.1, "hitstun": 0.35, "blockstun": 0.2, "push": 1.4, "hits": 2, "sound": "kick", "speed": 3.0},
 	"sweep": {"startup": 0.16, "active": 0.16, "recovery": 0.38, "dmg": 88.0, "reach": 2.25, "hy": 0.4, "chip": 0.15, "low": true, "hitstun": 0.5, "blockstun": 0.28, "push": 2.5, "knockdown": true, "sound": "thunder"},
 	"super": {"startup": 0.25, "active": 0.35, "recovery": 0.6, "dmg": 330.0, "reach": 1.6, "hy": 1.0, "sound": "special", "speed": 11.0},
+	# poderes de comando do Kelvin (_kv_update)
+	"kv_tornado": {"partes": 4.0, "startup": 0.12, "active": 0.66, "recovery": 0.22, "dmg": 27.0, "hits": 4, "reach": 1.35, "hy": 1.1, "chip": 0.1, "hitstun": 0.4, "blockstun": 0.22, "push": 1.0, "knockdown": true, "kb": 1.7, "sound": "kick", "speed": 3.0},
+	"kv_fogo": {"partes": 1.0, "startup": 0.56, "active": 0.05, "recovery": 0.26, "dmg": 92.0, "chip": 0.15, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "special"},
+	"kv_escorrega": {"partes": 1.17, "startup": 0.1, "active": 0.4, "recovery": 0.24, "dmg": 90.0, "reach": 0.95, "hy": 0.45, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 0.6, "sound": "kick", "speed": 9.0},
+	"kv_gelo": {"partes": 5.0, "startup": 0.3, "active": 0.54, "recovery": 0.2, "dmg": 23.0, "chip": 0.12, "hitstun": 0.42, "blockstun": 0.2, "push": 0.8, "sound": "special"},
+	"kv_malabar": {"partes": 2.3, "startup": 0.62, "active": 0.32, "recovery": 0.22, "dmg": 46.0, "chip": 0.12, "hitstun": 0.62, "blockstun": 0.25, "push": 0.8, "sound": "kick"},
+	# poderes de comando do Sanka (scripts/sanka_fx.gd). "partes": em quantas partes o dano igual para todos se divide
+	"sk_cordas": {"startup": 0.32, "active": 0.3, "recovery": 0.24, "dmg": 30.0, "partes": 3.0, "chip": 0.12, "hitstun": 0.45, "blockstun": 0.2, "push": 0.9, "sound": "special"},
+	"sk_loop": {"startup": 0.34, "active": 0.05, "recovery": 0.26, "dmg": 30.0, "partes": 3.0, "chip": 0.12, "hitstun": 0.45, "blockstun": 0.22, "push": 0.5, "sound": "special"},
+	"sk_joelhos": {"startup": 0.12, "active": 0.42, "recovery": 0.28, "dmg": 90.0, "partes": 1.0, "reach": 1.15, "hy": 0.7, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"sk_fora": {"startup": 0.38, "active": 0.05, "recovery": 0.28, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 1.4, "sound": "special"},
+	"sk_rebobina": {"startup": 0.3, "active": 0.08, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 4.4, "hy": 1.0, "chip": 0.1, "hitstun": 0.62, "blockstun": 0.3, "push": 0.0, "sound": "special"},
 	# explosão em área (só de quem tem no kit, ex.: CHATGPT! do Alexandre): preparação longa, acerta dos dois lados
 	"burst": {"startup": 1.15, "active": 0.2, "recovery": 0.5, "dmg": 78.0, "reach": 2.8, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.32, "push": 6.0, "sound": "special"},
 }
@@ -159,6 +171,12 @@ var super_step := 0
 var anim_t := 0.0
 var flash_t := 0.0
 var speed_mul := 1.0
+var super_var := ""         # supremo escolhido pela direção: "", "frente" ou "tras" (kit "ults")
+var gelado_t := 0.0         # Chuva de Gelo: tempo restante andando mais devagar
+const GELADO_T := 2.6
+const GELADO_VEL := 0.55
+var cpu_escolhe := false    # CPU: sorteia os poderes de comando em vez de fazer o movimento
+var sp_pedido := ""; var ult_pedido := ""
 var jump_mul := 1.0     # altura do pulo própria de cada lutador
 var jump_dir := 0
 const PREJUMP_T := 0.05  # preparação do pulo (joelhos dobram antes do impulso)
@@ -250,7 +268,7 @@ func reset_round(x: float) -> void:
 		transformed = false
 		model.set_power_mode(false, {})
 	supreme = false
-	tr_t = 0.0; def_t = 0.0; def_cd = 0.0; def_type = ""; speed_mul = base_speed; combo_done = []; burst_cd = 0.0; furia_t = 0.0; furia_ida = 0.0
+	tr_t = 0.0; def_t = 0.0; def_cd = 0.0; def_type = ""; speed_mul = base_speed; combo_done = []; burst_cd = 0.0; furia_t = 0.0; furia_ida = 0.0; gelado_t = 0.0; sp_pedido = ""; ult_pedido = ""
 	combo_log = {}; combo_uid = -1; stale = 0; jump_buf = 0.0
 	facing = 1 if x < 0 else -1
 	_update_transform()
@@ -284,6 +302,7 @@ func step(dt: float) -> void:
 	block_press_t += dt
 	hypno_t = maxf(hypno_t - dt, 0.0)
 	mix_t = maxf(mix_t - dt, 0.0)
+	gelado_t = maxf(gelado_t - dt, 0.0)
 	invuln -= dt
 	dodge_cd -= dt
 	flash_t -= dt
@@ -311,7 +330,7 @@ func step(dt: float) -> void:
 			if inp.x != 0: jump_dir = inp.x
 			if state_t >= PREJUMP_T:
 				set_state("jump"); air_attack_used = false; air_attacks_left = int(cd.get("air_attacks", 1))
-				vel.y = JUMP_V * (LANCA_PULO if pulo_ar else jump_mul); pulo_ar = false; vel.x = jump_dir * 4.6 * speed_mul
+				vel.y = JUMP_V * (LANCA_PULO if pulo_ar else jump_mul); pulo_ar = false; vel.x = jump_dir * 4.6 * speed_mul * _lento()
 				Sfx.play("whoosh", 1.6, 0.5)
 		"jump":
 			_air_control(dt)
@@ -398,7 +417,7 @@ func net_pack() -> Array:
 	var tim := [float(cur_atk.get("startup", 0.1)), float(cur_atk.get("active", 0.1)), float(cur_atk.get("recovery", 0.1))] if not cur_atk.is_empty() else [0.1, 0.1, 0.1]
 	return [pos.x, pos.y, vel.x, vel.y, facing, hp, energy, state, state_t, cur_name, String(cur_atk.get("kind", "")),
 		tim, stun_t, dodge_z, spin_angle, cinematic, super_step, flash_t, ko, running, jump_dir, low_guard,
-		last_hit_y, last_hit_kind, hypno_t, combo_taken, invuln, transformed, tr_t, def_t, def_type, supreme, mix_t, guarda, ar_left]
+		last_hit_y, last_hit_kind, hypno_t, combo_taken, invuln, transformed, tr_t, def_t, def_type, supreme, mix_t, guarda, ar_left, super_var, gelado_t]
 
 
 func net_apply(a: Array) -> void:
@@ -434,6 +453,8 @@ func net_apply(a: Array) -> void:
 			if a.size() > 34:
 				guarda = float(a[33]); ar_left = int(a[34])
 			mix_t = float(a[32])   # Mixagem Corporal: aparece também para quem entrou na sala
+		if a.size() > 36:
+			super_var = String(a[35]); gelado_t = float(a[36])
 
 
 func net_visual(dt: float) -> void:
@@ -473,7 +494,46 @@ func _seq_in(seq: Array, window: float) -> bool:
 	return false
 
 
+## poder de comando próprio (kit "cmds": Kelvin e Sanka; {movimento: poder}). "" = nenhum comando feito: valem os quatro especiais de sempre.
+func _comando_extra() -> String:
+	var cm: Dictionary = kit.get("cmds", {})
+	if cm.is_empty(): return ""
+	if sp_pedido != "": return sp_pedido
+	var now := _rel_code()
+	if _seq_in([2, 3, 6], 0.5) or (_seq_in([2, 6], 0.4) and now in [3, 6]): return String(cm.meia)     # ↓↘→
+	if _seq_in([2, 1, 4], 0.5) or (_seq_in([2, 4], 0.4) and now in [1, 4]): return String(cm.volta)    # ↓↙←
+	if _seq_in([4, 5, 6], 0.4) or (_seq_in([4, 6], 0.35) and now == 6): return String(cm.tras)         # ←→
+	if _seq_in([6, 5, 6], 0.35): return String(cm.frente)                                              # →→
+	if _seq_in([2, 5, 2], 0.45): return String(cm.baixo)                                               # ↓↓
+	return ""
+
+
+## a CPU sorteia um poder de comando que sirva para a distância (4 em cada 10 vezes; senão, os de sempre)
+func _cpu_sorteia() -> void:
+	sp_pedido = ""; ult_pedido = ""
+	if not cpu_escolhe or not kit.has("cmds") or opponent == null: return
+	if inp.special and not inp.block and randf() < 0.4:
+		var d := absf(opponent.pos.x - pos.x)
+		sp_pedido = String((kit.cpu_cmds["perto" if d < 1.7 else ("meio" if d < 3.2 else "longe")] as Array).pick_random())
+		if energy < CharDB.SPECIAL_INFO[sp_pedido].cost: sp_pedido = ""
+	if inp.super_: ult_pedido = ["", "frente", "tras"].pick_random()
+
+
+## qual supremo sai agora: ULT, → + ULT ou ← + ULT (só para quem tem kit "ults")
+func _super_direcao() -> String:
+	var us: Dictionary = kit.get("ults", {})
+	if us.is_empty(): return ""
+	var v := ult_pedido if cpu_escolhe else ("frente" if dir_rel() > 0 else ("tras" if dir_rel() < 0 else ""))
+	return v if us.has(v) else ""
+
+
+func super_name(v: String) -> String:
+	return String(kit.get("ults", {}).get(v, {}).get("name", ClanSuperPowerSystem.special_name(char_id, "super")))
+
+
 func _special_from_motion() -> String:
+	var ex := _comando_extra()
+	if ex != "": return ex
 	var now := _rel_code()
 	if _seq_in([2, 3, 6], 0.5) or (_seq_in([2, 6], 0.4) and now in [3, 6]):
 		return "projectile"   # ↓↘→ + SP
@@ -493,7 +553,8 @@ func preview_special() -> String:
 	if not kit.is_empty() and inp.block:
 		return String(kit.get("def", {}).get("name", "Defesa"))
 	var k := "projectile"
-	if inp.down: k = "sweep"
+	if _comando_extra() != "": k = _comando_extra()
+	elif inp.down: k = "sweep"
 	elif dir_rel() > 0: k = "dash"
 	elif dir_rel() < 0: k = "spin"
 	return ClanSuperPowerSystem.special_name(char_id, ClanSuperPowerSystem.remap_special(char_id, k), transformed)
@@ -517,6 +578,7 @@ func feed_input() -> void:
 		jump_buf = JUMP_BUF_T
 	elif inp.punch or inp.punch_h or inp.kick or inp.kick_h or inp.special or inp.super_ or inp.transform:
 		jump_buf = 0.0   # vale o último botão apertado
+	if inp.special or inp.super_: _cpu_sorteia()
 	# dois botões no mesmo toque: vale o mais forte (ULT > TRF > SP > fortes > leves), nenhum se perde de bobeira
 	if inp.super_ and energy >= MAX_EN: _buffer("super")
 	elif inp.transform: _buffer("transform")
@@ -613,7 +675,7 @@ func _ground_control(_dt: float) -> void:
 	if inp.down and not inp.jump:
 		running = false; fwd_hold = 0.0
 		if state != "crouch": set_state("crouch")
-		vel.x = inp.x * 1.15 * speed_mul   # andar agachado (devagar)
+		vel.x = inp.x * 1.15 * speed_mul * _lento()   # andar agachado (devagar)
 		return
 	if inp.block:
 		if state != "block": set_state("block")
@@ -649,6 +711,7 @@ func _ground_control(_dt: float) -> void:
 		var spd := (3.6 * (1.0 + 0.3 * accel) if d > 0 else 2.9) * speed_mul
 		if running:
 			spd = 6.4 * speed_mul
+		spd *= _lento()
 		if furia_t > 0.0 and d > 0: spd *= 1.2
 		# inércia: arranca e muda de direção com peso, sem velocidade instantânea
 		var acc := 32.0 if signf(vel.x) == signf(inp.x) or absf(vel.x) < 0.05 else 42.0
@@ -656,6 +719,11 @@ func _ground_control(_dt: float) -> void:
 	else:
 		if state != "idle": set_state("idle")
 		vel.x = move_toward(vel.x, 0.0, 26.0 * _dt)   # freia com peso ao soltar o direcional
+
+
+## 1,0 normal; menos enquanto dura o gelo do Kelvin (só andar, correr e pular; os golpes continuam iguais)
+func _lento() -> float:
+	return GELADO_VEL if gelado_t > 0.0 else 1.0
 
 
 func _air_control(_dt: float) -> void:
@@ -1078,6 +1146,7 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		gain(4); attacker.gain(4)
 		return "hit"
 	hp -= dmg
+	if a.get("gelado", false): gelado_t = GELADO_T
 	combo_taken += 1
 	jump_buf = 0.0
 	_count_repeat(a)
@@ -1212,7 +1281,11 @@ func _cap_release() -> void:
 	elif hp <= 0:
 		hp = 0; ko = true
 		set_state("knockdown"); vel = Vector2(dirx * 5.0, 7.0)
-	elif k in ["coqueteleira", "vinil", "alma", "rede", "farol"]:
+	elif k == "chumana":
+		set_state("knockdown"); vel = Vector2(dirx * 12.0, 10.0)   # arremessado com violência para longe
+	elif k in ["udrink", "grava", "banda"]:
+		set_state("knockdown"); vel = Vector2(dirx * 8.5, 9.5)
+	elif k in ["coqueteleira", "vinil", "alma", "rede", "farol", "drinque"]:
 		# devolvido à arena: sai voando e cai
 		set_state("knockdown"); vel = Vector2(dirx * 5.5, 8.5)
 	else:
@@ -1245,11 +1318,13 @@ func _start_special(kind: String) -> void:
 	_apply_mech(cur_atk)
 	_dano_igual(cur_atk, kind)
 	if kind == "super":
+		super_var = _super_direcao(); cur_atk["name"] = super_name(super_var)
 		set_state("super"); super_step = 0; invuln = 0.6
 		model.show_fx("aura", true)
-		emit_signal("power_event", self, "ult_start", ClanSuperPowerSystem.special_name(char_id, "super"))
+		emit_signal("power_event", self, "ult_start", super_name(super_var))
 	else:
 		set_state("special")
+	sp_pedido = ""; ult_pedido = ""
 	vel.x = 0
 	emit_signal("special_started", self, kind)
 	Sfx.play("special", 1.0 if kind != "super" else 0.8, 0.8)
@@ -1270,6 +1345,12 @@ func _special_update(dt: float) -> void:
 			emit_signal("spawn_projectile", self, ps)
 		if t >= act_e + float(a.recovery):
 			set_state("idle")
+		return
+	if kind.begins_with("kv_"):
+		_kv_update(a, kind, t, dt)
+		return
+	if kind.begins_with("sk_"):
+		SankaFX.golpe(self, a, kind, t, dt)
 		return
 	match kind:
 		"projectile":
@@ -1363,6 +1444,59 @@ func _special_update(dt: float) -> void:
 		set_state("idle")
 
 
+## Poderes de comando do Kelvin (o desenho e o som ficam em scripts/barman_fx.gd)
+func _kv_update(a: Dictionary, kind: String, t: float, dt: float) -> void:
+	var act_s: float = a.startup
+	var act_e: float = act_s + float(a.active)
+	var fim: float = act_e + float(a.recovery)
+	match kind:
+		"kv_tornado":
+			# gira avançando: até 4 acertos; o último joga o adversário para trás
+			if t >= act_s and t <= act_e:
+				var n := int(a.hits)
+				spin_angle = (t - act_s) / float(a.active) * 1440.0
+				vel.x = facing * float(a.speed) * speed_mul
+				if t > act_e - 0.12 and hits_done > 0 and hits_done < n - 1: hits_done = n - 1
+				if hits_done < n and t - multi_t > 0.15 and (hits_done < n - 1 or t > act_e - 0.2):
+					if _try_hit(a) != "miss": multi_t = t
+			else:
+				spin_angle = 0.0; vel.x = move_toward(vel.x, 0, 30 * dt)
+		"kv_escorrega":
+			# desliza com a rasteira; se pegar, para e sobe a joelhada (spin_angle = tempo desde a rasteira, para a pose)
+			if hits_done == 0:
+				if t >= act_s and t <= act_e:
+					vel.x = facing * float(a.speed) * speed_mul * (1.0 - 0.45 * (t - act_s) / float(a.active))
+					var r := a.duplicate(); r.dmg = float(a.dmg) * 0.45; r["low"] = true
+					if _try_hit(r) != "miss": multi_t = t; vel.x = facing * 1.5
+				else:
+					vel.x = move_toward(vel.x, 0, 30 * dt)
+			else:
+				spin_angle = maxf(t - multi_t, 0.001)
+				vel.x = move_toward(vel.x, 0, 20 * dt)
+				if spin_angle >= 0.2 and hits_done == 1 and spin_angle < 0.42:
+					var j := a.duplicate(); j.dmg = float(a.dmg) * 0.72; j["launch"] = true; j.reach = 1.35; j.hy = 1.0; j["hits"] = 1
+					vel.x = facing * 2.5
+					_try_hit(j)
+				fim = multi_t + 0.6
+		_:
+			# lançamentos: [quando sai, o que muda no golpe]
+			var lan := []
+			match kind:
+				"kv_fogo": lan = [[act_s, {"pshape": "img:kv_onda_fogo", "pmotion": "fogo", "pcolor": Color(1.0, 0.5, 0.1), "pspeed": 7.0}]]
+				"kv_gelo":
+					for k in 5: lan.append([act_s + 0.13 * k, {"pshape": "img:kv_cubo", "pmotion": "arc", "pcolor": Color(0.7, 0.92, 1.0), "pspeed": 11.0 + 0.5 * k, "gelado": true}])
+				"kv_malabar": lan = [[act_s, {"pshape": "img:garrafa_verde", "pmotion": "straight", "pcolor": Color(0.4, 0.85, 0.45), "pspeed": 12.0, "py": 1.35}],
+					[act_s + 0.3, {"pshape": "img:campari", "pmotion": "straight", "pcolor": Color(1.0, 0.35, 0.3), "pspeed": 13.0, "py": 1.2, "psize": 1.25, "knockdown": true, "dmg": float(a.dmg) * 1.3}]]
+			if hits_done < lan.size() and t >= float(lan[hits_done][0]):
+				var pa := a.duplicate(); pa["projectile"] = true
+				pa.merge(lan[hits_done][1], true)
+				hits_done += 1
+				emit_signal("spawn_projectile", self, pa)
+	if t >= fim:
+		spin_angle = 0.0
+		set_state("idle")
+
+
 func _super_update(dt: float) -> void:
 	var a := cur_atk
 	var t := state_t
@@ -1392,7 +1526,12 @@ func _super_update(dt: float) -> void:
 	if super_step == SUPER_APOIO:
 		# o parceiro de apoio faz a cena (ex.: Milly mixando o disco); termina quando o adversário
 		# sai da captura (o disco explodiu) ou, por segurança, logo depois do tempo da cena
-		var dur := float(Apoio.cena(Apoio.de(char_id, "super")).get("dur", 3.0))
+		var cna := Apoio.de(char_id, "super", super_var)
+		var dur := float(Apoio.cena(cna).get("dur", 3.0))
+		if String(cna.get("cena", "")) == "coqueteleira_humana":
+			# Kelvin caminha até a coqueteleira gigante
+			var falta := (opponent.pos.x - pos.x) * facing - 1.0
+			vel.x = facing * minf(1.9, falta / maxf(dt, 0.001)) if t >= BarmanFX.CH_ANDA and t < BarmanFX.CH_APERTA and falta > 0.02 else 0.0
 		if opponent.state != "captured" or t > dur + 0.8:
 			cinematic = false; invuln = 0.3
 			model.show_fx("aura", false)
@@ -1445,7 +1584,7 @@ const SUPER_APOIO := 50   # super_step enquanto o parceiro de apoio faz a cena d
 ## o adversário é capturado (vira o disco, no Super Disco do Sanka) e leva o dano inteiro do super
 ## quando a captura termina, junto com a explosão final.
 func _apoio_super() -> void:
-	var ap := Apoio.de(char_id, "super")
+	var ap := Apoio.de(char_id, "super", super_var)
 	if ap.is_empty():
 		return
 	var cn := Apoio.cena(ap)
@@ -1508,7 +1647,18 @@ func forma_de_chefe() -> void:
 	tr_t = 999.0
 
 
+## gole da garrafa (só o Kelvin chefão): dura GOLE_T parado e sem defesa; um golpe interrompe e ele perde o gole
+const GOLE_T := 1.2
+var gole_t := 0.0
+
+
+func toma_gole() -> void:
+	_start_charge()
+	gole_t = GOLE_T
+
+
 func _start_charge() -> void:
+	gole_t = 0.0
 	set_state("charge"); vel = Vector2.ZERO
 	charge_tick = 0.45
 	emit_signal("power_event", self, "tr_charge", String(kit.tr.name))
@@ -1516,6 +1666,14 @@ func _start_charge() -> void:
 
 func _charge_update(dt: float) -> void:
 	vel.x = 0
+	if gole_t > 0.0:
+		# gole do penúltimo chefão (Kelvin no modo história): se ninguém interromper, a barra volta cheia
+		gole_t -= dt
+		if gole_t <= 0.0:
+			energy = MAX_EN
+			emit_signal("power_event", self, "gole", "")
+			_end_charge(); set_state("idle")
+		return
 	energy = clampf(energy + CHARGE_RATE * dt, 0, MAX_EN)   # segurar para carregar: igual para todos
 	charge_tick -= dt
 	if charge_tick <= 0.0:
@@ -1567,6 +1725,8 @@ func _dano_igual(a: Dictionary, kind: String) -> void:
 		a.dmg = DANO_SUPER * _turbo_mul()
 		return
 	var total := DANO_PODER * _turbo_mul()
+	if a.has("partes"):   # poderes de comando: a soma dos acertos dá o mesmo dano dos outros poderes
+		a.dmg = total / float(a.partes); return
 	if a.get("throw", false): a["hits"] = 1   # agarrão arremessa no primeiro acerto, com o dano inteiro
 	var n := maxi(int(a.get("hits", 1)), 1)
 	if kind == "projectile" or String(a.get("mech", "")) in ["shot", "capzone", "trap"]:
@@ -1662,7 +1822,7 @@ func _update_transform() -> void:
 ## Anima o desenho (esqueleto 2D) conforme o estado do lutador.
 func _animate(dt: float) -> void:
 	if flash_t <= 0:
-		model.set_flash(0.0)
+		model.set_flash(0.28 if gelado_t > 0.0 and state != "captured" else 0.0, Color(0.85, 0.45, 1.0) if opponent and opponent.char_id == "sanka" else Color(0.5, 0.8, 1.0))
 	model.sprite_update(self, dt)
 
 

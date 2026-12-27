@@ -1,12 +1,12 @@
 extends RefCounted
 ## KELVIN SANTANA — O Barman do Clandestino
-## Arte oficial: boné preto, bigode e cavanhaque, camiseta preta, bermuda preta, corpo atlético e chinelo.
+## Arte oficial: boné preto, bigode e cavanhaque, camiseta preta, bermuda preta com listras cinza, corpo atlético e tênis (arte de 27/12/2026).
 ## Superpoderes: COQUETELEIRA HUMANA (prende, sacode e serve), SHAKE DUPLO e SEQUÊNCIA DE GARRAFADAS.
 
 const INFO := {
 	"name": "KELVIN",
 	"title": "O Barman do Clandestino",
-	"height": 1.85,
+	"height": 2.02,   # mais alto que o Mathias (pedido do Sanka, 27/12/2026); alcance e força não mudam
 	"face": 1,
 	"bio": "Barman clássico do bar Clandestino: boné preto, camiseta preta e braços fortes de tanto sacudir coqueteleira. Mistura, serve e faz a festa.",
 	"style": "Mão rápida de barman: sacudidas duplas, garrafas voando e a coqueteleira que prende o adversário.",
@@ -18,7 +18,7 @@ const INFO := {
 		"spin": "Shake Duplo",
 		"sweep": "Taça Martini",
 		"dash": "Coqueteleira Humana",
-		"super": "Drinque da Casa",
+		"super": "O Último Drink da Casa",
 	},
 	"win_quotes": [
 		"Mistura, serve e faz a festa!",
@@ -37,12 +37,10 @@ const POSTURA := {"stance": 0.04, "lean": 4.0, "guard": 1.0, "bounce": 0.6, "swa
 	## parado: braços como no desenho (o barman relaxado da referência); sem guarda cruzada
 	## biomecânica de luta: o corpo participa dos golpes (ver FighterModel._bio)
 	"bio": true,
-	## parado (dez/2026): braços soltos colados ao corpo (a mão cobre a lateral da bermuda) e
-	## pés mais juntos, para as pernas ficarem retas, sem joelho para dentro
-	"base": 0.7,
-	## arte nova (24/12/2026): parado segura a coqueteleira com as duas mãos, como no desenho;
-	## a mão de trás (a da coqueteleira) não sai para golpear
-	"sem_descanso": true, "mao_fixa": "b", "cotovelo": {"f": "baixo"}}
+	## parado na postura da arte: pernas abertas e firmes, como desenhado
+	"base": 1.0,
+	## arte nova (27/12/2026, três vistas do Sanka): de frente, braços soltos, punhos fechados e as duas mãos livres
+	"sem_descanso": true}
 
 const KIT := {
 	"n": [
@@ -57,7 +55,15 @@ const KIT := {
 		"spin": {"mech": "multi", "hits": 2, "fx": "splash", "dmg_mul": 1.25, "name": "Shake Duplo"},
 		## Taça Martini: a taça voa em curva e deixa o adversário tonto (hipnotizado) 1,2 s
 		"sweep": {"mech": "shot", "pshape": "img:martini", "pmotion": "arc", "pcolor": Color(0.95, 0.85, 0.45), "hypno": true, "fx": "vidro", "dmg_mul": 0.75, "low": false, "knockdown": false, "name": "Taça Martini"},
+		## poderes de comando (27/12/2026, scripts/barman_fx.gd); os quatro de cima continuam nos mesmos botões
+		"kv_fogo": {"name": "Drink Flamejante", "fx": "fire", "cmd": "↓↘→ + SP", "desc": "acende o drink e lança uma onda de fogo"},
+		"kv_tornado": {"name": "Tornado de Coqueteleira", "fx": "splash", "cmd": "↓↙← + SP", "desc": "golpes giratórios e joga para trás"},
+		"kv_escorrega": {"name": "Escorregão do Balcão", "fx": "rock", "cmd": "→→ + SP", "desc": "rasteira deslizando e joelhada"},
+		"kv_gelo": {"name": "Chuva de Gelo", "fx": "gelo", "cmd": "↓↓ + SP", "desc": "cubos de gelo que deixam o adversário lento"},
+		"kv_malabar": {"name": "Malabarismo Mortal", "fx": "vidro", "cmd": "←→ + SP", "desc": "duas garrafadas, a segunda derruba"},
 	},
+	"cmds": {"meia": "kv_fogo", "volta": "kv_tornado", "frente": "kv_escorrega", "baixo": "kv_gelo", "tras": "kv_malabar"},
+	"cpu_cmds": {"perto": ["kv_tornado", "kv_escorrega"], "meio": ["kv_escorrega", "kv_malabar", "kv_fogo"], "longe": ["kv_fogo", "kv_gelo", "kv_malabar"]},
 	## Coqueteleira Humana: avança, prende o adversário na coqueteleira, sacode 1,8 s e serve
 	"sig": {"kind": "dash", "name": "Coqueteleira Humana", "mech": "", "cap": "coqueteleira", "cap_t": 1.8, "cap_dmg": 70.0, "fx": "splash", "dmg_mul": 0.45},
 	"def": {"name": "Balcão Blindado", "type": "armor"},
@@ -71,7 +77,16 @@ const KIT := {
 		"pose": "tall",
 		"sp": "Coqueteleira Dupla",
 	},
-	"ult": {"name": "Drinque da Casa: Garrafadas", "fx": "vidro", "finish": "explode"},
+	"ult": {"name": "O Último Drink da Casa", "fx": "vidro", "finish": "explode"},
+	## três supremos com cena própria (ver Apoio.CENAS), escolhidos pela direção junto com o ULT. O dano é o mesmo do
+	## supremo de todos: ULT = O Último Drink da Casa, → + ULT = Super Coqueteleira Humana, ← + ULT = Drinque da Casa
+	"apoio": {"golpe": "super", "cena": "ultimo_drink", "escala": 0.5},
+	"ults": {
+		"frente": {"name": "Super Coqueteleira Humana", "cena": "coqueteleira_humana"},
+		"tras": {"name": "Drinque da Casa", "cena": "drinque_gigante"},
+	},
+	## a recarga de fúria (segurar TRF) é beber da garrafa: a mão da frente leva a garrafa à boca
+	"carga_bebe": true,
 	"combo": {"seq": ["punch", "punch_h", "punch_h"], "name": "Sequência de Garrafadas"},
 	"win": {"pose": "bow", "fx": "bubble"},
 	"react": true,

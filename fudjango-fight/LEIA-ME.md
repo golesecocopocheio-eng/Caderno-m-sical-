@@ -11,6 +11,34 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste (2026-12-27, branch `fudjango-kelvin-coqueteleira`) — Kelvin novo, Coqueteleira Gigante e história em cenas de anime
+
+- **Kelvin, arte nova** (três vistas do Sanka; entra a de frente, `tools/kelvin_novo.py`): esqueleto refeito, braços soltos, postura da
+  arte, tênis e altura 2,02 (antes 1,85; o Mathias tem 1,76). Força, alcance e golpes não mudaram.
+- **Supremo do Kelvin: Coqueteleira Gigante** (cena `drinque_gigante`, `_drinque_*` em fight.gd): bebe a garrafa, quebra na cabeça, fica
+  fortão, espreme o adversário na coqueteleira, gira, bate e serve na taça em pose de praia. Dano igual ao supremo de todos (330 de base).
+- **Recarga de fúria do Kelvin** (segurar TRF): bebe da garrafa. Peças em `tools/make_fx_kelvin.py`.
+- **Penúltimo chefão da história: Kelvin** (semifinal do Torneio Mundial, `StoryDB.PENULTIMO`). Com a barra baixa toma um gole e enche o
+  poder; um golpe interrompe; espera 12 s entre goles. O progresso salvo não muda (o capítulo é o mesmo).
+- **História em cenas de anime** (`scripts/screens/cena.gd`, roteiro em `scripts/story_roteiro.gd`): cena antes e depois de cada uma das 36
+  lutas. Roteiro próprio: abertura, Saga 1, Bar Clandestino, castelo, semifinal e chefão; os outros usam os textos antigos em quadros.
+- Testes: `_barman` e `_cena`. Inclui as falas novas do Evilásio (abaixo).
+
+### Kelvin: 5 poderes de comando e 3 supremos (2026-12-27, mesma branch de teste)
+- Os 4 especiais antigos continuam nos mesmos botões. Novos (kit "cmds", `_comando_extra` e `_kv_update` em fighter.gd):
+  ↓↘→ + SP Drink Flamejante; ↓↙← + SP Tornado de Coqueteleira; →→ + SP Escorregão do Balcão; ↓↓ + SP Chuva de Gelo (adversário anda a
+  55% por 2,6 s); ←→ + SP Malabarismo Mortal. O botão SP mostra o nome na hora.
+- Supremos (kit "ults", mesmo dano de 330): ULT = O Último Drink da Casa; → + ULT = Super Coqueteleira Humana; ← + ULT = Drinque da Casa
+  (a cena da taça de martini). O especial → + SP continua "Coqueteleira Humana".
+- Desenho, som e câmera em `scripts/barman_fx.gd`; artes e sons em `tools/make_fx_kelvin2.py`. Os outros lutadores não mudaram.
+- Rede: o estado do lutador ganhou 2 campos no fim (`super_var`, `gelado_t`); os dois celulares devem usar a mesma versão.
+- CPU x CPU: Kelvin venceu 32 de 92 (antes dos poderes, 34 de 92). Teste: `_kelvin_poderes`.
+
+## Em teste (2026-12-27, branch `fudjango-evilasio-evilazinho`) — falas de golpe do Evilásio
+
+- A pedido do Sanka, sai "Me chama de Evilásio Madeira!" e entram "Me chama de Evilásio, Evilazinho!" (`evilasio_golpe.ogg`) e
+  "Chama de Evilásio, Evilazinho!" (`evilasio_golpe_2.ogg`), na mesma voz. "Aumenta!" e as outras falas não mudaram.
+
 ## Versão 5.10.41 (2026-12-27) — todos iguais, quebra de guarda e combo aéreo (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.40`. Testada antes como 5.10.36, 37 e 39-teste (branch `fudjango-etapa2-padrao`).
 - Iguais para todos: vida, andar, correr, investida, dano, preparo e recuperação dos golpes normais, turbo (+20% de dano e

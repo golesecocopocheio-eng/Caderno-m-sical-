@@ -15,6 +15,18 @@ const SPECIAL_INFO := {
 	"sweep": {"cmd": "↓ + SP", "cost": 25},
 	"super": {"cmd": "ULT (barra cheia)", "cost": 100},
 	"burst": {"cmd": "SP parado (ou ↓↘→ + SP)", "cost": 30},
+	# poderes de comando próprio do Kelvin (27/12/2026)
+	"kv_fogo": {"cmd": "↓↘→ + SP", "cost": 25},
+	"kv_tornado": {"cmd": "↓↙← + SP", "cost": 25},
+	"kv_escorrega": {"cmd": "→→ + SP", "cost": 20},
+	"kv_gelo": {"cmd": "↓↓ + SP", "cost": 25},
+	"kv_malabar": {"cmd": "←→ + SP", "cost": 25},
+	# poderes de comando do Sanka (27/12/2026)
+	"sk_cordas": {"cmd": "↓↘→ + SP", "cost": 25},
+	"sk_loop": {"cmd": "↓↙← + SP", "cost": 25},
+	"sk_joelhos": {"cmd": "→→ + SP", "cost": 20},
+	"sk_fora": {"cmd": "↓↓ + SP", "cost": 25},
+	"sk_rebobina": {"cmd": "←→ + SP", "cost": 25},
 }
 
 const SPECIAL_ORDER := ["projectile", "spin", "sweep", "dash", "super"]

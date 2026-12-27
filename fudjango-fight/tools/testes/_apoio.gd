@@ -15,12 +15,12 @@ var fails := 0
 
 
 func _ready() -> void:
-	# cena própria no supremo: só Sanka (disco) e Lucas (Farol, testado em _lucas.gd); as duplas estão em _duplas.gd
+	# cena própria no supremo: só Sanka (disco), Lucas (Farol, _lucas.gd) e Kelvin (Coqueteleira Gigante, _barman.gd); as duplas estão em _duplas.gd
 	var com_cena := []
 	for id in Elenco.ROSTER:
 		if not Apoio.de(id, "super").is_empty(): com_cena.append(id)
 	com_cena.sort()
-	_check(com_cena == ["lucas", "sanka"], "cena própria: %s" % str(com_cena))
+	_check(com_cena == ["kelvin", "lucas", "sanka"], "cena própria: %s" % str(com_cena))
 	_check(String(Apoio.de("sanka", "super").quem) == "milly", "a parceira do Sanka é a Milly")
 	_check(ClanSuperPowerSystem.special_name("sanka", "super") == "Super Disco da Destruição", "nome do super do Sanka")
 	for vs in Elenco.ROSTER:

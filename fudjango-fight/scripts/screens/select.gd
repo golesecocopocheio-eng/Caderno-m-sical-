@@ -344,7 +344,7 @@ func _start_story() -> void:
 	if int(Game.progress.story_chapter_cleared) == 0 and not Game.progress.get("story_intro_seen", false):
 		Game.progress.story_intro_seen = true
 		Game.save_data()
-		Game.goto("story_text", {"lines": StoryDB.INTRO, "theme": "brasil", "chars": [me], "next": "story_map"})
+		Game.goto("cena", {"quadros": Roteiro.CENAS.intro, "theme": "cidade_barro", "me": me, "boss": "raposa", "next": "story_map", "title": StoryDB.TITLE, "fim": "COMEÇAR ▶"})
 	else:
 		Game.goto("story_map")
 

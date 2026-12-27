@@ -2033,10 +2033,45 @@ def debug_sheet(items, path, tw=190, th=300):
     sheet.save(path)
 
 
+# KELVIN, arte nova (27/12/2026, do Sanka: três vistas; entra a de frente): braços soltos, punhos fechados e tênis.
+# Sem coqueteleira na mão, nada das peças antigas serve: o esqueleto é todo novo. Frente = lado direito da imagem.
+OVERRIDE["kelvin"] = {
+    "neck": 0.143, "shoulder": 0.19, "hip": 0.47,
+    "joints": {"fsh": (0.765, 0.205), "fel": (0.845, 0.345), "fhand": (0.90, 0.51),
+               "bsh": (0.225, 0.205), "bel": (0.125, 0.345), "bhand": (0.095, 0.51),
+               "fhip": (0.625, 0.49), "fknee": (0.735, 0.665), "fankle": (0.825, 0.885),
+               "bhip": (0.365, 0.49), "bknee": (0.26, 0.665), "bankle": (0.18, 0.885)},
+    "arm_polys": {
+        "fua": [(71.5, 14.6), (78, 16.6), (84, 20), (87.5, 25), (91, 28), (92, 33), (91.5, 36.4), (80, 36.4), (75.5, 32), (73.6, 29.4), (73.8, 26), (72.8, 21.5)],
+        "ffa": [(79.5, 34.4), (92, 34.4), (97, 40), (99.5, 47), (100, 54.8), (82, 54.8), (82, 49), (86, 46), (82.6, 40)],
+        "bua": [(28.5, 14.6), (22, 16.6), (16, 20), (12.5, 25), (9, 28), (8, 33), (8.5, 36.4), (20, 36.4), (24.5, 32), (26.4, 29.4), (26.2, 26), (27.2, 21.5)],
+        "bfa": [(20.5, 34.4), (8, 34.4), (3, 40), (0.5, 47), (0, 54.8), (18, 54.8), (18, 49), (14, 46), (17.4, 40)]},
+    "ombro_cap": 0.05, "sem_sec": True, "corpo_fixo": True, "attach_fixo": True,
+    # cada perna do short vai inteira com a coxa; a cintura fica no quadril
+    "attach_poly": {"fth": [{"poly": [(55, 49.5), (73, 47), (90, 66), (52, 66), (51, 56)]}],
+                    "bth": [{"poly": [(45, 49.5), (27, 47), (10, 66), (48, 66), (49, 56)]}]},
+    # virilha por baixo das coxas: não abre fresta no chute
+    "preencher": [{"poly": [(26, 47), (74, 47), (72, 54), (60, 59), (50, 60.5), (40, 59), (28, 54)], "desenho": True, "escuro": 90}]}
+
+
+def kelvin_ombro():
+    """Ombro escondido do corpo do Kelvin: tira o brilho da beira da manga, que aparecia como um risco claro quando o
+    braço levanta. O brilho da manga de verdade está na peça do braço e não muda."""
+    p = os.path.join(OUT, "kelvin_Lbody.png"); c = next(l["crop"] for l in json.load(open(os.path.join(OUT, "kelvin.json")))["layers"] if l["name"] == "body")
+    a = np.array(Image.open(p).convert("RGBA")); H, W = a.shape[:2]
+    x = c[0] + (np.arange(W) + .5) / W * (c[2] - c[0]); y = c[1] + (np.arange(H) + .5) / H * (c[3] - c[1])
+    X, Y = np.meshgrid(x, y); rgb = a[..., :3].astype(np.float32); lum = rgb.max(2)
+    lado = np.clip((np.abs(X - .495) - .215) / .03, 0, 1) * ((Y > .13) & (Y < .33))
+    k = lado * np.clip((lum - 38) / 12, 0, 1)
+    a[..., :3] = np.clip(rgb * (1 - k[..., None]) + np.array([30, 29, 34]) * k[..., None], 0, 255)
+    Image.fromarray(a).save(p)
+
+
 if __name__ == "__main__":
     fc = faces()
     ids = sys.argv[1:] or sorted(f[:-4] for f in os.listdir(SPR) if f.endswith(".png"))
     items = [(i,) + rig(i, fc.get(i, 1)) for i in ids]
+    if "kelvin" in ids: kelvin_ombro()
     big = len(items) <= 2
     debug_sheet(items, "/home/claude/shots/rigs.jpg", 520 if big else 190, 800 if big else 300)
     print(len(items), "rigs")

@@ -56,6 +56,12 @@ const KIT := {
 		"projectile": {"pshape": "note", "pmotion": "wave", "psize": 1.35, "dmg_mul": 0.875, "fx": "note"},
 		"dash": {"name": "Arrastão do Clandestino", "mech": "multi", "hits": 3, "dmg_mul": 1.05, "fx": "note"},
 		"spin": {"name": "Giro do Violão", "hits": 3, "dmg_mul": 0.7, "fx": "ring"},
+		## poderes de comando, todos de música (27/12/2026, scripts/sanka_fx.gd); os quatro de sempre continuam nos mesmos botões
+		"sk_cordas": {"name": "Cordas Cortantes", "fx": "note", "cmd": "↓↘→ + SP", "desc": "três cordas do violão voam como lâminas de som"},
+		"sk_loop": {"name": "Batida em Loop", "fx": "ring", "cmd": "↓↙← + SP", "desc": "grava uma batida no chão, que pulsa três vezes"},
+		"sk_joelhos": {"name": "Solo de Joelhos", "fx": "note", "cmd": "→→ + SP", "desc": "desliza de joelhos tocando e derruba"},
+		"sk_fora": {"name": "Fora do Ritmo", "fx": "note", "cmd": "↓↓ + SP", "desc": "onda de som que deixa o adversário lento"},
+		"sk_rebobina": {"name": "Rebobina", "fx": "note", "cmd": "←→ + SP", "desc": "puxa o adversário de volta e dá uma violada"},
 	},
 	## Modo Boas Vibrações: os quatro poderes mudam
 	"spc_tr": {
@@ -88,6 +94,14 @@ const KIT := {
 		"names": {"projectile": "Acorde Hipnótico", "dash": "Arrastão da Bahia", "spin": "Ciclone de Notas"},
 	},
 	"ult": {"name": "Super Disco da Destruição", "fx": "note", "finish": "launch"},
+	"cmds": {"meia": "sk_cordas", "volta": "sk_loop", "frente": "sk_joelhos", "baixo": "sk_fora", "tras": "sk_rebobina"},
+	"cpu_cmds": {"perto": ["sk_joelhos", "sk_loop"], "meio": ["sk_joelhos", "sk_rebobina", "sk_cordas", "sk_loop"], "longe": ["sk_cordas", "sk_fora", "sk_rebobina"]},
+	## três supremos pela direção (mesmo dano): ULT = Super Disco da Destruição; → + ULT = Gravando! (grava o poder do
+	## adversário e devolve nele); ← + ULT = Banda de Um Homem Só
+	"ults": {
+		"frente": {"name": "Gravando!", "cena": "gravando"},
+		"tras": {"name": "Banda de Um Homem Só", "cena": "banda"},
+	},
 	# parceira de apoio exclusiva (scripts/apoio.gd): no Super Disco da Destruição a Milly aparece
 	# sozinha em miniatura, faz o remix com o adversário virado disco e some quando o disco explode
 	"apoio": {"golpe": "super", "cena": "dj_vinil", "escala": 0.5},

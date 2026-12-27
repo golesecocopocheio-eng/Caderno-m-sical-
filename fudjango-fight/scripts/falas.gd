@@ -33,7 +33,7 @@ const FALAS := {
 	"raposa": {"golpe": ["Rá!", "Truque!"], "provoca": ["Esperta demais pra você!", "Olha o truque!"]},
 	"roqueiro": {"golpe": ["Iéé!", "Rock!"], "provoca": ["Rock and roll, bebê!", "Aumenta o som!"]},
 	"tatubala": {"golpe": ["Bum!", "Rola!"], "provoca": ["Rolando pra cima de você!", "Mais rápido que bala!"]},
-	"evilasio": {"golpe": ["Me chama de Evilásio Madeira!", "Aumenta!"], "provoca": ["Chegou o Rei da Resenha!", "Vem pra resenha!"]},
+	"evilasio": {"golpe": ["Chama de Evilásio, Evilazinho!", "Aumenta!"], "provoca": ["Chegou o Rei da Resenha!", "Vem pra resenha!"]},
 	"touro": {"golpe": ["Muuu!", "Olé!"], "provoca": ["Olé! Vem, toureiro!", "Tô vendo vermelho!"]},
 	"ze": {"golpe": ["Toma!", "Martelada!"], "provoca": ["Bora trabalhar!", "Liga a motosserra!"]}
 }

@@ -49,6 +49,7 @@ func _init(f: Fighter, level: int) -> void:
 
 
 func update(dt: float, projectiles: Array) -> void:
+	me.cpu_escolhe = true
 	var i := me.inp
 	i.clear_presses()
 	var o := me.opponent
@@ -63,6 +64,9 @@ func update(dt: float, projectiles: Array) -> void:
 	var d := absf(o.pos.x - me.pos.x)
 	var toward := 1 if o.pos.x > me.pos.x else -1
 	# carga do turbo (TRF segurado): continua enquanto o adversário está longe e quieto
+	if me.state == "charge" and me.gole_t > 0.0:
+		i.charge = true   # o gole do Kelvin chefão vai até o fim, a não ser que leve um golpe
+		return
 	if me.state == "charge":
 		var perigo := d < 2.6 or o.state in ["special", "super"] or me.energy >= ClanSuperPowerSystem.TR_COST + 10.0
 		i.charge = not perigo

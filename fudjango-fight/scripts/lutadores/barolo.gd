@@ -32,7 +32,8 @@ const PODER := {"shape": "spaghetti_nhoque", "color": Color(1.0, 0.85, 0.45), "m
 
 ## postura e personalidade da animação (FighterModel)
 const POSTURA := {"stance": 0.04, "lean": -2.0, "guard": 0.3, "bounce": 0.8, "swag": 1.0, "v": "rock", "d": "slump",
-	"mao_fixa": "b"}   # a mão do rolo de massa não sobe na frente do rosto; os golpes saem da outra
+	"mao_fixa": "b",   # a mão do rolo de massa não sobe na frente do rosto; os golpes saem da outra
+	"deitado_sobre_objeto": true}   # 5.10.36: caído, deita por cima do rolo (não fica apoiado nele no ar)
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {

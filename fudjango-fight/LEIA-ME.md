@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.37 (código 110), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.31-corpos-teste2 (código 106), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.40 (código 113), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -11,12 +11,42 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Teste (2026-12-27) — artes novas do Sanka Brunelli (branch `fudjango-sanka-visual`, falta o Sanka aprovar)
+## Versão 5.10.40 (2026-12-27) — artes novas do Sanka Brunelli (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.39`. Testada antes na branch `fudjango-sanka-visual`. Nenhum outro lutador mudou.
 - As quatro artes que ele mandou em 27/12 no lugar das antigas: normal = dreads (1000369607), golpe especial = dreads mais
   compridos (610), super = dreads até o chão (611), Modo Boas Vibrações = turbante (606). Recorte: `tools/sanka_artes_novas.py`.
 - Nada repintado no rosto, cabelo, roupa ou violão. Os dreads que caem atrás das pernas são uma peça própria (`tools/sanka_dreads.py`).
 - Retrato novo. Golpes, força, vozes, altura e desenho do fatality não mudaram. As pernas já vêm compridas: não rodar `pernas_sanka.py`.
 - Testes: `_forca_sanka` igual à main, `_formas` 58/0, `_fatal_sanka` 10/0, `_chao --so=sanka` sem afundar.
+
+## Versão 5.10.39 (2026-12-27) — parado firme (na main, a pedido do Sanka)
+Etapa 1 da ficha nova do Sanka. Versão de segurança: branch `backup-fudjango-5.10.38`. Testada antes nas branches
+`fudjango-parado-v2` e `fudjango-parado-main`. Só `scripts/fighter_model.gd` mudou no jogo; golpes, força, vozes, rostos e artes iguais.
+- `PARADO_FIRME`: parado (e na apresentação) o corpo não estica, não encolhe e não entorta mais (antes a escala
+  ia e voltava 1,4% e a cabeça subia e descia ~1,5 cm sem parar). Todos os 25 ficam parados como o Léo: 0,0 cm.
+  A forma de prancha do Fábio continua no ar, mas sem a onda quando está parada. `false` volta o parado antigo.
+- Coluna e pescoço do Léo: ficam como entraram na 5.10.35 (`pescoco_reto`); esta versão não mexe neles.
+- Testes: 30 iguais à 5.10.37; 600 lutas automáticas sobre a 5.10.35: acerto 69,1% -> 69,5%.
+- Testes novos: `tools/testes/_parado.tscn` (`PARADO_RESULT`; CHARS escolhe lutadores) e `tools/testes/_parado_ver.tscn`
+  (vídeo com tela: MODO=parado ou golpes).
+
+## Versão 5.10.38 (2026-12-27) — macacos na selva, ponte do Abismo, frestas e Barolo caído (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.37`. Testada antes na branch `fudjango-macacos-frestas`. Rostos, vozes, golpes e músicas não mudam.
+- Macacos de verdade no fundo dos 6 mundos da selva (Ruínas, Cachoeira, Ponte de Cipó, Pântano, Raízes, Templo):
+  2 a 4 por mundo, dos lados e atrás da luta; sentam, coçam a cabeça, comem, andam de quatro e pulam com golpe forte.
+  São figurantes do cenário, não lutadores. Folha de 8 quadros feita no Blender (`tools/realista/macaco.py`,
+  `assets/mundos/macaco.png`); código em `scripts/arena.gd` (`MACACOS`, `_macacos`, `_update_macacos`).
+  No gráfico leve ficam no máximo 2.
+- Ponte sobre o Abismo: além da ponte reta até o portal (que sumia no horizonte), uma ponte alta de pedra em arcos
+  cruza o abismo de um lado ao outro, com lampiões (`_ponte_alta` em `tools/realista/mundos.py`; fundo novo
+  `assets/mundos/ponte_abismo_far.jpg`).
+- Alexandre e Fábio: o corpo guarda o desenho do short no alto das coxas até o gancho (`preencher` em
+  `tools/make_rigs.py`), e no chute não abre mais a fresta do fundo entre a camisa e a coxa. Só mudaram
+  `alexandre_Lbody.png`, `fabio_Lbody.png`, `fabio_Lbody_w.png` e `fabio.json`. No Fábio ainda sobra uma
+  beirinha do lado do quadril no chute baixo (fora do desenho: precisaria pintar roupa nova).
+- Barolo caído: o rolo de massa é do tronco e deixava o corpo apoiado nele, no ar. Agora o rolo afunda um pouco
+  e o Barolo deita no chão, com o rolo ainda aparecendo (POSTURA `deitado_sobre_objeto`, `_atras_do_tronco` em
+  `scripts/fighter_model.gd`).
 
 ## Versão 5.10.37 (2026-12-27) — escolha sem rolar a tela e chefão sem as 7 recargas (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.36`. Testada antes na branch `fudjango-escolha-chefe` (APK de teste 5.10.35-escolha-teste).

@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.39 (código 112), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.40 (código 113), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,15 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.40 (2026-12-27) — abertura dos superpoderes
+Pedido do Sanka (a luta da abertura parecia turbo e robótica). Versão de segurança: tag `fudjango-v5.10.39`. A luta não mudou.
+- `screens/splash.gd` refeito: cada lutador entra em destaque com a arte original (sem esqueleto), carrega a energia, vira a
+  forma de poder (`kit.tr`: nome, cor e arte) e solta o poder na direção da tela. 4,6 s cada, 8 por vez, 40 s no total; a vez
+  seguinte mostra os próximos (guardado em `user://abertura.cfg`, separado do progresso). Um toque pula.
+- O que voa de cada um: `scripts/poderes_abertura.gd`. Símbolos: `tools/make_poderes_abertura.py`.
+- Shaders `aura_lutador` e `energia_fundo`. A abertura não usa mais o mundo 3D: só 1 a 2 artes por lutador na memória.
+- Teste `_abertura`: 3 voltas, os 24 aparecem com o nome do poder.
 
 ## Versão 5.10.39 (2026-12-27) — parado firme (na main, a pedido do Sanka)
 Etapa 1 da ficha nova do Sanka. Versão de segurança: branch `backup-fudjango-5.10.38`. Testada antes nas branches

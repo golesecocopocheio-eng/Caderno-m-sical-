@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.44 (código 117), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.45 (código 118), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,8 +11,8 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Em teste (2026-12-27, branch `fudjango-milly-dj`) — Milly com 5 poderes e 3 supremos de DJ
-Lista aprovada pelo Sanka, com o Kelvin de modelo. Fora da main. Rosto, arte, voz e golpes antigos da Milly não mudaram.
+## Versão 5.10.45 (2026-12-27) — Milly com 5 poderes e 3 supremos de DJ (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.44`. Lista aprovada pelo Sanka, com o Kelvin de modelo. Rosto, arte, voz e golpes antigos da Milly não mudaram.
 - Poderes: ↓↘→ + SP Agulha Certeira ("fura": passa pela defesa comum); ↓↙← + SP Scratch Duplo; →→ + SP Patins de Vinil;
   ↓↓ + SP Grave no Chão (quem está no ar escapa); ←→ + SP Troca de Faixa (aparece atrás do adversário).
 - Supremos: ULT Baile da Milly (como antes); → + ULT Pista de Dança; ← + ULT Drop Final. Mesmo dano de todos.

@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.34 (código 107), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.35 (código 108), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.31-corpos-teste2 (código 106), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,8 +11,8 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Versão 5.10.35-teste (2026-12-27) — Léo reto e botão SAIR (só teste, branch `fudjango-leo-sair`)
-A oficial 5.10.34 está guardada na branch `backup-fudjango-5.10.34`. Etapa 1 autorizada pelo Sanka; falta o "pode" para a main.
+## Versão 5.10.35 (2026-12-27) — Léo reto e botão SAIR (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.34`. Testada antes na branch `fudjango-leo-sair`.
 - Léo: POSTURA "pescoco_reto" (`_apply_rig` em fighter_model.gd). De pé, batendo, defendendo, pulando, nos poderes e na
   vitória a coluna inclina no máximo 9 graus (antes até 33) e a cabeça no máximo 2 (antes até 37). Apanhando, caído e
   levantando continua igual. Arte, rosto, golpes, dano e alcance não mudaram. Nenhum outro lutador usa a opção.

@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.35 (código 108), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.37 (código 110), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,8 +11,8 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Branch fudjango-macacos-frestas (2026-12-27) — macacos na selva, ponte do Abismo, frestas e Barolo caído (TESTE, ainda não na main)
-Feita por cima da main 5.10.35 (commit bd33af0, a versão de segurança). Rostos, vozes, golpes e músicas não mudam.
+## Versão 5.10.37 (2026-12-27) — macacos na selva, ponte do Abismo, frestas e Barolo caído (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.36`. Testada antes na branch `fudjango-macacos-frestas`. Rostos, vozes, golpes e músicas não mudam.
 - Macacos de verdade no fundo dos 6 mundos da selva (Ruínas, Cachoeira, Ponte de Cipó, Pântano, Raízes, Templo):
   2 a 4 por mundo, dos lados e atrás da luta; sentam, coçam a cabeça, comem, andam de quatro e pulam com golpe forte.
   São figurantes do cenário, não lutadores. Folha de 8 quadros feita no Blender (`tools/realista/macaco.py`,
@@ -28,6 +28,19 @@ Feita por cima da main 5.10.35 (commit bd33af0, a versão de segurança). Rostos
 - Barolo caído: o rolo de massa é do tronco e deixava o corpo apoiado nele, no ar. Agora o rolo afunda um pouco
   e o Barolo deita no chão, com o rolo ainda aparecendo (POSTURA `deitado_sobre_objeto`, `_atras_do_tronco` em
   `scripts/fighter_model.gd`).
+
+## Versão 5.10.36 (2026-12-27) — abertura em batalha, logo novo e menu na tela toda (branch `fudjango-menu-tela-cheia`)
+Pedido do Sanka. Versão de segurança: branch `backup-fudjango-5.10.35`. Nenhum lutador, arte, voz ou golpe mudou.
+- Menu (`screens/menu.gd`): saiu o gato; as 9 opções são botões grandes na tela toda (`botao_neon.gd`: placa inclinada, cor e ícone
+  próprios), por cima de uma paisagem viva (`paisagem.gd`, imagens de `tools/make_paisagem.py`): praia no pôr do sol, farol
+  girando, mar e coqueiros se mexendo. A mesma paisagem fica atrás do logo na tela de título. Sem fundo marrom.
+- Abertura (`screens/splash.gd`): os 24 lutadores aparecem brigando em 12 duplas sorteadas, com nome e apelido, em 4
+  cenários realistas; no fim chega o logo, com um lutador de cada lado. O Fudjango não aparece (é o chefão surpresa).
+  As imagens da dupla seguinte são lidas em segundo plano durante a luta atual.
+- O trailer antigo não passa mais sozinho na primeira vez: fica só no botão TRAILER.
+- Logo só de letra e impacto: `tools/make_logo.py` (fonte Anton, licença OFL, também nos botões). A imagem de carregamento
+  (`assets/img/splash.png`) é o logo; a antiga tinha o gato e o Curumim, que já saiu do jogo.
+- Testes novos (com tela): `_menu` e `_abertura`.
 
 ## Versão 5.10.35 (2026-12-27) — Léo reto e botão SAIR (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.34`. Testada antes na branch `fudjango-leo-sair`.

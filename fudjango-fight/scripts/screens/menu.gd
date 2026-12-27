@@ -7,28 +7,30 @@ var confirma: ColorRect
 
 
 func _ready() -> void:
+	# 5.10.36: sem lutador na frente (pedido do Sanka em 27/12); as opções ocupam a tela toda,
+	# com o logo novo e um dos cenários realistas atrás
 	show = Showcase.new(); add_child(show)
-	show.setup("sertao")
-	show.add_fighter("fujango", 0.0, 1, "victory")
-	show.cam_target = Vector3(0, 1.2, 0); show.cam_dist = 4.2; show.cam_height = 1.6; show.cam_offset_x = 1.6
+	show.setup("arena_terra")
+	show.cam_target = Vector3(0, 1.2, 0); show.cam_dist = 4.2; show.cam_height = 1.6
 	Sfx.music("music_menu")
 	var layer := CanvasLayer.new(); add_child(layer)
 	var root := Control.new(); UI.full_rect(root); layer.add_child(root)
-	var side := ColorRect.new(); side.color = Color(0.08, 0.03, 0.0, 0.55)
-	side.anchor_left = 0.5; side.anchor_right = 1.0; side.anchor_bottom = 1.0
-	root.add_child(side)
+	var veu := ColorRect.new(); veu.color = Color(0.08, 0.03, 0.0, 0.55)
+	veu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.full_rect(veu); root.add_child(veu)
 	var v := VBoxContainer.new()
-	v.anchor_left = 0.52; v.anchor_right = 0.98; v.anchor_top = 0.03; v.anchor_bottom = 0.98
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 7)
+	v.anchor_left = 0.05; v.anchor_right = 0.95; v.anchor_top = 0.02; v.anchor_bottom = 0.98
+	v.add_theme_constant_override("separation", 10)
 	root.add_child(v)
-	var t1 := UI.label("FUDJANGO FIGHT 3D", 54, UI.ORANGE, true, 14); t1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var t2 := UI.label("O DESAFIO DOS GUERREIROS", 24, UI.CREAM); t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t1); v.add_child(t2)
+	var logo := TextureRect.new(); logo.texture = load("res://assets/img/logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	logo.custom_minimum_size = Vector2(400, 156); logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(logo)
 	var items := [
 		["JOGAR", func(): _quick("quick")],
 		["MODO HISTÓRIA", func(): _story()],
-		["JOGAR COM AMIGO (Wi-Fi)", func(): Game.goto("online")],
+		["JOGAR COM AMIGO\n(Wi-Fi)", func(): Game.goto("online")],
 		["ARCADE", func(): _arcade()],
 		["TORNEIO", func(): _tournament()],
 		["TREINAMENTO", func(): _quick("training")],
@@ -39,13 +41,20 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		# no navegador não dá para abrir sala no Wi-Fi: esconde a opção
 		items = items.filter(func(it): return not String(it[0]).begins_with("JOGAR COM AMIGO"))
+	# 3 colunas de botões grandes, que dividem todo o espaço que sobra
+	var grade := GridContainer.new(); grade.name = "Opcoes"
+	grade.columns = 3
+	grade.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grade.add_theme_constant_override("h_separation", 22)
+	grade.add_theme_constant_override("v_separation", 20)
+	v.add_child(grade)
 	for it in items:
-		var b := UI.button(it[0], 24, 420)
-		b.custom_minimum_size.y = 46
-		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var b := UI.button(it[0], 36, 300)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(it[1])
-		v.add_child(b)
-	var wins := UI.label("Vitórias: %d   •   Mundos: %d/%d" % [Game.progress.total_wins, int(Game.progress.story_chapter_cleared) + int(Game.progress.get("saga3_cleared", 0)), StoryDB.WORLDS.size()], 18)
+		grade.add_child(b)
+	var wins := UI.label("Vitórias: %d   •   Mundos: %d/%d" % [Game.progress.total_wins, int(Game.progress.story_chapter_cleared) + int(Game.progress.get("saga3_cleared", 0)), StoryDB.WORLDS.size()], 24)
 	wins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(wins)
 	var off := UI.label("● Jogo offline", 18, Color(0.5, 1, 0.5))

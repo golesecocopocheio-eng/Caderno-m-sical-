@@ -2766,6 +2766,8 @@ func _folga_extra(hp: Array) -> float:
 		return 0.5
 	if _longe_atras(hp):
 		return 0.35   # capa/objeto bem atrás das costas: deita por baixo do corpo (como a capa no chão)
+	if b == 1 and mset.get("deitado_sobre_objeto", false) and _atras_do_tronco(hp):
+		return 0.1    # 5.10.36: o rolo de massa do Barolo (do tronco) afunda um pouco: o corpo deita no chão e o rolo aparece
 	if b in OSSOS_BRACO or b > 2 or _na_frente(hp):
 		return 0.15   # braços, pernas e a frente do corpo: encostam, mas não seguram o corpo no ar
 	return 0.0
@@ -2781,6 +2783,14 @@ func _longe_atras(hp: Array) -> bool:
 	var hp0: Vector2 = rpiv.hip; var nk0: Vector2 = rpiv.neck
 	var u := clampf((p.y - hp0.y) / maxf(nk0.y - hp0.y, 0.01), 0.0, 1.0)
 	return (lerpf(hp0.x, nk0.x, u) - p.x) * float(art_face) > 0.25 * sprite_h
+
+
+## Ponto do tronco bem atrás das costas (o rolo de massa do Barolo, POSTURA "deitado_sobre_objeto").
+func _atras_do_tronco(hp: Array) -> bool:
+	var p: Vector2 = hp[0]
+	var hp0: Vector2 = rpiv.hip; var nk0: Vector2 = rpiv.neck
+	var u := clampf((p.y - hp0.y) / maxf(nk0.y - hp0.y, 0.01), 0.0, 1.0)
+	return (lerpf(hp0.x, nk0.x, u) - p.x) * float(art_face) > 0.12 * sprite_h
 
 
 ## Ponto do contorno do tronco/quadril que fica na FRENTE do corpo (barriga, violão, objeto no

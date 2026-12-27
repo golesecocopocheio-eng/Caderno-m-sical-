@@ -40,6 +40,7 @@ class FInput:
 ## captura divide o total (_dano_igual): ninguém bate mais forte por ter mais acertos.
 const VEL_IGUAL := 1.0        # andar, correr e investida: igual para todos (27/12/2026)
 const TURBO_VEL := 1.15       # turbo: +15% de velocidade, igual para todos
+const RECARGA := 0.5          # energia ganha lutando: 50% para TODOS, sem exceção (pedido do Sanka, 27/12/2026)
 const DANO_PODER := 90.0
 const DANO_SUPER := 330.0
 const TURBO_DANO := 1.2
@@ -184,6 +185,11 @@ var vidas := 0           # chefe com vidas extras (Gato Negro: 7); 0 = normal
 var escala_uid := -1     # último golpe que acertou e o desconto de combo dele
 var escala_val := 1.0
 var forma_fixa := false  # transformação que não acaba (chefe)
+## Chefão FUDJANGO (pedido do Sanka, 27/12/2026): uma barra de vida só, sem recargas, e mais forte.
+## Aguenta CHEFE_VIDA vezes mais pancada e bate CHEFE_DANO vezes mais forte (além da forma Gato Negro).
+var chefe := false
+const CHEFE_VIDA := 1.4
+const CHEFE_DANO := 1.12
 var base_speed := 1.0
 var def_t := 0.0         # tempo restante da defesa especial
 var def_cd := 0.0        # espera até poder usar de novo
@@ -672,7 +678,6 @@ func _start_attack(nm: String, air := false) -> void:
 	cur_name = nm
 	cur_atk = CombatData.mod_attack(cd, ATK[nm]) if not cd.is_empty() else ATK[nm].duplicate()
 	cur_atk = ClanSuperPowerSystem.mod_normal(char_id, nm, cur_atk, transformed)
-	cur_atk.reach = float(cur_atk.get("reach", 1.3)) + CombatData.ajuste(char_id, "alcance", 0.0)
 	# golpe com animação trocada pelo kit (ex.: chute no botão de soco): o acerto sai do membro
 	# certo (pé) e com o som certo
 	if not kit.is_empty():
@@ -1050,6 +1055,8 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	var punido := not contra and state == "attack" and not cur_atk.is_empty() and _phase() >= 2.0
 	if contra: dmg *= CONTRA_DMG
 	elif punido: dmg *= PUNI_DMG
+	if chefe: dmg /= CHEFE_VIDA
+	if attacker.chefe: dmg *= CHEFE_DANO
 	if training_dummy:
 		dmg = minf(dmg, hp - 1.0)
 	# espinhos: quem bate de perto também se machuca
@@ -1218,7 +1225,7 @@ func stagger(t: float) -> void:
 
 
 func gain(v: float) -> void:
-	energy = clampf(energy + v * CombatData.ajuste(char_id, "recarga", 1.0), 0, MAX_EN)
+	energy = clampf(energy + v * RECARGA, 0, MAX_EN)
 
 
 # ============================================================ especiais
@@ -1398,7 +1405,7 @@ func _super_update(dt: float) -> void:
 	if n < times.size() and t >= times[n]:
 		var final := n == times.size() - 1
 		var alma := String(kit.get("ult", {}).get("finish", "")) == "alma"
-		var dmg := float(a.dmg) * ((1.0 - ALMA_PARTE) if alma else 1.0) / times.size() * (2.5 if opponent.vidas > 1 else 1.0)
+		var dmg := float(a.dmg) * ((1.0 - ALMA_PARTE) if alma else 1.0) / times.size() * (2.5 if opponent.vidas > 1 else 1.0) * _fator_chefe()
 		if opponent.training_dummy:
 			dmg = minf(dmg, opponent.hp - 1.0)
 		opponent.hp -= dmg
@@ -1442,7 +1449,7 @@ func _apoio_super() -> void:
 	if ap.is_empty():
 		return
 	var cn := Apoio.cena(ap)
-	var dmg := float(cur_atk.dmg) * (2.5 if opponent.vidas > 1 else 1.0)
+	var dmg := float(cur_atk.dmg) * (2.5 if opponent.vidas > 1 else 1.0) * _fator_chefe()
 	if opponent.training_dummy:
 		dmg = minf(dmg, opponent.hp - 1.0)
 	super_step = SUPER_APOIO
@@ -1477,6 +1484,11 @@ func _power_timers(dt: float) -> void:
 			_end_transform()
 
 
+## dano do supremo contra o chefão (menos) ou do chefão (mais)
+func _fator_chefe() -> float:
+	return (1.0 / CHEFE_VIDA if opponent.chefe else 1.0) * (CHEFE_DANO if chefe else 1.0)
+
+
 ## Chefe com vidas: em vez de cair nocauteado, perde uma vida e volta com a vida cheia.
 func _vida_extra() -> bool:
 	if vidas <= 1:
@@ -1504,7 +1516,7 @@ func _start_charge() -> void:
 
 func _charge_update(dt: float) -> void:
 	vel.x = 0
-	energy = clampf(energy + CHARGE_RATE * dt, 0, MAX_EN)   # segurar para carregar: igual para todos (sem o AJUSTE)
+	energy = clampf(energy + CHARGE_RATE * dt, 0, MAX_EN)   # segurar para carregar: igual para todos
 	charge_tick -= dt
 	if charge_tick <= 0.0:
 		charge_tick = 0.45

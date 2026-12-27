@@ -103,14 +103,14 @@ func _ready() -> void:
 	p2 = Fighter.new(); add_child(p2); p2.setup(cfg.opponent)
 	p1.opponent = p2; p2.opponent = p1
 	p2.is_cpu = true
-	# chefão final do Arcade: o Fudjango (sempre na forma Gato Negro), com sete vidas
+	# chefão final do Arcade: o Fudjango (sempre na forma Gato Negro), uma vida só e mais forte (Fighter.chefe)
 	chefe_gato = String(cfg.get("mode", "")) == "arcade" and String(cfg.opponent) == "fujango" \
 		and cfg.has("ladder") and int(cfg.get("arcade_stage", 0)) == (cfg.ladder as Array).size() - 1
-	# chefão final do Torneio Mundial (modo história): o mesmo Fudjango de sete vidas
+	# chefão final do Torneio Mundial (modo história): o mesmo Fudjango
 	if String(cfg.get("mode", "")) == "story" and String(cfg.opponent) == CharDB.CHEFAO:
 		chefe_gato = true
 	if chefe_gato:
-		p2.vidas = 7
+		p2.chefe = true   # 27/12/2026: sem as 7 recargas, pedido do Sanka para dar para vencer
 		p2.data = p2.data.duplicate(); p2.data.name = "FUDJANGO"
 	p2.training_dummy = training
 	for f in [p1, p2]:
@@ -1878,7 +1878,7 @@ func _update_effects(dt: float) -> void:
 		if combo_show_t <= 0:
 			combo_label.text = ""
 	if vidas_lbl:
-		vidas_lbl.text = "FUDJANGO — %d VIDA%s" % [maxi(p2.vidas, 1), "S" if p2.vidas > 1 else ""]
+		vidas_lbl.text = "FUDJANGO — CHEFÃO FINAL" if p2.vidas <= 1 else "FUDJANGO — %d VIDAS" % p2.vidas
 	# música própria do super (ex.: o Evilásio joga capoeira e entra a roda de capoeira)
 	for f in [p1, p2]:
 		var mu := String(f.kit.get("ult", {}).get("musica", ""))

@@ -265,8 +265,8 @@ const WORLDS := [
 	{
 		"saga": 2, "id": "t_chefao", "icon": "chefao", "name": "CHEFÃO FINAL", "arena": "cume_tempestade", "boss": "fujango", "difficulty": 2,
 		"map_pos": Vector2(0.050, 0.72), "color": Color(0.45, 0.35, 0.35),
-		"mission": "boss", "mission_text": "Derrotar o Fudjango e as suas sete vidas",
-		"before": "Na baía de Ha Long, um barco pirata encosta devagar. Quem desce é ele: FUDJANGO, o gato do sertão, com sete vidas e todo o poder. \"Chegou até aqui? Então vem, que eu não caio fácil!\"",
+		"mission": "boss", "mission_text": "Derrotar o Fudjango, o chefão final",
+		"before": "Na baía de Ha Long, um barco pirata encosta devagar. Quem desce é ele: FUDJANGO, o gato do sertão, com todo o poder. \"Chegou até aqui? Então vem, que eu não caio fácil!\"",
 		"after": "Fudjango perde a sétima vida, cai sentado e ri: \"Arretado! O Torneio Mundial é seu.\" CAMPEÃO DO TORNEIO MUNDIAL!",
 	},
 ]

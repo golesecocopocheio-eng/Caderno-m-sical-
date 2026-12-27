@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.35 (código 108), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.31-corpos-teste2 (código 106), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.38 (código 111), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -11,22 +11,51 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Versão 5.10.37-teste (2026-12-27) — todos iguais, quebra de guarda e combo aéreo (só teste, branch `fudjango-etapa2-ajuste`)
-Foi testada antes como 5.10.36-teste (outra versão, o menu novo, saiu na main com esse número); já junta a main 5.10.36. Etapa 2 autorizada pelo Sanka; falta o "pode" para a main.
+## Versão 5.10.39-teste (2026-12-27) — todos iguais, quebra de guarda e combo aéreo (só teste, branch `fudjango-etapa2-padrao`)
+Testes anteriores: 5.10.36-teste e 5.10.37-teste (branches de mesmo nome da etapa 2). Já junta a main 5.10.38. Falta o "pode" para a main.
 - Iguais para todos: vida, andar, correr, investida, dano, preparo e recuperação dos golpes normais, turbo (+20% de dano e
   +15% de velocidade). Dano sai de `Fighter.ATK`, `DANO_PODER` (90) e `DANO_SUPER` (330); vários acertos dividem o total.
   "speed" e "power" da ficha agora só mudam o jeito do boneco se mexer. Continua próprio de cada um: golpes, alcance,
-  poderes, altura do pulo, armadura e contra-golpe do estilo. O chefão Fudjango não mudou.
+  poderes, altura do pulo, armadura e contra-golpe do estilo. O chefão Fudjango segue como na main 5.10.38.
 - Quebra de guarda (`GUARDA_*`): defender gasta a guarda; três pesados seguidos quebram e deixam tonto 0,9 s.
   Depois da quebra o lutador leva no máximo 6 golpes (`QUEBRA_GOLPES`) e cai, para poder se levantar.
 - Combo aéreo: ↓ + B lança; pulo na hora sobe atrás; até 3 golpes no ar. O computador também usa.
-- Vieram do teste antigo `fudjango-teste-5.10.33`; o chefão de 7 recargas e a postura de lá NÃO entraram aqui.
-- Ajuste de equilíbrio (`CombatData.AJUSTE`, autorizado): só alcance dos golpes normais e recarga da energia ganha lutando, em 9
-  lutadores (Léo, Kelvin, Touro, Sanka e Nikoloco para baixo; Evilásio, Carneiro, Gaston e Mathias para cima). Segurar o botão
-  para carregar é igual para todos. Vida, força e velocidade não mudam.
-- Vitórias dos 9 em lutas automáticas (nível 2): antes 30-73%; depois 41-67%, com 8 dos 9 entre 40% e 60% (só o Léo acima).
-  Fora do ajuste, ainda fora da faixa: Milly 65%, Jaguar 37%, Fábio 31%.
+- Vieram do teste antigo `fudjango-teste-5.10.33`; o chefão e a postura de lá NÃO entraram aqui.
+- Recarga PADRÃO (pedido do Sanka, 27/12): a energia ganha lutando enche a 50% para TODOS (`Fighter.RECARGA`), sem exceção.
+  O ajuste individual de alcance e recarga de 9 lutadores (5.10.37-teste) foi retirado por inteiro.
 - Testes novos: `_iguais`, `_forca`, `_combo_ar`, `_ver_ar`, `_equilibrio`.
+## Versão 5.10.38 (2026-12-27) — macacos na selva, ponte do Abismo, frestas e Barolo caído (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.37`. Testada antes na branch `fudjango-macacos-frestas`. Rostos, vozes, golpes e músicas não mudam.
+- Macacos de verdade no fundo dos 6 mundos da selva (Ruínas, Cachoeira, Ponte de Cipó, Pântano, Raízes, Templo):
+  2 a 4 por mundo, dos lados e atrás da luta; sentam, coçam a cabeça, comem, andam de quatro e pulam com golpe forte.
+  São figurantes do cenário, não lutadores. Folha de 8 quadros feita no Blender (`tools/realista/macaco.py`,
+  `assets/mundos/macaco.png`); código em `scripts/arena.gd` (`MACACOS`, `_macacos`, `_update_macacos`).
+  No gráfico leve ficam no máximo 2.
+- Ponte sobre o Abismo: além da ponte reta até o portal (que sumia no horizonte), uma ponte alta de pedra em arcos
+  cruza o abismo de um lado ao outro, com lampiões (`_ponte_alta` em `tools/realista/mundos.py`; fundo novo
+  `assets/mundos/ponte_abismo_far.jpg`).
+- Alexandre e Fábio: o corpo guarda o desenho do short no alto das coxas até o gancho (`preencher` em
+  `tools/make_rigs.py`), e no chute não abre mais a fresta do fundo entre a camisa e a coxa. Só mudaram
+  `alexandre_Lbody.png`, `fabio_Lbody.png`, `fabio_Lbody_w.png` e `fabio.json`. No Fábio ainda sobra uma
+  beirinha do lado do quadril no chute baixo (fora do desenho: precisaria pintar roupa nova).
+- Barolo caído: o rolo de massa é do tronco e deixava o corpo apoiado nele, no ar. Agora o rolo afunda um pouco
+  e o Barolo deita no chão, com o rolo ainda aparecendo (POSTURA `deitado_sobre_objeto`, `_atras_do_tronco` em
+  `scripts/fighter_model.gd`).
+
+## Versão 5.10.37 (2026-12-27) — escolha sem rolar a tela e chefão sem as 7 recargas (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.36`. Testada antes na branch `fudjango-escolha-chefe` (APK de teste 5.10.35-escolha-teste).
+Nenhum lutador, arte, voz ou golpe mudou.
+- Escolha de lutador e de mundo SEM ROLAR a tela (pedido do Sanka, 26/12): a tela da branch `fudjango-telas-abertura`
+  (scripts/screens/select.gd, ui.gd, showcase.gd, assets/telas/). Escolhe assim que o dedo encosta. A janela dos mundos
+  mostra os 45 de uma vez (5 colunas, `MUNDOS_COLUNAS`, tamanho do botão pela tela). O menu é o da 5.10.36.
+  Teste `_telas`: 208 ok, 0 falhas (escolha sem rolagem e mundos dentro da tela).
+- Chefão FUDJANGO (pedido do Sanka, 27/12: "senão ninguém vence o jogo"): sem as 7 vidas/recargas, uma barra só e mais
+  forte (`Fighter.chefe`: `CHEFE_VIDA` = 1,4x de vida e `CHEFE_DANO` = 1,12x de dano, além da forma Gato Negro). O código
+  das vidas ficou, sem uso. Lutas automáticas (24 lutadores x 4, jogador difícil x chefão normal,
+  `tools/testes/_chefe_forca.tscn`): o jogador vencia 8 de 96 e agora vence 38 de 96. Textos da história sem "sete vidas".
+- A quebra de guarda e o combo aéreo da `fudjango-teste-5.10.33` não entraram.
+- Sanka vai montar depois uma história para o final do jogo (anotado, nada feito).
+
 ## Versão 5.10.36 (2026-12-27) — abertura em batalha, logo novo e menu na tela toda (branch `fudjango-menu-tela-cheia`)
 Pedido do Sanka. Versão de segurança: branch `backup-fudjango-5.10.35`. Nenhum lutador, arte, voz ou golpe mudou.
 - Menu (`screens/menu.gd`): saiu o gato; as 9 opções são botões grandes na tela toda (`botao_neon.gd`: placa inclinada, cor e ícone

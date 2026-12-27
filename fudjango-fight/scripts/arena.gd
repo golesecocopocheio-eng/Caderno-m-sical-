@@ -746,6 +746,9 @@ func excite(v: float) -> void:
 		for b in bichos:
 			if b.tipo == "golfinho" and b.fase > 1.2:
 				b.fase = 0.0   # golfinho pula na hora
+		for m in macacos:
+			if m.st != "pula" and randf() < 0.7:
+				_macaco_pula(m)
 
 
 # ================================================================ bichos dos países (interagem com a luta)
@@ -1613,6 +1616,7 @@ func _mundo_real() -> void:
 			_passaros(6, Color(1.3, 1.3, 1.3), 4.0)
 		"morcegos":
 			_passaros(9, Color(0.25, 0.22, 0.22), 8.0)
+	_macacos(int(MACACOS.get(theme, 0)))
 
 
 ## faixas de água descendo por cima da cachoeira do fundo (a imagem é parada; isto dá o movimento)
@@ -1750,6 +1754,83 @@ func _respingo() -> CPUParticles3D:
 	return p
 
 
+## 5.10.36: macacos de verdade no fundo dos mundos da selva (figurantes do cenário, não são lutadores).
+## Folha de 8 quadros feita no Blender (tools/realista/macaco.py): 0-3 andando, 4 sentado, 5 coçando,
+## 6 pulando, 7 comendo. Ficam dos lados, atrás da luta; andam de vez em quando e pulam com golpe forte.
+const MACACOS := {"ruinas": 3, "cachoeira": 2, "ponte_cipo": 3, "pantano": 2, "raizes": 4, "templo_mata": 3}
+const MACACO_QUADRO := 160.0     # pixels de cada quadro
+const MACACO_TAM := 1.25         # metros que o quadro mostra
+var macacos: Array = []
+
+
+func _macacos(n: int) -> void:
+	var path := REAL_DIR + "macaco.png"
+	if n <= 0 or not ResourceLoader.exists(path):
+		return
+	if Game.settings.get("graphics", "normal") == "leve":
+		n = mini(n, 2)
+	var tex: Texture2D = load(path)
+	var rng := RandomNumberGenerator.new(); rng.randomize()
+	for i in n:
+		var s := Sprite3D.new()
+		s.texture = tex; s.hframes = 8; s.frame = 4
+		s.pixel_size = MACACO_TAM / MACACO_QUADRO * rng.randf_range(1.05, 1.2)
+		s.offset = Vector2(0, MACACO_QUADRO * 0.5 - MACACO_QUADRO * 0.04)   # o chão do desenho fica no chão do mundo
+		s.shaded = false
+		s.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		s.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		s.modulate = Color(0.74, 0.68, 0.62)   # pelo mais escuro e quente, como a luz da mata
+		add_child(s)
+		var lado := -1.0 if i % 2 == 0 else 1.0
+		var x := lado * rng.randf_range(4.0, 11.0)
+		macacos.append({"s": s, "x": x, "y": 0.0, "z": -7.5 - float(i % 4) * 1.4 - rng.randf_range(0.0, 0.6), "st": "senta", "t": rng.randf_range(2.0, 9.0),
+			"gesto": 0.0, "q": 4, "alvo": x, "vx": 0.0, "vy": 0.0, "dir": -signf(x)})
+
+
+func _macaco_pula(m: Dictionary) -> void:
+	m.st = "pula"; m.vy = randf_range(3.2, 4.2)
+	m.vx = signf(m.x) * randf_range(1.5, 2.6)   # pula para longe da luta
+	m.dir = signf(m.vx)
+
+
+func _update_macacos(dt: float) -> void:
+	for m in macacos:
+		var s: Sprite3D = m.s
+		m.t -= dt
+		match String(m.st):
+			"senta":
+				m.q = 4
+				if m.gesto > 0.0:
+					m.gesto -= dt
+					m.q = 5 if int(m.get("g", 5)) == 5 else 7
+				elif randf() < dt * 0.25:
+					m.gesto = randf_range(1.2, 2.5); m["g"] = 5 if randf() < 0.5 else 7
+				m.dir = -signf(m.x)   # sentado, olha para a luta
+				if m.t <= 0.0:
+					# vai para outro lugar do mesmo lado
+					m.alvo = signf(m.x) * randf_range(4.0, 12.0)
+					m.st = "anda"; m.dir = signf(m.alvo - m.x)
+			"anda":
+				var passo: float = 1.3 * dt * float(m.dir)
+				m.x += passo
+				m.q = int(t * 7.0 + absf(m.x)) % 4
+				if (m.alvo - m.x) * m.dir <= 0.0:
+					m.st = "senta"; m.t = randf_range(5.0, 14.0)
+			"pula":
+				m.vy -= 9.8 * dt
+				m.y += m.vy * dt
+				m.x = clampf(m.x + m.vx * dt, -15.0, 15.0)
+				m.q = 6
+				if m.y <= 0.0 and m.vy < 0.0:
+					m.y = 0.0; m.st = "senta"; m.t = randf_range(3.0, 8.0)
+		if absf(m.x) < 3.5:
+			m.x = signf(m.x if m.x != 0.0 else 1.0) * 3.5   # nunca entra no meio, atrás da luta
+		s.frame = int(m.q)
+		s.flip_h = m.dir < 0.0
+		s.position = Vector3(m.x, m.y, m.z)
+
+
 ## bando de pássaros cruzando o céu de vez em quando (folha de 4 quadros do bater de asas)
 func _passaros(n: int, cor := Color(0.75, 0.78, 0.8), vel := 5.0) -> void:
 	var path := REAL_DIR + "passaro.png"
@@ -1771,6 +1852,7 @@ func _passaros(n: int, cor := Color(0.75, 0.78, 0.8), vel := 5.0) -> void:
 
 
 func _update_real(dt: float) -> void:
+	_update_macacos(dt)
 	# contra-luz que mexe devagar (sol passando entre as folhas)
 	if rim_light:
 		var base: float = float(THEMES[theme].get("rim_e", 0.55))

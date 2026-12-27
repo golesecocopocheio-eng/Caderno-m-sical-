@@ -82,7 +82,7 @@ func alcance(b: String, sem_bonus := false) -> float:
 		zera(d); p1.inp.set(b, true); var h := p2.hp
 		for i in 60:
 			passo()
-			if sem_bonus and p1.state == "attack": p1.cur_atk.reach = Fighter.ATK[p1.cur_name].reach + CombatData.ajuste(p1.char_id, "alcance", 0.0)   # sem o bônus do golpe, com o ajuste do lutador
+			if sem_bonus and p1.state == "attack": p1.cur_atk.reach = Fighter.ATK[p1.cur_name].reach
 			if p2.hp < h: break
 		if p2.hp < h: melhor = d
 	return melhor

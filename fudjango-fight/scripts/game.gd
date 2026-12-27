@@ -43,6 +43,10 @@ var main: Node = null   # referência ao gerenciador de telas
 
 
 func _ready() -> void:
+	# navegador: não há letra do aparelho para completar setas, ● e ★ (saíam como quadradinho)
+	if OS.has_feature("web"):
+		for f in [UI.TITLE_FONT, UI.BODY_FONT, BotaoNeon.FONTE]:
+			f.fallbacks = [load("res://assets/fonts/Simbolos.ttf")]
 	load_data()
 	apply_settings()
 
@@ -81,7 +85,8 @@ func apply_settings() -> void:
 	var q: String = settings.get("graphics", "normal")
 	# no celular o "normal" fica leve (sem sombra pesada, sem MSAA, 3D em 85%):
 	# mantém 60 quadros, o toque responde na hora e o aparelho não esquenta nem fecha o jogo
-	var movel := OS.has_feature("mobile")
+	# no navegador do celular (iPhone/Android) o Godot não marca "mobile": usa as marcas web_ios/web_android
+	var movel := OS.has_feature("mobile") or OS.has_feature("web_ios") or OS.has_feature("web_android")
 	if movel and q == "normal":
 		q = "movel"
 	settings.shadows = q != "leve" and q != "movel"

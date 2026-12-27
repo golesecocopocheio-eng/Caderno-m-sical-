@@ -247,6 +247,9 @@ const SEM_NATURAL := []
 const QUIETO := true
 const RETO_PARTE := 0.5       # quanto da inclinação do desenho é desfeita
 const RETO_MAX := 9.0         # graus, no máximo
+## Parado firme (27/12/2026, ficha do Sanka, etapa 1): parado o boneco não pulsa, não estica nem encolhe
+## e não respira; fica numa pose firme e marcada, como o Léo. false volta o parado de antes.
+const PARADO_FIRME := true
 ## POSTURA "pescoco_reto" (5.10.35, só o Léo): limites da coluna e da cabeça de pé, em graus
 const RETO_TRONCO := 9.0
 const RETO_CABECA := 2.0
@@ -2370,9 +2373,10 @@ func sprite_update(f, dt: float) -> void:
 	var speed := 14.0
 	match st:
 		"idle", "intro":
-			var b := sin(t * 3.2)
-			tg.sy = 1.0 + 0.014 * b; tg.sx = 1.0 - 0.008 * b
-			tg.shear = 0.02 * sin(t * 1.6)
+			if not PARADO_FIRME:
+				var b := sin(t * 3.2)
+				tg.sy = 1.0 + 0.014 * b; tg.sx = 1.0 - 0.008 * b
+				tg.shear = 0.02 * sin(t * 1.6)
 		"walk":
 			if f.running:
 				var r := absf(sin(t * 16.0))
@@ -2544,7 +2548,7 @@ func sprite_update(f, dt: float) -> void:
 			step_t = 0.16
 			_dust_puff(5, 0.3)
 	# respiração mais viva no idle e olhar desafiador
-	if st in ["idle", "intro"] and not rigged:
+	if st in ["idle", "intro"] and not rigged and not PARADO_FIRME:
 		tg.rot += sin(t * 1.3) * 1.2
 		tg.oy += absf(sin(t * 1.6)) * 0.012
 	# chutes com pulinho, socos fortes com avanço maior
@@ -2586,7 +2590,8 @@ func sprite_update(f, dt: float) -> void:
 		if mset.has("flutua") and st not in ["knockdown", "getup", "dead", "ko", "captured", "fatal"]:
 			# flutua em cima da prancha (Fábio): sobe um pouco e balança no vento, sem dar passos
 			var hs_ := sprite_h / 1.9
-			rg.hy = float(rg.hy) * 0.35 + float(mset.flutua) * hs_ + sin(t * 2.3) * 0.025 * hs_
+			var onda := 0.0 if (PARADO_FIRME and st in ["idle", "intro"]) else sin(t * 2.3) * 0.025 * hs_
+			rg.hy = float(rg.hy) * 0.35 + float(mset.flutua) * hs_ + onda
 		var ez: float = float(pers.ease) * (3.0 if st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty() else 1.35)   # golpe seco e rápido
 		var rk := clampf(1.0 - exp(-ez * dt), 0, 1)
 		var golpe: bool = st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty()

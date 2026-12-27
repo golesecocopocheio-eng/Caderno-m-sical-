@@ -1,7 +1,6 @@
 extends Node
-## Chefão do Arcade: Fudjango x GATO NEGRO (sete vidas, sempre transformado).
-## Bate no chefe até acabar as vidas e confere: começa transformado, perde 6 vidas sem cair,
-## na sétima cai, a forma não acaba sozinha e a luta termina. Saída: CHEFE_RESULT.
+## Chefão do Arcade: Fudjango x GATO NEGRO (sempre transformado). Desde 27/12/2026: uma vida só e mais forte
+## (vidas=[0] e chefe=true). Confere: começa transformado, a forma não acaba sozinha e a luta termina. Saída: CHEFE_RESULT.
 var main: Node
 var t := 0.0
 var vidas_vistas := []
@@ -30,7 +29,7 @@ func _process(dt: float) -> void:
 			vidas_vistas.append(b.vidas)
 		b.hp = minf(b.hp, 60.0)   # acelera
 	if f.phase == "match_end" and f.phase_t > 0.6:
-		print("CHEFE_RESULT nome=%s vidas=%s transformado=%s forma_fixa_ok=%s fim=ok" % [f.p2.data.name, vidas_vistas, visto_transf, forma_ok])
+		print("CHEFE_RESULT nome=%s vidas=%s chefe=%s transformado=%s forma_fixa_ok=%s fim=ok" % [f.p2.data.name, vidas_vistas, f.p2.chefe, visto_transf, forma_ok])
 		get_tree().quit()
 	elif t > 150.0:
 		print("CHEFE_RESULT TRAVOU fase=%s vidas=%s" % [f.phase, vidas_vistas]); get_tree().quit()

@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.37 (código 110), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.38 (código 111), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,8 +11,8 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Versão 5.10.37 (2026-12-27) — macacos na selva, ponte do Abismo, frestas e Barolo caído (na main, a pedido do Sanka)
-Versão de segurança: branch `backup-fudjango-5.10.36`. Testada antes na branch `fudjango-macacos-frestas`. Rostos, vozes, golpes e músicas não mudam.
+## Versão 5.10.38 (2026-12-27) — macacos na selva, ponte do Abismo, frestas e Barolo caído (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.37`. Testada antes na branch `fudjango-macacos-frestas`. Rostos, vozes, golpes e músicas não mudam.
 - Macacos de verdade no fundo dos 6 mundos da selva (Ruínas, Cachoeira, Ponte de Cipó, Pântano, Raízes, Templo):
   2 a 4 por mundo, dos lados e atrás da luta; sentam, coçam a cabeça, comem, andam de quatro e pulam com golpe forte.
   São figurantes do cenário, não lutadores. Folha de 8 quadros feita no Blender (`tools/realista/macaco.py`,
@@ -28,6 +28,20 @@ Versão de segurança: branch `backup-fudjango-5.10.36`. Testada antes na branch
 - Barolo caído: o rolo de massa é do tronco e deixava o corpo apoiado nele, no ar. Agora o rolo afunda um pouco
   e o Barolo deita no chão, com o rolo ainda aparecendo (POSTURA `deitado_sobre_objeto`, `_atras_do_tronco` em
   `scripts/fighter_model.gd`).
+
+## Versão 5.10.37 (2026-12-27) — escolha sem rolar a tela e chefão sem as 7 recargas (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.36`. Testada antes na branch `fudjango-escolha-chefe` (APK de teste 5.10.35-escolha-teste).
+Nenhum lutador, arte, voz ou golpe mudou.
+- Escolha de lutador e de mundo SEM ROLAR a tela (pedido do Sanka, 26/12): a tela da branch `fudjango-telas-abertura`
+  (scripts/screens/select.gd, ui.gd, showcase.gd, assets/telas/). Escolhe assim que o dedo encosta. A janela dos mundos
+  mostra os 45 de uma vez (5 colunas, `MUNDOS_COLUNAS`, tamanho do botão pela tela). O menu é o da 5.10.36.
+  Teste `_telas`: 208 ok, 0 falhas (escolha sem rolagem e mundos dentro da tela).
+- Chefão FUDJANGO (pedido do Sanka, 27/12: "senão ninguém vence o jogo"): sem as 7 vidas/recargas, uma barra só e mais
+  forte (`Fighter.chefe`: `CHEFE_VIDA` = 1,4x de vida e `CHEFE_DANO` = 1,12x de dano, além da forma Gato Negro). O código
+  das vidas ficou, sem uso. Lutas automáticas (24 lutadores x 4, jogador difícil x chefão normal,
+  `tools/testes/_chefe_forca.tscn`): o jogador vencia 8 de 96 e agora vence 38 de 96. Textos da história sem "sete vidas".
+- A quebra de guarda e o combo aéreo da `fudjango-teste-5.10.33` não entraram.
+- Sanka vai montar depois uma história para o final do jogo (anotado, nada feito).
 
 ## Versão 5.10.36 (2026-12-27) — abertura em batalha, logo novo e menu na tela toda (branch `fudjango-menu-tela-cheia`)
 Pedido do Sanka. Versão de segurança: branch `backup-fudjango-5.10.35`. Nenhum lutador, arte, voz ou golpe mudou.

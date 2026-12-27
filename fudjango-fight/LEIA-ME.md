@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.38 (código 111), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.39 (código 112), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,17 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.39 (2026-12-27) — parado firme (na main, a pedido do Sanka)
+Etapa 1 da ficha nova do Sanka. Versão de segurança: branch `backup-fudjango-5.10.38`. Testada antes nas branches
+`fudjango-parado-v2` e `fudjango-parado-main`. Só `scripts/fighter_model.gd` mudou no jogo; golpes, força, vozes, rostos e artes iguais.
+- `PARADO_FIRME`: parado (e na apresentação) o corpo não estica, não encolhe e não entorta mais (antes a escala
+  ia e voltava 1,4% e a cabeça subia e descia ~1,5 cm sem parar). Todos os 25 ficam parados como o Léo: 0,0 cm.
+  A forma de prancha do Fábio continua no ar, mas sem a onda quando está parada. `false` volta o parado antigo.
+- Coluna e pescoço do Léo: ficam como entraram na 5.10.35 (`pescoco_reto`); esta versão não mexe neles.
+- Testes: 30 iguais à 5.10.37; 600 lutas automáticas sobre a 5.10.35: acerto 69,1% -> 69,5%.
+- Testes novos: `tools/testes/_parado.tscn` (`PARADO_RESULT`; CHARS escolhe lutadores) e `tools/testes/_parado_ver.tscn`
+  (vídeo com tela: MODO=parado ou golpes).
 
 ## Versão 5.10.38 (2026-12-27) — macacos na selva, ponte do Abismo, frestas e Barolo caído (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.37`. Testada antes na branch `fudjango-macacos-frestas`. Rostos, vozes, golpes e músicas não mudam.

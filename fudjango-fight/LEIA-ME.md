@@ -11,6 +11,14 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste (2026-12-27, branch `fudjango-milly-dj`) — Milly com 5 poderes e 3 supremos de DJ
+Lista aprovada pelo Sanka, com o Kelvin de modelo. Fora da main. Rosto, arte, voz e golpes antigos da Milly não mudaram.
+- Poderes: ↓↘→ + SP Agulha Certeira ("fura": passa pela defesa comum); ↓↙← + SP Scratch Duplo; →→ + SP Patins de Vinil;
+  ↓↓ + SP Grave no Chão (quem está no ar escapa); ←→ + SP Troca de Faixa (aparece atrás do adversário).
+- Supremos: ULT Baile da Milly (como antes); → + ULT Pista de Dança; ← + ULT Drop Final. Mesmo dano de todos.
+- Código em `scripts/milly_fx.gd`, artes e sons em `tools/make_fx_milly.py`. `scripts/poderes_fx.gd` liga cada lutador novo ao arquivo dele.
+- Teste: `_milly_poderes`. CPU x CPU: Milly venceu 21 de 48.
+
 ## Versão 5.10.44 (2026-12-27) — Sanka de música, Kelvin novo e história em anime (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.43`. Entram as três partes abaixo (Sanka, Kelvin/história e falas do Evilásio).
 - Visual do Sanka: luta sempre de turbante (retrato também); cabelo solto só nos supremos (`arte_super` no kit, `_update_arte_super`) e no

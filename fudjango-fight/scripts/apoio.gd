@@ -110,6 +110,9 @@ const CENAS := {
 	# nele) e Banda de Um Homem Só (batida, violão e canto em camadas até o refrão)
 	"gravando": {"cap": "grava", "dur": SankaFX.GR_FIM, "dist": 2.9},
 	"banda": {"cap": "banda", "dur": SankaFX.BA_FIM, "dist": 2.7},
+	# os supremos novos da Milly (scripts/milly_fx.gd): Pista de Dança e Drop Final
+	"pista": {"cap": "pista", "dur": MillyFX.PI_FIM, "dist": 2.6},
+	"drop": {"cap": "drop", "dur": MillyFX.DR_FIM, "dist": 2.8},
 }
 
 
@@ -117,6 +120,10 @@ const CENAS := {
 ## `v`: direção apertada com o ULT ("frente", "tras" ou ""), para quem tem mais de um supremo (kit "ults": Kelvin)
 static func de(id: String, golpe: String, v := "") -> Dictionary:
 	var a: Dictionary = ClanSuperPowerSystem.kit(id).get("apoio", {})
+	# supremo normal sem cena própria (Milly) e cenas só com direção
+	var un: Dictionary = ClanSuperPowerSystem.kit(id).get("ults", {}).get(v, {})
+	if golpe == "super" and a.is_empty() and un.has("cena") and parceiro(id) != "":
+		return {"golpe": "super", "cena": un.cena, "escala": 0.5, "quem": parceiro(id)}
 	if a.is_empty() or String(a.get("golpe", "")) != golpe or not CENAS.has(String(a.get("cena", ""))) or parceiro(id) == "":
 		return {}
 	a = a.duplicate(); a["quem"] = parceiro(id)

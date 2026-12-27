@@ -27,6 +27,12 @@ const SPECIAL_INFO := {
 	"sk_joelhos": {"cmd": "→→ + SP", "cost": 20},
 	"sk_fora": {"cmd": "↓↓ + SP", "cost": 25},
 	"sk_rebobina": {"cmd": "←→ + SP", "cost": 25},
+	# poderes de comando da Milly (27/12/2026)
+	"ml_agulha": {"cmd": "↓↘→ + SP", "cost": 25},
+	"ml_scratch": {"cmd": "↓↙← + SP", "cost": 25},
+	"ml_patins": {"cmd": "→→ + SP", "cost": 20},
+	"ml_grave": {"cmd": "↓↓ + SP", "cost": 25},
+	"ml_faixa": {"cmd": "←→ + SP", "cost": 25},
 }
 
 const SPECIAL_ORDER := ["projectile", "spin", "sweep", "dash", "super"]

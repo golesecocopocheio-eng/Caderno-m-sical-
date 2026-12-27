@@ -47,7 +47,17 @@ const KIT := {
 	],
 	"spc": {
 		"projectile": {"cap": "vinil", "cap_t": 2.6, "cap_dmg": 70.0, "fx": "vinil", "dmg_mul": 0.6},
+		## poderes de comando de DJ (27/12/2026, scripts/milly_fx.gd); os quatro de sempre continuam nos mesmos botões
+		"ml_agulha": {"name": "Agulha Certeira", "fx": "note", "cmd": "↓↘→ + SP", "desc": "a agulha do toca-discos voa e fura a defesa"},
+		"ml_scratch": {"name": "Scratch Duplo", "fx": "vinil", "cmd": "↓↙← + SP", "desc": "arranha o disco e acerta na ida e na volta"},
+		"ml_patins": {"name": "Patins de Vinil", "fx": "vinil", "cmd": "→→ + SP", "desc": "desliza em cima de dois discos e atropela"},
+		"ml_grave": {"name": "Grave no Chão", "fx": "ring", "cmd": "↓↓ + SP", "desc": "a caixa de som treme o chão e derruba"},
+		"ml_faixa": {"name": "Troca de Faixa", "fx": "neon", "cmd": "←→ + SP", "desc": "some na batida e aparece atrás do adversário"},
 	},
+	"cmds": {"meia": "ml_agulha", "volta": "ml_scratch", "frente": "ml_patins", "baixo": "ml_grave", "tras": "ml_faixa"},
+	"cpu_cmds": {"perto": ["ml_scratch", "ml_patins", "ml_grave"], "meio": ["ml_patins", "ml_scratch", "ml_grave", "ml_faixa"], "longe": ["ml_agulha", "ml_faixa"]},
+	## três supremos pela direção (mesmo dano): ULT = Baile da Milly; → + ULT = Pista de Dança; ← + ULT = Drop Final
+	"ults": {"frente": {"name": "Pista de Dança", "cena": "pista"}, "tras": {"name": "Drop Final", "cena": "drop"}},
 	## Mixagem Corporal: onda de mixagem que vira o adversário de cabeça para baixo por 4 s
 	"sig": {"kind": "sweep", "name": "Mixagem Corporal", "mech": "shot", "pshape": "sound", "pmotion": "wave", "pcolor": Color(0.95, 0.4, 1.0), "mix": 4.0, "fx": "vinil", "dmg_mul": 0.55, "knockdown": false},
 	"def": {"name": "Fone Abafador", "type": "reflect"},

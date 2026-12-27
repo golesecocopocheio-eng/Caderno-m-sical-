@@ -1952,8 +1952,8 @@ func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 			if kind.begins_with("kv_"):
 				_pose_kv(g, f, kind, hs)
 				return g
-			if kind.begins_with("sk_"):
-				SankaFX.pose(g, f, kind, hs)
+			if PoderesFX.poder(kind) != null:
+				PoderesFX.poder(kind).pose(g, f, kind, hs)
 				return g
 			var fe := forma_anim(f, kind)
 			if fe != "":
@@ -2015,8 +2015,8 @@ func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 				g.hip = 8.0 * bl; g.chest = -5.0 * bl; g.hy = -0.035 * hs * absf(bl)
 			elif f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super", f.super_var).get("cena", "")) == "drinque_gigante":
 				_pose_barman(g, f.state_t, hs)
-			elif f.super_step == Fighter.SUPER_APOIO and cena_sk in ["gravando", "banda"]:
-				SankaFX.pose_super(g, cena_sk, f.state_t, hs)
+			elif f.super_step == Fighter.SUPER_APOIO and PoderesFX.cena(cena_sk) != null:
+				PoderesFX.cena(cena_sk).pose_super(g, cena_sk, f.state_t, hs)
 			elif f.super_step == Fighter.SUPER_APOIO and cena_sk in ["ultimo_drink", "coqueteleira_humana"]:
 				if f.super_var == "frente": _pose_humana(g, f.state_t, hs)
 				else: _pose_ultimo(g, f.state_t, hs)
@@ -2037,8 +2037,8 @@ func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 				var tranco := exp(-ul * 4.0) if tu < BarmanFX.UD_FINAL else 0.0
 				var tonto := clampf((tu - BarmanFX.UD_FINAL) / 0.3, 0.0, 1.0)
 				g.lean = -20.0 * tranco + 6.0 * sin(t * 26.0) * tonto; g.nod = -16.0 * tranco - 14.0 * tonto; g.hx = -0.07 * hs * tranco; g.hy = -0.05 * hs * tonto
-		"captured" when f.cap_kind in ["grava", "banda"]:
-			SankaFX.pose_preso(g, f.cap_kind, f.state_t, hs)
+		"captured" when PoderesFX.captura(f.cap_kind) != null:
+			PoderesFX.captura(f.cap_kind).pose_preso(g, f.cap_kind, f.state_t, hs)
 		"captured" when f.cap_kind == "drinque":
 			var tp: float = f.state_t
 			g.guard = 0.0
@@ -2510,11 +2510,11 @@ func sprite_update(f, dt: float) -> void:
 					ghost_t -= dt
 					if ghost_t <= 0:
 						ghost_t = 0.04; _spawn_ghost(f.data.get("color", Color.WHITE), 0.25)
-				"sk_joelhos", "sk_rebobina":
+				"sk_joelhos", "sk_rebobina", "ml_patins":
 					if kind_sk_corre(f):
 						ghost_t -= dt
 						if ghost_t <= 0: ghost_t = 0.05; _spawn_ghost(f.data.get("color", Color.WHITE), 0.2)
-				"sk_cordas", "sk_loop", "sk_fora": pass
+				"sk_cordas", "sk_loop", "sk_fora", "ml_agulha", "ml_scratch", "ml_grave", "ml_faixa": pass
 				"kv_tornado":
 					tg.sx = cos(deg_to_rad(f.spin_angle)); speed = 60.0
 				"kv_escorrega":
@@ -2542,7 +2542,7 @@ func sprite_update(f, dt: float) -> void:
 				tg.sx = cos(clampf(fmod(f.state_t, 0.25) / 0.25, 0.0, 1.0) * TAU)
 			tg.shear = 0.18 if (f.super_step % 2 == 0) else 0.05
 			tg.ox = 0.1; tg.sx = 1.06
-			if f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super", f.super_var).get("cena", "")) in ["ultimo_drink", "coqueteleira_humana", "gravando", "banda"]:
+			if f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super", f.super_var).get("cena", "")) in ["ultimo_drink", "coqueteleira_humana"] + PoderesFX.CENAS.keys():
 				tg.shear = 0.0; tg.ox = 0.0; tg.sx = 1.0; tg.tint = 1.0; ghost_t = 1.0   # as cenas novas do Kelvin já têm pose própria
 			speed = 30.0
 			ghost_t -= dt
@@ -3004,7 +3004,7 @@ func _duas_maos(g: Dictionary, w: float, x: float, y: float, dx: float, dy: floa
 
 ## Solo de Joelhos: rastro só enquanto desliza
 func kind_sk_corre(f) -> bool:
-	return f.cur_name == "sk_joelhos" and absf(f.vel.x) > 3.0
+	return f.cur_name in ["sk_joelhos", "ml_patins"] and absf(f.vel.x) > 3.0
 
 
 ## Poderes de comando do Kelvin

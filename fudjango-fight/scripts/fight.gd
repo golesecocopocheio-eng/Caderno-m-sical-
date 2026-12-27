@@ -1832,7 +1832,7 @@ func _update_projectiles(dt: float) -> void:
 				pr.life = 0; _spark(Vector3(pr.x, 0.2, 0.3), pr.col, 1.0)
 		var wob: float = sin(pr.life * 6.0) * 0.45 if pr.get("wobble", false) else sin(pr.life * 15.0) * 0.05
 		if mo == "wave": wob = sin(pr.t * 9.0) * 0.38
-		if mo in ["ground", "beam", "mare", "rugido", "fogo", "loop", "corda"]: wob = 0.0
+		if mo in ["ground", "beam", "mare", "rugido", "fogo", "loop", "corda", "agulha"]: wob = 0.0
 		if mo == "fogo":
 			var ac := clampf(pr.t / 0.15, 0.0, 1.0) * clampf(pr.life / 0.15, 0.2, 1.0)
 			pr.node.scale = Vector3((0.95 + 0.07 * sin(pr.t * 31.0)) , ac * (1.0 + 0.12 * sin(pr.t * 43.0)), 1.0)
@@ -1845,6 +1845,7 @@ func _update_projectiles(dt: float) -> void:
 			pass   # a onda é desenhada em _spawn_power
 		elif shp.begins_with("img:"):
 			if mo in ["corda", "loop", "torta"]: SankaFX.projetil(self, pr, dt)
+			elif mo == "agulha": MillyFX.projetil(self, pr, dt)
 			elif mo not in ["capzone", "fogo"]:
 				pr.node.rotation.z += dt * (9.0 if shp != "img:pizza" else 4.0) * -pr.dir
 		else:
@@ -1935,7 +1936,7 @@ func _update_effects(dt: float) -> void:
 	var cine := p1.cinematic or p2.cinematic or (p1.state == "super" and p1.super_step == 0) or (p2.state == "super" and p2.super_step == 0)
 	# no Farol do Lucas o céu de pôr do sol faz esse papel (a tela escura apagaria a luz)
 	for q in caps:
-		if caps[q].kind in ["farol", "drinque", "udrink", "chumana", "grava", "banda"]: cine = false
+		if caps[q].kind in ["farol", "drinque", "udrink", "chumana"] or PoderesFX.captura(caps[q].kind) != null: cine = false
 	darken.color.a = lerpf(darken.color.a, 0.55 if cine else 0.0, 1.0 - exp(-8.0 * dt))
 
 
@@ -1988,8 +1989,8 @@ func _update_camera(dt: float) -> void:
 		var pc := BarmanFX.camera(caps[sf.opponent].kind, caps[sf.opponent].t, sf.pos.x, sf.opponent.pos.x)
 		target_look = pc[0]; target_pos = pc[0] + Vector3(sf.facing * 0.2, 0.1, pc[1])
 		speed = 5.0
-	elif sf and sf.super_step == Fighter.SUPER_APOIO and caps.has(sf.opponent) and caps[sf.opponent].kind in ["grava", "banda"]:
-		var ps := SankaFX.camera(caps[sf.opponent].kind, caps[sf.opponent].t, sf.pos.x, sf.opponent.pos.x)
+	elif sf and sf.super_step == Fighter.SUPER_APOIO and caps.has(sf.opponent) and PoderesFX.captura(caps[sf.opponent].kind) != null:
+		var ps: Array = PoderesFX.captura(caps[sf.opponent].kind).camera(caps[sf.opponent].kind, caps[sf.opponent].t, sf.pos.x, sf.opponent.pos.x)
 		target_look = ps[0]; target_pos = ps[0] + Vector3(sf.facing * 0.2, 0.1, ps[1])
 		speed = 5.0
 	elif sf and sf.super_step == Fighter.SUPER_APOIO:
@@ -2672,6 +2673,9 @@ const CAP_INFO := {
 	# O Último Drink da Casa e Super Coqueteleira Humana (Kelvin, scripts/barman_fx.gd)
 	"udrink": {"img": "kv_coqueteleira", "h": 0.85, "txt": "O ÚLTIMO DRINK DA CASA!", "col": Color(1.0, 0.8, 0.3)},
 	"chumana": {"img": "kv_coqueteleira", "h": 3.5, "txt": "COQUETELEIRA HUMANA!", "col": Color(0.85, 0.93, 1.0)},
+	# Pista de Dança e Drop Final (Milly, scripts/milly_fx.gd)
+	"pista": {"img": "ml_globo", "h": 1.35, "txt": "PISTA DE DANÇA!", "col": Color(1.0, 0.5, 0.95)},
+	"drop": {"img": "ml_caixa", "h": 2.6, "txt": "SOBE O SOM!", "col": Color(0.5, 0.9, 1.0)},
 	# Gravando! e Banda de Um Homem Só (Sanka, scripts/sanka_fx.gd)
 	"grava": {"img": "sk_rec", "h": 0.42, "txt": "GRAVANDO!", "col": Color(1.0, 0.35, 0.3)},
 	"banda": {"img": "sk_loop", "h": 0.9, "txt": "BANDA DE UM HOMEM SÓ!", "col": Color(0.45, 0.95, 0.5)},
@@ -2738,8 +2742,8 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 			_drinque_monta(f, caps[f])
 		"udrink", "chumana":
 			BarmanFX.monta(self, f, caps[f])
-		"grava", "banda":
-			SankaFX.monta(self, f, caps[f])
+		"grava", "banda", "pista", "drop":
+			PoderesFX.captura(kind).monta(self, f, caps[f])
 		"gelo":
 			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
 			spr.modulate.a = 0.85
@@ -2824,8 +2828,8 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 			_drinque_fim(f, mid)
 		"udrink", "chumana":
 			BarmanFX.fim(self, f, kind, mid)
-		"grava", "banda":
-			SankaFX.fim(self, f, kind, mid)
+		"grava", "banda", "pista", "drop":
+			PoderesFX.captura(kind).fim(self, f, kind, mid)
 		"alma":
 			# a alma desenhada volta para o corpo
 			_power_burst(mid, Color(0.85, 0.95, 1.0), "ring", 2.0, f.facing)
@@ -3004,6 +3008,7 @@ func _farol_fim(f: Fighter, mid: Vector3) -> void:
 
 
 ## COQUETELEIRA GIGANTE (Kelvin). Tempos em segundos; as posições são relativas ao adversário.
+var ml_props := {}         # objetos dos poderes da Milly (MillyFX)
 var sk_props := {}         # objetos dos poderes do Sanka (SankaFX)
 var kv_props := {}         # objetos dos poderes do Kelvin (BarmanFX)
 const DR_QUEBRA := 1.8     # a garrafa quebra na cabeça
@@ -3966,6 +3971,7 @@ func _update_status_fx(dt: float) -> void:
 	_junto_update(dt)
 	BarmanFX.especiais(self, dt)
 	SankaFX.especiais(self, dt)
+	MillyFX.especiais(self, dt)
 	_grupo_update(dt)
 	_taunts(dt)
 	_apelido_update(dt)
@@ -4037,8 +4043,8 @@ func _update_status_fx(dt: float) -> void:
 					_drinque_update(f, c, dt)
 				"udrink", "chumana":
 					BarmanFX.update(self, f, c, dt)
-				"grava", "banda":
-					SankaFX.update(self, f, c, dt)
+				"grava", "banda", "pista", "drop":
+					PoderesFX.captura(c.kind).update(self, f, c, dt)
 				"gelo":
 					f.model.set_flash(0.55, Color(0.6, 0.85, 1.0))
 				"alma":

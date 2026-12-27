@@ -109,6 +109,12 @@ const SPC := {
 	"sk_joelhos": {"startup": 0.12, "active": 0.42, "recovery": 0.28, "dmg": 90.0, "partes": 1.0, "reach": 1.15, "hy": 0.7, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
 	"sk_fora": {"startup": 0.38, "active": 0.05, "recovery": 0.28, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 1.4, "sound": "special"},
 	"sk_rebobina": {"startup": 0.3, "active": 0.08, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 4.4, "hy": 1.0, "chip": 0.1, "hitstun": 0.62, "blockstun": 0.3, "push": 0.0, "sound": "special"},
+	# poderes de comando da Milly (scripts/milly_fx.gd). "fura": passa pela defesa comum
+	"ml_agulha": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"ml_scratch": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"ml_patins": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"ml_grave": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"ml_faixa": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
 	# explosão em área (só de quem tem no kit, ex.: CHATGPT! do Alexandre): preparação longa, acerta dos dois lados
 	"burst": {"startup": 1.15, "active": 0.2, "recovery": 0.5, "dmg": 78.0, "reach": 2.8, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.32, "push": 6.0, "sound": "special"},
 }
@@ -1074,6 +1080,8 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		holding = false
 	if holding and a.get("overhead", false) and crouching:
 		holding = false
+	if a.get("fura", false):   # Agulha Certeira da Milly: a defesa comum não segura (pular, esquivar e as defesas especiais, sim)
+		holding = false
 	if holding and toward == facing:
 		low_guard = crouching
 		if block_press_t < float(cd.get("parry", 0.14)) and not a.get("projectile", false):
@@ -1285,7 +1293,7 @@ func _cap_release() -> void:
 		set_state("knockdown"); vel = Vector2(dirx * 5.0, 7.0)
 	elif k == "chumana":
 		set_state("knockdown"); vel = Vector2(dirx * 12.0, 10.0)   # arremessado com violência para longe
-	elif k in ["udrink", "grava", "banda"]:
+	elif k == "udrink" or PoderesFX.captura(k) != null:
 		set_state("knockdown"); vel = Vector2(dirx * 8.5, 9.5)
 	elif k in ["coqueteleira", "vinil", "alma", "rede", "farol", "drinque"]:
 		# devolvido à arena: sai voando e cai
@@ -1351,8 +1359,8 @@ func _special_update(dt: float) -> void:
 	if kind.begins_with("kv_"):
 		_kv_update(a, kind, t, dt)
 		return
-	if kind.begins_with("sk_"):
-		SankaFX.golpe(self, a, kind, t, dt)
+	if PoderesFX.poder(kind) != null:
+		PoderesFX.poder(kind).golpe(self, a, kind, t, dt)
 		return
 	match kind:
 		"projectile":

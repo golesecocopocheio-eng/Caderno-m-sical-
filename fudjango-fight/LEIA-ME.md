@@ -28,8 +28,8 @@ por isso o APK tem a permissão de rede além da de vibração.
   o dano; teste _forca_sanka: Sanka com 97% da força do Gaston (na main 100%).
 - Mesma força para todos (pedido do Sanka, 26/12): só o número "power" mudou, em 19 lutadores (Alexandre, Barolo,
   Carneiro, Evilásio, Fábio, Fudjango, Jacaré, Jurema, Léo, Macaco, Mathias, Milly, Nikoloco, Pantera, Puma, Raposa,
-  Roqueiro, Touro, Zé), em rodadas de lutas automáticas (sertão, nível 2). Sanka e Gaston ficam com 1,257, como a
-  5.10.30 pediu. Na 5.10.29, 1200 lutas por versão: vitórias de 36-64% (main) para 40-61%. Com 48 lutas por
+  Roqueiro, Touro, Zé), em rodadas de lutas automáticas (sertão, nível 2). Gaston fica com 1,257. Sanka: com 1,257
+  (a força do Gaston, da 5.10.30) vencia 83%; a pedido dele baixou para 0,82 (cerca de 50-55%). Na 5.10.29, 1200 lutas por versão: vitórias de 36-64% (main) para 40-61%. Com 48 lutas por
   lutador a sorte muda uns 7 pontos de uma rodada para outra, então isso é o máximo que as lutas automáticas medem.
 
 ## Versão 5.10.31 (2026-12-26) — 36 mundos realistas no lugar dos 27 países (na main, a pedido do Sanka)

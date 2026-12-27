@@ -14,7 +14,7 @@ const INFO := {
 	"style": "Luta tocando: pancada de violão no compasso, notas, ondas de som e um paredão que empurra todo mundo.",
 	"color": Color(0.35, 0.8, 0.3),
 	"speed": 3.9,
-	"power": 1.257,   # a mesma do Gaston (conferido golpe a golpe em tools/testes/_forca_sanka.tscn)
+	"power": 0.82,   # baixada a pedido do Sanka (26/12) para vencer perto de 50% como os outros (antes 1,257, a mesma do Gaston)
 	"specials": {
 		"projectile": "Acorde das Boas Vibrações",
 		"spin": "Giro do Violão",

@@ -306,10 +306,12 @@ static func move_list(id: String) -> Array:
 	if k.has("spc"):
 		for kind in k.spc:
 			if kind != "projectile" and kind != String(k.sig.kind) and k.spc[kind].has("name"):
-				out.append([_sig_cmd(String(kind)), _item(String(k.spc[kind].name), _desc(k.spc[kind]))])
+				out.append([String(k.spc[kind].get("cmd", _sig_cmd(String(kind)))), _item(String(k.spc[kind].name), String(k.spc[kind].get("desc", _desc(k.spc[kind]))))])
 	out.append(["DEF + SP", "%s (%s)" % [String(k.def.name), DEF_INFO.get(String(k.def.type), "")]])
 	out.append(["TRF", "%s: %s" % [String(k.tr.name), String(k.tr.sp)]])
 	out.append(["ULT (barra cheia)", String(k.ult.name)])
+	for v in k.get("ults", {}):
+		out.append(["→ + ULT" if v == "frente" else "← + ULT", String(k.ults[v].name)])
 	out.append([combo_text(id), "Combo %s" % String(k.combo.name)])
 	if k.has("extra"):
 		var cmd := {"lk": "↓ + X", "el": "→ + A colado", "kn": "→ + X colado", "cp": "↓ + A"}

@@ -24,6 +24,16 @@ por isso o APK tem a permissão de rede além da de vibração.
   lutas. Roteiro próprio: abertura, Saga 1, Bar Clandestino, castelo, semifinal e chefão; os outros usam os textos antigos em quadros.
 - Testes: `_barman` e `_cena`. Inclui as falas novas do Evilásio (abaixo).
 
+### Kelvin: 5 poderes de comando e 3 supremos (2026-12-27, mesma branch de teste)
+- Os 4 especiais antigos continuam nos mesmos botões. Novos (kit "cmds", `_comando_extra` e `_kv_update` em fighter.gd):
+  ↓↘→ + SP Drink Flamejante; ↓↙← + SP Tornado de Coqueteleira; →→ + SP Escorregão do Balcão; ↓↓ + SP Chuva de Gelo (adversário anda a
+  55% por 2,6 s); ←→ + SP Malabarismo Mortal. O botão SP mostra o nome na hora.
+- Supremos (kit "ults", mesmo dano de 330): ULT = O Último Drink da Casa; → + ULT = Super Coqueteleira Humana; ← + ULT = Drinque da Casa
+  (a cena da taça de martini). O especial → + SP continua "Coqueteleira Humana".
+- Desenho, som e câmera em `scripts/barman_fx.gd`; artes e sons em `tools/make_fx_kelvin2.py`. Os outros lutadores não mudaram.
+- Rede: o estado do lutador ganhou 2 campos no fim (`super_var`, `gelado_t`); os dois celulares devem usar a mesma versão.
+- CPU x CPU: Kelvin venceu 32 de 92 (antes dos poderes, 34 de 92). Teste: `_kelvin_poderes`.
+
 ## Em teste (2026-12-27, branch `fudjango-evilasio-evilazinho`) — falas de golpe do Evilásio
 
 - A pedido do Sanka, sai "Me chama de Evilásio Madeira!" e entram "Me chama de Evilásio, Evilazinho!" (`evilasio_golpe.ogg`) e

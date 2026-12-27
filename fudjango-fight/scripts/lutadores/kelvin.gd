@@ -18,7 +18,7 @@ const INFO := {
 		"spin": "Shake Duplo",
 		"sweep": "Taça Martini",
 		"dash": "Coqueteleira Humana",
-		"super": "Drinque da Casa",
+		"super": "O Último Drink da Casa",
 	},
 	"win_quotes": [
 		"Mistura, serve e faz a festa!",
@@ -55,7 +55,14 @@ const KIT := {
 		"spin": {"mech": "multi", "hits": 2, "fx": "splash", "dmg_mul": 1.25, "name": "Shake Duplo"},
 		## Taça Martini: a taça voa em curva e deixa o adversário tonto (hipnotizado) 1,2 s
 		"sweep": {"mech": "shot", "pshape": "img:martini", "pmotion": "arc", "pcolor": Color(0.95, 0.85, 0.45), "hypno": true, "fx": "vidro", "dmg_mul": 0.75, "low": false, "knockdown": false, "name": "Taça Martini"},
+		## poderes de comando (27/12/2026, scripts/barman_fx.gd); os quatro de cima continuam nos mesmos botões
+		"kv_fogo": {"name": "Drink Flamejante", "fx": "fire", "cmd": "↓↘→ + SP", "desc": "acende o drink e lança uma onda de fogo"},
+		"kv_tornado": {"name": "Tornado de Coqueteleira", "fx": "splash", "cmd": "↓↙← + SP", "desc": "golpes giratórios e joga para trás"},
+		"kv_escorrega": {"name": "Escorregão do Balcão", "fx": "rock", "cmd": "→→ + SP", "desc": "rasteira deslizando e joelhada"},
+		"kv_gelo": {"name": "Chuva de Gelo", "fx": "gelo", "cmd": "↓↓ + SP", "desc": "cubos de gelo que deixam o adversário lento"},
+		"kv_malabar": {"name": "Malabarismo Mortal", "fx": "vidro", "cmd": "←→ + SP", "desc": "duas garrafadas, a segunda derruba"},
 	},
+	"cmds": true,
 	## Coqueteleira Humana: avança, prende o adversário na coqueteleira, sacode 1,8 s e serve
 	"sig": {"kind": "dash", "name": "Coqueteleira Humana", "mech": "", "cap": "coqueteleira", "cap_t": 1.8, "cap_dmg": 70.0, "fx": "splash", "dmg_mul": 0.45},
 	"def": {"name": "Balcão Blindado", "type": "armor"},
@@ -69,9 +76,14 @@ const KIT := {
 		"pose": "tall",
 		"sp": "Coqueteleira Dupla",
 	},
-	"ult": {"name": "Drinque da Casa: Garrafadas", "fx": "vidro", "finish": "explode"},
-	## supremo com cena própria: Coqueteleira Gigante (ver Apoio.CENAS). O dano é o mesmo do supremo de todos.
-	"apoio": {"golpe": "super", "cena": "drinque_gigante", "escala": 0.5},
+	"ult": {"name": "O Último Drink da Casa", "fx": "vidro", "finish": "explode"},
+	## três supremos com cena própria (ver Apoio.CENAS), escolhidos pela direção junto com o ULT. O dano é o mesmo do
+	## supremo de todos: ULT = O Último Drink da Casa, → + ULT = Super Coqueteleira Humana, ← + ULT = Drinque da Casa
+	"apoio": {"golpe": "super", "cena": "ultimo_drink", "escala": 0.5},
+	"ults": {
+		"frente": {"name": "Super Coqueteleira Humana", "cena": "coqueteleira_humana"},
+		"tras": {"name": "Drinque da Casa", "cena": "drinque_gigante"},
+	},
 	## a recarga de fúria (segurar TRF) é beber da garrafa: a mão da frente leva a garrafa à boca
 	"carga_bebe": true,
 	"combo": {"seq": ["punch", "punch_h", "punch_h"], "name": "Sequência de Garrafadas"},

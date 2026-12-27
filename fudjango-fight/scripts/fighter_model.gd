@@ -155,7 +155,8 @@ var pts := {}            # pontos do corpo desenhado, no espaço do desenho
 var flip_now := false
 
 const RIG_KEYS := ["hx", "hy", "hip", "lean", "nod", "fpunch", "fpang", "bpunch", "guard", "fhx", "fhy", "bhx", "bhy",
-	"kick", "kang", "tuck", "lift", "knee", "chest", "flat", "canta"]
+	"kick", "kang", "tuck", "lift", "knee", "chest", "flat", "canta",
+	"abr", "abx", "aby", "abw", "abh"]   # abr: as duas mãos num objeto na frente do peito (centro abx/aby a partir do pescoço, meia distância abw/abh)
 
 
 func _load_rig(id: String) -> void:
@@ -1076,8 +1077,19 @@ func _solto(k: String) -> bool:
 	return H.y - S.y < -0.72 * (S.distance_to(E) + E.distance_to(H))
 
 
+## segurando algo com as duas mãos, os braços passam para a frente do objeto (as mãos aparecem)
+var maos_na_frente := false
+func _maos_frente(on: bool) -> void:
+	if on == maos_na_frente: return
+	maos_na_frente = on
+	for n in ["bua", "fua", "bfa", "ffa"]:
+		if layer_nodes.has(n):
+			(layer_nodes[n].material_override as ShaderMaterial).render_priority += 50 if on else -50
+
+
 func _apply_rig(f = null) -> void:
 	var fs := float(art_face)
+	_maos_frente(rp.abr > 0.4)
 	var hy_ef: float = rp.hy
 	if f != null:
 		var alvo_k := 1.0 if (natural and (f.state in ["idle", "intro", "walk"] or (LEVANTA_RETO and f.state == "getup")) and f.on_ground() and not mset.has("flutua")) else 0.0
@@ -1208,7 +1220,15 @@ func _apply_rig(f = null) -> void:
 			var alt := clampf((tgt.y - S.y) / full + 0.75, 0.0, 1.0)   # quanto mais alta a mão, mais para fora
 			tgt.x = S.x + fora * maxf((tgt.x - S.x) * fora, (0.1 + 0.22 * alt) * full)
 			if tgt.distance_to(S) < 0.76 * full: tgt = S + (tgt - S).normalized() * 0.76 * full
+		if rp.abr > 0.001:
+			var sg := 1.0 if k == "f" else -1.0
+			tgt = tgt.lerp(rpiv.neck + Vector2((rp.abx + sg * rp.abw) * fs, rp.aby + sg * rp.abh), clampf(rp.abr, 0, 1))
 		var bs := _bend(S, E, Hd, -fs)
+		if rp.abr > 0.4:
+			# segurando com as duas mãos: cotovelos para fora e para baixo
+			var lf := fs if k == "f" else -fs
+			var c1: Vector2 = _ik(S, E, Hd, tgt, 1.0)[1]; var c2: Vector2 = _ik(S, E, Hd, tgt, -1.0)[1]
+			bs = 1.0 if lf * c1.x - 0.6 * c1.y > lf * c2.x - 0.6 * c2.y else -1.0
 		if mset.get("frontal", false): 
 			# cotovelo para fora do corpo e, no soco reto, para baixo
 			var lado_f := fs if k == "f" else -fs
@@ -1912,6 +1932,9 @@ func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 					g.lean = lerpf(-16.0 * en, 16.0, so); g.nod = lerpf(-14.0 * en, 8.0, so) + sin(f.state_t * 80.0) * 2.0 * so
 					g.hip = 0.0; g.chest = lerpf(-8.0 * en, 6.0, so); g.hy = -0.06 * hs * so
 				return g
+			if kind.begins_with("kv_"):
+				_pose_kv(g, f, kind, hs)
+				return g
 			var fe := forma_anim(f, kind)
 			if fe != "":
 				_forma_golpe(g, fe, ph2, a2, maxf(a2, 0.0), maxf(-a2, 0.0) / 0.45, hs)
@@ -1962,15 +1985,18 @@ func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 					g.bhy = -0.18 * hs; g.guard = 0.2
 		"super":
 			var es := _ult_estilo(f)
-			if f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super").get("cena", "")) == "farol":
+			if f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super", f.super_var).get("cena", "")) == "farol":
 				# O Farol: canta com o microfone na boca, no balanço do reggae; no fim joga a cabeça para trás
 				var bl := sin(f.state_t * TAU / 1.0)
 				var fim := clampf((f.state_t - 4.5) / 0.3, 0.0, 1.0)
 				g.canta = clampf(f.state_t / 0.3, 0.0, 1.0); g.guard = 0.0
 				g.nod = -8.0 + 6.0 * bl - 12.0 * fim; g.lean = -4.0 + 3.0 * bl - 5.0 * fim
 				g.hip = 8.0 * bl; g.chest = -5.0 * bl; g.hy = -0.035 * hs * absf(bl)
-			elif f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super").get("cena", "")) == "drinque_gigante":
+			elif f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super", f.super_var).get("cena", "")) == "drinque_gigante":
 				_pose_barman(g, f.state_t, hs)
+			elif f.super_step == Fighter.SUPER_APOIO and not f.kit.get("ults", {}).is_empty():
+				if f.super_var == "frente": _pose_humana(g, f.state_t, hs)
+				else: _pose_ultimo(g, f.state_t, hs)
 			elif es == "capoeira":
 				_capoeira(g, f, t, hs)
 			elif es != "tecnico":
@@ -1979,6 +2005,15 @@ func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 				var even: bool = f.super_step % 2 == 0
 				g.fpunch = 1.0 if even else 0.0; g.bpunch = 0.0 if even else 0.6; g.kick = 0.0 if even else 1.0; g.kang = 95.0
 				g.lean = 12.0 if even else -10.0; g.hy = -0.05 * hs; g.hip = 15.0 if even else -12.0
+		"captured" when f.cap_kind in ["udrink", "chumana"]:
+			# assustado; no Último Drink leva o tranco de cada drink e treme com a coqueteleira em cima
+			var tu: float = f.state_t
+			g.guard = 0.0; g.lean = -5.0; g.nod = -6.0 + 2.0 * sin(t * 9.0); g.fhy = 0.06 * hs
+			if f.cap_kind == "udrink" and tu >= BarmanFX.UD_LANCA + 0.28:
+				var ul := fmod(tu - BarmanFX.UD_LANCA - 0.28, BarmanFX.UD_PASSO) / BarmanFX.UD_PASSO
+				var tranco := exp(-ul * 4.0) if tu < BarmanFX.UD_FINAL else 0.0
+				var tonto := clampf((tu - BarmanFX.UD_FINAL) / 0.3, 0.0, 1.0)
+				g.lean = -20.0 * tranco + 6.0 * sin(t * 26.0) * tonto; g.nod = -16.0 * tranco - 14.0 * tonto; g.hx = -0.07 * hs * tranco; g.hy = -0.05 * hs * tonto
 		"captured" when f.cap_kind == "drinque":
 			var tp: float = f.state_t
 			g.guard = 0.0
@@ -2448,6 +2483,12 @@ func sprite_update(f, dt: float) -> void:
 					ghost_t -= dt
 					if ghost_t <= 0:
 						ghost_t = 0.04; _spawn_ghost(f.data.get("color", Color.WHITE), 0.25)
+				"kv_tornado":
+					tg.sx = cos(deg_to_rad(f.spin_angle)); speed = 60.0
+				"kv_escorrega":
+					if f.spin_angle <= 0.0:
+						ghost_t -= dt
+						if ghost_t <= 0: ghost_t = 0.05; _spawn_ghost(f.data.get("color", Color.WHITE), 0.2)
 				"spin":
 					tg.sx = cos(deg_to_rad(f.spin_angle)); tg.oy = 0.12
 					speed = 60.0
@@ -2469,6 +2510,8 @@ func sprite_update(f, dt: float) -> void:
 				tg.sx = cos(clampf(fmod(f.state_t, 0.25) / 0.25, 0.0, 1.0) * TAU)
 			tg.shear = 0.18 if (f.super_step % 2 == 0) else 0.05
 			tg.ox = 0.1; tg.sx = 1.06
+			if f.super_step == Fighter.SUPER_APOIO and f.kit.has("ults") and f.super_var != "tras":
+				tg.shear = 0.0; tg.ox = 0.0; tg.sx = 1.0; tg.tint = 1.0; ghost_t = 1.0   # as cenas novas do Kelvin já têm pose própria
 			speed = 30.0
 			ghost_t -= dt
 			if ghost_t <= 0:
@@ -2911,6 +2954,96 @@ func set_flash(v: float, col := Color.WHITE) -> void:
 
 ## Coqueteleira Gigante (super do Kelvin): bebe, quebra a garrafa, estufa o peito, espreme, bate e serve.
 ## Os tempos são os DR_* de fight.gd.
+## as duas mãos num objeto: x, y (a partir do pescoço, em metros de um lutador de 1,9 m) e meia distância entre as mãos
+func _duas_maos(g: Dictionary, w: float, x: float, y: float, dx: float, dy: float, hs: float) -> void:
+	g.abr = w; g.abx = x * hs; g.aby = y * hs; g.abw = dx * hs; g.abh = dy * hs
+
+
+## Poderes de comando do Kelvin
+func _pose_kv(g: Dictionary, f, kind: String, hs: float) -> void:
+	var t: float = f.state_t; var a: Dictionary = f.cur_atk
+	var su: float = a.startup; var fim: float = su + float(a.active)
+	g.guard = 0.0
+	match kind:
+		"kv_tornado":
+			var k := clampf(t / su, 0.0, 1.0) * (1.0 - clampf((t - fim) / 0.2, 0.0, 1.0))
+			g.fpunch = k; g.fpang = 6.0; g.bpunch = 0.0; g.bhx = -0.42 * hs * k; g.bhy = 0.5 * hs * k
+			g.hy = -0.05 * hs * k; g.lean = -8.0 if t < su else 5.0 * k
+		"kv_fogo":
+			if t < su * 0.42: _duas_maos(g, 1.0, 0.0, -0.28 + 0.05 * sin(t * 60.0), 0.12, 0.05, hs); g.hy = -0.03 * hs
+			elif t < su: _duas_maos(g, 1.0, 0.14, -0.36, 0.1, 0.0, hs); g.lean = -7.0; g.nod = -4.0
+			else:
+				var e := 1.0 - clampf((t - fim - 0.1) / 0.25, 0.0, 1.0)
+				g.fpunch = e; g.fpang = -4.0; g.lean = 16.0 * e; g.hip = 10.0 * e; g.hy = -0.07 * hs * e; g.hx = 0.08 * hs * e
+		"kv_escorrega":
+			var s: float = f.spin_angle
+			if s <= 0.0:
+				var k := clampf(t / su, 0.0, 1.0) * (1.0 - clampf((t - fim) / 0.25, 0.0, 1.0))
+				g.kick = k; g.kang = 82.0; g.hy = -0.42 * hs * k; g.lean = -34.0 * k; g.nod = 12.0 * k; g.bhy = -0.1 * hs * k; g.fhy = 0.12 * hs * k
+			else:
+				var k := smoothstep(0.06, 0.2, s) * (1.0 - smoothstep(0.42, 0.62, s))
+				g.knee = k; g.lean = -8.0 * k; g.hx = 0.06 * hs * k; g.hy = lerpf(-0.3, 0.05, smoothstep(0.0, 0.2, s)) * hs * (1.0 - smoothstep(0.45, 0.7, s))
+				g.fhy = 0.2 * hs * k; g.bhy = 0.15 * hs * k
+		"kv_gelo":
+			var n := fmod(maxf(t - su, 0.0), 0.13) / 0.13
+			var on := t >= su and t < fim
+			if t < su: _duas_maos(g, clampf(t / 0.12, 0.0, 1.0), 0.02, -0.16, 0.14, 0.0, hs); g.lean = -6.0
+			elif on:
+				g.fpunch = 0.65 + 0.35 * (1.0 - n); g.fpang = lerpf(18.0, 70.0, n); g.lean = lerpf(12.0, 2.0, n); g.hip = 8.0
+		"kv_malabar":
+			if t < su:
+				# joga para cima: as mãos sobem e descem alternadas, olhando para as garrafas
+				var o := sin(t * 15.0)
+				_duas_maos(g, clampf(t / 0.1, 0.0, 1.0), 0.0, -0.12, 0.3, 0.13 * o, hs); g.nod = -14.0; g.lean = -4.0
+			else:
+				var v := (t - su) if t < su + 0.24 else (t - su - 0.3)
+				var e := exp(-maxf(v, 0.0) * 7.0) if v >= 0.0 else 0.3
+				g.fpunch = 0.4 + 0.6 * e; g.fpang = lerpf(60.0, 2.0, e); g.lean = 14.0 * e; g.hip = 12.0 * e; g.hx = 0.05 * hs * e
+
+
+## O ÚLTIMO DRINK DA CASA (tempos em BarmanFX)
+func _pose_ultimo(g: Dictionary, t: float, hs: float) -> void:
+	g.guard = 0.0
+	if t < BarmanFX.UD_LANCA:
+		var k := clampf((t - BarmanFX.UD_BATE) / 1.2, 0.0, 1.0)
+		var an := t * 24.0
+		_duas_maos(g, clampf(t / 0.25, 0.0, 1.0), 0.1 * k * cos(an), -0.2 + 0.11 * k * sin(an), 0.1, 0.1, hs)
+		g.hip = 9.0 * k * sin(t * 8.0); g.chest = -8.0 * k * sin(t * 8.0); g.lean = 4.0 * k * cos(an * 0.5); g.nod = 4.0 * k * sin(an * 0.5); g.hy = -0.03 * hs * k * absf(sin(t * 12.0))
+	elif t < BarmanFX.UD_FINAL:
+		var n := fmod(t - BarmanFX.UD_LANCA, BarmanFX.UD_PASSO) / BarmanFX.UD_PASSO
+		g.fpunch = lerpf(1.0, 0.45, n); g.fpang = lerpf(2.0, 62.0, n); g.lean = lerpf(13.0, 0.0, n); g.hip = lerpf(12.0, 0.0, n); g.hx = lerpf(0.06, 0.0, n) * hs
+	elif t < BarmanFX.UD_COLA:
+		var e := clampf((t - BarmanFX.UD_FINAL) / 0.15, 0.0, 1.0)
+		g.fpunch = 1.0; g.fpang = lerpf(100.0, 25.0, e); g.lean = lerpf(-10.0, 18.0, e); g.hip = 14.0 * e
+	else:   # braços abertos, esperando a explosão
+		g.fpunch = 0.8; g.fpang = 48.0; g.bhy = 0.45 * hs; g.bhx = -0.25 * hs; g.lean = -7.0; g.nod = -8.0
+
+
+## SUPER COQUETELEIRA HUMANA (tempos em BarmanFX)
+func _pose_humana(g: Dictionary, t: float, hs: float) -> void:
+	g.guard = 0.0
+	if t < BarmanFX.CH_ANDA:
+		var e := clampf(t / 0.2, 0.0, 1.0)
+		g.fpunch = 0.8 * e; g.fpang = lerpf(75.0, 20.0, clampf(t / BarmanFX.CH_CAIU, 0.0, 1.0)); g.lean = -5.0 * e; g.nod = -8.0 * e   # chama a coqueteleira
+	elif t < BarmanFX.CH_APERTA:
+		g.lean = 6.0; g.hy = -0.02 * hs * absf(sin(t * 9.0)); g.fhx = 0.12 * hs * sin(t * 9.0); g.bhx = -0.12 * hs * sin(t * 9.0)   # caminha
+	elif t < BarmanFX.CH_PEITO:
+		var u := fmod((t - BarmanFX.CH_APERTA) / ((BarmanFX.CH_PEITO - BarmanFX.CH_APERTA) / 3.0), 1.0)
+		var f3 := sin(clampf((u - 0.15) / 0.75, 0.0, 1.0) * PI)
+		_duas_maos(g, 1.0, 0.42 + 0.06 * f3, -0.12, 0.08, 0.34 - 0.12 * f3, hs)   # uma mão em cima e a outra embaixo
+		g.lean = 6.0 + 9.0 * f3; g.hy = (-0.05 - 0.06 * f3) * hs; g.nod = 7.0 * f3
+	elif t < BarmanFX.CH_SOLTA:
+		var leva := clampf((t - BarmanFX.CH_PEITO) / (BarmanFX.CH_SHAKE - BarmanFX.CH_PEITO), 0.0, 1.0)
+		var k := clampf((t - BarmanFX.CH_SHAKE) / 1.0, 0.0, 1.0) * (1.0 - clampf((t - BarmanFX.CH_PARA + 0.12) / 0.12, 0.0, 1.0))
+		var an := t * 21.0
+		# círculos na altura do peito: braços, ombros e tronco juntos
+		_duas_maos(g, 1.0, lerpf(0.42, 0.12, leva) + 0.1 * k * cos(an), lerpf(-0.12, -0.31, leva) + 0.09 * k * sin(an), lerpf(0.08, 0.27, leva), lerpf(0.22, 0.05, leva), hs)
+		g.hip = 7.0 * k * sin(an); g.chest = -9.0 * k * sin(an); g.lean = 2.0 + 5.0 * k * cos(an); g.nod = 4.0 * k * cos(an + 0.6); g.hy = -0.035 * hs * k * absf(sin(an * 0.5))
+	else:   # soltou: abre os braços e se afasta
+		var e := clampf((t - BarmanFX.CH_SOLTA) / 0.2, 0.0, 1.0)
+		g.fpunch = 0.85 * e; g.fpang = 40.0; g.bhy = 0.4 * hs * e; g.bhx = -0.25 * hs * e; g.lean = -8.0 * e; g.nod = -6.0 * e
+
+
 func _pose_barman(g: Dictionary, t: float, hs: float) -> void:
 	g.guard = 0.0
 	if t < 1.35:                       # vira a garrafa

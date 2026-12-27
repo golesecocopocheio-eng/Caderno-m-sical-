@@ -48,6 +48,7 @@ func _init(f: Fighter, level: int) -> void:
 
 
 func update(dt: float, projectiles: Array) -> void:
+	me.cpu_escolhe = true
 	var i := me.inp
 	i.clear_presses()
 	var o := me.opponent

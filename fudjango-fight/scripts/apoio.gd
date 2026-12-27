@@ -56,15 +56,22 @@ const CENAS := {
 	# adversário, fica fortão, prende ele na coqueteleira gigante, espreme até caber na mão, gira, bate e serve na
 	# taça de martini. O parceiro mixa enquanto ele bate o drinque. A luta desenha em fight.gd (captura "drinque").
 	"drinque_gigante": {"cap": "drinque", "dur": 8.2, "dist": 1.4},
+	# os outros dois supremos do Kelvin (scripts/barman_fx.gd): O Último Drink da Casa (garrafas voando, sequência de
+	# drinks e explosão de coquetel) e Super Coqueteleira Humana (comprime, sacode no peito, congela, solta e explode)
+	"ultimo_drink": {"cap": "udrink", "dur": BarmanFX.UD_FIM, "dist": 2.5},
+	"coqueteleira_humana": {"cap": "chumana", "dur": BarmanFX.CH_FIM, "dist": 2.3},
 }
 
 
 ## cena própria do parceiro no golpe `golpe` ({} se não tiver). Quem é o parceiro vem sempre de DUPLAS.
-static func de(id: String, golpe: String) -> Dictionary:
+## `v`: direção apertada com o ULT ("frente", "tras" ou ""), para quem tem mais de um supremo (kit "ults": Kelvin)
+static func de(id: String, golpe: String, v := "") -> Dictionary:
 	var a: Dictionary = ClanSuperPowerSystem.kit(id).get("apoio", {})
 	if a.is_empty() or String(a.get("golpe", "")) != golpe or not CENAS.has(String(a.get("cena", ""))) or parceiro(id) == "":
 		return {}
 	a = a.duplicate(); a["quem"] = parceiro(id)
+	var u: Dictionary = ClanSuperPowerSystem.kit(id).get("ults", {}).get(v, {})
+	if u.has("cena"): a["cena"] = u.cena
 	return a
 
 

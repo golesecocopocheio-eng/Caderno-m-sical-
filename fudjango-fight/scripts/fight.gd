@@ -566,6 +566,7 @@ func _guest_tick(dt: float) -> void:
 	# nomes dos golpes nos botões de quem entrou na sala (o p2 daqui só recebe o estado pela rede)
 	p2.inp.x = -g_inp.x if p2.mix_t > 0.0 else g_inp.x
 	p2.inp.down = g_inp.down; p2.inp.up = g_inp.up; p2.inp.block = g_inp.block
+	p2._track_dir()   # comandos de direção do Kelvin (nome ao vivo no botão)
 	_update_buttons(p2, touch)
 	var pr := [g_inp.jump, g_inp.punch, g_inp.punch_h, g_inp.kick, g_inp.kick_h, g_inp.special, g_inp.super_, g_inp.block_pressed, g_inp.transform]
 	for k in 9:
@@ -704,6 +705,10 @@ func _update_buttons(f: Fighter, tc: TouchControls) -> void:
 	if String(tc.moves.get("sp", "")) != spn:
 		tc.moves["sp"] = spn
 		tc.queue_redraw()
+	if f.kit.has("ults"):   # Kelvin: o ULT mostra qual dos três supremos vai sair com a direção apertada
+		var un := f.super_name(f._super_direcao())
+		if String(tc.moves.get("ult", "")) != un:
+			tc.moves["ult"] = un; tc.queue_redraw()
 	tc.tr_ready = f.energy >= ClanSuperPowerSystem.TR_COST and (not f.transformed or (f.kit.has("tr2") and not f.supreme))
 	tc.tr_active = f.transformed and not tc.tr_ready
 	if tc.tr_charging != (f.state == "charge"):
@@ -1735,6 +1740,7 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 		"capzone": y = 0.9; spd = 0.0
 		"mare": y = 1.0; spd = 6.4
 		"rugido": y = 1.15; spd = 5.5
+		"fogo": y = 0.62   # onda de fogo rente ao chão (Drink Flamejante)
 	var a2 := atk.duplicate()
 	if n > 1: a2.dmg = float(atk.dmg) * 0.45
 	if pw.get("hypno", false):
@@ -1752,6 +1758,8 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 	if motion == "mare":
 		pr.life = 1.5; pr.r = 0.55; pr["lado"] = f.facing
 		Sfx.play("onda", 1.0, 1.0); shake = maxf(shake, 0.2)
+	if motion == "fogo":
+		pr.life = 0.75; pr.r = 0.42
 	if motion == "rugido":
 		# alcance curto: uns 2,5 m na frente do Lucas
 		pr.life = 0.32; pr.r = 0.55; pr.x = f.pos.x + f.facing * 0.7
@@ -1803,7 +1811,11 @@ func _update_projectiles(dt: float) -> void:
 				pr.life = 0; _spark(Vector3(pr.x, 0.2, 0.3), pr.col, 1.0)
 		var wob: float = sin(pr.life * 6.0) * 0.45 if pr.get("wobble", false) else sin(pr.life * 15.0) * 0.05
 		if mo == "wave": wob = sin(pr.t * 9.0) * 0.38
-		if mo in ["ground", "beam", "mare", "rugido"]: wob = 0.0
+		if mo in ["ground", "beam", "mare", "rugido", "fogo"]: wob = 0.0
+		if mo == "fogo":
+			var ac := clampf(pr.t / 0.15, 0.0, 1.0) * clampf(pr.life / 0.15, 0.2, 1.0)
+			pr.node.scale = Vector3((0.95 + 0.07 * sin(pr.t * 31.0)) , ac * (1.0 + 0.12 * sin(pr.t * 43.0)), 1.0)
+			if int(pr.t * 18.0) != int((pr.t - dt) * 18.0): _spark(Vector3(pr.x - pr.dir * 0.4, 0.15, 0.3), Color(1.0, 0.55, 0.12), 0.8)
 		pr.node.position = Vector3(pr.x, pr.y + wob, 0.2)
 		var shp := String(pr.get("shape", ""))
 		if shp == "mare":
@@ -1811,7 +1823,7 @@ func _update_projectiles(dt: float) -> void:
 		elif shp == "rugido":
 			pass   # a onda é desenhada em _spawn_power
 		elif shp.begins_with("img:"):
-			if mo != "capzone":
+			if mo not in ["capzone", "fogo"]:
 				pr.node.rotation.z += dt * (9.0 if shp != "img:pizza" else 4.0) * -pr.dir
 		else:
 			match shp:
@@ -1900,7 +1912,7 @@ func _update_effects(dt: float) -> void:
 	var cine := p1.cinematic or p2.cinematic or (p1.state == "super" and p1.super_step == 0) or (p2.state == "super" and p2.super_step == 0)
 	# no Farol do Lucas o céu de pôr do sol faz esse papel (a tela escura apagaria a luz)
 	for q in caps:
-		if caps[q].kind in ["farol", "drinque"]: cine = false
+		if caps[q].kind in ["farol", "drinque", "udrink", "chumana"]: cine = false
 	darken.color.a = lerpf(darken.color.a, 0.55 if cine else 0.0, 1.0 - exp(-8.0 * dt))
 
 
@@ -1948,6 +1960,10 @@ func _update_camera(dt: float) -> void:
 		var cp: Vector3 = plano[np]
 		target_pos = Vector3(cp.x + sf.facing * 0.25, cp.y + 0.1, cp.z)
 		target_look = Vector3(cp.x, cp.y, 0)
+		speed = 5.0
+	elif sf and sf.super_step == Fighter.SUPER_APOIO and caps.has(sf.opponent) and caps[sf.opponent].kind in ["udrink", "chumana"]:
+		var pc := BarmanFX.camera(caps[sf.opponent].kind, caps[sf.opponent].t, sf.pos.x, sf.opponent.pos.x)
+		target_look = pc[0]; target_pos = pc[0] + Vector3(sf.facing * 0.2, 0.1, pc[1])
 		speed = 5.0
 	elif sf and sf.super_step == Fighter.SUPER_APOIO:
 		# Super com parceiro de apoio: a câmera chega perto do disco e do parceiro e gira devagar
@@ -2611,6 +2627,9 @@ const CAP_INFO := {
 	"farol": {"img": "farol", "h": 4.6, "txt": "O FAROL!", "col": Color(1.0, 0.82, 0.3)},
 	# Coqueteleira Gigante (supremo do Kelvin)
 	"drinque": {"img": "kv_coqueteleira", "h": 3.5, "txt": "DRINQUE DA CASA!", "col": Color(1.0, 0.75, 0.25)},
+	# O Último Drink da Casa e Super Coqueteleira Humana (Kelvin, scripts/barman_fx.gd)
+	"udrink": {"img": "kv_coqueteleira", "h": 0.85, "txt": "O ÚLTIMO DRINK DA CASA!", "col": Color(1.0, 0.8, 0.3)},
+	"chumana": {"img": "kv_coqueteleira", "h": 3.5, "txt": "COQUETELEIRA HUMANA!", "col": Color(0.85, 0.93, 1.0)},
 	"gelo": {"img": "gelo", "h": 2.2, "txt": "CONGELADO!", "col": Color(0.6, 0.9, 1.0)},
 	"alma": {"img": "", "h": 0.0, "txt": "DESENHOU A ALMA!", "col": Color(0.85, 0.95, 1.0)},
 }
@@ -2672,6 +2691,8 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 			_farol_monta(f, caps[f])
 		"drinque":
 			_drinque_monta(f, caps[f])
+		"udrink", "chumana":
+			BarmanFX.monta(self, f, caps[f])
 		"gelo":
 			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
 			spr.modulate.a = 0.85
@@ -2754,6 +2775,8 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 			_farol_fim(f, mid)
 		"drinque":
 			_drinque_fim(f, mid)
+		"udrink", "chumana":
+			BarmanFX.fim(self, f, kind, mid)
 		"alma":
 			# a alma desenhada volta para o corpo
 			_power_burst(mid, Color(0.85, 0.95, 1.0), "ring", 2.0, f.facing)
@@ -2851,7 +2874,7 @@ func _farol_update(f: Fighter, c: Dictionary, dt: float) -> void:
 	f.model.rotation.z = sin(t * 2.2) * 0.1
 	f.model.set_flash(0.1 * ar + 0.1 * kick + 0.15 * fecha, Color(1.0, 0.85, 0.4))
 	# ---- o Sanka entra tocando, ao lado do Lucas
-	var cfg := Apoio.de(quem.char_id, "super") if is_instance_valid(quem) and Apoio.parceiro_na_luta(quem) != "" else {}
+	var cfg := Apoio.de(quem.char_id, "super", quem.super_var) if is_instance_valid(quem) and Apoio.parceiro_na_luta(quem) != "" else {}
 	if t >= 0.5 and not c.has("ap") and not cfg.is_empty():
 		var ap := Apoio.criar(String(cfg.quem), 0.01, self)
 		c["ap"] = ap; c["ap_t"] = 0.0
@@ -2932,6 +2955,7 @@ func _farol_fim(f: Fighter, mid: Vector3) -> void:
 
 
 ## COQUETELEIRA GIGANTE (Kelvin). Tempos em segundos; as posições são relativas ao adversário.
+var kv_props := {}         # objetos dos poderes do Kelvin (BarmanFX)
 const DR_QUEBRA := 1.8     # a garrafa quebra na cabeça
 const DR_FORTE := 2.0      # fica fortão
 const DR_CAI := 2.75       # a coqueteleira gigante cai em cima do adversário
@@ -3106,7 +3130,7 @@ func _drinque_update(f: Fighter, c: Dictionary, dt: float) -> void:
 				Sfx.play("click", 0.7, 0.9)
 				if k == 0: _popup("NHAC!", Color(0.7, 0.95, 0.4)))
 	# ---- a parceira mixa enquanto ele bate o drinque
-	var cfg := Apoio.de(quem.char_id, "super") if Apoio.parceiro_na_luta(quem) != "" and apoio_ligado else {}
+	var cfg := Apoio.de(quem.char_id, "super", quem.super_var) if Apoio.parceiro_na_luta(quem) != "" and apoio_ligado else {}
 	if t >= DR_FORTE + 0.3 and not c.has("ap") and not cfg.is_empty():
 		var ap := Apoio.criar(String(cfg.quem), 0.01, self)
 		c["ap"] = ap; c["ap_t"] = 0.0
@@ -3244,7 +3268,7 @@ func _remix_update(f: Fighter, c: Dictionary, dt: float) -> void:
 		c.luz.light_energy = (1.5 + 5.0 * kick) * clampf(t / 0.3, 0, 1) * (1.6 if final else 1.0)
 	var quem: Fighter = f.cap_by
 	# ---- o parceiro de apoio aparece (miniatura) e mixa
-	var ap_cfg := Apoio.de(quem.char_id, "super") if is_instance_valid(quem) and Apoio.parceiro_na_luta(quem) != "" else {}
+	var ap_cfg := Apoio.de(quem.char_id, "super", quem.super_var) if is_instance_valid(quem) and Apoio.parceiro_na_luta(quem) != "" else {}
 	if t >= REMIX_ENTRA and not c.has("ap") and not ap_cfg.is_empty():
 		var ap := Apoio.criar(String(ap_cfg.quem), 0.01, self)
 		c["ap"] = ap; c["ap_t"] = 0.0; c["dj_f"] = 0.0
@@ -3473,7 +3497,7 @@ func _cap_fx_clear(f: Fighter) -> void:
 		# o parceiro de apoio sai junto (não pode ficar preso na arena)
 		if is_instance_valid(c.get("ap")):
 			c.ap.queue_free()
-		if c.kind == "drinque" and is_instance_valid(f.cap_by) and f.cap_by.model:
+		if c.kind in ["drinque", "udrink", "chumana"] and is_instance_valid(f.cap_by) and f.cap_by.model:
 			f.cap_by.model.scale = Vector3.ONE   # o Kelvin volta ao tamanho dele
 			f.cap_by.model.set_flash(0.0)
 		caps.erase(f)
@@ -3738,6 +3762,7 @@ func _update_props(dt: float) -> void:
 
 func _update_status_fx(dt: float) -> void:
 	_junto_update(dt)
+	BarmanFX.especiais(self, dt)
 	_grupo_update(dt)
 	_taunts(dt)
 	_apelido_update(dt)
@@ -3807,6 +3832,8 @@ func _update_status_fx(dt: float) -> void:
 					_farol_update(f, c, dt)
 				"drinque":
 					_drinque_update(f, c, dt)
+				"udrink", "chumana":
+					BarmanFX.update(self, f, c, dt)
 				"gelo":
 					f.model.set_flash(0.55, Color(0.6, 0.85, 1.0))
 				"alma":

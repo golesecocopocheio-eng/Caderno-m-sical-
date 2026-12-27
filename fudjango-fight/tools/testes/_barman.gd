@@ -26,7 +26,8 @@ func supremo(dono: Fighter, alvo: Fighter, x := -0.8) -> Dictionary:
 	dono.pos = Vector2(x, 0); alvo.pos = Vector2(x + 1.7 * dono.facing, 0)
 	dono.energy = 100.0; alvo.hp = alvo.hp if alvo.hp < 900.0 else Fighter.MAX_HP
 	var r := {"cap": false, "ap": "", "h0": alvo.hp, "dano": 0.0, "esp": 0.0, "fora": false}
-	dono._start_special("super"); r.esp = float(dono.cur_atk.dmg)
+	dono.inp.x = -dono.facing   # ← + ULT = Drinque da Casa (taça de martini)
+	dono._start_special("super"); dono.inp.x = 0; r.esp = float(dono.cur_atk.dmg)
 	for i in 720:
 		await get_tree().process_frame
 		if alvo.cap_kind == "drinque": r.cap = true
@@ -75,6 +76,7 @@ func _ready() -> void:
 		var bebeu := false
 		for i in 150:
 			await get_tree().process_frame
+			if p2.state == "charge" and p2.gole_t <= 0.0 and not bebeu: p2.set_state("idle"); p2.energy = 5.0   # a CPU resolveu recarregar sozinha
 			if p2.gole_t > 0.0 and p2.state == "charge": bebeu = true
 			if vez == 1 and bebeu: p2.set_state("hitstun"); break
 			if cheio[0] > 0.0: break

@@ -11,6 +11,11 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste (2026-12-27, branch `fudjango-evilasio-evilazinho`) — falas de golpe do Evilásio
+
+- A pedido do Sanka, sai "Me chama de Evilásio Madeira!" e entram "Me chama de Evilásio, Evilazinho!" (`evilasio_golpe.ogg`) e
+  "Chama de Evilásio, Evilazinho!" (`evilasio_golpe_2.ogg`), na mesma voz. "Aumenta!" e as outras falas não mudaram.
+
 ## Versão 5.10.35 (2026-12-27) — Léo reto e botão SAIR (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.34`. Testada antes na branch `fudjango-leo-sair`.
 - Léo: POSTURA "pescoco_reto" (`_apply_rig` em fighter_model.gd). De pé, batendo, defendendo, pulando, nos poderes e na

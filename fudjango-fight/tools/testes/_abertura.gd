@@ -24,7 +24,7 @@ func _ready() -> void:
 	var pasta := OS.get_environment("FOTOS")
 	var prox := 0.3; var n := 0; var pior := 0
 	var dup := -1
-	while not s.no_titulo and s.t < 60.0:
+	while not s.no_titulo and s.t < 90.0:
 		var ms := Time.get_ticks_msec()
 		await get_tree().process_frame
 		pior = maxi(pior, Time.get_ticks_msec() - ms)

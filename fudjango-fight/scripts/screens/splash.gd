@@ -8,19 +8,23 @@ extends Node
 ## cenários da abertura: um a cada 3 duplas, 4 por volta
 const CENARIOS := ["telhados_luar", "vulcao", "templo_mata", "arena_terra", "porto_carga", "canion", "mosteiro_nuvens", "campo_lava"]
 const POR_CENARIO := 3
-## segundos de cada dupla (vai acelerando)
-const RITMO := [2.1, 1.95, 1.85, 1.75, 1.7, 1.65, 1.6, 1.6, 1.55, 1.55, 1.55, 1.8]
+## 5.10.38 (pedido do Sanka): ritmo calmo, para dar tempo de ver quem é cada um.
+## segundos de cada dupla: 0,8 s parados com os nomes, chegam andando, três golpes bem separados
+const DUPLA_T := 4.3
+const VELOC := 0.72        # velocidade dos bonecos (1 = igual à luta de verdade)
+const ESPERA := 0.8
+const FOLGA := 0.75        # espaço entre os dois quando ninguém está batendo
 ## o que acontece em cada luta: [segundo, quem bate (0 esquerda, 1 direita), golpe]; os dois sempre batem
 const COREOS := [
-	[[0.30, 0, "p1"], [0.58, 0, "p2"], [0.98, 1, "k2"]],
-	[[0.30, 1, "k1"], [0.68, 0, "p1"], [0.98, 0, "hp"]],
-	[[0.30, 0, "k1"], [0.66, 1, "p1"], [0.96, 1, "k2"]],
-	[[0.30, 1, "p1"], [0.58, 1, "p2"], [0.96, 0, "k2"]],
+	[[1.45, 0, "p1"], [2.25, 1, "k1"], [3.10, 0, "k2"]],
+	[[1.45, 1, "k1"], [2.25, 0, "p1"], [3.10, 1, "hp"]],
+	[[1.45, 0, "k1"], [2.25, 1, "p1"], [3.10, 0, "hp"]],
+	[[1.45, 1, "p1"], [2.25, 0, "k1"], [3.10, 1, "k2"]],
 ]
 ## segundos na tela do título antes da abertura passar de novo, e troca dos lutadores do lado do logo
 const TITULO_ESPERA := 16.0
-const TROCA_TITULO := 5.2
-const CORTINA := 0.13      # tempo da cortina fechar (a troca de lutadores acontece debaixo dela)
+const TROCA_TITULO := 7.0
+const CORTINA := 0.24      # tempo da cortina fechar (a troca de lutadores acontece debaixo dela)
 
 var args := {}
 var t := 0.0
@@ -117,11 +121,11 @@ func _monta_roteiro() -> void:
 	ordem = Elenco.OPPONENTS.duplicate(); ordem.shuffle()
 	_pede_dupla(0); _pede_cenario(_cenario(0))
 	var s := 0.0
-	roteiro.append([s, _frase.bind("%d GUERREIROS" % ordem.size(), UI.CREAM, 0)]); s += 0.9
-	roteiro.append([s, _frase.bind("UM SÓ CAMPEÃO", UI.ORANGE, 1)]); s += 1.0
+	roteiro.append([s, _frase.bind("%d GUERREIROS" % ordem.size(), UI.CREAM, 0)]); s += 1.5
+	roteiro.append([s, _frase.bind("UM SÓ CAMPEÃO", UI.ORANGE, 1)]); s += 1.6
 	for i in ordem.size() / 2:
 		roteiro.append([s, _luta.bind(i, true)])
-		s += float(RITMO[i % RITMO.size()])
+		s += DUPLA_T
 		roteiro.append([s - CORTINA, _fecha_cortina])
 	roteiro.append([s, _titulo])
 	var k := TROCA_TITULO
@@ -267,7 +271,7 @@ func _luta(i: int, com_nome: bool) -> void:
 		_pega(id, _arquivos(id))
 		var f := Fighter.new(); mundo.add_child(f); f.setup(id)
 		f.is_cpu = k == 1
-		f.reset_round(-3.4 if k == 0 else 3.4)
+		f.reset_round(-1.65 if k == 0 else 1.65)
 		f.set_state("idle")
 		f.struck.connect(_pegou)
 		dupla.append(f)
@@ -319,8 +323,8 @@ func _placas() -> void:
 		g.add_child(_texto(ap, clampi(int(larg / (maxf(ap.length(), 1.0) * 0.56)), UI.MIN_LETRA, 28), cor.lerp(Color(1, 0.95, 0.8), 0.7), false, Vector2(cx, y0 + h * 0.79), larg, 8))
 		g.position.x = lado * larg * 1.3
 		var tw := g.create_tween()
-		tw.tween_interval(0.06 + 0.07 * k)
-		tw.tween_property(g, "position:x", 0.0, 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(0.10 + 0.18 * k)
+		tw.tween_property(g, "position:x", 0.0, 0.32).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	Sfx.play("whoosh", 0.8, 0.6)
 
 
@@ -349,8 +353,8 @@ func _pegou(quem: Fighter, alvo: Fighter, res: String, a: Dictionary, ponto: Vec
 		return
 	alvo.flash_t = 0.0   # sem virar silhueta branca: aqui o que conta é ver quem é
 	alvo.model.set_flash(0.3, Color(1, 0.9, 0.7))
-	parada = 0.11 if final else 0.05
-	if final: lento = 0.45
+	parada = 0.14 if final else 0.08
+	if final: lento = 0.7
 	var p2 := cam.unproject_position(ponto)
 	tinta.impactos.append({"p": p2, "t": 0.0, "g": 1.5 if final else 0.85, "cor": Color(quem.data.get("color", UI.ORANGE)), "s": randi()})
 	_pancada(0.45 if final else 0.14, 0.38 if final else 0.16)
@@ -369,8 +373,9 @@ func _anda_luta(delta: float) -> void:
 	var dt := minf(delta, 0.04)
 	if lento > 0.0:
 		lento -= delta
-		dt *= 0.35
+		dt *= 0.45
 	luta_t += dt
+	dt *= VELOC
 	if no_titulo:
 		_anda_titulo(dt)
 		return
@@ -381,16 +386,16 @@ func _anda_luta(delta: float) -> void:
 		co_i += 1
 		f.vel = Vector2.ZERO; f.pos.y = 0.0
 		f._start_attack(String(coreo[co_i - 1][2]))
-	# entram correndo um contra o outro; depois quem está batendo encosta no adversário
+	# chegam andando; quem bate dá um passo à frente e, depois do golpe, os dois abrem espaço de novo
 	var dist := b.pos.x - a.pos.x
-	if dist > perto:
-		if co_i == 0:
-			var passo := minf(24.0 * dt, (dist - perto) * 0.5)
-			a.pos.x += passo; b.pos.x -= passo
-		else:
-			for f in dupla:
-				if f.state == "attack" and f.hits_done == 0:
-					f.pos.x += f.facing * minf(16.0 * dt, dist - perto)
+	var livres := a.state in ["idle", "walk"] and b.state in ["idle", "walk"]
+	for f in dupla:
+		f.inp.x = 0
+		if f.state == "attack" and f.hits_done == 0 and dist > perto:
+			f.pos.x += f.facing * minf(5.5 * dt, dist - perto)
+		elif livres and luta_t > ESPERA and co_i < coreo.size():
+			if dist > perto + FOLGA + 0.12: f.inp.x = f.facing
+			elif dist < perto + FOLGA - 0.12: f.inp.x = -f.facing
 	for f in dupla:
 		f.hp = Fighter.MAX_HP   # ninguém é nocauteado na abertura
 		f.inp.clear_presses()
@@ -400,9 +405,9 @@ func _anda_luta(delta: float) -> void:
 
 ## no título, um de cada lado do logo, soltando golpes no ar
 func _anda_titulo(dt: float) -> void:
-	if luta_t > 2.6:
+	if luta_t > 4.2:
 		luta_t = 0.05; co_i = 0
-	while co_i < 2 and luta_t >= 0.7 + 1.1 * co_i:
+	while co_i < 2 and luta_t >= 1.0 + 1.9 * co_i:
 		var f: Fighter = dupla[co_i]
 		co_i += 1
 		if f.state == "idle":
@@ -441,13 +446,13 @@ func _camera(delta: float) -> void:
 	var lado := 1.0 if luta_i % 2 == 0 else -1.0
 	var ang := lado * (0.20 - 0.10 * minf(luta_t, 2.0))
 	var alvo := Vector3(meio, 0.86, 0.0)
-	var d := 4.15 + 1.0 * maxf(0.0, 1.0 - luta_t * 3.0) - (0.5 if lento > 0.0 else 0.0)
+	var d := 4.15 + 1.0 * maxf(0.0, 0.5 - luta_t * 0.6) - (0.5 if lento > 0.0 else 0.0)
 	d += clampf((absf(b.x - a.x) - 2.4) * 0.5, 0.0, 1.2)
 	# quem voa no golpe final continua inteiro na tela
 	var alto := maxf(a.y, b.y)
 	alvo.y += alto * 0.32; d += alto * 1.15
 	var pos := alvo + Vector3(sin(ang) * d, -0.12, cos(ang) * d)
-	cam.position = pos if luta_t < 0.05 else cam.position.lerp(pos, clampf(delta * 9.0, 0.0, 1.0))
+	cam.position = pos if luta_t < 0.05 else cam.position.lerp(pos, clampf(delta * (11.0 if alto > 0.05 else 4.5), 0.0, 1.0))
 	cam.look_at(alvo if luta_t < 0.05 else Vector3(cam.position.x - sin(ang) * d, cam.position.y + 0.12, 0.0), Vector3.UP)
 
 
@@ -586,7 +591,7 @@ func _process(delta: float) -> void:
 		if tinta.anel > _tela().x * 1.2:
 			tinta.anel = -1.0
 	if cortina.abre >= 0.0:
-		cortina.abre += delta / 0.16
+		cortina.abre += delta / 0.30
 		if cortina.abre > 1.0: cortina.abre = -1.0
 	if cortina.fecha >= 0.0:
 		cortina.fecha = minf(cortina.fecha + delta / CORTINA, 1.0)
@@ -646,7 +651,7 @@ class Tinta extends Control:
 				draw_rect(Rect2(Vector2(-60, -60), s + Vector2(120, 120)), Color(0.03, 0.005, 0.015))
 				_linhas(s, 26, cor, -1.0, 1100.0, 0.08, 0.35)
 			"luta":
-				_linhas(s, 12, Color(1, 0.95, 0.85), 1.0, 1500.0, 0.05, 0.16)
+				_linhas(s, 6, Color(1, 0.95, 0.85), 1.0, 420.0, 0.03, 0.09)
 				# tarjas inclinadas de cinema, com fio na cor de cada lutador
 				var h := s.y * 0.075
 				draw_colored_polygon(PackedVector2Array([Vector2(-60, -60), Vector2(s.x + 60, -60), Vector2(s.x + 60, h * 0.55), Vector2(-60, h * 1.35)]), Color(0.02, 0.005, 0.015, 0.96))

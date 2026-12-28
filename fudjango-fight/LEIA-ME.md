@@ -1,9 +1,21 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.56 (código 129), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.52-stick-teste (código 127, direcional de andar), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.56-cocos-teste (código 137, branch `fudjango-cocos`: Chuva de Cocos na praia como bônus da 8ª e 16ª luta), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Teste 5.10.56-cocos-teste (2026-12-28) — Chuva de Cocos na praia (ainda fora da main)
+Pedido do Sanka (28/12): "Criar mais bônus, luta 8, outro conceito"; ele escolheu "Chuva de cocos na praia". Por cima da main 5.10.56.
+- Bônus da 8ª, 16ª... luta de cada saga e do arcade (`StoryDB.COCOS_A_CADA = 8`, `bonus_tipo`, `bonus_tipo_arcade`);
+  nas outras (4ª, 12ª, 20ª) continua a Festa da Banda. História: Festa nas lutas 3, 8, 16, 24, 29; Cocos nas 12, 20, 33.
+- `scripts/cocos.gd`: quatro coqueiros na praia (`recife_mare`), cocos balançam no cacho e caem com um aviso amarelo
+  no chão. Soco e chute quebram no ar (pulando pega os altos). Coco de ouro: 500 pontos e um pouco de energia.
+  Coco podre (escuro, com moscas): deixar cair; quebrar tira 150. Coco na cabeça: TOINC (fica tonto meio segundo).
+  40 segundos, cada vez mais rápido. Nenhum lutador novo: o escolhido joga sozinho.
+- Progresso novo: `bonus_cocos` e `cocos_recorde` (começam em 0; saves antigos carregam normal). Festas e carros salvos não mudam.
+- Teste novo: `tools/testes/_cocos.tscn` (`COCOS_TESTE`, `CHARS=` escolhe lutadores; uma linha `COCOS_RESULT` por lutador).
+  Vídeo: `tools/testes/_cocos_video.tscn -- --quem=leo --seg=50`.
 
 ## Versão 5.10.56 (2026-12-28) — tela Personagens nova (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.55`. Pedido do Sanka: "Evoluir aba de apresentação"; escolheu "Fazer as 4",

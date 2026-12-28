@@ -1,18 +1,22 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.52 (código 125), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.52-apresentacao-teste (código 130), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.53 (código 126), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.53-apresentacao-teste (código 130), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-
-
-
-
-
+## Versão 5.10.53 (2026-12-28) — ritmo dos golpes para perto de 50-50 (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.52`. Pedido do Sanka (27/12): força e defesa iguais para
+todos e "Golpes lentos mais rápidos"; depois "Fazer o ajuste" na 5.10.47 e "Enviar para a main".
+- `Fighter.RITMO` multiplica a preparação e a volta dos golpes e dos poderes (não o supremo): os lentos ficam até 30% mais
+  rápidos (Evilásio 0,70, Carneiro 0,755, Fábio 0,775) e os que mais venciam um pouco mais lentos (Kelvin 1,106, Léo 1,069,
+  Sanka e Nikoloco 1,03). Dano, defesa, vida, velocidade e recarga continuam iguais para todos.
+- Lutas automáticas (24 escolhíveis, nível 2, Vila do Sertão, 2208 por versão): 5.10.47 24-85% (Kelvin 85%) -> 36-64%;
+  por cima da 5.10.49: 34-61%. As 5.10.50 a 5.10.52 (poderes próprios de 9 lutadores) entraram depois da medição.
+- `_iguais` agora confere o tempo de cada golpe com o RITMO do lutador (desde a 5.10.53); `_lucas` pula sobre a onda no tempo do ritmo dele.
 
 ## Em teste: apresentação com os poderes (2026-12-28, branch `claude/project-thread-1l6o65`, fora da main)
-Versão de segurança: branch `backup-fudjango-5.10.52`. APK de teste 5.10.52-apresentacao-teste (código 130, pacote `.teste`).
+Versão de segurança: branch `backup-fudjango-5.10.52`. Por cima da 5.10.53 (ritmo). APK de teste 5.10.53-apresentacao-teste (código 130, pacote `.teste`).
 Rostos, artes, vozes, músicas, golpes e dano não mudaram; nenhum lutador criado ou tirado.
 - Antes da luta: ao lado do cartão de cada lutador entra um quadro com os 5 poderes (comando e nome) e os 3 supremos
   (ULT, → + ULT, ← + ULT), uma linha de cada vez. O cartão ganhou brilho, o nome chega grande e assenta.

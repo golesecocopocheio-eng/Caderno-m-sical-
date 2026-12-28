@@ -80,9 +80,9 @@ func monta() -> void:
 	mats.marca = StandardMaterial3D.new()
 	mats.marca.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mats.marca.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mats.marca.albedo_color = Color(0, 0, 0, 0.35)
+	mats.marca.albedo_color = Color(1.0, 0.82, 0.25, 0.55)   # aviso amarelo no chão: o coco bom cai aqui
 	mats.marca_podre = mats.marca.duplicate()
-	mats.marca_podre.albedo_color = Color(0.4, 0.5, 0.1, 0.4)
+	mats.marca_podre.albedo_color = Color(0.55, 0.75, 0.1, 0.5)
 	for c in COQUEIROS:
 		_coqueiro(float(c[0]), float(c[1]), float(c[2]))
 	placar = Placar.new(); placar.cocos = self
@@ -103,12 +103,15 @@ func _coqueiro(x: float, h: float, inclina: float) -> void:
 	for i in n:
 		var c := CylinderMesh.new(); c.top_radius = 0.15; c.bottom_radius = 0.2 - i * 0.006; c.height = h / n + 0.04; c.radial_segments = 8
 		a.add(c, tronco if i % 2 == 0 else anel, Vector3(sin(i * 0.3) * 0.05 * i, h / n * (i + 0.5), 0), Vector3(0, 0, -i * 1.2), Vector3.ONE, base)
-	var folha := a.mat(Color(0.18, 0.55, 0.2), 0.8)
-	var folha2 := a.mat(Color(0.25, 0.62, 0.22), 0.8)
-	for k in 8:
-		var piv := Node3D.new(); piv.position = Vector3(0, h, 0); piv.rotation_degrees = Vector3(0, k * 45.0 + 10.0, 0); base.add_child(piv)
-		var b := BoxMesh.new(); b.size = Vector3(0.42, 0.035, 2.2)
-		a.add(b, folha if k % 2 == 0 else folha2, Vector3(0, -0.35, 1.0), Vector3(28, 0, 0), Vector3.ONE, piv)
+	var folha := a.mat(Color(0.16, 0.4, 0.14), 0.85)
+	var folha2 := a.mat(Color(0.24, 0.47, 0.16), 0.85)
+	for k in 9:
+		var piv := Node3D.new(); piv.position = Vector3(0, h, 0); piv.rotation_degrees = Vector3(0, k * 40.0 + 10.0, 0); base.add_child(piv)
+		# folha em dois pedaços: sobe um pouco e cai na ponta (fica mais parecida com folha de coqueiro)
+		var b := BoxMesh.new(); b.size = Vector3(0.3, 0.03, 1.2)
+		a.add(b, folha if k % 2 == 0 else folha2, Vector3(0, 0.05, 0.55), Vector3(-8, 0, 0), Vector3.ONE, piv)
+		var b2 := BoxMesh.new(); b2.size = Vector3(0.22, 0.03, 1.1)
+		a.add(b2, folha2 if k % 2 == 0 else folha, Vector3(0, -0.28, 1.55), Vector3(38, 0, 0), Vector3.ONE, piv)
 	# cacho fixo (enfeite)
 	for k in 4:
 		var co := SphereMesh.new(); co.radius = 0.17; co.height = 0.34
@@ -454,7 +457,7 @@ func _resultado() -> void:
 func camera() -> Array:
 	if f.phase in ["bonus_intro", "fight", "bonus_end"]:
 		var x := clampf(f.p1.pos.x * 0.25, -1.2, 1.2)
-		return [Vector3(x, 2.6, 11.0), Vector3(x, 2.0, -0.6), 2.5]
+		return [Vector3(x, 2.4, 9.6), Vector3(x, 1.95, -0.6), 2.5]
 	return []
 
 
@@ -475,4 +478,5 @@ class Placar extends Control:
 		if cocos.aviso_t > 0.0:
 			var a: float = clampf(cocos.aviso_t / 0.3, 0.0, 1.0)
 			var w := fonte.get_string_size(cocos.aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
-			draw_string(fonte, Vector2(s.x * 0.5 - w * 0.5, 118), cocos.aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(cocos.aviso_cor, a))
+			draw_rect(Rect2(Vector2(s.x * 0.5 - w * 0.5 - 14, 124), Vector2(w + 28, 46)), Color(0, 0, 0, 0.45 * a))
+			draw_string(fonte, Vector2(s.x * 0.5 - w * 0.5, 158), cocos.aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(cocos.aviso_cor, a))

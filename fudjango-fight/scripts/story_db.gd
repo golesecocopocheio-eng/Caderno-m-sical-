@@ -286,7 +286,7 @@ const BONUS_A_CADA := 4    # fase bônus a cada 4 lutas de uma saga: Festa da Ba
 const BONUS_ARENA := "cuba"          # bônus antigo do carro (guardado)
 const FESTA_ARENA := "beco_neon"     # Festa da Banda: no Bar Clandestino (28/12/2026)
 const COCOS_A_CADA := 8              # Chuva de Cocos: na 8ª, 16ª... luta (pedido do Sanka, 28/12/2026); nas outras, a festa
-const COCOS_ARENA := "praia_negra"   # Chuva de Cocos: na praia
+const COCOS_ARENA := "recife_mare"   # Chuva de Cocos: na praia (areia clara e mar)
 
 const ENDING2 := [
 	"Os vinte e um campeões da Liga dos Bichos se curvaram diante de você.",

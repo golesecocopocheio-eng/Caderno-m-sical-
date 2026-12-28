@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.47 (código 120), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.47-ritmo-teste (código 121, branch `fudjango-ritmo-547`: golpes dos lentos mais rápidos e dos fortes um pouco mais lentos, Fighter.RITMO), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.

@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.45 (código 118), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.45-poderes-teste (código 119), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,20 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Teste 5.10.45-poderes-teste (2026-12-28) — 5 poderes e 3 supremos para os outros 21 lutadores (branch `fudjango-poderes-todos`)
+Pedido do Sanka ("Sim, faz os outros"), lista aprovada por ele em 27/12. Fora da main até ele dizer sim. Rostos, artes, vozes, músicas e
+golpes antigos não mudaram; o Fudjango (chefão) ficou como estava.
+- Todos com os mesmos botões do Sanka e da Milly: ↓↘→ + SP poder à distância (fura a defesa comum); ↓↙← + SP objeto que vai e volta (2
+  acertos); →→ + SP avanço; ↓↓ + SP tremor no chão (quem está no ar escapa); ←→ + SP aparece atrás. → + ULT sequência de golpes com o objeto
+  do lutador e chuva no fim (cena `pd_seq`); ← + ULT o objeto gigante cai em cima (cena `pd_cai`). ULT de sempre continua.
+- Mesmos tempos e mesmo dano para todos (cópia dos poderes da Milly; `DANO_PODER` e `DANO_SUPER`). Muda o tema: cores, forma, objetos, sons.
+- Fonte única: `tools/poderes_todos.py` (nomes, cores, artes, sons; gera `scripts/todos_temas.gd`, o kit de cada lutador e as tabelas em
+  fighter.gd, char_db.gd e powers.gd). Artes: `tools/make_fx_todos.py` (44 `pd_*.png`). Desenho, poses e cenas: `scripts/todos_fx.gd`.
+  Só sons que o jogo já tinha.
+- Teste novo: `tools/testes/_todos_poderes.tscn` (CHARS, VS): 21 lutadores x 2 a 3 adversários, 2456 ok, 0 falhas. Testes antigos iguais
+  (etapa1 1323, iguais 1131, duplas 1117, Milly 906, Kelvin 906, Sanka 912, supers 400, apoio 357, poderes 350, efeitos 219, história 202...).
+- CPU x CPU (2400 lutas por versão): main 5.10.45 de 28 a 68%, esta de 31 a 71%. Mesmo espalhamento.
 
 ## Versão 5.10.45 (2026-12-27) — Milly com 5 poderes e 3 supremos de DJ (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.44`. Lista aprovada pelo Sanka, com o Kelvin de modelo. Rosto, arte, voz e golpes antigos da Milly não mudaram.

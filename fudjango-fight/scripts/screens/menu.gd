@@ -74,7 +74,7 @@ func _placar(root: Control) -> void:
 	v.add_theme_constant_override("separation", 0)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(v)
-	var mundos := int(Game.progress.story_chapter_cleared) + int(Game.progress.get("saga3_cleared", 0))
+	var mundos := StoryDB.vencidas()
 	for l in [["VITÓRIAS  %d" % Game.progress.total_wins, Color.WHITE], ["MUNDOS  %d/%d" % [mundos, StoryDB.WORLDS.size()], Color.WHITE], ["● Jogo offline", Color(0.55, 1.0, 0.75)]]:
 		var x := UI.label(l[0], 24, l[1], false, 8)
 		x.add_theme_font_override("font", BotaoNeon.FONTE)

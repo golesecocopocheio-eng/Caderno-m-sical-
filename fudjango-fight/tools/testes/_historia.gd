@@ -34,54 +34,72 @@ func _ready() -> void:
 	await _bonus_luta("milly")
 	await _bonus_volta()
 	await _escolha_arcade()
-	await _mapa_saga3()
+	await _mapa()
 	Game.progress = backup
 	print("SAGAS_RESULT ok=%d falhas=%d" % [ok, falhas])
 	get_tree().quit()
 
 
-## cada capítulo usa um mundo realista (36 capítulos, 36 mundos); sagas 1 e 2 sem repetir
+## RPG (28/12/2026): 6 mundos x 6 fases, os 36 mundos realistas sem repetir, nível 1 a 36 subindo
 func _dados() -> void:
 	var usados := {}
+	check(StoryDB.WORLDS.size() == 36 and StoryDB.SAGAS.size() == 6, "36 fases em 6 mundos")
 	for i in StoryDB.WORLDS.size():
 		var w: Dictionary = StoryDB.WORLDS[i]
 		var a := String(w.arena)
-		check(Arena.THEMES.has(a) and Arena.THEMES[a].get("realista", false), "capítulo %s usa mundo realista (%s)" % [w.id, a])
-		if int(w.saga) < 2:
-			check(not usados.has(a), "cenário %s sem repetir nas sagas 1 e 2" % a)
-			usados[a] = true
-		if not StoryDB.em_breve(i):
-			check(String(w.boss) in CharDB.ROSTER, "chefe %s existe no elenco" % w.boss)
-	check(usados.size() == 26, "26 cenários diferentes nas sagas 1 e 2 (%d)" % usados.size())
-	check(StoryDB.WORLDS.size() == 36, "36 capítulos (26 antigos + 10 do Torneio Mundial)")
-	check(String(StoryDB.WORLDS[35].boss) == CharDB.CHEFAO and not StoryDB.em_breve(35), "chefão final do Torneio é o Fudjango")
+		check(Arena.THEMES.has(a) and Arena.THEMES[a].get("realista", false), "fase %d usa mundo realista (%s)" % [i + 1, a])
+		check(not usados.has(a), "cenário %s sem repetir" % a)
+		usados[a] = true
+		check(int(w.saga) == i / 6, "fase %d no mundo %d" % [i + 1, i / 6 + 1])
+		check(int(w.nivel) == i + 1, "fase %d com nível %d" % [i + 1, i + 1])
+		check(String(w.boss) in CharDB.ROSTER and String(w.reserva) in CharDB.ROSTER and (w.reserva != w.boss or w.boss == CharDB.CHEFAO), "fase %d: adversário e reserva existem" % [i + 1])
+		if i > 0: check(StoryDB.nivel_ia(i) >= StoryDB.nivel_ia(i - 1), "dificuldade não cai da fase %d para a %d" % [i, i + 1])
+		if StoryDB.pos_in_saga(i) == 6 and i < 30: check(String(w.mission) == "boss", "fase %d é chefe do mundo" % [i + 1])
+	check(usados.size() == 36, "36 cenários diferentes")
+	check(StoryDB.PENULTIMO == 34 and String(StoryDB.WORLDS[34].boss) == "kelvin", "Kelvin é o penúltimo")
+	check(StoryDB.CHEFAO_FASE == 35 and String(StoryDB.WORLDS[35].boss) == CharDB.CHEFAO, "chefão final é o Fudjango")
 	for i in 35:
-		check(String(StoryDB.WORLDS[i].boss) != CharDB.CHEFAO, "Fudjango só aparece no fim (capítulo %d)" % i)
-	check(not (CharDB.CHEFAO in CharDB.ESCOLHA) and CharDB.ESCOLHA.size() == 24 and not ("curumim" in CharDB.ESCOLHA), "23 lutadores livres, Fudjango e os quatro guardados fora da escolha")
-	check(StoryDB.WORLDS[34].name.begins_with("SEMIFINAL"), "luta 9 do Torneio é a semifinal")
+		check(String(StoryDB.WORLDS[i].boss) != CharDB.CHEFAO, "Fudjango só aparece no fim (fase %d)" % [i + 1])
+	var todos := {}
+	for i in 34: todos[String(StoryDB.WORLDS[i].boss)] = true
+	for id in CharDB.ESCOLHA:
+		if id != "kelvin": check(todos.has(id), "%s aparece no caminho" % id)
+	check(not (CharDB.CHEFAO in CharDB.ESCOLHA) and CharDB.ESCOLHA.size() == 24 and not ("curumim" in CharDB.ESCOLHA), "24 lutadores livres, Fudjango e os guardados fora da escolha")
+	Game.settings.difficulty = 1
+	check(is_equal_approx(StoryDB.nivel_ia(0), 0.0) and is_equal_approx(StoryDB.nivel_ia(35), 2.0), "esperteza vai de 0 a 2")
+	check(StoryDB.estrelas(0) == 1 and StoryDB.estrelas(35) == 5, "estrelas de 1 a 5")
 	var bonus := []
 	for i in StoryDB.WORLDS.size():
 		if StoryDB.bonus_after(i): bonus.append(i)
-	check(bonus == [3, 8, 12, 16, 20, 24, 29, 33], "bônus depois da 4ª, 8ª... luta de cada saga %s" % [bonus])
-	# os ids antigos ficam iguais (o save guarda o número do capítulo)
-	var ids := ["sertao", "praia", "submarino", "nuvens", "torre", "mata", "cachoeira", "templo", "baia", "terreiro", "pista", "lamacal", "deserto", "rio", "copa", "montanha", "toca", "ilha", "selva", "curral", "pantano", "estrada", "forro", "dojo", "palco", "morro"]
-	for i in ids.size():
-		check(String(StoryDB.WORLDS[i].id) == ids[i], "capítulo %d continua sendo %s" % [i, ids[i]])
+	var esperado := []
+	for k in 6:
+		for p in range(StoryDB.BONUS_A_CADA, 6, StoryDB.BONUS_A_CADA): esperado.append(k * 6 + p - 1)
+	check(bonus == esperado, "bônus a cada %d lutas de cada mundo %s" % [StoryDB.BONUS_A_CADA, bonus])
+	# a esperteza do meio mistura os níveis; inteiro fica igual à tabela antiga
+	check(AIBrain.nivel(1.0) == AIBrain.LEVELS[1] and AIBrain.nivel(2.0) == AIBrain.LEVELS[2], "níveis inteiros iguais a antes")
+	check(AIBrain.nivel(1.5).block > AIBrain.LEVELS[1].block and AIBrain.nivel(1.5).block < AIBrain.LEVELS[2].block, "nível 1.5 fica no meio")
+	# reserva: quem escolhe o chefe da fase enfrenta outro
+	check(StoryDB.oponente(0, "macaco") == "raposa" and StoryDB.oponente(0, "leo") == "macaco", "reserva quando o jogador é o chefe da fase")
+	check(StoryDB.missao(0, "macaco").contains("Raposa"), "missão com o nome da reserva")
 
 
-## save antigo continua valendo; Saga 3 começa liberada e tem progresso próprio
+## save antigo vira fases abertas; nada é apagado
 func _progresso() -> void:
+	Game.progress.erase("rpg_fases")
 	Game.progress.story_chapter_cleared = 10
 	Game.progress.erase("saga3_cleared")   # como um save da 5.9.15, que não tem a chave
-	check(StoryDB.is_done(9) and not StoryDB.is_done(10), "save antigo: 10 capítulos vencidos")
-	check(not StoryDB.is_locked(10) and StoryDB.is_locked(11), "save antigo: próximo capítulo liberado")
-	check(not StoryDB.is_locked(26) and StoryDB.is_locked(27), "Saga 3 começa liberada")
-	check(StoryDB.is_locked(35), "chefão bloqueado até vencer a semifinal")
-	StoryDB.mark_done(26)
-	check(int(Game.progress.saga3_cleared) == 1 and int(Game.progress.story_chapter_cleared) == 10, "vencer na Saga 3 não mexe nas sagas 1 e 2")
-	Game.progress.saga3_cleared = 9
-	check(StoryDB.current_of(2) == 35 and not StoryDB.is_locked(35), "semifinal vencida: chefão liberado")
-	check(StoryDB.current_of(1) == 10, "Saga 2: capítulo atual é o 11")
+	check(StoryDB.vencidas() == 10 and StoryDB.is_done(9) and not StoryDB.is_done(10), "save antigo: 10 lutas viram 10 fases vencidas")
+	check(not StoryDB.is_locked(10) and StoryDB.is_locked(11), "save antigo: próxima fase liberada")
+	Game.progress.erase("rpg_fases")
+	Game.progress.story_chapter_cleared = 26; Game.progress.saga3_cleared = 9
+	check(StoryDB.vencidas() == 35 and not StoryDB.is_locked(35), "save antigo com tudo menos o chefão: chefão liberado")
+	check(int(Game.progress.story_chapter_cleared) == 26 and int(Game.progress.saga3_cleared) == 9, "chaves antigas guardadas")
+	Game.progress.rpg_fases = 4
+	StoryDB.mark_done(4)
+	check(StoryDB.vencidas() == 5 and StoryDB.current_of(0) == 5, "vencer libera a próxima")
+	StoryDB.mark_done(1)
+	check(StoryDB.vencidas() == 5, "jogar de novo uma fase vencida não volta o progresso")
+	check(StoryDB.current_of(3) == 18 and StoryDB.is_locked(18), "mundo bloqueado mostra a primeira fase")
 	Game.progress.lutador_escolhido = "nao_existe"
 	check(StoryDB.player_id() == Elenco.PADRAO, "lutador inválido volta para o lutador inicial")
 	Game.progress.lutador_escolhido = "curumim"
@@ -141,20 +159,30 @@ func _escolha_arcade() -> void:
 	check(main.current != null and main.current.p1.char_id == "kelvin", "luta abre com o Kelvin")
 
 
-## mapa abre na Saga 3 e a vaga do chefão não deixa jogar
-func _mapa_saga3() -> void:
-	Game.progress.saga3_cleared = 9
-	main.show_screen("story_map", {"saga": 2})
+## mapa abre no mundo 6; a semifinal leva a esperteza da fase para a luta
+func _mapa() -> void:
+	Game.progress.rpg_fases = 34; Game.progress.lutador_escolhido = "jurema"
+	main.show_screen("story_map")
 	await espera(1.0)
 	var m = main.current
-	check(m != null and m.saga == 2, "mapa abre na Saga 3")
+	check(m != null and m.saga == 5 and m.selected == 34, "mapa abre no mundo 6, na semifinal")
 	if m == null: return
-	m._select(34)
-	await espera(0.2)
 	m._play(34)
 	await espera(1.2)
 	check(main.current != null and str(main.current.name) == "cena", "semifinal abre a história")
 	check(Game.match_cfg.opponent == "kelvin" and Game.match_cfg.player == StoryDB.player_id(), "semifinal com o lutador escolhido")
+	check(is_equal_approx(float(Game.match_cfg.nivel_ia), StoryDB.nivel_ia(34)), "luta com a esperteza da fase")
+	Game.progress.lutador_escolhido = "kelvin"
+	main.show_screen("story_map"); await espera(1.0)
+	main.current._play(34); await espera(1.2)
+	check(Game.match_cfg.opponent == "alexandre", "Kelvin escolhido: semifinal contra a reserva")
+	Game.progress.lutador_escolhido = "jurema"
+	Game.match_cfg = {"mode": "story", "world": 20, "player": "jurema", "opponent": "milly", "arena": StoryDB.WORLDS[20].arena, "difficulty": 1, "nivel_ia": 1.4, "sim": true}
+	main.show_screen("fight"); await espera(0.6)
+	check(main.current != null and "ai" in main.current and is_equal_approx(main.current.ai.lv.block, AIBrain.nivel(1.4).block), "a CPU usa a esperteza da fase")
+	Game.match_cfg = {"mode": "quick", "player": "jurema", "opponent": "milly", "arena": "ruinas", "difficulty": 0, "nivel_ia": 2.0, "sim": true}
+	main.show_screen("fight"); await espera(0.6)
+	check(main.current != null and is_equal_approx(main.current.ai.lv.block, AIBrain.LEVELS[0].block), "fora da história a esperteza da fase não vale")
 	# chefão final: Fudjango numa vida só e mais forte, sempre transformado
 	Game.match_cfg = {"mode": "story", "world": 35, "player": "jurema", "opponent": CharDB.CHEFAO, "arena": StoryDB.WORLDS[35].arena, "difficulty": 2, "sim": true}
 	main.show_screen("fight")

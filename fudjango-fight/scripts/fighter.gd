@@ -45,7 +45,11 @@ const DANO_PODER := 90.0
 const DANO_SUPER := 330.0
 const TURBO_DANO := 1.2
 const CAP_PARTE := 0.6        # poder que prende: 40% na pancada, 60% ao soltar
-const ALMA_PARTE := 40.0 / 330.0   # Desenha a Alma (Mathias): a alma leva a parte dela de dentro do total
+const ALMA_PARTE := 40.0 / 330.0
+# ---- RITMO (pedido do Sanka, 27/12/2026: força e defesa iguais e "Golpes lentos mais rápidos"): com tudo igual,
+## quem tem golpe lento perdia muito mais (Evilásio, Gaston, Fábio...). Multiplica a preparação e a volta dos golpes
+## e dos poderes (não o supremo): 0,9 = 10% mais rápido. Fora da lista = 1,0, como era. Dano e defesa não mudam.
+const RITMO := {"alexandre": 0.782, "barolo": 0.758, "carneiro": 0.726, "evilasio": 0.698, "fabio": 0.72, "gaston": 0.774, "jacare": 0.872, "jaguar": 0.781, "jurema": 0.913, "kelvin": 0.964, "lucas": 0.812, "macaco": 0.898, "mamacadela": 0.823, "mathias": 0.798, "milly": 0.883, "nikoloco": 0.896, "pantera": 0.855, "puma": 0.919, "raposa": 0.97, "roqueiro": 0.831, "sanka": 0.904, "touro": 0.944, "ze": 0.836}   # Desenha a Alma (Mathias): a alma leva a parte dela de dentro do total
 
 # ---- QUEBRA DE GUARDA (documento de combos do Sanka, 26/12/2026): defender gasta a guarda; golpe pesado gasta mais.
 ## Guarda zerada = QUEBRA: fica tonto e aberto. Sem defender por GUARDA_ESPERA ela volta sozinha. Igual para todos.
@@ -754,6 +758,7 @@ func _start_attack(nm: String, air := false) -> void:
 	cur_name = nm
 	cur_atk = CombatData.mod_attack(cd, ATK[nm]) if not cd.is_empty() else ATK[nm].duplicate()
 	cur_atk = ClanSuperPowerSystem.mod_normal(char_id, nm, cur_atk, transformed)
+	_aplica_ritmo(cur_atk)
 	# golpe com animação trocada pelo kit (ex.: chute no botão de soco): o acerto sai do membro
 	# certo (pé) e com o som certo
 	if not kit.is_empty():
@@ -1316,6 +1321,7 @@ func _start_special(kind: String) -> void:
 	cur_name = kind
 	cur_atk = CombatData.mod_special(cd, kind, SPC[kind]) if not cd.is_empty() else SPC[kind].duplicate()
 	cur_atk = ClanSuperPowerSystem.mod_special(char_id, kind, cur_atk, transformed)
+	if kind != "super": _aplica_ritmo(cur_atk)
 	cur_atk["kind"] = kind
 	_tag_attack(kind)
 	cur_atk["name"] = ClanSuperPowerSystem.special_name(char_id, kind, transformed)
@@ -1728,6 +1734,14 @@ func _turbo_mul() -> float:
 
 
 ## Dano de um poder ou do super, igual para todos: o total da tabela dividido pelos acertos possíveis.
+## golpe mais rápido para quem está em RITMO (preparação e volta)
+func _aplica_ritmo(a: Dictionary) -> void:
+	var r := float(RITMO.get(char_id, 1.0))
+	if r == 1.0: return
+	if a.has("startup"): a.startup = float(a.startup) * r
+	if a.has("recovery"): a.recovery = float(a.recovery) * r
+
+
 func _dano_igual(a: Dictionary, kind: String) -> void:
 	if kind == "super":
 		a.dmg = DANO_SUPER * _turbo_mul()

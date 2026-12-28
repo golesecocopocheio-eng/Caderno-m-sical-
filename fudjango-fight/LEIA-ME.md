@@ -987,6 +987,12 @@ turbo, bonecos, vozes naturais, figurantes nos 27 cenários e abertura nova. As 
 - Convite da sala: em JOGAR COM AMIGO > CRIAR SALA aparecem WHATSAPP e COPIAR CONVITE (link do APK + código). Quem entra toca em Colar, ou o código entra sozinho se o convite estiver copiado.
 - `tools/testes/_joystick.tscn` (com tela): arrasta o dedo no direcional e aperta os botões; confere andar, recuar,
   agachar, pular e golpes (`JOY_RESULT`).
+- `tools/testes/_stick_andar.tscn`: direcional de andar no celular (28/12/2026, em teste: APK 5.10.52-stick-teste, código 127).
+  Andar tem preferência: pular e agachar só com o dedo claramente para cima/baixo (o dedo que escorrega andando não pula
+  nem agacha); trocar de frente para trás pede arrasto curto (o direcional fica todo apertado a 3/4 do raio); frente/trás
+  liga em 0,28 e só solta abaixo de 0,15 (dedo tremendo não vira corrida nem recuo). Corrida, recuo, pulo na diagonal e
+  comandos dos poderes continuam iguais. Números em `TouchControls` (ALCANCE, X_ENTRA, X_SOLTA, V_MIN, V_DIAG).
+  Versão de segurança: main 5.10.52 (`ea1998e`). `STICK_RESULT`.
 - `tools/testes/_chao.tscn`: lutas IA x IA medindo se alguma parte do corpo passa para baixo do chão (`CHAO_RESULT`).
 - `tools/testes/_corpo.tscn` (com tela, `--write-movie`): cada lutador em 7 poses lado a lado (parado, andando,
   soco forte, chute alto, chute baixo, combo, defesa) para conferir braços, pernas e corpo. `CHARS=a,b` escolhe quem.

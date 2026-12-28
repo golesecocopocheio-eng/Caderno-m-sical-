@@ -52,6 +52,12 @@ const KIT := {
 		["Violada Roots", {"kd": true, "fx": "note"}],
 	],
 	"spc": {
+		## poderes de comando (27/12/2026, scripts/fichas/lucas.gd); os quatro de sempre continuam nos mesmos botões
+		"lu_tarrafa": {"name": "Arremesso de Tarrafa", "fx": "splash", "cmd": "↓↘→ + SP", "desc": "a rede abre no ar e deixa o adversário lento"},
+		"lu_remada": {"name": "Remada Forte", "fx": "splash", "cmd": "↓↙← + SP", "desc": "duas remadas largas"},
+		"lu_prancha": {"name": "Prancha de Areia", "fx": "rock", "cmd": "→→ + SP", "desc": "surfa na areia e atropela"},
+		"lu_peixe": {"name": "Peixe Voador", "fx": "splash", "cmd": "↓↓ + SP", "desc": "um peixe salta do chão embaixo do adversário"},
+		"lu_anzol": {"name": "Puxada de Anzol", "fx": "splash", "cmd": "←→ + SP", "desc": "fisga de longe e puxa"},
 		## SUPER 2: enche o peito de força, a vaca preta aparece atrás dele e solta um rugido forte.
 		## Golpe de perto, com força e custo iguais aos especiais dos outros (a manada saiu: estava apelão)
 		"dash": {"name": "Vaca Preta", "mech": "shot", "toca": true, "ruge": true, "voz": "vaca", "frase": "FOI NO TEMPO DA VACA PRETA, DEUS ZEBU E CABROBÓ!",
@@ -62,6 +68,9 @@ const KIT := {
 	"sig": {"kind": "sweep", "name": "A Maré Tá Cheia", "mech": "shot", "toca": true,
 		"frase": "A MARÉ TÁ CHEIA, A MARÉ TÁ PRA PEIXE!", "pshape": "mare", "pmotion": "mare", "pcolor": Color(0.3, 0.7, 1.0),
 		"startup": 0.5, "active": 0.1, "recovery": 0.5, "cap": "rede", "cap_t": 2.4, "cap_dmg": 34.0, "dmg_mul": 0.45, "low": false, "fx": "splash"},
+	"cmds": {"meia": "lu_tarrafa", "volta": "lu_remada", "frente": "lu_prancha", "baixo": "lu_peixe", "tras": "lu_anzol"},
+	"cpu_cmds": {"perto": ["lu_remada", "lu_prancha", "lu_peixe"], "meio": ["lu_prancha", "lu_peixe", "lu_anzol", "lu_remada"], "longe": ["lu_tarrafa", "lu_peixe", "lu_anzol"]},
+	"ults": {"frente": {"name": "Roda de Reggae na Praia", "cena": "roda_reggae"}, "tras": {"name": "Barco do Curumim", "cena": "barco_curumim"}},
 	"def": {"name": "Acorde da Paz", "type": "reflect"},
 	"tr": {
 		"name": "Energia Positiva",

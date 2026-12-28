@@ -35,6 +35,10 @@ const SPECIAL_INFO := {
 	"ml_faixa": {"cmd": "←→ + SP", "cost": 25},
 }
 
+static func custo(kind: String) -> int:
+	return int(SPECIAL_INFO[kind].cost) if SPECIAL_INFO.has(kind) else ComandoFX.custo(kind)
+
+
 const SPECIAL_ORDER := ["projectile", "spin", "sweep", "dash", "super"]
 
 

@@ -187,7 +187,7 @@ static func _parceira(w, q: Fighter, c: Dictionary, dt: float, entra: float, sai
 		var ap: Fighter = c.ap
 		c.ap_t = float(c.ap_t) + dt
 		var ue := clampf(float(c.ap_t) / 0.2, 0.0, 1.0)
-		ap.scale = Vector3.ONE * maxf(float(cfg.get("escala", 0.5)) * ue * (1.0 + 0.25 * sin(ue * PI)), 0.01)
+		ap.scale = Vector3.ONE * maxf(float(c.get("ap_escala", cfg.get("escala", 0.5))) * ue * (1.0 + 0.25 * sin(ue * PI)), 0.01)
 		ap.model.dj = {"fase": "remix", "beat": fmod(t, 0.32) / 0.32, "vel": 0.5, "f": c.ap_t, "t": 0.0}
 		Apoio.animar(ap, float(c.ap_x), -0.1, int(lado), dt)
 		if int(t / 0.32) != int((t - dt) / 0.32) and t < sai: Sfx.play("beat", 1.1, 0.6)

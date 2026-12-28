@@ -437,8 +437,8 @@ func net_apply(a: Array) -> void:
 	var kind := String(a[10])
 	if state == "attack" and ATK.has(cur_name):
 		cur_atk = ClanSuperPowerSystem.mod_normal(char_id, cur_name, ATK[cur_name].duplicate(), transformed)
-	elif state in ["special", "super"] and SPC.has(kind):
-		cur_atk = SPC[kind].duplicate(); cur_atk["kind"] = kind
+	elif state in ["special", "super"] and not ComandoFX.spc(kind).is_empty():
+		cur_atk = ComandoFX.spc(kind).duplicate(); cur_atk["kind"] = kind
 	else:
 		cur_atk = {}
 	if not cur_atk.is_empty():
@@ -523,7 +523,7 @@ func _cpu_sorteia() -> void:
 	if inp.special and not inp.block and randf() < 0.4:
 		var d := absf(opponent.pos.x - pos.x)
 		sp_pedido = String((kit.cpu_cmds["perto" if d < 1.7 else ("meio" if d < 3.2 else "longe")] as Array).pick_random())
-		if energy < CharDB.SPECIAL_INFO[sp_pedido].cost: sp_pedido = ""
+		if energy < CharDB.custo(sp_pedido): sp_pedido = ""
 	if inp.super_: ult_pedido = ["", "frente", "tras"].pick_random()
 
 
@@ -644,7 +644,7 @@ func _ground_control(_dt: float) -> void:
 		var kind := ClanSuperPowerSystem.remap_special(char_id, _special_from_motion())
 		if kind == "burst" and burst_cd > 0.0:
 			return
-		if energy >= ClanSuperPowerSystem.special_cost(char_id, kind, CharDB.SPECIAL_INFO[kind].cost, transformed):
+		if energy >= ClanSuperPowerSystem.special_cost(char_id, kind, CharDB.custo(kind), transformed):
 			_start_special(kind)
 			return
 	if buffer == "punch":
@@ -895,7 +895,7 @@ func can_pay(b: String) -> bool:
 	var kind := ClanSuperPowerSystem.remap_special(char_id, _special_from_motion())
 	if kind == "burst" and burst_cd > 0.0:
 		return false
-	return energy >= ClanSuperPowerSystem.special_cost(char_id, kind, CharDB.SPECIAL_INFO[kind].cost, transformed)
+	return energy >= ClanSuperPowerSystem.special_cost(char_id, kind, CharDB.custo(kind), transformed)
 
 
 func _close() -> bool:
@@ -973,7 +973,7 @@ func touches(p: Vector3, r: float, other: Fighter) -> bool:
 
 ## Quanto o alcance do golpe foi aumentado (+) ou encurtado (-) em relação ao golpe básico, em metros.
 func reach_bonus(a: Dictionary) -> float:
-	var base: Dictionary = SPC.get(String(a.kind), {}) if a.has("kind") else ATK.get(cur_name, {})
+	var base: Dictionary = ComandoFX.spc(String(a.kind)) if a.has("kind") else ATK.get(cur_name, {})
 	if not base.has("reach") or not a.has("reach"):
 		return 0.0
 	return float(a.reach) - float(base.reach)
@@ -1049,6 +1049,9 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 		return "whiff"
 	if state == "dodge":
 		return "whiff"
+	# Resposta Pronta (kit de comando "contra"): quem bate de perto leva a resposta
+	if cur_atk.get("contra", false) and state == "special" and not a.get("projectile", false) and ComandoFX.responde(self, attacker):
+		return "parry"
 	# ---- defesas especiais
 	if def_t > 0.0:
 		match def_type:
@@ -1314,14 +1317,14 @@ func gain(v: float) -> void:
 # ============================================================ especiais
 func _start_special(kind: String) -> void:
 	cur_name = kind
-	cur_atk = CombatData.mod_special(cd, kind, SPC[kind]) if not cd.is_empty() else SPC[kind].duplicate()
+	cur_atk = CombatData.mod_special(cd, kind, ComandoFX.spc(kind)) if not cd.is_empty() else ComandoFX.spc(kind).duplicate()
 	cur_atk = ClanSuperPowerSystem.mod_special(char_id, kind, cur_atk, transformed)
 	cur_atk["kind"] = kind
 	_tag_attack(kind)
 	cur_atk["name"] = ClanSuperPowerSystem.special_name(char_id, kind, transformed)
 	if supreme and kind == String(kit.sig.kind):
 		cur_atk["name"] = String(kit.tr2.sp)
-	energy -= ClanSuperPowerSystem.special_cost(char_id, kind, CharDB.SPECIAL_INFO[kind].cost, transformed)
+	energy -= ClanSuperPowerSystem.special_cost(char_id, kind, CharDB.custo(kind), transformed)
 	hits_done = 0
 	multi_t = -9.0
 	spin_angle = 0

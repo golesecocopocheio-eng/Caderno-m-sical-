@@ -2514,6 +2514,10 @@ func sprite_update(f, dt: float) -> void:
 					if kind_sk_corre(f):
 						ghost_t -= dt
 						if ghost_t <= 0: ghost_t = 0.05; _spawn_ghost(f.data.get("color", Color.WHITE), 0.2)
+				_ when ComandoFX.tem(String(f.cur_name)):
+					if absf(f.vel.x) > 3.0:
+						ghost_t -= dt
+						if ghost_t <= 0: ghost_t = 0.05; _spawn_ghost(f.data.get("color", Color.WHITE), 0.2)
 				"sk_cordas", "sk_loop", "sk_fora", "ml_agulha", "ml_scratch", "ml_grave", "ml_faixa": pass
 				"kv_tornado":
 					tg.sx = cos(deg_to_rad(f.spin_angle)); speed = 60.0
@@ -2542,7 +2546,7 @@ func sprite_update(f, dt: float) -> void:
 				tg.sx = cos(clampf(fmod(f.state_t, 0.25) / 0.25, 0.0, 1.0) * TAU)
 			tg.shear = 0.18 if (f.super_step % 2 == 0) else 0.05
 			tg.ox = 0.1; tg.sx = 1.06
-			if f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super", f.super_var).get("cena", "")) in ["ultimo_drink", "coqueteleira_humana"] + PoderesFX.CENAS.keys():
+			if f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super", f.super_var).get("cena", "")) in ["ultimo_drink", "coqueteleira_humana"] or PoderesFX.cena(String(Apoio.de(f.char_id, "super", f.super_var).get("cena", ""))) != null:
 				tg.shear = 0.0; tg.ox = 0.0; tg.sx = 1.0; tg.tint = 1.0; ghost_t = 1.0   # as cenas novas do Kelvin já têm pose própria
 			speed = 30.0
 			ghost_t -= dt

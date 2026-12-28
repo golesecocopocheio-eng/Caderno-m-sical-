@@ -62,7 +62,18 @@ const KIT := {
 	],
 	"extra": {"lk": "Chute Baixo", "el": "Cotovelada", "kn": "Joelhada", "cp": "Gancho de Baixo"},
 	"remap": {"projectile": "burst"},
+	"spc": {
+		## poderes de comando (27/12/2026, scripts/fichas/alexandre.gd); os quatro de sempre continuam nos mesmos botões
+		"al_tampinha": {"name": "Tampinha Certeira", "fx": "coin", "cmd": "↓↘→ + SP", "desc": "três tampinhas de garrafa, uma atrás da outra"},
+		"al_rodada": {"name": "Rodada Dupla", "fx": "glass", "cmd": "↓↙← + SP", "desc": "uma garrafa em cada balanço"},
+		"al_barrigada": {"name": "Barrigada", "fx": "star", "cmd": "→→ + SP", "desc": "arranca de peito aberto e joga longe"},
+		"al_brinde": {"name": "Brinde no Chão", "fx": "splash", "cmd": "↓↓ + SP", "desc": "a caneca bate no chão e a espuma derruba"},
+		"al_resposta": {"name": "Resposta Pronta", "fx": "neon", "cmd": "←→ + SP", "desc": "espera o golpe e responde na hora"},
+	},
 	"sig": {"kind": "dash", "name": "Abraço do Grande", "mech": "grab", "fx": "star"},
+	"cmds": {"meia": "al_tampinha", "volta": "al_rodada", "frente": "al_barrigada", "baixo": "al_brinde", "tras": "al_resposta"},
+	"cpu_cmds": {"perto": ["al_rodada", "al_barrigada", "al_resposta", "al_brinde"], "meio": ["al_barrigada", "al_brinde", "al_rodada", "al_tampinha"], "longe": ["al_tampinha"]},
+	"ults": {"frente": {"name": "CHATGPT Responde", "cena": "chat_responde"}, "tras": {"name": "Mesa de Bar", "cena": "mesa_bar"}},
 	"def": {"name": "Charme Irresistível", "type": "counter"},
 	"tr": {
 		"name": "Modo Lenda Dourada",

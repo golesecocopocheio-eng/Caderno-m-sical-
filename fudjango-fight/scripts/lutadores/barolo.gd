@@ -44,7 +44,18 @@ const KIT := {
 		["Chicote de Espaguete", {"reach": 0.65, "pull": true, "fx": "pasta"}],
 	],
 	"sig": {"kind": "spin", "name": "Tornado de Macarrão", "mech": "multi", "hits": 4, "pull": true, "fx": "pasta"},
-	"spc": {"projectile": {"fx": "nhoque"}},   # o nhoque só muda o visual: dano e alcance iguais
+	"spc": {
+		"projectile": {"fx": "nhoque"},   # o nhoque só muda o visual: dano e alcance iguais
+		## poderes de comando (27/12/2026, scripts/fichas/barolo.gd); os quatro de sempre continuam nos mesmos botões
+		"ba_pizza": {"name": "Pizza Voadora", "fx": "pasta", "cmd": "↓↘→ + SP", "desc": "a pizza vai girando e volta para a mão"},
+		"ba_compressor": {"name": "Rolo Compressor", "fx": "rock", "cmd": "↓↙← + SP", "desc": "um rolo de massa gigante passa por cima"},
+		"ba_molho": {"name": "Deslize no Molho", "fx": "splash", "cmd": "→→ + SP", "desc": "escorrega no molho e derruba por baixo"},
+		"ba_parmesao": {"name": "Chuva de Parmesão", "fx": "pasta", "cmd": "↓↓ + SP", "desc": "três pedaços de queijo caem na cabeça"},
+		"ba_laco": {"name": "Laço de Espaguete", "fx": "pasta", "cmd": "←→ + SP", "desc": "laça de longe e puxa"},
+	},
+	"cmds": {"meia": "ba_pizza", "volta": "ba_compressor", "frente": "ba_molho", "baixo": "ba_parmesao", "tras": "ba_laco"},
+	"cpu_cmds": {"perto": ["ba_molho", "ba_parmesao"], "meio": ["ba_molho", "ba_compressor", "ba_parmesao", "ba_laco"], "longe": ["ba_pizza", "ba_compressor", "ba_laco"]},
+	"ults": {"frente": {"name": "Forno a Lenha", "cena": "forno_lenha"}, "tras": {"name": "Panela de Pressão", "cena": "panela_pressao"}},
 	"def": {"name": "Muralha de Massa", "type": "shell"},
 	"tr": {
 		"name": "Chef Punk Supremo",

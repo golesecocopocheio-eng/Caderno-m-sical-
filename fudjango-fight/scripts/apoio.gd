@@ -124,7 +124,7 @@ static func de(id: String, golpe: String, v := "") -> Dictionary:
 	var un: Dictionary = ClanSuperPowerSystem.kit(id).get("ults", {}).get(v, {})
 	if golpe == "super" and a.is_empty() and un.has("cena") and parceiro(id) != "":
 		return {"golpe": "super", "cena": un.cena, "escala": 0.5, "quem": parceiro(id)}
-	if a.is_empty() or String(a.get("golpe", "")) != golpe or not CENAS.has(String(a.get("cena", ""))) or parceiro(id) == "":
+	if a.is_empty() or String(a.get("golpe", "")) != golpe or cena(a).is_empty() or parceiro(id) == "":
 		return {}
 	a = a.duplicate(); a["quem"] = parceiro(id)
 	var u: Dictionary = ClanSuperPowerSystem.kit(id).get("ults", {}).get(v, {})
@@ -134,7 +134,8 @@ static func de(id: String, golpe: String, v := "") -> Dictionary:
 
 ## dados da cena (duração, captura usada)
 static func cena(a: Dictionary) -> Dictionary:
-	return CENAS.get(String(a.get("cena", "")), {})
+	var n := String(a.get("cena", ""))
+	return CENAS[n] if CENAS.has(n) else ComandoFX.cena_info(n)
 
 
 ## cria a miniatura do parceiro (só visual: não luta, não recebe golpe, não usa controle)

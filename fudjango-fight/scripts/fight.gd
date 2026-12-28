@@ -1761,6 +1761,7 @@ func _spawn_power(f: Fighter, atk: Dictionary, pw: Dictionary, k: int, n: int) -
 		"mare": y = 1.0; spd = 6.4
 		"rugido": y = 1.15; spd = 5.5
 		"loop": y = 0.1; spd = 0.0
+		"rola": y = float(atk.get("py", 0.6))
 		"fogo": y = 0.62   # onda de fogo rente ao chão (Drink Flamejante)
 	var a2 := atk.duplicate()
 	if pw.get("hypno", false):
@@ -1832,7 +1833,7 @@ func _update_projectiles(dt: float) -> void:
 				pr.life = 0; _spark(Vector3(pr.x, 0.2, 0.3), pr.col, 1.0)
 		var wob: float = sin(pr.life * 6.0) * 0.45 if pr.get("wobble", false) else sin(pr.life * 15.0) * 0.05
 		if mo == "wave": wob = sin(pr.t * 9.0) * 0.38
-		if mo in ["ground", "beam", "mare", "rugido", "fogo", "loop", "corda", "agulha"]: wob = 0.0
+		if mo in ["ground", "beam", "mare", "rugido", "fogo", "loop", "corda", "agulha", "rola", "reto"]: wob = 0.0
 		if mo == "fogo":
 			var ac := clampf(pr.t / 0.15, 0.0, 1.0) * clampf(pr.life / 0.15, 0.2, 1.0)
 			pr.node.scale = Vector3((0.95 + 0.07 * sin(pr.t * 31.0)) , ac * (1.0 + 0.12 * sin(pr.t * 43.0)), 1.0)
@@ -1844,7 +1845,8 @@ func _update_projectiles(dt: float) -> void:
 		elif shp == "rugido":
 			pass   # a onda é desenhada em _spawn_power
 		elif shp.begins_with("img:"):
-			if mo in ["corda", "loop", "torta"]: SankaFX.projetil(self, pr, dt)
+			if pr.atk.has("cm"): ComandoFX.projetil(self, pr, dt)
+			elif mo in ["corda", "loop", "torta"]: SankaFX.projetil(self, pr, dt)
 			elif mo == "agulha": MillyFX.projetil(self, pr, dt)
 			elif mo not in ["capzone", "fogo"]:
 				pr.node.rotation.z += dt * (9.0 if shp != "img:pizza" else 4.0) * -pr.dir
@@ -2686,7 +2688,7 @@ const CAP_INFO := {
 
 func _cap_fx_start(f: Fighter, kind: String) -> void:
 	_cap_fx_clear(f)
-	var info: Dictionary = CAP_INFO.get(kind, CAP_INFO.garrafa)
+	var info: Dictionary = CAP_INFO[kind] if CAP_INFO.has(kind) else ComandoFX.cap_info(kind)
 	var root := Node3D.new(); add_child(root)
 	var spr: Sprite3D
 	if kind == "alma":
@@ -2742,7 +2744,7 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 			_drinque_monta(f, caps[f])
 		"udrink", "chumana":
 			BarmanFX.monta(self, f, caps[f])
-		"grava", "banda", "pista", "drop":
+		_ when PoderesFX.captura(kind) != null:
 			PoderesFX.captura(kind).monta(self, f, caps[f])
 		"gelo":
 			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
@@ -2828,7 +2830,7 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 			_drinque_fim(f, mid)
 		"udrink", "chumana":
 			BarmanFX.fim(self, f, kind, mid)
-		"grava", "banda", "pista", "drop":
+		_ when PoderesFX.captura(kind) != null:
 			PoderesFX.captura(kind).fim(self, f, kind, mid)
 		"alma":
 			# a alma desenhada volta para o corpo
@@ -3008,6 +3010,7 @@ func _farol_fim(f: Fighter, mid: Vector3) -> void:
 
 
 ## COQUETELEIRA GIGANTE (Kelvin). Tempos em segundos; as posições são relativas ao adversário.
+var cm_props := {}         # objetos dos poderes feitos por ficha (ComandoFX)
 var ml_props := {}         # objetos dos poderes da Milly (MillyFX)
 var sk_props := {}         # objetos dos poderes do Sanka (SankaFX)
 var kv_props := {}         # objetos dos poderes do Kelvin (BarmanFX)
@@ -3972,6 +3975,7 @@ func _update_status_fx(dt: float) -> void:
 	BarmanFX.especiais(self, dt)
 	SankaFX.especiais(self, dt)
 	MillyFX.especiais(self, dt)
+	ComandoFX.especiais(self, dt)
 	_grupo_update(dt)
 	_taunts(dt)
 	_apelido_update(dt)
@@ -4043,7 +4047,7 @@ func _update_status_fx(dt: float) -> void:
 					_drinque_update(f, c, dt)
 				"udrink", "chumana":
 					BarmanFX.update(self, f, c, dt)
-				"grava", "banda", "pista", "drop":
+				_ when PoderesFX.captura(c.kind) != null:
 					PoderesFX.captura(c.kind).update(self, f, c, dt)
 				"gelo":
 					f.model.set_flash(0.55, Color(0.6, 0.85, 1.0))

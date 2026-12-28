@@ -1,6 +1,17 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.56 (código 129), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.52-stick-teste (código 127, direcional de andar), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.56-corpos-teste (código 140, peito do Fábio no chute baixo), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+
+## Teste 5.10.56-corpos-teste (2026-12-28) — corpos de três lutadores (branch `fudjango-tres-corpos`, fora da main)
+Conferido na main 5.10.56 (pedidos de 26/12): cabeça do Evilásio já fica firme (0,1° parado/andando, igual aos outros) e o
+corpo desenhado do Gaston caído desce só 1,4 cm (igual a todos; o 0,14 m era a mão/joelho de trás escondidos, como Léo e Kelvin).
+- Fábio: no chute baixo o braço do "hang loose" sai do lugar e abria um buraco no peito. O corpo agora guarda a camisa
+  (o próprio desenho da barriga) atrás da mão: `OVERRIDE["fabio"]["fundo_corpo"]` em `tools/make_rigs.py`; só
+  `assets/rigs/fabio_Lbody.png` mudou (regenerar aqui muda os pesos das pernas, por isso só ele foi copiado).
+  Parado e defesa iguais; rosto, roupa, vozes e golpes iguais.
+- Testes: `_tres_corpos` (giro da cabeça e quanto desce no chão, todos) e `_tres_ver` (fotos dentro da luta).
+  etapa1 1323/0, combate 150/0, poderes 350/0, formas 58/0, recuo 225/0, chefe ok, bonecos 0: iguais à main.
+- APK de teste: código 140, pacote `.teste`, chave de teste nova (cert 86c36af8…a0b6): desinstale o TESTE antigo antes.
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.

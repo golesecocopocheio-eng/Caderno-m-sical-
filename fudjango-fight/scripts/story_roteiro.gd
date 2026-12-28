@@ -104,7 +104,7 @@ const CENAS := {
 			["boss", "Magari! Você chegou longe, forasteiro.", "close"],
 			["boss", "Mas na semifinal não vai ter raposa nem lobo. Vai ter o barman.", "close"],
 			["eu", "O Kelvin?", "impacto"],
-			["", "Na mão do Barolo, a última tampinha dourada. Atrás do castelo, a banda já está tocando: FASE BÔNUS!", "aberto"],
+			["", "Na mão do Barolo, a última tampinha dourada. Atrás do castelo, os coqueiros da praia balançam: vai chover coco! FASE BÔNUS!", "aberto"],
 		],
 	},
 	"t_semifinal": {

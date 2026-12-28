@@ -253,7 +253,7 @@ const WORLDS := [
 		"map_pos": Vector2(0.490, 0.72), "color": Color(0.85, 0.1, 0.1),
 		"mission": "perfect_rounds", "mission_text": "Vencer sem perder nenhum round",
 		"before": "No pátio do castelo, o Barolo estala os dedos: \"Allora! Mostre o que sabe!\"",
-		"after": "O Barolo faz reverência. Atrás do castelo, a banda já está tocando: FASE BÔNUS!",
+		"after": "O Barolo faz reverência. Atrás do castelo, uma praia de coqueiros carregados começa a balançar: FASE BÔNUS!",
 	},
 	{
 		"saga": 2, "id": "t_semifinal", "icon": "torre", "name": "SEMIFINAL", "arena": "ponte_abismo", "boss": "kelvin", "difficulty": 2,
@@ -282,7 +282,7 @@ const SAGA1_LAST := 4
 const SAGA2_LAST := 25     # último capítulo da Liga (Fábio)
 const SAGA3_FIRST := 26    # Torneio Mundial: progresso próprio em Game.progress.saga3_cleared
 const PENULTIMO := 34      # semifinal do Torneio Mundial: Kelvin, o penúltimo chefão (recupera o poder a cada gole)
-const BONUS_A_CADA := 4    # fase bônus (Festa da Banda; antes o carro) a cada 4 lutas de uma saga
+const BONUS_A_CADA := 4    # fase bônus a cada 4 lutas de uma saga: Festa da Banda (antes o carro) ou Chuva de Cocos (8ª, 16ª)
 const BONUS_ARENA := "cuba"          # bônus antigo do carro (guardado)
 const FESTA_ARENA := "beco_neon"     # Festa da Banda: no Bar Clandestino (28/12/2026)
 const COCOS_A_CADA := 8              # Chuva de Cocos: na 8ª, 16ª... luta (pedido do Sanka, 28/12/2026); nas outras, a festa

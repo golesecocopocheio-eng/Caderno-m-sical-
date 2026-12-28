@@ -1,15 +1,33 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.49 (código 122), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.52 (código 125), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.47-ritmo-teste (código 121, branch `fudjango-ritmo-547`: golpes dos lentos mais rápidos e dos fortes um pouco mais lentos, Fighter.RITMO), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
+## Versão 5.10.52 (2026-12-28) — ritmo dos golpes para perto de 50-50 (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.51`. Pedido do Sanka (27/12): força e defesa iguais para
+todos e "Golpes lentos mais rápidos"; depois "Fazer o ajuste" na 5.10.47 e "Enviar para a main".
+- `Fighter.RITMO` multiplica a preparação e a volta dos golpes e dos poderes (não o supremo): os lentos ficam até 30% mais
+  rápidos (Evilásio 0,70, Carneiro 0,755, Fábio 0,775) e os que mais venciam um pouco mais lentos (Kelvin 1,106, Léo 1,069,
+  Sanka e Nikoloco 1,03). Dano, defesa, vida, velocidade e recarga continuam iguais para todos.
+- Lutas automáticas (24 escolhíveis, nível 2, Vila do Sertão, 2208 por versão): 5.10.47 24-85% (Kelvin 85%) -> 36-64%;
+  por cima da 5.10.49: 34-61%. A 5.10.50/5.10.51 (poderes próprios de 6 lutadores) entraram depois da medição.
+- `_iguais` agora confere o tempo de cada golpe com o RITMO do lutador; `_lucas` pula sobre a onda no tempo do ritmo dele.
 
+## Versão 5.10.51 (2026-12-28) — Raposa, Jacaré e Macaco com poderes próprios (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.50`.
+Mesma regra da 5.10.50: fichas no lugar dos `pd_*`; poderes e supremos de sempre, rosto, arte, roupa, voz e dano não mudaram.
+- Artes e sons: `tools/make_fx_grupo6.py`. Kits: `tools/ficha_kit.py`. Teste: `_grupo_poderes` (QUEM=<id>).
+- CPU x CPU, 48 lutas cada: Jacaré 30, Raposa 27, Macaco 22.
+- Wi-Fi: `PROTO` 14, os dois celulares precisam desta versão.
 
-
-
-
+## Versão 5.10.50 (2026-12-28) — Jaguar, Pantera e Puma com poderes próprios (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.49`.
+Mesma regra da 5.10.49: fichas no lugar dos `pd_*`; poderes e supremos de sempre, rosto, arte, roupa, voz e dano não mudaram.
+- Artes e sons: `tools/make_fx_grupo5.py`. Kits: `tools/ficha_kit.py`. Teste: `_grupo_poderes` (QUEM=<id>).
+- CPU x CPU, 48 lutas cada: Puma 30, Pantera 21, Jaguar 17 (as duas últimas já com golpes mais rápidos primeiro).
+- Wi-Fi: `PROTO` 13, os dois celulares precisam desta versão.
 
 ## Versão 5.10.49 (2026-12-28) — Zé, Jurema e Léo com poderes próprios; ajuste de Fábio e Barolo (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.48`.

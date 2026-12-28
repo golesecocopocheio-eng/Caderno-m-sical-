@@ -35,24 +35,24 @@ const POSTURA := {"stance": 0.06, "lean": 3.0, "guard": 0.6, "bounce": 0.9, "swa
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
-	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
-	"cmds": {"meia": "pd_pantera_meia", "volta": "pd_pantera_volta", "frente": "pd_pantera_frente", "baixo": "pd_pantera_baixo", "tras": "pd_pantera_tras"},
-	"cpu_cmds": {"perto": ["pd_pantera_volta", "pd_pantera_frente", "pd_pantera_baixo"], "meio": ["pd_pantera_frente", "pd_pantera_volta", "pd_pantera_baixo", "pd_pantera_tras"], "longe": ["pd_pantera_meia", "pd_pantera_tras"]},
-	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Mil Beijos; ← + ULT = Coração Gigante
-	"ults": {"frente": {"name": "Mil Beijos", "cena": "pd_seq"}, "tras": {"name": "Coração Gigante", "cena": "pd_cai"}},
-	"spc": {
-		"pd_pantera_meia": {"name": "Argola Voadora", "fx": "heart", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
-		"pd_pantera_volta": {"name": "Faixa Chicote", "fx": "heart", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
-		"pd_pantera_frente": {"name": "Corrida Felina", "fx": "heart", "cmd": "→→ + SP", "desc": "avança e atropela"},
-		"pd_pantera_baixo": {"name": "Salto da Gata", "fx": "heart", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
-		"pd_pantera_tras": {"name": "Sombra Escarlate", "fx": "heart", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
-	},
+	## poderes de comando próprios (scripts/fichas/pantera.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pa_bambole", "volta": "pa_fita", "frente": "pa_moto", "baixo": "pa_rosa", "tras": "pa_espelho"},
+	"cpu_cmds": {"perto": ["pa_moto", "pa_fita", "pa_moto", "pa_fita"], "meio": ["pa_moto", "pa_fita", "pa_moto"], "longe": ["pa_bambole", "pa_bambole", "pa_rosa"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Passarela", "cena": "passarela"}, "tras": {"name": "Presente Surpresa", "cena": "presente_surpresa"}},
 	"n": [
 		["Unhada Elegante", {"spd": 0.85, "fx": "heart"}],
 		["Giro de Argola", {"hits": 2, "fx": "star"}],
 		["Chute Pantera", {"fx": "heart"}],
 		["Meia-Lua", {"launch": true, "reach": 0.2, "fx": "star"}],
 	],
+	"spc": {
+		"pa_bambole": {"name": "Bambolê Girante", "fx": "heart", "cmd": "↓↘→ + SP", "desc": "o bambolê vai girando e volta"},
+		"pa_fita": {"name": "Fita Carmim", "fx": "heart", "cmd": "↓↙← + SP", "desc": "duas chicotadas com a fita"},
+		"pa_moto": {"name": "Moto da Pantera", "fx": "fire", "cmd": "→→ + SP", "desc": "vem de moto e atropela"},
+		"pa_rosa": {"name": "Rosa de Espinhos", "fx": "heart", "cmd": "↓↓ + SP", "desc": "uma rosa sobe do chão e joga para o alto"},
+		"pa_espelho": {"name": "Espelho Meu", "fx": "heart", "cmd": "←→ + SP", "desc": "espera o golpe no espelho e responde"},
+	},
 	"sig": {"kind": "spin", "name": "Pirueta da Pantera", "mech": "multi", "hits": 4, "fx": "heart"},
 	"def": {"name": "Passo de Gata", "type": "evade"},
 	"tr": {

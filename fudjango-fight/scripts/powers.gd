@@ -42,7 +42,7 @@ static func sprite(nome: String, altura: float) -> Sprite3D:
 	return sp
 
 
-const IMG_SIZE := {"pizza": 0.75, "vinil": 1.0, "garrafa_fernet": 0.62, "garrafa_gelo": 0.62, "garrafa_verde": 0.6, "garrafa_prisao": 1.2, "martini": 0.6, "campari": 0.5, "kv_cubo": 0.36, "kv_onda_fogo": 1.35, "sk_corda": 1.45, "sk_onda": 1.6, "sk_loop": 0.9, "ml_agulha": 0.42, "lu_tarrafa": 1.3, "ba_pizza": 0.85, "ba_rolo": 1.3, "al_tampinha": 0.3, "pd_ze_p": 0.42, "pd_jaguar_p": 0.45, "pd_pantera_p": 0.42, "pd_fabio_p": 0.4, "pd_nikoloco_p": 0.3, "pd_evilasio_p": 0.4, "ma_mancha": 0.8, "ga_queijo": 0.72, "ni_bala": 0.55, "mc_luva": 0.45, "ev_coroa": 0.6, "fa_tromba": 1.7, "ze_prego": 0.18, "ju_sombrinha": 0.85, "le_lua": 0.75}
+const IMG_SIZE := {"pizza": 0.75, "vinil": 1.0, "garrafa_fernet": 0.62, "garrafa_gelo": 0.62, "garrafa_verde": 0.6, "garrafa_prisao": 1.2, "martini": 0.6, "campari": 0.5, "kv_cubo": 0.36, "kv_onda_fogo": 1.35, "sk_corda": 1.45, "sk_onda": 1.6, "sk_loop": 0.9, "ml_agulha": 0.42, "lu_tarrafa": 1.3, "ba_pizza": 0.85, "ba_rolo": 1.3, "al_tampinha": 0.3, "pd_ze_p": 0.42, "pd_jaguar_p": 0.45, "pd_pantera_p": 0.42, "pd_fabio_p": 0.4, "pd_nikoloco_p": 0.3, "pd_evilasio_p": 0.4, "ma_mancha": 0.8, "ga_queijo": 0.72, "ni_bala": 0.55, "mc_luva": 0.45, "ev_coroa": 0.6, "fa_tromba": 1.7, "ze_prego": 0.18, "ju_sombrinha": 0.85, "le_lua": 0.75, "ja_abacaxi": 0.75, "pa_bambole": 0.95, "pu_flecha": 0.24, "ra_carta": 0.5, "jc_lama": 0.75, "mm_banana": 0.5}
 
 
 static func build(shape: String, c: Color, facing: int) -> Node3D:

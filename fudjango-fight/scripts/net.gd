@@ -15,7 +15,7 @@ const PORT := 47777
 const DISC_PORT := 47778
 ## revisão do protocolo da luta em rede: mude sempre que mudar o que vai e volta
 ## (botões, estado do lutador...). Celulares com revisões diferentes não se conectam.
-const PROTO := 12   # 12: Zé, Jurema e Léo; 11: poderes próprios de seis lutadores; 10: poderes de comando dos outros 18 lutadores (9: Lucas, Barolo e Alexandre)
+const PROTO := 14   # 14: Raposa, Jacaré e Macaco; 13: Jaguar, Pantera e Puma; 12: Zé, Jurema e Léo; 11: poderes próprios de seis lutadores; 10: poderes de comando dos outros 18 lutadores (9: Lucas, Barolo e Alexandre)
 const MAGIC := "FUDJANGO%d" % PROTO
 
 var role := ""           # "host", "guest" ou ""

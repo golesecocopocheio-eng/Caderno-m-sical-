@@ -35,24 +35,24 @@ const POSTURA := {"stance": 0.1, "lean": 9.0, "guard": 0.5, "bounce": 0.7, "swag
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
-	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
-	"cmds": {"meia": "pd_jaguar_meia", "volta": "pd_jaguar_volta", "frente": "pd_jaguar_frente", "baixo": "pd_jaguar_baixo", "tras": "pd_jaguar_tras"},
-	"cpu_cmds": {"perto": ["pd_jaguar_volta", "pd_jaguar_frente", "pd_jaguar_baixo"], "meio": ["pd_jaguar_frente", "pd_jaguar_volta", "pd_jaguar_baixo", "pd_jaguar_tras"], "longe": ["pd_jaguar_meia", "pd_jaguar_tras"]},
-	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Chuva de Folhas Douradas; ← + ULT = Tronco da Mata
-	"ults": {"frente": {"name": "Chuva de Folhas Douradas", "cena": "pd_seq"}, "tras": {"name": "Tronco da Mata", "cena": "pd_cai"}},
-	"spc": {
-		"pd_jaguar_meia": {"name": "Folha Navalha", "fx": "slash", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
-		"pd_jaguar_volta": {"name": "Garra Dupla", "fx": "slash", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
-		"pd_jaguar_frente": {"name": "Corrida da Mata", "fx": "slash", "cmd": "→→ + SP", "desc": "avança e atropela"},
-		"pd_jaguar_baixo": {"name": "Pisada da Onça", "fx": "slash", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
-		"pd_jaguar_tras": {"name": "Camuflagem", "fx": "slash", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
-	},
+	## poderes de comando próprios (scripts/fichas/jaguar.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "ja_abacaxi", "volta": "ja_cipo", "frente": "ja_tronco", "baixo": "ja_raiz", "tras": "ja_planta"},
+	"cpu_cmds": {"perto": ["ja_tronco", "ja_cipo", "ja_tronco", "ja_cipo"], "meio": ["ja_tronco", "ja_planta", "ja_tronco", "ja_cipo"], "longe": ["ja_abacaxi", "ja_planta", "ja_abacaxi"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Templo do Jaguar", "cena": "templo_jaguar"}, "tras": {"name": "Cachoeira da Mata", "cena": "cachoeira_mata"}},
 	"n": [
 		["Garra Dourada", {"fx": "slash"}],
 		["Patada da Mata", {"kd": true, "fx": "slash"}],
 		["Chute Felino", {"spd": 0.9, "fx": "leaf"}],
 		["Salto do Jaguar", {"over": true, "launch": true, "fx": "leaf"}],
 	],
+	"spc": {
+		"ja_abacaxi": {"name": "Abacaxi Bravo", "fx": "leaf", "cmd": "↓↘→ + SP", "desc": "um abacaxi vai quicando"},
+		"ja_cipo": {"name": "Cipó Duplo", "fx": "leaf", "cmd": "↓↙← + SP", "desc": "duas chicotadas de cipó"},
+		"ja_tronco": {"name": "Tronco Rolante", "fx": "rock", "cmd": "→→ + SP", "desc": "vem em cima do tronco e atropela"},
+		"ja_raiz": {"name": "Raiz Viva", "fx": "rock", "cmd": "↓↓ + SP", "desc": "as raízes sobem do chão e jogam para o alto"},
+		"ja_planta": {"name": "Planta Faminta", "fx": "leaf", "cmd": "←→ + SP", "desc": "morde de longe e puxa"},
+	},
 	"sig": {"kind": "dash", "name": "Bote do Rei", "mech": "pounce", "fx": "slash"},
 	"def": {"name": "Instinto Dourado", "type": "counter"},
 	"tr": {

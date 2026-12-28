@@ -45,24 +45,24 @@ const POSTURA := {
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
-	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
-	"cmds": {"meia": "pd_macaco_meia", "volta": "pd_macaco_volta", "frente": "pd_macaco_frente", "baixo": "pd_macaco_baixo", "tras": "pd_macaco_tras"},
-	"cpu_cmds": {"perto": ["pd_macaco_volta", "pd_macaco_frente", "pd_macaco_baixo"], "meio": ["pd_macaco_frente", "pd_macaco_volta", "pd_macaco_baixo", "pd_macaco_tras"], "longe": ["pd_macaco_meia", "pd_macaco_tras"]},
-	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Chuva de Bananas; ← + ULT = Cacho Gigante
-	"ults": {"frente": {"name": "Chuva de Bananas", "cena": "pd_seq"}, "tras": {"name": "Cacho Gigante", "cena": "pd_cai"}},
-	"spc": {
-		"pd_macaco_meia": {"name": "Casca de Banana", "fx": "star", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
-		"pd_macaco_volta": {"name": "Coco Bumerangue", "fx": "star", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
-		"pd_macaco_frente": {"name": "Cipó Voador", "fx": "star", "cmd": "→→ + SP", "desc": "avança e atropela"},
-		"pd_macaco_baixo": {"name": "Pulo do Galho", "fx": "star", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
-		"pd_macaco_tras": {"name": "Sumiu no Mato", "fx": "star", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
-	},
+	## poderes de comando próprios (scripts/fichas/macaco.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "mm_banana", "volta": "mm_cacho", "frente": "mm_skate", "baixo": "mm_cocos", "tras": "mm_cipo"},
+	"cpu_cmds": {"perto": ["mm_cacho", "mm_skate", "mm_cocos"], "meio": ["mm_skate", "mm_cocos", "mm_cipo", "mm_cacho"], "longe": ["mm_banana", "mm_cocos", "mm_cipo"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Bananeira Maluca", "cena": "bananeira_maluca"}, "tras": {"name": "Canhão do Mané", "cena": "canhao_mane"}},
 	"n": [
 		["Tapinha Zoeiro", {"spd": 0.7, "dmg": 0.85, "fx": "star"}],
 		["Cascudo", {"stun": 0.3, "fx": "star"}],
 		["Chute de Galho", {"fx": "leaf"}],
 		["Cambalhota", {"over": true, "launch": true, "fx": "leaf"}],
 	],
+	"spc": {
+		"mm_banana": {"name": "Banana Bumerangue", "fx": "star", "cmd": "↓↘→ + SP", "desc": "a banana vai girando e volta"},
+		"mm_cacho": {"name": "Cacho na Cabeça", "fx": "star", "cmd": "↓↙← + SP", "desc": "duas pancadas com o cacho"},
+		"mm_skate": {"name": "Skate Dourado", "fx": "spark", "cmd": "→→ + SP", "desc": "vem de skate e atropela"},
+		"mm_cocos": {"name": "Chuva de Cocos", "fx": "rock", "cmd": "↓↓ + SP", "desc": "três cocos caem na cabeça"},
+		"mm_cipo": {"name": "Cipó Esperto", "fx": "leaf", "cmd": "←→ + SP", "desc": "agarra de longe e puxa"},
+	},
 	"sig": {"kind": "dash", "name": "Pulo de Galho", "mech": "teleport", "fx": "leaf"},
 	"def": {"name": "Casca de Banana", "type": "evade"},
 	"tr": {

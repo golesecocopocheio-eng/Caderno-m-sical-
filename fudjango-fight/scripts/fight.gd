@@ -956,6 +956,7 @@ func _end_round() -> void:
 
 
 func _exit_tree() -> void:
+	Engine.time_scale = 1.0   # a câmera lenta do fatality nunca fica ligada fora da luta
 	for f in [p1, p2]:
 		if is_instance_valid(f): Sfx.para_canto(f.char_id)
 
@@ -1019,12 +1020,20 @@ func _do_fatality() -> void:
 		_baile_comeca(winner, loser, F)
 		_fatal_dupla_entra(winner, loser, "baile")
 		return
-	# o vencedor chega perto e prepara o golpe
+	# o vencedor chega perto e prepara o golpe (longe da parede: a cena precisa de espaço dos dois lados)
+	var dx := clampf(loser.pos.x, -4.8, 4.8) - loser.pos.x
+	loser.pos.x += dx
 	winner.pos.x = loser.pos.x - winner.facing * 1.25
 	if _fatal_dupla_entra(winner, loser, "golpe"):
 		winner.set_state("idle")
 		await get_tree().create_timer(DUPLA_PREPARO).timeout   # o auxiliar entra, bate e segura o adversário
 		if not is_inside_tree(): return
+	if FatalityFX.tem_cena(winner.char_id):
+		# 5.10.54: cena de cinema (faixas, câmera, carga, câmera lenta, objeto do lutador) em FatalityFX
+		fatal_cena = FatalityFX.new()
+		add_child(fatal_cena)
+		fatal_cena.comeca(self, winner, loser, w)
+		return
 	winner._start_attack("hp")
 	Sfx.voice(winner.char_id, "fatal")
 	Sfx.play("special", 0.6); Sfx.play("thunder", 0.7, 0.9)
@@ -1068,6 +1077,15 @@ func _do_fatality() -> void:
 		Sfx.play("crowd", 1.0, 1.2))
 	tw.tween_interval(1.6)
 	tw.tween_callback(func(): _finish_round(w))
+
+
+var fatal_cena: FatalityFX   # cena do golpe final em andamento (scripts/fatality_fx.gd)
+
+
+## a cena do golpe final acabou: comemoração e resultado
+func _fatal_cena_fim(i: int) -> void:
+	fatal_cena = null
+	_finish_round(i)
 
 
 # ---------------------------------------------------------------- fatality com canto (Boas Vibrações, do Sanka)
@@ -1974,7 +1992,8 @@ func _update_effects(dt: float) -> void:
 	# no Farol do Lucas o céu de pôr do sol faz esse papel (a tela escura apagaria a luz)
 	for q in caps:
 		if caps[q].kind in ["farol", "drinque", "udrink", "chumana"] or PoderesFX.captura(caps[q].kind) != null: cine = false
-	darken.color.a = lerpf(darken.color.a, 0.55 if cine else 0.0, 1.0 - exp(-8.0 * dt))
+	var escuro := 0.55 if cine else (0.32 if fatal_cena and is_instance_valid(fatal_cena) and fatal_cena.etapa != "fim" else 0.0)
+	darken.color.a = lerpf(darken.color.a, escuro, 1.0 - exp(-8.0 * dt))
 
 
 # ================================================================ câmera
@@ -2049,6 +2068,9 @@ func _update_camera(dt: float) -> void:
 		target_pos = c + Vector3(sin(ang) * (3.2 + float(cs[2])) * lado, 0.6 + ph * 0.05 + float(cs[1]), cos(ang) * (3.2 + float(cs[2])))
 		target_look = c
 		speed = 4.0
+	elif fatal_cena and is_instance_valid(fatal_cena) and not fatal_cena.camera().is_empty():
+		var fc: Array = fatal_cena.camera()
+		target_pos = fc[0]; target_look = fc[1]; speed = float(fc[2])
 	elif not baile.is_empty():
 		# plano aberto: o cantor, o adversário dançando e a plateia atrás
 		var xb: float = (baile.w.pos.x * 0.55 + baile.sp.position.x * 0.45 + baile.sp.position.x + baile.w.facing * 1.9) * 0.5

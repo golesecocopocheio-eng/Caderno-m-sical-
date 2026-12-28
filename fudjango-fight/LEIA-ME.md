@@ -1,9 +1,38 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.55 (código 128), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.56-torneio-teste (código 129, branch `claude/project-thread-aktogj`: Torneio contra todos, prêmio a cada 5 lutas), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.57 (código 130), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.58-torneio-teste (código 140, branch `claude/project-thread-aktogj`: Torneio contra todos, prêmio a cada 5 lutas), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Versão 5.10.57 (2026-12-28) — fatality evoluídos (a pedido do Sanka)
+Pedido do Sanka na lista de tarefas: "Evoluir os fatality"; testado como 5.10.55-fatality-teste e ele escolheu "Levar para a main". Versão de segurança: a 5.10.56 (main 253f000, tela Personagens); a cena foi feita sobre a 5.10.53 (932fb5d); cópia dos
+arquivos de antes em `fudjango-backup/fatality-antes/` (pasta do projeto).
+- O golpe final virou uma cena (`scripts/fatality_fx.gd`, FatalityFX): faixas pretas de cinema, tela escurece, câmera
+  própria (fecha no vencedor, abre na pancada, segue o adversário), carga de energia na cor do lutador com o nome do
+  golpe na tela, pancada em câmera lenta (Engine.time_scale 0,3 por 0,5 s; volta sozinho, também se a luta fechar).
+- Cada lutador tem o seu objeto e som (`Fatalities.LISTA`: prop, uso, som, fx2, garras, portal): Mathias puxa o
+  adversário para dentro de um quadro com portal de tinta; Kelvin para dentro da taça de martíni; Barolo na panela;
+  Milly no disco; Raposa na carta; Léo com a lua cheia atrás; Lucas com o farol; Fábio com a onda; Zé com a marreta
+  caindo; Macaco com o cacho de bananas; Jacaré cai do céu; Gaston com a pizza gigante; Mama Condessa com a luva;
+  Fudjango com sete garradas; os outros com o objeto deles atrás (caixa de som, guitarra, sanfona, montanha...).
+- Finais melhorados: explode (fica branco, incha e estoura em brilho), launch (sai girando e vira estrelinha no céu),
+  crush (achata, quica, estrelinhas de tontura), vanish (redemoinho, ou para dentro do objeto).
+- Sem sangue: tudo em efeito de desenho animado. Nomes, tipos, vozes e o auxiliar no fatality continuam iguais.
+  O fatality do Sanka (Boas Vibrações, com o canto dele) não mudou.
+- Teste novo: `tools/testes/_fatal_cena.tscn` (CHARS=ids; `FATAL_CENA_RESULT`). Vídeo: `tools/testes/_fatal_video.tscn`.
+## Versão 5.10.56 (2026-12-28) — tela Personagens nova (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.55`. Pedido do Sanka: "Evoluir aba de apresentação"; escolheu "Fazer as 4",
+testou o APK 5.10.54-personagens-teste (código 136, pacote .teste) e disse "Levar para a main". Junta por cima da 5.10.55.
+Só muda `scripts/screens/gallery.gd`. Lutadores, rostos, artes, vozes e golpes não mudaram.
+- Fundo com o mundo do lutador (o primeiro mundo da história em que ele é o chefe), trocando suave e andando devagar.
+- Botões neon iguais aos do menu: VOLTAR no alto, CORPO/ROSTO/ROUPA/BOTAS num botão só, + e −, GOLPES ON/OFF.
+- Faixa de retratos dos 25 embaixo: tocar escolhe, arrastar rola; as setas continuam nas pontas.
+- Entrada animada: clarão, lutador crescendo na plataforma, nome, título, mundo e bordão deslizando, e a fala de entrada dele.
+- Informações em 3 abas: HISTÓRIA, ESTILO (com o tipo de lutador) e GOLPES.
+- Se a tela "poderes" (`scripts/screens/vitrine.gd`, outra tarefa) existir, aparece o botão VER PODERES.
+- Testes: `tools/testes/_galeria.tscn` (com tela; `GALERIA_RESULT`, FOTOS=pasta IDS=ids ABA=n guarda fotos) e
+  `_galeria_video.tscn` (com `--write-movie`).
 
 ## Versão 5.10.55 (2026-12-28) — Festa da Banda no lugar do bônus do carro (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.54`. Plano aprovado por ele ("Pode fazer"); Porco Aranha de vocalista (pedido dele).
@@ -39,8 +68,8 @@ todos e "Golpes lentos mais rápidos"; depois "Fazer o ajuste" na 5.10.47 e "Env
   por cima da 5.10.49: 34-61%. As 5.10.50 a 5.10.52 (poderes próprios de 9 lutadores) entraram depois da medição.
 - `_iguais` agora confere o tempo de cada golpe com o RITMO do lutador (desde a 5.10.53); `_lucas` pula sobre a onda no tempo do ritmo dele.
 
-## Teste 5.10.56-torneio-teste (2026-12-28) — Torneio contra todos, prêmio a cada 5 lutas (em teste, fora da main)
-Versão de segurança: a main na 5.10.55 (commit `d10d599`). Branch `claude/project-thread-aktogj`.
+## Teste 5.10.58-torneio-teste (2026-12-28) — Torneio contra todos, prêmio a cada 5 lutas (em teste, fora da main)
+Versão de segurança: a main na 5.10.57 (commit `6b2e122`). Branch `claude/project-thread-aktogj`.
 - TORNEIO: agora é contra TODOS os lutadores selecionáveis (menos você e o seu auxiliar), em ordem sorteada,
   até a Semifinal e a Final (22 lutas com o elenco de hoje). Antes eram só 3 lutas. Sem o chefão Fudjango.
 - A cada 5 vitórias (`TORNEIO_PREMIO_A_CADA` em fight.gd) a tela "PRÊMIO!" deixa escolher um prêmio só para a luta seguinte:
@@ -49,7 +78,7 @@ Versão de segurança: a main na 5.10.55 (commit `d10d599`). Branch `claude/proj
   O Sanka recusou como bônus do Torneio o carro e depois os barris (código dos barris retirado).
 - História e Arcade não mudaram (Festa da Banda a cada 4 lutas). Lutadores, golpes, vozes, músicas e o Fudjango não mudaram.
 - Teste novo: `tools/testes/_torneio.tscn` (`TORNEIO_RESULT`).
-- APK de teste: pacote `com.clandestino.fujangofight.teste` (código 129), chave de teste; o `config/version` do
+- APK de teste: pacote `com.clandestino.fujangofight.teste` (código 140, acima dos outros testes), chave de teste; o `config/version` do
   `project.godot` só foi trocado na hora de exportar.
 
 ## Versão 5.10.52 (2026-12-28) — Touro, Carneiro e Porco Aranha com poderes próprios (na main, a pedido do Sanka)

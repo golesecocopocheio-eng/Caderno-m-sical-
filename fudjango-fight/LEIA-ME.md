@@ -1,17 +1,11 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.52 (código 125), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.52-botoes-teste (código 128), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.56 (código 129), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.56-botoes-teste (código 140, botões antigos SP, ULT, TRF e DEF), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-
-
-
-
-
-
-## Teste 5.10.52-botoes (2026-12-28) — botões antigos SP, ULT, TRF e DEF mais fáceis no celular (EM TESTE, fora da main)
+## Teste 5.10.56-botoes (2026-12-28, por cima da 5.10.56) — botões antigos SP, ULT, TRF e DEF mais fáceis no celular (EM TESTE, fora da main)
 Pedido do Sanka ("ajustar botões de poderes antigos, deixar mais funcional"). Cópia de segurança: `/mnt/project-files/fudjango-backup/botoes-antigos-antes/`.
 Esquema de botões, golpes, dano e lutadores não mudaram. Só `scripts/touch_controls.gd`, `fighter.gd` e `fight.gd`.
 - SP, ULT e DEF do tamanho de A, B, X e Y; TRF um pouco maior. Área de toque maior (1,45 raio): vale o botão mais perto do dedo.
@@ -21,6 +15,53 @@ Esquema de botões, golpes, dano e lutadores não mudaram. Só `scripts/touch_co
 - SP, ULT e TRF lembram o toque por 0,35 s (`BUFFER_PODER_T`; golpes comuns 0,2 s): tocado no fim de um golpe, sai logo depois.
 - Nome do golpe embaixo de SP, ULT e TRF maior (`SUB_OUT` 0,36).
 - Teste novo: `tools/testes/_botoes_antigos.tscn` (com tela, `ANTIGOS_RESULT`).
+
+## Versão 5.10.56 (2026-12-28) — tela Personagens nova (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.55`. Pedido do Sanka: "Evoluir aba de apresentação"; escolheu "Fazer as 4",
+testou o APK 5.10.54-personagens-teste (código 136, pacote .teste) e disse "Levar para a main". Junta por cima da 5.10.55.
+Só muda `scripts/screens/gallery.gd`. Lutadores, rostos, artes, vozes e golpes não mudaram.
+- Fundo com o mundo do lutador (o primeiro mundo da história em que ele é o chefe), trocando suave e andando devagar.
+- Botões neon iguais aos do menu: VOLTAR no alto, CORPO/ROSTO/ROUPA/BOTAS num botão só, + e −, GOLPES ON/OFF.
+- Faixa de retratos dos 25 embaixo: tocar escolhe, arrastar rola; as setas continuam nas pontas.
+- Entrada animada: clarão, lutador crescendo na plataforma, nome, título, mundo e bordão deslizando, e a fala de entrada dele.
+- Informações em 3 abas: HISTÓRIA, ESTILO (com o tipo de lutador) e GOLPES.
+- Se a tela "poderes" (`scripts/screens/vitrine.gd`, outra tarefa) existir, aparece o botão VER PODERES.
+- Testes: `tools/testes/_galeria.tscn` (com tela; `GALERIA_RESULT`, FOTOS=pasta IDS=ids ABA=n guarda fotos) e
+  `_galeria_video.tscn` (com `--write-movie`).
+
+## Versão 5.10.55 (2026-12-28) — Festa da Banda no lugar do bônus do carro (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.54`. Plano aprovado por ele ("Pode fazer"); Porco Aranha de vocalista (pedido dele).
+Testada antes como 5.10.52-festa-teste (branch `fudjango-festa`); ele disse "Mandar para a main". Junta por cima da 5.10.54 (ritmo e direcional novo).
+- Fase bônus (história e arcade, a cada 4 lutas): palco no Bar Clandestino (`beco_neon`). Banda de figurantes: Sanka (violão),
+  Lucas (microfone), Porco Aranha (vocalista, no meio), Mama Condessa (dança) e Milly (DJ); o Mathias pinta um quadro à esquerda.
+  Quem o jogador escolheu não aparece repetido na banda. Ninguém novo foi criado; rostos, artes, vozes e golpes não mudaram.
+- Tocar junto: 24 notas no tempo da `music_brasil` (136 batidas por minuto, medida na gravação). SOCO (A/B) na linha de cima,
+  CHUTE (X/Y) na de baixo. Na hora do ritmo só esses botões aparecem. Cada acerto pinta o retrato do jogador no quadro.
+- A sombra: o retrato escurece e a sombra do jogador sai do quadro (o mesmo lutador, todo escuro: `FighterModel.sombra`), com os
+  mesmos golpes e a mesma força. Um round de 45 s. O ritmo vira energia para a luta. Resultado: pontos do ritmo + vitória.
+- Progresso: `bonus_festas` e `festa_recorde` novos; `bonus_carros` salvo não muda. Código em `scripts/festa.gd`.
+- O bônus do carro continua no código (fight.gd) e roda com `"bonus_tipo": "carro"` (usado no teste `_historia`).
+- Testes: `_historia` 232 ok (antes 202; 30 conferências novas da festa com Léo, Sanka e Mathias). Os outros 11 iguais à main
+  (`_toque_historia` já falhava na main). Vídeo: `tools/testes/_festa_video.tscn` (`--write-movie`).
+- APK de TESTE 5.10.52-festa-teste: código 126, pacote `.teste`, chave de teste nova (cert 7532da5a…9d98). A oficial instala por cima da 5.10.54.
+
+## Versão 5.10.54 (2026-12-28) — direcional de andar para frente e para trás (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.53`. Pedido do Sanka: "Ajustar stick de andar pra frente pra trás";
+testou o APK 5.10.52-stick-teste e escolheu "Levar para a main".
+- Andar tem preferência no direcional de toque: pular e agachar só com o dedo claramente para cima/baixo (o dedo que escorrega
+  andando não pula nem agacha); trocar de frente para trás pede arrasto curto; o dedo tremendo não vira corrida nem recuo.
+- Corrida, recuo, pulo na diagonal, comandos dos poderes, golpes, lutadores, artes e vozes não mudaram.
+- Código: `TouchControls.read_dir()` e os números ALCANCE, X_ENTRA, X_SOLTA, V_MIN, V_DIAG. Teste: `tools/testes/_stick_andar.tscn`.
+
+## Versão 5.10.53 (2026-12-28) — ritmo dos golpes para perto de 50-50 (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.52`. Pedido do Sanka (27/12): força e defesa iguais para
+todos e "Golpes lentos mais rápidos"; depois "Fazer o ajuste" na 5.10.47 e "Enviar para a main".
+- `Fighter.RITMO` multiplica a preparação e a volta dos golpes e dos poderes (não o supremo): os lentos ficam até 30% mais
+  rápidos (Evilásio 0,70, Carneiro 0,755, Fábio 0,775) e os que mais venciam um pouco mais lentos (Kelvin 1,106, Léo 1,069,
+  Sanka e Nikoloco 1,03). Dano, defesa, vida, velocidade e recarga continuam iguais para todos.
+- Lutas automáticas (24 escolhíveis, nível 2, Vila do Sertão, 2208 por versão): 5.10.47 24-85% (Kelvin 85%) -> 36-64%;
+  por cima da 5.10.49: 34-61%. As 5.10.50 a 5.10.52 (poderes próprios de 9 lutadores) entraram depois da medição.
+- `_iguais` agora confere o tempo de cada golpe com o RITMO do lutador (desde a 5.10.53); `_lucas` pula sobre a onda no tempo do ritmo dele.
 
 ## Versão 5.10.52 (2026-12-28) — Touro, Carneiro e Porco Aranha com poderes próprios (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.51`. Com estes três, os 24 lutadores selecionáveis têm 5 poderes de comando e 2 supremos próprios (o Fudjango chefe fica como estava).
@@ -998,6 +1039,12 @@ turbo, bonecos, vozes naturais, figurantes nos 27 cenários e abertura nova. As 
 - Convite da sala: em JOGAR COM AMIGO > CRIAR SALA aparecem WHATSAPP e COPIAR CONVITE (link do APK + código). Quem entra toca em Colar, ou o código entra sozinho se o convite estiver copiado.
 - `tools/testes/_joystick.tscn` (com tela): arrasta o dedo no direcional e aperta os botões; confere andar, recuar,
   agachar, pular e golpes (`JOY_RESULT`).
+- `tools/testes/_stick_andar.tscn`: direcional de andar no celular (28/12/2026, em teste: APK 5.10.52-stick-teste, código 127).
+  Andar tem preferência: pular e agachar só com o dedo claramente para cima/baixo (o dedo que escorrega andando não pula
+  nem agacha); trocar de frente para trás pede arrasto curto (o direcional fica todo apertado a 3/4 do raio); frente/trás
+  liga em 0,28 e só solta abaixo de 0,15 (dedo tremendo não vira corrida nem recuo). Corrida, recuo, pulo na diagonal e
+  comandos dos poderes continuam iguais. Números em `TouchControls` (ALCANCE, X_ENTRA, X_SOLTA, V_MIN, V_DIAG).
+  Versão de segurança: main 5.10.52 (`ea1998e`). `STICK_RESULT`.
 - `tools/testes/_chao.tscn`: lutas IA x IA medindo se alguma parte do corpo passa para baixo do chão (`CHAO_RESULT`).
 - `tools/testes/_corpo.tscn` (com tela, `--write-movie`): cada lutador em 7 poses lado a lado (parado, andando,
   soco forte, chute alto, chute baixo, combo, defesa) para conferir braços, pernas e corpo. `CHARS=a,b` escolhe quem.

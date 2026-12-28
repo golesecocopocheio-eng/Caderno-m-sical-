@@ -32,6 +32,13 @@ var show_furia := true
 var pulse := 0.0
 var side := -1            # -1 tela toda; 0 metade esquerda (J1); 1 metade direita (J2)
 var last_jump_stick := false
+# Direcional de andar (28/12/2026, pedido do Sanka: andar para frente e para trás).
+const ALCANCE := 0.75      # o direcional fica "todo apertado" com o dedo a 3/4 do raio (antes: o raio inteiro)
+const X_ENTRA := 0.28      # frente/trás liga a partir daqui...
+const X_SOLTA := 0.15      # ...e só desliga abaixo daqui (o dedo tremendo na borda não vira toque duplo = corrida/recuo sem querer)
+const V_MIN := 0.5         # pular/agachar precisa de empurrão claro para cima/baixo
+const V_DIAG := 1.25       # e o dedo mais em pé que deitado (até uns 50° do vertical; a diagonal de 45° ainda pula para frente)
+var dig_x := 0             # frente/trás digital que está valendo agora (-1, 0, 1)
 var moves := {}            # nome do golpe de cada botão para o lutador atual (mostrado embaixo da letra)
 var moves_for := ""
 const PODERES := ["meia", "volta", "frente", "baixo", "tras"]
@@ -57,6 +64,7 @@ const JOY_MAP := {JOY_BUTTON_A: "a", JOY_BUTTON_B: "b", JOY_BUTTON_X: "x", JOY_B
 	JOY_BUTTON_LEFT_SHOULDER: "def", JOY_BUTTON_RIGHT_SHOULDER: "sp",
 	JOY_BUTTON_RIGHT_STICK: "tr", JOY_BUTTON_BACK: "tr", JOY_BUTTON_LEFT_STICK: "tr"}
 var joy_ult_prev := false
+var so_ritmo := false      # Festa da Banda: só A, B (soco), X, Y (chute) e a pausa aparecem
 
 
 func _ready() -> void:
@@ -206,6 +214,21 @@ func direction() -> Vector2:
 	return v
 
 
+## Direção da luta em 8 setas: {x: -1/0/1 (tela), up, down}. Andar tem preferência; pular e agachar só com o dedo claramente
+## para cima ou para baixo, para o dedo que escorrega um pouco andando não pular nem agachar sem querer.
+func read_dir() -> Dictionary:
+	var d := direction()
+	var ax := absf(d.x)
+	if dig_x != 0 and signf(d.x) == float(dig_x) and ax > X_SOLTA:
+		pass   # continua andando para o mesmo lado
+	elif ax > X_ENTRA:
+		dig_x = 1 if d.x > 0 else -1
+	else:
+		dig_x = 0
+	var vert := d.length() > 0.45 and absf(d.y) > V_MIN and ax < absf(d.y) * V_DIAG
+	return {"x": dig_x, "up": vert and d.y < 0, "down": vert and d.y > 0}
+
+
 func _joy_dev() -> int:
 	return 1 if side == 1 else 0
 
@@ -334,6 +357,7 @@ func _touch_up(idx: int) -> void:
 		stick_touch = -1
 		stick_vec = Vector2.ZERO
 		stick_origin = stick_center
+		dig_x = 0
 		queue_redraw()
 	if btn_touch.has(idx):
 		held[btn_touch[idx]] = false
@@ -343,11 +367,13 @@ func _touch_up(idx: int) -> void:
 
 func _stick_move(p: Vector2) -> void:
 	var d := p - stick_origin
-	# se o dedo for longe demais, o centro acompanha (como um controle de verdade)
-	if d.length() > stick_radius * 1.15:
-		stick_origin = p - d.normalized() * stick_radius * 1.15
+	# se o dedo for além do todo apertado, o centro acompanha (como um controle de verdade). Com a folga curta,
+	# trocar de frente para trás pede só um arrasto curto do dedo (antes o centro ficava longe e era preciso voltar muito).
+	var alc := stick_radius * ALCANCE
+	if d.length() > alc:
+		stick_origin = p - d.normalized() * alc
 		d = p - stick_origin
-	var v := d / stick_radius
+	var v := d / alc
 	if v.length() > 1.0:
 		v = v.normalized()
 	stick_vec = v
@@ -364,6 +390,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if so_ritmo:
+		_draw_botoes()
+		return
 	# direcional
 	var sc := stick_origin if stick_touch != -1 else stick_center
 	draw_circle(sc, stick_radius, Color(0, 0, 0, 0.28))
@@ -380,9 +409,14 @@ func _draw() -> void:
 	draw_circle(knob, stick_radius * 0.42, Color(1, 1, 1, 0.35))
 	draw_arc(knob, stick_radius * 0.42, 0, TAU, 32, Color(1, 1, 1, 0.7), 3.0, true)
 	_desenha_poderes()
-	# botões
+	_draw_botoes()
+
+
+func _draw_botoes() -> void:
 	for n in buttons.keys():
 		if n in ["ult", "tr"] and not show_furia:
+			continue
+		if so_ritmo and not n in ["a", "b", "x", "y", "pause"]:
 			continue
 		var b = buttons[n]
 		var d = BTN_DEF[n]
@@ -417,6 +451,8 @@ func _draw() -> void:
 		draw_string_outline(font, b.pos + Vector2(-tw * 0.5, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.7))
 		draw_string(font, b.pos + Vector2(-tw * 0.5, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 		var sub: String = String(moves.get(n, d.sub))
+		if so_ritmo and n in ["a", "b", "x", "y"]:
+			sub = "SOCO" if n in ["a", "b"] else "CHUTE"
 		if n == "tr" and not tr_ready and not tr_active:
 			sub = "CARREGANDO..." if tr_charging else "segure: carregar"   # sem energia: ensina a carregar o turbo
 		if sub != "":

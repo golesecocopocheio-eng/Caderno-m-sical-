@@ -1832,7 +1832,7 @@ func _update_projectiles(dt: float) -> void:
 				pr.life = 0; _spark(Vector3(pr.x, 0.2, 0.3), pr.col, 1.0)
 		var wob: float = sin(pr.life * 6.0) * 0.45 if pr.get("wobble", false) else sin(pr.life * 15.0) * 0.05
 		if mo == "wave": wob = sin(pr.t * 9.0) * 0.38
-		if mo in ["ground", "beam", "mare", "rugido", "fogo", "loop", "corda", "agulha"]: wob = 0.0
+		if mo in ["ground", "beam", "mare", "rugido", "fogo", "loop", "corda", "agulha", "pd"]: wob = 0.0
 		if mo == "fogo":
 			var ac := clampf(pr.t / 0.15, 0.0, 1.0) * clampf(pr.life / 0.15, 0.2, 1.0)
 			pr.node.scale = Vector3((0.95 + 0.07 * sin(pr.t * 31.0)) , ac * (1.0 + 0.12 * sin(pr.t * 43.0)), 1.0)
@@ -1846,6 +1846,7 @@ func _update_projectiles(dt: float) -> void:
 		elif shp.begins_with("img:"):
 			if mo in ["corda", "loop", "torta"]: SankaFX.projetil(self, pr, dt)
 			elif mo == "agulha": MillyFX.projetil(self, pr, dt)
+			elif mo == "pd": TodosFX.projetil(self, pr, dt)
 			elif mo not in ["capzone", "fogo"]:
 				pr.node.rotation.z += dt * (9.0 if shp != "img:pizza" else 4.0) * -pr.dir
 		else:
@@ -2676,6 +2677,9 @@ const CAP_INFO := {
 	# Pista de Dança e Drop Final (Milly, scripts/milly_fx.gd)
 	"pista": {"img": "ml_globo", "h": 1.35, "txt": "PISTA DE DANÇA!", "col": Color(1.0, 0.5, 0.95)},
 	"drop": {"img": "ml_caixa", "h": 2.6, "txt": "SOBE O SOM!", "col": Color(0.5, 0.9, 1.0)},
+	# supremos novos dos outros 21 (scripts/todos_fx.gd): o nome do supremo aparece em TodosFX.monta
+	"pd_seq": {"img": "vinil", "h": 0.5, "txt": "", "col": Color(1.0, 0.85, 0.4)},
+	"pd_cai": {"img": "vinil", "h": 0.5, "txt": "", "col": Color(1.0, 0.85, 0.4)},
 	# Gravando! e Banda de Um Homem Só (Sanka, scripts/sanka_fx.gd)
 	"grava": {"img": "sk_rec", "h": 0.42, "txt": "GRAVANDO!", "col": Color(1.0, 0.35, 0.3)},
 	"banda": {"img": "sk_loop", "h": 0.9, "txt": "BANDA DE UM HOMEM SÓ!", "col": Color(0.45, 0.95, 0.5)},
@@ -2701,7 +2705,7 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 		spr = Powers.sprite(String(info.img), float(info.h))
 	root.add_child(spr)
 	caps[f] = {"node": root, "kind": kind, "t": 0.0, "spr": spr, "pulse": 0.0}
-	_popup(String(info.txt), info.col)
+	if String(info.txt) != "": _popup(String(info.txt), info.col)
 	var mid := Vector3(f.pos.x, f.pos.y + 1.0, 0.4)
 	match kind:
 		"garrafa":
@@ -2742,7 +2746,7 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 			_drinque_monta(f, caps[f])
 		"udrink", "chumana":
 			BarmanFX.monta(self, f, caps[f])
-		"grava", "banda", "pista", "drop":
+		"grava", "banda", "pista", "drop", "pd_seq", "pd_cai":
 			PoderesFX.captura(kind).monta(self, f, caps[f])
 		"gelo":
 			spr.position = Vector3(0, float(info.h) * 0.5, 0.35)
@@ -2828,7 +2832,7 @@ func _cap_fx_end(f: Fighter, kind: String) -> void:
 			_drinque_fim(f, mid)
 		"udrink", "chumana":
 			BarmanFX.fim(self, f, kind, mid)
-		"grava", "banda", "pista", "drop":
+		"grava", "banda", "pista", "drop", "pd_seq", "pd_cai":
 			PoderesFX.captura(kind).fim(self, f, kind, mid)
 		"alma":
 			# a alma desenhada volta para o corpo
@@ -3009,6 +3013,7 @@ func _farol_fim(f: Fighter, mid: Vector3) -> void:
 
 ## COQUETELEIRA GIGANTE (Kelvin). Tempos em segundos; as posições são relativas ao adversário.
 var ml_props := {}         # objetos dos poderes da Milly (MillyFX)
+var pd_props := {}         # objetos dos poderes novos dos outros 21 (TodosFX)
 var sk_props := {}         # objetos dos poderes do Sanka (SankaFX)
 var kv_props := {}         # objetos dos poderes do Kelvin (BarmanFX)
 const DR_QUEBRA := 1.8     # a garrafa quebra na cabeça
@@ -3972,6 +3977,7 @@ func _update_status_fx(dt: float) -> void:
 	BarmanFX.especiais(self, dt)
 	SankaFX.especiais(self, dt)
 	MillyFX.especiais(self, dt)
+	TodosFX.especiais(self, dt)
 	_grupo_update(dt)
 	_taunts(dt)
 	_apelido_update(dt)
@@ -4043,7 +4049,7 @@ func _update_status_fx(dt: float) -> void:
 					_drinque_update(f, c, dt)
 				"udrink", "chumana":
 					BarmanFX.update(self, f, c, dt)
-				"grava", "banda", "pista", "drop":
+				"grava", "banda", "pista", "drop", "pd_seq", "pd_cai":
 					PoderesFX.captura(c.kind).update(self, f, c, dt)
 				"gelo":
 					f.model.set_flash(0.55, Color(0.6, 0.85, 1.0))

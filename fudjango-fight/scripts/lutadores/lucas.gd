@@ -45,6 +45,11 @@ const POSTURA := {"stance": 0.03, "lean": 2.0, "guard": 0.5, "bounce": 0.6, "swa
 	# parado, o braço fica como na arte: microfone perto da boca, por trás do violão (pedido do Sanka, 26/12/2026)
 
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_lucas_meia", "volta": "pd_lucas_volta", "frente": "pd_lucas_frente", "baixo": "pd_lucas_baixo", "tras": "pd_lucas_tras"},
+	"cpu_cmds": {"perto": ["pd_lucas_volta", "pd_lucas_frente", "pd_lucas_baixo"], "meio": ["pd_lucas_frente", "pd_lucas_volta", "pd_lucas_baixo", "pd_lucas_tras"], "longe": ["pd_lucas_meia", "pd_lucas_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Arrastão; ← + ULT = Canoa Gigante
+	"ults": {"frente": {"name": "Arrastão", "cena": "pd_seq"}, "tras": {"name": "Canoa Gigante", "cena": "pd_cai"}},
 	"n": [
 		["Soco do Pescador", {"spd": 0.85, "fx": "note"}],
 		["Chute de Chinelo", {"push": 1.3, "fx": "spark"}],
@@ -52,6 +57,12 @@ const KIT := {
 		["Violada Roots", {"kd": true, "fx": "note"}],
 	],
 	"spc": {
+		"pd_lucas_meia": {"name": "Nota Certeira", "fx": "note", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_lucas_volta": {"name": "Rede Vai e Volta", "fx": "note", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_lucas_frente": {"name": "Chinelo Deslizante", "fx": "note", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_lucas_baixo": {"name": "Batida do Violão", "fx": "note", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_lucas_tras": {"name": "Maré Baixa", "fx": "note", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+		
 		## SUPER 2: enche o peito de força, a vaca preta aparece atrás dele e solta um rugido forte.
 		## Golpe de perto, com força e custo iguais aos especiais dos outros (a manada saiu: estava apelão)
 		"dash": {"name": "Vaca Preta", "mech": "shot", "toca": true, "ruge": true, "voz": "vaca", "frase": "FOI NO TEMPO DA VACA PRETA, DEUS ZEBU E CABROBÓ!",

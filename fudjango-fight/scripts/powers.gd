@@ -42,7 +42,7 @@ static func sprite(nome: String, altura: float) -> Sprite3D:
 	return sp
 
 
-const IMG_SIZE := {"pizza": 0.75, "vinil": 1.0, "garrafa_fernet": 0.62, "garrafa_gelo": 0.62, "garrafa_verde": 0.6, "garrafa_prisao": 1.2, "martini": 0.6, "campari": 0.5, "kv_cubo": 0.36, "kv_onda_fogo": 1.35, "sk_corda": 1.45, "sk_onda": 1.6, "sk_loop": 0.9, "ml_agulha": 0.42}
+const IMG_SIZE := {"pizza": 0.75, "vinil": 1.0, "garrafa_fernet": 0.62, "garrafa_gelo": 0.62, "garrafa_verde": 0.6, "garrafa_prisao": 1.2, "martini": 0.6, "campari": 0.5, "kv_cubo": 0.36, "kv_onda_fogo": 1.35, "sk_corda": 1.45, "sk_onda": 1.6, "sk_loop": 0.9, "ml_agulha": 0.42, "pd_ze_p": 0.42, "pd_barolo_p": 0.4, "pd_jaguar_p": 0.45, "pd_pantera_p": 0.42, "pd_fabio_p": 0.4, "pd_nikoloco_p": 0.3, "pd_evilasio_p": 0.4}
 
 
 static func build(shape: String, c: Color, facing: int) -> Node3D:

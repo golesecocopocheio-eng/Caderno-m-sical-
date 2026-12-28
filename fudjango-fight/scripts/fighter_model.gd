@@ -2499,6 +2499,9 @@ func sprite_update(f, dt: float) -> void:
 			var kind: String = f.cur_atk.get("kind", "")
 			var ph2: float = f._phase()
 			tg.tint = 1.0 + 0.25 * sin(t * 30.0)
+			if kind.begins_with("pd_") and kind_sk_corre(f):   # avanço dos poderes novos: rastro só enquanto corre
+				ghost_t -= dt
+				if ghost_t <= 0: ghost_t = 0.05; _spawn_ghost(f.data.get("color", Color.WHITE), 0.2)
 			match kind:
 				"projectile":
 					if ph2 < 1.0:
@@ -3004,7 +3007,7 @@ func _duas_maos(g: Dictionary, w: float, x: float, y: float, dx: float, dy: floa
 
 ## Solo de Joelhos: rastro só enquanto desliza
 func kind_sk_corre(f) -> bool:
-	return f.cur_name in ["sk_joelhos", "ml_patins"] and absf(f.vel.x) > 3.0
+	return (f.cur_name in ["sk_joelhos", "ml_patins"] or (f.cur_name.begins_with("pd_") and f.cur_name.ends_with("_frente"))) and absf(f.vel.x) > 3.0
 
 
 ## Poderes de comando do Kelvin

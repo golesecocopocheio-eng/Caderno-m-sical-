@@ -51,6 +51,18 @@ const POSTURA := {
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_alexandre_meia", "volta": "pd_alexandre_volta", "frente": "pd_alexandre_frente", "baixo": "pd_alexandre_baixo", "tras": "pd_alexandre_tras"},
+	"cpu_cmds": {"perto": ["pd_alexandre_volta", "pd_alexandre_frente", "pd_alexandre_baixo"], "meio": ["pd_alexandre_frente", "pd_alexandre_volta", "pd_alexandre_baixo", "pd_alexandre_tras"], "longe": ["pd_alexandre_meia", "pd_alexandre_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Rodada por Conta da Casa; ← + ULT = Troféu Gigante
+	"ults": {"frente": {"name": "Rodada por Conta da Casa", "cena": "pd_seq"}, "tras": {"name": "Troféu Gigante", "cena": "pd_cai"}},
+	"spc": {
+		"pd_alexandre_meia": {"name": "Garrafa do Bolso", "fx": "coin", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_alexandre_volta": {"name": "Colar Vai e Volta", "fx": "coin", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_alexandre_frente": {"name": "Corrida de Bermuda", "fx": "coin", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_alexandre_baixo": {"name": "Pisão do Grande", "fx": "coin", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_alexandre_tras": {"name": "Piada e Sumiço", "fx": "coin", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+	},
 	"n": [
 		["Soco Direto", {"spd": 0.9, "fx": "spark"}],
 		["Agarrão do Grande", {"throw": true, "reach": -0.3, "spd": 1.1, "anim": "grab", "fx": "star"}],

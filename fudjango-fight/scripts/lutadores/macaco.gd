@@ -45,6 +45,18 @@ const POSTURA := {
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_macaco_meia", "volta": "pd_macaco_volta", "frente": "pd_macaco_frente", "baixo": "pd_macaco_baixo", "tras": "pd_macaco_tras"},
+	"cpu_cmds": {"perto": ["pd_macaco_volta", "pd_macaco_frente", "pd_macaco_baixo"], "meio": ["pd_macaco_frente", "pd_macaco_volta", "pd_macaco_baixo", "pd_macaco_tras"], "longe": ["pd_macaco_meia", "pd_macaco_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Chuva de Bananas; ← + ULT = Cacho Gigante
+	"ults": {"frente": {"name": "Chuva de Bananas", "cena": "pd_seq"}, "tras": {"name": "Cacho Gigante", "cena": "pd_cai"}},
+	"spc": {
+		"pd_macaco_meia": {"name": "Casca de Banana", "fx": "star", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_macaco_volta": {"name": "Coco Bumerangue", "fx": "star", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_macaco_frente": {"name": "Cipó Voador", "fx": "star", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_macaco_baixo": {"name": "Pulo do Galho", "fx": "star", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_macaco_tras": {"name": "Sumiu no Mato", "fx": "star", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+	},
 	"n": [
 		["Tapinha Zoeiro", {"spd": 0.7, "dmg": 0.85, "fx": "star"}],
 		["Cascudo", {"stun": 0.3, "fx": "star"}],

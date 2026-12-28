@@ -113,6 +113,9 @@ const CENAS := {
 	# os supremos novos da Milly (scripts/milly_fx.gd): Pista de Dança e Drop Final
 	"pista": {"cap": "pista", "dur": MillyFX.PI_FIM, "dist": 2.6},
 	"drop": {"cap": "drop", "dur": MillyFX.DR_FIM, "dist": 2.8},
+	# os dois supremos novos dos outros 21 lutadores (scripts/todos_fx.gd): sequência de golpes e objeto gigante
+	"pd_seq": {"cap": "pd_seq", "dur": TodosFX.SQ_FIM, "dist": 2.6},
+	"pd_cai": {"cap": "pd_cai", "dur": TodosFX.CA_FIM, "dist": 2.8},
 }
 
 

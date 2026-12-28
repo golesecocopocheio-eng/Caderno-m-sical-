@@ -36,6 +36,18 @@ const POSTURA := {"stance": 0.07, "lean": 5.0, "guard": 0.7, "bounce": 0.5, "swa
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_leo_meia", "volta": "pd_leo_volta", "frente": "pd_leo_frente", "baixo": "pd_leo_baixo", "tras": "pd_leo_tras"},
+	"cpu_cmds": {"perto": ["pd_leo_volta", "pd_leo_frente", "pd_leo_baixo"], "meio": ["pd_leo_frente", "pd_leo_volta", "pd_leo_baixo", "pd_leo_tras"], "longe": ["pd_leo_meia", "pd_leo_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Alcateia Fantasma; ← + ULT = Lua Cheia Desaba
+	"ults": {"frente": {"name": "Alcateia Fantasma", "cena": "pd_seq"}, "tras": {"name": "Lua Cheia Desaba", "cena": "pd_cai"}},
+	"spc": {
+		"pd_leo_meia": {"name": "Garra da Lua", "fx": "slash", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_leo_volta": {"name": "Corrente Vai e Volta", "fx": "slash", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_leo_frente": {"name": "Corrida da Alcateia", "fx": "slash", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_leo_baixo": {"name": "Uivo que Treme o Chão", "fx": "slash", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_leo_tras": {"name": "Sombra da Noite", "fx": "slash", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+	},
 	"n": [
 		["Soco de Corrente", {"reach": 0.15, "fx": "spark"}],
 		["Mordida do Lobo", {"stun": 0.45, "drain": 8, "fx": "slash"}],

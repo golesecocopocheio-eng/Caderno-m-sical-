@@ -35,6 +35,18 @@ const POSTURA := {"stance": 0.09, "lean": 9.0, "guard": 0.7, "bounce": 0.8, "swa
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_puma_meia", "volta": "pd_puma_volta", "frente": "pd_puma_frente", "baixo": "pd_puma_baixo", "tras": "pd_puma_tras"},
+	"cpu_cmds": {"perto": ["pd_puma_volta", "pd_puma_frente", "pd_puma_baixo"], "meio": ["pd_puma_frente", "pd_puma_volta", "pd_puma_baixo", "pd_puma_tras"], "longe": ["pd_puma_meia", "pd_puma_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Caçada em Bando; ← + ULT = Pedra da Montanha
+	"ults": {"frente": {"name": "Caçada em Bando", "cena": "pd_seq"}, "tras": {"name": "Pedra da Montanha", "cena": "pd_cai"}},
+	"spc": {
+		"pd_puma_meia": {"name": "Garra Lança", "fx": "slash", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_puma_volta": {"name": "Garra Cruzada", "fx": "slash", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_puma_frente": {"name": "Bote Rasteiro", "fx": "slash", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_puma_baixo": {"name": "Patada no Chão", "fx": "slash", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_puma_tras": {"name": "Emboscada", "fx": "slash", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+	},
 	"n": [
 		["Garra Rápida", {"spd": 0.85, "fx": "slash"}],
 		["Golpe da Caçadora", {"stun": 0.35, "fx": "slash"}],

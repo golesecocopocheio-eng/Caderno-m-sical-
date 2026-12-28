@@ -5,10 +5,13 @@ extends RefCounted
 ##   POR_PREFIXO: começo do nome do poder -> arquivo; CENAS: nome da cena do supremo -> [captura, arquivo]
 
 static var POR_PREFIXO := {"sk_": SankaFX, "ml_": MillyFX}
-static var CENAS := {"gravando": ["grava", SankaFX], "banda": ["banda", SankaFX], "pista": ["pista", MillyFX], "drop": ["drop", MillyFX]}
+## os outros 21 lutadores (27/12/2026) usam TodosFX: poderes "pd_<id>_<botão>" e as cenas "pd_seq" e "pd_cai"
+static var CENAS := {"gravando": ["grava", SankaFX], "banda": ["banda", SankaFX], "pista": ["pista", MillyFX], "drop": ["drop", MillyFX],
+	"pd_seq": ["pd_seq", TodosFX], "pd_cai": ["pd_cai", TodosFX]}
 
 
 static func poder(kind: String):
+	if kind.begins_with("pd_"): return TodosFX
 	return POR_PREFIXO.get(kind.substr(0, 3), null)
 
 

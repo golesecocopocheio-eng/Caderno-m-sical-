@@ -37,6 +37,11 @@ const POSTURA := {"stance": 0.04, "lean": -2.0, "guard": 0.3, "bounce": 0.8, "sw
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_barolo_meia", "volta": "pd_barolo_volta", "frente": "pd_barolo_frente", "baixo": "pd_barolo_baixo", "tras": "pd_barolo_tras"},
+	"cpu_cmds": {"perto": ["pd_barolo_volta", "pd_barolo_frente", "pd_barolo_baixo"], "meio": ["pd_barolo_frente", "pd_barolo_volta", "pd_barolo_baixo", "pd_barolo_tras"], "longe": ["pd_barolo_meia", "pd_barolo_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Cozinha Punk; ← + ULT = Panelão de Macarrão
+	"ults": {"frente": {"name": "Cozinha Punk", "cena": "pd_seq"}, "tras": {"name": "Panelão de Macarrão", "cena": "pd_cai"}},
 	"n": [
 		["Rolo na Testa", {"fx": "spark", "stun": 0.25}],
 		["Rolada de Massa", {"kd": true, "push": 1.5, "fx": "rock"}],
@@ -44,7 +49,13 @@ const KIT := {
 		["Chicote de Espaguete", {"reach": 0.65, "pull": true, "fx": "pasta"}],
 	],
 	"sig": {"kind": "spin", "name": "Tornado de Macarrão", "mech": "multi", "hits": 4, "pull": true, "fx": "pasta"},
-	"spc": {"projectile": {"fx": "nhoque"}},   # o nhoque só muda o visual: dano e alcance iguais
+	"spc": {
+		"pd_barolo_meia": {"name": "Almôndega Bala", "fx": "nhoque", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_barolo_volta": {"name": "Rolo Vai e Volta", "fx": "nhoque", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_barolo_frente": {"name": "Pogo Punk", "fx": "nhoque", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_barolo_baixo": {"name": "Panelada no Chão", "fx": "nhoque", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_barolo_tras": {"name": "Fumaça do Molho", "fx": "nhoque", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+		"projectile": {"fx": "nhoque"}},   # o nhoque só muda o visual: dano e alcance iguais
 	"def": {"name": "Muralha de Massa", "type": "shell"},
 	"tr": {
 		"name": "Chef Punk Supremo",

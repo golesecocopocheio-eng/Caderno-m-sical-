@@ -24,7 +24,7 @@ const CENAS := {
 	"passarela": {"dur": 6.0, "dist": 2.7, "txt": "ABRE A PASSARELA!", "grito": "LINDA E PERIGOSA!", "cor": [CARMIM, BRILHO, OURO], "fx": "heart", "som_fim": "g5_flash", "noite": Color(0.08, 0.02, 0.07), "escuro": 0.7,
 		"cam": [[0.0, 0.5, 1.65, 5.3], [3.8, 0.62, 1.85, 5.8]], "auxiliar": [0.7, 4.9],
 		"objs": {
-			"tapete": {"img": "ev_tapete", "h": 0.55, "vira": true, "camada": 20, "z": 0.05, "x": [[0.2, -8.0], [0.8, -1.2, "sobe"]], "y": [[0, 0.02]], "sx": [[0, 3.0]]},
+			"tapete": {"img": "ev_tapete", "h": 0.55, "vira": true, "camada": 20, "z": 0.05, "x": [[0.2, -8.0], [0.8, -1.2, "sobe"]], "y": [[0, 0.08]], "sx": [[0, 3.0]]},
 			"c1": {"img": "pa_camera", "h": 0.62, "camada": 43, "z": 0.45, "de": 1.0, "ate": 4.2, "x": [[1.0, 3.5], [1.3, 1.45, "sobe"]], "y": [[0, 2.0]], "r": [[0, 0.25]], "treme": {"y": [[0.03, 9.0, 0.0, 9.0]]}},
 			"c2": {"img": "pa_camera", "h": 0.62, "camada": 43, "z": 0.45, "de": 1.2, "ate": 4.2, "x": [[1.2, -4.0], [1.5, -1.25, "sobe"]], "y": [[0, 2.25]], "r": [[0, -0.25]], "treme": {"y": [[0.03, 10.0, 0.0, 9.0]]}},
 			"c3": {"img": "pa_camera", "h": 0.55, "camada": 43, "z": 0.45, "de": 1.4, "ate": 4.2, "x": [[1.4, 4.0], [1.7, 1.6, "sobe"]], "y": [[0, 0.75]], "treme": {"y": [[0.03, 11.0, 0.0, 9.0]]}},

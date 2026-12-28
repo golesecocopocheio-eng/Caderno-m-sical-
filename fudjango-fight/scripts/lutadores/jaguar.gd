@@ -37,7 +37,7 @@ const POSTURA := {"stance": 0.1, "lean": 9.0, "guard": 0.5, "bounce": 0.7, "swag
 const KIT := {
 	## poderes de comando próprios (scripts/fichas/jaguar.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
 	"cmds": {"meia": "ja_abacaxi", "volta": "ja_cipo", "frente": "ja_tronco", "baixo": "ja_raiz", "tras": "ja_planta"},
-	"cpu_cmds": {"perto": ["ja_cipo", "ja_tronco", "ja_raiz"], "meio": ["ja_tronco", "ja_raiz", "ja_planta", "ja_cipo"], "longe": ["ja_abacaxi", "ja_raiz", "ja_planta"]},
+	"cpu_cmds": {"perto": ["ja_tronco", "ja_cipo", "ja_tronco", "ja_cipo"], "meio": ["ja_tronco", "ja_planta", "ja_tronco", "ja_cipo"], "longe": ["ja_abacaxi", "ja_planta", "ja_abacaxi"]},
 	## três supremos pela direção (mesmo dano): ULT = o de sempre
 	"ults": {"frente": {"name": "Templo do Jaguar", "cena": "templo_jaguar"}, "tras": {"name": "Cachoeira da Mata", "cena": "cachoeira_mata"}},
 	"n": [

@@ -11,6 +11,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste na branch `fudjango-poderes-proprios-3` (2026-12-28) — Jaguar, Pantera e Puma com poderes próprios
+Mesma regra da 5.10.49: fichas no lugar dos `pd_*`; poderes e supremos de sempre, rosto, arte, roupa, voz e dano não mudaram.
+- Artes e sons: `tools/make_fx_grupo5.py`. Kits: `tools/ficha_kit.py`. Teste: `_grupo_poderes` (QUEM=<id>).
+- CPU x CPU, 48 lutas cada: Puma 30, Pantera 21, Jaguar 17 (as duas últimas já com golpes mais rápidos primeiro).
+- Ao juntar na main: subir `PROTO` (net.gd) e a versão.
+
 ## Versão 5.10.49 (2026-12-28) — Zé, Jurema e Léo com poderes próprios; ajuste de Fábio e Barolo (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.48`.
 Mesma regra da 5.10.48: fichas no lugar dos `pd_*`; poderes e supremos de sempre, rosto, arte, roupa, voz e dano não mudaram.

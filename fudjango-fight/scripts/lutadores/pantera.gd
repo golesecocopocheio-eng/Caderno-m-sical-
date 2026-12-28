@@ -37,7 +37,7 @@ const POSTURA := {"stance": 0.06, "lean": 3.0, "guard": 0.6, "bounce": 0.9, "swa
 const KIT := {
 	## poderes de comando próprios (scripts/fichas/pantera.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
 	"cmds": {"meia": "pa_bambole", "volta": "pa_fita", "frente": "pa_moto", "baixo": "pa_rosa", "tras": "pa_espelho"},
-	"cpu_cmds": {"perto": ["pa_fita", "pa_moto", "pa_rosa", "pa_fita"], "meio": ["pa_moto", "pa_rosa", "pa_fita"], "longe": ["pa_bambole", "pa_rosa"]},
+	"cpu_cmds": {"perto": ["pa_moto", "pa_fita", "pa_moto", "pa_fita"], "meio": ["pa_moto", "pa_fita", "pa_moto"], "longe": ["pa_bambole", "pa_bambole", "pa_rosa"]},
 	## três supremos pela direção (mesmo dano): ULT = o de sempre
 	"ults": {"frente": {"name": "Passarela", "cena": "passarela"}, "tras": {"name": "Presente Surpresa", "cena": "presente_surpresa"}},
 	"n": [

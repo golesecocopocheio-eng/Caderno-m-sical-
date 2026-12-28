@@ -29,7 +29,6 @@ var progress := {
 	"duplas": {},                  # auxiliar escolhido para cada lutador
 	"ultimo_lutador": "",          # último lutador da luta rápida, treino e versus
 	"bonus_carros": 0,             # carros destruídos nas fases bônus
-	"bonus_barris": 0,             # vezes que quebrou os 6 barris (bônus do Torneio)
 }
 
 # Configuração da partida atual (preenchida pelos menus antes de abrir a luta)

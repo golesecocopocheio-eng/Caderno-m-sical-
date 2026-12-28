@@ -2252,7 +2252,6 @@ func _show_result() -> void:
 					# Torneio: a cada 5 lutas vencidas, fase bônus antes da próxima
 					msg += "\n\n%d lutas vencidas! Depois do bônus: %s." % [st, stage_name]
 					next_label = "FASE BÔNUS: destrua o carro!"
-					next_label = "FASE BÔNUS: quebre os barris!"
 					next_action = func(): _go_bonus({"mode": "tournament", "st": st})
 					skip_label = "Pular o bônus"
 					skip_action = func(): _arcade_next(st)
@@ -2301,11 +2300,6 @@ var car_stage := 0       # 0 inteiro, 1 vidros, 2 capô e porta, 3 rodas, 4 dest
 var car_debris: Array = []   # {"n", "v", "r"}
 var car_shake := 0.0
 var bonus_destroyed := false
-## tipo da fase bônus: "carro" (história e arcade) ou "barris" (Torneio, a cada 5 lutas)
-var bonus_tipo := "carro"
-const BARRIS_TOTAL := 6
-var barris: Array = []        # Node3D de cada barril, de cima para baixo (o de cima quebra primeiro)
-var barris_quebrados := 0
 
 
 ## no fim de uma luta: guarda para onde voltar e abre a fase bônus
@@ -2370,12 +2364,7 @@ func _bonus_setup() -> void:
 	p2.training_dummy = true
 	p2.visible = false
 	p2.data = p2.data.duplicate(); p2.data.name = "CARRO"
-	bonus_tipo = "barris" if String(cfg.get("bonus_ret", {}).get("mode", "")) == "tournament" else "carro"
-	if bonus_tipo == "barris":
-		p2.data.name = "BARRIS"
-		_build_barris()
-	else:
-		_build_car()
+	_build_car()
 
 
 func _car_box(nm: String, sz: Vector3, at: Vector3, col: Color, rough := 0.5) -> MeshInstance3D:
@@ -2462,60 +2451,6 @@ func _car_stage_to(st: int) -> void:
 				shake = 0.6
 
 
-## fase bônus do Torneio: pilha de 6 barris de madeira (3 embaixo, 2 no meio, 1 em cima)
-func _build_barris() -> void:
-	car = Node3D.new(); add_child(car)
-	car.position = Vector3(BONUS_CAR_X + 0.75, 0, 0)
-	barris.clear(); barris_quebrados = 0
-	var linhas := [[1, [0.0]], [2, [-0.36, 0.36]], [3, [-0.72, 0.0, 0.72]]]   # de cima para baixo
-	var madeiras := [Color(0.55, 0.32, 0.14), Color(0.62, 0.38, 0.17), Color(0.5, 0.29, 0.12)]
-	var k := 0
-	for lin in linhas:
-		var andar: int = 3 - int(lin[0])   # 0 embaixo, 2 em cima
-		for x in lin[1]:
-			var b := Node3D.new(); car.add_child(b)
-			b.position = Vector3(float(x), 0.38 + andar * 0.76, 0)
-			var corpo := CylinderMesh.new(); corpo.top_radius = 0.3; corpo.bottom_radius = 0.3; corpo.height = 0.74
-			arena.add(corpo, arena.mat(madeiras[k % 3], 0.8), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, b)
-			var meio := CylinderMesh.new(); meio.top_radius = 0.335; meio.bottom_radius = 0.335; meio.height = 0.34
-			arena.add(meio, arena.mat(madeiras[k % 3].lightened(0.05), 0.8), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, b)
-			for y in [-0.27, 0.27]:
-				var aro := CylinderMesh.new(); aro.top_radius = 0.322; aro.bottom_radius = 0.322; aro.height = 0.05
-				arena.add(aro, arena.mat(Color(0.18, 0.18, 0.2), 0.4), Vector3(0, y, 0), Vector3.ZERO, Vector3.ONE, b)
-			barris.append(b)
-			k += 1
-
-
-## quebra barris (de cima para baixo) até chegar em q quebrados: tábuas e aros voam
-func _barris_ate(q: int) -> void:
-	while barris_quebrados < q and barris_quebrados < barris.size():
-		var b: Node3D = barris[barris_quebrados]
-		barris_quebrados += 1
-		var c := b.global_position
-		for i in 7:
-			var ang := TAU * i / 7.0
-			var tab := arena.add(BoxMesh.new(), arena.mat(Color(0.55, 0.32, 0.14).darkened(randf() * 0.3), 0.85),
-				Vector3.ZERO, Vector3.ZERO, Vector3(0.1, 0.62, 0.05), self)
-			tab.global_position = c + Vector3(cos(ang) * 0.25, 0, sin(ang) * 0.25)
-			car_debris.append({"n": tab, "v": Vector3(cos(ang) * 2.5 + 1.0, randf_range(4.0, 7.0), sin(ang) * 2.5),
-				"r": Vector3(randf_range(-8, 8), randf_range(-8, 8), randf_range(-8, 8))})
-		for y in [-0.27, 0.27]:
-			var aro := CylinderMesh.new(); aro.top_radius = 0.322; aro.bottom_radius = 0.322; aro.height = 0.05
-			var an := arena.add(aro, arena.mat(Color(0.18, 0.18, 0.2), 0.4), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, self)
-			an.global_position = c + Vector3(0, y, 0)
-			car_debris.append({"n": an, "v": Vector3(randf_range(0.5, 2.5), randf_range(3.0, 6.0), randf_range(-2.0, 2.0)),
-				"r": Vector3(randf_range(-5, 5), 0, randf_range(-5, 5))})
-		b.queue_free()
-		_spark(c, Color(1.0, 0.75, 0.35), 1.3 if barris_quebrados < BARRIS_TOTAL else 2.5)
-		Sfx.play("kick", 0.8 + barris_quebrados * 0.05)
-		if barris_quebrados >= BARRIS_TOTAL:
-			_screen_flash(0.5)
-			Sfx.play("thunder", 1.1, 0.8); Sfx.play("ko")
-			shake = 0.6
-		else:
-			shake = maxf(shake, 0.15)
-
-
 ## a cada quadro: o boneco invisível fica preso no carro e o dano vira estrago no carro
 func _bonus_pin(dt: float) -> void:
 	p2.pos = Vector2(BONUS_CAR_X, 0); p2.vel = Vector2.ZERO
@@ -2534,13 +2469,7 @@ func _bonus_pin(dt: float) -> void:
 	if frac < 0.5: st = 2
 	if frac < 0.25: st = 3
 	if bonus_destroyed: st = 4
-	if bonus_tipo == "barris":
-		# 6 barris: cada sexto da "lataria" que sai quebra um barril
-		var q := mini(BARRIS_TOTAL - 1, int(floor((1.0 - frac) * BARRIS_TOTAL)))
-		if bonus_destroyed: q = BARRIS_TOTAL
-		_barris_ate(q)
-	else:
-		_car_stage_to(st)
+	_car_stage_to(st)
 	if car:
 		car_shake = maxf(0.0, car_shake - dt)
 		car.position.x = BONUS_CAR_X + 0.75 + sin(phase_t * 90.0) * 0.06 * car_shake / 0.25
@@ -2558,7 +2487,7 @@ func _bonus_logic(dt: float) -> void:
 	match phase:
 		"bonus_intro":
 			if phase_t > 0.2 and announcer.text == "":
-				_announce("FASE BÔNUS!", ("Quebre os barris em %d segundos!" if bonus_tipo == "barris" else "Destrua o carro em %d segundos!") % int(BONUS_TIME))
+				_announce("FASE BÔNUS!", "Destrua o carro em %d segundos!" % int(BONUS_TIME))
 			if phase_t > 2.4 and announcer.text == "FASE BÔNUS!":
 				_announce("VAI!", "", UI.RED)
 				Sfx.play("crowd", 1.0, 0.5)
@@ -2573,7 +2502,7 @@ func _bonus_logic(dt: float) -> void:
 				stats.fight_time += dt
 			if bonus_destroyed:
 				phase = "bonus_end"; phase_t = 0.0
-				_announce("BARRIS QUEBRADOS!" if bonus_tipo == "barris" else "CARRO DESTRUÍDO!", "", UI.ORANGE)
+				_announce("CARRO DESTRUÍDO!", "", UI.ORANGE)
 				Sfx.play("crowd", 1.1, 1.0); arena.excite(1.0)
 				Game.vibrate(200)
 			elif timer <= 0:
@@ -2590,21 +2519,14 @@ func _bonus_logic(dt: float) -> void:
 
 func _bonus_result() -> void:
 	var msg := ""
-	if bonus_tipo == "barris":
-		if bonus_destroyed:
-			Game.progress.bonus_barris = int(Game.progress.get("bonus_barris", 0)) + 1
-			msg = "Os %d barris quebrados em %.1f segundos!" % [BARRIS_TOTAL, stats.fight_time]
-			Sfx.play("jingle_win")
-		else:
-			msg = "O tempo acabou! Você quebrou %d de %d barris." % [barris_quebrados, BARRIS_TOTAL]
-	elif bonus_destroyed:
+	if bonus_destroyed:
 		Game.progress.bonus_carros = int(Game.progress.get("bonus_carros", 0)) + 1
 		msg = "Carro destruído em %.1f segundos!" % stats.fight_time
 		Sfx.play("jingle_win")
 	else:
 		msg = "O tempo acabou! O carro ficou com %d%% de lataria." % int(round(p2.hp / Fighter.MAX_HP * 100.0))
 	if sim_mode or cfg.get("autoplay", false):
-		print("BONUS_RESULT tipo=%s destruido=%s tempo=%.1f estagio=%d lataria=%d pecas_voando=%d" % [bonus_tipo, bonus_destroyed, stats.fight_time, barris_quebrados if bonus_tipo == "barris" else car_stage, int(p2.hp), car_debris.size()])
+		print("BONUS_RESULT destruido=%s tempo=%.1f estagio=%d lataria=%d pecas_voando=%d" % [bonus_destroyed, stats.fight_time, car_stage, int(p2.hp), car_debris.size()])
 	Game.save_data()
 	result_panel = Control.new(); UI.full_rect(result_panel)
 	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.35); UI.full_rect(bg); result_panel.add_child(bg)

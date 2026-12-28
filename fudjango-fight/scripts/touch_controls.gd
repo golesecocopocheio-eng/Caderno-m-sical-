@@ -1,6 +1,8 @@
 class_name TouchControls
 extends Control
 ## Controles de toque: direcional de 8 direções + A, B, X, Y, DEF, SP, ULT, TRF (multitoque).
+## Botões de poder (28/12/2026, pedido do Sanka): quem tem os 5 poderes de comando (kit "cmds") ganha uma coluna
+## com os 5 nomes à esquerda; um toque solta o poder sem precisar fazer ↓↘→ (o movimento continua valendo).
 ## Também aceita teclado e controle físico (Bluetooth/USB): no Versus, controle 1 = J1, controle 2 = J2.
 
 signal pause_pressed
@@ -25,6 +27,12 @@ var side := -1            # -1 tela toda; 0 metade esquerda (J1); 1 metade direi
 var last_jump_stick := false
 var moves := {}            # nome do golpe de cada botão para o lutador atual (mostrado embaixo da letra)
 var moves_for := ""
+const PODERES := ["meia", "volta", "frente", "baixo", "tras"]
+var poder_btn := {}        # "p_meia" ... -> {pos, w, h} (só com a tela toda e lutador com kit "cmds")
+var poder_nome := {}       # "p_meia" -> nome do poder do lutador atual
+var poder_custo := {}      # "p_meia" -> energia que gasta
+var poder_de := ""
+var energia := 0.0
 
 const BTN_DEF := {
 	"a": {"label": "A", "sub": "soco", "color": Color(0.95, 0.3, 0.2)},
@@ -78,7 +86,33 @@ func _layout() -> void:
 		"tr": {"pos": Vector2(cx - g * 0.95, cy - g * 1.45), "r": r * 0.8},
 		"pause": {"pos": Vector2(s.x * 0.5, 128 * k), "r": 30 * k},
 	}
+	# coluna dos botões de poder: à esquerda, acima do direcional
+	poder_btn = {}
+	var ph := 46.0 * k; var pw := 176.0 * k; var topo := stick_center.y - stick_radius * 1.12 - (ph + 8 * k) * 5
+	topo = maxf(topo, 150.0 * k)
+	var passo := minf(ph + 8 * k, (stick_center.y - stick_radius * 1.12 - topo) / 5.0)
+	for j in PODERES.size():
+		poder_btn["p_" + PODERES[j]] = {"pos": Vector2(18 * k + pw * 0.5, topo + passo * j + ph * 0.5), "w": pw, "h": minf(ph, passo - 4 * k)}
 	queue_redraw()
+
+
+## nomes dos 5 poderes do lutador nos botões (chamado a cada quadro pela luta; só refaz quando muda)
+func set_poderes(f) -> void:
+	var cm: Dictionary = f.kit.get("cmds", {})
+	if absf(f.energy - energia) >= 1.0: energia = f.energy; queue_redraw()
+	var chave := String(f.char_id) + ("" if cm.is_empty() else "+")
+	if chave == poder_de: return
+	poder_de = chave; poder_nome = {}; poder_custo = {}
+	for b in PODERES:
+		if cm.has(b):
+			var kd := String(cm[b])
+			poder_nome["p_" + b] = String(f.kit.get("spc", {}).get(kd, {}).get("name", kd))
+			poder_custo["p_" + b] = CharDB.custo(kd)
+	queue_redraw()
+
+
+func _poder_ativo() -> bool:
+	return side < 0 and not poder_nome.is_empty()
 
 
 func _layout_half(s: Vector2, k: float) -> void:
@@ -223,7 +257,7 @@ func _input(e: InputEvent) -> void:
 		elif btn_touch.has(e.index):
 			# deslizar o dedo entre botões
 			var nb := _button_at(e.position)
-			if nb != "" and nb != btn_touch[e.index] and nb != "pause":
+			if nb != "" and nb != btn_touch[e.index] and nb != "pause" and not nb.begins_with("p_"):
 				held[btn_touch[e.index]] = false
 				btn_touch[e.index] = nb
 				held[nb] = true
@@ -232,6 +266,10 @@ func _input(e: InputEvent) -> void:
 
 
 func _button_at(p: Vector2) -> String:
+	if _poder_ativo():
+		for n in poder_btn:
+			var pb: Dictionary = poder_btn[n]
+			if absf(p.x - pb.pos.x) < pb.w * 0.5 and absf(p.y - pb.pos.y) < pb.h * 0.5 + 3.0: return n
 	var best := ""
 	var bd := 1e9
 	for n in buttons.keys():
@@ -320,6 +358,7 @@ func _draw() -> void:
 	var knob := sc + stick_vec * stick_radius * 0.6
 	draw_circle(knob, stick_radius * 0.42, Color(1, 1, 1, 0.35))
 	draw_arc(knob, stick_radius * 0.42, 0, TAU, 32, Color(1, 1, 1, 0.7), 3.0, true)
+	_desenha_poderes()
 	# botões
 	for n in buttons.keys():
 		if n in ["ult", "tr"] and not show_furia:
@@ -406,3 +445,25 @@ func _draw_sub(sub: String, c: Vector2, r: float, outside: bool) -> void:
 		var p := Vector2(c.x - tw * 0.5, y0 + k * fs2 * 0.95)
 		draw_string_outline(font, p, l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, 5, Color(0, 0, 0, 0.9))
 		draw_string(font, p, l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color(1, 1, 0.85) if outside else Color.WHITE)
+
+
+## botões de poder: pílulas roxas com o nome do poder (cinza quando falta energia)
+func _desenha_poderes() -> void:
+	if not _poder_ativo(): return
+	for n in poder_btn:
+		if not poder_nome.has(n): continue
+		var pb: Dictionary = poder_btn[n]
+		var on: bool = held.get(n, false)
+		var pode := energia >= float(poder_custo.get(n, 25))
+		var rc := Rect2(pb.pos - Vector2(pb.w, pb.h) * 0.5 * (0.95 if on else 1.0), Vector2(pb.w, pb.h) * (0.95 if on else 1.0))
+		var c: Color = BTN_DEF.sp.color if pode else Color(0.35, 0.3, 0.38)
+		var sb := StyleBoxFlat.new(); sb.bg_color = Color(c.r, c.g, c.b, 0.85 if on else 0.55)
+		sb.set_corner_radius_all(int(pb.h * 0.5)); sb.border_color = Color(1, 1, 1, 0.8 if pode else 0.35); sb.set_border_width_all(2)
+		draw_style_box(sb, rc)
+		var fs := int(pb.h * 0.4)
+		var nome := String(poder_nome[n])
+		var fs2 := fs
+		while fs2 > 8 and font.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x > pb.w - 14.0: fs2 -= 1
+		var p := Vector2(rc.get_center().x - font.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x * 0.5, rc.position.y + rc.size.y * 0.5 + fs2 * 0.36)
+		draw_string_outline(font, p, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, 4, Color(0, 0, 0, 0.75))
+		draw_string(font, p, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color(1, 1, 0.85) if pode else Color(0.8, 0.8, 0.8))

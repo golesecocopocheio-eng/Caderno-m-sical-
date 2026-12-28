@@ -31,6 +31,8 @@ var g_counts := [0, 0, 0, 0, 0, 0, 0, 0, 0]   # jump, punch, punch_h, kick, kick
 var h_seen := [0, 0, 0, 0, 0, 0, 0, 0, 0]
 var h_press := [false, false, false, false, false, false, false, false, false]
 var h_held := [0, false, false, false, false]   # x, baixo, cima, defesa, TRF segurado
+var g_poder := ""; var g_poder_n := 0   # botão de poder tocado por quem entrou na sala (vai com contador)
+var h_poder := ""; var h_poder_n := 0
 var next_proj_id := 0
 var net_wait := 0.0
 var autotest := false
@@ -527,6 +529,7 @@ func _read_input_into(i: Fighter.FInput, tc: TouchControls, energy: float) -> vo
 	i.kick = tc.was_pressed("x"); i.kick_h = tc.was_pressed("y")
 	i.block = tc.is_held("def"); i.block_pressed = tc.was_pressed("def")
 	i.special = tc.was_pressed("sp"); i.super_ = tc.was_pressed("ult")
+	_le_poder(i, tc)
 	i.transform = tc.was_pressed("tr")
 	i.charge = tc.is_held("tr")
 	tc.furia_ready = energy >= Fighter.MAX_EN
@@ -537,6 +540,7 @@ func net_input(arr: Array) -> void:
 	# chega do celular do amigo: direção/defesa seguradas + contadores de botões
 	if arr.size() < 13: return
 	h_held = [int(arr[0]), bool(arr[1]), bool(arr[2]), bool(arr[3]), bool(arr[13]) if arr.size() > 13 else false]
+	if arr.size() > 15 and int(arr[15]) > h_poder_n: h_poder_n = int(arr[15]); h_poder = String(arr[14])
 	for k in 9:
 		var c := int(arr[4 + k])
 		if c > h_seen[k]:
@@ -553,6 +557,7 @@ func _apply_remote(f: Fighter) -> void:
 	i.jump = h_press[0]; i.punch = h_press[1]; i.punch_h = h_press[2]; i.kick = h_press[3]
 	i.kick_h = h_press[4]; i.special = h_press[5]; i.super_ = h_press[6]; i.block_pressed = h_press[7]
 	i.transform = h_press[8]
+	if h_poder != "": i.poder = h_poder; i.special = true; h_poder = ""
 	i.charge = h_held[4] if h_held.size() > 4 else false
 	for k in 9: h_press[k] = false
 
@@ -576,8 +581,9 @@ func _guest_tick(dt: float) -> void:
 	var pr := [g_inp.jump, g_inp.punch, g_inp.punch_h, g_inp.kick, g_inp.kick_h, g_inp.special, g_inp.super_, g_inp.block_pressed, g_inp.transform]
 	for k in 9:
 		if pr[k]: g_counts[k] += 1
+	if g_inp.poder != "": g_poder = g_inp.poder; g_poder_n += 1
 	if ultimo_passo:
-		Net.send_input([g_inp.x, g_inp.down, g_inp.up, g_inp.block] + g_counts + [g_inp.charge])
+		Net.send_input([g_inp.x, g_inp.down, g_inp.up, g_inp.block] + g_counts + [g_inp.charge, g_poder, g_poder_n])
 	touch.begin_frame()
 	net_wait += dt
 	p1.net_visual(dt); p2.net_visual(dt)
@@ -694,9 +700,17 @@ func _read_from(f: Fighter, tc: TouchControls) -> void:
 	i.block_pressed = tc.was_pressed("def")
 	i.special = tc.was_pressed("sp")
 	i.super_ = tc.was_pressed("ult")
+	_le_poder(i, tc)
 	i.transform = tc.was_pressed("tr")
 	i.charge = tc.is_held("tr")
 	_update_buttons(f, tc)
+
+
+## botões de poder da tela: o toque vale como SP com o poder escolhido
+func _le_poder(i: Fighter.FInput, tc: TouchControls) -> void:
+	for b in TouchControls.PODERES:
+		if tc.was_pressed("p_" + b):
+			i.poder = b; i.special = true
 
 
 func _update_buttons(f: Fighter, tc: TouchControls) -> void:
@@ -711,6 +725,7 @@ func _update_buttons(f: Fighter, tc: TouchControls) -> void:
 	if String(tc.moves.get("sp", "")) != spn:
 		tc.moves["sp"] = spn
 		tc.queue_redraw()
+	tc.set_poderes(f)
 	if f.kit.has("ults"):   # Kelvin: o ULT mostra qual dos três supremos vai sair com a direção apertada
 		var un := f.super_name(f._super_direcao())
 		if String(tc.moves.get("ult", "")) != un:
@@ -1833,7 +1848,7 @@ func _update_projectiles(dt: float) -> void:
 				pr.life = 0; _spark(Vector3(pr.x, 0.2, 0.3), pr.col, 1.0)
 		var wob: float = sin(pr.life * 6.0) * 0.45 if pr.get("wobble", false) else sin(pr.life * 15.0) * 0.05
 		if mo == "wave": wob = sin(pr.t * 9.0) * 0.38
-		if mo in ["ground", "beam", "mare", "rugido", "fogo", "loop", "corda", "agulha", "rola", "reto"]: wob = 0.0
+		if mo in ["ground", "beam", "mare", "rugido", "fogo", "loop", "corda", "agulha", "rola", "reto", "pd"]: wob = 0.0
 		if mo == "fogo":
 			var ac := clampf(pr.t / 0.15, 0.0, 1.0) * clampf(pr.life / 0.15, 0.2, 1.0)
 			pr.node.scale = Vector3((0.95 + 0.07 * sin(pr.t * 31.0)) , ac * (1.0 + 0.12 * sin(pr.t * 43.0)), 1.0)
@@ -1848,6 +1863,7 @@ func _update_projectiles(dt: float) -> void:
 			if pr.atk.has("cm"): ComandoFX.projetil(self, pr, dt)
 			elif mo in ["corda", "loop", "torta"]: SankaFX.projetil(self, pr, dt)
 			elif mo == "agulha": MillyFX.projetil(self, pr, dt)
+			elif mo == "pd": TodosFX.projetil(self, pr, dt)
 			elif mo not in ["capzone", "fogo"]:
 				pr.node.rotation.z += dt * (9.0 if shp != "img:pizza" else 4.0) * -pr.dir
 		else:
@@ -2678,6 +2694,9 @@ const CAP_INFO := {
 	# Pista de Dança e Drop Final (Milly, scripts/milly_fx.gd)
 	"pista": {"img": "ml_globo", "h": 1.35, "txt": "PISTA DE DANÇA!", "col": Color(1.0, 0.5, 0.95)},
 	"drop": {"img": "ml_caixa", "h": 2.6, "txt": "SOBE O SOM!", "col": Color(0.5, 0.9, 1.0)},
+	# supremos novos dos outros 18 (scripts/todos_fx.gd): o nome do supremo aparece em TodosFX.monta
+	"pd_seq": {"img": "vinil", "h": 0.5, "txt": "", "col": Color(1.0, 0.85, 0.4)},
+	"pd_cai": {"img": "vinil", "h": 0.5, "txt": "", "col": Color(1.0, 0.85, 0.4)},
 	# Gravando! e Banda de Um Homem Só (Sanka, scripts/sanka_fx.gd)
 	"grava": {"img": "sk_rec", "h": 0.42, "txt": "GRAVANDO!", "col": Color(1.0, 0.35, 0.3)},
 	"banda": {"img": "sk_loop", "h": 0.9, "txt": "BANDA DE UM HOMEM SÓ!", "col": Color(0.45, 0.95, 0.5)},
@@ -2703,7 +2722,7 @@ func _cap_fx_start(f: Fighter, kind: String) -> void:
 		spr = Powers.sprite(String(info.img), float(info.h))
 	root.add_child(spr)
 	caps[f] = {"node": root, "kind": kind, "t": 0.0, "spr": spr, "pulse": 0.0}
-	_popup(String(info.txt), info.col)
+	if String(info.txt) != "": _popup(String(info.txt), info.col)
 	var mid := Vector3(f.pos.x, f.pos.y + 1.0, 0.4)
 	match kind:
 		"garrafa":
@@ -3012,6 +3031,7 @@ func _farol_fim(f: Fighter, mid: Vector3) -> void:
 ## COQUETELEIRA GIGANTE (Kelvin). Tempos em segundos; as posições são relativas ao adversário.
 var cm_props := {}         # objetos dos poderes feitos por ficha (ComandoFX)
 var ml_props := {}         # objetos dos poderes da Milly (MillyFX)
+var pd_props := {}         # objetos dos poderes novos dos outros 18 (TodosFX)
 var sk_props := {}         # objetos dos poderes do Sanka (SankaFX)
 var kv_props := {}         # objetos dos poderes do Kelvin (BarmanFX)
 const DR_QUEBRA := 1.8     # a garrafa quebra na cabeça
@@ -3976,6 +3996,7 @@ func _update_status_fx(dt: float) -> void:
 	SankaFX.especiais(self, dt)
 	MillyFX.especiais(self, dt)
 	ComandoFX.especiais(self, dt)
+	TodosFX.especiais(self, dt)
 	_grupo_update(dt)
 	_taunts(dt)
 	_apelido_update(dt)

@@ -38,6 +38,11 @@ const PODER := {"shape": "jato", "color": Color(0.4, 0.18, 0.06), "motion": "bea
 const POSTURA := {"stance": 0.04, "lean": 3.0, "guard": 0.4, "bounce": 0.5, "swag": 0.7, "v": "point", "d": "slump", "mao_fixa": "b"}   # a mão do hang loose fica no lugar; quem golpeia é a da garrafa
 
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_nikoloco_meia", "volta": "pd_nikoloco_volta", "frente": "pd_nikoloco_frente", "baixo": "pd_nikoloco_baixo", "tras": "pd_nikoloco_tras"},
+	"cpu_cmds": {"perto": ["pd_nikoloco_volta", "pd_nikoloco_frente", "pd_nikoloco_baixo"], "meio": ["pd_nikoloco_frente", "pd_nikoloco_volta", "pd_nikoloco_baixo", "pd_nikoloco_tras"], "longe": ["pd_nikoloco_meia", "pd_nikoloco_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Canhonaço Pirata; ← + ULT = Âncora Gigante
+	"ults": {"frente": {"name": "Canhonaço Pirata", "cena": "pd_seq"}, "tras": {"name": "Âncora Gigante", "cena": "pd_cai"}},
 	"n": [
 		["Soco do Convés", {"spd": 0.9, "fx": "spark"}],
 		["Garrafada de Fernet", {"stun": 0.55, "anim": "bottle", "limb": "hand_n", "reach": -0.2, "fx": "vidro", "sound": "bottle"}],
@@ -45,6 +50,12 @@ const KIT := {
 		["Chute de Âncora", {"kd": true, "fx": "rock"}],
 	],
 	"spc": {
+		"pd_nikoloco_meia": {"name": "Tampinha Bala", "fx": "vidro", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_nikoloco_volta": {"name": "Garrafa Bumerangue", "fx": "vidro", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_nikoloco_frente": {"name": "Escorregão no Convés", "fx": "vidro", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_nikoloco_baixo": {"name": "Barril no Chão", "fx": "vidro", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_nikoloco_tras": {"name": "Some no Barril", "fx": "vidro", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+		
 		"projectile": {"fx": "fernet", "pspeed": 9.0},
 		## Garrafa Congelada: arremesso em curva; congela por 1,5 s e o gelo quebra
 		"spin": {"mech": "shot", "pshape": "img:garrafa_gelo", "pmotion": "arc", "pcolor": Color(0.6, 0.9, 1.0), "cap": "gelo", "cap_t": 1.5, "cap_dmg": 35.0, "fx": "gelo", "dmg_mul": 0.5, "name": "Garrafa Congelada"},

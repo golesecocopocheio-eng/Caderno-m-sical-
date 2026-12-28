@@ -41,13 +41,24 @@ const POSTURA := {"stance": 0.004, "lean": 0.0, "guard": 0.0, "base": 1.0, "boun
 	"braco_tras_atras": true}   # 5.10.30: braço de trás passa por trás da camiseta (sem buraco no peito)
 
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_gaston_meia", "volta": "pd_gaston_volta", "frente": "pd_gaston_frente", "baixo": "pd_gaston_baixo", "tras": "pd_gaston_tras"},
+	"cpu_cmds": {"perto": ["pd_gaston_volta", "pd_gaston_frente", "pd_gaston_baixo"], "meio": ["pd_gaston_frente", "pd_gaston_volta", "pd_gaston_baixo", "pd_gaston_tras"], "longe": ["pd_gaston_meia", "pd_gaston_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Entrega Expressa; ← + ULT = Queijo Gigante
+	"ults": {"frente": {"name": "Entrega Expressa", "cena": "pd_seq"}, "tras": {"name": "Queijo Gigante", "cena": "pd_cai"}},
 	"n": [
 		["Tapa de Rato", {"spd": 0.85, "fx": "spark"}],
 		["Cabeçada da Máscara", {"stun": 0.45, "reach": -0.15, "fx": "star"}],
 		["Chute de Chinelo", {"push": 1.3, "fx": "spark"}],
 		["Voadora Muchacho", {"launch": true, "lunge": 0.4, "fx": "rock"}],
 	],
-	"spc": {"projectile": {"fx": "pizza", "psize": 1.35, "pspeed": 7.0, "dmg_mul": 1.15}},
+	"spc": {
+		"pd_gaston_meia": {"name": "Fatia Voadora", "fx": "pizza", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_gaston_volta": {"name": "Chinelo Bumerangue", "fx": "pizza", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_gaston_frente": {"name": "Corrida do Rato", "fx": "pizza", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_gaston_baixo": {"name": "Pulo do Rato Gordo", "fx": "pizza", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_gaston_tras": {"name": "Toca do Rato", "fx": "pizza", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+		"projectile": {"fx": "pizza", "psize": 1.35, "pspeed": 7.0, "dmg_mul": 1.15}},
 	"sig": {"kind": "dash", "name": "Mordida de Rato", "mech": "multi", "hits": 3, "fx": "pizza"},
 	"def": {"name": "Finta do Rato", "type": "evade"},
 	## RATO PODEROSO: fica gigante e musculoso, com mordida, investida, golpes de cauda e combos próprios.

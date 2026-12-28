@@ -42,6 +42,11 @@ const POSTURA := {"stance": 0.04, "lean": 0.0, "guard": 0.5, "bounce": 0.9, "swa
 	"mao_fixa": "b"}
 
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_fabio_meia", "volta": "pd_fabio_volta", "frente": "pd_fabio_frente", "baixo": "pd_fabio_baixo", "tras": "pd_fabio_tras"},
+	"cpu_cmds": {"perto": ["pd_fabio_volta", "pd_fabio_frente", "pd_fabio_baixo"], "meio": ["pd_fabio_frente", "pd_fabio_volta", "pd_fabio_baixo", "pd_fabio_tras"], "longe": ["pd_fabio_meia", "pd_fabio_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Série de Ondas; ← + ULT = Prancha Gigante
+	"ults": {"frente": {"name": "Série de Ondas", "cena": "pd_seq"}, "tras": {"name": "Prancha Gigante", "cena": "pd_cai"}},
 	"n": [
 		["Tapa de Vento", {"push": 1.4, "fx": "wind"}],
 		["Barra do Kite", {"kd": true, "fx": "splash", "dmg": 1.1}],
@@ -49,6 +54,12 @@ const KIT := {
 		["Batida de Prancha", {"launch": true, "fx": "splash"}],
 	],
 	"spc": {
+		"pd_fabio_meia": {"name": "Gota Bala", "fx": "splash", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_fabio_volta": {"name": "Prancha Bumerangue", "fx": "splash", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_fabio_frente": {"name": "Surfando no Chão", "fx": "splash", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_fabio_baixo": {"name": "Maré que Treme", "fx": "splash", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_fabio_tras": {"name": "Mergulho", "fx": "splash", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+		
 		## Onda de Energia: leva o adversário para muito longe
 		"projectile": {"fx": "splash", "knockdown": true},
 		## Rodopio do Kite: gira no vento, dois golpes

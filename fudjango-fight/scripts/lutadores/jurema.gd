@@ -35,6 +35,18 @@ const POSTURA := {"stance": 0.05, "lean": 2.0, "guard": 0.6, "bounce": 0.9, "swa
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_jurema_meia", "volta": "pd_jurema_volta", "frente": "pd_jurema_frente", "baixo": "pd_jurema_baixo", "tras": "pd_jurema_tras"},
+	"cpu_cmds": {"perto": ["pd_jurema_volta", "pd_jurema_frente", "pd_jurema_baixo"], "meio": ["pd_jurema_frente", "pd_jurema_volta", "pd_jurema_baixo", "pd_jurema_tras"], "longe": ["pd_jurema_meia", "pd_jurema_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Arrasta-Pé; ← + ULT = Sanfona Gigante
+	"ults": {"frente": {"name": "Arrasta-Pé", "cena": "pd_seq"}, "tras": {"name": "Sanfona Gigante", "cena": "pd_cai"}},
+	"spc": {
+		"pd_jurema_meia": {"name": "Moeda Certeira", "fx": "coin", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_jurema_volta": {"name": "Leque Vai e Volta", "fx": "coin", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_jurema_frente": {"name": "Xote Deslizante", "fx": "coin", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_jurema_baixo": {"name": "Pisada do Forró", "fx": "coin", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_jurema_tras": {"name": "Rodopio Sumido", "fx": "coin", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+	},
 	"n": [
 		["Leque de Saia", {"fx": "coin"}],
 		["Rodopio", {"hits": 2, "fx": "coin"}],

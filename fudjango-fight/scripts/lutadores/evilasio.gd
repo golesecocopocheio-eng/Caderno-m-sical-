@@ -42,6 +42,11 @@ const POSTURA := {"stance": 0.06, "lean": 2.0, "guard": 0.4, "bounce": 1.0, "swa
 	"mao_fixa": "f", "alcance": 0.9, "ginga": 1.0}   # arte nova (24/12/2026): o copo agora está na mão da frente
 
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_evilasio_meia", "volta": "pd_evilasio_volta", "frente": "pd_evilasio_frente", "baixo": "pd_evilasio_baixo", "tras": "pd_evilasio_tras"},
+	"cpu_cmds": {"perto": ["pd_evilasio_volta", "pd_evilasio_frente", "pd_evilasio_baixo"], "meio": ["pd_evilasio_frente", "pd_evilasio_volta", "pd_evilasio_baixo", "pd_evilasio_tras"], "longe": ["pd_evilasio_meia", "pd_evilasio_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Resenha Sem Fim; ← + ULT = Paredão Gigante
+	"ults": {"frente": {"name": "Resenha Sem Fim", "cena": "pd_seq"}, "tras": {"name": "Paredão Gigante", "cena": "pd_cai"}},
 	"n": [
 		## golpes de capoeira (sem o som do super: o berimbau só toca na Roda de Capoeira)
 		["Bênção", {"dmg": 1.25, "spd": 0.85, "push": 1.5, "pose": "k1", "reach": 0.3}],
@@ -50,6 +55,12 @@ const KIT := {
 		["Armada", {"launch": true, "pose": "k2", "reach": 0.15}],
 	],
 	"spc": {
+		"pd_evilasio_meia": {"name": "Copo Voador", "fx": "note", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_evilasio_volta": {"name": "Cetro Vai e Volta", "fx": "note", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_evilasio_frente": {"name": "Chegada do Rei", "fx": "note", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_evilasio_baixo": {"name": "Grave do Paredão", "fx": "note", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_evilasio_tras": {"name": "Capa Mágica", "fx": "note", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+		
 		"projectile": {"fx": "note"},
 		## Armada Rodada: gira com a capa e passa a perna duas vezes
 		"spin": {"mech": "multi", "hits": 2, "fx": "wind", "dmg_mul": 1.15, "name": "Armada Rodada"},

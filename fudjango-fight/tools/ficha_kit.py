@@ -33,6 +33,12 @@ K = {
   {"perto": [1, 2, 3, 1], "meio": [2, 3, 1], "longe": [0, 3]}, ("Tanque do Pântano", "tanque_pantano", "Rio de Jacarés", "rio_jacares")),
 "macaco": ([("mm_banana", "Banana Bumerangue", "star", "a banana vai girando e volta"), ("mm_cacho", "Cacho na Cabeça", "star", "duas pancadas com o cacho"), ("mm_skate", "Skate Dourado", "spark", "vem de skate e atropela"), ("mm_cocos", "Chuva de Cocos", "rock", "três cocos caem na cabeça"), ("mm_cipo", "Cipó Esperto", "leaf", "agarra de longe e puxa")],
   {"perto": [1, 2, 3], "meio": [2, 3, 4, 1], "longe": [0, 3, 4]}, ("Bananeira Maluca", "bananeira_maluca", "Canhão do Mané", "canhao_mane")),
+"touro": ([("to_ferradura", "Ferradura Voadora", "spark", "a ferradura vai girando e volta"), ("to_porteira", "Porteira na Cara", "rock", "duas porteiradas"), ("to_carro", "Carro de Boi", "rock", "vem no carro de boi e atropela"), ("to_bigorna", "Bigorna no Chão", "rock", "treme o chão e derruba (quem pula escapa)"), ("to_laco", "Laço de Vaqueiro", "star", "laça de longe e puxa")],
+  {"perto": [1, 2, 3], "meio": [2, 3, 4, 1], "longe": [0, 3, 4]}, ("Rodeio Bravo", "rodeio_bravo", "Trator Bravo", "trator_bravo")),
+"carneiro": ([("cr_novelo", "Novelo Rolante", "peace", "o novelo vai quicando e crescendo"), ("cr_cajado", "Cajado Roots", "peace", "duas pancadas com o cajado"), ("cr_nuvem", "Nuvem de Lã", "wind", "vem na nuvem e atropela"), ("cr_cogumelo", "Cogumelo Mola", "peace", "o cogumelo sobe do chão e joga para o alto"), ("cr_paz", "Escudo da Paz", "peace", "espera o golpe e responde")],
+  {"perto": [1, 2, 3, 1], "meio": [2, 3, 1], "longe": [0, 3]}, ("Contando Carneirinhos", "carneirinhos", "Van da Paz", "van_paz")),
+"roqueiro": ([("pq_palhetas", "Rajada de Palhetas", "note", "três palhetas, uma atrás da outra"), ("pq_guitarra", "Guitarrada", "note", "duas pancadas com a guitarra"), ("pq_amp", "Amplificador a Jato", "fire", "vem em cima do amplificador e atropela"), ("pq_prato", "Prato Surpresa", "star", "o prato da bateria sobe do chão e joga para o alto"), ("pq_teia", "Teia do Rock", "star", "gruda de longe e puxa")],
+  {"perto": [1, 2, 3], "meio": [2, 3, 4, 1], "longe": [0, 3, 4]}, ("Solo de Bateria", "solo_bateria", "Teia Gigante", "teia_gigante")),
 }
 def liga(i):
     spc, cpu, u = K[i]; p = f"scripts/lutadores/{i}.gd"; s = open(p).read(); ids = [x[0] for x in spc]

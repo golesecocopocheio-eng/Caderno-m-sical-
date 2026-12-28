@@ -36,24 +36,24 @@ const POSTURA := {"alcance": 0.775, "stance": 0.08, "lean": 11.0, "guard": 0.6, 
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
-	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
-	"cmds": {"meia": "pd_touro_meia", "volta": "pd_touro_volta", "frente": "pd_touro_frente", "baixo": "pd_touro_baixo", "tras": "pd_touro_tras"},
-	"cpu_cmds": {"perto": ["pd_touro_volta", "pd_touro_frente", "pd_touro_baixo"], "meio": ["pd_touro_frente", "pd_touro_volta", "pd_touro_baixo", "pd_touro_tras"], "longe": ["pd_touro_meia", "pd_touro_tras"]},
-	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Rodeio de Fogo; ← + ULT = Ferradura Gigante
-	"ults": {"frente": {"name": "Rodeio de Fogo", "cena": "pd_seq"}, "tras": {"name": "Ferradura Gigante", "cena": "pd_cai"}},
-	"spc": {
-		"pd_touro_meia": {"name": "Bufo Bala", "fx": "fire", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
-		"pd_touro_volta": {"name": "Chifrada Dupla", "fx": "fire", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
-		"pd_touro_frente": {"name": "Arrancada do Touro", "fx": "fire", "cmd": "→→ + SP", "desc": "avança e atropela"},
-		"pd_touro_baixo": {"name": "Casco no Chão", "fx": "fire", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
-		"pd_touro_tras": {"name": "Poeira do Sertão", "fx": "fire", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
-	},
+	## poderes de comando próprios (scripts/fichas/touro.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "to_ferradura", "volta": "to_porteira", "frente": "to_carro", "baixo": "to_bigorna", "tras": "to_laco"},
+	"cpu_cmds": {"perto": ["to_porteira", "to_carro", "to_bigorna"], "meio": ["to_carro", "to_bigorna", "to_laco", "to_porteira"], "longe": ["to_ferradura", "to_bigorna", "to_laco"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Rodeio Bravo", "cena": "rodeio_bravo"}, "tras": {"name": "Trator Bravo", "cena": "trator_bravo"}},
 	"n": [
 		["Murro de Arado", {"push": 1.4, "fx": "rock"}],
 		["Chifrada", {"kd": true, "dmg": 1.15, "armor": true, "fx": "fire"}],
 		["Pisada", {"low": true, "fx": "rock"}],
 		["Coice do Sertão", {"launch": true, "fx": "fire"}],
 	],
+	"spc": {
+		"to_ferradura": {"name": "Ferradura Voadora", "fx": "spark", "cmd": "↓↘→ + SP", "desc": "a ferradura vai girando e volta"},
+		"to_porteira": {"name": "Porteira na Cara", "fx": "rock", "cmd": "↓↙← + SP", "desc": "duas porteiradas"},
+		"to_carro": {"name": "Carro de Boi", "fx": "rock", "cmd": "→→ + SP", "desc": "vem no carro de boi e atropela"},
+		"to_bigorna": {"name": "Bigorna no Chão", "fx": "rock", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"to_laco": {"name": "Laço de Vaqueiro", "fx": "star", "cmd": "←→ + SP", "desc": "laça de longe e puxa"},
+	},
 	"sig": {"kind": "dash", "name": "Investida do Touro", "mech": "grab", "fx": "fire"},
 	"def": {"name": "Pele de Couro", "type": "armor"},
 	"tr": {

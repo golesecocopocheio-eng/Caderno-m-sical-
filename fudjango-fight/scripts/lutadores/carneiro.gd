@@ -35,24 +35,24 @@ const POSTURA := {"stance": 0.04, "lean": 0.0, "guard": 0.4, "bounce": 0.5, "swa
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
-	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
-	"cmds": {"meia": "pd_carneiro_meia", "volta": "pd_carneiro_volta", "frente": "pd_carneiro_frente", "baixo": "pd_carneiro_baixo", "tras": "pd_carneiro_tras"},
-	"cpu_cmds": {"perto": ["pd_carneiro_volta", "pd_carneiro_frente", "pd_carneiro_baixo"], "meio": ["pd_carneiro_frente", "pd_carneiro_volta", "pd_carneiro_baixo", "pd_carneiro_tras"], "longe": ["pd_carneiro_meia", "pd_carneiro_tras"]},
-	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Vibração Total; ← + ULT = Novelo Gigante
-	"ults": {"frente": {"name": "Vibração Total", "cena": "pd_seq"}, "tras": {"name": "Novelo Gigante", "cena": "pd_cai"}},
-	"spc": {
-		"pd_carneiro_meia": {"name": "Onda Positiva", "fx": "note", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
-		"pd_carneiro_volta": {"name": "Chifre Bumerangue", "fx": "note", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
-		"pd_carneiro_frente": {"name": "Cabeçada Corrida", "fx": "note", "cmd": "→→ + SP", "desc": "avança e atropela"},
-		"pd_carneiro_baixo": {"name": "Pisada Roots", "fx": "note", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
-		"pd_carneiro_tras": {"name": "Fumaça Zen", "fx": "note", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
-	},
+	## poderes de comando próprios (scripts/fichas/carneiro.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "cr_novelo", "volta": "cr_cajado", "frente": "cr_nuvem", "baixo": "cr_cogumelo", "tras": "cr_paz"},
+	"cpu_cmds": {"perto": ["cr_cajado", "cr_nuvem", "cr_cogumelo", "cr_cajado"], "meio": ["cr_nuvem", "cr_cogumelo", "cr_cajado"], "longe": ["cr_novelo", "cr_cogumelo"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Contando Carneirinhos", "cena": "carneirinhos"}, "tras": {"name": "Van da Paz", "cena": "van_paz"}},
 	"n": [
 		["Paz no Peito", {"push": 1.2, "fx": "peace"}],
 		["Cabeçada Roots", {"kd": true, "dmg": 1.1, "fx": "peace"}],
 		["Passo do Poncho", {"fx": "leaf"}],
 		["Chifrada Alta", {"launch": true, "fx": "peace"}],
 	],
+	"spc": {
+		"cr_novelo": {"name": "Novelo Rolante", "fx": "peace", "cmd": "↓↘→ + SP", "desc": "o novelo vai quicando e crescendo"},
+		"cr_cajado": {"name": "Cajado Roots", "fx": "peace", "cmd": "↓↙← + SP", "desc": "duas pancadas com o cajado"},
+		"cr_nuvem": {"name": "Nuvem de Lã", "fx": "wind", "cmd": "→→ + SP", "desc": "vem na nuvem e atropela"},
+		"cr_cogumelo": {"name": "Cogumelo Mola", "fx": "peace", "cmd": "↓↓ + SP", "desc": "o cogumelo sobe do chão e joga para o alto"},
+		"cr_paz": {"name": "Escudo da Paz", "fx": "peace", "cmd": "←→ + SP", "desc": "espera o golpe e responde"},
+	},
 	"sig": {"kind": "dash", "name": "Cabeçada Roots", "mech": "uppercut", "fx": "peace"},
 	"def": {"name": "Vibração Boa", "type": "heal"},
 	"tr": {

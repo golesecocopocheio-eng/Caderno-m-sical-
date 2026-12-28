@@ -5,6 +5,16 @@ Versão de teste: 5.10.52-stick-teste (código 127, direcional de andar), pacote
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
+## Teste 5.10.56-final-teste (2026-12-28) — final de bônus do Sanka (branch `fudjango-final-bonus`, fora da main)
+Pedido do Sanka (26/12): quem vence a fase bônus ganha um final próprio, com plateia. Plano dos 24 finais aprovado em 28/12 ("Pode fazer"),
+começando pelo Sanka. Código novo em `scripts/final_bonus.gd` (lista `LISTA`, um final por lutador) e chamada no fim da festa (`festa.gd`, fase `bonus_final`).
+- Sanka: a plateia (figurantes `brasil`) chega andando e senta em banquinhos em volta; ele senta com o violão (arte `sanka_canta`, a do fatality)
+  e toca a gravação dele `vitoria_5` ("Menina mulher... acarajé!"); no fim, aplausos e "BOAS VIBRAÇÕES!". Cerca de 16 s; um toque pula.
+- Só aparece quando o jogador vence o bônus; perdeu ou lutador ainda sem final: resultado direto. `"sem_final": true` desliga (testes).
+- Testes: `tools/testes/_final_bonus.tscn` (FINAL_TESTE_RESULT ok=45 falhas=0); `_historia` 232 ok, 0 falhas (igual à main).
+  Vídeo: `godot --path . --write-movie final.avi --fixed-fps 30 tools/testes/_final_bonus.tscn -- --video=sanka`.
+- APK de TESTE: código 137, pacote `.teste`, chave de teste nova (cert 43906ed9…a731d286): desinstalar o Fudjango TESTE antigo antes.
+
 ## Versão 5.10.56 (2026-12-28) — tela Personagens nova (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.55`. Pedido do Sanka: "Evoluir aba de apresentação"; escolheu "Fazer as 4",
 testou o APK 5.10.54-personagens-teste (código 136, pacote .teste) e disse "Levar para a main". Junta por cima da 5.10.55.

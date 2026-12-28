@@ -66,6 +66,7 @@ var aviso_cor := Color.WHITE
 var luz_baixa := 0.0
 var sombra_saiu := false
 var auto := false          # testes: o computador toca e luta sozinho
+var final: FinalBonus      # final próprio do lutador quando vence o bônus (final_bonus.gd)
 
 
 func _init(luta) -> void:
@@ -375,6 +376,17 @@ func logica(dt: float) -> void:
 			if f.phase_t > 0.3 and f.phase_t < 0.4:
 				if venceu: f.p1.set_state("victory")
 			if f.phase_t > 2.8 and f.result_panel == null:
+				# venceu: entra o final próprio do lutador (se ele já tiver um), depois o resultado
+				if venceu and final == null and FinalBonus.tem(String(f.p1.char_id)) and not f.cfg.get("sem_final", false):
+					final = FinalBonus.new(f, String(f.p1.char_id))
+					final.comeca(raiz)
+					f.phase = "bonus_final"; f.phase_t = 0.0
+				else:
+					_resultado()
+		"bonus_final":
+			if final.tick(dt):
+				final.limpa()
+				f.phase = "bonus_end"; f.phase_t = 3.0
 				_resultado()
 
 
@@ -434,6 +446,8 @@ func _resultado() -> void:
 
 ## câmera aberta na festa (palco inteiro e o quadro); na luta com a sombra a câmera normal volta
 func camera() -> Array:
+	if final and f.phase == "bonus_final":
+		return final.camera()
 	if f.phase in ["bonus_intro", "festa_ritmo"]:
 		return [Vector3(0.0, 2.3, 9.4), Vector3(0.0, 0.55, -1.6), 2.5]
 	if f.phase == "festa_sombra" and f.phase_t < 1.6:

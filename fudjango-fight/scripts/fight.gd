@@ -9,6 +9,7 @@ var chefe_kelvin := false
 var gole_cd := 4.0        # tempo até o Kelvin chefão poder tomar outro gole
 var bonus := false        # fase bônus (história e arcade, a cada 4 lutas): Festa da Banda (festa.gd)
 var festa: Festa          # 28/12/2026: a festa entrou no lugar do carro; o carro continua com "bonus_tipo": "carro"
+var cocos: Cocos          # 28/12/2026: Chuva de Cocos na praia, bônus da 8ª, 16ª... luta ("bonus_tipo": "cocos")
 var vidas_lbl: Label
 var arena_music := ""
 var musica_super_t := 0.0
@@ -134,8 +135,11 @@ func _ready() -> void:
 		ai.mode = "idle"
 	bonus = String(cfg.get("mode", "")) == "bonus"
 	if bonus:
-		if String(cfg.get("bonus_tipo", "festa")) == "carro":
+		var bt := String(cfg.get("bonus_tipo", "festa"))
+		if bt == "carro":
 			_bonus_setup()
+		elif bt == "cocos":
+			cocos = Cocos.new(self)
 		else:
 			festa = Festa.new(self)
 	if cfg.get("sim", false):
@@ -147,6 +151,8 @@ func _ready() -> void:
 		p1_ai = AIBrain.new(p1, 2)
 	if festa:
 		festa.auto = sim_mode or cfg.get("autoplay", false)
+	if cocos:
+		cocos.auto = sim_mode or cfg.get("autoplay", false)
 	cam = Camera3D.new()
 	cam.fov = 44
 	add_child(cam)
@@ -154,6 +160,8 @@ func _ready() -> void:
 	_build_hud()
 	if festa:
 		festa.monta()
+	if cocos:
+		cocos.monta()
 	if "--boxes" in OS.get_cmdline_user_args():
 		show_boxes = true
 	_start_round()
@@ -397,7 +405,7 @@ func _start_round() -> void:
 		if not sim_mode and not bonus: _parceiros_carrega()
 	if training:
 		p1.energy = 100
-	if bonus and not festa:
+	if bonus and not festa and not cocos:
 		p2.reset_round(BONUS_CAR_X); bonus_last_hp = p2.hp
 	for pr in projectiles:
 		pr.node.queue_free()
@@ -466,6 +474,8 @@ func _tick(dt: float) -> void:
 	_read_player()
 	if festa:
 		festa.le_toques()   # os toques do ritmo valem antes de a luta apagar os botões
+	if cocos:
+		cocos.controla()    # nos testes o computador corre atrás dos cocos
 	if phase == "fatal_wait" and fatal_w >= 0:
 		var fw: Fighter = p1 if fatal_w == 0 else p2
 		if fw.inp.special or fw.inp.super_ or fw.inp.transform:
@@ -506,6 +516,8 @@ func _tick(dt: float) -> void:
 		_update_projectiles(sdt)
 	if festa:
 		festa.tick(dt)
+	elif cocos:
+		cocos.tick(dt)
 	elif bonus:
 		_bonus_pin(dt)
 	_socorro_tick(sdt)
@@ -514,6 +526,8 @@ func _tick(dt: float) -> void:
 	_update_effects(dt)
 	if festa:
 		festa.logica(dt)
+	elif cocos:
+		cocos.logica(dt)
 	elif bonus:
 		_bonus_logic(dt)
 	else:
@@ -2054,8 +2068,8 @@ func _update_camera(dt: float) -> void:
 		target_pos = Vector3(l.pos.x, 1.3, 4.5)
 		target_look = Vector3(l.pos.x, 0.6, 0)
 		speed = 3.0
-	if festa:
-		var fc: Array = festa.camera()
+	if festa or cocos:
+		var fc: Array = festa.camera() if festa else cocos.camera()
 		if not fc.is_empty():
 			target_pos = fc[0]; target_look = fc[1]; speed = float(fc[2])
 	if cam_punch > 0.0 and phase == "fight":
@@ -2230,8 +2244,9 @@ func _show_result() -> void:
 			next_action = func(): _cena_depois(wi, "story_map", {"just_cleared": wi}, "CONTINUAR ▶")
 			if StoryDB.bonus_after(wi):
 				# a cada 4 lutas: fase bônus antes de voltar ao mapa
-				next_label = "FASE BÔNUS: Festa da Banda!"
-				next_action = func(): _go_bonus({"mode": "story", "wi": wi}, true)
+				var btipo := StoryDB.bonus_tipo(wi)
+				next_label = "FASE BÔNUS: %s!" % StoryDB.bonus_nome(btipo)
+				next_action = func(): _go_bonus({"mode": "story", "wi": wi}, true, btipo)
 				skip_label = "Pular o bônus"
 				skip_action = func(): _cena_depois(wi, "story_map", {"just_cleared": wi}, "CONTINUAR ▶")
 		else:
@@ -2256,8 +2271,9 @@ func _show_result() -> void:
 				next_action = func(): _arcade_next(st)
 				if mode == "arcade" and st % StoryDB.BONUS_A_CADA == 0:
 					# depois da 4ª luta do arcade: fase bônus
-					next_label = "FASE BÔNUS: Festa da Banda!"
-					next_action = func(): _go_bonus({"mode": "arcade", "st": st})
+					var btipo := StoryDB.bonus_tipo_arcade(st)
+					next_label = "FASE BÔNUS: %s!" % StoryDB.bonus_nome(btipo)
+					next_action = func(): _go_bonus({"mode": "arcade", "st": st}, false, btipo)
 					skip_label = "Pular o bônus"
 					skip_action = func(): _arcade_next(st)
 			else:
@@ -2317,12 +2333,14 @@ func _cena_depois(wi: int, prox: String, prox_args: Dictionary, fim: String) -> 
 		"next": prox, "next_args": prox_args, "title": w.name, "fim": fim, "volta_args": {"just_cleared": wi}})
 
 
-func _go_bonus(ret: Dictionary, com_cena := false) -> void:
+func _go_bonus(ret: Dictionary, com_cena := false, tipo := "festa") -> void:
 	var c := Game.match_cfg
 	ret.opponent = c.opponent; ret.arena = c.arena; ret.difficulty = c.get("difficulty", 1)
 	c.bonus_ret = ret
 	c.mode = "bonus"; c.arena = StoryDB.FESTA_ARENA; c.opponent = c.player   # a sombra é o próprio lutador
 	c.erase("bonus_tipo")
+	if tipo == "cocos":   # Chuva de Cocos (8ª, 16ª... luta): na praia, o lutador sozinho
+		c.bonus_tipo = "cocos"; c.arena = StoryDB.COCOS_ARENA
 	if com_cena: _cena_depois(int(ret.wi), "fight", {}, "FASE BÔNUS ▶")
 	else: Game.goto("fight")
 
@@ -2344,6 +2362,7 @@ func _bonus_continue() -> void:
 	var c := Game.match_cfg
 	var r: Dictionary = c.get("bonus_ret", {})
 	c.erase("bonus_ret")
+	c.erase("bonus_tipo")
 	match String(r.get("mode", "")):
 		"story":
 			c.mode = "story"; c.opponent = r.opponent; c.arena = r.arena; c.difficulty = r.difficulty

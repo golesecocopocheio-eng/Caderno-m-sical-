@@ -285,6 +285,8 @@ const PENULTIMO := 34      # semifinal do Torneio Mundial: Kelvin, o penúltimo 
 const BONUS_A_CADA := 4    # fase bônus (Festa da Banda; antes o carro) a cada 4 lutas de uma saga
 const BONUS_ARENA := "cuba"          # bônus antigo do carro (guardado)
 const FESTA_ARENA := "beco_neon"     # Festa da Banda: no Bar Clandestino (28/12/2026)
+const COCOS_A_CADA := 8              # Chuva de Cocos: na 8ª, 16ª... luta (pedido do Sanka, 28/12/2026); nas outras, a festa
+const COCOS_ARENA := "praia_negra"   # Chuva de Cocos: na praia
 
 const ENDING2 := [
 	"Os vinte e um campeões da Liga dos Bichos se curvaram diante de você.",
@@ -371,6 +373,23 @@ static func last_of_saga(i: int) -> bool:
 ## depois da 4ª, 8ª, 12ª... luta de uma saga vem a fase bônus (menos na última luta da saga)
 static func bonus_after(i: int) -> bool:
 	return pos_in_saga(i) % BONUS_A_CADA == 0 and not last_of_saga(i)
+
+
+## qual bônus vem depois da luta i: Chuva de Cocos na 8ª, 16ª...; Festa da Banda na 4ª, 12ª, 20ª...
+static func bonus_tipo(i: int) -> String:
+	return "cocos" if pos_in_saga(i) % COCOS_A_CADA == 0 else "festa"
+
+
+## o mesmo no arcade (st = quantas lutas já foram)
+static func bonus_tipo_arcade(st: int) -> String:
+	return "cocos" if st % COCOS_A_CADA == 0 else "festa"
+
+
+static func bonus_nome(tipo: String) -> String:
+	match tipo:
+		"cocos": return "Chuva de Cocos"
+		"carro": return "destrua o carro"
+	return "Festa da Banda"
 
 
 ## lutador escolhido pelo jogador (história, arcade e torneio)

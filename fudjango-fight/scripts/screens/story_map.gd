@@ -80,7 +80,7 @@ func _select(i: int) -> void:
 	info_v.add_child(mission)
 	info_v.add_child(UI.label("Dificuldade: " + Game.DIFF_NAMES[w.difficulty], 18))
 	if StoryDB.bonus_after(i):
-		info_v.add_child(UI.label("Depois desta luta: FASE BÔNUS (Festa da Banda)", 17, Color(1, 0.85, 0.3)))
+		info_v.add_child(UI.label("Depois desta luta: FASE BÔNUS (%s)" % StoryDB.bonus_nome(StoryDB.bonus_tipo(i)), 17, Color(1, 0.85, 0.3)))
 	var status := "BLOQUEADO: vença a luta anterior" if locked else ("✔ MISSÃO CUMPRIDA" if done else "Disponível!")
 	if breve: status = "EM BREVE: o chefão ainda vai ser criado"
 	var st_l := UI.label(status, 20, Color(0.7, 0.7, 0.7) if locked else UI.ORANGE)

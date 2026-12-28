@@ -7,9 +7,9 @@ const WINS_NEEDED := 2
 var chefe_gato := false
 var chefe_kelvin := false
 var gole_cd := 4.0        # tempo até o Kelvin chefão poder tomar outro gole
-var bonus := false        # fase bônus (história e arcade, a cada 4 lutas): Festa da Banda (festa.gd)
+var bonus := false        # fase bônus (história e arcade, a cada 4 lutas): Festa da Banda (festa.gd) e Chuva de Cocos (cocos.gd), alternando
 var festa: Festa          # 28/12/2026: a festa entrou no lugar do carro; o carro continua com "bonus_tipo": "carro"
-var cocos: Cocos          # 28/12/2026: Chuva de Cocos na praia, bônus da 8ª, 16ª... luta ("bonus_tipo": "cocos")
+var cocos: Cocos          # 28/12/2026: Chuva de Cocos na praia, um bônus sim, outro não ("bonus_tipo": "cocos")
 var vidas_lbl: Label
 var arena_music := ""
 var musica_super_t := 0.0
@@ -130,7 +130,10 @@ func _ready() -> void:
 		f.super_hit.connect(_on_super_hit)
 		f.spawn_projectile.connect(_on_projectile)
 		f.power_event.connect(_on_power)
-	ai = AIBrain.new(p2, int(cfg.get("difficulty", 1)))
+	# modo história RPG: cada fase tem a sua esperteza (nível 1 a 36 vira 0.0 a 2.0); força e vida iguais
+	var nivel := float(cfg.get("difficulty", 1))
+	if String(cfg.get("mode", "")) == "story" and cfg.has("nivel_ia"): nivel = float(cfg.nivel_ia)
+	ai = AIBrain.new(p2, nivel)
 	if training:
 		ai.mode = "idle"
 	bonus = String(cfg.get("mode", "")) == "bonus"
@@ -959,6 +962,7 @@ func _end_round() -> void:
 
 
 func _exit_tree() -> void:
+	Engine.time_scale = 1.0   # a câmera lenta do fatality nunca fica ligada fora da luta
 	for f in [p1, p2]:
 		if is_instance_valid(f): Sfx.para_canto(f.char_id)
 
@@ -1022,12 +1026,20 @@ func _do_fatality() -> void:
 		_baile_comeca(winner, loser, F)
 		_fatal_dupla_entra(winner, loser, "baile")
 		return
-	# o vencedor chega perto e prepara o golpe
+	# o vencedor chega perto e prepara o golpe (longe da parede: a cena precisa de espaço dos dois lados)
+	var dx := clampf(loser.pos.x, -4.8, 4.8) - loser.pos.x
+	loser.pos.x += dx
 	winner.pos.x = loser.pos.x - winner.facing * 1.25
 	if _fatal_dupla_entra(winner, loser, "golpe"):
 		winner.set_state("idle")
 		await get_tree().create_timer(DUPLA_PREPARO).timeout   # o auxiliar entra, bate e segura o adversário
 		if not is_inside_tree(): return
+	if FatalityFX.tem_cena(winner.char_id):
+		# 5.10.54: cena de cinema (faixas, câmera, carga, câmera lenta, objeto do lutador) em FatalityFX
+		fatal_cena = FatalityFX.new()
+		add_child(fatal_cena)
+		fatal_cena.comeca(self, winner, loser, w)
+		return
 	winner._start_attack("hp")
 	Sfx.voice(winner.char_id, "fatal")
 	Sfx.play("special", 0.6); Sfx.play("thunder", 0.7, 0.9)
@@ -1071,6 +1083,15 @@ func _do_fatality() -> void:
 		Sfx.play("crowd", 1.0, 1.2))
 	tw.tween_interval(1.6)
 	tw.tween_callback(func(): _finish_round(w))
+
+
+var fatal_cena: FatalityFX   # cena do golpe final em andamento (scripts/fatality_fx.gd)
+
+
+## a cena do golpe final acabou: comemoração e resultado
+func _fatal_cena_fim(i: int) -> void:
+	fatal_cena = null
+	_finish_round(i)
 
 
 # ---------------------------------------------------------------- fatality com canto (Boas Vibrações, do Sanka)
@@ -1977,7 +1998,8 @@ func _update_effects(dt: float) -> void:
 	# no Farol do Lucas o céu de pôr do sol faz esse papel (a tela escura apagaria a luz)
 	for q in caps:
 		if caps[q].kind in ["farol", "drinque", "udrink", "chumana"] or PoderesFX.captura(caps[q].kind) != null: cine = false
-	darken.color.a = lerpf(darken.color.a, 0.55 if cine else 0.0, 1.0 - exp(-8.0 * dt))
+	var escuro := 0.55 if cine else (0.32 if fatal_cena and is_instance_valid(fatal_cena) and fatal_cena.etapa != "fim" else 0.0)
+	darken.color.a = lerpf(darken.color.a, escuro, 1.0 - exp(-8.0 * dt))
 
 
 # ================================================================ câmera
@@ -2052,6 +2074,9 @@ func _update_camera(dt: float) -> void:
 		target_pos = c + Vector3(sin(ang) * (3.2 + float(cs[2])) * lado, 0.6 + ph * 0.05 + float(cs[1]), cos(ang) * (3.2 + float(cs[2])))
 		target_look = c
 		speed = 4.0
+	elif fatal_cena and is_instance_valid(fatal_cena) and not fatal_cena.camera().is_empty():
+		var fc: Array = fatal_cena.camera()
+		target_pos = fc[0]; target_look = fc[1]; speed = float(fc[2])
 	elif not baile.is_empty():
 		# plano aberto: o cantor, o adversário dançando e a plateia atrás
 		var xb: float = (baile.w.pos.x * 0.55 + baile.sp.position.x * 0.45 + baile.sp.position.x + baile.w.facing * 1.9) * 0.5
@@ -2252,7 +2277,7 @@ func _show_result() -> void:
 		else:
 			if won:
 				title = "MISSÃO FALHOU"
-				msg += "\n\nVocê venceu, mas a missão era: %s." % world.mission_text
+				msg += "\n\nVocê venceu, mas a missão era: %s." % StoryDB.missao(wi, String(cfg.player))
 			next_label = "Tentar de novo"
 			next_action = func(): Game.goto("fight")
 	elif mode in ["arcade", "tournament"]:
@@ -2329,7 +2354,7 @@ var bonus_destroyed := false
 ## cena da história depois da vitória
 func _cena_depois(wi: int, prox: String, prox_args: Dictionary, fim: String) -> void:
 	var w: Dictionary = StoryDB.WORLDS[wi]
-	Game.goto("cena", {"quadros": Roteiro.quadros(wi, "depois"), "theme": w.arena, "me": String(cfg.player), "boss": w.boss,
+	Game.goto("cena", {"quadros": Roteiro.quadros(wi, "depois", String(cfg.player)), "theme": w.arena, "me": String(cfg.player), "boss": String(cfg.opponent),
 		"next": prox, "next_args": prox_args, "title": w.name, "fim": fim, "volta_args": {"just_cleared": wi}})
 
 

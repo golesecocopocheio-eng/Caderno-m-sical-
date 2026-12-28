@@ -39,12 +39,18 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-## qual bônus vem em cada luta: festa na 4ª, 12ª, 20ª; cocos na 8ª, 16ª
+## qual bônus vem em cada luta: alternando, a festa primeiro (história) e festa na 4ª, 12ª, 20ª / cocos na 8ª, 16ª (arcade)
 func _ordem() -> void:
 	var lista := []
+	var tipos := []
 	for i in StoryDB.WORLDS.size():
-		if StoryDB.bonus_after(i): lista.append("%d:%s" % [i, StoryDB.bonus_tipo(i)])
-	check(lista == ["3:festa", "8:festa", "12:cocos", "16:festa", "20:cocos", "24:festa", "29:festa", "33:cocos"], "ordem dos bônus na história %s" % [lista])
+		if StoryDB.bonus_after(i):
+			lista.append("%d:%s" % [i + 1, StoryDB.bonus_tipo(i)]); tipos.append(StoryDB.bonus_tipo(i))
+	var alterna := tipos.size() >= 2
+	for k in tipos.size():
+		if tipos[k] != ("festa" if k % 2 == 0 else "cocos"): alterna = false
+	check(alterna and tipos.count("cocos") >= 1, "bônus da história alternam festa e cocos (fase:tipo) %s" % [lista])
+	print("BONUS_ORDEM ", lista)
 	var arc := []
 	for st in [4, 8, 12, 16, 20]: arc.append(StoryDB.bonus_tipo_arcade(st))
 	check(arc == ["festa", "cocos", "festa", "cocos", "festa"], "ordem dos bônus no arcade %s" % [arc])

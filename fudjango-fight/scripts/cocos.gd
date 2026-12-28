@@ -1,8 +1,8 @@
 class_name Cocos
 extends RefCounted
 ## FASE BÔNUS: CHUVA DE COCOS NA PRAIA (pedido do Sanka, 28/12/2026: "Criar mais bônus, luta 8, outro conceito",
-## ele escolheu "Chuva de cocos na praia"). Entra depois da 8ª, 16ª... luta de cada saga e do arcade; nas outras
-## (4ª, 12ª, 20ª...) continua a Festa da Banda (festa.gd).
+## ele escolheu "Chuva de cocos na praia"). Os bônus se alternam: no caminho dos 36 mundos a festa vem depois das
+## fases 4, 16 e 28 e os cocos depois das 10, 22 e 34; no arcade, festa na 4ª, 12ª, 20ª luta e cocos na 8ª, 16ª.
 ##   1. Praia com quatro coqueiros carregados. O lutador escolhido joga sozinho (ninguém novo entra no jogo).
 ##   2. Os cocos balançam no cacho, caem e uma sombra no chão mostra onde vão cair. Quebre no ar com soco ou chute
 ##      (pulando pega os mais altos). Coco bom quebrado: pontos e sequência. Coco de OURO: muitos pontos.

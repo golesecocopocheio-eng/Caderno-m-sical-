@@ -1,22 +1,64 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.56 (código 129), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.56-cocos-teste (código 137, branch `fudjango-cocos`: Chuva de Cocos na praia como bônus da 8ª e 16ª luta), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.59 (código 132), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.53-historia-teste (código 131, modo história RPG), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-## Teste 5.10.56-cocos-teste (2026-12-28) — Chuva de Cocos na praia (ainda fora da main)
-Pedido do Sanka (28/12): "Criar mais bônus, luta 8, outro conceito"; ele escolheu "Chuva de cocos na praia". Por cima da main 5.10.56.
-- Bônus da 8ª, 16ª... luta de cada saga e do arcade (`StoryDB.COCOS_A_CADA = 8`, `bonus_tipo`, `bonus_tipo_arcade`);
-  nas outras (4ª, 12ª, 20ª) continua a Festa da Banda. História: Festa nas lutas 3, 8, 16, 24, 29; Cocos nas 12, 20, 33.
-- `scripts/cocos.gd`: quatro coqueiros na praia (`recife_mare`), cocos balançam no cacho e caem com um aviso amarelo
-  no chão. Soco e chute quebram no ar (pulando pega os altos). Coco de ouro: 500 pontos e um pouco de energia.
-  Coco podre (escuro, com moscas): deixar cair; quebrar tira 150. Coco na cabeça: TOINC (fica tonto meio segundo).
-  40 segundos, cada vez mais rápido. Nenhum lutador novo: o escolhido joga sozinho.
+## Versão 5.10.59 (2026-12-28) — Chuva de Cocos na praia, um bônus novo (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.58`. Pedido do Sanka: "Criar mais bônus, luta 8, outro
+conceito"; ele escolheu "Chuva de cocos na praia", testou o APK 5.10.56-cocos-teste (branch `fudjango-cocos`) e disse "Mandar para a main".
+- Os bônus se alternam. No caminho dos 36 mundos o bônus vem depois da 4ª fase de cada mundo: Festa da Banda depois das
+  fases 4, 16 e 28, Chuva de Cocos depois das 10, 22 e 34 (`StoryDB.bonus_tipo`). No arcade: festa na 4ª, 12ª e 20ª luta,
+  cocos na 8ª e 16ª (`bonus_tipo_arcade`). O mapa e o botão do fim da luta dizem qual bônus vem.
+- `scripts/cocos.gd`: quatro coqueiros na praia (`recife_mare`); os cocos balançam no cacho e caem com um aviso amarelo no
+  chão. Soco e chute quebram no ar (pulando pega os altos). Coco de ouro: 500 pontos e um pouco de energia. Coco podre
+  (escuro, com moscas): deixar cair; quebrar tira 150. Coco na cabeça: TOINC (tonto meio segundo). 40 segundos, cada vez
+  mais rápido. Nenhum lutador novo: o escolhido joga sozinho.
 - Progresso novo: `bonus_cocos` e `cocos_recorde` (começam em 0; saves antigos carregam normal). Festas e carros salvos não mudam.
-- Teste novo: `tools/testes/_cocos.tscn` (`COCOS_TESTE`, `CHARS=` escolhe lutadores; uma linha `COCOS_RESULT` por lutador).
-  Vídeo: `tools/testes/_cocos_video.tscn -- --quem=leo --seg=50`.
+- Teste novo: `tools/testes/_cocos.tscn` (`COCOS_TESTE`, `CHARS=` escolhe lutadores). Vídeo: `tools/testes/_cocos_video.tscn -- --quem=leo --seg=50`.
 
+## Versão 5.10.58 (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.57`. Junta por cima da 5.10.57 (fatality em cena de cinema, tela Personagens nova e Festa da Banda). O Sanka testou o APK 5.10.53-historia-teste (branch
+`claude/project-thread-yy90hq`) e escolheu "Levar para a main".
+Pedido do Sanka: modo história em mundos e fases, estilo RPG, contando a história de cada lutador, cada cenário com sua dificuldade.
+Rascunho do mapa e de 3 histórias aprovado por ele antes de escrever o resto.
+- 6 mundos com 6 fases cada, usando os 36 mundos realistas sem repetir: Mata Antiga, Costa dos Ventos, Picos Gelados,
+  Areias Vermelhas, Cidade da Noite e Terra do Fogo. A 6ª fase de cada mundo tem o chefe do mundo; fase 35 é a
+  semifinal com o Kelvin (recupera o poder a cada gole) e a 36 é o chefão Fudjango.
+- Dificuldade por fase, nível 1 a 36: só a esperteza da CPU sobe (`StoryDB.nivel_ia`, 0.0 a 2.0, misturando os níveis
+  da `AIBrain` com `AIBrain.nivel`). Força, vida e velocidade continuam iguais para todos. A dificuldade das Opções puxa
+  um pouco para cima ou para baixo. Os níveis inteiros (0, 1, 2) ficaram iguais a antes no arcade, torneio e luta rápida.
+- História de cada um dos 24 lutadores livres (`scripts/story_roteiro.gd`, `HISTORIAS`): começo, uma cena no fim dos
+  mundos 1 a 5, antes do Kelvin e antes do Fudjango. O começo abre na primeira vez com cada lutador (`rpg_prologos`)
+  e pode ser revisto no mapa. **O final fica para o Sanka escrever** em `Roteiro.FINAIS`; sem ele aparece "Continua...".
+- Se o jogador escolher o adversário de uma fase, entra a reserva daquela fase (`reserva`).
+- Progresso: chave nova `rpg_fases` (fases vencidas, em ordem). Save antigo começa com o mesmo número de lutas que já
+  tinha vencido nas 3 sagas antigas; as chaves antigas (`story_chapter_cleared`, `saga3_cleared`) ficam guardadas.
+- As 3 sagas antigas (Sino Sagrado, Liga dos Bichos, Torneio Mundial) saíram do mapa; as falas dos chefes foram
+  aproveitadas em `Roteiro.FALA_CHEFE`. Fase bônus (Festa da Banda) continua depois da 4ª luta de cada mundo (`BONUS_A_CADA`).
+- Testes: `_historia` 332/0 (novo conteúdo), `_cena` 10.188/0 (todas as fases para os 24 lutadores), `_barman` 80/0,
+  `_etapa1` 1.323/0, `_telas` 208/0, `_convite` 4/0, `_chefe` ok, `_toque_historia` ok.
+  Teste novo com tela: `tools/testes/_mapa_rpg.tscn` (fotos do mapa e do começo da história).
+- APK de teste: preset "Android TESTE", código 131, pacote `.teste`, 166 MB, chave de teste.
+
+
+## Versão 5.10.57 (2026-12-28) — fatality evoluídos (a pedido do Sanka)
+Pedido do Sanka na lista de tarefas: "Evoluir os fatality"; testado como 5.10.55-fatality-teste e ele escolheu "Levar para a main". Versão de segurança: a 5.10.56 (main 253f000, tela Personagens); a cena foi feita sobre a 5.10.53 (932fb5d); cópia dos
+arquivos de antes em `fudjango-backup/fatality-antes/` (pasta do projeto).
+- O golpe final virou uma cena (`scripts/fatality_fx.gd`, FatalityFX): faixas pretas de cinema, tela escurece, câmera
+  própria (fecha no vencedor, abre na pancada, segue o adversário), carga de energia na cor do lutador com o nome do
+  golpe na tela, pancada em câmera lenta (Engine.time_scale 0,3 por 0,5 s; volta sozinho, também se a luta fechar).
+- Cada lutador tem o seu objeto e som (`Fatalities.LISTA`: prop, uso, som, fx2, garras, portal): Mathias puxa o
+  adversário para dentro de um quadro com portal de tinta; Kelvin para dentro da taça de martíni; Barolo na panela;
+  Milly no disco; Raposa na carta; Léo com a lua cheia atrás; Lucas com o farol; Fábio com a onda; Zé com a marreta
+  caindo; Macaco com o cacho de bananas; Jacaré cai do céu; Gaston com a pizza gigante; Mama Condessa com a luva;
+  Fudjango com sete garradas; os outros com o objeto deles atrás (caixa de som, guitarra, sanfona, montanha...).
+- Finais melhorados: explode (fica branco, incha e estoura em brilho), launch (sai girando e vira estrelinha no céu),
+  crush (achata, quica, estrelinhas de tontura), vanish (redemoinho, ou para dentro do objeto).
+- Sem sangue: tudo em efeito de desenho animado. Nomes, tipos, vozes e o auxiliar no fatality continuam iguais.
+  O fatality do Sanka (Boas Vibrações, com o canto dele) não mudou.
+- Teste novo: `tools/testes/_fatal_cena.tscn` (CHARS=ids; `FATAL_CENA_RESULT`). Vídeo: `tools/testes/_fatal_video.tscn`.
 ## Versão 5.10.56 (2026-12-28) — tela Personagens nova (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.55`. Pedido do Sanka: "Evoluir aba de apresentação"; escolheu "Fazer as 4",
 testou o APK 5.10.54-personagens-teste (código 136, pacote .teste) e disse "Levar para a main". Junta por cima da 5.10.55.

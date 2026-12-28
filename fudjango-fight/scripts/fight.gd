@@ -2480,10 +2480,16 @@ func _build_barris() -> void:
 			var meio := CylinderMesh.new(); meio.top_radius = 0.335; meio.bottom_radius = 0.335; meio.height = 0.34
 			arena.add(meio, arena.mat(madeiras[k % 3].lightened(0.05), 0.8), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, b)
 			for y in [-0.27, 0.27]:
-				var aro := CylinderMesh.new(); aro.top_radius = 0.322; aro.bottom_radius = 0.322; aro.height = 0.05
-				arena.add(aro, arena.mat(Color(0.18, 0.18, 0.2), 0.4), Vector3(0, y, 0), Vector3.ZERO, Vector3.ONE, b)
+				arena.add(_aro_barril(), arena.mat(Color(0.18, 0.18, 0.2), 0.4), Vector3(0, y, 0), Vector3.ZERO, Vector3.ONE, b)
 			barris.append(b)
 			k += 1
+
+
+## aro de ferro do barril: um anel (não um disco), para voar bonito quando o barril quebra
+func _aro_barril() -> TorusMesh:
+	var t := TorusMesh.new(); t.inner_radius = 0.29; t.outer_radius = 0.345
+	t.rings = 24; t.ring_segments = 6
+	return t
 
 
 ## quebra barris (de cima para baixo) até chegar em q quebrados: tábuas e aros voam
@@ -2500,8 +2506,7 @@ func _barris_ate(q: int) -> void:
 			car_debris.append({"n": tab, "v": Vector3(cos(ang) * 2.5 + 1.0, randf_range(4.0, 7.0), sin(ang) * 2.5),
 				"r": Vector3(randf_range(-8, 8), randf_range(-8, 8), randf_range(-8, 8))})
 		for y in [-0.27, 0.27]:
-			var aro := CylinderMesh.new(); aro.top_radius = 0.322; aro.bottom_radius = 0.322; aro.height = 0.05
-			var an := arena.add(aro, arena.mat(Color(0.18, 0.18, 0.2), 0.4), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, self)
+			var an := arena.add(_aro_barril(), arena.mat(Color(0.18, 0.18, 0.2), 0.4), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, self)
 			an.global_position = c + Vector3(0, y, 0)
 			car_debris.append({"n": an, "v": Vector3(randf_range(0.5, 2.5), randf_range(3.0, 6.0), randf_range(-2.0, 2.0)),
 				"r": Vector3(randf_range(-5, 5), 0, randf_range(-5, 5))})

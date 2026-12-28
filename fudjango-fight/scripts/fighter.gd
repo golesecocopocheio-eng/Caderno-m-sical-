@@ -338,6 +338,7 @@ static var _uid := 0
 const JUMP_BUF_T := 0.25     # pulo apertado durante um golpe fica guardado e sai assim que o golpe termina
 const DODGE_TAP_T := 0.1     # esquiva: DEF e direção apertados juntos (quem já vinha andando defende)
 const BUFFER_T := 0.2        # memória do botão apertado um pouco antes da hora (toque no celular)
+const BUFFER_PODER_T := 0.35 # SP, ULT e TRF lembram um pouco mais: um toque no meio de um golpe não se perde (28/12/2026)
 var jump_buf := 0.0
 var dir_t := 9.0             # tempo desde que a direção atual foi apertada
 var held_x := 0
@@ -661,6 +662,19 @@ func preview_special() -> String:
 	return ClanSuperPowerSystem.special_name(char_id, ClanSuperPowerSystem.remap_special(char_id, k), transformed)
 
 
+## O botão SP tem energia para o especial que sairia agora? (botão cinza quando não tem)
+func special_ready() -> bool:
+	if not kit.is_empty() and inp.block:
+		return def_cd <= 0.0 and energy >= ClanSuperPowerSystem.DEF_COST
+	var k := "projectile"
+	if _comando_extra() != "": k = _comando_extra()
+	elif inp.down: k = "sweep"
+	elif dir_rel() > 0: k = "dash"
+	elif dir_rel() < 0: k = "spin"
+	k = ClanSuperPowerSystem.remap_special(char_id, k)
+	return energy >= ClanSuperPowerSystem.special_cost(char_id, k, CharDB.custo(k), transformed)
+
+
 ## Nomes fixos de cada botão para este lutador (A, B, X, Y, ULT, TRF).
 func button_names() -> Dictionary:
 	var d := {}
@@ -697,7 +711,7 @@ func feed_input() -> void:
 
 func _buffer(a: String) -> void:
 	buffer = a
-	buffer_t = BUFFER_T
+	buffer_t = BUFFER_PODER_T if a in ["special", "super", "transform"] else BUFFER_T
 
 
 func _face_opponent() -> void:

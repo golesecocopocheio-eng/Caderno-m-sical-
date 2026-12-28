@@ -3,6 +3,9 @@ extends Control
 ## Controles de toque: direcional de 8 direções + A, B, X, Y, DEF, SP, ULT, TRF (multitoque).
 ## Botões de poder (28/12/2026, pedido do Sanka): quem tem os 5 poderes de comando (kit "cmds") ganha uma coluna
 ## com os 5 nomes à esquerda; um toque solta o poder sem precisar fazer ↓↘→ (o movimento continua valendo).
+## Botões antigos (SP, ULT, TRF, DEF) mais fáceis no celular (28/12/2026, pedido do Sanka): maiores, área de toque
+## maior (vale o botão mais perto do dedo), SP cinza sem energia, aviso "SEM ENERGIA" ao tocar sem barra, nome maior
+## embaixo, e deslizar o dedo dos golpes não solta mais SP, ULT ou TRF sem querer.
 ## Também aceita teclado e controle físico (Bluetooth/USB): no Versus, controle 1 = J1, controle 2 = J2.
 
 signal pause_pressed
@@ -21,6 +24,10 @@ var furia_ready := false
 var tr_ready := false     # energia para transformar
 var tr_active := false    # já transformado
 var tr_charging := false  # segurando TRF: carregando o turbo
+var sp_ready := true      # energia para o especial que o SP soltaria agora
+var falta := {}           # botão tocado sem energia -> tempo do aviso "SEM ENERGIA"
+const TOQUE_FOLGA := 1.45 # área de toque dos botões (× raio): vale o botão mais perto do dedo
+const DESLIZA := ["a", "b", "x", "y", "def"]   # deslizar o dedo só troca entre estes (não gasta energia sem querer)
 var show_furia := true
 var pulse := 0.0
 var side := -1            # -1 tela toda; 0 metade esquerda (J1); 1 metade direita (J2)
@@ -80,10 +87,10 @@ func _layout() -> void:
 		"b": {"pos": Vector2(cx + g, cy), "r": r},
 		"x": {"pos": Vector2(cx - g, cy), "r": r},
 		"y": {"pos": Vector2(cx, cy - g * 0.8), "r": r},
-		"def": {"pos": Vector2(cx - g * 2.05, cy + g * 0.75), "r": r * 0.95},
-		"sp": {"pos": Vector2(cx - g * 2.05, cy - g * 0.6), "r": r * 0.9},
-		"ult": {"pos": Vector2(cx + g * 0.95, cy - g * 1.35), "r": r * 0.9},
-		"tr": {"pos": Vector2(cx - g * 0.95, cy - g * 1.45), "r": r * 0.8},
+		"def": {"pos": Vector2(cx - g * 2.05, cy + g * 0.75), "r": r},
+		"sp": {"pos": Vector2(cx - g * 2.05, cy - g * 0.6), "r": r},
+		"ult": {"pos": Vector2(cx + g * 0.95, cy - g * 1.35), "r": r},
+		"tr": {"pos": Vector2(cx - g * 0.95, cy - g * 1.45), "r": r * 0.92},
 		"pause": {"pos": Vector2(s.x * 0.5, 128 * k), "r": 30 * k},
 	}
 	# coluna dos botões de poder: à esquerda, acima do direcional
@@ -257,7 +264,7 @@ func _input(e: InputEvent) -> void:
 		elif btn_touch.has(e.index):
 			# deslizar o dedo entre botões
 			var nb := _button_at(e.position)
-			if nb != "" and nb != btn_touch[e.index] and nb != "pause" and not nb.begins_with("p_"):
+			if nb in DESLIZA and nb != btn_touch[e.index] and String(btn_touch[e.index]) in DESLIZA:
 				held[btn_touch[e.index]] = false
 				btn_touch[e.index] = nb
 				held[nb] = true
@@ -277,7 +284,7 @@ func _button_at(p: Vector2) -> String:
 			continue
 		var b = buttons[n]
 		var d: float = p.distance_to(b.pos)
-		if d < b.r * 1.15 and d < bd:
+		if d < b.r * (1.15 if n == "pause" else TOQUE_FOLGA) and d < bd:
 			bd = d; best = n
 	return best
 
@@ -297,7 +304,10 @@ func _touch_down(idx: int, p: Vector2) -> void:
 		btn_touch[idx] = b
 		held[b] = true
 		pressed_now[b] = true
-		Game.vibrate(15)
+		if _sem_energia(b):
+			falta[b] = 0.6; Game.vibrate(45)   # tremidinha mais longa: avisa que falta energia
+		else:
+			Game.vibrate(15)
 		queue_redraw()
 		return
 	var stick_zone := p.x < _w() * 0.45
@@ -309,6 +319,14 @@ func _touch_down(idx: int, p: Vector2) -> void:
 		# dentro do círculo: vale a seta tocada; fora dele: o direcional nasce embaixo do dedo
 		stick_origin = stick_center if p.distance_to(stick_center) <= stick_radius else p
 		_stick_move(p)
+
+
+## o botão tocado não tem energia agora? (TRF sem energia carrega o turbo segurando, então não é falta)
+func _sem_energia(b: String) -> bool:
+	if b == "sp": return not sp_ready
+	if b == "ult": return not furia_ready
+	if b.begins_with("p_"): return _poder_ativo() and energia < float(poder_custo.get(b, 25))
+	return false
 
 
 func _touch_up(idx: int) -> void:
@@ -338,7 +356,10 @@ func _stick_move(p: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	pulse += delta
-	if furia_ready or tr_ready or tr_active:
+	for b in falta.keys():
+		falta[b] -= delta
+		if falta[b] <= 0.0: falta.erase(b)
+	if furia_ready or tr_ready or tr_active or not falta.is_empty():
 		queue_redraw()
 
 
@@ -368,7 +389,7 @@ func _draw() -> void:
 		var on: bool = held.get(n, false) or _key_held(n)
 		var col: Color = d.color
 		var r: float = b.r
-		if n == "ult" and not furia_ready:
+		if (n == "ult" and not furia_ready) or (n == "sp" and not sp_ready):
 			col = Color(0.35, 0.3, 0.3)
 		if n == "tr":
 			if tr_active:
@@ -400,13 +421,14 @@ func _draw() -> void:
 			sub = "CARREGANDO..." if tr_charging else "segure: carregar"   # sem energia: ensina a carregar o turbo
 		if sub != "":
 			_draw_sub(sub, b.pos, r, n in ["sp", "ult", "tr"])
+		if falta.has(n): _aviso_falta(b.pos + Vector2(sin(pulse * 60.0) * 4.0, 0), r, falta[n])
 
 
 ## Nome do golpe. Nos botões A, B, X e Y ele ocupa a maior parte do círculo, em até 3 linhas, na maior
 ## letra que couber; nos botões de poder (SP, ULT, TRF) vai numa etiqueta logo abaixo do botão.
 const SUB_MAX := 0.36       # tamanho máximo da letra do nome (× raio do botão)
 const SUB_W := 1.9          # largura máxima do nome (× raio)
-const SUB_OUT := 0.31       # letra das etiquetas de fora (× raio)
+const SUB_OUT := 0.36       # letra das etiquetas de fora (× raio)
 
 
 ## Melhor quebra de linhas: [linhas, tamanho da letra].
@@ -447,6 +469,18 @@ func _draw_sub(sub: String, c: Vector2, r: float, outside: bool) -> void:
 		draw_string(font, p, l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color(1, 1, 0.85) if outside else Color.WHITE)
 
 
+## aviso de toque sem energia: anel vermelho e "SEM ENERGIA" em cima do botão
+func _aviso_falta(c: Vector2, r: float, t: float) -> void:
+	var a := clampf(t / 0.25, 0.0, 1.0)   # forte no começo, some no fim
+	draw_arc(c, r * 1.08, 0, TAU, 40, Color(1, 0.15, 0.1, a), 5.0, true)
+	var fs := int(maxf(r * 0.34, 14.0))
+	var txt := "SEM ENERGIA"
+	var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var p := c + Vector2(-tw * 0.5, -r * 1.12)
+	draw_string_outline(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, a))
+	draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 0.35, 0.3, a))
+
+
 ## botões de poder: pílulas roxas com o nome do poder (cinza quando falta energia)
 func _desenha_poderes() -> void:
 	if not _poder_ativo(): return
@@ -467,3 +501,10 @@ func _desenha_poderes() -> void:
 		var p := Vector2(rc.get_center().x - font.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x * 0.5, rc.position.y + rc.size.y * 0.5 + fs2 * 0.36)
 		draw_string_outline(font, p, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, 4, Color(0, 0, 0, 0.75))
 		draw_string(font, p, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color(1, 1, 0.85) if pode else Color(0.8, 0.8, 0.8))
+		if falta.has(n): draw_style_box(_borda_falta(pb.h, falta[n]), rc)
+
+
+func _borda_falta(h: float, t: float) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new(); sb.draw_center = false; sb.set_corner_radius_all(int(h * 0.5))
+	sb.border_color = Color(1, 0.15, 0.1, clampf(t / 0.25, 0.0, 1.0)); sb.set_border_width_all(4)
+	return sb

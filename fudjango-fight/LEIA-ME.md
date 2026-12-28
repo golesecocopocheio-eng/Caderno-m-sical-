@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.52 (código 125), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.52-botoes-teste (código 128), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,17 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Teste 5.10.52-botoes (2026-12-28) — botões antigos SP, ULT, TRF e DEF mais fáceis no celular (EM TESTE, fora da main)
+Pedido do Sanka ("ajustar botões de poderes antigos, deixar mais funcional"). Cópia de segurança: `/mnt/project-files/fudjango-backup/botoes-antigos-antes/`.
+Esquema de botões, golpes, dano e lutadores não mudaram. Só `scripts/touch_controls.gd`, `fighter.gd` e `fight.gd`.
+- SP, ULT e DEF do tamanho de A, B, X e Y; TRF um pouco maior. Área de toque maior (1,45 raio): vale o botão mais perto do dedo.
+- Deslizar o dedo dos golpes (A, B, X, Y, DEF) não solta mais SP, ULT ou TRF sem querer (não gasta energia de bobeira).
+- SP fica cinza quando falta energia para o especial que sairia; tocar SP, ULT ou um poder sem energia mostra anel vermelho e "SEM ENERGIA"
+  e treme mais. TRF sem energia continua: segurar carrega o turbo.
+- SP, ULT e TRF lembram o toque por 0,35 s (`BUFFER_PODER_T`; golpes comuns 0,2 s): tocado no fim de um golpe, sai logo depois.
+- Nome do golpe embaixo de SP, ULT e TRF maior (`SUB_OUT` 0,36).
+- Teste novo: `tools/testes/_botoes_antigos.tscn` (com tela, `ANTIGOS_RESULT`).
 
 ## Versão 5.10.52 (2026-12-28) — Touro, Carneiro e Porco Aranha com poderes próprios (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.51`. Com estes três, os 24 lutadores selecionáveis têm 5 poderes de comando e 2 supremos próprios (o Fudjango chefe fica como estava).

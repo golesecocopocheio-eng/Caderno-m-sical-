@@ -725,6 +725,9 @@ func _update_buttons(f: Fighter, tc: TouchControls) -> void:
 	if String(tc.moves.get("sp", "")) != spn:
 		tc.moves["sp"] = spn
 		tc.queue_redraw()
+	var spok := f.special_ready()
+	if tc.sp_ready != spok:
+		tc.sp_ready = spok; tc.queue_redraw()
 	tc.set_poderes(f)
 	if f.kit.has("ults"):   # Kelvin: o ULT mostra qual dos três supremos vai sair com a direção apertada
 		var un := f.super_name(f._super_direcao())

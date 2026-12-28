@@ -21,6 +21,12 @@ K = {
   {"perto": [2, 1, 3, 1], "meio": [2, 3, 1], "longe": [0, 3]}, ("Noite de São João", "sao_joao", "Sanfona Gigante", "sanfona_gigante")),
 "leo": ([("le_lua", "Meia-Lua Cortante", "slash", "uma lua que cresce no caminho"), ("le_garras", "Garras do Lobo", "slash", "duas garradas rápidas"), ("le_lobo", "Lobo Fantasma", "slash", "vem montado no lobo e atropela"), ("le_boca", "Mordida do Chão", "slash", "uma boca de lobo sobe do chão e joga para o alto"), ("le_corrente", "Corrente da Alcateia", "slash", "prende de longe e puxa")],
   {"perto": [1, 2, 3], "meio": [2, 3, 4, 1], "longe": [0, 3, 4]}, ("Lobo Gigante", "lobo_gigante", "Lua no Chão", "lua_chao")),
+"jaguar": ([("ja_abacaxi", "Abacaxi Bravo", "leaf", "um abacaxi vai quicando"), ("ja_cipo", "Cipó Duplo", "leaf", "duas chicotadas de cipó"), ("ja_tronco", "Tronco Rolante", "rock", "vem em cima do tronco e atropela"), ("ja_raiz", "Raiz Viva", "rock", "as raízes sobem do chão e jogam para o alto"), ("ja_planta", "Planta Faminta", "leaf", "morde de longe e puxa")],
+  {"perto": [1, 2, 3], "meio": [2, 3, 4, 1], "longe": [0, 3, 4]}, ("Templo do Jaguar", "templo_jaguar", "Cachoeira da Mata", "cachoeira_mata")),
+"pantera": ([("pa_bambole", "Bambolê Girante", "heart", "o bambolê vai girando e volta"), ("pa_fita", "Fita Carmim", "heart", "duas chicotadas com a fita"), ("pa_moto", "Moto da Pantera", "fire", "vem de moto e atropela"), ("pa_rosa", "Rosa de Espinhos", "heart", "uma rosa sobe do chão e joga para o alto"), ("pa_espelho", "Espelho Meu", "heart", "espera o golpe no espelho e responde")],
+  {"perto": [1, 2, 3, 1], "meio": [2, 3, 1], "longe": [0, 3]}, ("Passarela", "passarela", "Presente Surpresa", "presente_surpresa")),
+"puma": ([("pu_flecha", "Flecha da Caçadora", "spark", "uma flecha muito rápida"), ("pu_bastao", "Bastão da Montanha", "slash", "duas pancadas de bastão"), ("pu_prancha", "Descida na Neve", "gelo", "vem de prancha de neve e atropela"), ("pu_gelo", "Pico de Gelo", "gelo", "o gelo sobe do chão e joga para o alto"), ("pu_bolas", "Boleadeira", "star", "enrosca de longe e puxa")],
+  {"perto": [1, 2, 3], "meio": [2, 3, 4, 1], "longe": [0, 3, 4]}, ("Bola de Neve", "bola_neve", "Rede da Caçadora", "rede_cacadora")),
 }
 def liga(i):
     spc, cpu, u = K[i]; p = f"scripts/lutadores/{i}.gd"; s = open(p).read(); ids = [x[0] for x in spc]

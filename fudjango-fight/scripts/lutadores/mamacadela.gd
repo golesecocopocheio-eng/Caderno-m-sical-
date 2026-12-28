@@ -37,11 +37,11 @@ const POSTURA := {"frontal": true, "stance": 0.0, "lean": 0.0, "guard": 0.3, "bo
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
-	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
-	"cmds": {"meia": "pd_mamacadela_meia", "volta": "pd_mamacadela_volta", "frente": "pd_mamacadela_frente", "baixo": "pd_mamacadela_baixo", "tras": "pd_mamacadela_tras"},
-	"cpu_cmds": {"perto": ["pd_mamacadela_volta", "pd_mamacadela_frente", "pd_mamacadela_baixo"], "meio": ["pd_mamacadela_frente", "pd_mamacadela_volta", "pd_mamacadela_baixo", "pd_mamacadela_tras"], "longe": ["pd_mamacadela_meia", "pd_mamacadela_tras"]},
-	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Batalha de Dança; ← + ULT = Coroa da Condessa
-	"ults": {"frente": {"name": "Batalha de Dança", "cena": "pd_seq"}, "tras": {"name": "Coroa da Condessa", "cena": "pd_cai"}},
+	## poderes de comando próprios (scripts/fichas/mamacadela.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "mc_luvas", "volta": "mc_corrente", "frente": "mc_passinho", "baixo": "mc_grave", "tras": "mc_fone"},
+	"cpu_cmds": {"perto": ["mc_corrente", "mc_passinho", "mc_grave"], "meio": ["mc_passinho", "mc_grave", "mc_fone", "mc_corrente"], "longe": ["mc_luvas", "mc_grave", "mc_fone"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Nocaute no Ringue", "cena": "nocaute_ringue"}, "tras": {"name": "Trio Elétrico", "cena": "trio_eletrico"}},
 	"n": [
 		["Soco de Boxe Brasileiro", {"spd": 0.9, "fx": "spark"}],
 		["Agarrão com Giro de Dança", {"throw": true, "reach": -0.3, "spd": 1.1, "anim": "grab", "fx": "note"}],
@@ -49,12 +49,11 @@ const KIT := {
 		["Sequência de Socos", {"hits": 3, "dmg": 0.36, "reach": -0.1, "anim": "rajada", "limb": "hand_n", "sound": "punch", "fx": "spark"}],
 	],
 	"spc": {
-		"pd_mamacadela_meia": {"name": "Beijo da Condessa", "fx": "note", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
-		"pd_mamacadela_volta": {"name": "Boné Bumerangue", "fx": "note", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
-		"pd_mamacadela_frente": {"name": "Passinho Deslizante", "fx": "note", "cmd": "→→ + SP", "desc": "avança e atropela"},
-		"pd_mamacadela_baixo": {"name": "Pisada do Afro", "fx": "note", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
-		"pd_mamacadela_tras": {"name": "Troca de Passo", "fx": "note", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
-		
+		"mc_luvas": {"name": "Rajada de Luvas", "fx": "star", "cmd": "↓↘→ + SP", "desc": "três luvas de boxe, uma atrás da outra"},
+		"mc_corrente": {"name": "Corrente de Ouro", "fx": "coin", "cmd": "↓↙← + SP", "desc": "duas chicotadas com a corrente"},
+		"mc_passinho": {"name": "Passinho na Pista", "fx": "note", "cmd": "→→ + SP", "desc": "desliza no piso de luz e atropela"},
+		"mc_grave": {"name": "Caixa de Grave", "fx": "ring", "cmd": "↓↓ + SP", "desc": "uma caixa de som sobe do chão e joga para o alto"},
+		"mc_fone": {"name": "Cabo do Fone", "fx": "note", "cmd": "←→ + SP", "desc": "prende de longe e puxa para dançar"},
 		"spin": {"name": "Giro da Rua", "mech": "multi", "hits": 2, "fx": "wind"},
 		"sweep": {"name": "Onda do Grave", "mech": "wave", "fx": "note"},
 	},

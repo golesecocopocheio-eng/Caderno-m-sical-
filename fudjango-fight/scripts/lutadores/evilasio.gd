@@ -42,11 +42,11 @@ const POSTURA := {"stance": 0.06, "lean": 2.0, "guard": 0.4, "bounce": 1.0, "swa
 	"mao_fixa": "f", "alcance": 0.9, "ginga": 1.0}   # arte nova (24/12/2026): o copo agora está na mão da frente
 
 const KIT := {
-	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
-	"cmds": {"meia": "pd_evilasio_meia", "volta": "pd_evilasio_volta", "frente": "pd_evilasio_frente", "baixo": "pd_evilasio_baixo", "tras": "pd_evilasio_tras"},
-	"cpu_cmds": {"perto": ["pd_evilasio_volta", "pd_evilasio_frente", "pd_evilasio_baixo"], "meio": ["pd_evilasio_frente", "pd_evilasio_volta", "pd_evilasio_baixo", "pd_evilasio_tras"], "longe": ["pd_evilasio_meia", "pd_evilasio_tras"]},
-	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Resenha Sem Fim; ← + ULT = Paredão Gigante
-	"ults": {"frente": {"name": "Resenha Sem Fim", "cena": "pd_seq"}, "tras": {"name": "Paredão Gigante", "cena": "pd_cai"}},
+	## poderes de comando próprios (scripts/fichas/evilasio.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "ev_coroa", "volta": "ev_berimbau", "frente": "ev_tapete", "baixo": "ev_gelo", "tras": "ev_ginga"},
+	"cpu_cmds": {"perto": ["ev_berimbau", "ev_tapete", "ev_gelo", "ev_berimbau"], "meio": ["ev_tapete", "ev_gelo", "ev_berimbau"], "longe": ["ev_coroa", "ev_gelo"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Churrasco da Resenha", "cena": "churrasco_rei"}, "tras": {"name": "Paredão da Resenha", "cena": "paredao_rei"}},
 	"n": [
 		## golpes de capoeira (sem o som do super: o berimbau só toca na Roda de Capoeira)
 		["Bênção", {"dmg": 1.25, "spd": 0.85, "push": 1.5, "pose": "k1", "reach": 0.3}],
@@ -55,12 +55,11 @@ const KIT := {
 		["Armada", {"launch": true, "pose": "k2", "reach": 0.15}],
 	],
 	"spc": {
-		"pd_evilasio_meia": {"name": "Copo Voador", "fx": "note", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
-		"pd_evilasio_volta": {"name": "Cetro Vai e Volta", "fx": "note", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
-		"pd_evilasio_frente": {"name": "Chegada do Rei", "fx": "note", "cmd": "→→ + SP", "desc": "avança e atropela"},
-		"pd_evilasio_baixo": {"name": "Grave do Paredão", "fx": "note", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
-		"pd_evilasio_tras": {"name": "Capa Mágica", "fx": "note", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
-		
+		"ev_coroa": {"name": "Coroa Bumerangue", "fx": "coin", "cmd": "↓↘→ + SP", "desc": "a coroa vai girando e volta"},
+		"ev_berimbau": {"name": "Berimbau Duplo", "fx": "note", "cmd": "↓↙← + SP", "desc": "duas batidas de berimbau"},
+		"ev_tapete": {"name": "Tapete Real", "fx": "coin", "cmd": "→→ + SP", "desc": "desliza no tapete vermelho e derruba por baixo"},
+		"ev_gelo": {"name": "Chuva de Gelo", "fx": "gelo", "cmd": "↓↓ + SP", "desc": "três pedras de gelo do copo caem na cabeça"},
+		"ev_ginga": {"name": "Ginga do Rei", "fx": "wind", "cmd": "←→ + SP", "desc": "espera o golpe na ginga e responde"},
 		"projectile": {"fx": "note"},
 		## Armada Rodada: gira com a capa e passa a perna duas vezes
 		"spin": {"mech": "multi", "hits": 2, "fx": "wind", "dmg_mul": 1.15, "name": "Armada Rodada"},

@@ -20,7 +20,7 @@ func zera(d: float, x := -1.0) -> void:
 	fight.projectiles.clear()
 	for f in [p1, p2]:
 		f.inp.clear_presses(); f.inp.x = 0; f.inp.down = false; f.inp.block = false
-		f.set_state("idle"); f.vel = Vector2.ZERO; f.invuln = 0.0; f.hp = Fighter.MAX_HP; f.energy = 100.0; f.combo_taken = 0; f.gelado_t = 0.0; f.dir_hist.clear()
+		f.set_state("idle"); f.vel = Vector2.ZERO; f.invuln = 0.0; f.hp = Fighter.MAX_HP; f.energy = 100.0; f.combo_taken = 0; f.gelado_t = 0.0; f.dir_hist.clear(); f.model.show_fx("aura", false)
 	p1.pos = Vector2(x, 0); p2.pos = Vector2(x + d, 0); p1.facing = 1; p2.facing = -1
 	fight.slow = 1.0; fight.slow_t = 0.0; fight.hitstop = 0.0
 func comando(cmd: Array, botao := "special") -> void:

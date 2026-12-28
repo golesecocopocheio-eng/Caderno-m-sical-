@@ -42,11 +42,11 @@ const POSTURA := {"stance": 0.04, "lean": 0.0, "guard": 0.5, "bounce": 0.9, "swa
 	"mao_fixa": "b"}
 
 const KIT := {
-	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
-	"cmds": {"meia": "pd_fabio_meia", "volta": "pd_fabio_volta", "frente": "pd_fabio_frente", "baixo": "pd_fabio_baixo", "tras": "pd_fabio_tras"},
-	"cpu_cmds": {"perto": ["pd_fabio_volta", "pd_fabio_frente", "pd_fabio_baixo"], "meio": ["pd_fabio_frente", "pd_fabio_volta", "pd_fabio_baixo", "pd_fabio_tras"], "longe": ["pd_fabio_meia", "pd_fabio_tras"]},
-	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Série de Ondas; ← + ULT = Prancha Gigante
-	"ults": {"frente": {"name": "Série de Ondas", "cena": "pd_seq"}, "tras": {"name": "Prancha Gigante", "cena": "pd_cai"}},
+	## poderes de comando próprios (scripts/fichas/fabio.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "fa_tromba", "volta": "fa_prancha", "frente": "fa_jet", "baixo": "fa_geiser", "tras": "fa_linha"},
+	"cpu_cmds": {"perto": ["fa_jet", "fa_prancha", "fa_jet", "fa_prancha"], "meio": ["fa_jet", "fa_linha", "fa_jet", "fa_prancha"], "longe": ["fa_tromba", "fa_linha", "fa_tromba"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Levado pelo Vento", "cena": "levado_vento"}, "tras": {"name": "Baleia do Oceano", "cena": "baleia_oceano"}},
 	"n": [
 		["Tapa de Vento", {"push": 1.4, "fx": "wind"}],
 		["Barra do Kite", {"kd": true, "fx": "splash", "dmg": 1.1}],
@@ -54,12 +54,11 @@ const KIT := {
 		["Batida de Prancha", {"launch": true, "fx": "splash"}],
 	],
 	"spc": {
-		"pd_fabio_meia": {"name": "Gota Bala", "fx": "splash", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
-		"pd_fabio_volta": {"name": "Prancha Bumerangue", "fx": "splash", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
-		"pd_fabio_frente": {"name": "Surfando no Chão", "fx": "splash", "cmd": "→→ + SP", "desc": "avança e atropela"},
-		"pd_fabio_baixo": {"name": "Maré que Treme", "fx": "splash", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
-		"pd_fabio_tras": {"name": "Mergulho", "fx": "splash", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
-		
+		"fa_tromba": {"name": "Tromba d'Água", "fx": "splash", "cmd": "↓↘→ + SP", "desc": "um redemoinho do mar atravessa a tela"},
+		"fa_prancha": {"name": "Pranchada Dupla", "fx": "splash", "cmd": "↓↙← + SP", "desc": "duas pancadas com a prancha"},
+		"fa_jet": {"name": "Jet Ski", "fx": "splash", "cmd": "→→ + SP", "desc": "vem de jet ski e atropela"},
+		"fa_geiser": {"name": "Gêiser", "fx": "splash", "cmd": "↓↓ + SP", "desc": "um jato de água sobe do chão e joga para o alto"},
+		"fa_linha": {"name": "Linha do Kite", "fx": "wind", "cmd": "←→ + SP", "desc": "prende de longe e puxa"},
 		## Onda de Energia: leva o adversário para muito longe
 		"projectile": {"fx": "splash", "knockdown": true},
 		## Rodopio do Kite: gira no vento, dois golpes

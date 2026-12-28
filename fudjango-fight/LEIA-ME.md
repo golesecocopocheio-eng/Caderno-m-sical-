@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.47 (código 120), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.49 (código 122), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.47-ritmo-teste (código 121, branch `fudjango-ritmo-547`: golpes dos lentos mais rápidos e dos fortes um pouco mais lentos, Fighter.RITMO), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -10,6 +10,22 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Versão 5.10.49 (2026-12-28) — Zé, Jurema e Léo com poderes próprios; ajuste de Fábio e Barolo (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.48`.
+Mesma regra da 5.10.48: fichas no lugar dos `pd_*`; poderes e supremos de sempre, rosto, arte, roupa, voz e dano não mudaram.
+- Artes e sons: `tools/make_fx_grupo4.py`. Kits: `tools/ficha_kit.py`. Teste: `_grupo_poderes` (QUEM=<id>).
+- Ajuste só nas escolhas da CPU (`cpu_cmds`: golpes mais rápidos primeiro). CPU x CPU, 48 lutas cada: Jurema 31, Zé 27, Léo 26, Barolo 22 (antes 16),
+  Fábio 19 (antes 14), Evilásio 14 (não mudou, então as escolhas dele continuam as da 5.10.48).
+- Wi-Fi: `PROTO` 12, os dois celulares precisam desta versão.
+
+## Versão 5.10.48 (2026-12-28) — Mathias, Gaston, Nikoloco, Mama Condessa, Evilásio e Fábio com poderes próprios (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.47`. Nestes seis, os 5 poderes de comando e os 2 supremos `pd_*` dão lugar aos da ficha de cada um; os outros 12
+ficam como na 5.10.47. Poderes e supremos de sempre, rosto, arte, roupa e voz não mudaram. Mesmo dano de todos.
+- Fichas em `scripts/fichas/`; nomes, comandos e escolhas da CPU em `tools/ficha_kit.py` (rodar depois de `tools/poderes_todos.py`, se ele for usado).
+- Artes e sons: `tools/make_fx_grupo2.py` e `tools/make_fx_grupo3.py`. Teste: `_grupo_poderes` (QUEM=<id>).
+- CPU x CPU (48 lutas cada): Nikoloco 30, Mama Condessa 21, Gaston 20, Mathias 17, Fábio 14, Evilásio 14.
+- Wi-Fi: `PROTO` 11, os dois celulares precisam desta versão.
 
 ## Versão 5.10.47 (2026-12-28) — os outros 18 lutadores com 5 poderes e 3 supremos, e botões de poder na tela (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.46`. Lista aprovada pelo Sanka em 27/12 ("Pode fazer"); testada antes como

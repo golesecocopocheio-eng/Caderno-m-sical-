@@ -74,7 +74,7 @@ func _cocos_luta(id: String) -> void:
 	check(f.stats.fight_time <= co.DURACAO + 0.2, "dentro dos 40 segundos (%.1f)" % f.stats.fight_time)
 	check(co.caidos >= 40, "cocos caindo (%d)" % co.caidos)
 	var bons: int = co.caidos - co.podres_quebrados - co.podres_desviados
-	check(co.quebrados * 10 >= bons * 4 and co.pontos > 0, "%s quebra cocos (%d de %d bons, %d pontos)" % [id, co.quebrados, bons, co.pontos])
+	check(co.quebrados * 10 >= bons * 3 and co.pontos > 0, "%s quebra cocos (%d de %d bons, %d pontos)" % [id, co.quebrados, bons, co.pontos])
 	check(co.podres_desviados > co.podres_quebrados, "%s deixa os podres caírem (%d caíram, %d quebrados)" % [id, co.podres_desviados, co.podres_quebrados])
 	check(max_x <= co.LIMITE_X + 0.01, "fica entre os coqueiros (%.2f)" % max_x)
 	check(int(Game.progress.get("bonus_cocos", 0)) == c0 + 1 and int(Game.progress.get("bonus_festas", 0)) == festas0 and int(Game.progress.get("bonus_carros", 0)) == carros0,

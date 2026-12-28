@@ -2239,37 +2239,45 @@ func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 ## Sai devagar, acelera e freia (sem arranque seco); a cabeça e os braços chegam um pouco depois
 ## do tronco (atraso natural) e os braços passam um pouquinho do ponto e voltam.
 ## [frequência, amortecimento] por grupo; quem é mais pesado se move um pouco mais devagar.
-## Gestos do corpo todo (etapa 2, amostra): o corpo inteiro acompanha o que o lutador faz, sem mudar a mão
-## ou o pé que bate (o acerto depende deles) e sem tirar o parado firme. Só para os lutadores da lista.
-const GESTOS := ["leo", "lucas"]
+## Gestos do corpo todo (etapa 2): o corpo inteiro acompanha o que o lutador faz, sem mudar a mão ou o pé que
+## bate (o acerto depende deles) e sem tirar o parado firme. A mão que segura algo (cerveja, rolo, paleta, violão)
+## fica com o objeto; só a mão livre gesticula. SEM_GESTOS desliga para quem estiver na lista.
+const GESTOS := true
+const SEM_GESTOS := []
+func _livre(k: String) -> bool:
+	return String(mset.get("mao_fixa", "")) != k and not mset.has("violao") and not mset.get("frontal", false)
+
+func _gesto_mao(g: Dictionary, k: String, dx: float, dy: float) -> void:
+	if _livre(k):
+		g[k + "hx"] = float(g[k + "hx"]) + dx; g[k + "hy"] = float(g[k + "hy"]) + dy
+
 func _gestos(g: Dictionary, f, st: String, t: float) -> void:
 	var hs := sprite_h / 1.9
-	var maos_livres := not mset.has("mao_fixa")
 	match st:
 		"idle", "intro":
-			# parado continua firme (sem pulo); de vez em quando um gesto do próprio lutador, só braços e cabeça
-			var cyc := fmod(t + 2.0, 7.0)
+			# parado continua firme (sem pulo); de vez em quando um gesto do próprio lutador, só braços e cabeça.
+			# Cada lutador tem o seu momento (não fazem todos juntos)
+			var cyc := fmod(t + 2.0 + float(absi(char_id.hash()) % 50) * 0.1, 7.0)
 			if cyc > 5.4:
 				var u := sin(clampf((cyc - 5.4) / 1.6, 0.0, 1.0) * PI)
-				if maos_livres:
-					# fecha os punhos e sobe um pouco os ombros, olhando o adversário
-					g.fhy = float(g.fhy) + 0.05 * hs * u; g.bhy = float(g.bhy) + 0.05 * hs * u
-					g.fhx = float(g.fhx) + 0.02 * hs * u; g.nod = float(g.nod) + 5.0 * u
-				else:
+				if mset.get("toca", false) or mset.has("violao"):
 					# com o instrumento: dedilha as cordas e balança a cabeça no ritmo
 					g.bhy = float(g.bhy) + 0.02 * hs * sin(t * 18.0) * u
 					g.nod = float(g.nod) + 4.0 * sin(t * 6.0) * u
+				else:
+					# fecha os punhos e sobe um pouco os ombros, olhando o adversário
+					_gesto_mao(g, "f", 0.02 * hs * u, 0.05 * hs * u); _gesto_mao(g, "b", 0.0, 0.05 * hs * u)
+					g.nod = float(g.nod) + 5.0 * u
 		"walk":
 			if not f.running:
 				var gp := _fase_passo()
 				var amp := clampf(absf(f.vel.x) / 3.0, 0.35, 1.0)
 				var cs := cos(gp); var sn := sin(gp)
 				# braços balançam com o passo (cotovelo dobra um pouco na ida), ombros e cabeça acompanham
-				g.fhx = float(g.fhx) + 0.04 * cs * hs * amp
-				g.bhx = float(g.bhx) - 0.04 * cs * hs * amp
-				g.fhy = float(g.fhy) + 0.025 * maxf(cs, 0.0) * hs * amp
-				g.bhy = float(g.bhy) + 0.025 * maxf(-cs, 0.0) * hs * amp
-				g.chest = float(g.chest) + 3.0 * cos(gp - 0.5) * amp
+				_gesto_mao(g, "f", 0.04 * cs * hs * amp, 0.025 * maxf(cs, 0.0) * hs * amp)
+				_gesto_mao(g, "b", -0.04 * cs * hs * amp, 0.025 * maxf(-cs, 0.0) * hs * amp)
+				if not mset.get("frontal", false):
+					g.chest = float(g.chest) + 3.0 * cos(gp - 0.5) * amp
 				g.nod = float(g.nod) + 1.5 * absf(sn) * amp
 		"attack":
 			var ph: float = f._phase()
@@ -2278,33 +2286,29 @@ func _gestos(g: Dictionary, f, st: String, t: float) -> void:
 				"p1", "p2", "hp":
 					# a cabeça vai junto com o soco (queixo protegido) e a mão de trás puxa para o peito
 					g.nod = float(g.nod) + 5.0 * ap - 3.0 * wind
-					if maos_livres:
-						g.bhx = float(g.bhx) - 0.05 * hs * ap; g.bhy = float(g.bhy) + 0.07 * hs * ap
+					_gesto_mao(g, "b", -0.05 * hs * ap, 0.07 * hs * ap)
 				"k1", "k2":
 					# braços equilibram o chute: o da frente vai para trás e para cima, o de trás para a frente;
 					# a cabeça olha o alvo
 					g.nod = float(g.nod) + 6.0 * ap
-					if maos_livres:
-						g.fhx = float(g.fhx) - 0.1 * hs * ap; g.fhy = float(g.fhy) + 0.09 * hs * ap
-						g.bhx = float(g.bhx) + 0.07 * hs * ap; g.bhy = float(g.bhy) + 0.12 * hs * ap
+					_gesto_mao(g, "f", -0.1 * hs * ap, 0.09 * hs * ap)
+					_gesto_mao(g, "b", 0.07 * hs * ap, 0.12 * hs * ap)
 				"lk":
 					g.nod = float(g.nod) + 4.0 * ap
-					if maos_livres:
-						g.fhx = float(g.fhx) + 0.06 * hs * ap; g.fhy = float(g.fhy) + 0.05 * hs * ap
+					_gesto_mao(g, "f", 0.06 * hs * ap, 0.05 * hs * ap)
 		"hitstun", "superhit", "stagger":
 			# apanhando: os braços abrem com o impacto e o peito encolhe
 			var kk := 1.0 - clampf(f.state_t / maxf(f.stun_t, 0.1), 0, 1)
 			var e := kk * kk * (3.0 - 2.0 * kk)
-			g.chest = float(g.chest) - 6.0 * e
-			if maos_livres:
-				g.fhx = float(g.fhx) - 0.05 * hs * e; g.fhy = float(g.fhy) + 0.07 * hs * e
-				g.bhx = float(g.bhx) - 0.07 * hs * e; g.bhy = float(g.bhy) + 0.05 * hs * e
+			if not mset.get("frontal", false):
+				g.chest = float(g.chest) - 6.0 * e
+			_gesto_mao(g, "f", -0.05 * hs * e, 0.07 * hs * e)
+			_gesto_mao(g, "b", -0.07 * hs * e, 0.05 * hs * e)
 		"jump":
 			# subindo os braços vão para cima, descendo abrem para equilibrar
 			var sobe := clampf(f.vel.y / 6.0, -1.0, 1.0)
-			if maos_livres:
-				g.fhy = float(g.fhy) + 0.08 * hs * maxf(sobe, 0.0); g.bhy = float(g.bhy) + 0.08 * hs * maxf(sobe, 0.0)
-				g.fhx = float(g.fhx) + 0.05 * hs * maxf(-sobe, 0.0); g.bhx = float(g.bhx) - 0.05 * hs * maxf(-sobe, 0.0)
+			_gesto_mao(g, "f", 0.05 * hs * maxf(-sobe, 0.0), 0.08 * hs * maxf(sobe, 0.0))
+			_gesto_mao(g, "b", -0.05 * hs * maxf(-sobe, 0.0), 0.08 * hs * maxf(sobe, 0.0))
 			g.nod = float(g.nod) - 4.0 * sobe
 
 const MOLAS_ESTADOS := ["idle", "intro", "walk", "victory", "defeat", "knockdown", "getup"]
@@ -2778,7 +2782,7 @@ func sprite_update(f, dt: float) -> void:
 			_bio(rg, f, st, t)
 		if mset.has("violao"):
 			_violao_golpe(rg, f, st, t)
-		if char_id in GESTOS:
+		if GESTOS and natural and not char_id in SEM_GESTOS:
 			_gestos(rg, f, st, t)
 		if mset.has("giro"):
 			# tronco gira menos (o objeto da mão fixa não atravessa para o outro lado do corpo)

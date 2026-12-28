@@ -11,6 +11,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste na branch `fudjango-grupo-1` (2026-12-27) — Lucas Curumim, Barolo e Alexandre com 5 poderes e 3 supremos
+Lista aprovada pelo Sanka. Os poderes e supremos de sempre continuam; rosto, arte, roupa e voz não mudaram. Mesmo dano de todos.
+- Os poderes novos são fichas: `scripts/fichas/<id>.gd` (CMDS = poderes, CENAS = supremos), lidas por `scripts/comando_fx.gd`. Para outro lutador: criar a ficha, pôr em `FICHAS` e escrever `spc`, `cmds`, `cpu_cmds` e `ults` no kit dele.
+- Artes e sons em `tools/make_fx_grupo1.py`. Teste: `_grupo_poderes` (QUEM=<id>).
+- Ao juntar na main: subir `PROTO` (rede.gd/net.gd) e a versão.
+
 ## Versão 5.10.45 (2026-12-27) — Milly com 5 poderes e 3 supremos de DJ (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.44`. Lista aprovada pelo Sanka, com o Kelvin de modelo. Rosto, arte, voz e golpes antigos da Milly não mudaram.
 - Poderes: ↓↘→ + SP Agulha Certeira ("fura": passa pela defesa comum); ↓↙← + SP Scratch Duplo; →→ + SP Patins de Vinil;

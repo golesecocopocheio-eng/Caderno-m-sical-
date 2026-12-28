@@ -50,7 +50,7 @@ const ALMA_PARTE := 40.0 / 330.0   # Desenha a Alma (Mathias): a alma leva a par
 # ---- RITMO (pedido do Sanka, 27/12/2026: força e defesa iguais e "Golpes lentos mais rápidos"): com tudo igual,
 ## quem tem golpe lento perdia muito mais (Evilásio, Gaston, Fábio...). Multiplica a preparação e a volta dos golpes
 ## e dos poderes (não o supremo): 0,9 = 10% mais rápido. Fora da lista = 1,0, como era. Dano e defesa não mudam.
-const RITMO := {"alexandre": 0.912, "barolo": 0.831, "carneiro": 0.755, "evilasio": 0.7, "fabio": 0.775, "gaston": 0.827, "jacare": 0.936, "jaguar": 0.843, "jurema": 0.915, "kelvin": 1.106, "leo": 1.069, "lucas": 0.875, "macaco": 0.87, "mamacadela": 0.868, "mathias": 0.806, "milly": 0.927, "nikoloco": 1.026, "pantera": 0.896, "puma": 0.961, "raposa": 0.984, "roqueiro": 0.844, "sanka": 1.027, "touro": 0.995, "ze": 0.906}
+const RITMO := {"alexandre": 0.912, "barolo": 0.769, "carneiro": 0.72, "evilasio": 0.714, "fabio": 0.775, "gaston": 0.816, "jacare": 0.93, "jaguar": 0.813, "jurema": 0.951, "kelvin": 1.12, "leo": 1.056, "lucas": 0.826, "macaco": 0.92, "mamacadela": 0.825, "mathias": 0.8, "milly": 0.979, "nikoloco": 1.097, "pantera": 0.873, "puma": 0.958, "raposa": 1.013, "roqueiro": 0.836, "sanka": 1.067, "touro": 0.981, "ze": 0.879}
 
 # ---- QUEBRA DE GUARDA (documento de combos do Sanka, 26/12/2026): defender gasta a guarda; golpe pesado gasta mais.
 ## Guarda zerada = QUEBRA: fica tonto e aberto. Sem defender por GUARDA_ESPERA ela volta sozinha. Igual para todos.

@@ -5,6 +5,12 @@ Versão de teste: 5.10.52-stick-teste (código 127, direcional de andar), pacote
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
+## Em teste, ainda fora da main (2026-12-28) — reajuste geral de força, com os poderes próprios dos 24
+Branch `fudjango-reajuste-forca`. Só mudaram números do `Fighter.RITMO` (tempo dos golpes e poderes), que na 5.10.53 foi medido antes dos
+poderes próprios de 9 lutadores. Dano, defesa, vida, velocidade de andar, recarga, golpes, poderes, supremos, rosto, arte e voz não mudaram.
+- Lutas automáticas (24 escolhíveis, nível 2, 2208 por medida, 184 por lutador): antes 38,6-63,0%; depois 40,8-58,2%.
+- `_equilibrio` agora mostra uma linha por luta (LUTA a b vencedor vida) e aceita SEM_CHEFE=1.
+
 ## Versão 5.10.54 (2026-12-28) — direcional de andar para frente e para trás (a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.53`. Pedido do Sanka: "Ajustar stick de andar pra frente pra trás";
 testou o APK 5.10.52-stick-teste e escolheu "Levar para a main".

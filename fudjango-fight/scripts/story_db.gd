@@ -11,8 +11,9 @@ const SAGAS := ["Mata Antiga", "Costa dos Ventos", "Picos Gelados", "Areias Verm
 const FASES_POR_MUNDO := 6
 const PENULTIMO := 34      # semifinal: Kelvin, o penúltimo chefão (recupera o poder a cada gole)
 const CHEFAO_FASE := 35    # chefão final: Fudjango
-const BONUS_A_CADA := 4    # fase bônus (destruir o carro) a cada 4 lutas de um mundo
-const BONUS_ARENA := "cuba"
+const BONUS_A_CADA := 4    # fase bônus (Festa da Banda; antes o carro) a cada 4 lutas de um mundo
+const BONUS_ARENA := "cuba"          # bônus antigo do carro (guardado)
+const FESTA_ARENA := "beco_neon"     # Festa da Banda: no Bar Clandestino (28/12/2026)
 
 # mission: tipo de missão avaliada no fim da luta
 #   win            -> vencer a luta

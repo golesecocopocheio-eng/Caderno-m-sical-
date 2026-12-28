@@ -1,12 +1,12 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.55 (código 128), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.56 (código 129), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.53-historia-teste (código 131, modo história RPG), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-## Versão 5.10.55 (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (a pedido do Sanka)
-A versão anterior está guardada na branch `backup-fudjango-5.10.54`. O Sanka testou o APK 5.10.53-historia-teste (branch
+## Versão 5.10.56 (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.55`. Junta por cima da 5.10.55 (Festa da Banda). O Sanka testou o APK 5.10.53-historia-teste (branch
 `claude/project-thread-yy90hq`) e escolheu "Levar para a main".
 Pedido do Sanka: modo história em mundos e fases, estilo RPG, contando a história de cada lutador, cada cenário com sua dificuldade.
 Rascunho do mapa e de 3 histórias aprovado por ele antes de escrever o resto.
@@ -23,11 +23,28 @@ Rascunho do mapa e de 3 histórias aprovado por ele antes de escrever o resto.
 - Progresso: chave nova `rpg_fases` (fases vencidas, em ordem). Save antigo começa com o mesmo número de lutas que já
   tinha vencido nas 3 sagas antigas; as chaves antigas (`story_chapter_cleared`, `saga3_cleared`) ficam guardadas.
 - As 3 sagas antigas (Sino Sagrado, Liga dos Bichos, Torneio Mundial) saíram do mapa; as falas dos chefes foram
-  aproveitadas em `Roteiro.FALA_CHEFE`. Fase bônus continua igual (`BONUS_A_CADA`, depois da 4ª luta de cada mundo).
+  aproveitadas em `Roteiro.FALA_CHEFE`. Fase bônus (Festa da Banda) continua depois da 4ª luta de cada mundo (`BONUS_A_CADA`).
 - Testes: `_historia` 332/0 (novo conteúdo), `_cena` 10.188/0 (todas as fases para os 24 lutadores), `_barman` 80/0,
   `_etapa1` 1.323/0, `_telas` 208/0, `_convite` 4/0, `_chefe` ok, `_toque_historia` ok.
   Teste novo com tela: `tools/testes/_mapa_rpg.tscn` (fotos do mapa e do começo da história).
 - APK de teste: preset "Android TESTE", código 131, pacote `.teste`, 166 MB, chave de teste.
+
+## Versão 5.10.55 (2026-12-28) — Festa da Banda no lugar do bônus do carro (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.54`. Plano aprovado por ele ("Pode fazer"); Porco Aranha de vocalista (pedido dele).
+Testada antes como 5.10.52-festa-teste (branch `fudjango-festa`); ele disse "Mandar para a main". Junta por cima da 5.10.54 (ritmo e direcional novo).
+- Fase bônus (história e arcade, a cada 4 lutas): palco no Bar Clandestino (`beco_neon`). Banda de figurantes: Sanka (violão),
+  Lucas (microfone), Porco Aranha (vocalista, no meio), Mama Condessa (dança) e Milly (DJ); o Mathias pinta um quadro à esquerda.
+  Quem o jogador escolheu não aparece repetido na banda. Ninguém novo foi criado; rostos, artes, vozes e golpes não mudaram.
+- Tocar junto: 24 notas no tempo da `music_brasil` (136 batidas por minuto, medida na gravação). SOCO (A/B) na linha de cima,
+  CHUTE (X/Y) na de baixo. Na hora do ritmo só esses botões aparecem. Cada acerto pinta o retrato do jogador no quadro.
+- A sombra: o retrato escurece e a sombra do jogador sai do quadro (o mesmo lutador, todo escuro: `FighterModel.sombra`), com os
+  mesmos golpes e a mesma força. Um round de 45 s. O ritmo vira energia para a luta. Resultado: pontos do ritmo + vitória.
+- Progresso: `bonus_festas` e `festa_recorde` novos; `bonus_carros` salvo não muda. Código em `scripts/festa.gd`.
+- O bônus do carro continua no código (fight.gd) e roda com `"bonus_tipo": "carro"` (usado no teste `_historia`).
+- Testes: `_historia` 232 ok (antes 202; 30 conferências novas da festa com Léo, Sanka e Mathias). Os outros 11 iguais à main
+  (`_toque_historia` já falhava na main). Vídeo: `tools/testes/_festa_video.tscn` (`--write-movie`).
+- APK de TESTE 5.10.52-festa-teste: código 126, pacote `.teste`, chave de teste nova (cert 7532da5a…9d98). A oficial instala por cima da 5.10.54.
+
 ## Versão 5.10.54 (2026-12-28) — direcional de andar para frente e para trás (a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.53`. Pedido do Sanka: "Ajustar stick de andar pra frente pra trás";
 testou o APK 5.10.52-stick-teste e escolheu "Levar para a main".

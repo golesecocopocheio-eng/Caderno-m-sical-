@@ -529,13 +529,10 @@ func _tick(dt: float) -> void:
 # ================================================================ rede (Wi-Fi)
 func _read_input_into(i: Fighter.FInput, tc: TouchControls, energy: float) -> void:
 	i.clear_presses()
-	var d := tc.direction()
-	i.x = 0
-	# 8 direções por ângulo: frente/trás com folga; pular e agachar só com empurrão claro para cima/baixo
-	var up := d.length() > 0.45 and d.y < -0.55 and absf(d.x) < absf(d.y) * 1.6
-	i.down = d.length() > 0.45 and d.y > 0.55 and absf(d.x) < absf(d.y) * 1.6
-	if d.x > 0.3: i.x = 1
-	elif d.x < -0.3: i.x = -1
+	# 8 direções (TouchControls.read_dir): andar com preferência; pular e agachar só com empurrão claro para cima/baixo
+	var dd := tc.read_dir()
+	var up: bool = dd.up
+	i.x = int(dd.x); i.down = dd.down
 	i.up = up
 	i.jump = (up and not tc.last_jump_stick) or tc.was_pressed("jump")
 	tc.last_jump_stick = up
@@ -694,13 +691,10 @@ func _read_player() -> void:
 func _read_from(f: Fighter, tc: TouchControls) -> void:
 	var i := f.inp
 	i.clear_presses()
-	var d := tc.direction()
-	i.x = 0
-	# 8 direções por ângulo: frente/trás com folga; pular e agachar só com empurrão claro para cima/baixo
-	var up := d.length() > 0.45 and d.y < -0.55 and absf(d.x) < absf(d.y) * 1.6
-	i.down = d.length() > 0.45 and d.y > 0.55 and absf(d.x) < absf(d.y) * 1.6
-	if d.x > 0.3: i.x = 1
-	elif d.x < -0.3: i.x = -1
+	# 8 direções (TouchControls.read_dir): andar com preferência; pular e agachar só com empurrão claro para cima/baixo
+	var dd := tc.read_dir()
+	var up: bool = dd.up
+	i.x = int(dd.x); i.down = dd.down
 	i.up = up
 	if f.mix_t > 0.0:
 		i.x = -i.x   # Mixagem Corporal: esquerda e direita trocadas

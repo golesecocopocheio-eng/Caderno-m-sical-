@@ -29,6 +29,8 @@ var progress := {
 	"duplas": {},                  # auxiliar escolhido para cada lutador
 	"ultimo_lutador": "",          # último lutador da luta rápida, treino e versus
 	"bonus_carros": 0,             # carros destruídos nas fases bônus
+	"bonus_festas": 0,             # Festas da Banda jogadas (28/12/2026)
+	"festa_recorde": 0,            # mais pontos numa Festa da Banda
 }
 
 # Configuração da partida atual (preenchida pelos menus antes de abrir a luta)

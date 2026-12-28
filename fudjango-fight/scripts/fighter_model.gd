@@ -52,6 +52,7 @@ var cauda_lado := 0.0    # para que lado ele girou da última vez (não fica tro
 var tem_cauda := false
 var mixa_t := 0.0       # Milly mixando o adversário dentro do vinil (a luta renova a cada quadro)
 var mixa_f := 0.0
+var sombra := false     # Festa da Banda: a sombra do jogador (o mesmo lutador, todo escuro e roxo)
 ## parceiro de APOIO fazendo de DJ (Milly miniatura no Super Disco do Sanka). A luta preenche a cada quadro:
 ## {"fase": "remix" ou "final", "beat": 0..1 (onde está na batida), "vel": 0..1 (aceleração), "f": tempo do scratch, "t": tempo da fase}
 var dj := {}
@@ -2770,6 +2771,9 @@ func sprite_update(f, dt: float) -> void:
 		var dc := ClanSuperPowerSystem.color(f.char_id)
 		var pk := 0.25 + 0.15 * sin(f.anim_t * 12.0)
 		tcol = tcol.lerp(Vector3(dc.r, dc.g, dc.b) * 1.4, pk)
+	if sombra:
+		tcol = tcol * Vector3(0.2, 0.14, 0.3)
+		_sp("alpha_mul", al * 0.94)
 	_sp("tint", tcol)
 	_update_power(f, dt)
 	_update_cape(f, dt)

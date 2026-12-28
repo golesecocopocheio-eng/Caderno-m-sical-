@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.52 (código 125), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.52-festa-teste (código 126), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,21 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Teste 5.10.52-festa-teste (2026-12-28) — Festa da Banda no lugar do bônus do carro (branch `fudjango-festa`, fora da main)
+Pedido do Sanka. Plano aprovado por ele ("Pode fazer"); Porco Aranha de vocalista (pedido dele). Sai só no APK de TESTE até o sim dele.
+- Fase bônus (história e arcade, a cada 4 lutas): palco no Bar Clandestino (`beco_neon`). Banda de figurantes: Sanka (violão),
+  Lucas (microfone), Porco Aranha (vocalista, no meio), Mama Condessa (dança) e Milly (DJ); o Mathias pinta um quadro à esquerda.
+  Quem o jogador escolheu não aparece repetido na banda. Ninguém novo foi criado; rostos, artes, vozes e golpes não mudaram.
+- Tocar junto: 24 notas no tempo da `music_brasil` (136 batidas por minuto, medida na gravação). SOCO (A/B) na linha de cima,
+  CHUTE (X/Y) na de baixo. Na hora do ritmo só esses botões aparecem. Cada acerto pinta o retrato do jogador no quadro.
+- A sombra: o retrato escurece e a sombra do jogador sai do quadro (o mesmo lutador, todo escuro: `FighterModel.sombra`), com os
+  mesmos golpes e a mesma força. Um round de 45 s. O ritmo vira energia para a luta. Resultado: pontos do ritmo + vitória.
+- Progresso: `bonus_festas` e `festa_recorde` novos; `bonus_carros` salvo não muda. Código em `scripts/festa.gd`.
+- O bônus do carro continua no código (fight.gd) e roda com `"bonus_tipo": "carro"` (usado no teste `_historia`).
+- Testes: `_historia` 232 ok (antes 202; 30 conferências novas da festa com Léo, Sanka e Mathias). Os outros 11 iguais à main
+  (`_toque_historia` já falhava na main). Vídeo: `tools/testes/_festa_video.tscn` (`--write-movie`).
+- APK de TESTE: código 126, pacote `.teste`, chave de teste nova (cert 7532da5a…9d98): desinstalar o Fudjango TESTE antigo antes.
 
 ## Versão 5.10.52 (2026-12-28) — Touro, Carneiro e Porco Aranha com poderes próprios (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.51`. Com estes três, os 24 lutadores selecionáveis têm 5 poderes de comando e 2 supremos próprios (o Fudjango chefe fica como estava).

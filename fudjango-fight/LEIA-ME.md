@@ -1,25 +1,30 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.52 (código 125), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.53-torneio-teste (código 126), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.53 (código 126), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.54-torneio-teste (código 127, branch `claude/project-thread-aktogj`: Torneio contra todos, bônus dos barris a cada 5 lutas), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
+## Versão 5.10.53 (2026-12-28) — ritmo dos golpes para perto de 50-50 (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.52`. Pedido do Sanka (27/12): força e defesa iguais para
+todos e "Golpes lentos mais rápidos"; depois "Fazer o ajuste" na 5.10.47 e "Enviar para a main".
+- `Fighter.RITMO` multiplica a preparação e a volta dos golpes e dos poderes (não o supremo): os lentos ficam até 30% mais
+  rápidos (Evilásio 0,70, Carneiro 0,755, Fábio 0,775) e os que mais venciam um pouco mais lentos (Kelvin 1,106, Léo 1,069,
+  Sanka e Nikoloco 1,03). Dano, defesa, vida, velocidade e recarga continuam iguais para todos.
+- Lutas automáticas (24 escolhíveis, nível 2, Vila do Sertão, 2208 por versão): 5.10.47 24-85% (Kelvin 85%) -> 36-64%;
+  por cima da 5.10.49: 34-61%. As 5.10.50 a 5.10.52 (poderes próprios de 9 lutadores) entraram depois da medição.
+- `_iguais` agora confere o tempo de cada golpe com o RITMO do lutador (desde a 5.10.53); `_lucas` pula sobre a onda no tempo do ritmo dele.
 
-
-
-
-
-
-## Teste 5.10.53-torneio-teste (2026-12-28) — Torneio contra todos, bônus a cada 5 lutas (em teste, fora da main)
-Versão de segurança: a main na 5.10.52 (commit `ea1998e`). Branch `claude/project-thread-aktogj`.
+## Teste 5.10.54-torneio-teste (2026-12-28) — Torneio contra todos, bônus dos barris a cada 5 lutas (em teste, fora da main)
+Versão de segurança: a main na 5.10.53 (commit `932fb5d`). Branch `claude/project-thread-aktogj`.
 - TORNEIO: agora é contra TODOS os lutadores selecionáveis (menos você e o seu auxiliar), em ordem sorteada,
   até a Semifinal e a Final (22 lutas com o elenco de hoje). Antes eram só 3 lutas.
-- Fase bônus (destruir o carro) a cada 5 lutas vencidas no Torneio (`StoryDB.TORNEIO_BONUS_A_CADA`), com "Pular o bônus".
-  Depois do bônus o Torneio continua Torneio.
+- Fase bônus a cada 5 lutas vencidas no Torneio (`StoryDB.TORNEIO_BONUS_A_CADA`), com "Pular o bônus". O Sanka pediu outro
+  bônus no lugar do carro: no Torneio é QUEBRAR OS BARRIS (6 barris empilhados, 30 segundos, de cima para baixo;
+  `bonus_tipo` em fight.gd, contagem nova `bonus_barris` no progresso). Depois do bônus o Torneio continua Torneio.
 - História e Arcade não mudaram (bônus a cada 4 lutas). Chefão Fudjango, lutadores, golpes, vozes e músicas não mudaram.
 - Teste novo: `tools/testes/_torneio.tscn` (`TORNEIO_RESULT`).
-- APK de teste: pacote `com.clandestino.fujangofight.teste` (código 126), chave de teste; o `config/version` do
+- APK de teste: pacote `com.clandestino.fujangofight.teste` (código 127), chave de teste; o `config/version` do
   `project.godot` só foi trocado na hora de exportar.
 
 ## Versão 5.10.52 (2026-12-28) — Touro, Carneiro e Porco Aranha com poderes próprios (na main, a pedido do Sanka)

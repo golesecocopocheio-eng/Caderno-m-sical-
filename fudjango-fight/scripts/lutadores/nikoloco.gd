@@ -38,6 +38,11 @@ const PODER := {"shape": "jato", "color": Color(0.4, 0.18, 0.06), "motion": "bea
 const POSTURA := {"stance": 0.04, "lean": 3.0, "guard": 0.4, "bounce": 0.5, "swag": 0.7, "v": "point", "d": "slump", "mao_fixa": "b"}   # a mão do hang loose fica no lugar; quem golpeia é a da garrafa
 
 const KIT := {
+	## poderes de comando próprios (scripts/fichas/nikoloco.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "ni_canhao", "volta": "ni_chinelada", "frente": "ni_barril", "baixo": "ni_garrafas", "tras": "ni_gancho"},
+	"cpu_cmds": {"perto": ["ni_chinelada", "ni_barril", "ni_garrafas"], "meio": ["ni_barril", "ni_garrafas", "ni_gancho", "ni_chinelada"], "longe": ["ni_canhao", "ni_garrafas", "ni_gancho"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Polvo Gigante", "cena": "polvo_gigante"}, "tras": {"name": "Prancha do Capitão", "cena": "prancha_capitao"}},
 	"n": [
 		["Soco do Convés", {"spd": 0.9, "fx": "spark"}],
 		["Garrafada de Fernet", {"stun": 0.55, "anim": "bottle", "limb": "hand_n", "reach": -0.2, "fx": "vidro", "sound": "bottle"}],
@@ -45,7 +50,6 @@ const KIT := {
 		["Chute de Âncora", {"kd": true, "fx": "rock"}],
 	],
 	"spc": {
-		## poderes de comando (27/12/2026, scripts/fichas/nikoloco.gd); os quatro de sempre continuam nos mesmos botões
 		"ni_canhao": {"name": "Bala de Canhão", "fx": "rock", "cmd": "↓↘→ + SP", "desc": "uma bala pesada vai reto"},
 		"ni_chinelada": {"name": "Chinelada Dupla", "fx": "star", "cmd": "↓↙← + SP", "desc": "uma chinelada em cada balanço"},
 		"ni_barril": {"name": "Barril Rolante", "fx": "rock", "cmd": "→→ + SP", "desc": "vem em cima do barril e atropela"},
@@ -57,9 +61,6 @@ const KIT := {
 	},
 	## Garrafa Aprisionadora: a garrafa aparece onde o adversário está e prende ele por 2,2 s
 	"sig": {"kind": "sweep", "name": "Garrafa Aprisionadora", "mech": "capzone", "pshape": "img:garrafa_prisao", "pcolor": Color(0.7, 0.9, 1.0), "cap": "garrafa", "cap_t": 2.2, "cap_dmg": 55.0, "fx": "vidro", "dmg_mul": 0.4, "low": false},
-	"cmds": {"meia": "ni_canhao", "volta": "ni_chinelada", "frente": "ni_barril", "baixo": "ni_garrafas", "tras": "ni_gancho"},
-	"cpu_cmds": {"perto": ["ni_chinelada", "ni_barril", "ni_garrafas"], "meio": ["ni_barril", "ni_garrafas", "ni_gancho", "ni_chinelada"], "longe": ["ni_canhao", "ni_garrafas", "ni_gancho"]},
-	"ults": {"frente": {"name": "Polvo Gigante", "cena": "polvo_gigante"}, "tras": {"name": "Prancha do Capitão", "cena": "prancha_capitao"}},
 	"def": {"name": "Gole de Coragem", "type": "heal"},
 	"tr": {
 		"name": "Capitão do Fernet",

@@ -31,9 +31,10 @@ class FInput:
 	var super_ := false
 	var transform := false   # botão TRF: transformação
 	var charge := false      # TRF segurado: carrega a energia (não é apagado a cada quadro)
+	var poder := ""          # botão de poder tocado na tela ("meia", "volta", "frente", "baixo" ou "tras"; vem junto com special)
 	func clear_presses() -> void:
 		jump = false; punch = false; kick = false; punch_h = false; kick_h = false; special = false; super_ = false; block_pressed = false
-		transform = false
+		transform = false; poder = ""
 
 # ---- MESMA FORÇA PARA TODOS (pedido do Sanka, 26/12/2026): o dano sai só destas tabelas, nunca da ficha.
 ## poder = 90 no total, super = 330 no total, turbo = +20%. Golpe de vários acertos, vários tiros ou
@@ -115,6 +116,98 @@ const SPC := {
 	"ml_patins": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
 	"ml_grave": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
 	"ml_faixa": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	# >>> poderes novos de todos (GERADO por tools/poderes_todos.py)
+	"pd_ze_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_ze_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_ze_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_ze_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_ze_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_gaston_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_gaston_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_gaston_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_gaston_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_gaston_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_leo_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_leo_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_leo_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_leo_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_leo_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_jaguar_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_jaguar_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_jaguar_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_jaguar_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_jaguar_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_pantera_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_pantera_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_pantera_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_pantera_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_pantera_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_fabio_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_fabio_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_fabio_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_fabio_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_fabio_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_nikoloco_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_nikoloco_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_nikoloco_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_nikoloco_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_nikoloco_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_mamacadela_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_mamacadela_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_mamacadela_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_mamacadela_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_mamacadela_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_evilasio_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_evilasio_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_evilasio_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_evilasio_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_evilasio_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_jacare_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_jacare_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_jacare_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_jacare_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_jacare_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_macaco_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_macaco_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_macaco_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_macaco_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_macaco_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_puma_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_puma_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_puma_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_puma_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_puma_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_raposa_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_raposa_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_raposa_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_raposa_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_raposa_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_carneiro_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_carneiro_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_carneiro_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_carneiro_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_carneiro_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_touro_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_touro_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_touro_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_touro_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_touro_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_jurema_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_jurema_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_jurema_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_jurema_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_jurema_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_roqueiro_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_roqueiro_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_roqueiro_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_roqueiro_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_roqueiro_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	"pd_mathias_meia": {"startup": 0.5, "active": 0.05, "recovery": 0.32, "dmg": 90.0, "partes": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.3, "push": 2.6, "fura": true, "knockdown": true, "sound": "special"},
+	"pd_mathias_volta": {"startup": 0.2, "active": 0.62, "recovery": 0.24, "dmg": 45.0, "partes": 2.0, "hits": 2, "reach": 2.35, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.24, "push": 0.8, "knockdown": true, "sound": "special"},
+	"pd_mathias_frente": {"startup": 0.14, "active": 0.42, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.1, "hy": 0.8, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 3.0, "knockdown": true, "sound": "kick", "speed": 9.0},
+	"pd_mathias_baixo": {"startup": 0.42, "active": 0.1, "recovery": 0.34, "dmg": 90.0, "partes": 1.0, "reach": 3.4, "hy": 0.2, "low": true, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.0, "knockdown": true, "sound": "thunder"},
+	"pd_mathias_tras": {"startup": 0.3, "active": 0.3, "recovery": 0.26, "dmg": 90.0, "partes": 1.0, "reach": 1.5, "hy": 1.0, "chip": 0.12, "hitstun": 0.5, "blockstun": 0.3, "push": 2.6, "knockdown": true, "sound": "punch"},
+	# <<< poderes novos de todos
 	# explosão em área (só de quem tem no kit, ex.: CHATGPT! do Alexandre): preparação longa, acerta dos dois lados
 	"burst": {"startup": 1.15, "active": 0.2, "recovery": 0.5, "dmg": 78.0, "reach": 2.8, "hy": 1.0, "chip": 0.12, "hitstun": 0.55, "blockstun": 0.32, "push": 6.0, "sound": "special"},
 }
@@ -587,6 +680,8 @@ func feed_input() -> void:
 	elif inp.punch or inp.punch_h or inp.kick or inp.kick_h or inp.special or inp.super_ or inp.transform:
 		jump_buf = 0.0   # vale o último botão apertado
 	if inp.special or inp.super_: _cpu_sorteia()
+	# botão de poder da tela (28/12/2026): escolhe o poder de comando sem precisar fazer o movimento
+	if inp.special and inp.poder != "" and kit.get("cmds", {}).has(inp.poder): sp_pedido = String(kit.cmds[inp.poder])
 	# dois botões no mesmo toque: vale o mais forte (ULT > TRF > SP > fortes > leves), nenhum se perde de bobeira
 	if inp.super_ and energy >= MAX_EN: _buffer("super")
 	elif inp.transform: _buffer("transform")

@@ -35,6 +35,18 @@ const POSTURA := {"stance": 0.04, "lean": -4.0, "guard": 0.2, "bounce": 1.0, "sw
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_roqueiro_meia", "volta": "pd_roqueiro_volta", "frente": "pd_roqueiro_frente", "baixo": "pd_roqueiro_baixo", "tras": "pd_roqueiro_tras"},
+	"cpu_cmds": {"perto": ["pd_roqueiro_volta", "pd_roqueiro_frente", "pd_roqueiro_baixo"], "meio": ["pd_roqueiro_frente", "pd_roqueiro_volta", "pd_roqueiro_baixo", "pd_roqueiro_tras"], "longe": ["pd_roqueiro_meia", "pd_roqueiro_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Roda Punk; ← + ULT = Amplificador Gigante
+	"ults": {"frente": {"name": "Roda Punk", "cena": "pd_seq"}, "tras": {"name": "Amplificador Gigante", "cena": "pd_cai"}},
+	"spc": {
+		"pd_roqueiro_meia": {"name": "Grito Bala", "fx": "note", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_roqueiro_volta": {"name": "Microfone no Fio", "fx": "note", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_roqueiro_frente": {"name": "Mergulho do Palco", "fx": "note", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_roqueiro_baixo": {"name": "Bumbo no Chão", "fx": "note", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_roqueiro_tras": {"name": "Teia do Palco", "fx": "note", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+	},
 	"n": [
 		["Microfonada", {"fx": "note"}],
 		["Grito no Ouvido", {"stun": 0.5, "fx": "ring"}],

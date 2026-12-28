@@ -5,11 +5,14 @@ extends RefCounted
 ## Sanka, Milly e Kelvin foram feitos antes, cada um com o seu arquivo.
 
 static var POR_PREFIXO := {"sk_": SankaFX, "ml_": MillyFX}
-static var CENAS := {"gravando": ["grava", SankaFX], "banda": ["banda", SankaFX], "pista": ["pista", MillyFX], "drop": ["drop", MillyFX]}
+## Os outros 18 (Zé, Gaston, Léo...) usam TodosFX: poderes "pd_<id>_<botão>" e as cenas "pd_seq" e "pd_cai" (scripts/todos_fx.gd)
+static var CENAS := {"gravando": ["grava", SankaFX], "banda": ["banda", SankaFX], "pista": ["pista", MillyFX], "drop": ["drop", MillyFX],
+	"pd_seq": ["pd_seq", TodosFX], "pd_cai": ["pd_cai", TodosFX]}
 
 
 static func poder(kind: String):
 	if ComandoFX.tem(kind): return ComandoFX
+	if kind.begins_with("pd_"): return TodosFX
 	return POR_PREFIXO.get(kind.substr(0, 3), null)
 
 

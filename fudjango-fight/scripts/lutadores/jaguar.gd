@@ -35,6 +35,18 @@ const POSTURA := {"stance": 0.1, "lean": 9.0, "guard": 0.5, "bounce": 0.7, "swag
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_jaguar_meia", "volta": "pd_jaguar_volta", "frente": "pd_jaguar_frente", "baixo": "pd_jaguar_baixo", "tras": "pd_jaguar_tras"},
+	"cpu_cmds": {"perto": ["pd_jaguar_volta", "pd_jaguar_frente", "pd_jaguar_baixo"], "meio": ["pd_jaguar_frente", "pd_jaguar_volta", "pd_jaguar_baixo", "pd_jaguar_tras"], "longe": ["pd_jaguar_meia", "pd_jaguar_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Chuva de Folhas Douradas; ← + ULT = Tronco da Mata
+	"ults": {"frente": {"name": "Chuva de Folhas Douradas", "cena": "pd_seq"}, "tras": {"name": "Tronco da Mata", "cena": "pd_cai"}},
+	"spc": {
+		"pd_jaguar_meia": {"name": "Folha Navalha", "fx": "slash", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_jaguar_volta": {"name": "Garra Dupla", "fx": "slash", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_jaguar_frente": {"name": "Corrida da Mata", "fx": "slash", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_jaguar_baixo": {"name": "Pisada da Onça", "fx": "slash", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_jaguar_tras": {"name": "Camuflagem", "fx": "slash", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+	},
 	"n": [
 		["Garra Dourada", {"fx": "slash"}],
 		["Patada da Mata", {"kd": true, "fx": "slash"}],

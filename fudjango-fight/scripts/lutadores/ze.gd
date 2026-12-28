@@ -40,6 +40,18 @@ const POSTURA := {"stance": 0.03, "lean": 2.0, "guard": 0.4, "bounce": 0.3, "swa
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_ze_meia", "volta": "pd_ze_volta", "frente": "pd_ze_frente", "baixo": "pd_ze_baixo", "tras": "pd_ze_tras"},
+	"cpu_cmds": {"perto": ["pd_ze_volta", "pd_ze_frente", "pd_ze_baixo"], "meio": ["pd_ze_frente", "pd_ze_volta", "pd_ze_baixo", "pd_ze_tras"], "longe": ["pd_ze_meia", "pd_ze_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Obra Relâmpago; ← + ULT = Viga Mestra
+	"ults": {"frente": {"name": "Obra Relâmpago", "cena": "pd_seq"}, "tras": {"name": "Viga Mestra", "cena": "pd_cai"}},
+	"spc": {
+		"pd_ze_meia": {"name": "Prego Voador", "fx": "rock", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_ze_volta": {"name": "Serrote Vai e Volta", "fx": "rock", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_ze_frente": {"name": "Carrinho de Mão", "fx": "rock", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_ze_baixo": {"name": "Martelada no Chão", "fx": "rock", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_ze_tras": {"name": "Sumiço na Serragem", "fx": "rock", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+	},
 	"n": [
 		["Martelada", {"stun": 0.35, "reach": -0.1, "fx": "spark"}],
 		["Golpe de Marreta", {"kd": true, "fx": "rock"}],

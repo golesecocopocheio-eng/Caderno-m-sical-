@@ -36,6 +36,18 @@ const POSTURA := {"alcance": 0.775, "stance": 0.08, "lean": 11.0, "guard": 0.6, 
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_touro_meia", "volta": "pd_touro_volta", "frente": "pd_touro_frente", "baixo": "pd_touro_baixo", "tras": "pd_touro_tras"},
+	"cpu_cmds": {"perto": ["pd_touro_volta", "pd_touro_frente", "pd_touro_baixo"], "meio": ["pd_touro_frente", "pd_touro_volta", "pd_touro_baixo", "pd_touro_tras"], "longe": ["pd_touro_meia", "pd_touro_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Rodeio de Fogo; ← + ULT = Ferradura Gigante
+	"ults": {"frente": {"name": "Rodeio de Fogo", "cena": "pd_seq"}, "tras": {"name": "Ferradura Gigante", "cena": "pd_cai"}},
+	"spc": {
+		"pd_touro_meia": {"name": "Bufo Bala", "fx": "fire", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_touro_volta": {"name": "Chifrada Dupla", "fx": "fire", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_touro_frente": {"name": "Arrancada do Touro", "fx": "fire", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_touro_baixo": {"name": "Casco no Chão", "fx": "fire", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_touro_tras": {"name": "Poeira do Sertão", "fx": "fire", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+	},
 	"n": [
 		["Murro de Arado", {"push": 1.4, "fx": "rock"}],
 		["Chifrada", {"kd": true, "dmg": 1.15, "armor": true, "fx": "fire"}],

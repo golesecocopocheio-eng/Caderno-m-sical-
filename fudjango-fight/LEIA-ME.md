@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.46 (código 119), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.47 (código 120), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -16,6 +16,23 @@ Lista aprovada pelo Sanka. Os poderes e supremos de sempre continuam; rosto, art
 - Fichas em `scripts/fichas/`, artes e sons em `tools/make_fx_grupo2.py`, teste `_grupo_poderes` (QUEM=<id>).
 - CPU x CPU: Mathias 12 de 48, Gaston 20 de 48, Nikoloco 30 de 48.
 - Ao juntar na main: subir `PROTO` (net.gd) e a versão.
+
+## Versão 5.10.47 (2026-12-28) — os outros 18 lutadores com 5 poderes e 3 supremos, e botões de poder na tela (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.46`. Lista aprovada pelo Sanka em 27/12 ("Pode fazer"); testada antes como
+5.10.45-poderes-teste (branch `fudjango-poderes-todos`). Rostos, artes, vozes, músicas e golpes antigos não mudaram; o Fudjango (chefão)
+ficou como estava. Lucas, Barolo e Alexandre continuam com os da 5.10.46 (fichas).
+- Zé, Gaston, Léo, Jaguar, Pantera, Fábio, Nikoloco, Mama Condessa, Evilásio, Jacaré, Macaco, Puma, Raposa, Carneiro, Touro, Jurema,
+  Porco Aranha e Mathias, com os mesmos botões do Sanka e da Milly: ↓↘→ + SP poder à distância (fura a defesa comum); ↓↙← + SP objeto
+  que vai e volta (2 acertos); →→ + SP avanço; ↓↓ + SP tremor no chão (quem está no ar escapa); ←→ + SP aparece atrás. → + ULT sequência
+  de golpes com o objeto do lutador e chuva no fim (cena `pd_seq`); ← + ULT objeto gigante cai em cima (cena `pd_cai`). ULT de sempre igual.
+- Mesmos tempos e mesmo dano para todos (os da Milly; `DANO_PODER` e `DANO_SUPER`). Muda o tema: cores, formas, objetos e sons.
+- Fonte única: `tools/poderes_todos.py` (gera `scripts/todos_temas.gd`, o kit de cada um e as tabelas em fighter.gd, char_db.gd e
+  powers.gd). Artes: `tools/make_fx_todos.py` (38 `pd_*.png`). Desenho, poses e cenas: `scripts/todos_fx.gd`. Só sons que já existiam.
+- **Botões de poder na tela** (pedido do Sanka, 28/12): quem tem os 5 poderes de comando (os 24 escolhíveis) ganha uma coluna de 5
+  botões com os nomes, à esquerda, acima do direcional. Um toque solta o poder sem fazer o movimento (o movimento continua valendo);
+  cinza quando falta energia. Só na tela inteira (no Versus de dois na mesma tela não aparece). `FInput.poder`, `_le_poder` (fight.gd),
+  `set_poderes` e `_desenha_poderes` (touch_controls.gd). Wi-Fi: o poder escolhido vai junto na rede; `PROTO` 10.
+- Testes novos: `_todos_poderes` (CHARS, VS) e `_botoes_poder` (FOTO=arquivo.png tira foto da tela).
 
 ## Versão 5.10.46 (2026-12-27) — Lucas Curumim, Barolo e Alexandre com 5 poderes e 3 supremos (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.45`.

@@ -44,6 +44,18 @@ const POSTURA := {
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
+	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pd_raposa_meia", "volta": "pd_raposa_volta", "frente": "pd_raposa_frente", "baixo": "pd_raposa_baixo", "tras": "pd_raposa_tras"},
+	"cpu_cmds": {"perto": ["pd_raposa_volta", "pd_raposa_frente", "pd_raposa_baixo"], "meio": ["pd_raposa_frente", "pd_raposa_volta", "pd_raposa_baixo", "pd_raposa_tras"], "longe": ["pd_raposa_meia", "pd_raposa_tras"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Nove Caudas; ← + ULT = Bigorna da Pegadinha
+	"ults": {"frente": {"name": "Nove Caudas", "cena": "pd_seq"}, "tras": {"name": "Bigorna da Pegadinha", "cena": "pd_cai"}},
+	"spc": {
+		"pd_raposa_meia": {"name": "Truque Falso", "fx": "neon", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
+		"pd_raposa_volta": {"name": "Rabo Chicote", "fx": "neon", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
+		"pd_raposa_frente": {"name": "Corrida Esperta", "fx": "neon", "cmd": "→→ + SP", "desc": "avança e atropela"},
+		"pd_raposa_baixo": {"name": "Armadilha no Chão", "fx": "neon", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
+		"pd_raposa_tras": {"name": "Ilusão da Raposa", "fx": "neon", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
+	},
 	"n": [
 		["Finta", {"spd": 0.8, "fx": "neon"}],
 		["Golpe Esperto", {"stun": 0.4, "fx": "neon"}],

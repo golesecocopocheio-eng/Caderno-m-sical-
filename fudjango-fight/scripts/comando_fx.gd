@@ -7,7 +7,8 @@ extends RefCounted
 ## x das cenas: 0 = adversário; positivo = para trás dele; com "ref": "eu", 0 = quem soltou o supremo.
 
 const FICHAS := [preload("res://scripts/fichas/lucas.gd"), preload("res://scripts/fichas/barolo.gd"), preload("res://scripts/fichas/alexandre.gd"),
-	preload("res://scripts/fichas/mathias.gd"), preload("res://scripts/fichas/gaston.gd"), preload("res://scripts/fichas/nikoloco.gd")]
+	preload("res://scripts/fichas/mathias.gd"), preload("res://scripts/fichas/gaston.gd"), preload("res://scripts/fichas/nikoloco.gd"),
+	preload("res://scripts/fichas/mamacadela.gd"), preload("res://scripts/fichas/evilasio.gd"), preload("res://scripts/fichas/fabio.gd")]
 static var CMDS := _junta("CMDS")
 static var CENAS := _junta("CENAS")
 

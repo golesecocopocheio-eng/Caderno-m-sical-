@@ -42,6 +42,11 @@ const POSTURA := {"stance": 0.04, "lean": 0.0, "guard": 0.5, "bounce": 0.9, "swa
 	"mao_fixa": "b"}
 
 const KIT := {
+	## poderes de comando próprios (scripts/fichas/fabio.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "fa_tromba", "volta": "fa_prancha", "frente": "fa_jet", "baixo": "fa_geiser", "tras": "fa_linha"},
+	"cpu_cmds": {"perto": ["fa_prancha", "fa_jet", "fa_geiser"], "meio": ["fa_jet", "fa_geiser", "fa_linha", "fa_prancha"], "longe": ["fa_tromba", "fa_geiser", "fa_linha"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Levado pelo Vento", "cena": "levado_vento"}, "tras": {"name": "Baleia do Oceano", "cena": "baleia_oceano"}},
 	"n": [
 		["Tapa de Vento", {"push": 1.4, "fx": "wind"}],
 		["Barra do Kite", {"kd": true, "fx": "splash", "dmg": 1.1}],
@@ -49,6 +54,11 @@ const KIT := {
 		["Batida de Prancha", {"launch": true, "fx": "splash"}],
 	],
 	"spc": {
+		"fa_tromba": {"name": "Tromba d'Água", "fx": "splash", "cmd": "↓↘→ + SP", "desc": "um redemoinho do mar atravessa a tela"},
+		"fa_prancha": {"name": "Pranchada Dupla", "fx": "splash", "cmd": "↓↙← + SP", "desc": "duas pancadas com a prancha"},
+		"fa_jet": {"name": "Jet Ski", "fx": "splash", "cmd": "→→ + SP", "desc": "vem de jet ski e atropela"},
+		"fa_geiser": {"name": "Gêiser", "fx": "splash", "cmd": "↓↓ + SP", "desc": "um jato de água sobe do chão e joga para o alto"},
+		"fa_linha": {"name": "Linha do Kite", "fx": "wind", "cmd": "←→ + SP", "desc": "prende de longe e puxa"},
 		## Onda de Energia: leva o adversário para muito longe
 		"projectile": {"fx": "splash", "knockdown": true},
 		## Rodopio do Kite: gira no vento, dois golpes

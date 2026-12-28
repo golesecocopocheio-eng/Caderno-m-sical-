@@ -8,7 +8,8 @@ const SOUNDS := ["punch", "kick", "block", "whoosh", "special", "ko", "bell", "c
 	"ml_grave", "ml_sobe", "ml_drop", "ml_scratch", "ml_agulha",
 	"cm_apito", "cm_splash", "cm_splat", "cm_boing", "cm_plim", "cm_vidro",
 	"gr_moto", "gr_guincho", "gr_canhao", "gr_rasga",
-	"g3_buzina", "g3_sino", "g3_baleia"]
+	"g3_buzina", "g3_sino", "g3_baleia",
+	"g4_uivo", "g4_martelo", "g4_sanfona", "g4_foguete"]
 const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha", "music_capoeira",
 	"music_egito", "music_india", "music_mexico", "music_jamaica",
 	"music_maldivas", "music_grecia", "music_tailandia", "music_bali", "music_taiti", "music_fiji", "music_seychelles", "music_cuba", "music_marrocos", "music_peru", "music_australia", "music_africa_sul", "music_italia", "music_portugal", "music_filipinas", "music_vietna", "music_costa_rica"]

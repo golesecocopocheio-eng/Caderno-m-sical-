@@ -8,7 +8,8 @@ extends RefCounted
 
 const FICHAS := [preload("res://scripts/fichas/lucas.gd"), preload("res://scripts/fichas/barolo.gd"), preload("res://scripts/fichas/alexandre.gd"),
 	preload("res://scripts/fichas/mathias.gd"), preload("res://scripts/fichas/gaston.gd"), preload("res://scripts/fichas/nikoloco.gd"),
-	preload("res://scripts/fichas/mamacadela.gd"), preload("res://scripts/fichas/evilasio.gd"), preload("res://scripts/fichas/fabio.gd")]
+	preload("res://scripts/fichas/mamacadela.gd"), preload("res://scripts/fichas/evilasio.gd"), preload("res://scripts/fichas/fabio.gd"),
+	preload("res://scripts/fichas/ze.gd"), preload("res://scripts/fichas/jurema.gd"), preload("res://scripts/fichas/leo.gd")]
 static var CMDS := _junta("CMDS")
 static var CENAS := _junta("CENAS")
 

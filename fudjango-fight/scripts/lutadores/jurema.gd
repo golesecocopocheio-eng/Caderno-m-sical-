@@ -35,24 +35,24 @@ const POSTURA := {"stance": 0.05, "lean": 2.0, "guard": 0.6, "bounce": 0.9, "swa
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
-	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
-	"cmds": {"meia": "pd_jurema_meia", "volta": "pd_jurema_volta", "frente": "pd_jurema_frente", "baixo": "pd_jurema_baixo", "tras": "pd_jurema_tras"},
-	"cpu_cmds": {"perto": ["pd_jurema_volta", "pd_jurema_frente", "pd_jurema_baixo"], "meio": ["pd_jurema_frente", "pd_jurema_volta", "pd_jurema_baixo", "pd_jurema_tras"], "longe": ["pd_jurema_meia", "pd_jurema_tras"]},
-	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Arrasta-Pé; ← + ULT = Sanfona Gigante
-	"ults": {"frente": {"name": "Arrasta-Pé", "cena": "pd_seq"}, "tras": {"name": "Sanfona Gigante", "cena": "pd_cai"}},
-	"spc": {
-		"pd_jurema_meia": {"name": "Moeda Certeira", "fx": "coin", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
-		"pd_jurema_volta": {"name": "Leque Vai e Volta", "fx": "coin", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
-		"pd_jurema_frente": {"name": "Xote Deslizante", "fx": "coin", "cmd": "→→ + SP", "desc": "avança e atropela"},
-		"pd_jurema_baixo": {"name": "Pisada do Forró", "fx": "coin", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
-		"pd_jurema_tras": {"name": "Rodopio Sumido", "fx": "coin", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
-	},
+	## poderes de comando próprios (scripts/fichas/jurema.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "ju_sombrinha", "volta": "ju_triangulo", "frente": "ju_poeira", "baixo": "ju_cacto", "tras": "ju_ole"},
+	"cpu_cmds": {"perto": ["ju_poeira", "ju_triangulo", "ju_cacto", "ju_triangulo"], "meio": ["ju_poeira", "ju_cacto", "ju_triangulo"], "longe": ["ju_sombrinha", "ju_cacto"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Noite de São João", "cena": "sao_joao"}, "tras": {"name": "Sanfona Gigante", "cena": "sanfona_gigante"}},
 	"n": [
 		["Leque de Saia", {"fx": "coin"}],
 		["Rodopio", {"hits": 2, "fx": "coin"}],
 		["Passo de Xote", {"fx": "star"}],
 		["Chute de Forró", {"launch": true, "fx": "coin"}],
 	],
+	"spc": {
+		"ju_sombrinha": {"name": "Sombrinha Girante", "fx": "star", "cmd": "↓↘→ + SP", "desc": "a sombrinha vai girando e volta"},
+		"ju_triangulo": {"name": "Triângulo do Forró", "fx": "note", "cmd": "↓↙← + SP", "desc": "duas batidas com o triângulo"},
+		"ju_poeira": {"name": "Poeira do Sertão", "fx": "wind", "cmd": "→→ + SP", "desc": "vem no redemoinho e atropela"},
+		"ju_cacto": {"name": "Mandacaru", "fx": "star", "cmd": "↓↓ + SP", "desc": "um mandacaru sobe do chão e joga para o alto"},
+		"ju_ole": {"name": "Olé da Jurema", "fx": "star", "cmd": "←→ + SP", "desc": "espera o golpe no lenço e responde"},
+	},
 	"sig": {"kind": "spin", "name": "Rodopio da Saia", "mech": "pull", "fx": "coin"},
 	"def": {"name": "Rodada de Forró", "type": "evade"},
 	"tr": {

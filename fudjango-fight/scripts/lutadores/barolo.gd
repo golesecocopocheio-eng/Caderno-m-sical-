@@ -54,7 +54,7 @@ const KIT := {
 		"ba_laco": {"name": "Laço de Espaguete", "fx": "pasta", "cmd": "←→ + SP", "desc": "laça de longe e puxa"},
 	},
 	"cmds": {"meia": "ba_pizza", "volta": "ba_compressor", "frente": "ba_molho", "baixo": "ba_parmesao", "tras": "ba_laco"},
-	"cpu_cmds": {"perto": ["ba_molho", "ba_parmesao"], "meio": ["ba_molho", "ba_compressor", "ba_parmesao", "ba_laco"], "longe": ["ba_pizza", "ba_compressor", "ba_laco"]},
+	"cpu_cmds": {"perto": ["ba_molho", "ba_parmesao", "ba_molho"], "meio": ["ba_molho", "ba_laco", "ba_molho"], "longe": ["ba_pizza", "ba_laco", "ba_pizza"]},   # 28/12: golpes mais rápidos primeiro
 	"ults": {"frente": {"name": "Forno a Lenha", "cena": "forno_lenha"}, "tras": {"name": "Panela de Pressão", "cena": "panela_pressao"}},
 	"def": {"name": "Muralha de Massa", "type": "shell"},
 	"tr": {

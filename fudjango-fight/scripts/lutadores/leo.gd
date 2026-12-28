@@ -36,24 +36,24 @@ const POSTURA := {"stance": 0.07, "lean": 5.0, "guard": 0.7, "bounce": 0.5, "swa
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
-	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
-	"cmds": {"meia": "pd_leo_meia", "volta": "pd_leo_volta", "frente": "pd_leo_frente", "baixo": "pd_leo_baixo", "tras": "pd_leo_tras"},
-	"cpu_cmds": {"perto": ["pd_leo_volta", "pd_leo_frente", "pd_leo_baixo"], "meio": ["pd_leo_frente", "pd_leo_volta", "pd_leo_baixo", "pd_leo_tras"], "longe": ["pd_leo_meia", "pd_leo_tras"]},
-	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Alcateia Fantasma; ← + ULT = Lua Cheia Desaba
-	"ults": {"frente": {"name": "Alcateia Fantasma", "cena": "pd_seq"}, "tras": {"name": "Lua Cheia Desaba", "cena": "pd_cai"}},
-	"spc": {
-		"pd_leo_meia": {"name": "Garra da Lua", "fx": "slash", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
-		"pd_leo_volta": {"name": "Corrente Vai e Volta", "fx": "slash", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
-		"pd_leo_frente": {"name": "Corrida da Alcateia", "fx": "slash", "cmd": "→→ + SP", "desc": "avança e atropela"},
-		"pd_leo_baixo": {"name": "Uivo que Treme o Chão", "fx": "slash", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
-		"pd_leo_tras": {"name": "Sombra da Noite", "fx": "slash", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
-	},
+	## poderes de comando próprios (scripts/fichas/leo.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "le_lua", "volta": "le_garras", "frente": "le_lobo", "baixo": "le_boca", "tras": "le_corrente"},
+	"cpu_cmds": {"perto": ["le_garras", "le_lobo", "le_boca"], "meio": ["le_lobo", "le_boca", "le_corrente", "le_garras"], "longe": ["le_lua", "le_boca", "le_corrente"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Lobo Gigante", "cena": "lobo_gigante"}, "tras": {"name": "Lua no Chão", "cena": "lua_chao"}},
 	"n": [
 		["Soco de Corrente", {"reach": 0.15, "fx": "spark"}],
 		["Mordida do Lobo", {"stun": 0.45, "drain": 8, "fx": "slash"}],
 		["Coice de Lobo", {"push": 1.4, "fx": "rock"}],
 		["Patada Uivante", {"kd": true, "fx": "ring"}],
 	],
+	"spc": {
+		"le_lua": {"name": "Meia-Lua Cortante", "fx": "slash", "cmd": "↓↘→ + SP", "desc": "uma lua que cresce no caminho"},
+		"le_garras": {"name": "Garras do Lobo", "fx": "slash", "cmd": "↓↙← + SP", "desc": "duas garradas rápidas"},
+		"le_lobo": {"name": "Lobo Fantasma", "fx": "slash", "cmd": "→→ + SP", "desc": "vem montado no lobo e atropela"},
+		"le_boca": {"name": "Mordida do Chão", "fx": "slash", "cmd": "↓↓ + SP", "desc": "uma boca de lobo sobe do chão e joga para o alto"},
+		"le_corrente": {"name": "Corrente da Alcateia", "fx": "slash", "cmd": "←→ + SP", "desc": "prende de longe e puxa"},
+	},
 	"sig": {"kind": "dash", "name": "Carga da Alcateia", "mech": "grab", "fx": "slash"},
 	"def": {"name": "Uivo de Alerta", "type": "counter"},
 	"tr": {

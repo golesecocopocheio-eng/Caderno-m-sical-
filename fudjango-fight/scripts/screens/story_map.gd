@@ -241,6 +241,9 @@ class MapDraw extends Control:
 				var f := UI.BODY_FONT
 				var tw := f.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
 				draw_string(f, p + Vector2(-tw * 0.5, 15), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 44, c)
+			"mata":
+				draw_rect(Rect2(p + Vector2(-4, 0), Vector2(8, 22)), c)
+				draw_circle(p + Vector2(0, -10), 16, c); draw_circle(p + Vector2(-12, -2), 10, c); draw_circle(p + Vector2(12, -2), 10, c)
 			"sertao":
 				draw_rect(Rect2(p + Vector2(-5, -24), Vector2(10, 40)), c)
 				draw_rect(Rect2(p + Vector2(-20, -8), Vector2(10, 6)), c); draw_rect(Rect2(p + Vector2(-20, -20), Vector2(6, 14)), c)

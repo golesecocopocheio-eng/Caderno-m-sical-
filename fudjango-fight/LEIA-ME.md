@@ -5,6 +5,28 @@ Versão de teste: 5.10.47-ritmo-teste (código 121, branch `fudjango-ritmo-547`:
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
+## Teste 5.10.53-historia-teste (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (branch `claude/project-thread-yy90hq`, fora da main)
+Pedido do Sanka: modo história em mundos e fases, estilo RPG, contando a história de cada lutador, cada cenário com sua dificuldade.
+Rascunho do mapa e de 3 histórias aprovado por ele antes de escrever o resto. Nada disso está na main.
+- 6 mundos com 6 fases cada, usando os 36 mundos realistas sem repetir: Mata Antiga, Costa dos Ventos, Picos Gelados,
+  Areias Vermelhas, Cidade da Noite e Terra do Fogo. A 6ª fase de cada mundo tem o chefe do mundo; fase 35 é a
+  semifinal com o Kelvin (recupera o poder a cada gole) e a 36 é o chefão Fudjango.
+- Dificuldade por fase, nível 1 a 36: só a esperteza da CPU sobe (`StoryDB.nivel_ia`, 0.0 a 2.0, misturando os níveis
+  da `AIBrain` com `AIBrain.nivel`). Força, vida e velocidade continuam iguais para todos. A dificuldade das Opções puxa
+  um pouco para cima ou para baixo. Os níveis inteiros (0, 1, 2) ficaram iguais a antes no arcade, torneio e luta rápida.
+- História de cada um dos 24 lutadores livres (`scripts/story_roteiro.gd`, `HISTORIAS`): começo, uma cena no fim dos
+  mundos 1 a 5, antes do Kelvin e antes do Fudjango. O começo abre na primeira vez com cada lutador (`rpg_prologos`)
+  e pode ser revisto no mapa. **O final fica para o Sanka escrever** em `Roteiro.FINAIS`; sem ele aparece "Continua...".
+- Se o jogador escolher o adversário de uma fase, entra a reserva daquela fase (`reserva`).
+- Progresso: chave nova `rpg_fases` (fases vencidas, em ordem). Save antigo começa com o mesmo número de lutas que já
+  tinha vencido nas 3 sagas antigas; as chaves antigas (`story_chapter_cleared`, `saga3_cleared`) ficam guardadas.
+- As 3 sagas antigas (Sino Sagrado, Liga dos Bichos, Torneio Mundial) saíram do mapa; as falas dos chefes foram
+  aproveitadas em `Roteiro.FALA_CHEFE`. Fase bônus continua igual (`BONUS_A_CADA`, depois da 4ª luta de cada mundo).
+- Testes: `_historia` 332/0 (novo conteúdo), `_cena` 10.188/0 (todas as fases para os 24 lutadores), `_barman` 80/0,
+  `_etapa1` 1.323/0, `_telas` 208/0, `_convite` 4/0, `_chefe` ok, `_toque_historia` ok.
+  Teste novo com tela: `tools/testes/_mapa_rpg.tscn` (fotos do mapa e do começo da história).
+- APK de teste: preset "Android TESTE", código 131, pacote `.teste`, 166 MB, chave de teste.
+
 ## Versão 5.10.53 (2026-12-28) — ritmo dos golpes para perto de 50-50 (a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.52`. Pedido do Sanka (27/12): força e defesa iguais para
 todos e "Golpes lentos mais rápidos"; depois "Fazer o ajuste" na 5.10.47 e "Enviar para a main".

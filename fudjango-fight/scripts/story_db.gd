@@ -23,27 +23,27 @@ const BONUS_ARENA := "cuba"
 # reserva: adversário da fase quando o jogador escolheu o próprio chefe dela
 # nivel: 1 a 36, só a esperteza da CPU (StoryDB.nivel_ia)
 const WORLDS := [
-	{"saga": 0, "id": "f01_ruinas", "icon": "sertao", "name": "Ruínas de Pedra Musgosa", "curto": "Ruínas", "arena": "ruinas", "boss": "macaco", "reserva": "raposa", "nivel": 1,
+	{"saga": 0, "id": "f01_ruinas", "icon": "mata", "name": "Ruínas de Pedra Musgosa", "curto": "Ruínas", "arena": "ruinas", "boss": "macaco", "reserva": "raposa", "nivel": 1,
 		"map_pos": Vector2(0.06, 0.70), "color": Color(0.3, 0.7, 0.25),
 		"mission": "win", "mission_text": "Vencer o Macaco Mané",
 		"lugar": "Pedras antigas cobertas de musgo. Alguém joga casca de banana lá de cima."},
-	{"saga": 0, "id": "f02_cachoeira", "icon": "sertao", "name": "Cachoeira do Véu Negro", "curto": "Cachoeira", "arena": "cachoeira", "boss": "pantera", "reserva": "puma", "nivel": 2,
+	{"saga": 0, "id": "f02_cachoeira", "icon": "mata", "name": "Cachoeira do Véu Negro", "curto": "Cachoeira", "arena": "cachoeira", "boss": "pantera", "reserva": "puma", "nivel": 2,
 		"map_pos": Vector2(0.24, 0.32), "color": Color(0.3, 0.7, 0.25),
 		"mission": "win", "mission_text": "Vencer a Linda Pantera",
 		"lugar": "A água cai como um véu escuro. Na pedra molhada, uma faixa vermelha balança."},
-	{"saga": 0, "id": "f03_ponte_cipo", "icon": "sertao", "name": "Ponte de Cipó do Abismo", "curto": "Ponte de Cipó", "arena": "ponte_cipo", "boss": "raposa", "reserva": "macaco", "nivel": 3,
+	{"saga": 0, "id": "f03_ponte_cipo", "icon": "mata", "name": "Ponte de Cipó do Abismo", "curto": "Ponte de Cipó", "arena": "ponte_cipo", "boss": "raposa", "reserva": "macaco", "nivel": 3,
 		"map_pos": Vector2(0.42, 0.72), "color": Color(0.3, 0.7, 0.25),
 		"mission": "specials:1", "mission_text": "Acertar 1 golpe especial e vencer",
 		"lugar": "Uma ponte de cipó sobre o abismo. Do outro lado, um sorriso esperto."},
-	{"saga": 0, "id": "f04_pantano", "icon": "sertao", "name": "Pântano dos Jacarés", "curto": "Pântano", "arena": "pantano", "boss": "jacare", "reserva": "jurema", "nivel": 4,
+	{"saga": 0, "id": "f04_pantano", "icon": "mata", "name": "Pântano dos Jacarés", "curto": "Pântano", "arena": "pantano", "boss": "jacare", "reserva": "jurema", "nivel": 4,
 		"map_pos": Vector2(0.60, 0.34), "color": Color(0.3, 0.7, 0.25),
 		"mission": "win", "mission_text": "Vencer o Jacaré Zé",
 		"lugar": "Água parada, névoa baixa. Dois olhos sobem devagar na superfície."},
-	{"saga": 0, "id": "f05_raizes", "icon": "sertao", "name": "Raízes da Árvore Gigante", "curto": "Raízes", "arena": "raizes", "boss": "ze", "reserva": "touro", "nivel": 5,
+	{"saga": 0, "id": "f05_raizes", "icon": "mata", "name": "Raízes da Árvore Gigante", "curto": "Raízes", "arena": "raizes", "boss": "ze", "reserva": "touro", "nivel": 5,
 		"map_pos": Vector2(0.78, 0.72), "color": Color(0.3, 0.7, 0.25),
 		"mission": "time:70", "mission_text": "Vencer em até 70 segundos",
 		"lugar": "Raízes do tamanho de casas. Ao longe, o barulho de uma motosserra."},
-	{"saga": 0, "id": "f06_templo_mata", "icon": "sertao", "name": "Templo Engolido pela Mata", "curto": "Templo da Mata", "arena": "templo_mata", "boss": "jaguar", "reserva": "puma", "nivel": 6,
+	{"saga": 0, "id": "f06_templo_mata", "icon": "mata", "name": "Templo Engolido pela Mata", "curto": "Templo da Mata", "arena": "templo_mata", "boss": "jaguar", "reserva": "puma", "nivel": 6,
 		"map_pos": Vector2(0.95, 0.36), "color": Color(0.3, 0.7, 0.25),
 		"mission": "boss", "mission_text": "Vencer o Jaguar Bravo, chefe da Mata Antiga",
 		"lugar": "No templo tomado pelas plantas, o rei da mata espera sentado no trono de pedra."},
@@ -214,7 +214,7 @@ static func missao(i: int, jogador := "") -> String:
 	var op := oponente(i, jogador)
 	var nome := String(CharDB.get_char(op).get("name", op)).capitalize()
 	if m == "boss":
-		return "Derrotar %s, chefe de %s" % [nome, SAGAS[saga_of(i)]]
+		return "Derrotar %s, chefe %s" % [nome, ["da Mata Antiga", "da Costa dos Ventos", "dos Picos Gelados", "das Areias Vermelhas", "da Cidade da Noite", "da Terra do Fogo"][saga_of(i)]]
 	return "Derrotar %s" % nome
 
 

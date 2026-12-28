@@ -81,6 +81,7 @@ func _dados() -> void:
 	# reserva: quem escolhe o chefe da fase enfrenta outro
 	check(StoryDB.oponente(0, "macaco") == "raposa" and StoryDB.oponente(0, "leo") == "macaco", "reserva quando o jogador é o chefe da fase")
 	check(StoryDB.missao(0, "macaco").contains("Raposa"), "missão com o nome da reserva")
+	check(StoryDB.missao(5, "leo") == "Derrotar Jaguar Bravo, chefe da Mata Antiga", "missão do chefe do mundo")
 
 
 ## save antigo vira fases abertas; nada é apagado

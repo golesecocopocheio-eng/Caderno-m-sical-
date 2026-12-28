@@ -1,13 +1,15 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.53 (código 126), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.47-ritmo-teste (código 121, branch `fudjango-ritmo-547`: golpes dos lentos mais rápidos e dos fortes um pouco mais lentos, Fighter.RITMO), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.55 (código 128), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.53-historia-teste (código 131, modo história RPG), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-## Teste 5.10.53-historia-teste (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (branch `claude/project-thread-yy90hq`, fora da main)
+## Versão 5.10.55 (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.54`. O Sanka testou o APK 5.10.53-historia-teste (branch
+`claude/project-thread-yy90hq`) e escolheu "Levar para a main".
 Pedido do Sanka: modo história em mundos e fases, estilo RPG, contando a história de cada lutador, cada cenário com sua dificuldade.
-Rascunho do mapa e de 3 histórias aprovado por ele antes de escrever o resto. Nada disso está na main.
+Rascunho do mapa e de 3 histórias aprovado por ele antes de escrever o resto.
 - 6 mundos com 6 fases cada, usando os 36 mundos realistas sem repetir: Mata Antiga, Costa dos Ventos, Picos Gelados,
   Areias Vermelhas, Cidade da Noite e Terra do Fogo. A 6ª fase de cada mundo tem o chefe do mundo; fase 35 é a
   semifinal com o Kelvin (recupera o poder a cada gole) e a 36 é o chefão Fudjango.
@@ -26,6 +28,13 @@ Rascunho do mapa e de 3 histórias aprovado por ele antes de escrever o resto. N
   `_etapa1` 1.323/0, `_telas` 208/0, `_convite` 4/0, `_chefe` ok, `_toque_historia` ok.
   Teste novo com tela: `tools/testes/_mapa_rpg.tscn` (fotos do mapa e do começo da história).
 - APK de teste: preset "Android TESTE", código 131, pacote `.teste`, 166 MB, chave de teste.
+## Versão 5.10.54 (2026-12-28) — direcional de andar para frente e para trás (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.53`. Pedido do Sanka: "Ajustar stick de andar pra frente pra trás";
+testou o APK 5.10.52-stick-teste e escolheu "Levar para a main".
+- Andar tem preferência no direcional de toque: pular e agachar só com o dedo claramente para cima/baixo (o dedo que escorrega
+  andando não pula nem agacha); trocar de frente para trás pede arrasto curto; o dedo tremendo não vira corrida nem recuo.
+- Corrida, recuo, pulo na diagonal, comandos dos poderes, golpes, lutadores, artes e vozes não mudaram.
+- Código: `TouchControls.read_dir()` e os números ALCANCE, X_ENTRA, X_SOLTA, V_MIN, V_DIAG. Teste: `tools/testes/_stick_andar.tscn`.
 
 ## Versão 5.10.53 (2026-12-28) — ritmo dos golpes para perto de 50-50 (a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.52`. Pedido do Sanka (27/12): força e defesa iguais para
@@ -1013,6 +1022,12 @@ turbo, bonecos, vozes naturais, figurantes nos 27 cenários e abertura nova. As 
 - Convite da sala: em JOGAR COM AMIGO > CRIAR SALA aparecem WHATSAPP e COPIAR CONVITE (link do APK + código). Quem entra toca em Colar, ou o código entra sozinho se o convite estiver copiado.
 - `tools/testes/_joystick.tscn` (com tela): arrasta o dedo no direcional e aperta os botões; confere andar, recuar,
   agachar, pular e golpes (`JOY_RESULT`).
+- `tools/testes/_stick_andar.tscn`: direcional de andar no celular (28/12/2026, em teste: APK 5.10.52-stick-teste, código 127).
+  Andar tem preferência: pular e agachar só com o dedo claramente para cima/baixo (o dedo que escorrega andando não pula
+  nem agacha); trocar de frente para trás pede arrasto curto (o direcional fica todo apertado a 3/4 do raio); frente/trás
+  liga em 0,28 e só solta abaixo de 0,15 (dedo tremendo não vira corrida nem recuo). Corrida, recuo, pulo na diagonal e
+  comandos dos poderes continuam iguais. Números em `TouchControls` (ALCANCE, X_ENTRA, X_SOLTA, V_MIN, V_DIAG).
+  Versão de segurança: main 5.10.52 (`ea1998e`). `STICK_RESULT`.
 - `tools/testes/_chao.tscn`: lutas IA x IA medindo se alguma parte do corpo passa para baixo do chão (`CHAO_RESULT`).
 - `tools/testes/_corpo.tscn` (com tela, `--write-movie`): cada lutador em 7 poses lado a lado (parado, andando,
   soco forte, chute alto, chute baixo, combo, defesa) para conferir braços, pernas e corpo. `CHARS=a,b` escolhe quem.

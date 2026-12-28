@@ -283,6 +283,7 @@ const SAGA2_LAST := 25     # último capítulo da Liga (Fábio)
 const SAGA3_FIRST := 26    # Torneio Mundial: progresso próprio em Game.progress.saga3_cleared
 const PENULTIMO := 34      # semifinal do Torneio Mundial: Kelvin, o penúltimo chefão (recupera o poder a cada gole)
 const BONUS_A_CADA := 4    # fase bônus (destruir o carro) a cada 4 lutas de uma saga
+const TORNEIO_BONUS_A_CADA := 5   # Torneio (contra todos): fase bônus a cada 5 lutas
 const BONUS_ARENA := "cuba"
 
 const ENDING2 := [

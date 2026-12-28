@@ -2239,13 +2239,20 @@ func _show_result() -> void:
 				if mode == "arcade" and st == ladder.size() - 1 and String(ladder[st]) == "fujango":
 					stage_name = "Chefão final: FUDJANGO"
 				if mode == "tournament":
-					stage_name = ["Quartas de final", "Semifinal", "Final"][mini(st, 2)]
+					stage_name = _torneio_fase(st, ladder.size())
 				next_label = stage_name
 				next_action = func(): _arcade_next(st)
 				if mode == "arcade" and st % StoryDB.BONUS_A_CADA == 0:
 					# depois da 4ª luta do arcade: fase bônus
 					next_label = "FASE BÔNUS: destrua o carro!"
 					next_action = func(): _go_bonus({"mode": "arcade", "st": st})
+					skip_label = "Pular o bônus"
+					skip_action = func(): _arcade_next(st)
+				if mode == "tournament" and st % StoryDB.TORNEIO_BONUS_A_CADA == 0:
+					# Torneio: a cada 5 lutas vencidas, fase bônus antes da próxima
+					msg += "\n\n%d lutas vencidas! Depois do bônus: %s." % [st, stage_name]
+					next_label = "FASE BÔNUS: destrua o carro!"
+					next_action = func(): _go_bonus({"mode": "tournament", "st": st})
 					skip_label = "Pular o bônus"
 					skip_action = func(): _arcade_next(st)
 			else:
@@ -2312,6 +2319,13 @@ func _go_bonus(ret: Dictionary, com_cena := false) -> void:
 	else: Game.goto("fight")
 
 
+## nome da próxima luta do Torneio: "Luta 6 de 22", depois Semifinal e Final
+static func _torneio_fase(st: int, total: int) -> String:
+	if st >= total - 1: return "Final"
+	if st == total - 2: return "Semifinal"
+	return "Luta %d de %d" % [st + 1, total]
+
+
 ## próxima luta do arcade (usada pelo resultado e pela volta do bônus)
 func _arcade_next(st: int) -> void:
 	var c := Game.match_cfg
@@ -2334,6 +2348,9 @@ func _bonus_continue() -> void:
 			c.mode = "story"; c.opponent = r.opponent; c.arena = r.arena; c.difficulty = r.difficulty
 			Game.goto("story_map", {"just_cleared": int(r.wi)})
 		"arcade":
+			_arcade_next(int(r.st))
+		"tournament":
+			c.mode = "tournament"   # depois do bônus o Torneio continua Torneio
 			_arcade_next(int(r.st))
 		_:
 			c.mode = "quick"

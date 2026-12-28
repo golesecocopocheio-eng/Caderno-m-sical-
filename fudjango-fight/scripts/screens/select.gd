@@ -457,7 +457,9 @@ func _start_tournament() -> void:
 	pool.erase(me); pool.erase(auxiliar)   # o seu auxiliar não luta contra você
 	pool.shuffle()
 	c.mode = "tournament"; c.player = me
-	c.ladder = pool.slice(0, 3)
+	# o Torneio é contra TODOS os lutadores (menos você e o seu auxiliar) até a final,
+	# com fase bônus a cada 5 lutas (StoryDB.TORNEIO_BONUS_A_CADA)
+	c.ladder = pool
 	c.arcade_stage = 0; c.opponent = c.ladder[0]
 	c.arena_seed = randi() % Arena.WORLD.size()
 	c.arena = Arena.WORLD[c.arena_seed]

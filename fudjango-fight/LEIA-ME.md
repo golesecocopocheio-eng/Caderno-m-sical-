@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.52 (código 125), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.53-torneio-teste (código 126), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,17 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Teste 5.10.53-torneio-teste (2026-12-28) — Torneio contra todos, bônus a cada 5 lutas (em teste, fora da main)
+Versão de segurança: a main na 5.10.52 (commit `ea1998e`). Branch `claude/project-thread-aktogj`.
+- TORNEIO: agora é contra TODOS os lutadores selecionáveis (menos você e o seu auxiliar), em ordem sorteada,
+  até a Semifinal e a Final (22 lutas com o elenco de hoje). Antes eram só 3 lutas.
+- Fase bônus (destruir o carro) a cada 5 lutas vencidas no Torneio (`StoryDB.TORNEIO_BONUS_A_CADA`), com "Pular o bônus".
+  Depois do bônus o Torneio continua Torneio.
+- História e Arcade não mudaram (bônus a cada 4 lutas). Chefão Fudjango, lutadores, golpes, vozes e músicas não mudaram.
+- Teste novo: `tools/testes/_torneio.tscn` (`TORNEIO_RESULT`).
+- APK de teste: pacote `com.clandestino.fujangofight.teste` (código 126), chave de teste; o `config/version` do
+  `project.godot` só foi trocado na hora de exportar.
 
 ## Versão 5.10.52 (2026-12-28) — Touro, Carneiro e Porco Aranha com poderes próprios (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.51`. Com estes três, os 24 lutadores selecionáveis têm 5 poderes de comando e 2 supremos próprios (o Fudjango chefe fica como estava).

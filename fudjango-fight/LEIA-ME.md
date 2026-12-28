@@ -1,13 +1,14 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.54 (código 127), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.54-personagens-teste (código 136, tela Personagens nova, branch `claude/project-thread-mc8sun`), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.56 (código 129), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.52-stick-teste (código 127, direcional de andar), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-## Tela Personagens nova (2026-12-28) — em teste, ainda fora da main
-Pedido do Sanka: "Evoluir aba de apresentação"; ele escolheu "Fazer as 4". Só muda `scripts/screens/gallery.gd`
-(versão de segurança: `backup-fudjango-5.10.54` / main 5.10.54). Lutadores, rostos, artes, vozes e golpes não mudaram.
+## Versão 5.10.56 (2026-12-28) — tela Personagens nova (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.55`. Pedido do Sanka: "Evoluir aba de apresentação"; escolheu "Fazer as 4",
+testou o APK 5.10.54-personagens-teste (código 136, pacote .teste) e disse "Levar para a main". Junta por cima da 5.10.55.
+Só muda `scripts/screens/gallery.gd`. Lutadores, rostos, artes, vozes e golpes não mudaram.
 - Fundo com o mundo do lutador (o primeiro mundo da história em que ele é o chefe), trocando suave e andando devagar.
 - Botões neon iguais aos do menu: VOLTAR no alto, CORPO/ROSTO/ROUPA/BOTAS num botão só, + e −, GOLPES ON/OFF.
 - Faixa de retratos dos 25 embaixo: tocar escolhe, arrastar rola; as setas continuam nas pontas.
@@ -16,6 +17,22 @@ Pedido do Sanka: "Evoluir aba de apresentação"; ele escolheu "Fazer as 4". Só
 - Se a tela "poderes" (`scripts/screens/vitrine.gd`, outra tarefa) existir, aparece o botão VER PODERES.
 - Testes: `tools/testes/_galeria.tscn` (com tela; `GALERIA_RESULT`, FOTOS=pasta IDS=ids ABA=n guarda fotos) e
   `_galeria_video.tscn` (com `--write-movie`).
+
+## Versão 5.10.55 (2026-12-28) — Festa da Banda no lugar do bônus do carro (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.54`. Plano aprovado por ele ("Pode fazer"); Porco Aranha de vocalista (pedido dele).
+Testada antes como 5.10.52-festa-teste (branch `fudjango-festa`); ele disse "Mandar para a main". Junta por cima da 5.10.54 (ritmo e direcional novo).
+- Fase bônus (história e arcade, a cada 4 lutas): palco no Bar Clandestino (`beco_neon`). Banda de figurantes: Sanka (violão),
+  Lucas (microfone), Porco Aranha (vocalista, no meio), Mama Condessa (dança) e Milly (DJ); o Mathias pinta um quadro à esquerda.
+  Quem o jogador escolheu não aparece repetido na banda. Ninguém novo foi criado; rostos, artes, vozes e golpes não mudaram.
+- Tocar junto: 24 notas no tempo da `music_brasil` (136 batidas por minuto, medida na gravação). SOCO (A/B) na linha de cima,
+  CHUTE (X/Y) na de baixo. Na hora do ritmo só esses botões aparecem. Cada acerto pinta o retrato do jogador no quadro.
+- A sombra: o retrato escurece e a sombra do jogador sai do quadro (o mesmo lutador, todo escuro: `FighterModel.sombra`), com os
+  mesmos golpes e a mesma força. Um round de 45 s. O ritmo vira energia para a luta. Resultado: pontos do ritmo + vitória.
+- Progresso: `bonus_festas` e `festa_recorde` novos; `bonus_carros` salvo não muda. Código em `scripts/festa.gd`.
+- O bônus do carro continua no código (fight.gd) e roda com `"bonus_tipo": "carro"` (usado no teste `_historia`).
+- Testes: `_historia` 232 ok (antes 202; 30 conferências novas da festa com Léo, Sanka e Mathias). Os outros 11 iguais à main
+  (`_toque_historia` já falhava na main). Vídeo: `tools/testes/_festa_video.tscn` (`--write-movie`).
+- APK de TESTE 5.10.52-festa-teste: código 126, pacote `.teste`, chave de teste nova (cert 7532da5a…9d98). A oficial instala por cima da 5.10.54.
 
 ## Versão 5.10.54 (2026-12-28) — direcional de andar para frente e para trás (a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.53`. Pedido do Sanka: "Ajustar stick de andar pra frente pra trás";

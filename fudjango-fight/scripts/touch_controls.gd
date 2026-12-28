@@ -57,6 +57,7 @@ const JOY_MAP := {JOY_BUTTON_A: "a", JOY_BUTTON_B: "b", JOY_BUTTON_X: "x", JOY_B
 	JOY_BUTTON_LEFT_SHOULDER: "def", JOY_BUTTON_RIGHT_SHOULDER: "sp",
 	JOY_BUTTON_RIGHT_STICK: "tr", JOY_BUTTON_BACK: "tr", JOY_BUTTON_LEFT_STICK: "tr"}
 var joy_ult_prev := false
+var so_ritmo := false      # Festa da Banda: só A, B (soco), X, Y (chute) e a pausa aparecem
 
 
 func _ready() -> void:
@@ -368,6 +369,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if so_ritmo:
+		_draw_botoes()
+		return
 	# direcional
 	var sc := stick_origin if stick_touch != -1 else stick_center
 	draw_circle(sc, stick_radius, Color(0, 0, 0, 0.28))
@@ -384,9 +388,14 @@ func _draw() -> void:
 	draw_circle(knob, stick_radius * 0.42, Color(1, 1, 1, 0.35))
 	draw_arc(knob, stick_radius * 0.42, 0, TAU, 32, Color(1, 1, 1, 0.7), 3.0, true)
 	_desenha_poderes()
-	# botões
+	_draw_botoes()
+
+
+func _draw_botoes() -> void:
 	for n in buttons.keys():
 		if n in ["ult", "tr"] and not show_furia:
+			continue
+		if so_ritmo and not n in ["a", "b", "x", "y", "pause"]:
 			continue
 		var b = buttons[n]
 		var d = BTN_DEF[n]
@@ -421,6 +430,8 @@ func _draw() -> void:
 		draw_string_outline(font, b.pos + Vector2(-tw * 0.5, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.7))
 		draw_string(font, b.pos + Vector2(-tw * 0.5, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 		var sub: String = String(moves.get(n, d.sub))
+		if so_ritmo and n in ["a", "b", "x", "y"]:
+			sub = "SOCO" if n in ["a", "b"] else "CHUTE"
 		if n == "tr" and not tr_ready and not tr_active:
 			sub = "CARREGANDO..." if tr_charging else "segure: carregar"   # sem energia: ensina a carregar o turbo
 		if sub != "":

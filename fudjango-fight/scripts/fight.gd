@@ -63,6 +63,8 @@ var presented := false
 var cam_punch := 0.0
 var card: Control
 var card_for := 0
+var card_pod: Control   # quadro dos poderes e supremos ao lado do cartão da apresentação
+var vitrine := false     # tela Ver poderes: quem joga é a própria tela (scripts/screens/vitrine.gd)
 var shake := 0.0
 var paused := false
 var rede_lbl: Label      # resultado do jogo em rede: aviso da revanche
@@ -362,6 +364,7 @@ func _build_training_panel() -> void:
 		hide.text = "Ocultar golpes" if train_panel.visible else "Ver golpes"
 		_tapa_toques())
 	layer.add_child(hide)
+	if vitrine: hide.visible = false   # na tela Ver poderes o painel do treino não aparece
 
 
 ## onde o toque não chega no lutador: a tela toda na pausa, ou o painel do treino aberto
@@ -405,7 +408,7 @@ func _start_round() -> void:
 	if training:
 		phase = "fight"
 		p1.set_state("idle"); p2.set_state("idle")
-		_announce("TREINO", "Teste seus golpes à vontade")
+		if not vitrine: _announce("TREINO", "Teste seus golpes à vontade")
 		get_tree().create_timer(1.5).timeout.connect(func(): if announcer.text == "TREINO": announcer.text = ""; sub_announcer.text = "")
 		return
 	if bonus:
@@ -616,14 +619,12 @@ func _guest_present() -> void:
 	hud.visible = false; touch.visible = false
 	if card_for == 0 and phase_t > 0.15:
 		card_for = 1; _present_card(p1, true)
-	if card_for == 1 and phase_t > 1.9:
+	if card_for == 1 and phase_t > PRES_P2:
 		card_for = 2; _present_card(p2, false)
 
 
 func _end_presentation() -> void:
-	if card:
-		var c := card; card = null
-		var tw := create_tween(); tw.tween_property(c, "modulate:a", 0.0, 0.25); tw.tween_callback(c.queue_free)
+	_some_cartao()
 	hud.visible = true; touch.visible = true
 
 
@@ -671,6 +672,8 @@ func _on_peer_left() -> void:
 
 func _read_player() -> void:
 	if sim_mode:
+		return
+	if vitrine:
 		return
 	_read_from(p1, touch)
 	if versus and touch2:
@@ -773,6 +776,91 @@ const BORDOES := {
 const BORDOES_2 := {"mathias": "Aí, brow!"}
 
 
+## tempos da apresentação (28/12/2026: mais tempo para ler os poderes; um toque pula)
+const PRES_P2 := 2.6     # entra o cartão do segundo lutador
+const PRES_VS := 4.3     # aparece o VS
+const PRES_FIM := 5.3    # começa o round
+const PODER_CMD := {"meia": "↓↘→ + SP", "volta": "↓↙← + SP", "frente": "→→ + SP", "baixo": "↓↓ + SP", "tras": "←→ + SP"}
+
+
+## tira o cartão e o quadro dos poderes da tela (fim da apresentação)
+func _some_cartao() -> void:
+	for c in [card, card_pod]:
+		if c:
+			var tw := create_tween(); tw.tween_property(c, "modulate:a", 0.0, 0.25); tw.tween_callback(c.queue_free)
+	card = null; card_pod = null
+
+
+## os poderes de comando e os supremos do lutador, na ordem do botão: [[comando, nome, supremo?], ...]
+static func lista_poderes(f: Fighter) -> Array:
+	var k: Dictionary = f.kit
+	var out := []
+	var cm: Dictionary = k.get("cmds", {})
+	for mv in ["meia", "volta", "frente", "baixo", "tras"]:
+		if cm.has(mv):
+			var kd := String(cm[mv]); var sp: Dictionary = k.get("spc", {}).get(kd, {})
+			out.append([String(sp.get("cmd", PODER_CMD[mv])), String(sp.get("name", kd)), false, mv])
+	if k.has("ult"):
+		out.append(["ULT", String(k.ult.name), true, ""])
+	for v in ["frente", "tras"]:
+		if k.get("ults", {}).has(v):
+			out.append(["→ + ULT" if v == "frente" else "← + ULT", String(k.ults[v].name), true, v])
+	return out
+
+
+## quadro dos poderes do lutador, do lado de lá da tela: as linhas entram uma por uma
+func _quadro_poderes(f: Fighter, left: bool) -> void:
+	if card_pod: card_pod.queue_free(); card_pod = null
+	var lista := lista_poderes(f)
+	if lista.is_empty(): return
+	var vp := get_viewport().get_visible_rect().size
+	var col: Color = f.data.color
+	var pn := PanelContainer.new()
+	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.03, 0.02, 0.05, 0.78); sb.border_color = col.lightened(0.25)
+	sb.set_border_width_all(3); sb.set_corner_radius_all(16); sb.set_content_margin_all(14); sb.content_margin_left = 18
+	pn.add_theme_stylebox_override("panel", sb)
+	pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var larg := 400.0
+	pn.custom_minimum_size = Vector2(larg, 0)
+	pn.position = Vector2(vp.x - larg - 34.0 if left else 34.0, 22.0)
+	card_pod = pn; layer.add_child(pn)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 2); pn.add_child(v)
+	var linhas := []
+	var tem_poder := lista.any(func(x): return not x[2])
+	if tem_poder:
+		var h1 := UI.label("PODERES", 30, col.lightened(0.45), true, 8); v.add_child(h1); linhas.append(h1)
+	var sup_feito := false
+	for it in lista:
+		if it[2] and not sup_feito:
+			sup_feito = true
+			var h2 := UI.label("SUPREMOS", 30, Color(1.0, 0.82, 0.25), true, 8); v.add_child(h2); linhas.append(h2)
+		var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 10)
+		var c := UI.label(String(it[0]), 22, Color(0.7, 0.95, 1.0) if not it[2] else Color(1.0, 0.7, 0.35), false, 6)
+		c.custom_minimum_size = Vector2(118, 0); row.add_child(c)
+		var n := UI.label(String(it[1]), 24, UI.CREAM if not it[2] else Color(1.0, 0.9, 0.55), false, 6)
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # nome comprido quebra em duas linhas
+		n.custom_minimum_size = Vector2(larg - 32.0 - 128.0, 0)
+		row.add_child(n)
+		v.add_child(row); linhas.append(row)
+	# entrada: o quadro desliza do lado de fora e as linhas acendem uma de cada vez
+	var x1 := pn.position.x
+	pn.position.x = vp.x + 20.0 if left else -larg - 20.0
+	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(pn, "position:x", x1, 0.4).set_delay(0.2)
+	for i in linhas.size():
+		var ln: Control = linhas[i]
+		ln.modulate = Color(1, 1, 1, 0)
+		var t2 := create_tween()
+		var atraso := 0.45 + i * 0.11
+		t2.tween_interval(atraso)
+		t2.tween_callback(func():
+			if ln is Label and String((ln as Label).text) == "SUPREMOS":
+				Sfx.play("whoosh", 1.3, 0.35)
+				_power_burst(Vector3(f.pos.x, 1.2, 0.3), ClanSuperPowerSystem.color(f.char_id), "ring", 1.2, f.facing))
+		t2.tween_property(ln, "modulate", Color(1.6, 1.6, 1.6, 1), 0.12)
+		t2.tween_property(ln, "modulate", Color.WHITE, 0.18)
+
+
 func _present_card(f: Fighter, left: bool) -> void:
 	# cartão com nome, título e estilo do lutador (apresentação)
 	if card: card.queue_free()
@@ -780,9 +868,15 @@ func _present_card(f: Fighter, left: bool) -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var w := 800.0
 	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.72); bg.size = Vector2(w, 240)
+	bg.clip_contents = true
 	card.add_child(bg)
+	# brilho que passa pelo cartão quando ele chega
+	var brilho := ColorRect.new(); brilho.color = Color(1, 1, 1, 0.16); brilho.size = Vector2(70, 420)
+	brilho.position = Vector2(-160, -90); brilho.rotation = 0.35; bg.add_child(brilho)
+	var tb := create_tween(); tb.tween_interval(0.4); tb.tween_property(brilho, "position:x", w + 60.0, 0.55)
 	var bar := ColorRect.new(); bar.color = f.data.color; bar.size = Vector2(12, 240)
 	bar.position = Vector2(0 if left else w - 12, 0); card.add_child(bar)
+	var tbar := create_tween().set_loops(3); tbar.tween_property(bar, "modulate", Color(1.8, 1.8, 1.8), 0.25); tbar.tween_property(bar, "modulate", Color.WHITE, 0.35)
 	var nm := UI.label(f.data.name, 66, f.data.color.lightened(0.35), true, 10)
 	nm.position = Vector2(34, 6); card.add_child(nm)
 	var tt := UI.label(f.data.title, 30, UI.CREAM); tt.position = Vector2(38, 92); card.add_child(tt)
@@ -816,6 +910,11 @@ func _present_card(f: Fighter, left: bool) -> void:
 	frase.position = Vector2(30, 196); card.add_child(frase)
 	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(card, "position:x", x1, 0.45)
+	# o nome chega grande e assenta
+	nm.pivot_offset = Vector2(0, nm.get_minimum_size().y * 0.5); var esc := nm.scale
+	nm.scale = esc * 1.3
+	var tn := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tn.tween_interval(0.3); tn.tween_property(nm, "scale", esc, 0.35)
+	_quadro_poderes(f, left)
 	Sfx.play(f.data.get("voice", "meow"), 1.0, 0.6)
 	# o lutador faz a pose dele e fala o bordão
 	f.set_state("victory")
@@ -831,16 +930,14 @@ func _phase_logic(dt: float) -> void:
 			if touch2: touch2.visible = false
 			if card_for == 0 and phase_t > 0.15:
 				card_for = 1; _present_card(p1, true); Sfx.play("whoosh", 0.9, 0.6)
-			if card_for == 1 and phase_t > 1.9:
+			if card_for == 1 and phase_t > PRES_P2:
 				card_for = 2; _present_card(p2, false); Sfx.play("whoosh", 0.9, 0.6)
-			if card_for == 2 and phase_t > 3.0:
+			if card_for == 2 and phase_t > PRES_VS:
 				card_for = 3
 				_announce("VS", "", Color(1.0, 0.82, 0.25)); _screen_flash(0.3); Sfx.play("thunder", 1.2, 0.7)
 			var skip := phase_t > 0.4 and (Input.is_anything_pressed() or touch.held.size() > 0)
-			if phase_t > 4.2 or skip:
-				if card:
-					var c := card; card = null
-					var tw := create_tween(); tw.tween_property(c, "modulate:a", 0.0, 0.25); tw.tween_callback(c.queue_free)
+			if phase_t > PRES_FIM or skip:
+				_some_cartao()
 				p1.set_state("intro"); p2.set_state("intro")
 				phase = "intro"; phase_t = 0.0
 				hud.visible = true; touch.visible = true
@@ -1978,10 +2075,10 @@ func _update_camera(dt: float) -> void:
 	var speed := 5.0
 	var sf: Fighter = p1 if p1.cinematic else (p2 if p2.cinematic else null)
 	if phase == "present":
-		var pf: Fighter = p1 if phase_t < 1.85 else p2
+		var pf: Fighter = p1 if phase_t < PRES_P2 - 0.05 else p2
 		var hh: float = pf.model.sprite_h * 0.8 if pf.model.is_sprite else 1.6
 		var head := Vector3(pf.pos.x, hh, 0)
-		var drift := (phase_t if pf == p1 else phase_t - 1.85) * 0.12
+		var drift := minf(phase_t if pf == p1 else phase_t - (PRES_P2 - 0.05), 2.0) * 0.12
 		target_pos = head + Vector3(0.35 * pf.facing * -1.0 + drift * pf.facing, 0.05, 1.7 - drift)
 		target_look = head + Vector3(0, -0.05, 0)
 		speed = 5.5 if phase_t > 0.2 else 40.0

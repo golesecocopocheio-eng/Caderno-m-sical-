@@ -138,6 +138,7 @@ func _build_ui() -> void:
 	demo_btn = mk.call("Golpes: ON", 150, func():
 		demo = not demo; demo_btn.text = "Golpes: ON" if demo else "Golpes: OFF"
 		if not demo: f.set_state("victory"))
+	mk.call("Ver poderes", 160, func(): Game.goto("poderes", {"index": idx}))   # 28/12/2026: demonstração dos poderes
 	mk.call("Voltar", 120, func(): Game.goto("menu"))
 	var hint := UI.label("Pinça ou +/− para aproximar  •  Rosto, Roupa e Botas para ver detalhes", 16, Color(1, 0.9, 0.6))
 	hint.position = Vector2(16, 12)

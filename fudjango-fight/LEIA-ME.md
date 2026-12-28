@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.52 (código 125), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.52-apresentacao-teste (código 130), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -10,6 +10,19 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+
+## Em teste: apresentação com os poderes (2026-12-28, branch `claude/project-thread-1l6o65`, fora da main)
+Versão de segurança: branch `backup-fudjango-5.10.52`. APK de teste 5.10.52-apresentacao-teste (código 130, pacote `.teste`).
+Rostos, artes, vozes, músicas, golpes e dano não mudaram; nenhum lutador criado ou tirado.
+- Antes da luta: ao lado do cartão de cada lutador entra um quadro com os 5 poderes (comando e nome) e os 3 supremos
+  (ULT, → + ULT, ← + ULT), uma linha de cada vez. O cartão ganhou brilho, o nome chega grande e assenta.
+  A apresentação ficou um pouco mais longa (5,3 s em vez de 4,2 s; um toque pula). `PRES_P2`, `PRES_VS`, `PRES_FIM`,
+  `lista_poderes`, `_quadro_poderes` e `_some_cartao` em fight.gd.
+- Personagens: botão **Ver poderes**. Abre a tela nova `scripts/screens/vitrine.gd` (nome `poderes` em main.gd): um treino contra
+  um boneco em que o lutador solta os 5 poderes e os 3 supremos, um de cada vez, com o nome e o comando escritos antes.
+  Botões ◀ Lutador, Ver de novo, Lutador ▶ e Voltar (volta no mesmo lutador). `vitrine` em fight.gd deixa a tela comandar o lutador.
+- Testes novos: `_apresentar_poderes` (FOTO=pasta tira fotos) 192/0 e `_vitrine` (FOTO=pasta) 243/0.
+- Wi-Fi: nada muda na rede (`PROTO` igual).
 
 ## Versão 5.10.52 (2026-12-28) — Touro, Carneiro e Porco Aranha com poderes próprios (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.51`. Com estes três, os 24 lutadores selecionáveis têm 5 poderes de comando e 2 supremos próprios (o Fudjango chefe fica como estava).

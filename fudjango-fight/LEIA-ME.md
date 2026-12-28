@@ -11,6 +11,13 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste na branch `fudjango-poderes-proprios-2` (2026-12-28) — Zé, Jurema e Léo com poderes próprios; ajuste de Fábio, Evilásio e Barolo
+Mesma regra da 5.10.48: fichas no lugar dos `pd_*`; poderes e supremos de sempre, rosto, arte, roupa, voz e dano não mudaram.
+- Artes e sons: `tools/make_fx_grupo4.py`. Kits: `tools/ficha_kit.py`. Teste: `_grupo_poderes` (QUEM=<id>).
+- Ajuste só nas escolhas da CPU (`cpu_cmds`: golpes mais rápidos primeiro). CPU x CPU, 48 lutas cada: Jurema 31, Zé 27, Léo 26, Barolo 22 (antes 16),
+  Fábio 19 (antes 14), Evilásio 14 (não mudou).
+- Ao juntar na main: subir `PROTO` (net.gd) e a versão.
+
 ## Versão 5.10.48 (2026-12-28) — Mathias, Gaston, Nikoloco, Mama Condessa, Evilásio e Fábio com poderes próprios (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.47`. Nestes seis, os 5 poderes de comando e os 2 supremos `pd_*` dão lugar aos da ficha de cada um; os outros 12
 ficam como na 5.10.47. Poderes e supremos de sempre, rosto, arte, roupa e voz não mudaram. Mesmo dano de todos.

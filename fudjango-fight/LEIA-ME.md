@@ -1,9 +1,26 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.53 (código 126), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.47-ritmo-teste (código 121, branch `fudjango-ritmo-547`: golpes dos lentos mais rápidos e dos fortes um pouco mais lentos, Fighter.RITMO), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.54-fatality-teste (código 130, branch `claude/project-thread-w2xjl4`: fatality em cena de cinema), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Versão 5.10.54-fatality-teste (2026-12-28) — fatality evoluídos (EM TESTE, fora da main)
+Pedido do Sanka na lista de tarefas: "Evoluir os fatality". Versão de segurança: main 932fb5d (5.10.53); cópia dos
+arquivos de antes em `fudjango-backup/fatality-antes/` (pasta do projeto).
+- O golpe final virou uma cena (`scripts/fatality_fx.gd`, FatalityFX): faixas pretas de cinema, tela escurece, câmera
+  própria (fecha no vencedor, abre na pancada, segue o adversário), carga de energia na cor do lutador com o nome do
+  golpe na tela, pancada em câmera lenta (Engine.time_scale 0,3 por 0,5 s; volta sozinho, também se a luta fechar).
+- Cada lutador tem o seu objeto e som (`Fatalities.LISTA`: prop, uso, som, fx2, garras, portal): Mathias puxa o
+  adversário para dentro de um quadro com portal de tinta; Kelvin para dentro da taça de martíni; Barolo na panela;
+  Milly no disco; Raposa na carta; Léo com a lua cheia atrás; Lucas com o farol; Fábio com a onda; Zé com a marreta
+  caindo; Macaco com o cacho de bananas; Jacaré cai do céu; Gaston com a pizza gigante; Mama Condessa com a luva;
+  Fudjango com sete garradas; os outros com o objeto deles atrás (caixa de som, guitarra, sanfona, montanha...).
+- Finais melhorados: explode (fica branco, incha e estoura em brilho), launch (sai girando e vira estrelinha no céu),
+  crush (achata, quica, estrelinhas de tontura), vanish (redemoinho, ou para dentro do objeto).
+- Sem sangue: tudo em efeito de desenho animado. Nomes, tipos, vozes e o auxiliar no fatality continuam iguais.
+  O fatality do Sanka (Boas Vibrações, com o canto dele) não mudou.
+- Teste novo: `tools/testes/_fatal_cena.tscn` (CHARS=ids; `FATAL_CENA_RESULT`). Vídeo: `tools/testes/_fatal_video.tscn`.
 
 ## Versão 5.10.53 (2026-12-28) — ritmo dos golpes para perto de 50-50 (a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.52`. Pedido do Sanka (27/12): força e defesa iguais para

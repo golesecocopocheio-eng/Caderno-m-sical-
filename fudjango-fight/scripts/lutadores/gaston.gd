@@ -62,7 +62,7 @@ const KIT := {
 		"col": Color(0.85, 0.65, 0.45),
 		"scale": 1.25,
 		"spd": 1.12,
-		"dmg": 1.3,
+		"dmg": 1.2,
 		"pose": "wild",
 		"sp": "Mordida do Rato Poderoso",
 		"names": {"projectile": "Pizza Gigante", "spin": "Chicote de Cauda", "sweep": "Rabada Rasteira"},

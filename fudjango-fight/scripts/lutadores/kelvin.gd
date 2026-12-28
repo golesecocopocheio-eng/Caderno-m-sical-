@@ -67,7 +67,7 @@ const KIT := {
 		"col": Color(1.0, 0.85, 0.3),
 		"scale": 1.07,
 		"spd": 1.12,
-		"dmg": 1.22,
+		"dmg": 1.2,
 		"pose": "tall",
 		"sp": "Coqueteleira Dupla",
 	},

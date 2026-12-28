@@ -14,7 +14,7 @@ const INFO := {
 	"style": "Luta tocando: pancada de violão no compasso, notas, ondas de som e um paredão que empurra todo mundo.",
 	"color": Color(0.35, 0.8, 0.3),
 	"speed": 3.9,
-	"power": 0.82,   # baixada a pedido do Sanka (26/12) para vencer perto de 50% como os outros (antes 1,257, a mesma do Gaston)
+	"power": 0.82,   # desde a 5.10.40 só muda o jeito de andar e pular; o dano é igual para todos (Fighter.FORCA_DANO)
 	"specials": {
 		"projectile": "Acorde das Boas Vibrações",
 		"spin": "Giro do Violão",
@@ -83,7 +83,7 @@ const KIT := {
 		"col": Color(0.5, 0.9, 0.3),
 		"scale": 1.06,
 		"spd": 1.12,
-		"dmg": 1.3,
+		"dmg": 1.2,
 		"sp": "Tsunami de Som",
 		"names": {"projectile": "Acorde Hipnótico", "dash": "Arrastão da Bahia", "spin": "Ciclone de Notas"},
 	},

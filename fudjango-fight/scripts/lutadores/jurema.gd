@@ -49,7 +49,7 @@ const KIT := {
 		"col": Color(1.0, 0.82, 0.2),
 		"scale": 1.06,
 		"spd": 1.2,
-		"dmg": 1.15,
+		"dmg": 1.2,
 		"pose": "float",
 		"sp": "Xaxado Dourado",
 	},

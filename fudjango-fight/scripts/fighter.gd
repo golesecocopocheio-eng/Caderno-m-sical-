@@ -174,6 +174,18 @@ const PUNI_DMG := 1.1        # punição (golpe errado ou defendido): 10% a mais
 const STALE_MUL := 0.45      # quanto sobra do atordoamento a cada golpe repetido
 const PUXA_QUEDA := 2.0       # golpe que puxa e derruba: velocidade para perto de quem bateu
 const PUXA_MULTI := 2.4       # golpe que puxa e acerta várias vezes: puxão a cada acerto
+# ---- mesma força e mesma defesa para todos (5.10.40, pedido do Sanka, 27/12: "deixar todos os jogadores com um
+# poder de 50% e uma defesa de 50% também... vai ser a habilidade de quem tá jogando para ganhar").
+# Todos batem com a mesma força (FORCA_DANO) e aguentam o mesmo (RESISTENCIA vazia = 1,0 para todos); cada um
+# continua com os seus golpes e poderes. O número "power" da ficha agora só muda o jeito de andar e pular.
+# O Fudjango (só chefão) bate com a força da ficha, como antes; o chefão tem CHEFE_VIDA e CHEFE_DANO à parte.
+# Para dar mais ou menos aguante a alguém no futuro: RESISTENCIA = {"id": 1.1} (1,1 = aguenta 10% mais).
+const FORCA_DANO := 1.0
+const FORCA_PROPRIA := ["fujango"]
+const RESISTENCIA := {}
+# RITMO: golpes mais rápidos para quem tem golpe lento (pedido do Sanka, 27/12: "Golpes lentos mais rápidos").
+# Multiplica a preparação e a volta dos golpes e especiais (não o Ultimate): 0,9 = 10% mais rápido. 1,0 = como era.
+const RITMO := {"alexandre": 0.846, "barolo": 0.827, "carneiro": 0.735, "evilasio": 0.748, "fabio": 0.751, "gaston": 0.745, "jacare": 0.783, "jaguar": 0.843, "jurema": 0.891, "kelvin": 0.906, "lucas": 0.824, "macaco": 0.885, "mamacadela": 0.92, "mathias": 0.779, "milly": 0.895, "nikoloco": 0.913, "pantera": 0.865, "puma": 0.931, "raposa": 0.884, "roqueiro": 0.757, "sanka": 0.977, "touro": 0.853, "ze": 0.794}
 const COMBO_MAX := 12        # sequência máxima: depois disso o adversário cai e pode se levantar
 var combo_log := {}          # golpes já recebidos na sequência atual
 var combo_uid := -1          # último golpe contado (golpes de vários acertos contam uma vez)
@@ -186,6 +198,24 @@ const BUFFER_T := 0.2        # memória do botão apertado um pouco antes da hor
 var jump_buf := 0.0
 var dir_t := 9.0             # tempo desde que a direção atual foi apertada
 var held_x := 0
+
+
+## força do dano de quem bate (igual para todos, menos quem está em FORCA_PROPRIA)
+func forca() -> float:
+	return float(data.get("power", 1.0)) if FORCA_PROPRIA.has(char_id) else FORCA_DANO
+
+
+## golpe mais rápido para quem está em RITMO (preparação e volta)
+func _aplica_ritmo(a: Dictionary) -> void:
+	var r := float(RITMO.get(char_id, 1.0))
+	if r == 1.0: return
+	if a.has("startup"): a.startup = float(a.startup) * r
+	if a.has("recovery"): a.recovery = float(a.recovery) * r
+
+
+## quanto este lutador aguenta (divide o dano que ele recebe)
+func resistencia() -> float:
+	return float(RESISTENCIA.get(char_id, 1.0))
 
 
 func setup(id: String) -> void:
@@ -632,6 +662,7 @@ func _start_attack(nm: String, air := false) -> void:
 	cur_name = nm
 	cur_atk = CombatData.mod_attack(cd, ATK[nm]) if not cd.is_empty() else ATK[nm].duplicate()
 	cur_atk = ClanSuperPowerSystem.mod_normal(char_id, nm, cur_atk, transformed)
+	_aplica_ritmo(cur_atk)
 	# golpe com animação trocada pelo kit (ex.: chute no botão de soco): o acerto sai do membro
 	# certo (pé) e com o som certo
 	if not kit.is_empty():
@@ -912,7 +943,7 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 				return "whiff"
 			"counter":
 				if state == "skill" and not a.get("projectile", false):
-					attacker.hp = maxf(attacker.hp - 60.0 * float(data.get("power", 1.0)), 1.0)
+					attacker.hp = maxf(attacker.hp - 60.0 * forca() / attacker.resistencia(), 1.0)
 					attacker.stagger(0.6)
 					attacker.model.set_flash(1.0, ClanSuperPowerSystem.color(char_id))
 					def_t = 0.0; gain(10)
@@ -964,12 +995,12 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	# estilo pesado: golpes fortes não são interrompidos por golpes leves (armadura)
 	if cd.get("armor", false) and state == "attack" and cur_name in ["hp", "k2"] and state_t < float(cur_atk.startup) and float(a.dmg) < 42.0 \
 			and hp - float(a.dmg) * 0.8 > 0.0:   # sem vida para aguentar: o golpe entra e vale o K.O.
-		hp -= float(a.dmg) * 0.8
+		hp -= float(a.dmg) * 0.8 / resistencia()
 		flash_t = 0.12
 		gain(3); attacker.gain(4)
 		return "hit"
 	var scale := pow(0.88, maxi(combo_taken - 1, 0))
-	var dmg := float(a.dmg) * scale * float(attacker.data.get("power", 1.0))
+	var dmg := float(a.dmg) * scale * attacker.forca() / resistencia()
 	# CONTRA-GOLPE: acertou enquanto este lutador ainda preparava o golpe dele (o super não conta)
 	var contra := state in ["attack", "special"] and not cur_atk.is_empty() and cur_name != "super" \
 		and state_t < float(cur_atk.get("startup", 0.0))
@@ -1148,6 +1179,7 @@ func _start_special(kind: String) -> void:
 	cur_name = kind
 	cur_atk = CombatData.mod_special(cd, kind, SPC[kind]) if not cd.is_empty() else SPC[kind].duplicate()
 	cur_atk = ClanSuperPowerSystem.mod_special(char_id, kind, cur_atk, transformed)
+	if kind != "super": _aplica_ritmo(cur_atk)
 	cur_atk.dmg = float(cur_atk.dmg) * _supreme_mul()
 	cur_atk["kind"] = kind
 	_tag_attack(kind)
@@ -1321,7 +1353,7 @@ func _super_update(dt: float) -> void:
 	var n := super_step - 1
 	if n < times.size() and t >= times[n]:
 		var final := n == times.size() - 1
-		var dmg := float(a.dmg) / times.size() * (2.5 if opponent.vidas > 1 else 1.0) * _fator_chefe()
+		var dmg := float(a.dmg) / times.size() * (2.5 if opponent.vidas > 1 else 1.0) * _fator_chefe() / opponent.resistencia()
 		if opponent.training_dummy:
 			dmg = minf(dmg, opponent.hp - 1.0)
 		opponent.hp -= dmg

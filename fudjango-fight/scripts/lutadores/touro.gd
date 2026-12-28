@@ -50,7 +50,7 @@ const KIT := {
 		"col": Color(1.0, 0.25, 0.05),
 		"scale": 1.15,
 		"spd": 1.05,
-		"dmg": 1.35,
+		"dmg": 1.2,
 		"armor": true,
 		"pose": "heavy",
 		"sp": "Chifre de Fogo",

@@ -66,7 +66,7 @@ const KIT := {
 		"col": Color(1.0, 0.8, 0.25),
 		"scale": 1.06,
 		"spd": 1.12,
-		"dmg": 1.25,
+		"dmg": 1.2,
 		"pose": "tall",
 		"sp": "Paredão de Som",
 		## segunda postura: troca para a segunda foto (hang loose, caixa de som no alto)

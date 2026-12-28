@@ -49,7 +49,7 @@ const KIT := {
 		"col": Color(0.25, 0.85, 0.35),
 		"scale": 1.1,
 		"spd": 1.05,
-		"dmg": 1.25,
+		"dmg": 1.2,
 		"armor": true,
 		"pose": "tall",
 		"sp": "Chifrada Cósmica",

@@ -66,7 +66,7 @@ const KIT := {
 		"col": Color(0.3, 0.75, 1.0),
 		"scale": 1.08,
 		"spd": 1.18,
-		"dmg": 1.25,
+		"dmg": 1.2,
 		"pose": "float",
 		"sp": "Maremoto",
 		## sobe na prancha com o kite: troca a arte e flutua no vento

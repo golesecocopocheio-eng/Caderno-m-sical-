@@ -58,7 +58,7 @@ const KIT := {
 		"col": Color(0.35, 0.6, 1.0),
 		"scale": 1.08,
 		"spd": 1.25,
-		"dmg": 1.15,
+		"dmg": 1.2,
 		"pose": "float",
 		"sp": "Fogo-Fátuo",
 	},

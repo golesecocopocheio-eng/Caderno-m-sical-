@@ -69,7 +69,7 @@ const KIT := {
 		"col": Color(0.3, 0.8, 1.0),
 		"scale": 1.06,
 		"spd": 1.15,
-		"dmg": 1.15,
+		"dmg": 1.2,
 		"sp": "Canto da Resistência",
 	},
 	"ult": {"name": "O Farol", "fx": "note", "finish": "launch"},

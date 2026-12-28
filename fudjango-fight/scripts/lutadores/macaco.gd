@@ -59,7 +59,7 @@ const KIT := {
 		"col": Color(1.0, 0.9, 0.2),
 		"scale": 1.05,
 		"spd": 1.35,
-		"dmg": 1.1,
+		"dmg": 1.2,
 		"pose": "wild",
 		"sp": "Chuva de Bananas",
 	},

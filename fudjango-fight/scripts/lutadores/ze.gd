@@ -54,7 +54,7 @@ const KIT := {
 		"col": Color(1.0, 0.55, 0.15),
 		"scale": 1.08,
 		"spd": 1.1,
-		"dmg": 1.25,
+		"dmg": 1.2,
 		"pose": "tall",
 		"sp": "Serra Elétrica",
 	},

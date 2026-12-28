@@ -1,6 +1,21 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.39 (código 112), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.39-forca-teste (código 111), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+
+## Teste 5.10.39-forca-teste (2026-12-27) — mesma força e mesma defesa para todos (branch `fudjango-mesma-forca`, fora da main)
+Pedido do Sanka (27/12): "deixar todos os jogadores com um poder de 50% e uma defesa de 50% também... vai ser a
+habilidade de quem tá jogando para ganhar"; nenhum lutador matando em 2 socos; a máquina com a mesma força do jogador.
+Depois, entre 3 caminhos, ele escolheu "Golpes lentos mais rápidos".
+- Força: todos batem com a mesma força (`Fighter.FORCA_DANO` = 1,0). O número "power" da ficha agora só muda o jeito de
+  andar e pular (antes ia de 0,82 a 1,48 e um golpe do Carneiro valia 1,8 vez o do Sanka). Transformação: todos dão
+  1,2x de dano. O Fudjango (só chefão) fica com a força da ficha e o chefão continua com CHEFE_VIDA/CHEFE_DANO.
+- Defesa: todos aguentam o mesmo (`Fighter.RESISTENCIA` vazia = 1,0). A máquina nunca teve dano a mais; o nível só muda
+  como ela joga.
+- Equilíbrio pelo ritmo: `Fighter.RITMO` deixa mais rápidas a preparação e a volta dos golpes e especiais (não o Ultimate)
+  de quem tem golpe lento: 0,735 (Carneiro, 26% mais rápido) a 0,977 (Sanka); o Léo é a referência (1,0).
+- Maior pancada normal nas lutas automáticas: 301 -> ~200 de 1000 de vida. O Ultimate continua 330 para todos.
+- Lutas automáticas (24 escolhíveis, nível 2, Vila do Sertão): main 5.10.35 43-60%; tudo igual sem ritmo 26-79%
+  (Sanka 79, Carneiro 26); com o ritmo (2208 lutas) 30-64%, quase todos entre 41% e 64%; o Carneiro fica em 30%.
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.

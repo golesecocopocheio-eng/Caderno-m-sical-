@@ -49,7 +49,7 @@ const KIT := {
 		"col": Color(1.0, 0.25, 0.45),
 		"scale": 1.06,
 		"spd": 1.3,
-		"dmg": 1.1,
+		"dmg": 1.2,
 		"pose": "tall",
 		"sp": "Valsa Mortal",
 	},

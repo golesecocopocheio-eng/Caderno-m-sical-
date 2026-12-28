@@ -49,7 +49,7 @@ const KIT := {
 		"col": Color(0.3, 0.75, 0.45),
 		"scale": 1.14,
 		"spd": 1.0,
-		"dmg": 1.3,
+		"dmg": 1.2,
 		"armor": true,
 		"pose": "heavy",
 		"sp": "Bocada Final",

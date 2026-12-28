@@ -52,7 +52,7 @@ const KIT := {
 		"col": Color(1.0, 0.85, 0.45),
 		"scale": 1.1,
 		"spd": 1.05,
-		"dmg": 1.25,
+		"dmg": 1.2,
 		"armor": true,
 		"pose": "heavy",
 		"sp": "Enrolada Total",

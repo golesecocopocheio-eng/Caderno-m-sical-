@@ -49,7 +49,7 @@ const KIT := {
 		"col": Color(1.0, 0.55, 0.2),
 		"scale": 1.08,
 		"spd": 1.3,
-		"dmg": 1.15,
+		"dmg": 1.2,
 		"pose": "low",
 		"sp": "Caça Relâmpago",
 	},

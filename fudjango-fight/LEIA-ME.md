@@ -1,12 +1,12 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.57 (código 130), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.58 (código 131), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.53-historia-teste (código 131, modo história RPG), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-## Versão 5.10.57 (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (a pedido do Sanka)
-A versão anterior está guardada na branch `backup-fudjango-5.10.56`. Junta por cima da 5.10.56 (tela Personagens nova e Festa da Banda). O Sanka testou o APK 5.10.53-historia-teste (branch
+## Versão 5.10.58 (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.57`. Junta por cima da 5.10.57 (fatality em cena de cinema, tela Personagens nova e Festa da Banda). O Sanka testou o APK 5.10.53-historia-teste (branch
 `claude/project-thread-yy90hq`) e escolheu "Levar para a main".
 Pedido do Sanka: modo história em mundos e fases, estilo RPG, contando a história de cada lutador, cada cenário com sua dificuldade.
 Rascunho do mapa e de 3 histórias aprovado por ele antes de escrever o resto.
@@ -29,6 +29,23 @@ Rascunho do mapa e de 3 histórias aprovado por ele antes de escrever o resto.
   Teste novo com tela: `tools/testes/_mapa_rpg.tscn` (fotos do mapa e do começo da história).
 - APK de teste: preset "Android TESTE", código 131, pacote `.teste`, 166 MB, chave de teste.
 
+
+## Versão 5.10.57 (2026-12-28) — fatality evoluídos (a pedido do Sanka)
+Pedido do Sanka na lista de tarefas: "Evoluir os fatality"; testado como 5.10.55-fatality-teste e ele escolheu "Levar para a main". Versão de segurança: a 5.10.56 (main 253f000, tela Personagens); a cena foi feita sobre a 5.10.53 (932fb5d); cópia dos
+arquivos de antes em `fudjango-backup/fatality-antes/` (pasta do projeto).
+- O golpe final virou uma cena (`scripts/fatality_fx.gd`, FatalityFX): faixas pretas de cinema, tela escurece, câmera
+  própria (fecha no vencedor, abre na pancada, segue o adversário), carga de energia na cor do lutador com o nome do
+  golpe na tela, pancada em câmera lenta (Engine.time_scale 0,3 por 0,5 s; volta sozinho, também se a luta fechar).
+- Cada lutador tem o seu objeto e som (`Fatalities.LISTA`: prop, uso, som, fx2, garras, portal): Mathias puxa o
+  adversário para dentro de um quadro com portal de tinta; Kelvin para dentro da taça de martíni; Barolo na panela;
+  Milly no disco; Raposa na carta; Léo com a lua cheia atrás; Lucas com o farol; Fábio com a onda; Zé com a marreta
+  caindo; Macaco com o cacho de bananas; Jacaré cai do céu; Gaston com a pizza gigante; Mama Condessa com a luva;
+  Fudjango com sete garradas; os outros com o objeto deles atrás (caixa de som, guitarra, sanfona, montanha...).
+- Finais melhorados: explode (fica branco, incha e estoura em brilho), launch (sai girando e vira estrelinha no céu),
+  crush (achata, quica, estrelinhas de tontura), vanish (redemoinho, ou para dentro do objeto).
+- Sem sangue: tudo em efeito de desenho animado. Nomes, tipos, vozes e o auxiliar no fatality continuam iguais.
+  O fatality do Sanka (Boas Vibrações, com o canto dele) não mudou.
+- Teste novo: `tools/testes/_fatal_cena.tscn` (CHARS=ids; `FATAL_CENA_RESULT`). Vídeo: `tools/testes/_fatal_video.tscn`.
 ## Versão 5.10.56 (2026-12-28) — tela Personagens nova (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.55`. Pedido do Sanka: "Evoluir aba de apresentação"; escolheu "Fazer as 4",
 testou o APK 5.10.54-personagens-teste (código 136, pacote .teste) e disse "Levar para a main". Junta por cima da 5.10.55.

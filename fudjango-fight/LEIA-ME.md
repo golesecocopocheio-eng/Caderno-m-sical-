@@ -1,12 +1,12 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.56 (código 129), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.57 (código 130), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.53-historia-teste (código 131, modo história RPG), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-## Versão 5.10.56 (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (a pedido do Sanka)
-A versão anterior está guardada na branch `backup-fudjango-5.10.55`. Junta por cima da 5.10.55 (Festa da Banda). O Sanka testou o APK 5.10.53-historia-teste (branch
+## Versão 5.10.57 (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.56`. Junta por cima da 5.10.56 (tela Personagens nova e Festa da Banda). O Sanka testou o APK 5.10.53-historia-teste (branch
 `claude/project-thread-yy90hq`) e escolheu "Levar para a main".
 Pedido do Sanka: modo história em mundos e fases, estilo RPG, contando a história de cada lutador, cada cenário com sua dificuldade.
 Rascunho do mapa e de 3 histórias aprovado por ele antes de escrever o resto.
@@ -28,6 +28,19 @@ Rascunho do mapa e de 3 histórias aprovado por ele antes de escrever o resto.
   `_etapa1` 1.323/0, `_telas` 208/0, `_convite` 4/0, `_chefe` ok, `_toque_historia` ok.
   Teste novo com tela: `tools/testes/_mapa_rpg.tscn` (fotos do mapa e do começo da história).
 - APK de teste: preset "Android TESTE", código 131, pacote `.teste`, 166 MB, chave de teste.
+
+## Versão 5.10.56 (2026-12-28) — tela Personagens nova (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.55`. Pedido do Sanka: "Evoluir aba de apresentação"; escolheu "Fazer as 4",
+testou o APK 5.10.54-personagens-teste (código 136, pacote .teste) e disse "Levar para a main". Junta por cima da 5.10.55.
+Só muda `scripts/screens/gallery.gd`. Lutadores, rostos, artes, vozes e golpes não mudaram.
+- Fundo com o mundo do lutador (o primeiro mundo da história em que ele é o chefe), trocando suave e andando devagar.
+- Botões neon iguais aos do menu: VOLTAR no alto, CORPO/ROSTO/ROUPA/BOTAS num botão só, + e −, GOLPES ON/OFF.
+- Faixa de retratos dos 25 embaixo: tocar escolhe, arrastar rola; as setas continuam nas pontas.
+- Entrada animada: clarão, lutador crescendo na plataforma, nome, título, mundo e bordão deslizando, e a fala de entrada dele.
+- Informações em 3 abas: HISTÓRIA, ESTILO (com o tipo de lutador) e GOLPES.
+- Se a tela "poderes" (`scripts/screens/vitrine.gd`, outra tarefa) existir, aparece o botão VER PODERES.
+- Testes: `tools/testes/_galeria.tscn` (com tela; `GALERIA_RESULT`, FOTOS=pasta IDS=ids ABA=n guarda fotos) e
+  `_galeria_video.tscn` (com `--write-movie`).
 
 ## Versão 5.10.55 (2026-12-28) — Festa da Banda no lugar do bônus do carro (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.54`. Plano aprovado por ele ("Pode fazer"); Porco Aranha de vocalista (pedido dele).

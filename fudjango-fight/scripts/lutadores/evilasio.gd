@@ -44,7 +44,7 @@ const POSTURA := {"stance": 0.06, "lean": 2.0, "guard": 0.4, "bounce": 1.0, "swa
 const KIT := {
 	## poderes de comando próprios (scripts/fichas/evilasio.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
 	"cmds": {"meia": "ev_coroa", "volta": "ev_berimbau", "frente": "ev_tapete", "baixo": "ev_gelo", "tras": "ev_ginga"},
-	"cpu_cmds": {"perto": ["ev_tapete", "ev_berimbau", "ev_tapete", "ev_berimbau"], "meio": ["ev_tapete", "ev_berimbau", "ev_tapete"], "longe": ["ev_coroa", "ev_coroa", "ev_gelo"]},
+	"cpu_cmds": {"perto": ["ev_berimbau", "ev_tapete", "ev_gelo", "ev_berimbau"], "meio": ["ev_tapete", "ev_gelo", "ev_berimbau"], "longe": ["ev_coroa", "ev_gelo"]},
 	## três supremos pela direção (mesmo dano): ULT = o de sempre
 	"ults": {"frente": {"name": "Churrasco da Resenha", "cena": "churrasco_rei"}, "tras": {"name": "Paredão da Resenha", "cena": "paredao_rei"}},
 	"n": [

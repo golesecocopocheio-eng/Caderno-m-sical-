@@ -15,7 +15,7 @@ const PORT := 47777
 const DISC_PORT := 47778
 ## revisão do protocolo da luta em rede: mude sempre que mudar o que vai e volta
 ## (botões, estado do lutador...). Celulares com revisões diferentes não se conectam.
-const PROTO := 8   # 8: poderes de comando da Milly
+const PROTO := 9   # 9: poderes de comando do Lucas, do Barolo e do Alexandre
 const MAGIC := "FUDJANGO%d" % PROTO
 
 var role := ""           # "host", "guest" ou ""

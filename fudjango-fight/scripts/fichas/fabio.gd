@@ -12,7 +12,7 @@ const CMDS := {
 		"golpe": {"startup": 0.2, "active": 0.56, "partes": 2.0, "reach": 1.9, "push": 0.9, "speed": 1.4, "sound": "kick"}, "sons": [[0.22, "whoosh", 0.8, 1.0], [0.26, "block", 0.9, 1.0], [0.56, "whoosh", 0.95, 1.0], [0.6, "block", 0.75, 1.1]]},
 	"fa_jet": {"tipo": "desliza", "corpo": "surfa", "cima": 0.16, "cor": [ESPUMA, MAR, SOL], "fx": "splash", "pecas": [["fa_jet", 0.85]], "altura": 0.36, "camada": 44, "custo": 20,
 		"golpe": {"startup": 0.14, "active": 0.42, "reach": 1.3, "hy": 0.7, "push": 3.0, "speed": 9.4, "sound": "kick"}, "sons": [[0.08, "gr_moto", 1.5, 0.9], [0.14, "cm_splash", 1.0, 0.9]]},
-	"fa_geiser": {"tipo": "brota", "cor": [MAR, ESPUMA, SOL], "fx": "splash", "pecas": [["fa_geiser", 1.8]], "antes": 0.24, "joga": true,
+	"fa_geiser": {"tipo": "brota", "cor": [MAR, ESPUMA, SOL], "fx": "splash", "jorra": true, "pecas": [["fa_geiser", 2.5]], "antes": 0.24, "joga": true,
 		"golpe": {"startup": 0.52, "active": 0.3, "push": 1.2}, "sons": [[0.28, "cm_splash", 0.6, 0.6], [0.5, "cm_splash", 0.9, 1.4]]},
 	"fa_linha": {"tipo": "puxa", "fecho": "joelho", "cor": [SOL, MAR, ESPUMA], "fx": "wind", "pecas": [["fa_linha", 0.07], ["fa_barra", 0.6]], "grito": "PEGOU VENTO!",
 		"golpe": {"startup": 0.32, "active": 0.08, "recovery": 0.34}, "sons": [[0.18, "whoosh", 1.5, 0.9]], "sons_puxa": [[0.0, "sk_rebobina", 1.6, 0.7], [0.0, "whoosh", 0.8, 0.9]]},

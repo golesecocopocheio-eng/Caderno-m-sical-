@@ -198,6 +198,7 @@ static func _anima(w, f: Fighter, p: Dictionary) -> void:
 				if c.tipo == "brota":   # sai do chão, passa por ele e cai de volta
 					var u := (t - t0 + 0.05) / 0.62; sp.visible = u >= 0.0 and u < 1.0
 					sp.position = Vector3(x + lado * 0.35 * u, -hh * 0.5 + (hh + 1.15) * sin(clampf(u, 0.0, 1.0) * PI), 0.4); sp.rotation.z = -lado * PI * smoothstep(0.35, 0.75, u)
+					if c.get("jorra", false): sp.position = Vector3(x, hh * (minf(1.6 * sin(clampf(u, 0.0, 1.0) * PI), 1.0) - 0.5), 0.4); sp.rotation.z = 0.0; sp.scale.x = 1.0 + 0.12 * sin(t * 40.0)   # jato que não sai do chão
 				else:
 					var u := (t - t0 + antes) / antes; var v := (t - t0) / 0.3
 					sp.visible = u >= 0.0 and v < 1.0

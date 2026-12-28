@@ -11,10 +11,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Em teste na branch `fudjango-grupo-2` (2026-12-27) — Mathias, Gaston e Nikoloco com 5 poderes e 3 supremos
-Lista aprovada pelo Sanka. Os poderes e supremos de sempre continuam; rosto, arte, roupa e voz não mudaram. Mesmo dano de todos.
-- Fichas em `scripts/fichas/`, artes e sons em `tools/make_fx_grupo2.py`, teste `_grupo_poderes` (QUEM=<id>).
-- CPU x CPU: Mathias 12 de 48, Gaston 20 de 48, Nikoloco 30 de 48.
+## Em teste na branch `fudjango-poderes-proprios` (2026-12-28) — Mathias, Gaston, Nikoloco, Mama Condessa, Evilásio e Fábio com poderes próprios
+Já tem a 5.10.47 junto (botões na tela). Nestes seis, os 5 poderes de comando e os 2 supremos `pd_*` dão lugar aos da ficha de cada um; os outros 12
+ficam como na 5.10.47. Poderes e supremos de sempre, rosto, arte, roupa e voz não mudaram. Mesmo dano de todos. Falta o Sanka aprovar a troca na main.
+- Fichas em `scripts/fichas/`; nomes, comandos e escolhas da CPU em `tools/ficha_kit.py` (rodar depois de `tools/poderes_todos.py`, se ele for usado).
+- Artes e sons: `tools/make_fx_grupo2.py` e `tools/make_fx_grupo3.py`. Teste: `_grupo_poderes` (QUEM=<id>).
+- CPU x CPU (48 lutas cada): Nikoloco 30, Mama Condessa 21, Gaston 20, Mathias 17, Fábio 14, Evilásio 14.
 - Ao juntar na main: subir `PROTO` (net.gd) e a versão.
 
 ## Versão 5.10.47 (2026-12-28) — os outros 18 lutadores com 5 poderes e 3 supremos, e botões de poder na tela (na main, a pedido do Sanka)

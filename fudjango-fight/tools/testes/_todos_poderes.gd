@@ -1,7 +1,7 @@
 extends Node
 ## Os outros 18 lutadores (TodosFX): 5 poderes de comando, 3 supremos, golpes antigos e queda/levantar.
 ## godot --headless --path . --fixed-fps 60 tools/testes/_todos_poderes.tscn -> TODOS_RESULT ok=N falhas=M
-## CHARS=ids (padrão: os 18) e VS=ids (padrão: 3 adversários por lutador, mudando a cada um).
+## CHARS=ids (padrão: os que ainda usam os poderes pd_*) e VS=ids (padrão: 3 adversários por lutador, mudando a cada um).
 ## Vídeo: VER=especiais | pd_seq | pd_cai (CHARS=um id, VS=id), com --write-movie e sem --headless.
 var fight; var p1: Fighter; var p2: Fighter; var ok := 0; var falhas := 0
 const CMD := {"meia": [[0, true], [1, true], [1, false]], "volta": [[0, true], [-1, true], [-1, false]], "frente": [[1, false], [0, false], [1, false]],
@@ -62,7 +62,7 @@ func roda(n: int, r: Dictionary) -> void:
 
 func _ready() -> void:
 	Game.progress["trailer_seen"] = true
-	var ids: Array = OS.get_environment("CHARS").split(",", false) if OS.get_environment("CHARS") != "" else TodosTemas.T.keys()
+	var ids: Array = OS.get_environment("CHARS").split(",", false) if OS.get_environment("CHARS") != "" else TodosTemas.T.keys().filter(func(i): return String(Elenco.kit(i).get("cmds", {}).get("meia", "")).begins_with("pd_"))   # quem ganhou ficha própria sai daqui e vai para _grupo_poderes
 	var ver := OS.get_environment("VER")
 	if ver != "": eu = String(ids[0]); await video(ver); get_tree().quit(); return
 	var todos: Array = Elenco.OPPONENTS.duplicate()

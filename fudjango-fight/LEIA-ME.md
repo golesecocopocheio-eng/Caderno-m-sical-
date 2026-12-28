@@ -11,6 +11,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste na branch `fudjango-grupo-2` (2026-12-27) — Mathias, Gaston e Nikoloco com 5 poderes e 3 supremos
+Lista aprovada pelo Sanka. Os poderes e supremos de sempre continuam; rosto, arte, roupa e voz não mudaram. Mesmo dano de todos.
+- Fichas em `scripts/fichas/`, artes e sons em `tools/make_fx_grupo2.py`, teste `_grupo_poderes` (QUEM=<id>).
+- CPU x CPU: Mathias 12 de 48, Gaston 20 de 48, Nikoloco 30 de 48.
+- Ao juntar na main: subir `PROTO` (net.gd) e a versão.
+
 ## Versão 5.10.46 (2026-12-27) — Lucas Curumim, Barolo e Alexandre com 5 poderes e 3 supremos (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.45`.
 Lista aprovada pelo Sanka. Os poderes e supremos de sempre continuam; rosto, arte, roupa e voz não mudaram. Mesmo dano de todos.

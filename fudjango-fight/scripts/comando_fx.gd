@@ -11,7 +11,8 @@ const FICHAS := [preload("res://scripts/fichas/lucas.gd"), preload("res://script
 	preload("res://scripts/fichas/mamacadela.gd"), preload("res://scripts/fichas/evilasio.gd"), preload("res://scripts/fichas/fabio.gd"),
 	preload("res://scripts/fichas/ze.gd"), preload("res://scripts/fichas/jurema.gd"), preload("res://scripts/fichas/leo.gd"),
 	preload("res://scripts/fichas/jaguar.gd"), preload("res://scripts/fichas/pantera.gd"), preload("res://scripts/fichas/puma.gd"),
-	preload("res://scripts/fichas/raposa.gd"), preload("res://scripts/fichas/jacare.gd"), preload("res://scripts/fichas/macaco.gd")]
+	preload("res://scripts/fichas/raposa.gd"), preload("res://scripts/fichas/jacare.gd"), preload("res://scripts/fichas/macaco.gd"),
+	preload("res://scripts/fichas/touro.gd"), preload("res://scripts/fichas/carneiro.gd"), preload("res://scripts/fichas/roqueiro.gd")]
 static var CMDS := _junta("CMDS")
 static var CENAS := _junta("CENAS")
 

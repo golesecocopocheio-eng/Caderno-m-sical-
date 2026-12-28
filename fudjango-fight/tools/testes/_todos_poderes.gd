@@ -1,6 +1,7 @@
 extends Node
 ## Os outros 18 lutadores (TodosFX): 5 poderes de comando, 3 supremos, golpes antigos e queda/levantar.
 ## godot --headless --path . --fixed-fps 60 tools/testes/_todos_poderes.tscn -> TODOS_RESULT ok=N falhas=M
+## Desde 28/12/2026 todos têm ficha própria (_grupo_poderes); sem CHARS este teste não tem ninguém para conferir.
 ## CHARS=ids (padrão: os que ainda usam os poderes pd_*) e VS=ids (padrão: 3 adversários por lutador, mudando a cada um).
 ## Vídeo: VER=especiais | pd_seq | pd_cai (CHARS=um id, VS=id), com --write-movie e sem --headless.
 var fight; var p1: Fighter; var p2: Fighter; var ok := 0; var falhas := 0

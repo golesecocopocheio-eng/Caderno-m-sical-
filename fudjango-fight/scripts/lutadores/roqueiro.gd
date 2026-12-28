@@ -35,24 +35,24 @@ const POSTURA := {"stance": 0.04, "lean": -4.0, "guard": 0.2, "bounce": 1.0, "sw
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória
 const KIT := {
-	## poderes de comando novos (27/12/2026, scripts/todos_fx.gd; nomes em tools/poderes_todos.py). Os de sempre continuam nos mesmos botões
-	"cmds": {"meia": "pd_roqueiro_meia", "volta": "pd_roqueiro_volta", "frente": "pd_roqueiro_frente", "baixo": "pd_roqueiro_baixo", "tras": "pd_roqueiro_tras"},
-	"cpu_cmds": {"perto": ["pd_roqueiro_volta", "pd_roqueiro_frente", "pd_roqueiro_baixo"], "meio": ["pd_roqueiro_frente", "pd_roqueiro_volta", "pd_roqueiro_baixo", "pd_roqueiro_tras"], "longe": ["pd_roqueiro_meia", "pd_roqueiro_tras"]},
-	## três supremos pela direção (mesmo dano): ULT = o de sempre; → + ULT = Roda Punk; ← + ULT = Amplificador Gigante
-	"ults": {"frente": {"name": "Roda Punk", "cena": "pd_seq"}, "tras": {"name": "Amplificador Gigante", "cena": "pd_cai"}},
-	"spc": {
-		"pd_roqueiro_meia": {"name": "Grito Bala", "fx": "note", "cmd": "↓↘→ + SP", "desc": "voa longe e fura a defesa"},
-		"pd_roqueiro_volta": {"name": "Microfone no Fio", "fx": "note", "cmd": "↓↙← + SP", "desc": "vai e volta: acerta na ida e na volta"},
-		"pd_roqueiro_frente": {"name": "Mergulho do Palco", "fx": "note", "cmd": "→→ + SP", "desc": "avança e atropela"},
-		"pd_roqueiro_baixo": {"name": "Bumbo no Chão", "fx": "note", "cmd": "↓↓ + SP", "desc": "treme o chão e derruba (quem pula escapa)"},
-		"pd_roqueiro_tras": {"name": "Teia do Palco", "fx": "note", "cmd": "←→ + SP", "desc": "some e aparece atrás do adversário"},
-	},
+	## poderes de comando próprios (scripts/fichas/roqueiro.gd; nomes em tools/ficha_kit.py). Os de sempre continuam nos mesmos botões
+	"cmds": {"meia": "pq_palhetas", "volta": "pq_guitarra", "frente": "pq_amp", "baixo": "pq_prato", "tras": "pq_teia"},
+	"cpu_cmds": {"perto": ["pq_guitarra", "pq_amp", "pq_prato"], "meio": ["pq_amp", "pq_prato", "pq_teia", "pq_guitarra"], "longe": ["pq_palhetas", "pq_prato", "pq_teia"]},
+	## três supremos pela direção (mesmo dano): ULT = o de sempre
+	"ults": {"frente": {"name": "Solo de Bateria", "cena": "solo_bateria"}, "tras": {"name": "Teia Gigante", "cena": "teia_gigante"}},
 	"n": [
 		["Microfonada", {"fx": "note"}],
 		["Grito no Ouvido", {"stun": 0.5, "fx": "ring"}],
 		["Chute de Palco", {"fx": "star"}],
 		["Mosh", {"lunge": 0.35, "kd": true, "fx": "note"}],
 	],
+	"spc": {
+		"pq_palhetas": {"name": "Rajada de Palhetas", "fx": "note", "cmd": "↓↘→ + SP", "desc": "três palhetas, uma atrás da outra"},
+		"pq_guitarra": {"name": "Guitarrada", "fx": "note", "cmd": "↓↙← + SP", "desc": "duas pancadas com a guitarra"},
+		"pq_amp": {"name": "Amplificador a Jato", "fx": "fire", "cmd": "→→ + SP", "desc": "vem em cima do amplificador e atropela"},
+		"pq_prato": {"name": "Prato Surpresa", "fx": "star", "cmd": "↓↓ + SP", "desc": "o prato da bateria sobe do chão e joga para o alto"},
+		"pq_teia": {"name": "Teia do Rock", "fx": "star", "cmd": "←→ + SP", "desc": "gruda de longe e puxa"},
+	},
 	"sig": {"kind": "spin", "name": "Microfone Giratório", "mech": "hypno", "fx": "note"},
 	"def": {"name": "Microfonia", "type": "reflect"},
 	"tr": {

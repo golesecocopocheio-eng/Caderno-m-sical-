@@ -1,12 +1,12 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.53 (código 126), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.54-fatality-teste (código 130, branch `claude/project-thread-w2xjl4`: fatality em cena de cinema), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.54 (código 127), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.55-fatality-teste (código 130, branch `claude/project-thread-w2xjl4`: fatality em cena de cinema, por cima da 5.10.54), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-## Versão 5.10.54-fatality-teste (2026-12-28) — fatality evoluídos (EM TESTE, fora da main)
-Pedido do Sanka na lista de tarefas: "Evoluir os fatality". Versão de segurança: main 932fb5d (5.10.53); cópia dos
+## Versão 5.10.55-fatality-teste (2026-12-28) — fatality evoluídos (EM TESTE, fora da main)
+Pedido do Sanka na lista de tarefas: "Evoluir os fatality". Feito sobre a main 932fb5d (5.10.53) e juntado por cima da 5.10.54 (direcional); cópia dos
 arquivos de antes em `fudjango-backup/fatality-antes/` (pasta do projeto).
 - O golpe final virou uma cena (`scripts/fatality_fx.gd`, FatalityFX): faixas pretas de cinema, tela escurece, câmera
   própria (fecha no vencedor, abre na pancada, segue o adversário), carga de energia na cor do lutador com o nome do
@@ -21,6 +21,14 @@ arquivos de antes em `fudjango-backup/fatality-antes/` (pasta do projeto).
 - Sem sangue: tudo em efeito de desenho animado. Nomes, tipos, vozes e o auxiliar no fatality continuam iguais.
   O fatality do Sanka (Boas Vibrações, com o canto dele) não mudou.
 - Teste novo: `tools/testes/_fatal_cena.tscn` (CHARS=ids; `FATAL_CENA_RESULT`). Vídeo: `tools/testes/_fatal_video.tscn`.
+
+## Versão 5.10.54 (2026-12-28) — direcional de andar para frente e para trás (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.53`. Pedido do Sanka: "Ajustar stick de andar pra frente pra trás";
+testou o APK 5.10.52-stick-teste e escolheu "Levar para a main".
+- Andar tem preferência no direcional de toque: pular e agachar só com o dedo claramente para cima/baixo (o dedo que escorrega
+  andando não pula nem agacha); trocar de frente para trás pede arrasto curto; o dedo tremendo não vira corrida nem recuo.
+- Corrida, recuo, pulo na diagonal, comandos dos poderes, golpes, lutadores, artes e vozes não mudaram.
+- Código: `TouchControls.read_dir()` e os números ALCANCE, X_ENTRA, X_SOLTA, V_MIN, V_DIAG. Teste: `tools/testes/_stick_andar.tscn`.
 
 ## Versão 5.10.53 (2026-12-28) — ritmo dos golpes para perto de 50-50 (a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.52`. Pedido do Sanka (27/12): força e defesa iguais para
@@ -1008,6 +1016,12 @@ turbo, bonecos, vozes naturais, figurantes nos 27 cenários e abertura nova. As 
 - Convite da sala: em JOGAR COM AMIGO > CRIAR SALA aparecem WHATSAPP e COPIAR CONVITE (link do APK + código). Quem entra toca em Colar, ou o código entra sozinho se o convite estiver copiado.
 - `tools/testes/_joystick.tscn` (com tela): arrasta o dedo no direcional e aperta os botões; confere andar, recuar,
   agachar, pular e golpes (`JOY_RESULT`).
+- `tools/testes/_stick_andar.tscn`: direcional de andar no celular (28/12/2026, em teste: APK 5.10.52-stick-teste, código 127).
+  Andar tem preferência: pular e agachar só com o dedo claramente para cima/baixo (o dedo que escorrega andando não pula
+  nem agacha); trocar de frente para trás pede arrasto curto (o direcional fica todo apertado a 3/4 do raio); frente/trás
+  liga em 0,28 e só solta abaixo de 0,15 (dedo tremendo não vira corrida nem recuo). Corrida, recuo, pulo na diagonal e
+  comandos dos poderes continuam iguais. Números em `TouchControls` (ALCANCE, X_ENTRA, X_SOLTA, V_MIN, V_DIAG).
+  Versão de segurança: main 5.10.52 (`ea1998e`). `STICK_RESULT`.
 - `tools/testes/_chao.tscn`: lutas IA x IA medindo se alguma parte do corpo passa para baixo do chão (`CHAO_RESULT`).
 - `tools/testes/_corpo.tscn` (com tela, `--write-movie`): cada lutador em 7 poses lado a lado (parado, andando,
   soco forte, chute alto, chute baixo, combo, defesa) para conferir braços, pernas e corpo. `CHARS=a,b` escolhe quem.

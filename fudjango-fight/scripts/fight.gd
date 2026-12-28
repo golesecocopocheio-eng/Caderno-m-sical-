@@ -7,7 +7,14 @@ const WINS_NEEDED := 2
 var chefe_gato := false
 var chefe_kelvin := false
 var gole_cd := 4.0        # tempo até o Kelvin chefão poder tomar outro gole
-var bonus := false        # fase bônus: destruir o carro (história e arcade, a cada 4 lutas)
+var bonus := false        # fase bônus (história e arcade, a cada 4 lutas): Festa da Banda (festa.gd)
+## Torneio: a cada 5 vitórias o jogador escolhe um prêmio para a luta seguinte (pedido do Sanka, 28/12/2026)
+const TORNEIO_PREMIO_A_CADA := 5
+const PREMIO_VIDA := 0.75     # vida extra: leva 25% menos dano (aguenta 1/3 a mais)
+const PREMIO_FORCA := 1.25    # golpes 25% mais fortes
+const PREMIOS := {"vida": "Vida extra", "poder": "Barra de poder cheia", "forca": "Golpes mais fortes"}
+var premio := ""              # prêmio desta luta ("" = nenhum)
+var festa: Festa          # 28/12/2026: a festa entrou no lugar do carro; o carro continua com "bonus_tipo": "carro"
 var vidas_lbl: Label
 var arena_music := ""
 var musica_super_t := 0.0
@@ -108,6 +115,9 @@ func _ready() -> void:
 	p1.opponent = p2; p2.opponent = p1
 	p2.is_cpu = true
 	_monta_duplas()
+	premio = String(cfg.get("premio", "")) if String(cfg.get("mode", "")) == "tournament" else ""
+	if premio == "vida": p1.premio_vida = PREMIO_VIDA
+	if premio == "forca": p1.premio_forca = PREMIO_FORCA
 	# chefão final do Arcade: o Fudjango (sempre na forma Gato Negro), uma vida só e mais forte (Fighter.chefe)
 	chefe_gato = String(cfg.get("mode", "")) == "arcade" and String(cfg.opponent) == "fujango" \
 		and cfg.has("ladder") and int(cfg.get("arcade_stage", 0)) == (cfg.ladder as Array).size() - 1
@@ -133,7 +143,10 @@ func _ready() -> void:
 		ai.mode = "idle"
 	bonus = String(cfg.get("mode", "")) == "bonus"
 	if bonus:
-		_bonus_setup()
+		if String(cfg.get("bonus_tipo", "festa")) == "carro":
+			_bonus_setup()
+		else:
+			festa = Festa.new(self)
 	if cfg.get("sim", false):
 		sim_mode = true
 		p1_ai = AIBrain.new(p1, 2)
@@ -141,11 +154,15 @@ func _ready() -> void:
 		p1_ai = AIBrain.new(p1, 1)
 	if cfg.get("autoplay", false):   # testes: computador x computador com tudo ligado (fatality, vozes)
 		p1_ai = AIBrain.new(p1, 2)
+	if festa:
+		festa.auto = sim_mode or cfg.get("autoplay", false)
 	cam = Camera3D.new()
 	cam.fov = 44
 	add_child(cam)
 	cam.current = true
 	_build_hud()
+	if festa:
+		festa.monta()
 	if "--boxes" in OS.get_cmdline_user_args():
 		show_boxes = true
 	_start_round()
@@ -389,7 +406,9 @@ func _start_round() -> void:
 		if not sim_mode and not bonus: _parceiros_carrega()
 	if training:
 		p1.energy = 100
-	if bonus:
+	if premio == "poder":
+		p1.energy = 100   # prêmio do Torneio: barra de poder cheia em cada round
+	if bonus and not festa:
 		p2.reset_round(BONUS_CAR_X); bonus_last_hp = p2.hp
 	for pr in projectiles:
 		pr.node.queue_free()
@@ -456,6 +475,8 @@ func _tick(dt: float) -> void:
 		return
 	phase_t += dt
 	_read_player()
+	if festa:
+		festa.le_toques()   # os toques do ritmo valem antes de a luta apagar os botões
 	if phase == "fatal_wait" and fatal_w >= 0:
 		var fw: Fighter = p1 if fatal_w == 0 else p2
 		if fw.inp.special or fw.inp.super_ or fw.inp.transform:
@@ -494,13 +515,17 @@ func _tick(dt: float) -> void:
 			p2.step(sdt); p1.step(sdt)
 		_separate()
 		_update_projectiles(sdt)
-	if bonus:
+	if festa:
+		festa.tick(dt)
+	elif bonus:
 		_bonus_pin(dt)
 	_socorro_tick(sdt)
 	_update_status_fx(dt)
 	_poeira_quedas()
 	_update_effects(dt)
-	if bonus:
+	if festa:
+		festa.logica(dt)
+	elif bonus:
 		_bonus_logic(dt)
 	else:
 		_phase_logic(dt)
@@ -515,13 +540,10 @@ func _tick(dt: float) -> void:
 # ================================================================ rede (Wi-Fi)
 func _read_input_into(i: Fighter.FInput, tc: TouchControls, energy: float) -> void:
 	i.clear_presses()
-	var d := tc.direction()
-	i.x = 0
-	# 8 direções por ângulo: frente/trás com folga; pular e agachar só com empurrão claro para cima/baixo
-	var up := d.length() > 0.45 and d.y < -0.55 and absf(d.x) < absf(d.y) * 1.6
-	i.down = d.length() > 0.45 and d.y > 0.55 and absf(d.x) < absf(d.y) * 1.6
-	if d.x > 0.3: i.x = 1
-	elif d.x < -0.3: i.x = -1
+	# 8 direções (TouchControls.read_dir): andar com preferência; pular e agachar só com empurrão claro para cima/baixo
+	var dd := tc.read_dir()
+	var up: bool = dd.up
+	i.x = int(dd.x); i.down = dd.down
 	i.up = up
 	i.jump = (up and not tc.last_jump_stick) or tc.was_pressed("jump")
 	tc.last_jump_stick = up
@@ -680,13 +702,10 @@ func _read_player() -> void:
 func _read_from(f: Fighter, tc: TouchControls) -> void:
 	var i := f.inp
 	i.clear_presses()
-	var d := tc.direction()
-	i.x = 0
-	# 8 direções por ângulo: frente/trás com folga; pular e agachar só com empurrão claro para cima/baixo
-	var up := d.length() > 0.45 and d.y < -0.55 and absf(d.x) < absf(d.y) * 1.6
-	i.down = d.length() > 0.45 and d.y > 0.55 and absf(d.x) < absf(d.y) * 1.6
-	if d.x > 0.3: i.x = 1
-	elif d.x < -0.3: i.x = -1
+	# 8 direções (TouchControls.read_dir): andar com preferência; pular e agachar só com empurrão claro para cima/baixo
+	var dd := tc.read_dir()
+	var up: bool = dd.up
+	i.x = int(dd.x); i.down = dd.down
 	i.up = up
 	if f.mix_t > 0.0:
 		i.x = -i.x   # Mixagem Corporal: esquerda e direita trocadas
@@ -848,7 +867,7 @@ func _phase_logic(dt: float) -> void:
 				Sfx.play("bell")
 		"intro":
 			if phase_t > 0.3 and announcer.text == "":
-				_announce("ROUND %d" % round_n if round_n < 3 else "ROUND FINAL")
+				_announce("ROUND %d" % round_n if round_n < 3 else "ROUND FINAL", ("Prêmio: " + String(PREMIOS[premio]).to_lower()) if PREMIOS.has(premio) else "")
 			if phase_t > 1.6 and announcer.text.begins_with("ROUND"):
 				_announce("LUTEM!", "", UI.RED)
 				Sfx.play("crowd", 1.0, 0.5)
@@ -2046,6 +2065,10 @@ func _update_camera(dt: float) -> void:
 		target_pos = Vector3(l.pos.x, 1.3, 4.5)
 		target_look = Vector3(l.pos.x, 0.6, 0)
 		speed = 3.0
+	if festa:
+		var fc: Array = festa.camera()
+		if not fc.is_empty():
+			target_pos = fc[0]; target_look = fc[1]; speed = float(fc[2])
 	if cam_punch > 0.0 and phase == "fight":
 		# aproximação rápida da câmera no especial
 		cam_punch = maxf(cam_punch - dt, 0.0)
@@ -2204,6 +2227,7 @@ func _show_result() -> void:
 	msg = "\"%s\"" % quotes[randi() % quotes.size()]
 	var next_label := ""
 	var next_action := Callable()
+	var premio_botoes: Array = []   # Torneio: [texto, ação] de cada prêmio
 	var skip_label := ""
 	var skip_action := Callable()
 	if mode == "story":
@@ -2218,7 +2242,7 @@ func _show_result() -> void:
 			next_action = func(): _cena_depois(wi, "story_map", {"just_cleared": wi}, "CONTINUAR ▶")
 			if StoryDB.bonus_after(wi):
 				# a cada 4 lutas: fase bônus antes de voltar ao mapa
-				next_label = "FASE BÔNUS: destrua o carro!"
+				next_label = "FASE BÔNUS: Festa da Banda!"
 				next_action = func(): _go_bonus({"mode": "story", "wi": wi}, true)
 				skip_label = "Pular o bônus"
 				skip_action = func(): _cena_depois(wi, "story_map", {"just_cleared": wi}, "CONTINUAR ▶")
@@ -2244,17 +2268,17 @@ func _show_result() -> void:
 				next_action = func(): _arcade_next(st)
 				if mode == "arcade" and st % StoryDB.BONUS_A_CADA == 0:
 					# depois da 4ª luta do arcade: fase bônus
-					next_label = "FASE BÔNUS: destrua o carro!"
+					next_label = "FASE BÔNUS: Festa da Banda!"
 					next_action = func(): _go_bonus({"mode": "arcade", "st": st})
 					skip_label = "Pular o bônus"
 					skip_action = func(): _arcade_next(st)
-				if mode == "tournament" and st % StoryDB.TORNEIO_BONUS_A_CADA == 0:
-					# Torneio: a cada 5 lutas vencidas, fase bônus antes da próxima
-					msg += "\n\n%d lutas vencidas! Depois do bônus: %s." % [st, stage_name]
-					next_label = "FASE BÔNUS: destrua o carro!"
-					next_action = func(): _go_bonus({"mode": "tournament", "st": st})
-					skip_label = "Pular o bônus"
-					skip_action = func(): _arcade_next(st)
+				if mode == "tournament" and st % TORNEIO_PREMIO_A_CADA == 0:
+					# Torneio: a cada 5 lutas vencidas, um prêmio para a luta seguinte
+					title = "PRÊMIO!"
+					msg += "\n\n%d lutas vencidas! Escolha um prêmio para a próxima luta (%s):" % [st, stage_name]
+					next_label = ""
+					for k in PREMIOS:
+						premio_botoes.append([String(PREMIOS[k]), func(): _arcade_next(st, k)])
 			else:
 				if mode == "tournament":
 					Game.progress.tournaments_won = int(Game.progress.get("tournaments_won", 0)) + 1
@@ -2280,17 +2304,21 @@ func _show_result() -> void:
 	v.add_child(ml)
 	if next_label != "":
 		var bn := UI.button(next_label); bn.pressed.connect(next_action); v.add_child(bn)
+	for pb in premio_botoes:
+		var bp := UI.button(pb[0]); bp.pressed.connect(pb[1]); v.add_child(bp)
 	if skip_label != "":
 		var bs := UI.button(skip_label); bs.pressed.connect(skip_action); v.add_child(bs)
 	if mode != "story" or not mission_ok:
 		var br := UI.button("Revanche" if mode != "story" else "Revanche"); br.pressed.connect(func(): Game.goto("fight"))
-		if mode != "story": v.add_child(br)
+		if mode != "story" and premio_botoes.is_empty(): v.add_child(br)
 	var bm := UI.button("Menu principal"); bm.pressed.connect(func(): Game.goto("menu")); v.add_child(bm)
 	layer.add_child(result_panel)
 	announcer.text = ""; sub_announcer.text = ""
 
 
-# ================================================================ fase bônus: destruir o carro
+# ================================================================ fase bônus antiga: destruir o carro
+## 28/12/2026: o bônus do carro saiu do jogo (entrou a Festa da Banda, festa.gd). O código fica guardado
+## e ainda roda com Game.match_cfg "bonus_tipo": "carro" (usado nos testes).
 const BONUS_TIME := 30.0
 const BONUS_CAR_X := 1.2
 var bonus_last_hp := Fighter.MAX_HP
@@ -2314,7 +2342,8 @@ func _go_bonus(ret: Dictionary, com_cena := false) -> void:
 	var c := Game.match_cfg
 	ret.opponent = c.opponent; ret.arena = c.arena; ret.difficulty = c.get("difficulty", 1)
 	c.bonus_ret = ret
-	c.mode = "bonus"; c.arena = StoryDB.BONUS_ARENA; c.opponent = c.player
+	c.mode = "bonus"; c.arena = StoryDB.FESTA_ARENA; c.opponent = c.player   # a sombra é o próprio lutador
+	c.erase("bonus_tipo")
 	if com_cena: _cena_depois(int(ret.wi), "fight", {}, "FASE BÔNUS ▶")
 	else: Game.goto("fight")
 
@@ -2326,10 +2355,12 @@ static func _torneio_fase(st: int, total: int) -> String:
 	return "Luta %d de %d" % [st + 1, total]
 
 
-## próxima luta do arcade (usada pelo resultado e pela volta do bônus)
-func _arcade_next(st: int) -> void:
+## próxima luta do arcade (usada pelo resultado e pela volta do bônus); no Torneio leva o prêmio escolhido
+func _arcade_next(st: int, prox_premio := "") -> void:
 	var c := Game.match_cfg
 	var ladder: Array = c.ladder
+	c.erase("premio")   # o prêmio vale só para uma luta
+	if prox_premio != "": c.premio = prox_premio
 	if String(c.mode) != "tournament":   # o Torneio continua Torneio até a final
 		c.mode = "arcade"
 	c.arcade_stage = st
@@ -2348,9 +2379,6 @@ func _bonus_continue() -> void:
 			c.mode = "story"; c.opponent = r.opponent; c.arena = r.arena; c.difficulty = r.difficulty
 			Game.goto("story_map", {"just_cleared": int(r.wi)})
 		"arcade":
-			_arcade_next(int(r.st))
-		"tournament":
-			c.mode = "tournament"   # depois do bônus o Torneio continua Torneio
 			_arcade_next(int(r.st))
 		_:
 			c.mode = "quick"

@@ -458,7 +458,7 @@ func _start_tournament() -> void:
 	pool.shuffle()
 	c.mode = "tournament"; c.player = me
 	# o Torneio é contra TODOS os lutadores (menos você e o seu auxiliar) até a final,
-	# com fase bônus a cada 5 lutas (StoryDB.TORNEIO_BONUS_A_CADA)
+	# e, a cada 5 vitórias, um prêmio para a luta seguinte (fight.gd, TORNEIO_PREMIO_A_CADA)
 	c.ladder = pool
 	c.arcade_stage = 0; c.opponent = c.ladder[0]
 	c.arena_seed = randi() % Arena.WORLD.size()

@@ -225,7 +225,7 @@ const WORLDS := [
 		"map_pos": Vector2(0.710, 0.22), "color": Color(0.95, 0.8, 0.15),
 		"mission": "specials:1", "mission_text": "Acertar 1 golpe especial e vencer",
 		"before": "No mercado flutuante, o Macaco Mané pula de barco em barco: \"Ô mané! Me pega se for capaz!\"",
-		"after": "O Macaco cai na água. Na beira do rio tem um carro velho parado... é a FASE BÔNUS!",
+		"after": "O Macaco cai na água. Na beira do rio, um som de violão e guitarra: a banda está montando o palco... é a FASE BÔNUS!",
 	},
 	{
 		"saga": 2, "id": "t_inca", "icon": "nuvens", "name": "Trilha Inca", "arena": "vulcao", "boss": "puma", "difficulty": 2,
@@ -253,7 +253,7 @@ const WORLDS := [
 		"map_pos": Vector2(0.490, 0.72), "color": Color(0.85, 0.1, 0.1),
 		"mission": "perfect_rounds", "mission_text": "Vencer sem perder nenhum round",
 		"before": "No pátio do castelo, o Barolo estala os dedos: \"Allora! Mostre o que sabe!\"",
-		"after": "O Barolo faz reverência. Atrás do castelo, outro carro esperando: FASE BÔNUS!",
+		"after": "O Barolo faz reverência. Atrás do castelo, a banda já está tocando: FASE BÔNUS!",
 	},
 	{
 		"saga": 2, "id": "t_semifinal", "icon": "torre", "name": "SEMIFINAL", "arena": "ponte_abismo", "boss": "kelvin", "difficulty": 2,
@@ -282,9 +282,9 @@ const SAGA1_LAST := 4
 const SAGA2_LAST := 25     # último capítulo da Liga (Fábio)
 const SAGA3_FIRST := 26    # Torneio Mundial: progresso próprio em Game.progress.saga3_cleared
 const PENULTIMO := 34      # semifinal do Torneio Mundial: Kelvin, o penúltimo chefão (recupera o poder a cada gole)
-const BONUS_A_CADA := 4    # fase bônus (destruir o carro) a cada 4 lutas de uma saga
-const TORNEIO_BONUS_A_CADA := 5   # Torneio (contra todos): fase bônus a cada 5 lutas
-const BONUS_ARENA := "cuba"
+const BONUS_A_CADA := 4    # fase bônus (Festa da Banda; antes o carro) a cada 4 lutas de uma saga
+const BONUS_ARENA := "cuba"          # bônus antigo do carro (guardado)
+const FESTA_ARENA := "beco_neon"     # Festa da Banda: no Bar Clandestino (28/12/2026)
 
 const ENDING2 := [
 	"Os vinte e um campeões da Liga dos Bichos se curvaram diante de você.",

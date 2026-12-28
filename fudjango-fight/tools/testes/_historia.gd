@@ -32,6 +32,9 @@ func _ready() -> void:
 	_progresso()
 	await _bonus_luta("fujango")
 	await _bonus_luta("milly")
+	await _festa_luta("leo")
+	await _festa_luta("sanka")
+	await _festa_luta("mathias")
 	await _bonus_volta()
 	await _escolha_arcade()
 	await _mapa_saga3()
@@ -92,9 +95,9 @@ func _progresso() -> void:
 	check(StoryDB.player_id() == "jurema", "lutador escolhido é lembrado")
 
 
-## computador joga a fase bônus até destruir o carro
+## computador joga o bônus antigo (guardado) até destruir o carro
 func _bonus_luta(id: String) -> void:
-	Game.match_cfg = {"mode": "bonus", "player": id, "opponent": id, "arena": StoryDB.BONUS_ARENA, "difficulty": 1, "sim": true}
+	Game.match_cfg = {"mode": "bonus", "player": id, "opponent": id, "arena": StoryDB.BONUS_ARENA, "difficulty": 1, "sim": true, "bonus_tipo": "carro"}
 	main.show_screen("fight")
 	await espera(0.3)
 	var f = main.current
@@ -108,6 +111,38 @@ func _bonus_luta(id: String) -> void:
 	check(f.result_panel != null, "fase bônus termina (%s)" % id)
 	check(f.bonus_destroyed and f.car_stage == 4, "%s destrói o carro (estágio %d, lataria %d)" % [id, f.car_stage, int(f.p2.hp)])
 	check(f.timer >= 0.0 and f.stats.fight_time <= StoryDB.BONUS_A_CADA * 0 + f.BONUS_TIME + 0.1, "dentro dos 30 segundos (%s)" % id)
+
+
+## Festa da Banda (28/12/2026): banda no palco, ritmo, a sombra sai do quadro e luta
+func _festa_luta(id: String) -> void:
+	var festas0 := int(Game.progress.get("bonus_festas", 0))
+	var carros0 := int(Game.progress.get("bonus_carros", 0))
+	Game.match_cfg = {"mode": "bonus", "player": id, "opponent": id, "arena": StoryDB.FESTA_ARENA, "difficulty": 1, "sim": true}
+	main.show_screen("fight")
+	await espera(0.3)
+	var f = main.current
+	check(f != null and "festa" in f and f.festa != null, "festa abre no lugar do carro (%s)" % id)
+	if f == null or not ("festa" in f) or f.festa == null: return
+	var fe = f.festa
+	check(f.car == null, "sem carro na festa (%s)" % id)
+	var ids := []
+	for b in fe.banda: ids.append(String(b.ap.char_id))
+	var espera_banda := ["milly", "sanka", "roqueiro", "lucas", "mamacadela", "mathias"].filter(func(q): return q != id)
+	ids.sort(); espera_banda.sort()
+	check(ids == espera_banda, "banda certa sem repetir o jogador (%s): %s" % [id, ids])
+	check(not f.p2.visible and f.p2.char_id == id and f.p2.model.sombra, "sombra escondida e é o próprio lutador (%s)" % id)
+	check(fe.notas.size() >= 20, "notas do ritmo (%d)" % fe.notas.size())
+	var viu_sombra := false
+	var t := 0.0
+	while f.result_panel == null and t < 120.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		if f.phase == "fight" and f.p2.visible: viu_sombra = true
+	check(f.result_panel != null, "festa termina com o resultado (%s)" % id)
+	check(viu_sombra, "a sombra sai do quadro e luta (%s)" % id)
+	check(fe.acertos > fe.notas.size() / 2 and fe.pontos > 0, "ritmo conta acertos e pontos (%d de %d, %d pontos)" % [fe.acertos, fe.notas.size(), fe.pontos])
+	check(fe.acabou_luta and (f.p1.ko or f.p2.ko or f.timer <= 0.0), "luta com a sombra termina (%s)" % id)
+	check(int(Game.progress.get("bonus_festas", 0)) == festas0 + 1 and int(Game.progress.get("bonus_carros", 0)) == carros0, "conta a festa e não mexe nos carros salvos")
 
 
 ## depois do bônus volta para o mapa da história, no modo história

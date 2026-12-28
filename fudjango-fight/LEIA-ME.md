@@ -1,9 +1,33 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.53 (código 126), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.54-torneio-teste (código 127, branch `claude/project-thread-aktogj`: Torneio contra todos, bônus dos barris a cada 5 lutas), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.55 (código 128), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.56-torneio-teste (código 129, branch `claude/project-thread-aktogj`: Torneio contra todos, prêmio a cada 5 lutas), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Versão 5.10.55 (2026-12-28) — Festa da Banda no lugar do bônus do carro (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.54`. Plano aprovado por ele ("Pode fazer"); Porco Aranha de vocalista (pedido dele).
+Testada antes como 5.10.52-festa-teste (branch `fudjango-festa`); ele disse "Mandar para a main". Junta por cima da 5.10.54 (ritmo e direcional novo).
+- Fase bônus (história e arcade, a cada 4 lutas): palco no Bar Clandestino (`beco_neon`). Banda de figurantes: Sanka (violão),
+  Lucas (microfone), Porco Aranha (vocalista, no meio), Mama Condessa (dança) e Milly (DJ); o Mathias pinta um quadro à esquerda.
+  Quem o jogador escolheu não aparece repetido na banda. Ninguém novo foi criado; rostos, artes, vozes e golpes não mudaram.
+- Tocar junto: 24 notas no tempo da `music_brasil` (136 batidas por minuto, medida na gravação). SOCO (A/B) na linha de cima,
+  CHUTE (X/Y) na de baixo. Na hora do ritmo só esses botões aparecem. Cada acerto pinta o retrato do jogador no quadro.
+- A sombra: o retrato escurece e a sombra do jogador sai do quadro (o mesmo lutador, todo escuro: `FighterModel.sombra`), com os
+  mesmos golpes e a mesma força. Um round de 45 s. O ritmo vira energia para a luta. Resultado: pontos do ritmo + vitória.
+- Progresso: `bonus_festas` e `festa_recorde` novos; `bonus_carros` salvo não muda. Código em `scripts/festa.gd`.
+- O bônus do carro continua no código (fight.gd) e roda com `"bonus_tipo": "carro"` (usado no teste `_historia`).
+- Testes: `_historia` 232 ok (antes 202; 30 conferências novas da festa com Léo, Sanka e Mathias). Os outros 11 iguais à main
+  (`_toque_historia` já falhava na main). Vídeo: `tools/testes/_festa_video.tscn` (`--write-movie`).
+- APK de TESTE 5.10.52-festa-teste: código 126, pacote `.teste`, chave de teste nova (cert 7532da5a…9d98). A oficial instala por cima da 5.10.54.
+
+## Versão 5.10.54 (2026-12-28) — direcional de andar para frente e para trás (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.53`. Pedido do Sanka: "Ajustar stick de andar pra frente pra trás";
+testou o APK 5.10.52-stick-teste e escolheu "Levar para a main".
+- Andar tem preferência no direcional de toque: pular e agachar só com o dedo claramente para cima/baixo (o dedo que escorrega
+  andando não pula nem agacha); trocar de frente para trás pede arrasto curto; o dedo tremendo não vira corrida nem recuo.
+- Corrida, recuo, pulo na diagonal, comandos dos poderes, golpes, lutadores, artes e vozes não mudaram.
+- Código: `TouchControls.read_dir()` e os números ALCANCE, X_ENTRA, X_SOLTA, V_MIN, V_DIAG. Teste: `tools/testes/_stick_andar.tscn`.
 
 ## Versão 5.10.53 (2026-12-28) — ritmo dos golpes para perto de 50-50 (a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.52`. Pedido do Sanka (27/12): força e defesa iguais para
@@ -15,16 +39,17 @@ todos e "Golpes lentos mais rápidos"; depois "Fazer o ajuste" na 5.10.47 e "Env
   por cima da 5.10.49: 34-61%. As 5.10.50 a 5.10.52 (poderes próprios de 9 lutadores) entraram depois da medição.
 - `_iguais` agora confere o tempo de cada golpe com o RITMO do lutador (desde a 5.10.53); `_lucas` pula sobre a onda no tempo do ritmo dele.
 
-## Teste 5.10.54-torneio-teste (2026-12-28) — Torneio contra todos, bônus dos barris a cada 5 lutas (em teste, fora da main)
-Versão de segurança: a main na 5.10.53 (commit `932fb5d`). Branch `claude/project-thread-aktogj`.
+## Teste 5.10.56-torneio-teste (2026-12-28) — Torneio contra todos, prêmio a cada 5 lutas (em teste, fora da main)
+Versão de segurança: a main na 5.10.55 (commit `d10d599`). Branch `claude/project-thread-aktogj`.
 - TORNEIO: agora é contra TODOS os lutadores selecionáveis (menos você e o seu auxiliar), em ordem sorteada,
-  até a Semifinal e a Final (22 lutas com o elenco de hoje). Antes eram só 3 lutas.
-- Fase bônus a cada 5 lutas vencidas no Torneio (`StoryDB.TORNEIO_BONUS_A_CADA`), com "Pular o bônus". O Sanka pediu outro
-  bônus no lugar do carro: no Torneio é QUEBRAR OS BARRIS (6 barris empilhados, 30 segundos, de cima para baixo;
-  `bonus_tipo` em fight.gd, contagem nova `bonus_barris` no progresso). Depois do bônus o Torneio continua Torneio.
-- História e Arcade não mudaram (bônus a cada 4 lutas). Chefão Fudjango, lutadores, golpes, vozes e músicas não mudaram.
+  até a Semifinal e a Final (22 lutas com o elenco de hoje). Antes eram só 3 lutas. Sem o chefão Fudjango.
+- A cada 5 vitórias (`TORNEIO_PREMIO_A_CADA` em fight.gd) a tela "PRÊMIO!" deixa escolher um prêmio só para a luta seguinte:
+  "Vida extra" (leva 25% menos dano, `PREMIO_VIDA`), "Barra de poder cheia" (energia 100 no começo de cada round) ou
+  "Golpes mais fortes" (+25% de dano, `PREMIO_FORCA`). O prêmio aparece no anúncio do round. Fighter: `premio_vida`, `premio_forca`.
+  O Sanka recusou como bônus do Torneio o carro e depois os barris (código dos barris retirado).
+- História e Arcade não mudaram (Festa da Banda a cada 4 lutas). Lutadores, golpes, vozes, músicas e o Fudjango não mudaram.
 - Teste novo: `tools/testes/_torneio.tscn` (`TORNEIO_RESULT`).
-- APK de teste: pacote `com.clandestino.fujangofight.teste` (código 127), chave de teste; o `config/version` do
+- APK de teste: pacote `com.clandestino.fujangofight.teste` (código 129), chave de teste; o `config/version` do
   `project.godot` só foi trocado na hora de exportar.
 
 ## Versão 5.10.52 (2026-12-28) — Touro, Carneiro e Porco Aranha com poderes próprios (na main, a pedido do Sanka)
@@ -1003,6 +1028,12 @@ turbo, bonecos, vozes naturais, figurantes nos 27 cenários e abertura nova. As 
 - Convite da sala: em JOGAR COM AMIGO > CRIAR SALA aparecem WHATSAPP e COPIAR CONVITE (link do APK + código). Quem entra toca em Colar, ou o código entra sozinho se o convite estiver copiado.
 - `tools/testes/_joystick.tscn` (com tela): arrasta o dedo no direcional e aperta os botões; confere andar, recuar,
   agachar, pular e golpes (`JOY_RESULT`).
+- `tools/testes/_stick_andar.tscn`: direcional de andar no celular (28/12/2026, em teste: APK 5.10.52-stick-teste, código 127).
+  Andar tem preferência: pular e agachar só com o dedo claramente para cima/baixo (o dedo que escorrega andando não pula
+  nem agacha); trocar de frente para trás pede arrasto curto (o direcional fica todo apertado a 3/4 do raio); frente/trás
+  liga em 0,28 e só solta abaixo de 0,15 (dedo tremendo não vira corrida nem recuo). Corrida, recuo, pulo na diagonal e
+  comandos dos poderes continuam iguais. Números em `TouchControls` (ALCANCE, X_ENTRA, X_SOLTA, V_MIN, V_DIAG).
+  Versão de segurança: main 5.10.52 (`ea1998e`). `STICK_RESULT`.
 - `tools/testes/_chao.tscn`: lutas IA x IA medindo se alguma parte do corpo passa para baixo do chão (`CHAO_RESULT`).
 - `tools/testes/_corpo.tscn` (com tela, `--write-movie`): cada lutador em 7 poses lado a lado (parado, andando,
   soco forte, chute alto, chute baixo, combo, defesa) para conferir braços, pernas e corpo. `CHARS=a,b` escolhe quem.

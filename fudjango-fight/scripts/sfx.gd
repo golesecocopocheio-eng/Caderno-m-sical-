@@ -6,7 +6,8 @@ const SOUNDS := ["punch", "kick", "block", "whoosh", "special", "ko", "bell", "c
 	"kv_shake", "kv_fogo", "kv_desliza", "kv_cubo", "kv_explode",
 	"sk_corda", "sk_acorde", "sk_tambor", "sk_rebobina", "sk_rec", "sk_torto",
 	"ml_grave", "ml_sobe", "ml_drop", "ml_scratch", "ml_agulha",
-	"cm_apito", "cm_splash", "cm_splat", "cm_boing", "cm_plim", "cm_vidro"]
+	"cm_apito", "cm_splash", "cm_splat", "cm_boing", "cm_plim", "cm_vidro",
+	"gr_moto", "gr_guincho", "gr_canhao", "gr_rasga"]
 const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha", "music_capoeira",
 	"music_egito", "music_india", "music_mexico", "music_jamaica",
 	"music_maldivas", "music_grecia", "music_tailandia", "music_bali", "music_taiti", "music_fiji", "music_seychelles", "music_cuba", "music_marrocos", "music_peru", "music_australia", "music_africa_sul", "music_italia", "music_portugal", "music_filipinas", "music_vietna", "music_costa_rica"]

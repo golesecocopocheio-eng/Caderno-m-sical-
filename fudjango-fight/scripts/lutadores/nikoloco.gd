@@ -45,12 +45,21 @@ const KIT := {
 		["Chute de Âncora", {"kd": true, "fx": "rock"}],
 	],
 	"spc": {
+		## poderes de comando (27/12/2026, scripts/fichas/nikoloco.gd); os quatro de sempre continuam nos mesmos botões
+		"ni_canhao": {"name": "Bala de Canhão", "fx": "rock", "cmd": "↓↘→ + SP", "desc": "uma bala pesada vai reto"},
+		"ni_chinelada": {"name": "Chinelada Dupla", "fx": "star", "cmd": "↓↙← + SP", "desc": "uma chinelada em cada balanço"},
+		"ni_barril": {"name": "Barril Rolante", "fx": "rock", "cmd": "→→ + SP", "desc": "vem em cima do barril e atropela"},
+		"ni_garrafas": {"name": "Chuva de Garrafas", "fx": "vidro", "cmd": "↓↓ + SP", "desc": "três garrafas caem na cabeça"},
+		"ni_gancho": {"name": "Gancho do Pirata", "fx": "splash", "cmd": "←→ + SP", "desc": "fisga de longe e puxa"},
 		"projectile": {"fx": "fernet", "pspeed": 9.0},
 		## Garrafa Congelada: arremesso em curva; congela por 1,5 s e o gelo quebra
 		"spin": {"mech": "shot", "pshape": "img:garrafa_gelo", "pmotion": "arc", "pcolor": Color(0.6, 0.9, 1.0), "cap": "gelo", "cap_t": 1.5, "cap_dmg": 35.0, "fx": "gelo", "dmg_mul": 0.5, "name": "Garrafa Congelada"},
 	},
 	## Garrafa Aprisionadora: a garrafa aparece onde o adversário está e prende ele por 2,2 s
 	"sig": {"kind": "sweep", "name": "Garrafa Aprisionadora", "mech": "capzone", "pshape": "img:garrafa_prisao", "pcolor": Color(0.7, 0.9, 1.0), "cap": "garrafa", "cap_t": 2.2, "cap_dmg": 55.0, "fx": "vidro", "dmg_mul": 0.4, "low": false},
+	"cmds": {"meia": "ni_canhao", "volta": "ni_chinelada", "frente": "ni_barril", "baixo": "ni_garrafas", "tras": "ni_gancho"},
+	"cpu_cmds": {"perto": ["ni_chinelada", "ni_barril", "ni_garrafas"], "meio": ["ni_barril", "ni_garrafas", "ni_gancho", "ni_chinelada"], "longe": ["ni_canhao", "ni_garrafas", "ni_gancho"]},
+	"ults": {"frente": {"name": "Polvo Gigante", "cena": "polvo_gigante"}, "tras": {"name": "Prancha do Capitão", "cena": "prancha_capitao"}},
 	"def": {"name": "Gole de Coragem", "type": "heal"},
 	"tr": {
 		"name": "Capitão do Fernet",

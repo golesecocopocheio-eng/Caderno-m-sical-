@@ -47,8 +47,19 @@ const KIT := {
 		["Chute de Chinelo", {"push": 1.3, "fx": "spark"}],
 		["Voadora Muchacho", {"launch": true, "lunge": 0.4, "fx": "rock"}],
 	],
-	"spc": {"projectile": {"fx": "pizza", "psize": 1.35, "pspeed": 7.0, "dmg_mul": 1.15}},
+	"spc": {
+		"projectile": {"fx": "pizza", "psize": 1.35, "pspeed": 7.0, "dmg_mul": 1.15},
+		## poderes de comando (27/12/2026, scripts/fichas/gaston.gd); os quatro de sempre continuam nos mesmos botões
+		"ga_queijo": {"name": "Queijo Bumerangue", "fx": "pasta", "cmd": "↓↘→ + SP", "desc": "o queijo vai girando e volta"},
+		"ga_cauda": {"name": "Chicote de Cauda Duplo", "fx": "rock", "cmd": "↓↙← + SP", "desc": "duas chicotadas"},
+		"ga_patins": {"name": "Patins de Queijo", "fx": "pasta", "cmd": "→→ + SP", "desc": "vem de patins e atropela"},
+		"ga_bueiro": {"name": "Bueiro Surpresa", "fx": "rock", "cmd": "↓↓ + SP", "desc": "a tampa do bueiro voa debaixo do adversário"},
+		"ga_ratoeira": {"name": "Ratoeira", "fx": "star", "cmd": "←→ + SP", "desc": "prende de longe e puxa"},
+	},
 	"sig": {"kind": "dash", "name": "Mordida de Rato", "mech": "multi", "hits": 3, "fx": "pizza"},
+	"cmds": {"meia": "ga_queijo", "volta": "ga_cauda", "frente": "ga_patins", "baixo": "ga_bueiro", "tras": "ga_ratoeira"},
+	"cpu_cmds": {"perto": ["ga_cauda", "ga_patins", "ga_bueiro"], "meio": ["ga_patins", "ga_bueiro", "ga_ratoeira", "ga_cauda"], "longe": ["ga_queijo", "ga_bueiro", "ga_ratoeira"]},
+	"ults": {"frente": {"name": "Invasão dos Ratos", "cena": "invasao_ratos"}, "tras": {"name": "Entrega Expressa", "cena": "entrega_expressa"}},
 	"def": {"name": "Finta do Rato", "type": "evade"},
 	## RATO PODEROSO: fica gigante e musculoso, com mordida, investida, golpes de cauda e combos próprios.
 	## "¡Dale, dale! ¡Ahora van a conocer al verdadero ratón!"

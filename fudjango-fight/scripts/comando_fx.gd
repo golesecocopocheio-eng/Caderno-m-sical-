@@ -6,7 +6,8 @@ extends RefCounted
 ## O dano total é sempre o de todos (Fighter.DANO_PODER dividido por "partes"; o supremo é DANO_SUPER).
 ## x das cenas: 0 = adversário; positivo = para trás dele; com "ref": "eu", 0 = quem soltou o supremo.
 
-const FICHAS := [preload("res://scripts/fichas/lucas.gd"), preload("res://scripts/fichas/barolo.gd"), preload("res://scripts/fichas/alexandre.gd")]
+const FICHAS := [preload("res://scripts/fichas/lucas.gd"), preload("res://scripts/fichas/barolo.gd"), preload("res://scripts/fichas/alexandre.gd"),
+	preload("res://scripts/fichas/mathias.gd"), preload("res://scripts/fichas/gaston.gd"), preload("res://scripts/fichas/nikoloco.gd")]
 static var CMDS := _junta("CMDS")
 static var CENAS := _junta("CENAS")
 
@@ -182,7 +183,7 @@ static func _anima(w, f: Fighter, p: Dictionary) -> void:
 		"desliza":
 			if s.size() > 0:
 				s[0].visible = t < su + at + 0.14; s[0].flip_h = lado < 0; s[0].no_depth_test = true; s[0].render_priority = int(c.get("camada", 40))
-				s[0].position = Vector3(f.pos.x + lado * 0.05, f.pos.y + float(c.get("altura", 0.1)), 0.3); s[0].rotation.z = lado * 0.05 * sin(t * 30.0); s[0].scale = Vector3.ONE * clampf(t / 0.1, 0.0, 1.0)
+				s[0].position = Vector3(f.pos.x + lado * 0.05, f.pos.y + float(c.get("altura", 0.1)), 0.3); s[0].rotation.z = lado * 0.05 * sin(t * 30.0) if not c.get("rola", false) else -lado * maxf(t - su, 0.0) * 16.0; s[0].scale = Vector3.ONE * clampf(t / 0.1, 0.0, 1.0)
 			if t >= su and t < su + at and int(t / 0.06) != int((t - d) / 0.06):
 				w._spark(Vector3(f.pos.x - lado * 0.45, 0.1, 0.35), cor[int(t / 0.06) % 3], 0.9)
 				if int(t / 0.12) != int((t - d) / 0.12): w._power_burst(Vector3(f.pos.x - lado * 0.5, 0.15, 0.3), cor[int(t / 0.06) % 3], String(c.fx), 0.7, f.facing)
@@ -225,7 +226,7 @@ static func _anima(w, f: Fighter, p: Dictionary) -> void:
 			if pega and passou(f.spin_angle, d, 0.36): w._power_burst(m + Vector3(lado * 0.5, 0.1, 0.4), cor[1], String(c.fx), 1.5, f.facing); Sfx.play("punch", 0.9, 1.0)
 		"contra":
 			if s.size() > 0:
-				s[0].visible = t < su + at or f.spin_angle > 0.0; s[0].position = Vector3(f.pos.x - lado * 0.72, f.pos.y + f.model.sprite_h * 0.98, 0.4); s[0].scale = Vector3.ONE * clampf(t / 0.1, 0.0, 1.0) * (1.0 + 0.05 * sin(t * 18.0))
+				s[0].visible = t < su + at or f.spin_angle > 0.0; var onde: Array = c.get("onde", [-0.72, 0.98]); s[0].flip_h = c.has("onde") and lado < 0; s[0].position = Vector3(f.pos.x + lado * float(onde[0]), f.pos.y + f.model.sprite_h * float(onde[1]), 0.4); s[0].scale = Vector3.ONE * clampf(t / 0.1, 0.0, 1.0) * (1.0 + 0.05 * sin(t * 18.0))
 			if f.spin_angle > 0.0 and not p.has("ja"):
 				p["ja"] = true; w._popup(String(c.grito), cor[0]); w._power_burst(Vector3(f.pos.x, f.pos.y + 1.1, 0.4), cor[0], "ring", 2.2, f.facing); w._power_burst(Vector3(f.pos.x, f.pos.y + 1.1, 0.4), cor[1], "star", 1.4, f.facing); Sfx.play("cm_plim", 1.2, 1.0)
 
@@ -256,6 +257,7 @@ static func pose(g: Dictionary, f, kind: String, hs: float) -> void:
 				"barriga": g.lean = (-15.0 * u if t < su else -19.0) * sai; g.hx = (0.0 if t < su else 0.26) * hs * sai; g.fhx = -0.2 * hs * k; g.bhx = -0.22 * hs * k; g.fhy = 0.18 * hs * k; g.bhy = 0.18 * hs * k; g.nod = 9.0 * k
 				"deita": g.hy = -0.42 * hs * k; g.kick = k; g.kang = 80.0; g.lean = -34.0 * k; g.nod = 12.0 * k; g.fhy = 0.12 * hs * k
 				_: g.hy = -0.17 * hs * k; g.lean = 6.0 * k + 5.0 * sin(t * 14.0) * k; g.fhy = 0.26 * hs * k; g.fhx = 0.2 * hs * k; g.bhy = 0.28 * hs * k; g.bhx = -0.28 * hs * k; g.nod = -5.0 * k
+			var sobe := float(c.get("cima", 0.0)) * hs * k; g.hy += sobe; g.fhy += sobe; g.bhy += sobe   # em cima do barril
 		"brota", "chuva":
 			if t < su: g.fpunch = 0.9 * u; g.fpang = lerpf(-20.0, 86.0, u); g.lean = -7.0 * u; g.nod = -8.0 * u; g.hy = -0.03 * hs * u
 			else: g.fpunch = 0.9 * sai; g.fpang = 84.0 if c.tipo == "brota" else 84.0 - 60.0 * absf(sin((t - su) * 16.0)); g.lean = -9.0 * sai; g.nod = -9.0 * sai
@@ -330,7 +332,7 @@ static func update(w, f: Fighter, c: Dictionary, dt: float) -> void:
 		var e := _v(d, "s", t, 1.0); var base := kx if String(d.get("ref", "")) == "eu" else 0.0
 		s.position = Vector3(base + lado * _v(d, "x", t, 0.0), _v(d, "y", t, 1.0), float(d.get("z", 0.42)))
 		s.rotation.z = -lado * _v(d, "r", t, 0.0); s.scale = Vector3(maxf(e * _v(d, "sx", t, 1.0), 0.01), maxf(e * _v(d, "sy", t, 1.0), 0.01), 1.0); s.modulate.a = clampf(_v(d, "a", t, 1.0), 0.0, 1.0)
-		if d.get("vira", false): s.flip_h = lado < 0
+		if d.has("vira"): s.flip_h = (lado < 0) == bool(d.vira)   # "vira": false = olhando para quem soltou
 	var o: Dictionary = ce.get("opp", {})
 	var r := _v(o, "r", t, 0.0); var es := _v(o, "s", t, 1.0); var ox := lado * _v(o, "x", t, 0.0); var oy := _v(o, "y", t, 0.0)
 	f.model.visible = _v(o, "vis", t, 1.0) > 0.5

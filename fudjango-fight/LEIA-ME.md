@@ -1,5 +1,5 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.49 (código 122), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.50 (código 123), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
@@ -11,11 +11,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
-## Em teste na branch `fudjango-poderes-proprios-3` (2026-12-28) — Jaguar, Pantera e Puma com poderes próprios
+## Versão 5.10.50 (2026-12-28) — Jaguar, Pantera e Puma com poderes próprios (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.49`.
 Mesma regra da 5.10.49: fichas no lugar dos `pd_*`; poderes e supremos de sempre, rosto, arte, roupa, voz e dano não mudaram.
 - Artes e sons: `tools/make_fx_grupo5.py`. Kits: `tools/ficha_kit.py`. Teste: `_grupo_poderes` (QUEM=<id>).
 - CPU x CPU, 48 lutas cada: Puma 30, Pantera 21, Jaguar 17 (as duas últimas já com golpes mais rápidos primeiro).
-- Ao juntar na main: subir `PROTO` (net.gd) e a versão.
+- Wi-Fi: `PROTO` 13, os dois celulares precisam desta versão.
 
 ## Versão 5.10.49 (2026-12-28) — Zé, Jurema e Léo com poderes próprios; ajuste de Fábio e Barolo (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.48`.

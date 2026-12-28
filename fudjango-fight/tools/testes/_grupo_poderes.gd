@@ -56,7 +56,9 @@ func _ready() -> void:
 				var r := {}; await roda(200, r); var dano := Fighter.MAX_HP - p2.hp
 				if vs == ("leo" if eu != "leo" else "ze"): print("%s dano=%d" % [k, dano])
 				confere(dano > 84.0 and dano < 96.0, "%s x %s: dano %d" % [k, vs, dano])
-				confere(p1.state == "idle" and not fight.cm_props.has(p1) and p1.pos.y <= 0.01, "%s x %s: volta ao normal (%s)" % [k, vs, p1.state])
+				var brava: bool = p1.state == "walk" and p1.furia_ida > 0.0   # Mama Condessa provocada anda sozinha para cima (5.10.32, sorteado)
+				if brava: print("PROVOCADA %s x %s" % [k, vs])
+				confere((p1.state == "idle" or brava) and not fight.cm_props.has(p1) and p1.pos.y <= 0.01, "%s x %s: volta ao normal (%s)" % [k, vs, p1.state])
 				confere(r.minx >= -0.001 and not r.fora, "%s x %s: ninguém atravessa o chão" % [k, vs])
 				confere(r.get("caiu", false) and r.get("levantou", false) or p2.state == "getup", "%s x %s: cai e levanta" % [k, vs])
 				if ComandoFX.CMDS[k].tipo == "contra":

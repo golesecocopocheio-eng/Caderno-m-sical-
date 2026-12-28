@@ -479,7 +479,7 @@ func reset_visual() -> void:
 	for k in rp.keys():
 		rp[k] = 0.0; rv[k] = 0.0
 	trail_prev.clear()
-	hy_pe = 0.0; hy_pe_v = 0.0; pe_k = 0.0
+	hy_pe = 0.0; hy_pe_v = 0.0; pe_k = 0.0; aberta_k = 0.0
 	for k in feet.keys():
 		feet[k] = {"planted": NAN, "from": 0.0, "to": 0.0, "t": 0.0, "stepping": false}
 
@@ -1038,22 +1038,36 @@ const PERNA_DEITA := 1.02    # caído: perna quase esticada
 const PERNA_HYMIN := 0.06    # o quadril desce no máximo 6% da altura para o pé alcançar
 const PERNA_MOLA := 7.0     # mola do quadril (sem tranco a cada passo)
 const PERNA_RETA := 0.995    # perna até 99,5% do comprimento (joelho até ~11 graus)
+const GOLPE_RETO := true      # 5.10.52: perna de apoio quase reta nos socos e chutes de pé (false = volta a dobrar)
+const GOLPES_RETOS := ["p1", "p2", "hp", "k1", "k2", "el"]
+const PASSO_GOLPE := {"f": 1.0, "b": 0.6}   # quanto cada pé acompanha o corpo que avança no golpe (o pé da frente entra junto)
+const BASE_ABERTA := true    # 5.10.52: agachado/rasteira: pés abrem em vez do joelho dobrar de lado (false = como antes)
+const ABERTA_MIN := 0.95
+var aberta_k := 0.0
+func _agachado(f) -> bool:
+	return BASE_ABERTA and natural and f.on_ground() and not mset.get("frontal", false) and not mset.has("flutua") \
+		and (f.state == "crouch" or (f.state == "blockstun" and f.low_guard) or (f.state == "attack" and f.cur_name in ["lk", "cp"]))
+const CHUTE_ARCO := true      # 5.10.52: a perna que chuta sobe esticada, em arco (em linha reta o joelho dobrava no meio)
 const LEVANTA_RETO := true   # 5.10.25: levantando, pernas quase retas como de pé (false = volta a ajoelhar)
 var hy_pe := 0.0
 var hy_pe_v := 0.0
 var pe_reto := false
 var pe_k := 0.0
+var giro_pelve := 0.0   # giro da pelve que passou para o tronco neste quadro (golpe de pé)
+func _golpe_reto(f) -> bool:
+	return GOLPE_RETO and natural and f.state == "attack" and f.cur_name in GOLPES_RETOS and f.on_ground() \
+		and not mset.get("frontal", false) and not mset.has("flutua")
 ## Altura mais alta do quadril (deslocamento hy, <= 0) em que os dois pés alcançam o alvo com a
 ## perna quase reta: no máximo PERNA_RETA do comprimento (0,995 = joelho dobra até ~11 graus), e
 ## nunca mais reta que no desenho.
 func _hy_pernas(f) -> float:
 	var fs := float(art_face)
-	var r0 := Transform2D(0.0, Vector2(rp.hx * fs, 0.0)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip) * fs)
+	var r0 := Transform2D(0.0, Vector2(rp.hx * fs, 0.0)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip - giro_pelve) * fs)
 	var fr: bool = mset.get("frontal", false)
 	var hs2 := []
 	var hy := 0.03 * sprite_h if fr else 0.0   # de frente: com os pés juntos no passo o corpo sobe, em vez de o joelho entortar
 	for k in ["f", "b"]:
-		if fr and k == "f" and rp.kick > 0.05: continue
+		if (fr or GOLPE_RETO) and k == "f" and rp.kick > 0.05: continue   # a perna que chuta não conta
 		var P: Vector2 = rpiv[k + "hip"]; var K: Vector2 = rpiv[k + "knee"]; var A: Vector2 = rpiv[k + "ankle"]
 		var lref := minf((P.distance_to(K) + K.distance_to(A)) * (1.0 if fr else PERNA_RETA), P.distance_to(A))
 		var T := _foot_target(f, k)
@@ -1079,7 +1093,25 @@ func _foot_target(f, k: String) -> Vector2:
 		var e := u * u * (3.0 - 2.0 * u)
 		wx = lerpf(ft.from, ft.to, e)
 		lift = sin(u * PI) * float(pers.step_h) * (PERNA_PASSO_H if (natural and pe_reto) else 1.0) * (0.45 if mset.get("frontal", false) else 1.0)
-	return Vector2(_foot_world_to_img(f, wx), ank.y + lift)
+	var avanco := 0.0
+	if _golpe_reto(f) and not (k == "f" and rp.kick > 0.05):
+		avanco = float(rp.hx) * float(art_face) * float(PASSO_GOLPE[k]) * pe_k   # o pé acompanha o corpo que avança
+	var T := Vector2(_foot_world_to_img(f, wx) + avanco, ank.y + lift)
+	if aberta_k > 0.001:
+		# agachado, rasteira e gancho de baixo (BASE_ABERTA): o pé abre para o seu lado até a perna ficar com
+		# pelo menos ABERTA_MIN do comprimento (com o pé embaixo do quadril baixo, o joelho dobrava de lado)
+		var fs := float(art_face)
+		var r0 := Transform2D(0.0, Vector2(rp.hx * fs, rp.hy)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip) * fs)
+		var P: Vector2 = r0 * (rpiv[k + "hip"] as Vector2)
+		var L := (float((rpiv[k + "hip"] as Vector2).distance_to(rpiv[k + "knee"])) + float((rpiv[k + "knee"] as Vector2).distance_to(ank))) * ABERTA_MIN
+		var dy := P.y - T.y
+		if dy < L:
+			var lado := fs if k == "f" else -fs
+			var precisa := sqrt(L * L - dy * dy)
+			var agora := (T.x - P.x) * lado
+			if agora < precisa:
+				T.x += lado * (precisa - agora) * aberta_k
+	return T
 
 
 const FOOT_MAX := deg_to_rad(38.0)
@@ -1110,21 +1142,32 @@ func _apply_rig(f = null) -> void:
 	_maos_frente(rp.abr > 0.4)
 	var hy_ef: float = rp.hy
 	if f != null:
-		var alvo_k := 1.0 if (natural and (f.state in ["idle", "intro", "walk"] or (LEVANTA_RETO and f.state == "getup")) and f.on_ground() and not mset.has("flutua")) else 0.0
+		var alvo_k := 1.0 if (natural and (f.state in ["idle", "intro", "walk"] or (LEVANTA_RETO and f.state == "getup") or _golpe_reto(f)) and f.on_ground() and not mset.has("flutua")) else 0.0
 		if mset.get("frontal", false) and natural and f.on_ground() and (f.state in ["special", "super", "victory", "transform", "block", "blockstun", "hitstun", "stagger"] or (f.state == "attack" and f.cur_name != "lk")):
 			alvo_k = 1.0   # pernas retas como no desenho também batendo, dançando e defendendo
 		pe_k = move_toward(pe_k, alvo_k, 0.12)
+		aberta_k = move_toward(aberta_k, 1.0 if _agachado(f) else 0.0, 0.25)
 		if pe_k > 0.0:
-			hy_ef = lerpf(rp.hy, _hy_pernas(f), pe_k) if mset.get("frontal", false) else lerpf(rp.hy, minf(rp.hy, hy_pe if PERNA_MOLA > 0.0 else _hy_pernas(f)), pe_k)
-	var root := Transform2D(0.0, Vector2(rp.hx * fs, hy_ef)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip) * fs)
+			if mset.get("frontal", false):
+				hy_ef = lerpf(rp.hy, _hy_pernas(f), pe_k)
+			elif f.state == "attack":
+				# 5.10.52: socando e chutando, o quadril fica na altura em que a perna de apoio alcança o chão
+				# quase reta (antes ele descia e o joelho dobrava de lado: perna em "K" ou em "O")
+				hy_ef = lerpf(rp.hy, hy_pe if PERNA_MOLA > 0.0 else _hy_pernas(f), pe_k)
+			else:
+				hy_ef = lerpf(rp.hy, minf(rp.hy, hy_pe if PERNA_MOLA > 0.0 else _hy_pernas(f)), pe_k)
+	# golpe de pé (GOLPE_RETO): o giro da pelve passa para o tronco, em volta do mesmo ponto (a mão e o
+	# ombro ficam no mesmo lugar), e as pernas não giram junto (girando, uma perna subia e o joelho dobrava)
+	giro_pelve = float(rp.hip) * pe_k if (f != null and _golpe_reto(f)) else 0.0
+	var root := Transform2D(0.0, Vector2(rp.hx * fs, hy_ef)) * _rot_about(rpiv.hip, -deg_to_rad(rp.hip - giro_pelve) * fs)
 	# contrapposto: o tronco gira ao contrário da pelve (rp.chest)
-	var tronco: float = rp.lean + rp.chest
+	var tronco: float = rp.lean + rp.chest + giro_pelve
 	var cabeca: float = rp.nod
 	if mset.get("pescoco_reto", false) and f != null:
 		# 5.10.35: coluna e pescoço retos (Léo, pedido do Sanka em 27/12): de pé, o tronco inclina no máximo
 		# RETO_TRONCO e a cabeça fica em pé, como no desenho. Caído, levantando ou apanhando não muda.
 		pescoco_k = move_toward(pescoco_k, 1.0 if f.state in PESCOCO_ESTADOS else 0.0, 0.12)
-		var tot: float = rp.hip + tronco
+		var tot: float = rp.hip - giro_pelve + tronco
 		var lim := clampf(tot, -RETO_TRONCO, RETO_TRONCO)
 		cabeca = lerpf(cabeca, clampf(tot + rp.nod, -RETO_CABECA, RETO_CABECA) - lim, pescoco_k)
 		tronco = lerpf(tronco, tronco + lim - tot, pescoco_k)
@@ -1276,12 +1319,12 @@ func _apply_rig(f = null) -> void:
 			# joelhada: coxa sobe para a frente e a canela fica pendurada
 			tl = tl.lerp(P + Vector2(0.5 * fs, -0.42) * full, clampf(rp.knee, 0, 1))
 		if k == "f" and rp.kick > 0.001:
-			var ka := deg_to_rad(rp.kang)
+			var ka := deg_to_rad(rp.kang - giro_pelve)   # sem o giro da pelve, a perna gira o mesmo tanto a mais (o pé chega no mesmo lugar)
 			var kt := P + Vector2(sin(ka) * fs, -cos(ka)) * full
-			if mset.get("frontal", false):
+			if mset.get("frontal", false) or CHUTE_ARCO:
 				# a perna sobe esticada, em arco (em linha reta o joelho dobrava e a coxa subia demais)
 				var v0 := tl - P; var v1 := kt - P; var kk := clampf(rp.kick, 0, 1)
-				tl = P + Vector2.from_angle(lerp_angle(v0.angle(), v1.angle(), kk)) * lerpf(v0.length(), full * 1.025, kk)
+				tl = P + Vector2.from_angle(lerp_angle(v0.angle(), v1.angle(), kk)) * lerpf(v0.length(), full * (1.025 if mset.get("frontal", false) else 1.0), kk)
 			else:
 				tl = tl.lerp(kt, clampf(rp.kick, 0, 1))
 		if rp.flat > 0.001:

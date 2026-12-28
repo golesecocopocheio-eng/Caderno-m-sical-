@@ -27,6 +27,12 @@ K = {
   {"perto": [2, 1, 2, 1], "meio": [2, 1, 2], "longe": [0, 0, 3]}, ("Passarela", "passarela", "Presente Surpresa", "presente_surpresa")),
 "puma": ([("pu_flecha", "Flecha da Caçadora", "spark", "uma flecha muito rápida"), ("pu_bastao", "Bastão da Montanha", "slash", "duas pancadas de bastão"), ("pu_prancha", "Descida na Neve", "gelo", "vem de prancha de neve e atropela"), ("pu_gelo", "Pico de Gelo", "gelo", "o gelo sobe do chão e joga para o alto"), ("pu_bolas", "Boleadeira", "star", "enrosca de longe e puxa")],
   {"perto": [1, 2, 3], "meio": [2, 3, 4, 1], "longe": [0, 3, 4]}, ("Bola de Neve", "bola_neve", "Rede da Caçadora", "rede_cacadora")),
+"raposa": ([("ra_cartas", "Cartas Marcadas", "neon", "três cartas, uma atrás da outra"), ("ra_placa", "Placa de Aviso", "star", "duas placadas"), ("ra_patinete", "Patinete Neon", "neon", "vem de patinete e atropela"), ("ra_surpresa", "Caixa-Surpresa", "star", "o boneco de mola salta do chão e joga para o alto"), ("ra_alvo", "Alvo Falso", "neon", "espera o golpe no alvo e responde")],
+  {"perto": [1, 2, 3, 1], "meio": [2, 3, 1], "longe": [0, 3]}, ("Três Copos", "tres_copos", "Efeito Dominó", "efeito_domino")),
+"jacare": ([("jc_lama", "Bola de Lama", "rock", "a lama deixa o adversário lento"), ("jc_tora", "Tora do Pântano", "rock", "duas pancadas com a tora"), ("jc_barco", "Barco do Pântano", "splash", "vem de barco e atropela"), ("jc_coturnos", "Chuva de Coturnos", "star", "três coturnos caem na cabeça"), ("jc_couro", "Couro Duro", "star", "espera o golpe no escudo e responde")],
+  {"perto": [1, 2, 3, 1], "meio": [2, 3, 1], "longe": [0, 3]}, ("Tanque do Pântano", "tanque_pantano", "Rio de Jacarés", "rio_jacares")),
+"macaco": ([("mm_banana", "Banana Bumerangue", "star", "a banana vai girando e volta"), ("mm_cacho", "Cacho na Cabeça", "star", "duas pancadas com o cacho"), ("mm_skate", "Skate Dourado", "spark", "vem de skate e atropela"), ("mm_cocos", "Chuva de Cocos", "rock", "três cocos caem na cabeça"), ("mm_cipo", "Cipó Esperto", "leaf", "agarra de longe e puxa")],
+  {"perto": [1, 2, 3], "meio": [2, 3, 4, 1], "longe": [0, 3, 4]}, ("Bananeira Maluca", "bananeira_maluca", "Canhão do Mané", "canhao_mane")),
 }
 def liga(i):
     spc, cpu, u = K[i]; p = f"scripts/lutadores/{i}.gd"; s = open(p).read(); ids = [x[0] for x in spc]

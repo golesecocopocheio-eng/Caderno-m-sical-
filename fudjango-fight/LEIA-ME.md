@@ -11,6 +11,12 @@ por isso o APK tem a permissão de rede além da de vibração.
 
 
 
+## Em teste na branch `fudjango-poderes-proprios-4` (2026-12-28) — Raposa, Jacaré e Macaco com poderes próprios
+Mesma regra da 5.10.50: fichas no lugar dos `pd_*`; poderes e supremos de sempre, rosto, arte, roupa, voz e dano não mudaram.
+- Artes e sons: `tools/make_fx_grupo6.py`. Kits: `tools/ficha_kit.py`. Teste: `_grupo_poderes` (QUEM=<id>).
+- CPU x CPU, 48 lutas cada: Jacaré 30, Raposa 27, Macaco 22.
+- Ao juntar na main: subir `PROTO` (net.gd) e a versão.
+
 ## Versão 5.10.50 (2026-12-28) — Jaguar, Pantera e Puma com poderes próprios (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.49`.
 Mesma regra da 5.10.49: fichas no lugar dos `pd_*`; poderes e supremos de sempre, rosto, arte, roupa, voz e dano não mudaram.

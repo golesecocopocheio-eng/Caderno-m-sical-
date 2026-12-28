@@ -1,9 +1,21 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.54 (código 127), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.52-stick-teste (código 127, direcional de andar), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.54-personagens-teste (código 136, tela Personagens nova, branch `claude/project-thread-mc8sun`), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Tela Personagens nova (2026-12-28) — em teste, ainda fora da main
+Pedido do Sanka: "Evoluir aba de apresentação"; ele escolheu "Fazer as 4". Só muda `scripts/screens/gallery.gd`
+(versão de segurança: `backup-fudjango-5.10.54` / main 5.10.54). Lutadores, rostos, artes, vozes e golpes não mudaram.
+- Fundo com o mundo do lutador (o primeiro mundo da história em que ele é o chefe), trocando suave e andando devagar.
+- Botões neon iguais aos do menu: VOLTAR no alto, CORPO/ROSTO/ROUPA/BOTAS num botão só, + e −, GOLPES ON/OFF.
+- Faixa de retratos dos 25 embaixo: tocar escolhe, arrastar rola; as setas continuam nas pontas.
+- Entrada animada: clarão, lutador crescendo na plataforma, nome, título, mundo e bordão deslizando, e a fala de entrada dele.
+- Informações em 3 abas: HISTÓRIA, ESTILO (com o tipo de lutador) e GOLPES.
+- Se a tela "poderes" (`scripts/screens/vitrine.gd`, outra tarefa) existir, aparece o botão VER PODERES.
+- Testes: `tools/testes/_galeria.tscn` (com tela; `GALERIA_RESULT`, FOTOS=pasta IDS=ids ABA=n guarda fotos) e
+  `_galeria_video.tscn` (com `--write-movie`).
 
 ## Versão 5.10.54 (2026-12-28) — direcional de andar para frente e para trás (a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.53`. Pedido do Sanka: "Ajustar stick de andar pra frente pra trás";

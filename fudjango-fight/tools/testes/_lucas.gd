@@ -49,7 +49,8 @@ func _solta(d: float, defende: bool, pula: bool, foto := false) -> Dictionary:
 	var r := {"preso": false, "peixes": 0, "onda": false, "t": 0, "min": 9999.0, "hp0": p2.hp}
 	for i in 330:
 		fight.ai.mode = "block" if defende else "idle"; p2.inp.block = defende
-		if pula and i == 52: p2.vel.y = 11.0; p2.set_state("jump")
+		# a onda sai mais cedo quando o Lucas tem golpe mais rápido (Fighter.RITMO): o pulo acompanha
+		if pula and i == 52 - int(round(34.0 * (1.0 - float(Fighter.RITMO.get("lucas", 1.0))))): p2.vel.y = 11.0; p2.set_state("jump")
 		await get_tree().process_frame
 		for pr in fight.projectiles:
 			if pr.motion == "mare": r.onda = true

@@ -1,15 +1,27 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.52 (código 125), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.35-macacos-teste (código 110), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.54 (código 127), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.52-stick-teste (código 127, direcional de andar), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
+## Versão 5.10.54 (2026-12-28) — direcional de andar para frente e para trás (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.53`. Pedido do Sanka: "Ajustar stick de andar pra frente pra trás";
+testou o APK 5.10.52-stick-teste e escolheu "Levar para a main".
+- Andar tem preferência no direcional de toque: pular e agachar só com o dedo claramente para cima/baixo (o dedo que escorrega
+  andando não pula nem agacha); trocar de frente para trás pede arrasto curto; o dedo tremendo não vira corrida nem recuo.
+- Corrida, recuo, pulo na diagonal, comandos dos poderes, golpes, lutadores, artes e vozes não mudaram.
+- Código: `TouchControls.read_dir()` e os números ALCANCE, X_ENTRA, X_SOLTA, V_MIN, V_DIAG. Teste: `tools/testes/_stick_andar.tscn`.
 
-
-
-
-
+## Versão 5.10.53 (2026-12-28) — ritmo dos golpes para perto de 50-50 (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.52`. Pedido do Sanka (27/12): força e defesa iguais para
+todos e "Golpes lentos mais rápidos"; depois "Fazer o ajuste" na 5.10.47 e "Enviar para a main".
+- `Fighter.RITMO` multiplica a preparação e a volta dos golpes e dos poderes (não o supremo): os lentos ficam até 30% mais
+  rápidos (Evilásio 0,70, Carneiro 0,755, Fábio 0,775) e os que mais venciam um pouco mais lentos (Kelvin 1,106, Léo 1,069,
+  Sanka e Nikoloco 1,03). Dano, defesa, vida, velocidade e recarga continuam iguais para todos.
+- Lutas automáticas (24 escolhíveis, nível 2, Vila do Sertão, 2208 por versão): 5.10.47 24-85% (Kelvin 85%) -> 36-64%;
+  por cima da 5.10.49: 34-61%. As 5.10.50 a 5.10.52 (poderes próprios de 9 lutadores) entraram depois da medição.
+- `_iguais` agora confere o tempo de cada golpe com o RITMO do lutador (desde a 5.10.53); `_lucas` pula sobre a onda no tempo do ritmo dele.
 
 ## Versão 5.10.52 (2026-12-28) — Touro, Carneiro e Porco Aranha com poderes próprios (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.51`. Com estes três, os 24 lutadores selecionáveis têm 5 poderes de comando e 2 supremos próprios (o Fudjango chefe fica como estava).

@@ -478,5 +478,5 @@ class Placar extends Control:
 		if cocos.aviso_t > 0.0:
 			var a: float = clampf(cocos.aviso_t / 0.3, 0.0, 1.0)
 			var w := fonte.get_string_size(cocos.aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
-			draw_rect(Rect2(Vector2(s.x * 0.5 - w * 0.5 - 14, 124), Vector2(w + 28, 46)), Color(0, 0, 0, 0.45 * a))
-			draw_string(fonte, Vector2(s.x * 0.5 - w * 0.5, 158), cocos.aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(cocos.aviso_cor, a))
+			draw_rect(Rect2(Vector2(s.x * 0.5 - w * 0.5 - 14, 172), Vector2(w + 28, 46)), Color(0, 0, 0, 0.45 * a))
+			draw_string(fonte, Vector2(s.x * 0.5 - w * 0.5, 206), cocos.aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(cocos.aviso_cor, a))

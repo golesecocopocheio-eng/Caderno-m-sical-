@@ -1,9 +1,23 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.60 (código 133), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.61 (código 134), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.58-torneio-teste (código 140, Torneio contra todos com prêmio), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Versão 5.10.61 (2027-01-01) — peito do Fábio no chute baixo (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.60`. Tarefa "Acertar os corpos de três lutadores" (pedidos de 26/12).
+O Sanka viu o APK de teste 5.10.56-corpos-teste (branch `fudjango-tres-corpos`) e disse "Mandar para a main". Junta por cima da 5.10.60.
+- Conferido antes: a cabeça do Evilásio já fica firme (0,1° parado/andando, igual aos outros) e o corpo desenhado do Gaston
+  caído desce só 1,4 cm (igual a todos; o 0,14 m era a mão e o joelho de trás, escondidos, como no Léo e no Kelvin).
+- Fábio: no chute baixo o braço do "hang loose" sai do lugar e abria um buraco no peito. O corpo agora guarda a camisa
+  (o próprio desenho da barriga) atrás da mão: `OVERRIDE["fabio"]["fundo_corpo"]` em `tools/make_rigs.py`; só
+  `assets/rigs/fabio_Lbody.png` mudou (regenerar aqui muda os pesos das pernas, por isso só ele foi copiado).
+  Parado, defesa, rosto, roupa, vozes e golpes iguais.
+- Sobram: a beirinha do quadril (é o próprio short) e um pedaço da manga de trás por cima do ombro no chute baixo (braço).
+- Testes por cima da 5.10.59 (a 5.10.60 só muda a tela de abertura do APK), main x nova iguais, sem falha: etapa1 1323/0,
+  combate 150/0, poderes 350/0, formas 58/0, recuo 225/0, chefe ok, bonecos 0.
+- Testes novos: `_tres_corpos` (giro da cabeça e quanto desce no chão, todos) e `_tres_ver` (fotos dentro da luta).
 
 ## Versão 5.10.60 (2027-01-01) — sem tela branca ao abrir no Android (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.59`. Testada antes como APK 5.10.56-sem-tela-branca-teste (branch `fudjango-sem-tela-branca`);

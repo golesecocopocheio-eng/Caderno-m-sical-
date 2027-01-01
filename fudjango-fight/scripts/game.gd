@@ -31,6 +31,8 @@ var progress := {
 	"bonus_carros": 0,             # carros destruídos nas fases bônus
 	"bonus_festas": 0,             # Festas da Banda jogadas (28/12/2026)
 	"festa_recorde": 0,            # mais pontos numa Festa da Banda
+	"bonus_cocos": 0,              # Chuvas de Cocos jogadas (28/12/2026)
+	"cocos_recorde": 0,            # mais pontos numa Chuva de Cocos
 }
 
 # Configuração da partida atual (preenchida pelos menus antes de abrir a luta)

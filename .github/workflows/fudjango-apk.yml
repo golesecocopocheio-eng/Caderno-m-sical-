@@ -138,6 +138,9 @@ jobs:
           fi
           echo "APK exportado: $((tam / 1048576)) MB"
 
+      - name: Tirar a tela branca do Android ao abrir (fundo escuro do boot splash)
+        run: python3 tools/splash_escuro.py "$RUNNER_TEMP/fj-sem-assinatura.apk"
+
       - name: Assinar com a chave oficial
         env:
           KS_B64: ${{ secrets.FUDJANGO_KEYSTORE_B64 }}

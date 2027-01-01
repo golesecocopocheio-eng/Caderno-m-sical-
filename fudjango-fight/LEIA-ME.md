@@ -1,6 +1,6 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.58 (código 131), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.53-historia-teste (código 131, modo história RPG), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.64 (código 137), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.58-torneio-teste (código 140, Torneio contra todos com prêmio), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
@@ -21,6 +21,87 @@ Código em `scripts/final_bonus.gd` (lista `LISTA`, tipo de cena por lutador) e 
 - Testes: `tools/testes/_final_bonus.tscn` (FINAL_TESTE_RESULT ok=108 falhas=0); `_historia` 362 ok, 0 falhas.
   Vídeo: `godot --path . --write-movie final.avi --fixed-fps 30 tools/testes/_final_bonus.tscn -- --video=<sanka|lucas|mathias>`.
 - APK de TESTE: código 138, pacote `.teste`, chave de teste nova (cert f789f93b…4f5d2b41): desinstalar o Fudjango TESTE antigo antes.
+## Versão 5.10.64 (2027-01-01) — braços e pernas retos nos golpes e gestos do corpo todo (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.63`. Testada como 5.10.53-bracos-teste e 5.10.61-gestos-teste; o Sanka
+disse "Mandar para a main" (01/01). Pedidos dele de 28/12: "Corrija as partes tortas dos personagens, braço e pernas",
+"Trabalhar nos chutes, rasteiras e socos" e "Todos personagens ter expressão, gesticulação no corpo todo".
+Tudo em `scripts/fighter_model.gd`; rostos, artes, golpes, dano, alcance e tempo dos golpes não mudaram.
+- Braços e pernas retos (`GOLPE_RETO`, `GOLPES_RETOS`): socando e chutando de pé, o quadril fica na altura em que a perna de
+  apoio alcança o chão quase reta; o giro da pelve passa para o tronco em volta do mesmo ponto (a mão que bate fica no mesmo
+  lugar; no chute a perna gira o mesmo tanto a mais); os pés acompanham o corpo que avança (`PASSO_GOLPE`).
+- `CHUTE_ARCO`: a perna do chute sobe esticada, em arco (antes dobrava no meio do caminho).
+- `BASE_ABERTA` / `ABERTA_MIN` 0,95: agachado, defesa baixa, rasteira e gancho de baixo abrem os pés em vez de dobrar o joelho de lado.
+- Medida (teste novo `_bracos_mede`, `BRACOS_RESULT`: graus que o joelho dobra a mais que o desenho): socos 45 -> 16,
+  perna que chuta 84 -> 21, rasteira 87 -> 27.
+- Gestos (`GESTOS`, `SEM_GESTOS`, `_gestos`): andando braços/ombros/cabeça no passo; socos com a cabeça junto e a mão de trás
+  no peito; chutes com os braços equilibrando; apanhando os braços abrem; pulo os braços sobem. Parado continua firme (corpo
+  e cabeça parados): de vez em quando só as mãos fazem um gesto. A mão que segura objeto (cerveja, rolo, paleta, violão) e a
+  Mama Condessa (de frente) não gesticulam com os braços. Vídeo: `tools/testes/_gestos_ver.tscn`.
+- Testes iguais à 5.10.61 (etapa1 1323/0, parado 25/0, pescoço 25/0, combate, controles, iguais, duplas...). Lutas
+  automáticas (96 por lutador): 28-66% -> 39-62%, desvio 0,073 -> 0,068.
+
+## Versão 5.10.63 (2027-01-01) — abertura dos superpoderes (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.62`. Testada como 5.10.57-abertura-teste; o Sanka disse "Mandar para a main" (28/12).
+Pedido do Sanka em 27/12 (a luta da abertura parecia turbo e robótica): em vez de lutar, cada lutador carrega e solta o
+próprio poder. Feita antes como 5.10.40 na branch `fudjango-abertura-poderes` (nunca foi à main); trazida sem mudanças por
+cima da 5.10.62 (a `splash.gd` da main não mudou desde a 5.10.36). Teste na branch `fudjango-abertura-poderes-5.10.57`.
+- `screens/splash.gd` refeito: cada lutador entra em destaque com a arte original (sem esqueleto), carrega a energia, vira a
+  forma de poder (`kit.tr`: nome, cor e arte) e solta o poder na direção da tela. 4,6 s cada, 8 por vez, 40 s no total; a vez
+  seguinte mostra os próximos (guardado em `user://abertura.cfg`, separado do progresso). Um toque pula.
+- O que voa de cada um: `scripts/poderes_abertura.gd`. Símbolos: `tools/make_poderes_abertura.py` (`assets/img/poder/`).
+- Shaders `aura_lutador` e `energia_fundo`. A abertura não usa mais o mundo 3D: só 1 a 2 artes por lutador na memória.
+- Teste `_abertura`: 3 voltas, os 24 aparecem com o nome do poder (138/0). `_menu` 80/0, `_toque_inicio` ok, `_telas` 208/0,
+  `_combate` 150/0, `_historia` 232/0, `_correcoes` 139/0.
+- APK de teste foi o 5.10.57-abertura-teste (código 140, pacote `.teste`).
+
+## Versão 5.10.62 (2027-01-01) — Chuva de Cocos na praia, um bônus novo (na main, a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.61`. Pedido do Sanka (28/12): "Criar mais bônus, luta 8, outro
+conceito"; ele escolheu "Chuva de cocos na praia", viu o APK 5.10.56-cocos-teste (branch `fudjango-cocos`) e disse "Mandar para a main".
+- Os bônus se alternam. No caminho dos 36 mundos o bônus vem depois da 4ª fase de cada mundo: Festa da Banda depois das
+  fases 4, 16 e 28, Chuva de Cocos depois das 10, 22 e 34 (`StoryDB.bonus_tipo`). No arcade: festa na 4ª, 12ª e 20ª luta,
+  cocos na 8ª e 16ª (`bonus_tipo_arcade`). O mapa e o botão do fim da luta dizem qual bônus vem. O Torneio não mudou.
+- `scripts/cocos.gd`: quatro coqueiros na praia (`recife_mare`); os cocos balançam no cacho e caem com um aviso amarelo no
+  chão. Soco e chute quebram no ar (pulando pega os altos). Coco de ouro: 500 pontos e um pouco de energia. Coco podre
+  (escuro, com moscas): deixar cair; quebrar tira 150. Coco na cabeça: TOINC (tonto meio segundo). 40 segundos, cada vez
+  mais rápido. Nenhum lutador novo: o escolhido joga sozinho.
+- Progresso novo: `bonus_cocos` e `cocos_recorde` (começam em 0; saves antigos carregam normal). Festas e carros salvos não mudam.
+- Testes (sobre a 5.10.60): `_historia` 362/0, `_torneio` 147/0, `_convite` 4/0, `_cocos` 96/0 com 8 lutadores.
+- Teste novo: `tools/testes/_cocos.tscn` (`COCOS_TESTE`, `CHARS=` escolhe lutadores). Vídeo: `tools/testes/_cocos_video.tscn -- --quem=leo --seg=50`.
+
+## Versão 5.10.61 (2027-01-01) — peito do Fábio no chute baixo (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.60`. Tarefa "Acertar os corpos de três lutadores" (pedidos de 26/12).
+O Sanka viu o APK de teste 5.10.56-corpos-teste (branch `fudjango-tres-corpos`) e disse "Mandar para a main". Junta por cima da 5.10.60.
+- Conferido antes: a cabeça do Evilásio já fica firme (0,1° parado/andando, igual aos outros) e o corpo desenhado do Gaston
+  caído desce só 1,4 cm (igual a todos; o 0,14 m era a mão e o joelho de trás, escondidos, como no Léo e no Kelvin).
+- Fábio: no chute baixo o braço do "hang loose" sai do lugar e abria um buraco no peito. O corpo agora guarda a camisa
+  (o próprio desenho da barriga) atrás da mão: `OVERRIDE["fabio"]["fundo_corpo"]` em `tools/make_rigs.py`; só
+  `assets/rigs/fabio_Lbody.png` mudou (regenerar aqui muda os pesos das pernas, por isso só ele foi copiado).
+  Parado, defesa, rosto, roupa, vozes e golpes iguais.
+- Sobram: a beirinha do quadril (é o próprio short) e um pedaço da manga de trás por cima do ombro no chute baixo (braço).
+- Testes por cima da 5.10.59 (a 5.10.60 só muda a tela de abertura do APK), main x nova iguais, sem falha: etapa1 1323/0,
+  combate 150/0, poderes 350/0, formas 58/0, recuo 225/0, chefe ok, bonecos 0.
+- Testes novos: `_tres_corpos` (giro da cabeça e quanto desce no chão, todos) e `_tres_ver` (fotos dentro da luta).
+
+## Versão 5.10.60 (2027-01-01) — sem tela branca ao abrir no Android (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.59`. Testada antes como APK 5.10.56-sem-tela-branca-teste (branch `fudjango-sem-tela-branca`);
+o Sanka testou no celular: "Sumiu, mandar para a main". Nenhum lutador, arte, voz, música ou golpe mudou; o código do jogo não mudou.
+- Causa: com o celular no modo claro, a tela de abertura do próprio Android (ícone no meio, antes do logo do Godot) ficava BRANCA,
+  porque o modelo Android do Godot 4.5.1 não dá cor a ela (Android 12+: aponta para uma imagem, que o sistema não aceita como cor;
+  Android 7 a 11: usa o fundo do tema).
+- Conserto: `tools/splash_escuro.py` troca esses 3 valores dentro do `resources.arsc` do APK exportado pela cor escura do boot splash
+  (`boot_splash/bg_color`, #1A0A03). Só valores no lugar: pacote, versão, arquivos e alinhamento iguais; instala por cima sem perder nada.
+  Roda no `fudjango-apk.yml` logo depois de exportar e antes de assinar.
+
+## Versão 5.10.59 (2027-01-01) — Torneio contra todos, prêmio a cada 5 lutas (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.58`. Testada antes como 5.10.53 a 5.10.58-torneio-teste (branch `claude/project-thread-aktogj`).
+- TORNEIO: agora é contra TODOS os lutadores selecionáveis (menos você e o seu auxiliar), em ordem sorteada,
+  até a Semifinal e a Final (22 lutas com o elenco de hoje). Antes eram só 3 lutas. Sem o chefão Fudjango.
+- A cada 5 vitórias (`TORNEIO_PREMIO_A_CADA` em fight.gd) a tela "PRÊMIO!" deixa escolher um prêmio só para a luta seguinte:
+  "Vida extra" (leva 25% menos dano, `PREMIO_VIDA`), "Barra de poder cheia" (energia 100 no começo de cada round) ou
+  "Golpes mais fortes" (+25% de dano, `PREMIO_FORCA`). O prêmio aparece no anúncio do round. Fighter: `premio_vida`, `premio_forca`.
+  O Sanka recusou como bônus do Torneio o carro e depois os barris (código dos barris retirado).
+- História e Arcade não mudaram (Festa da Banda a cada 4 lutas). Lutadores, golpes, vozes, músicas e o Fudjango não mudaram.
+- Teste novo: `tools/testes/_torneio.tscn` (`TORNEIO_RESULT`).
 
 ## Versão 5.10.58 (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.57`. Junta por cima da 5.10.57 (fatality em cena de cinema, tela Personagens nova e Festa da Banda). O Sanka testou o APK 5.10.53-historia-teste (branch

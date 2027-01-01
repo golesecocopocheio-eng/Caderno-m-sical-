@@ -313,6 +313,10 @@ var forma_fixa := false  # transformação que não acaba (chefe)
 var chefe := false
 const CHEFE_VIDA := 1.4
 const CHEFE_DANO := 1.12
+## Prêmio do Torneio (a cada 5 vitórias, pedido do Sanka 28/12/2026): só na luta seguinte.
+## premio_vida < 1: leva menos dano (vida extra); premio_forca > 1: bate mais forte.
+var premio_vida := 1.0
+var premio_forca := 1.0
 var base_speed := 1.0
 var def_t := 0.0         # tempo restante da defesa especial
 var def_cd := 0.0        # espera até poder usar de novo
@@ -1238,6 +1242,7 @@ func receive_hit(attacker: Fighter, a: Dictionary) -> String:
 	elif punido: dmg *= PUNI_DMG
 	if chefe: dmg /= CHEFE_VIDA
 	if attacker.chefe: dmg *= CHEFE_DANO
+	dmg *= premio_vida * attacker.premio_forca   # prêmio do Torneio (1.0 fora dele)
 	if training_dummy:
 		dmg = minf(dmg, hp - 1.0)
 	# espinhos: quem bate de perto também se machuca
@@ -1737,7 +1742,7 @@ func _power_timers(dt: float) -> void:
 
 ## dano do supremo contra o chefão (menos) ou do chefão (mais)
 func _fator_chefe() -> float:
-	return (1.0 / CHEFE_VIDA if opponent.chefe else 1.0) * (CHEFE_DANO if chefe else 1.0)
+	return (1.0 / CHEFE_VIDA if opponent.chefe else 1.0) * (CHEFE_DANO if chefe else 1.0) * premio_forca * opponent.premio_vida
 
 
 ## Chefe com vidas: em vez de cair nocauteado, perde uma vida e volta com a vida cheia.

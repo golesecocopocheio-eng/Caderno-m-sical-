@@ -11,9 +11,10 @@ const SAGAS := ["Mata Antiga", "Costa dos Ventos", "Picos Gelados", "Areias Verm
 const FASES_POR_MUNDO := 6
 const PENULTIMO := 34      # semifinal: Kelvin, o penúltimo chefão (recupera o poder a cada gole)
 const CHEFAO_FASE := 35    # chefão final: Fudjango
-const BONUS_A_CADA := 4    # fase bônus (Festa da Banda; antes o carro) a cada 4 lutas de um mundo
+const BONUS_A_CADA := 4    # fase bônus a cada 4 lutas de um mundo: Festa da Banda e Chuva de Cocos alternando (antes o carro)
 const BONUS_ARENA := "cuba"          # bônus antigo do carro (guardado)
 const FESTA_ARENA := "beco_neon"     # Festa da Banda: no Bar Clandestino (28/12/2026)
+const COCOS_ARENA := "recife_mare"   # Chuva de Cocos: na praia (areia clara e mar), pedido do Sanka 28/12/2026
 
 # mission: tipo de missão avaliada no fim da luta
 #   win            -> vencer a luta
@@ -283,6 +284,27 @@ static func last_of_saga(i: int) -> bool:
 ## depois da 4ª luta de cada mundo vem a fase bônus (menos na última luta do mundo)
 static func bonus_after(i: int) -> bool:
 	return pos_in_saga(i) % BONUS_A_CADA == 0 and not last_of_saga(i)
+
+
+## qual bônus vem depois da fase i: os bônus se alternam. O 1º é a Festa da Banda, o 2º a Chuva de Cocos,
+## o 3º a festa... (no caminho dos 36 mundos: festa depois das fases 4, 16 e 28; cocos depois das 10, 22 e 34)
+static func bonus_tipo(i: int) -> String:
+	var n := 0
+	for j in i + 1:
+		if bonus_after(j): n += 1
+	return "cocos" if n % 2 == 0 else "festa"
+
+
+## o mesmo no arcade (st = quantas lutas já foram): festa na 4ª, 12ª, 20ª; cocos na 8ª, 16ª
+static func bonus_tipo_arcade(st: int) -> String:
+	return "cocos" if st % (BONUS_A_CADA * 2) == 0 else "festa"
+
+
+static func bonus_nome(tipo: String) -> String:
+	match tipo:
+		"cocos": return "Chuva de Cocos"
+		"carro": return "destrua o carro"
+	return "Festa da Banda"
 
 
 ## lutador escolhido pelo jogador (história, arcade e torneio)

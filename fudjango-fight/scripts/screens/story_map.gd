@@ -1,5 +1,5 @@
 extends Node
-## Mapa de aventura do Modo História: mundos, missões e progresso.
+## Mapa do Modo História RPG: 6 mundos com 6 fases cada, dificuldade fase a fase e a história do lutador escolhido.
 
 var args := {}
 var map: MapDraw
@@ -34,21 +34,17 @@ func _ready() -> void:
 	who.pressed.connect(func(): Game.goto("select", {"mode": "story"}))
 	layer.add_child(who)
 	for k in StoryDB.SAGAS.size():
-		var tb := UI.button(StoryDB.SAGAS[k], 16, 280)
-		tb.position = Vector2(24 + k * 292, 70)
+		var tb := UI.button("%d. %s" % [k + 1, ["Mata", "Costa", "Picos", "Areias", "Cidade", "Fogo"][k]], 16, 124)
+		tb.position = Vector2(24 + k * 134, 70)
 		tb.pressed.connect(func(): _open_saga(k))
 		layer.add_child(tb); tabs.append(tb)
-	var cleared := int(Game.progress.story_chapter_cleared)
-	var k0 := StoryDB.saga_of(mini(cleared, StoryDB.SAGA2_LAST))
+	var k0 := StoryDB.mundo_atual()
 	if args.has("saga"): k0 = int(args.saga)
-	if args.has("just_cleared"): k0 = StoryDB.saga_of(int(args.just_cleared))
-	_select(StoryDB.current_of(k0))
 	if args.has("just_cleared"):
+		# acabou um mundo: o mapa já abre no próximo
 		var jc := int(args.just_cleared)
-		if jc == StoryDB.SAGA1_LAST:
-			get_tree().create_timer(0.4).timeout.connect(func(): _final(StoryDB.ENDING, "FIM DA SAGA 1", "raposa", "cidade_barro"))
-		elif jc == StoryDB.SAGA2_LAST:
-			get_tree().create_timer(0.4).timeout.connect(func(): _final(StoryDB.ENDING2, "CAMPEÃO DA LIGA", "fabio", "farol_ventania"))
+		k0 = StoryDB.saga_of(mini(jc + 1, StoryDB.WORLDS.size() - 1))
+	_select(StoryDB.current_of(k0))
 
 
 func _open_saga(k: int) -> void:
@@ -68,17 +64,19 @@ func _select(i: int) -> void:
 	var locked := StoryDB.is_locked(i)
 	var done := StoryDB.is_done(i)
 	var breve := StoryDB.em_breve(i)
-	info_v.add_child(UI.label("SAGA %d - LUTA %d" % [saga + 1, StoryDB.pos_in_saga(i)], 20, Color(1, 0.85, 0.5)))
+	info_v.add_child(UI.label("FASE %d de 36 - %s" % [i + 1, String(StoryDB.SAGAS[saga]).to_upper()], 17, Color(1, 0.85, 0.5)))
 	info_v.add_child(UI.label(w.name, 34 if w.name.length() < 22 else 26, UI.ORANGE, true))
 	if breve:
 		info_v.add_child(UI.label("Chefe: em criação", 20))
 	else:
-		var boss := CharDB.get_char(w.boss)
-		info_v.add_child(UI.label("Chefe: %s, %s" % [boss.name, boss.title], 20))
-	var mission := UI.label("Missão: " + w.mission_text, 20, Color(0.6, 1, 0.6) if done else UI.CREAM)
+		var boss := CharDB.get_char(StoryDB.oponente(i))
+		var papel := "Chefe" if (String(w.mission) == "boss" or i >= StoryDB.PENULTIMO) else "Adversário"
+		info_v.add_child(UI.label("%s: %s, %s" % [papel, boss.name, boss.title], 20))
+	var mission := UI.label("Missão: " + StoryDB.missao(i), 20, Color(0.6, 1, 0.6) if done else UI.CREAM)
 	mission.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; mission.custom_minimum_size = Vector2(380, 0)
 	info_v.add_child(mission)
-	info_v.add_child(UI.label("Dificuldade: " + Game.DIFF_NAMES[w.difficulty], 18))
+	var est := StoryDB.estrelas(i)
+	info_v.add_child(UI.label("Dificuldade: nível %d  %s" % [int(w.nivel), "★".repeat(est) + "☆".repeat(5 - est)], 18, Color(1, 0.85, 0.3)))
 	if StoryDB.bonus_after(i):
 		info_v.add_child(UI.label("Depois desta luta: FASE BÔNUS (Festa da Banda)", 17, Color(1, 0.85, 0.3)))
 	var status := "BLOQUEADO: vença a luta anterior" if locked else ("✔ MISSÃO CUMPRIDA" if done else "Disponível!")
@@ -91,14 +89,14 @@ func _select(i: int) -> void:
 		var b := UI.button("JOGAR MISSÃO" if not done else "JOGAR DE NOVO", 24, 380, UI.RED)
 		b.pressed.connect(func(): _play(i))
 		info_v.add_child(b)
-	if StoryDB.is_done(StoryDB.SAGA1_LAST) and saga == 0:
-		var e := UI.button("Ver o final da Saga 1", 20, 380)
-		e.pressed.connect(func(): _final(StoryDB.ENDING, "FIM DA JORNADA", "raposa", "cidade_barro"))
+	var pl := StoryDB.player_id()
+	var hb := UI.button("Ver a história do lutador", 18, 380)
+	hb.pressed.connect(func(): _cena(Roteiro.prologo(pl), StoryDB.TITLE, Roteiro.fundo_prologo(pl)))
+	info_v.add_child(hb)
+	if StoryDB.is_done(StoryDB.CHEFAO_FASE):
+		var e := UI.button("Ver o final", 18, 380)
+		e.pressed.connect(func(): _cena(Roteiro.final(pl), "FINAL", StoryDB.WORLDS[StoryDB.CHEFAO_FASE].arena))
 		info_v.add_child(e)
-	if StoryDB.is_done(StoryDB.SAGA2_LAST) and saga == 1:
-		var e2 := UI.button("Ver o final da Liga", 20, 380)
-		e2.pressed.connect(func(): _final(StoryDB.ENDING2, "CAMPEÃO DA LIGA", "fabio", "farol_ventania"))
-		info_v.add_child(e2)
 
 
 ## textos do painel quebram linha dentro da largura (letra maior não corta mais)
@@ -115,18 +113,20 @@ func _play(i: int) -> void:
 	if StoryDB.em_breve(i):
 		return
 	var pl := StoryDB.player_id()
-	c.mode = "story"; c.world = i; c.player = pl; c.opponent = w.boss
+	var op := StoryDB.oponente(i, pl)
+	c.mode = "story"; c.world = i; c.player = pl; c.opponent = op
 	c.partner = Apoio.escolhido(pl); c.erase("partner2")
-	c.arena = w.arena; c.difficulty = w.difficulty
-	Game.goto("cena", {"quadros": Roteiro.quadros(i, "antes") + [["", "MISSÃO: " + w.mission_text, "impacto"]], "theme": w.arena,
-		"me": pl, "boss": w.boss, "next": "fight", "title": w.name, "volta_args": {"saga": w.saga}})
+	# dificuldade da fase: só a esperteza da CPU sobe (nível 1 a 36); força e vida iguais para todos
+	c.nivel_ia = StoryDB.nivel_ia(i); c.difficulty = clampi(roundi(float(c.nivel_ia)), 0, 2)
+	c.arena = w.arena
+	Game.goto("cena", {"quadros": Roteiro.quadros(i, "antes", pl) + [["", "MISSÃO: " + StoryDB.missao(i, pl), "impacto"]], "theme": w.arena,
+		"me": pl, "boss": op, "next": "fight", "title": w.name, "volta_args": {"saga": w.saga}})
 
 
-## final de uma saga, contado como cena
-func _final(falas: Array, titulo: String, outro: String, mundo: String) -> void:
-	var q := []
-	for k in falas.size(): q.append(["", falas[k], "impacto" if k == falas.size() - 1 else "aberto"])
-	Game.goto("cena", {"quadros": q, "theme": mundo, "me": StoryDB.player_id(), "boss": outro, "next": "story_map", "title": titulo, "fim": "CONTINUAR ▶"})
+## história do lutador (começo ou final), contada como cena
+func _cena(q: Array, titulo: String, mundo: String) -> void:
+	Game.goto("cena", {"quadros": q, "theme": mundo, "me": StoryDB.player_id(), "boss": StoryDB.oponente(0), "next": "story_map",
+		"next_args": {"saga": saga}, "title": titulo, "fim": "CONTINUAR ▶"})
 
 
 func world_clicked(i: int) -> void:
@@ -179,7 +179,7 @@ class MapDraw extends Control:
 					draw_line(a.lerp(b, float(k) / n), a.lerp(b, float(k + 1) / n), Color(1, 0.95, 0.8, 0.9 if StoryDB.is_done(i) else 0.35), 5)
 			if StoryDB.bonus_after(i):
 				_bonus_mark(a.lerp(b, 0.5))
-		var fs: int = [22, 12, 16][screen.saga]
+		var fs := 17
 		for i in worlds.size():
 			if not _vis(i): continue
 			var w: Dictionary = worlds[i]
@@ -194,7 +194,7 @@ class MapDraw extends Control:
 			if i == screen.selected:
 				draw_arc(p, r + 8, 0, TAU, 48, Color(1, 0.9, 0.3), 5, true)
 			var f := UI.BODY_FONT
-			var nm: String = w.name
+			var nm: String = w.get("curto", w.name)
 			var tw := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			draw_string_outline(f, p + Vector2(-tw * 0.5, r + 26), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0.1, 0.04, 0.0))
 			draw_string(f, p + Vector2(-tw * 0.5, r + 26), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UI.CREAM)
@@ -202,7 +202,7 @@ class MapDraw extends Control:
 				draw_string(f, p + Vector2(r * 0.5, -r * 0.6), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color(1, 0.85, 0.2))
 		# marcador do jogador: o rosto do lutador escolhido (ou a cabeça do Fudjango)
 		var ci := StoryDB.current_of(screen.saga)
-		if ci < 0 or not _vis(ci): return
+		if ci < 0 or not _vis(ci) or StoryDB.is_locked(ci): return
 		var cur := _pt(worlds[ci]) + Vector2(0, -(r_of() + 24) + sin(t * 4) * 6)
 		var pid := StoryDB.player_id()
 		if pid != rosto_id:
@@ -221,7 +221,7 @@ class MapDraw extends Control:
 		draw_rect(Rect2(cur + Vector2(-16, 22), Vector2(32, 8)), Color(0.82, 0.07, 0.05))
 
 	func r_of() -> float:
-		return [52.0, 30.0, 40.0][screen.saga]
+		return 44.0
 
 	## marca da fase bônus no caminho: um carrinho com "BÔNUS"
 	func _bonus_mark(p: Vector2) -> void:
@@ -241,6 +241,9 @@ class MapDraw extends Control:
 				var f := UI.BODY_FONT
 				var tw := f.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
 				draw_string(f, p + Vector2(-tw * 0.5, 15), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 44, c)
+			"mata":
+				draw_rect(Rect2(p + Vector2(-4, 0), Vector2(8, 22)), c)
+				draw_circle(p + Vector2(0, -10), 16, c); draw_circle(p + Vector2(-12, -2), 10, c); draw_circle(p + Vector2(12, -2), 10, c)
 			"sertao":
 				draw_rect(Rect2(p + Vector2(-5, -24), Vector2(10, 40)), c)
 				draw_rect(Rect2(p + Vector2(-20, -8), Vector2(10, 6)), c); draw_rect(Rect2(p + Vector2(-20, -20), Vector2(6, 14)), c)

@@ -1,6 +1,7 @@
 class_name AIBrain
 extends RefCounted
-## Inteligência artificial executada no próprio aparelho. 3 níveis.
+## Inteligência artificial executada no próprio aparelho. 3 níveis (0, 1, 2); o modo história usa
+## os valores do meio também (ex.: 1.4), misturando os dois níveis vizinhos.
 
 const LEVELS := [
 	{"react": 0.42, "block": 0.18, "parry": 0.0, "aggr": 0.45, "combo": 0.25, "special": 0.12, "dodge": 0.04, "anti_air": 0.15},
@@ -33,9 +34,9 @@ const ESTRATEGIA := {
 }
 
 
-func _init(f: Fighter, level: int) -> void:
+func _init(f: Fighter, level: float) -> void:
 	me = f
-	lv = (LEVELS[clampi(level, 0, 2)] as Dictionary).duplicate()
+	lv = nivel(level)
 	rng.randomize()
 	estilo = CombatData.style_id(f.char_id) if f.char_id != "" else ""
 	var m: Dictionary = ESTRATEGIA.get(estilo, {})
@@ -46,6 +47,17 @@ func _init(f: Fighter, level: int) -> void:
 			lv[k] = float(m[k])
 	if not f.kit.is_empty() and f.kit.has("combo"):
 		seq_ex = (f.kit.combo.get("seq", []) as Array).duplicate()
+
+
+## números do nível: inteiro = igual à tabela; com vírgula = mistura dos dois níveis vizinhos
+static func nivel(level: float) -> Dictionary:
+	var a := clampf(level, 0.0, 2.0)
+	var i0 := mini(int(floor(a)), 1)
+	var t := a - i0
+	var r := {}
+	for k in (LEVELS[0] as Dictionary):
+		r[k] = lerpf(float(LEVELS[i0][k]), float(LEVELS[i0 + 1][k]), t)
+	return r
 
 
 func update(dt: float, projectiles: Array) -> void:

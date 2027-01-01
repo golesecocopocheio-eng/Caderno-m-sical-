@@ -138,7 +138,10 @@ func _ready() -> void:
 		f.super_hit.connect(_on_super_hit)
 		f.spawn_projectile.connect(_on_projectile)
 		f.power_event.connect(_on_power)
-	ai = AIBrain.new(p2, int(cfg.get("difficulty", 1)))
+	# modo história RPG: cada fase tem a sua esperteza (nível 1 a 36 vira 0.0 a 2.0); força e vida iguais
+	var nivel := float(cfg.get("difficulty", 1))
+	if String(cfg.get("mode", "")) == "story" and cfg.has("nivel_ia"): nivel = float(cfg.nivel_ia)
+	ai = AIBrain.new(p2, nivel)
 	if training:
 		ai.mode = "idle"
 	bonus = String(cfg.get("mode", "")) == "bonus"
@@ -2271,7 +2274,7 @@ func _show_result() -> void:
 		else:
 			if won:
 				title = "MISSÃO FALHOU"
-				msg += "\n\nVocê venceu, mas a missão era: %s." % world.mission_text
+				msg += "\n\nVocê venceu, mas a missão era: %s." % StoryDB.missao(wi, String(cfg.player))
 			next_label = "Tentar de novo"
 			next_action = func(): Game.goto("fight")
 	elif mode in ["arcade", "tournament"]:
@@ -2356,7 +2359,7 @@ var bonus_destroyed := false
 ## cena da história depois da vitória
 func _cena_depois(wi: int, prox: String, prox_args: Dictionary, fim: String) -> void:
 	var w: Dictionary = StoryDB.WORLDS[wi]
-	Game.goto("cena", {"quadros": Roteiro.quadros(wi, "depois"), "theme": w.arena, "me": String(cfg.player), "boss": w.boss,
+	Game.goto("cena", {"quadros": Roteiro.quadros(wi, "depois", String(cfg.player)), "theme": w.arena, "me": String(cfg.player), "boss": String(cfg.opponent),
 		"next": prox, "next_args": prox_args, "title": w.name, "fim": fim, "volta_args": {"just_cleared": wi}})
 
 

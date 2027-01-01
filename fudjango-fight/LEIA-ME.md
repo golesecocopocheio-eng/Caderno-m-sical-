@@ -1,9 +1,45 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.57 (código 130), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.58-torneio-teste (código 140, branch `claude/project-thread-aktogj`: Torneio contra todos, prêmio a cada 5 lutas), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.59 (código 132), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.58-torneio-teste (código 140, Torneio contra todos com prêmio), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Versão 5.10.59 (2027-01-01) — Torneio contra todos, prêmio a cada 5 lutas (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.58`. Testada antes como 5.10.53 a 5.10.58-torneio-teste (branch `claude/project-thread-aktogj`).
+- TORNEIO: agora é contra TODOS os lutadores selecionáveis (menos você e o seu auxiliar), em ordem sorteada,
+  até a Semifinal e a Final (22 lutas com o elenco de hoje). Antes eram só 3 lutas. Sem o chefão Fudjango.
+- A cada 5 vitórias (`TORNEIO_PREMIO_A_CADA` em fight.gd) a tela "PRÊMIO!" deixa escolher um prêmio só para a luta seguinte:
+  "Vida extra" (leva 25% menos dano, `PREMIO_VIDA`), "Barra de poder cheia" (energia 100 no começo de cada round) ou
+  "Golpes mais fortes" (+25% de dano, `PREMIO_FORCA`). O prêmio aparece no anúncio do round. Fighter: `premio_vida`, `premio_forca`.
+  O Sanka recusou como bônus do Torneio o carro e depois os barris (código dos barris retirado).
+- História e Arcade não mudaram (Festa da Banda a cada 4 lutas). Lutadores, golpes, vozes, músicas e o Fudjango não mudaram.
+- Teste novo: `tools/testes/_torneio.tscn` (`TORNEIO_RESULT`).
+
+## Versão 5.10.58 (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.57`. Junta por cima da 5.10.57 (fatality em cena de cinema, tela Personagens nova e Festa da Banda). O Sanka testou o APK 5.10.53-historia-teste (branch
+`claude/project-thread-yy90hq`) e escolheu "Levar para a main".
+Pedido do Sanka: modo história em mundos e fases, estilo RPG, contando a história de cada lutador, cada cenário com sua dificuldade.
+Rascunho do mapa e de 3 histórias aprovado por ele antes de escrever o resto.
+- 6 mundos com 6 fases cada, usando os 36 mundos realistas sem repetir: Mata Antiga, Costa dos Ventos, Picos Gelados,
+  Areias Vermelhas, Cidade da Noite e Terra do Fogo. A 6ª fase de cada mundo tem o chefe do mundo; fase 35 é a
+  semifinal com o Kelvin (recupera o poder a cada gole) e a 36 é o chefão Fudjango.
+- Dificuldade por fase, nível 1 a 36: só a esperteza da CPU sobe (`StoryDB.nivel_ia`, 0.0 a 2.0, misturando os níveis
+  da `AIBrain` com `AIBrain.nivel`). Força, vida e velocidade continuam iguais para todos. A dificuldade das Opções puxa
+  um pouco para cima ou para baixo. Os níveis inteiros (0, 1, 2) ficaram iguais a antes no arcade, torneio e luta rápida.
+- História de cada um dos 24 lutadores livres (`scripts/story_roteiro.gd`, `HISTORIAS`): começo, uma cena no fim dos
+  mundos 1 a 5, antes do Kelvin e antes do Fudjango. O começo abre na primeira vez com cada lutador (`rpg_prologos`)
+  e pode ser revisto no mapa. **O final fica para o Sanka escrever** em `Roteiro.FINAIS`; sem ele aparece "Continua...".
+- Se o jogador escolher o adversário de uma fase, entra a reserva daquela fase (`reserva`).
+- Progresso: chave nova `rpg_fases` (fases vencidas, em ordem). Save antigo começa com o mesmo número de lutas que já
+  tinha vencido nas 3 sagas antigas; as chaves antigas (`story_chapter_cleared`, `saga3_cleared`) ficam guardadas.
+- As 3 sagas antigas (Sino Sagrado, Liga dos Bichos, Torneio Mundial) saíram do mapa; as falas dos chefes foram
+  aproveitadas em `Roteiro.FALA_CHEFE`. Fase bônus (Festa da Banda) continua depois da 4ª luta de cada mundo (`BONUS_A_CADA`).
+- Testes: `_historia` 332/0 (novo conteúdo), `_cena` 10.188/0 (todas as fases para os 24 lutadores), `_barman` 80/0,
+  `_etapa1` 1.323/0, `_telas` 208/0, `_convite` 4/0, `_chefe` ok, `_toque_historia` ok.
+  Teste novo com tela: `tools/testes/_mapa_rpg.tscn` (fotos do mapa e do começo da história).
+- APK de teste: preset "Android TESTE", código 131, pacote `.teste`, 166 MB, chave de teste.
+
 
 ## Versão 5.10.57 (2026-12-28) — fatality evoluídos (a pedido do Sanka)
 Pedido do Sanka na lista de tarefas: "Evoluir os fatality"; testado como 5.10.55-fatality-teste e ele escolheu "Levar para a main". Versão de segurança: a 5.10.56 (main 253f000, tela Personagens); a cena foi feita sobre a 5.10.53 (932fb5d); cópia dos
@@ -67,19 +103,6 @@ todos e "Golpes lentos mais rápidos"; depois "Fazer o ajuste" na 5.10.47 e "Env
 - Lutas automáticas (24 escolhíveis, nível 2, Vila do Sertão, 2208 por versão): 5.10.47 24-85% (Kelvin 85%) -> 36-64%;
   por cima da 5.10.49: 34-61%. As 5.10.50 a 5.10.52 (poderes próprios de 9 lutadores) entraram depois da medição.
 - `_iguais` agora confere o tempo de cada golpe com o RITMO do lutador (desde a 5.10.53); `_lucas` pula sobre a onda no tempo do ritmo dele.
-
-## Teste 5.10.58-torneio-teste (2026-12-28) — Torneio contra todos, prêmio a cada 5 lutas (em teste, fora da main)
-Versão de segurança: a main na 5.10.57 (commit `6b2e122`). Branch `claude/project-thread-aktogj`.
-- TORNEIO: agora é contra TODOS os lutadores selecionáveis (menos você e o seu auxiliar), em ordem sorteada,
-  até a Semifinal e a Final (22 lutas com o elenco de hoje). Antes eram só 3 lutas. Sem o chefão Fudjango.
-- A cada 5 vitórias (`TORNEIO_PREMIO_A_CADA` em fight.gd) a tela "PRÊMIO!" deixa escolher um prêmio só para a luta seguinte:
-  "Vida extra" (leva 25% menos dano, `PREMIO_VIDA`), "Barra de poder cheia" (energia 100 no começo de cada round) ou
-  "Golpes mais fortes" (+25% de dano, `PREMIO_FORCA`). O prêmio aparece no anúncio do round. Fighter: `premio_vida`, `premio_forca`.
-  O Sanka recusou como bônus do Torneio o carro e depois os barris (código dos barris retirado).
-- História e Arcade não mudaram (Festa da Banda a cada 4 lutas). Lutadores, golpes, vozes, músicas e o Fudjango não mudaram.
-- Teste novo: `tools/testes/_torneio.tscn` (`TORNEIO_RESULT`).
-- APK de teste: pacote `com.clandestino.fujangofight.teste` (código 140, acima dos outros testes), chave de teste; o `config/version` do
-  `project.godot` só foi trocado na hora de exportar.
 
 ## Versão 5.10.52 (2026-12-28) — Touro, Carneiro e Porco Aranha com poderes próprios (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.51`. Com estes três, os 24 lutadores selecionáveis têm 5 poderes de comando e 2 supremos próprios (o Fudjango chefe fica como estava).

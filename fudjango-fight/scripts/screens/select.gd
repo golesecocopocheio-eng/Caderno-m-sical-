@@ -86,7 +86,7 @@ func _ready() -> void:
 	go.add_theme_constant_override("outline_size", 12)
 	go.pressed.connect(_go)
 	root.add_child(go)
-	rodape = UI.label("Mundos: %d/%d  •  Vitórias: %d" % [int(Game.progress.story_chapter_cleared) + int(Game.progress.get("saga3_cleared", 0)), StoryDB.WORLDS.size(), Game.progress.total_wins], 22)
+	rodape = UI.label("Mundos: %d/%d  •  Vitórias: %d" % [StoryDB.vencidas(), StoryDB.WORLDS.size(), Game.progress.total_wins], 22)
 	rodape.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(rodape)
 	UI.back_button(root, voltar)
@@ -432,10 +432,12 @@ func _comeca() -> void:
 
 
 func _start_story() -> void:
-	if int(Game.progress.story_chapter_cleared) == 0 and not Game.progress.get("story_intro_seen", false):
-		Game.progress.story_intro_seen = true
+	# modo história RPG: na primeira vez com cada lutador, abre o começo da história dele
+	var vistos: Array = Game.progress.get("rpg_prologos", [])
+	if not (me in vistos):
+		vistos.append(me); Game.progress.rpg_prologos = vistos
 		Game.save_data()
-		Game.goto("cena", {"quadros": Roteiro.CENAS.intro, "theme": "cidade_barro", "me": me, "boss": "raposa", "next": "story_map", "title": StoryDB.TITLE, "fim": "COMEÇAR ▶"})
+		Game.goto("cena", {"quadros": Roteiro.prologo(me), "theme": Roteiro.fundo_prologo(me), "me": me, "boss": StoryDB.oponente(0, me), "next": "story_map", "title": StoryDB.TITLE, "fim": "COMEÇAR ▶"})
 	else:
 		Game.goto("story_map")
 

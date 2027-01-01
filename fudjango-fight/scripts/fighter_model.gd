@@ -2255,20 +2255,18 @@ func _gestos(g: Dictionary, f, st: String, t: float) -> void:
 	var hs := sprite_h / 1.9
 	match st:
 		"idle", "intro":
-			# parado continua firme (sem pulo); de vez em quando um gesto do próprio lutador, só braços e cabeça.
+			# parado continua firme (sem pulo e com a cabeça parada); de vez em quando um gesto só dos braços.
 			# Cada lutador tem o seu momento (não fazem todos juntos)
 			var cyc := fmod(t + 2.0 + float(absi(char_id.hash()) % 50) * 0.1, 7.0)
 			if cyc > 5.4:
 				var u := sin(clampf((cyc - 5.4) / 1.6, 0.0, 1.0) * PI)
 				if mset.get("toca", false) or mset.has("violao"):
-					# com o instrumento: dedilha as cordas e balança a cabeça no ritmo
+					# com o instrumento: dedilha as cordas
 					g.bhy = float(g.bhy) + 0.02 * hs * sin(t * 18.0) * u
-					g.nod = float(g.nod) + 4.0 * sin(t * 6.0) * u
 				else:
-					# fecha os punhos e sobe um pouco os ombros, olhando o adversário
+					# fecha os punhos e sobe um pouco as mãos
 					# (sobe a mão sem ir para a frente: o corpo não chega mais perto do adversário)
 					_gesto_mao(g, "f", 0.0, 0.05 * hs * u); _gesto_mao(g, "b", 0.0, 0.05 * hs * u)
-					g.nod = float(g.nod) - 3.0 * u
 		"walk":
 			if not f.running:
 				var gp := _fase_passo()

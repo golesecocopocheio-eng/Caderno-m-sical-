@@ -1,13 +1,15 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.64 (código 137), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.65 (código 138), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.58-torneio-teste (código 140, Torneio contra todos com prêmio), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-## Teste 5.10.64-final-teste (2027-01-01) — final de bônus de todos os 24 lutadores (branch `fudjango-final-bonus`, fora da main)
+## Versão 5.10.65 (2027-01-01) — final de bônus de todos os 24 lutadores (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.64`. Testada como 5.10.64-final-teste (branch `fudjango-final-bonus`); o Sanka
+disse "Mandar para a main" (01/01/2027).
 Pedido do Sanka (26/12): quem vence a fase bônus ganha um final próprio, com plateia. Plano dos 24 finais aprovado em 28/12 ("Pode fazer");
-depois "Fazer os próximos" (Lucas e Mathias) e, em 01/01/2027, "Fazer os outros 21". Junta por cima da main 5.10.64.
+depois "Fazer os próximos" (Lucas e Mathias) e, em 01/01/2027, "Fazer os outros 21".
 Código em `scripts/final_bonus.gd`; chamada no fim da festa (`festa.gd`) e da chuva de cocos (`cocos.gd`), fase `bonus_final`.
 - Sanka (roda): a plateia senta em volta; ele senta com o violão (arte `sanka_canta`) e toca `vitoria_5` ("Menina mulher... acarajé!").
 - Lucas (show): luzes do palco acendem uma a uma; ele canta (`especial` e `vaca`) com o Sanka e o Porco Aranha; a plateia pula.
@@ -24,7 +26,7 @@ Código em `scripts/final_bonus.gd`; chamada no fim da festa (`festa.gd`) e da c
   Nenhum lutador novo; rostos, artes, vozes, golpes e músicas não mudaram.
 - Testes: `tools/testes/_final_bonus.tscn` (FINAL_TESTE_RESULT ok=627 falhas=0: os 24 finais, pular, perder, praia); `_historia` 362 ok;
   `_cocos` 96 ok (igual à main). Vídeo: `... --write-movie final.avi --fixed-fps 30 tools/testes/_final_bonus.tscn -- --video=id1,id2`.
-- APK de TESTE: código 141, pacote `.teste`, mesma chave de teste da 5.10.58-final-teste (cert f789f93b…4f5d2b41): instala por cima dela.
+- APK oficial instala por cima da 5.10.64 sem perder o progresso (mesmo pacote, mesma chave, código maior).
 
 ## Versão 5.10.64 (2027-01-01) — braços e pernas retos nos golpes e gestos do corpo todo (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.63`. Testada como 5.10.53-bracos-teste e 5.10.61-gestos-teste; o Sanka

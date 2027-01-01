@@ -96,7 +96,7 @@ func build(id: String, art := "", ajuste := {}) -> void:
 	var r := Node3D.new(); r.name = "rig"; add_child(r)
 	joints["rig"] = r
 	_build_sprite(r, "res://assets/sprites/%s.png" % art_id, id)
-	if char_id in REALISTA and smat != null:
+	if REALISTA and not char_id in SEM_REALISTA and smat != null:
 		_sp("volume", VOLUME)   # etapa 3: luz e sombra no corpo (o glow e os fantasmas não usam)
 
 
@@ -2313,8 +2313,10 @@ func _gestos(g: Dictionary, f, st: String, t: float) -> void:
 			_gesto_mao(g, "b", -0.05 * hs * maxf(-sobe, 0.0), 0.08 * hs * maxf(sobe, 0.0))
 			g.nod = float(g.nod) - 4.0 * sobe
 
-## Corpo mais realista (etapa 3, amostra): peso no movimento e volume (luz e sombra no shader).
-const REALISTA := ["leo", "lucas"]
+## Corpo mais realista (etapa 3): peso no movimento e volume (luz e sombra no shader), em todos os lutadores.
+## SEM_REALISTA desliga para quem estiver na lista.
+const REALISTA := true
+const SEM_REALISTA := []
 const VOLUME := 0.9
 var peso := {"nod": 0.0, "nod_v": 0.0, "arm": 0.0, "arm_v": 0.0, "tr_prev": 0.0, "vx_prev": 0.0, "x_prev": NAN}
 ## A cabeça e os braços livres acompanham o corpo com um pouco de atraso (inércia), em molas que passam
@@ -2868,7 +2870,7 @@ func sprite_update(f, dt: float) -> void:
 			var hh := minf(dt, 0.05); var wm := PERNA_MOLA
 			hy_pe_v += (wm * wm * (alvo_hy - hy_pe) - 2.0 * wm * hy_pe_v) * hh
 			hy_pe += hy_pe_v * hh
-		var po := _peso(f, st, dt) if char_id in REALISTA else {}
+		var po := _peso(f, st, dt) if (REALISTA and not char_id in SEM_REALISTA) else {}
 		for kp in po: rp[kp] = float(rp[kp]) + float(po[kp])
 		_apply_rig(f)
 		for kp in po: rp[kp] = float(rp[kp]) - float(po[kp])

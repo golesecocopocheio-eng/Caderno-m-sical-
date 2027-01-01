@@ -5,6 +5,14 @@ Versão de teste: 5.10.58-torneio-teste (código 140, Torneio contra todos com p
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
+## Versão 5.10.66 (2027-01-01) — corpo mais humano e realista: peso no movimento e luz e sombra (na main, a pedido do Sanka)
+
+- Peso no movimento (`REALISTA`, `_peso` em scripts/fighter_model.gd): quando o corpo arranca, para ou gira, a cabeça e a mão livre vêm com um pouco de atraso e assentam (molas). Parado, o corpo continua firme. A mão que segura objeto (violão, rolo, cerveja, paleta) e a Mama não mudam.
+- Luz e sombra (`volume` em shaders/sprite.gdshader, `VOLUME` 0,9): cada parte do corpo ganha luz de cima/esquerda e sombra azulada do outro lado, com um contorno de luz fraco; o rosto (osso da cabeça) quase não muda.
+- Vale para os 25 lutadores; `SEM_REALISTA` desliga por lutador.
+- Golpes, alcance, rostos e artes iguais. Testes iguais à 5.10.64 (etapa1 1323/0, parado 25/0); memória 175,7 -> 179,2 MB.
+- Lutas automáticas, 96 por lutador: 5.10.64 33-62%, teste 39-65% (desvio 0,077 -> 0,063).
+
 ## Versão 5.10.65 (2027-01-01) — final de bônus de todos os 24 lutadores (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.64`. Testada como 5.10.64-final-teste (branch `fudjango-final-bonus`); o Sanka
 disse "Mandar para a main" (01/01/2027).

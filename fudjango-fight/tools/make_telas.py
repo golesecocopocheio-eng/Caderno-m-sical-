@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera a arte das telas de abertura (menu e escolha) em assets/telas/.
+"""Gera a arte das telas (fundo da escolha, placas e letreiros) em assets/telas/.
 Fundo: imagem aprovada pelo Sanka em 26/12/2026 (tools/telas_ref/menu_ref.jpg), limpa dos botões
 e textos pintados, que no jogo são botões de verdade. Uso: python3 tools/make_telas.py"""
 import cv2, numpy as np
@@ -22,9 +22,6 @@ def fundo():
     p = cv2.GaussianBlur(cv2.resize(p, (w, h), interpolation=cv2.INTER_CUBIC), (0, 0), 2.5)
     a = cv2.GaussianBlur(m, (0, 0), 1.5)[..., None] / 255.0
     lim = (im * (1 - a) + p * a).astype(np.uint8)
-    g = cv2.resize(lim, None, fx=1.6, fy=1.6, interpolation=cv2.INTER_LANCZOS4)
-    g = cv2.addWeighted(g, 1.35, cv2.GaussianBlur(g, (0, 0), 1.6), -0.35, 0)
-    cv2.imwrite(O + "menu_fundo.jpg", g, [cv2.IMWRITE_JPEG_QUALITY, 90])
     # escolha: mesma vila espelhada (lado escuro fica atrás dos painéis) e um pouco fora de foco
     e = cv2.GaussianBlur(cv2.flip(lim, 1), (0, 0), 1.7)
     cv2.imwrite(O + "escolha_fundo.jpg", cv2.resize(e, None, fx=1.3, fy=1.3, interpolation=cv2.INTER_CUBIC), [cv2.IMWRITE_JPEG_QUALITY, 90])
@@ -98,21 +95,3 @@ placa("painel.png", 400, 300, 24, (52, 30, 20), (40, 21, 13), (246, 158, 52), (2
 nome_placa()
 texto("titulo.png", "FUDJANGO FIGHT 3D", "Rye-Regular.ttf", 120, (255, 226, 130), (246, 160, 40), (176, 88, 16))
 texto("vs.png", "VS", "LilitaOne-Regular.ttf", 150, (255, 240, 130), (255, 176, 30), (228, 82, 10), .22, True)
-
-# ícones do menu (traço claro, contorno escuro)
-C = 'fill="#ffe9bd" stroke="#4a2410" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'
-L = 'fill="none" stroke="#4a2410" stroke-width="3" stroke-linecap="round"'
-import math
-eng = " ".join(f"{32 + r * math.cos(t):.1f},{32 + r * math.sin(t):.1f}" for i in range(8) for r, t in [(20, math.radians(i * 45 - 15)), (27, math.radians(i * 45 - 9)), (27, math.radians(i * 45 + 9)), (20, math.radians(i * 45 + 15))])
-IC = {
- "jogar": f'<path {C} d="M16 8 L54 32 L16 56 Z"/>',
- "historia": f'<path {C} d="M32 16 C24 9 13 9 6 12 V50 C13 47 24 47 32 54 C40 47 51 47 58 50 V12 C51 9 40 9 32 16 Z"/><path {L} d="M32 17 V52 M13 21 C18 20 22 21 26 23 M13 31 C18 30 22 31 26 33 M51 21 C46 20 42 21 38 23 M51 31 C46 30 42 31 38 33"/>',
- "amigo": f'<circle {C} cx="43" cy="20" r="9"/><path {C} d="M30 52 C30 36 60 36 60 52 Z"/><circle {C} cx="24" cy="22" r="11"/><path {C} d="M5 57 C5 35 43 35 43 57 Z"/>',
- "arcade": f'<path {C} d="M28 22 H36 V44 H28 Z"/><circle {C} cx="32" cy="15" r="10"/><path {C} d="M12 42 H52 L58 57 H6 Z"/>',
- "torneio": f'<path {L} style="stroke:#4a2410;stroke-width:9" d="M18 14 H8 C8 27 13 31 21 32 M46 14 H56 C56 27 51 31 43 32"/><path fill="none" stroke="#ffe9bd" stroke-width="4" d="M18 14 H8 C8 27 13 31 21 32 M46 14 H56 C56 27 51 31 43 32"/><path {C} d="M17 7 H47 C47 27 43 36 35 39 V47 H45 V57 H19 V47 H29 V39 C21 36 17 27 17 7 Z"/>',
- "treino": f'<g transform="rotate(-38 32 32)"><rect {C} x="16" y="28" width="32" height="8"/><rect {C} x="9" y="16" width="10" height="32" rx="3"/><rect {C} x="45" y="16" width="10" height="32" rx="3"/><rect {C} x="2" y="23" width="7" height="18" rx="3"/><rect {C} x="55" y="23" width="7" height="18" rx="3"/></g>',
- "personagens": f'<path {C} d="M8 58 C8 38 56 38 56 58 Z"/><circle {C} cx="32" cy="26" r="13"/><path {C} d="M8 21 C16 23 20 7 32 7 C44 7 48 23 56 21 C52 29 12 29 8 21 Z"/><circle {C} cx="12" cy="45" r="8"/><circle {C} cx="52" cy="45" r="8"/>',
- "config": f'<polygon {C} points="{eng}"/><circle fill="#6b3419" stroke="#4a2410" stroke-width="3" cx="32" cy="32" r="9"/>',
-}
-for n, s in IC.items():
-    open(O + f"ic_{n}.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64">{s}</svg>\n')

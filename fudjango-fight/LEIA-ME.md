@@ -5,22 +5,27 @@ Versão de teste: 5.10.58-torneio-teste (código 140, Torneio contra todos com p
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-## Teste 5.10.58-final-teste (2027-01-01) — finais de bônus do Sanka, do Lucas e do Mathias (branch `fudjango-final-bonus`, fora da main)
+## Teste 5.10.64-final-teste (2027-01-01) — final de bônus de todos os 24 lutadores (branch `fudjango-final-bonus`, fora da main)
 Pedido do Sanka (26/12): quem vence a fase bônus ganha um final próprio, com plateia. Plano dos 24 finais aprovado em 28/12 ("Pode fazer");
-depois do final do Sanka em teste ele disse "Fazer os próximos" (Lucas e Mathias). Junta por cima da main 5.10.58.
-Código em `scripts/final_bonus.gd` (lista `LISTA`, tipo de cena por lutador) e chamada no fim da festa (`festa.gd`, fase `bonus_final`).
-- Sanka (roda): a plateia (figurantes `brasil`) chega e senta em banquinhos em volta; ele senta com o violão (arte `sanka_canta`, a do
-  fatality) e toca a gravação dele `vitoria_5` ("Menina mulher... acarajé!"); aplausos e "BOAS VIBRAÇÕES!". Cerca de 16 s.
-- Lucas (show): as luzes do palco acendem uma a uma; ele canta no meio (gravações aprovadas `especial` e `vaca`) com o Sanka (violão)
-  e o Porco Aranha; a Mama Condessa e a Milly descem do palco; a plateia pula dos lados; "QUE SHOW!". 11,5 s.
-- Mathias (quadro): pinta no cavalete o quadro perfeito da festa (uma câmera olha o palco e a tela mostra a cena), moldura `ma_quadro`;
-  o portal abre e o quadro voa para dentro; tudo fica colorido (saturação e brilho), chovem flores, a plateia aparece e dança, e ele
-  comemora no meio: "A ARTE GANHOU VIDA!". Falas `especial` e `fatal` dele. 13 s.
-- Um toque depois de 1,5 s pula. Só aparece quando o jogador vence o bônus; perdeu ou lutador ainda sem final: resultado direto.
-  `"sem_final": true` desliga (testes). Nenhum lutador novo; rostos, artes, vozes e golpes não mudaram.
-- Testes: `tools/testes/_final_bonus.tscn` (FINAL_TESTE_RESULT ok=108 falhas=0); `_historia` 362 ok, 0 falhas.
-  Vídeo: `godot --path . --write-movie final.avi --fixed-fps 30 tools/testes/_final_bonus.tscn -- --video=<sanka|lucas|mathias>`.
-- APK de TESTE: código 138, pacote `.teste`, chave de teste nova (cert f789f93b…4f5d2b41): desinstalar o Fudjango TESTE antigo antes.
+depois "Fazer os próximos" (Lucas e Mathias) e, em 01/01/2027, "Fazer os outros 21". Junta por cima da main 5.10.64.
+Código em `scripts/final_bonus.gd`; chamada no fim da festa (`festa.gd`) e da chuva de cocos (`cocos.gd`), fase `bonus_final`.
+- Sanka (roda): a plateia senta em volta; ele senta com o violão (arte `sanka_canta`) e toca `vitoria_5` ("Menina mulher... acarajé!").
+- Lucas (show): luzes do palco acendem uma a uma; ele canta (`especial` e `vaca`) com o Sanka e o Porco Aranha; a plateia pula.
+- Mathias (quadro): pinta a festa no cavalete, o portal leva o quadro e tudo fica colorido e ganha vida ("A ARTE GANHOU VIDA!").
+- Os outros 21 (cena, dicionário `CENAS`): o lutador no meio, a plateia em volta e as artes dele já aprovadas (`assets/img/fx`),
+  com as vozes dele (`especial` e `vitoria`; Mama Condessa `resposta`). Zé: monta um tablado (martelo); Gaston: pizza gigante;
+  Léo: lua cheia e uivo; Barolo: mesa comprida com nhoque e pizza; Jaguar: plantas e tronco; Pantera: desfile com flashes e pirueta;
+  Fábio: onda e voo de kite; Kelvin: balcão e martinis para a plateia; Nikoloco: barco pirata; Milly: mesa de DJ, vinis e globo;
+  Mama Condessa: ringue e luvas; Evilásio: caixa de som e berimbau (música de capoeira); Jacaré: lago e mergulho; Macaco: bananas;
+  Puma: corre em volta num raio de luz; Raposa: cartas e tudo some num truque; Carneiro: paz e plateia sentada meditando;
+  Touro: feno nas costas e ferraduras; Jurema: forró com a plateia em pares; Porco Aranha: em cima do amplificador; Alexandre: brinde e "CHATGPT!".
+- Na praia dos cocos (sem palco nem cavalete) o Lucas e o Mathias usam `CENAS_PRAIA` (fogueira e peixes; quadrinho e manchas de tinta).
+- Um toque depois de 1,5 s pula. Só aparece quando o jogador vence o bônus (cocos: quebrou pelo menos metade). `"sem_final": true` desliga.
+  Nenhum lutador novo; rostos, artes, vozes, golpes e músicas não mudaram.
+- Testes: `tools/testes/_final_bonus.tscn` (FINAL_TESTE_RESULT ok=627 falhas=0: os 24 finais, pular, perder, praia); `_historia` 362 ok;
+  `_cocos` 96 ok (igual à main). Vídeo: `... --write-movie final.avi --fixed-fps 30 tools/testes/_final_bonus.tscn -- --video=id1,id2`.
+- APK de TESTE: código 141, pacote `.teste`, mesma chave de teste da 5.10.58-final-teste (cert f789f93b…4f5d2b41): instala por cima dela.
+
 ## Versão 5.10.64 (2027-01-01) — braços e pernas retos nos golpes e gestos do corpo todo (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.63`. Testada como 5.10.53-bracos-teste e 5.10.61-gestos-teste; o Sanka
 disse "Mandar para a main" (01/01). Pedidos dele de 28/12: "Corrija as partes tortas dos personagens, braço e pernas",

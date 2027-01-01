@@ -45,6 +45,8 @@ func _ready() -> void:
 		await _vence("leo", true, false)      # ainda sem final próprio: resultado direto
 		for q in FinalBonus.CENAS:
 			await _vence(q, true, false)      # os outros 21
+		for q in ["sanka", "lucas", "mathias", "leo"]:
+			await _praia(q)
 		await _sem_final()
 		check(FinalBonus.tem("sanka") and not FinalBonus.tem("fujango"), "lista de finais")
 		var todos := FinalBonus.LISTA.keys() + FinalBonus.CENAS.keys()
@@ -163,3 +165,27 @@ func _sem_final() -> void:
 		t += get_process_delta_time()
 		if f.phase == "bonus_final": viu = true
 	check(not viu and f.result_panel != null, "sem_final vai direto ao resultado")
+
+
+## Chuva de Cocos (praia): quem vence também ganha o final (Lucas e Mathias com a cena da praia)
+func _praia(id: String) -> void:
+	Game.match_cfg = {"mode": "bonus", "bonus_tipo": "cocos", "player": id, "opponent": id, "arena": StoryDB.COCOS_ARENA, "difficulty": 1, "autoplay": true}
+	main.show_screen("fight")
+	await espera(0.3)
+	var f = main.current
+	check(f.cocos != null, "chuva de cocos abre (%s)" % id)
+	if f.cocos == null: return
+	f.cocos.acabou = true; f.cocos.venceu = true; f.cocos.tempo = 0.0
+	f.phase = "bonus_end"; f.phase_t = 0.0
+	var viu := false
+	var t := 0.0
+	while f.result_panel == null and t < 60.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		if f.phase == "bonus_final":
+			viu = true
+	check(viu and f.result_panel != null, "final depois da chuva de cocos e resultado (%s)" % id)
+	var fin: FinalBonus = f.cocos.final
+	check(fin != null and fin.aplaudiu and fin.falou.size() == fin.d.get("vozes", []).size(), "final da praia completo (%s, %s)" % [id, fin.tipo if fin else "-"])
+	if id in ["lucas", "mathias"]:
+		check(fin != null and fin.tipo == "cena", "Lucas e Mathias usam a cena da praia (%s)" % id)

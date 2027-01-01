@@ -50,6 +50,8 @@ var aviso_cor := Color.WHITE
 var auto := false          # testes: o computador joga sozinho
 var auto_bate_cd := 0.0
 var rng := RandomNumberGenerator.new()
+var venceu := false         # quebrou pelo menos metade dos cocos bons
+var final: FinalBonus       # final próprio do lutador quando vence o bônus (final_bonus.gd)
 
 
 func _init(luta) -> void:
@@ -404,6 +406,7 @@ func logica(dt: float) -> void:
 				f.phase = "bonus_end"; f.phase_t = 0.0
 				Sfx.play("cm_apito", 0.8, 0.9)
 				var bom := quebrados >= maxi(caidos - _total_podres(), 1) / 2
+				venceu = bom
 				f._announce("TEMPO!", "%d cocos quebrados" % quebrados, UI.ORANGE)
 				if bom:
 					Sfx.play("crowd", 1.1, 0.9); f.arena.excite(1.0)
@@ -412,6 +415,18 @@ func logica(dt: float) -> void:
 			if f.phase_t > 0.3 and f.phase_t < 0.4:
 				f.p1.set_state("victory")
 			if f.phase_t > 2.6 and f.result_panel == null:
+				# venceu: entra o final próprio do lutador (na praia), depois o resultado
+				if venceu and final == null and FinalBonus.tem(String(f.p1.char_id)) and not f.cfg.get("sem_final", false):
+					final = FinalBonus.new(f, String(f.p1.char_id), "praia")
+					final.comeca(raiz, null)
+					placar.visible = false
+					f.phase = "bonus_final"; f.phase_t = 0.0
+				else:
+					_resultado()
+		"bonus_final":
+			if final.tick(dt):
+				final.limpa()
+				f.phase = "bonus_end"; f.phase_t = 3.0
 				_resultado()
 
 
@@ -455,6 +470,8 @@ func _resultado() -> void:
 
 ## câmera aberta: a praia inteira, os quatro coqueiros e o chão onde os cocos caem
 func camera() -> Array:
+	if final and f.phase == "bonus_final":
+		return final.camera()
 	if f.phase in ["bonus_intro", "fight", "bonus_end"]:
 		var x := clampf(f.p1.pos.x * 0.25, -1.2, 1.2)
 		return [Vector3(x, 2.4, 9.6), Vector3(x, 1.95, -0.6), 2.5]

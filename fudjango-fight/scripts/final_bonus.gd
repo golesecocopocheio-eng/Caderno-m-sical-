@@ -633,10 +633,10 @@ func _monta_cena() -> void:
 					var pe := BoxMesh.new(); pe.size = Vector3(0.08, 0.76, 0.08)
 					a.add(pe, madeira, Vector3(x, 0.38, -1.5 - HEROI.z + 0.4 + z), Vector3.ZERO, Vector3.ONE, palco_no)
 		"balcao":
-			var bm := BoxMesh.new(); bm.size = Vector3(2.6, 1.05, 0.55)
-			a.add(bm, a.mat(Color(0.35, 0.18, 0.1), 0.6), Vector3(0, 0.525, 0.6), Vector3.ZERO, Vector3.ONE, palco_no)
+			var bm := BoxMesh.new(); bm.size = Vector3(2.6, 0.85, 0.55)
+			a.add(bm, a.mat(Color(0.35, 0.18, 0.1), 0.6), Vector3(0, 0.425, 0.75), Vector3.ZERO, Vector3.ONE, palco_no)
 			var tp := BoxMesh.new(); tp.size = Vector3(2.7, 0.06, 0.62)
-			a.add(tp, a.mat(Color(0.75, 0.6, 0.3), 0.3, 0.3), Vector3(0, 1.08, 0.6), Vector3.ZERO, Vector3.ONE, palco_no)
+			a.add(tp, a.mat(Color(0.75, 0.6, 0.3), 0.3, 0.3), Vector3(0, 0.88, 0.75), Vector3.ZERO, Vector3.ONE, palco_no)
 		"lago":
 			var cm := CylinderMesh.new(); cm.top_radius = 1.9; cm.bottom_radius = 1.9; cm.height = 0.02
 			var mi := a.add(cm, a.mat(Color(0.15, 0.55, 0.8), 0.1, 0.6), Vector3(0, 0.015, 0), Vector3.ZERO, Vector3.ONE, palco_no)
@@ -678,7 +678,7 @@ func _monta_cena() -> void:
 					o.x = HEROI.x + lado * rng.randf_range(1.2, 1.9); o.z = HEROI.z + rng.randf_range(-0.8, 0.3); o.y = tam * 0.5
 				"frente":
 					o.x = HEROI.x + 0.55; o.z = HEROI.z + 0.45; o.y = tam * 0.5
-					if String(d.get("palco", "")) == "balcao": o.y = 1.11 + tam * 0.5; o.x = HEROI.x + 0.6; o.z = HEROI.z + 0.62
+					if String(d.get("palco", "")) == "balcao": o.y = 0.91 + tam * 0.5; o.x = HEROI.x + 0.6; o.z = HEROI.z + 0.75
 				"atras":
 					o.x = HEROI.x; o.z = HEROI.z - 0.9; o.y = tam * 0.5
 				"ceu":

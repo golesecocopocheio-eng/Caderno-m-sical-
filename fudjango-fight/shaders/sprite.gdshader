@@ -46,6 +46,13 @@ uniform vec2 boca_margem = vec2(0.0);
 uniform float boca_n = 1.0;
 uniform float boca_q = -1.0;
 uniform vec3 ghost_color : source_color = vec3(1.0, 0.6, 0.2);
+// Volume (etapa 3, corpo mais realista): cada peça (braço, perna, tronco) ganha luz de um lado e sombra do
+// outro, pelo contorno dela, como um corpo redondo. O rosto quase não muda (peso da cabeça). 0 = desligado.
+uniform float volume = 0.0;
+uniform vec2 luz_dir = vec2(-0.55, 0.83);   // de onde vem a luz, na tela (esquerda e de cima)
+uniform vec3 luz_cor : source_color = vec3(1.0, 0.95, 0.86);
+uniform vec3 sombra_cor : source_color = vec3(0.5, 0.54, 0.7);
+varying float peso_cabeca;
 
 vec2 dq_apply(vec4 d, vec2 q) {
 	// d já normalizado: rotação (c, s) da metade do ângulo + parte dupla (dx, dy)
@@ -77,6 +84,7 @@ void vertex() {
 			vec3 lw = textureLod(lwtex, uf, 0.0).rgb;
 			w[lw_bones.x] += lw.x; w[lw_bones.y] += lw.y; w[lw_bones.z] += lw.z;
 		}
+		peso_cabeca = w[2];
 		float tot = 0.0;
 		vec4 acc = vec4(0.0);
 		for (int i = 0; i < 14; i++) {
@@ -141,6 +149,26 @@ void fragment() {
 		// comprimida e as faixas de cor no rosto e no peito)
 		vec3 escuro = vec3(ln * ln * 0.22 + ln * 0.1) + vec3(0.015, 0.01, 0.035);
 		base = mix(base, escuro, semcor * negro);
+	}
+	if (volume > 0.001) {
+		// "normal" da peça pelo contorno borrado (mipmap): perto da borda ela aponta para fora
+		vec2 d = 40.0 / vec2(textureSize(tex, 0));
+		float lod = 5.0;
+		float ax = textureLod(tex, UV + vec2(d.x, 0.0), lod).a - textureLod(tex, UV - vec2(d.x, 0.0), lod).a;
+		float ay = textureLod(tex, UV - vec2(0.0, d.y), lod).a - textureLod(tex, UV + vec2(0.0, d.y), lod).a;
+		vec2 nrm = -vec2(ax, ay);
+		if (flip > 0.5) { nrm.x = -nrm.x; }
+		float borda = clamp(length(nrm) * 2.2, 0.0, 1.0);
+		vec2 n2 = nrm / max(length(nrm), 1e-4);
+		float ndl = dot(n2, normalize(luz_dir)) * borda;   // -1 sombra .. 1 luz, só perto da borda
+		float k = volume * (1.0 - 0.85 * clamp(peso_cabeca, 0.0, 1.0));
+		vec3 claro = base * mix(vec3(1.0), luz_cor * 1.3, clamp(ndl, 0.0, 1.0));
+		vec3 escuro = base * mix(vec3(1.0), sombra_cor, clamp(-ndl, 0.0, 1.0));
+		vec3 lit = ndl >= 0.0 ? claro : escuro;
+		// contraluz fina do lado da sombra (separa o corpo do cenário)
+		float rim = smoothstep(0.55, 0.95, borda) * clamp(-dot(n2, normalize(luz_dir)), 0.0, 1.0);
+		lit += vec3(0.55, 0.65, 0.85) * rim * 0.25;
+		base = mix(base, lit, k);
 	}
 	vec3 col = base * tint;
 	col = mix(col, flash_color, flash);

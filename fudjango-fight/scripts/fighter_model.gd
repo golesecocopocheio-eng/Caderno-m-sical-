@@ -96,6 +96,8 @@ func build(id: String, art := "", ajuste := {}) -> void:
 	var r := Node3D.new(); r.name = "rig"; add_child(r)
 	joints["rig"] = r
 	_build_sprite(r, "res://assets/sprites/%s.png" % art_id, id)
+	if char_id in REALISTA and smat != null:
+		_sp("volume", VOLUME)   # etapa 3: luz e sombra no corpo (o glow e os fantasmas não usam)
 
 
 func _build_sprite(rig: Node3D, path: String, id: String) -> void:
@@ -480,6 +482,7 @@ func reset_visual() -> void:
 		rp[k] = 0.0; rv[k] = 0.0
 	trail_prev.clear()
 	hy_pe = 0.0; hy_pe_v = 0.0; pe_k = 0.0; aberta_k = 0.0
+	peso = {"nod": 0.0, "nod_v": 0.0, "arm": 0.0, "arm_v": 0.0, "tr_prev": 0.0, "vx_prev": 0.0, "x_prev": NAN}
 	for k in feet.keys():
 		feet[k] = {"planted": NAN, "from": 0.0, "to": 0.0, "t": 0.0, "stepping": false}
 
@@ -2310,6 +2313,38 @@ func _gestos(g: Dictionary, f, st: String, t: float) -> void:
 			_gesto_mao(g, "b", -0.05 * hs * maxf(-sobe, 0.0), 0.08 * hs * maxf(sobe, 0.0))
 			g.nod = float(g.nod) - 4.0 * sobe
 
+## Corpo mais realista (etapa 3, amostra): peso no movimento e volume (luz e sombra no shader).
+const REALISTA := ["leo", "lucas"]
+const VOLUME := 0.9
+var peso := {"nod": 0.0, "nod_v": 0.0, "arm": 0.0, "arm_v": 0.0, "tr_prev": 0.0, "vx_prev": 0.0, "x_prev": NAN}
+## A cabeça e os braços livres acompanham o corpo com um pouco de atraso (inércia), em molas que passam
+## um pouco do ponto e assentam. Só cabeça e mão que não bate: o acerto dos golpes não muda. Parado não mexe.
+func _peso(f, st: String, dt: float) -> Dictionary:
+	if dt <= 0.0: return {}
+	var hs := sprite_h / 1.9
+	var tr: float = float(rp.lean) + float(rp.chest)
+	var wtr := clampf((tr - float(peso.tr_prev)) / dt, -400.0, 400.0)
+	peso.tr_prev = tr
+	var x: float = f.pos.x
+	if is_nan(float(peso.x_prev)): peso.x_prev = x
+	var vx := (x - float(peso.x_prev)) / dt; peso.x_prev = x
+	var ax := clampf((vx - float(peso.vx_prev)) / dt, -60.0, 60.0); peso.vx_prev = vx
+	var img2w := -1.0 if f.facing != art_face else 1.0
+	# molas (frequência e amortecimento): cabeça mais rápida, braços mais soltos
+	var h := minf(dt, 0.05)
+	var alvo_n := clampf(-wtr * 0.045, -8.0, 8.0)
+	peso.nod_v = float(peso.nod_v) + (120.0 * (alvo_n - float(peso.nod)) - 9.0 * float(peso.nod_v)) * h
+	peso.nod = clampf(float(peso.nod) + float(peso.nod_v) * h, -9.0, 9.0)
+	var alvo_a := clampf(-ax * img2w * 0.0016 * hs, -0.06 * hs, 0.06 * hs)
+	peso.arm_v = float(peso.arm_v) + (70.0 * (alvo_a - float(peso.arm)) - 6.0 * float(peso.arm_v)) * h
+	peso.arm = clampf(float(peso.arm) + float(peso.arm_v) * h, -0.07 * hs, 0.07 * hs)
+	if st in ["idle", "intro"] and absf(float(peso.nod)) < 0.05 and absf(float(peso.arm)) < 0.001:
+		return {}
+	var out := {"nod": float(peso.nod)}
+	if _livre("b"): out["bhx"] = float(peso.arm)
+	if st != "attack" and _livre("f"): out["fhx"] = float(peso.arm) * 0.8
+	return out
+
 const MOLAS_ESTADOS := ["idle", "intro", "walk", "victory", "defeat", "knockdown", "getup"]
 const MOLAS := {
 	"hx": [13.0, 0.9], "hy": [13.0, 0.9], "hip": [12.0, 0.85], "lean": [12.0, 0.9], "chest": [10.0, 0.8],
@@ -2833,7 +2868,10 @@ func sprite_update(f, dt: float) -> void:
 			var hh := minf(dt, 0.05); var wm := PERNA_MOLA
 			hy_pe_v += (wm * wm * (alvo_hy - hy_pe) - 2.0 * wm * hy_pe_v) * hh
 			hy_pe += hy_pe_v * hh
+		var po := _peso(f, st, dt) if char_id in REALISTA else {}
+		for kp in po: rp[kp] = float(rp[kp]) + float(po[kp])
 		_apply_rig(f)
+		for kp in po: rp[kp] = float(rp[kp]) - float(po[kp])
 	var fac: float = float(f.facing)
 	# quique: bate no chão, sobe um pouco, bate de novo menor e assenta
 	var bounce := 0.0; var brot := 0.0

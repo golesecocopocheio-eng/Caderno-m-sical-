@@ -33,7 +33,8 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	await get_tree().process_frame
 	if video != "":
-		await _vence(video, true, false)
+		for q in video.split(","):
+			await _vence(q, true, false)
 	else:
 		await _vence("sanka", true, false)    # cena inteira
 		await _vence("lucas", true, false)    # show no palco
@@ -42,8 +43,22 @@ func _ready() -> void:
 		await _vence("sanka", true, true)     # pula com um toque
 		await _vence("sanka", false, false)   # perdeu: sem final
 		await _vence("leo", true, false)      # ainda sem final próprio: resultado direto
+		for q in FinalBonus.CENAS:
+			await _vence(q, true, false)      # os outros 21
 		await _sem_final()
 		check(FinalBonus.tem("sanka") and not FinalBonus.tem("fujango"), "lista de finais")
+		var todos := FinalBonus.LISTA.keys() + FinalBonus.CENAS.keys()
+		check(todos.size() == 24, "24 finais (%d)" % todos.size())
+		for q in Elenco.OPPONENTS:
+			check(FinalBonus.tem(q), "todo lutador escolhível tem final (%s)" % q)
+		for q in FinalBonus.CENAS:
+			for pr in FinalBonus.CENAS[q].get("props", []):
+				if String(pr.img) != "":
+					check(ResourceLoader.exists("res://assets/img/fx/%s.png" % String(pr.img)), "arte do final existe (%s: %s)" % [q, pr.img])
+			for v in FinalBonus.CENAS[q].get("vozes", [[0, "especial"], [0, "vitoria"]]):
+				check(ResourceLoader.exists("res://assets/audio/voz/%s_%s.ogg" % [q, String(v[1])]), "voz do final existe (%s_%s)" % [q, String(v[1])])
+			for v in FinalBonus.CENAS[q].get("sfx", []):
+				check(Sfx.streams.has(String(v[1])), "som do final existe (%s: %s)" % [q, String(v[1])])
 		for id in FinalBonus.LISTA:
 			check(Elenco.OPPONENTS.has(id), "final é de lutador escolhível (%s)" % id)
 			var d: Dictionary = FinalBonus.LISTA[id]

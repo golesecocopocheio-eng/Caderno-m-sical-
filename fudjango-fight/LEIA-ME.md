@@ -5,15 +5,22 @@ Versão de teste: 5.10.53-historia-teste (código 131, modo história RPG), paco
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-## Teste 5.10.56-final-teste (2026-12-28) — final de bônus do Sanka (branch `fudjango-final-bonus`, fora da main)
-Pedido do Sanka (26/12): quem vence a fase bônus ganha um final próprio, com plateia. Plano dos 24 finais aprovado em 28/12 ("Pode fazer"),
-começando pelo Sanka. Código novo em `scripts/final_bonus.gd` (lista `LISTA`, um final por lutador) e chamada no fim da festa (`festa.gd`, fase `bonus_final`).
-- Sanka: a plateia (figurantes `brasil`) chega andando e senta em banquinhos em volta; ele senta com o violão (arte `sanka_canta`, a do fatality)
-  e toca a gravação dele `vitoria_5` ("Menina mulher... acarajé!"); no fim, aplausos e "BOAS VIBRAÇÕES!". Cerca de 16 s; um toque pula.
-- Só aparece quando o jogador vence o bônus; perdeu ou lutador ainda sem final: resultado direto. `"sem_final": true` desliga (testes).
-- Testes: `tools/testes/_final_bonus.tscn` (FINAL_TESTE_RESULT ok=45 falhas=0); `_historia` 232 ok, 0 falhas (igual à main).
-  Vídeo: `godot --path . --write-movie final.avi --fixed-fps 30 tools/testes/_final_bonus.tscn -- --video=sanka`.
-- APK de TESTE: código 137, pacote `.teste`, chave de teste nova (cert 43906ed9…a731d286): desinstalar o Fudjango TESTE antigo antes.
+## Teste 5.10.58-final-teste (2027-01-01) — finais de bônus do Sanka, do Lucas e do Mathias (branch `fudjango-final-bonus`, fora da main)
+Pedido do Sanka (26/12): quem vence a fase bônus ganha um final próprio, com plateia. Plano dos 24 finais aprovado em 28/12 ("Pode fazer");
+depois do final do Sanka em teste ele disse "Fazer os próximos" (Lucas e Mathias). Junta por cima da main 5.10.58.
+Código em `scripts/final_bonus.gd` (lista `LISTA`, tipo de cena por lutador) e chamada no fim da festa (`festa.gd`, fase `bonus_final`).
+- Sanka (roda): a plateia (figurantes `brasil`) chega e senta em banquinhos em volta; ele senta com o violão (arte `sanka_canta`, a do
+  fatality) e toca a gravação dele `vitoria_5` ("Menina mulher... acarajé!"); aplausos e "BOAS VIBRAÇÕES!". Cerca de 16 s.
+- Lucas (show): as luzes do palco acendem uma a uma; ele canta no meio (gravações aprovadas `especial` e `vaca`) com o Sanka (violão)
+  e o Porco Aranha; a Mama Condessa e a Milly descem do palco; a plateia pula dos lados; "QUE SHOW!". 11,5 s.
+- Mathias (quadro): pinta no cavalete o quadro perfeito da festa (uma câmera olha o palco e a tela mostra a cena), moldura `ma_quadro`;
+  o portal abre e o quadro voa para dentro; tudo fica colorido (saturação e brilho), chovem flores, a plateia aparece e dança, e ele
+  comemora no meio: "A ARTE GANHOU VIDA!". Falas `especial` e `fatal` dele. 13 s.
+- Um toque depois de 1,5 s pula. Só aparece quando o jogador vence o bônus; perdeu ou lutador ainda sem final: resultado direto.
+  `"sem_final": true` desliga (testes). Nenhum lutador novo; rostos, artes, vozes e golpes não mudaram.
+- Testes: `tools/testes/_final_bonus.tscn` (FINAL_TESTE_RESULT ok=108 falhas=0); `_historia` 362 ok, 0 falhas.
+  Vídeo: `godot --path . --write-movie final.avi --fixed-fps 30 tools/testes/_final_bonus.tscn -- --video=<sanka|lucas|mathias>`.
+- APK de TESTE: código 138, pacote `.teste`, chave de teste nova (cert f789f93b…4f5d2b41): desinstalar o Fudjango TESTE antigo antes.
 
 ## Versão 5.10.58 (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.57`. Junta por cima da 5.10.57 (fatality em cena de cinema, tela Personagens nova e Festa da Banda). O Sanka testou o APK 5.10.53-historia-teste (branch

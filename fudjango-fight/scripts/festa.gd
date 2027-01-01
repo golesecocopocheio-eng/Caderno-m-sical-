@@ -379,7 +379,7 @@ func logica(dt: float) -> void:
 				# venceu: entra o final próprio do lutador (se ele já tiver um), depois o resultado
 				if venceu and final == null and FinalBonus.tem(String(f.p1.char_id)) and not f.cfg.get("sem_final", false):
 					final = FinalBonus.new(f, String(f.p1.char_id))
-					final.comeca(raiz)
+					final.comeca(raiz, self)
 					f.phase = "bonus_final"; f.phase_t = 0.0
 				else:
 					_resultado()

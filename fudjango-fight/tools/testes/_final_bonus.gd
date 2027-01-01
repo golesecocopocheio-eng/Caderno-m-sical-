@@ -36,6 +36,9 @@ func _ready() -> void:
 		await _vence(video, true, false)
 	else:
 		await _vence("sanka", true, false)    # cena inteira
+		await _vence("lucas", true, false)    # show no palco
+		await _vence("mathias", true, false)  # quadro, portal e submundo
+		await _vence("mathias", true, true)   # pula no meio
 		await _vence("sanka", true, true)     # pula com um toque
 		await _vence("sanka", false, false)   # perdeu: sem final
 		await _vence("leo", true, false)      # ainda sem final próprio: resultado direto
@@ -44,8 +47,10 @@ func _ready() -> void:
 		for id in FinalBonus.LISTA:
 			check(Elenco.OPPONENTS.has(id), "final é de lutador escolhível (%s)" % id)
 			var d: Dictionary = FinalBonus.LISTA[id]
-			check(ResourceLoader.exists("res://assets/img/fx/%s.png" % String(d.arte)), "arte do final existe (%s)" % id)
-			check(ResourceLoader.exists("res://assets/audio/voz/%s_%s.ogg" % [id, String(d.canto)]), "canto do final existe (%s)" % id)
+			if d.has("arte"): check(ResourceLoader.exists("res://assets/img/fx/%s.png" % String(d.arte)), "arte do final existe (%s)" % id)
+			if d.has("canto"): check(ResourceLoader.exists("res://assets/audio/voz/%s_%s.ogg" % [id, String(d.canto)]), "canto do final existe (%s)" % id)
+			for v in d.get("vozes", []):
+				check(ResourceLoader.exists("res://assets/audio/voz/%s_%s.ogg" % [id, String(v[1])]), "voz do final existe (%s_%s)" % [id, String(v[1])])
 	Game.progress = backup
 	print("FINAL_TESTE_RESULT ok=%d falhas=%d" % [ok, falhas])
 	get_tree().quit()
@@ -69,6 +74,8 @@ func _vence(id: String, ganhou: bool, pular: bool) -> void:
 	var sentados := 0
 	var t := 0.0
 	var tocou := false
+	var vozes := 0
+	var viu_show := false
 	while f.result_panel == null and t < 200.0:
 		await get_tree().process_frame
 		t += get_process_delta_time()
@@ -79,7 +86,19 @@ func _vence(id: String, ganhou: bool, pular: bool) -> void:
 				check(not f.p1.visible and not f.hud.visible and not f.touch.visible, "lutadores, barra e botões escondidos no final")
 			if fin.cantou and not cantou:
 				cantou = true
-				check(String(Sfx.voice_tipo.get(id, "")) == String(fin.d.canto), "toca a gravação aprovada (%s)" % id)
+				if fin.d.has("canto"):
+					check(String(Sfx.voice_tipo.get(id, "")) == String(fin.d.canto), "toca a gravação aprovada (%s)" % id)
+			if fin.falou.size() > vozes:
+				vozes = fin.falou.size()
+				check(String(Sfx.voice_tipo.get(id, "")) == String(fin.d.vozes[vozes - 1][1]), "fala/canto aprovado na hora certa (%s %d)" % [id, vozes])
+			if fin.tipo == "show" and fin.t > 2.0 and not viu_show:
+				viu_show = true
+				var no_palco := []
+				for b in fe.banda:
+					if b.ap.visible: no_palco.append(String(b.ap.char_id))
+				no_palco.sort()
+				check(no_palco == ["roqueiro", "sanka"], "no palco com o Lucas: Sanka e Porco Aranha (%s)" % [no_palco])
+				check(fin.astro.visible and fin.palco_aceso > 0, "Lucas no palco e as luzes acendendo")
 			var s := 0
 			for p in fin.plateia: s += int(p.sentou)
 			sentados = maxi(sentados, s)
@@ -95,8 +114,16 @@ func _vence(id: String, ganhou: bool, pular: bool) -> void:
 	check(viu_final == espera_final, "final aparece só quando vence e o lutador tem final (%s, venceu=%s)" % [id, ganhou])
 	if espera_final and video == "":
 		var fin: FinalBonus = fe.final
-		check(cantou, "o lutador canta no final (%s)" % id)
-		check(sentados == fin.plateia.size() and sentados >= 7, "a plateia chega e senta (%d)" % sentados)
+		if fin.tipo in ["roda", "show"]:
+			check(cantou, "o lutador canta/toca no final (%s)" % id)
+		if fin.tipo == "roda" or (fin.tipo == "show" and not pular):
+			check(sentados == fin.plateia.size() and sentados >= 6, "a plateia chega (%d)" % sentados)
+		if fin.tipo == "quadro" and not pular:
+			check(fin.vida, "quadro vai pelo portal e tudo ganha vida")
+		if fin.tipo == "show":
+			check(viu_show, "show no palco aconteceu")
+		if not pular:
+			check(fin.falou.size() == fin.d.get("vozes", []).size(), "todas as falas tocaram (%s)" % id)
 		check(fin.aplaudiu, "aplausos no fim (%s)" % id)
 		check(f.p1.visible, "lutador volta a aparecer depois do final")
 		check(not is_instance_valid(fin.raiz), "cena do final é retirada")

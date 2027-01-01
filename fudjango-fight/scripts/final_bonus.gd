@@ -3,15 +3,23 @@ extends RefCounted
 ## FINAL DE BÔNUS DE CADA LUTADOR (pedido do Sanka, 26/12/2026; plano aprovado em 28/12/2026 com "Pode fazer").
 ## Quando o jogador vence a fase bônus, entra uma cena curta só do lutador escolhido, com plateia, antes do resultado.
 ## Vale na história e no arcade (onde houver fase bônus). Um toque depois de 1,5 s pula a cena.
-## Ninguém novo é criado: a plateia são os figurantes dos cenários (assets/img/figurantes) e o lutador usa a
+## Ninguém novo é criado: a plateia são os figurantes dos cenários (assets/img/figurantes) e os lutadores usam a
 ## própria arte, voz e música já aprovadas.
-##   sanka: a plateia chega e senta em volta; ele senta com o violão (arte sanka_canta, a mesma do fatality
-##          Boas Vibrações) e toca a música dele (gravação dele, vitoria_5: "Menina mulher... acarajé!").
-## Próximos (proposta aprovada): lucas (palco com Sanka e Porco Aranha), mathias (quadro e portal) e os outros 21.
+##   sanka   (roda):   a plateia chega e senta em volta; ele senta com o violão (arte sanka_canta, a mesma do fatality
+##                     Boas Vibrações) e toca a música dele (gravação dele, vitoria_5: "Menina mulher... acarajé!").
+##   lucas   (show):   monta o palco (as luzes acendem uma a uma) e faz o show com o Sanka (violão) e o Porco Aranha,
+##                     cantando as gravações dele já aprovadas (A Maré Tá Cheia e Vaca Preta); a plateia pula na frente.
+##   mathias (quadro): pinta no cavalete um quadro perfeito da festa, abre um portal e manda o quadro para lá; o lugar
+##                     vira um submundo onde tudo fica colorido e ganha vida, na frente de todos.
+## Próximos (proposta aprovada): os outros 21.
 
 const LISTA := {
-	"sanka": {"titulo": "SANKA BRUNELLI", "sub": "A plateia senta para ouvir", "fim": "BOAS VIBRAÇÕES!",
+	"sanka": {"tipo": "roda", "titulo": "SANKA BRUNELLI", "sub": "A plateia senta para ouvir", "fim": "BOAS VIBRAÇÕES!",
 		"arte": "sanka_canta", "altura": 1.5, "canto": "vitoria_5", "bpm": 95.0},
+	"lucas": {"tipo": "show", "titulo": "LUCAS CURUMIM", "sub": "Show no palco com o Sanka e o Porco Aranha", "fim": "QUE SHOW!",
+		"vozes": [[1.8, "especial"], [6.4, "vaca"]], "dur": 11.5, "bpm": 136.0},
+	"mathias": {"tipo": "quadro", "titulo": "MATHIAS ARTE VIDA", "sub": "Um quadro perfeito do que ficou para trás", "fim": "A ARTE GANHOU VIDA!",
+		"vozes": [[0.9, "especial"], [7.6, "fatal"]], "dur": 13.0, "bpm": 136.0},
 }
 
 const FIG_TEMA := "brasil"     # folha de figurantes usada na plateia
@@ -20,20 +28,31 @@ const CANTO_EM := 2.4          # o canto começa (s)
 const APLAUSO := 2.6           # aplausos no fim (s)
 const ASSENTO := 0.42          # altura do banquinho
 const CORTE := 0.56            # sentado: só a parte de cima do desenho (cabeça até o quadril)
-## lugares da plateia em volta do cantor: [x, z]; o cantor fica no meio, na frente
+## roda do Sanka: lugares da plateia em volta do cantor: [x, z]; o cantor fica no meio, na frente
 const LUGARES := [[-3.3, 0.7], [3.3, 0.7], [-3.0, -0.5], [3.0, -0.5], [-2.3, -1.5], [2.3, -1.5],
 	[-1.2, -2.1], [1.2, -2.1], [0.0, -2.3], [-3.9, -1.3], [3.9, -1.3]]
 const CANTOR := Vector3(0.0, 0.0, 0.7)
+## show do Lucas: plateia em pé dos dois lados, na frente do palco (sem tapar o meio)
+const LUGARES_SHOW := [[-2.6, -1.2], [-3.5, -1.9], [-4.3, -1.1], [-3.0, -2.7], [-1.9, -2.2],
+	[2.6, -1.2], [3.5, -1.9], [4.3, -1.1], [3.0, -2.7], [2.5, -2.2]]
+const PALCO_SHOW := {"sanka": -1.7, "lucas": 0.3, "roqueiro": 2.3}   # x no palco; os outros da banda descem
+## quadro do Mathias: onde o portal abre e quem assiste quando tudo ganha vida
+const PORTAL := Vector3(-1.9, 2.0, -2.6)
+const LUGARES_VIDA := [[-3.4, -0.6], [-1.9, -1.4], [1.9, -1.4], [3.4, -0.6], [-4.4, -1.8], [4.4, -1.8], [-0.9, -2.4], [0.9, -2.4]]
+const PINTOR_VIDA := Vector2(0.0, 0.9)   # no submundo o Mathias fica no meio, na frente de todos
+const CORES := [Color(1.0, 0.3, 0.4), Color(1.0, 0.75, 0.15), Color(0.3, 0.9, 0.45), Color(0.25, 0.6, 1.0), Color(0.75, 0.35, 1.0)]
 
 var f                      # a luta (fight.gd)
+var festa                  # a festa (festa.gd): palco, banda, cavalete e luzes
 var id := ""
+var tipo := ""
 var d: Dictionary = {}
 var raiz: Node3D
 var t := 0.0
 var dur := 14.0
 var arte: Sprite3D
 var luz: SpotLight3D
-var plateia: Array = []    # {"sp", "x", "z", "x0", "pessoa", "sentou", "fase"}
+var plateia: Array = []    # {"sp", "x", "z", "x0", "pessoa", "sentou", "fase", "alt", "atraso"}
 var atlas := {}            # [pessoa, pose, sentado] -> AtlasTexture
 var tex_fig: Texture2D
 var dica: Label
@@ -43,6 +62,21 @@ var solto := false         # o dedo que venceu a luta já saiu da tela (para o t
 var pulou := false
 var nota := 0.0
 var acabou := false
+var falou: Array = []      # vozes que já tocaram
+# show
+var astro: Fighter         # o Lucas no palco
+var palco_aceso := 0
+# quadro
+var pintor: Fighter        # o Mathias no cavalete
+var quadro_mat: StandardMaterial3D
+var quadro_no: Node3D      # tela + moldura (voa para o portal)
+var vp: SubViewport        # a tela mostra a festa pintada (câmera olhando o palco)
+var portal: MeshInstance3D
+var portal_mat: StandardMaterial3D
+var pingos := 0.0
+var vida := false          # o submundo colorido já começou
+var petalas: Array = []    # {"sp", "v", "gira"}
+var env_antes := {}
 
 
 static func tem(quem: String) -> bool:
@@ -53,10 +87,12 @@ func _init(luta, quem: String) -> void:
 	f = luta
 	id = quem
 	d = LISTA.get(quem, {})
+	tipo = String(d.get("tipo", "roda"))
 
 
-## monta a cena: esconde os lutadores, põe o cantor sentado e a plateia chegando dos lados
-func comeca(pai: Node3D) -> void:
+## monta a cena: esconde os lutadores e monta o final do lutador
+func comeca(pai: Node3D, fe = null) -> void:
+	festa = fe
 	raiz = Node3D.new(); raiz.name = "final_" + id; pai.add_child(raiz)
 	f.p1.visible = false
 	f.p2.visible = false
@@ -66,24 +102,11 @@ func comeca(pai: Node3D) -> void:
 	Sfx.play("whoosh", 0.9, 0.6)
 	f._screen_flash(0.3)
 	f._announce(String(d.titulo), String(d.sub), UI.ORANGE)
-	# luz quente em cima do cantor
-	luz = SpotLight3D.new()
-	luz.position = CANTOR + Vector3(0, 5.0, 2.2)
-	luz.rotation_degrees = Vector3(-66, 0, 0)
-	luz.light_color = Color(1.0, 0.78, 0.45); luz.light_energy = 0.0
-	luz.spot_range = 10.0; luz.spot_angle = 34.0; luz.shadow_enabled = false
-	raiz.add_child(luz)
-	# o cantor sentado (arte aprovada)
-	arte = Powers.sprite(String(d.arte), float(d.altura))
-	arte.position = CANTOR + Vector3(0, float(d.altura) * 0.5, 0)
-	arte.modulate.a = 0.0
-	raiz.add_child(arte)
-	# tapete na frente dele
-	var a: Arena = f.arena
-	var tapete := CylinderMesh.new(); tapete.top_radius = 1.25; tapete.bottom_radius = 1.25; tapete.height = 0.02
-	a.add(tapete, a.mat(Color(0.55, 0.12, 0.1), 0.9), CANTOR + Vector3(0, 0.01, 0), Vector3.ZERO, Vector3(1.0, 1.0, 0.7), raiz)
-	_plateia()
-	dur = CANTO_EM + _duracao_canto() + APLAUSO
+	tex_fig = load("res://assets/img/figurantes/%s.png" % FIG_TEMA)
+	match tipo:
+		"show": _monta_show()
+		"quadro": _monta_quadro()
+		_: _monta_roda()
 	# dica de pular
 	dica = UI.label("Toque para pular", 22, Color(1, 1, 1, 0.75))
 	dica.anchor_left = 0.5; dica.anchor_right = 0.5; dica.anchor_top = 1.0; dica.anchor_bottom = 1.0
@@ -93,40 +116,41 @@ func comeca(pai: Node3D) -> void:
 	f.layer.add_child(dica)
 
 
+func _leve() -> bool:
+	return Game.settings.get("graphics", "normal") == "leve"
+
+
 func _duracao_canto() -> float:
-	var p := "res://assets/audio/voz/%s_%s.ogg" % [id, String(d.canto)]
+	var p := "res://assets/audio/voz/%s_%s.ogg" % [id, String(d.get("canto", ""))]
 	if ResourceLoader.exists(p):
 		var s: AudioStream = load(p)
 		if s: return s.get_length()
 	return 10.0
 
 
-# ================================================================ plateia
-func _plateia() -> void:
-	tex_fig = load("res://assets/img/figurantes/%s.png" % FIG_TEMA)
-	var leve: bool = Game.settings.get("graphics", "normal") == "leve"
-	var n: int = 7 if leve else LUGARES.size()
-	var a: Arena = f.arena
-	var madeira := a.mat(Color(0.42, 0.26, 0.13), 0.8)
-	var rng := RandomNumberGenerator.new(); rng.seed = 28
-	for k in n:
-		var x := float(LUGARES[k][0]); var z := float(LUGARES[k][1])
-		# banquinho (fica na frente do corte do desenho: parece sentado)
-		var bq := BoxMesh.new(); bq.size = Vector3(0.62, ASSENTO, 0.36)
-		a.add(bq, madeira, Vector3(x, ASSENTO * 0.5, z + 0.12), Vector3.ZERO, Vector3.ONE, raiz)
-		var sp := Sprite3D.new()
-		sp.shaded = false
-		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		sp.centered = false
-		var pessoa := k % 6
-		var lado := -1.0 if x < 0.0 else 1.0
-		var x0 := lado * rng.randf_range(7.5, 9.5)
-		plateia.append({"sp": sp, "x": x, "z": z, "x0": x0, "pessoa": pessoa, "sentou": false,
-			"fase": rng.randf() * TAU, "alt": rng.randf_range(1.62, 1.8), "atraso": rng.randf_range(0.0, 0.5)})
-		raiz.add_child(sp)
-		_pose(plateia[-1], 3, false)
-		sp.position = Vector3(x0, 0.0, z)
+func _luz(pos: Vector3, rot: Vector3, cor: Color, ang := 34.0) -> SpotLight3D:
+	var l := SpotLight3D.new()
+	l.position = pos; l.rotation_degrees = rot
+	l.light_color = cor; l.light_energy = 0.0
+	l.spot_range = 11.0; l.spot_angle = ang; l.shadow_enabled = false
+	raiz.add_child(l)
+	return l
+
+
+# ================================================================ figurantes da plateia
+func _pessoa(x: float, z: float, x0: float, k: int, rng: RandomNumberGenerator) -> Dictionary:
+	var sp := Sprite3D.new()
+	sp.shaded = false
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sp.centered = false
+	raiz.add_child(sp)
+	var p := {"sp": sp, "x": x, "z": z, "x0": x0, "pessoa": k % 6, "sentou": false,
+		"fase": rng.randf() * TAU, "alt": rng.randf_range(1.62, 1.8), "atraso": rng.randf_range(0.0, 0.5)}
+	plateia.append(p)
+	_pose(p, 3, false)
+	sp.position = Vector3(x0, 0.0, z)
+	return p
 
 
 func _atlas(pessoa: int, pose: int, sentado: bool) -> AtlasTexture:
@@ -149,11 +173,58 @@ func _pose(p: Dictionary, pose: int, sentado: bool) -> void:
 	sp.offset = Vector2(-float(tex_fig.get_width()) / 10.0, 0.0)
 
 
-# ================================================================ cada quadro
-## devolve true quando a cena acabou
-func tick(dt: float) -> bool:
-	if acabou: return true
-	t += dt
+## a plateia chega andando até o lugar; devolve true quando a pessoa já chegou
+func _chegando(p: Dictionary, desde: float) -> bool:
+	var sp: Sprite3D = p.sp
+	var ch := clampf((t - desde - float(p.atraso)) / CHEGA, 0.0, 1.0)
+	if ch >= 1.0:
+		return true
+	var x := lerpf(float(p.x0), float(p.x), ch)
+	var passo := fmod(t * 3.2 + float(p.fase), 1.0) < 0.5
+	_pose(p, 3 if passo else 4, false)
+	sp.flip_h = float(p.x) - float(p.x0) < 0.0
+	sp.position = Vector3(x, absf(sin(t * 10.0 + float(p.fase))) * 0.04, float(p.z))
+	return false
+
+
+## em pé, vibrando no ritmo (show e submundo)
+func _vibra(p: Dictionary, bt: float) -> void:
+	var sp: Sprite3D = p.sp
+	if not p.sentou:
+		p.sentou = true
+		sp.flip_h = float(p.x) > 0.0
+	var pula := int(bt + float(p.fase)) % 2 == 0
+	_pose(p, 2 if pula else 1, false)
+	sp.rotation.z = sin(bt * PI + float(p.fase)) * 0.06
+	sp.position = Vector3(float(p.x), absf(sin(bt * PI + float(p.fase))) * 0.16, float(p.z))
+
+
+# ================================================================ SANKA: roda sentada
+func _monta_roda() -> void:
+	luz = _luz(CANTOR + Vector3(0, 5.0, 2.2), Vector3(-66, 0, 0), Color(1.0, 0.78, 0.45))
+	# o cantor sentado (arte aprovada)
+	arte = Powers.sprite(String(d.arte), float(d.altura))
+	arte.position = CANTOR + Vector3(0, float(d.altura) * 0.5, 0)
+	arte.modulate.a = 0.0
+	raiz.add_child(arte)
+	# tapete na frente dele
+	var a: Arena = f.arena
+	var tapete := CylinderMesh.new(); tapete.top_radius = 1.25; tapete.bottom_radius = 1.25; tapete.height = 0.02
+	a.add(tapete, a.mat(Color(0.55, 0.12, 0.1), 0.9), CANTOR + Vector3(0, 0.01, 0), Vector3.ZERO, Vector3(1.0, 1.0, 0.7), raiz)
+	var n: int = 7 if _leve() else LUGARES.size()
+	var madeira := a.mat(Color(0.42, 0.26, 0.13), 0.8)
+	var rng := RandomNumberGenerator.new(); rng.seed = 28
+	for k in n:
+		var x := float(LUGARES[k][0]); var z := float(LUGARES[k][1])
+		# banquinho (fica na frente do corte do desenho: parece sentado)
+		var bq := BoxMesh.new(); bq.size = Vector3(0.62, ASSENTO, 0.36)
+		a.add(bq, madeira, Vector3(x, ASSENTO * 0.5, z + 0.12), Vector3.ZERO, Vector3.ONE, raiz)
+		var lado := -1.0 if x < 0.0 else 1.0
+		_pessoa(x, z, lado * rng.randf_range(7.5, 9.5), k, rng)
+	dur = CANTO_EM + _duracao_canto() + APLAUSO
+
+
+func _tick_roda(dt: float) -> void:
 	var bpm := float(d.bpm)
 	var bt := maxf(t - CANTO_EM, 0.0) * bpm / 60.0
 	# o cantor aparece sentando
@@ -168,27 +239,20 @@ func tick(dt: float) -> bool:
 	# a plateia chega andando e senta
 	for p in plateia:
 		var sp: Sprite3D = p.sp
-		var ch := clampf((t - float(p.atraso)) / CHEGA, 0.0, 1.0)
-		if ch < 1.0:
-			var x := lerpf(float(p.x0), float(p.x), ch)
-			var passo := fmod(t * 3.2 + float(p.fase), 1.0) < 0.5
-			_pose(p, 3 if passo else 4, false)
-			sp.flip_h = float(p.x) - float(p.x0) < 0.0
-			sp.position = Vector3(x, absf(sin(t * 10.0 + float(p.fase))) * 0.04, float(p.z))
-		else:
-			if not p.sentou:
-				p.sentou = true
-				sp.flip_h = float(p.x) > 0.0   # vira para o cantor
-			var pose := 0
-			if aplaudiu:
-				pose = 2 if int(t * 4.0 + float(p.fase)) % 2 == 0 else 1
-			elif cantou and fmod(bt * 0.25 + float(p.fase), 4.0) < 0.5:
-				pose = 1   # de vez em quando alguém acena no ritmo
-			_pose(p, pose, true)
-			var balanco := sin(bt * PI * 0.5 + float(p.fase)) * 0.05 if cantou else 0.0
-			sp.rotation.z = balanco
-			var y := ASSENTO - 0.12 + (absf(sin(t * 8.0 + float(p.fase))) * 0.06 if aplaudiu else 0.0)
-			sp.position = Vector3(float(p.x), y, float(p.z))
+		if not _chegando(p, 0.0):
+			continue
+		if not p.sentou:
+			p.sentou = true
+			sp.flip_h = float(p.x) > 0.0   # vira para o cantor
+		var pose := 0
+		if aplaudiu:
+			pose = 2 if int(t * 4.0 + float(p.fase)) % 2 == 0 else 1
+		elif cantou and fmod(bt * 0.25 + float(p.fase), 4.0) < 0.5:
+			pose = 1   # de vez em quando alguém acena no ritmo
+		_pose(p, pose, true)
+		sp.rotation.z = sin(bt * PI * 0.5 + float(p.fase)) * 0.05 if cantou else 0.0
+		var y := ASSENTO - 0.12 + (absf(sin(t * 8.0 + float(p.fase))) * 0.06 if aplaudiu else 0.0)
+		sp.position = Vector3(float(p.x), y, float(p.z))
 	# o canto (gravação dele, aprovada para a vitória)
 	if not cantou and t >= CANTO_EM:
 		cantou = true
@@ -200,6 +264,244 @@ func tick(dt: float) -> bool:
 			nota = 60.0 / bpm
 			var cores := [Color(0.95, 0.25, 0.2), Color(1.0, 0.85, 0.2), Color(0.3, 0.85, 0.35)]
 			f._power_burst(CANTOR + Vector3(0.35, 1.05, 0.3), cores[int(bt) % 3], "note", 1.0, 1)
+
+
+# ================================================================ LUCAS: show no palco
+func _monta_show() -> void:
+	dur = float(d.dur)
+	if festa == null:
+		return
+	# a banda arruma o palco: Sanka e Porco Aranha ficam, os outros descem (escondidos)
+	for b in festa.banda:
+		var ap: Fighter = b.ap
+		var q := String(ap.char_id)
+		if PALCO_SHOW.has(q):
+			b.x = float(PALCO_SHOW[q]); b.olha = 1
+		else:
+			ap.visible = false
+	astro = Apoio.criar(id, 0.88, raiz)
+	astro.name = "show_" + id
+	astro.set_state("victory")
+	festa.luz_baixa = 1.0       # palco apagado: as luzes acendem uma a uma
+	luz = _luz(Vector3(float(PALCO_SHOW[id]), 5.6, Festa.PALCO_Z + 3.0), Vector3(-62, 0, 0), Color(1.0, 0.85, 0.6), 24.0)
+	var n: int = 6 if _leve() else LUGARES_SHOW.size()
+	var rng := RandomNumberGenerator.new(); rng.seed = 36
+	for k in n:
+		var x := float(LUGARES_SHOW[k][0])
+		_pessoa(x, float(LUGARES_SHOW[k][1]), signf(x) * rng.randf_range(8.0, 10.0), k + 2, rng)
+
+
+func _tick_show(dt: float) -> void:
+	if festa == null:
+		return
+	var bt := maxf(t - 1.4, 0.0) * float(d.bpm) / 60.0
+	# monta o palco: as luzes acendem uma a uma, com a batida de cada uma
+	var acesas := clampi(int(t / 0.3), 0, festa.luzes.size())
+	while palco_aceso < acesas:
+		palco_aceso += 1
+		Sfx.play("block", 0.9 + palco_aceso * 0.08, 0.7)
+	festa.luz_baixa = 1.0 - float(palco_aceso) / float(maxi(festa.luzes.size(), 1))
+	luz.light_energy = 0.0 if t < 1.3 else 5.0
+	if t >= 1.3 and not cantou:
+		cantou = true
+		f.announcer.text = ""; f.sub_announcer.text = ""
+		festa.tocando = true; festa.relogio = 0.0
+		Sfx.music(Festa.MUSICA)
+		Sfx.play("violao", 1.0, 0.8); Sfx.play("g7_guitarra", 1.0, 0.7)
+		f._screen_flash(0.35)
+		for k in 4:
+			f._power_burst(Vector3(Festa.PALCO_X + randf_range(-4.0, 4.0), 2.2, Festa.PALCO_Z + 1.0), CORES[k % CORES.size()], "star", 1.4, 1)
+	# o astro no meio do palco, pulando no ritmo
+	var pulo := absf(sin(bt * PI)) * 0.05 if cantou else 0.0
+	Apoio.animar(astro, float(PALCO_SHOW[id]), Festa.PALCO_Z + 0.35, 1, dt, Festa.PALCO_Y + pulo)
+	for p in plateia:
+		if _chegando(p, 0.2):
+			_vibra(p, bt)
+	if cantou and not aplaudiu:
+		nota -= dt
+		if nota <= 0.0:
+			nota = 2.0 * 60.0 / float(d.bpm)
+			f._power_burst(Vector3(float(PALCO_SHOW[id]) + 0.3, Festa.PALCO_Y + 1.5, Festa.PALCO_Z + 0.6), CORES[int(bt) % CORES.size()], "note", 1.0, 1)
+			f.arena.excite(0.3)
+
+
+# ================================================================ MATHIAS: quadro perfeito, portal e submundo colorido
+func _monta_quadro() -> void:
+	dur = float(d.dur)
+	if festa == null:
+		return
+	var q: Vector3 = Festa.QUADRO
+	pintor = Apoio.criar(id, 0.88, raiz)
+	pintor.name = "pintor_" + id
+	pintor.set_meta("v0", String(pintor.model.mset.get("v", "flex")))   # comemoração dele, volta no submundo
+	pintor.model.mset["v"] = "point"   # braço com o pincel esticado na tela
+	pintor.set_state("victory")
+	luz = _luz(q + Vector3(0.6, 4.6, 2.4), Vector3(-62, 0, 0), Color(1.0, 0.9, 0.75), 28.0)
+	# a tela nova: a festa pintada (uma câmera olha o palco e a tela mostra o que ela vê)
+	vp = SubViewport.new()
+	vp.size = Vector2i(320, 320)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.world_3d = f.get_viewport().find_world_3d()
+	var cam := Camera3D.new(); cam.fov = 48
+	vp.add_child(cam)
+	raiz.add_child(vp)
+	cam.look_at_from_position(Vector3(Festa.PALCO_X, 2.0, 3.2), Vector3(Festa.PALCO_X, 1.0, Festa.PALCO_Z))
+	quadro_no = Node3D.new(); quadro_no.position = q + Vector3(0, 1.32, 0.14); raiz.add_child(quadro_no)
+	quadro_mat = StandardMaterial3D.new()
+	quadro_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	quadro_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	quadro_mat.albedo_texture = vp.get_texture()
+	quadro_mat.albedo_color = Color(1, 1, 1, 0.0)
+	var tela := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(0.84, 0.84)
+	tela.mesh = qm; tela.material_override = quadro_mat
+	quadro_no.add_child(tela)
+	# moldura dourada (arte do Mathias, ma_quadro) em volta da tela
+	var mold := Powers.sprite("ma_quadro", 1.12)
+	mold.position = Vector3(0, 0, 0.01)
+	mold.modulate.a = 0.0
+	quadro_no.add_child(mold)
+	quadro_no.set_meta("moldura", mold)
+	# portal (fechado até a hora)
+	portal_mat = StandardMaterial3D.new()
+	portal_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	portal_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	portal_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.35, 0.6, 0.85, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1.0, 0.4, 0.85, 1), Color(0.35, 0.3, 1.0, 0.95), Color(0.2, 0.9, 0.9, 0.6), Color(0.2, 0.9, 0.9, 0.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g; gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 256; gt.height = 256
+	portal_mat.albedo_texture = gt
+	portal = MeshInstance3D.new(); var pm := QuadMesh.new(); pm.size = Vector2(2.6, 2.6)
+	portal.mesh = pm; portal.material_override = portal_mat
+	portal.position = PORTAL; portal.scale = Vector3.ONE * 0.01
+	raiz.add_child(portal)
+	var rng := RandomNumberGenerator.new(); rng.seed = 7
+	var n: int = 5 if _leve() else LUGARES_VIDA.size()
+	for k in n:
+		var x := float(LUGARES_VIDA[k][0])
+		var p := _pessoa(x, float(LUGARES_VIDA[k][1]), x, k + 1, rng)
+		p.sp.visible = false   # só aparecem quando tudo ganha vida
+
+
+func _tick_quadro(dt: float) -> void:
+	if festa == null:
+		return
+	var q: Vector3 = Festa.QUADRO
+	if vida:
+		Apoio.animar(pintor, PINTOR_VIDA.x, PINTOR_VIDA.y, 1, dt, absf(sin((t - 7.4) * float(d.bpm) / 60.0 * PI)) * 0.05)
+	else:
+		Apoio.animar(pintor, Festa.MATHIAS_X, q.z - 0.15, 1, dt)
+	luz.light_energy = minf(t / 1.0, 1.0) * 4.0
+	var mold: Sprite3D = quadro_no.get_meta("moldura")
+	# 1) pinta o quadro (0,8 a 4,6 s): a festa aparece na tela aos poucos, com respingos de tinta
+	if t < 4.8:
+		var k := clampf((t - 0.8) / 3.8, 0.0, 1.0)
+		quadro_mat.albedo_color = Color(1, 1, 1, k)
+		mold.modulate.a = clampf((t - 3.6) / 0.8, 0.0, 1.0)
+		pingos -= dt
+		if t > 0.8 and pingos <= 0.0 and k < 1.0:
+			pingos = 0.32
+			f._power_burst(quadro_no.position + Vector3(randf_range(-0.3, 0.3), randf_range(-0.3, 0.3), 0.1), CORES[randi() % CORES.size()], "paint", 0.8, 1)
+		if t > 4.5 and f.announcer.text == String(d.titulo):
+			f._announce("QUADRO PERFEITO!", "", UI.ORANGE)
+	# 2) o portal abre (4,8 a 6,0 s) e o quadro voa para dentro (6,0 a 7,2 s)
+	elif t < 7.4:
+		if vp and vp.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+			vp.render_target_update_mode = SubViewport.UPDATE_DISABLED   # o quadro fica pronto como está
+			f.announcer.text = ""; f.sub_announcer.text = ""
+			Sfx.play("special", 1.0, 0.9); Sfx.play("whoosh", 0.7, 0.8)
+		var ab := clampf((t - 4.8) / 1.0, 0.0, 1.0)
+		portal.scale = Vector3.ONE * maxf(ab, 0.01)
+		portal.rotation.z += dt * 2.5
+		pingos -= dt
+		if pingos <= 0.0:
+			pingos = 0.25
+			f._power_burst(PORTAL, CORES[randi() % CORES.size()], "ring", 1.6, 1)
+		var voa := clampf((t - 6.0) / 1.2, 0.0, 1.0)
+		if voa > 0.0:
+			var de := q + Vector3(0, 1.32, 0.14)
+			var arco := Vector3(0, sin(voa * PI) * 0.6, 0)
+			quadro_no.position = de.lerp(PORTAL, voa * voa) + arco
+			quadro_no.rotation.z = -voa * TAU
+			quadro_no.scale = Vector3.ONE * lerpf(1.0, 0.15, voa)
+	# 3) o submundo: tudo fica colorido e ganha vida
+	else:
+		if not vida:
+			_ganha_vida()
+		quadro_no.visible = false
+		portal.rotation.z += dt * 1.5
+		portal.scale = Vector3.ONE * maxf(1.0 - (t - 7.4) / 1.2, 0.01)
+		var bt := (t - 7.4) * float(d.bpm) / 60.0
+		for p in plateia:
+			_vibra(p, bt)
+		for e in petalas:
+			var sp: Sprite3D = e.sp
+			sp.position += Vector3(sin(t * 1.5 + float(e.gira)) * 0.4, -float(e.v), 0) * dt
+			sp.rotation.z += dt * float(e.gira)
+			if sp.position.y < 0.0:
+				sp.position.y = 5.5
+		if int(t * 4.0) != int((t - dt) * 4.0):
+			f._power_burst(Vector3(randf_range(-4.5, 4.5), randf_range(0.6, 2.6), randf_range(-2.5, 1.5)), CORES[randi() % CORES.size()], "star", 1.0, 1)
+		var c := clampf((t - 7.4) / 0.8, 0.0, 1.0)
+		var env: Environment = f.arena.env_ref
+		if env:
+			env.adjustment_saturation = lerpf(float(env_antes.get("sat", 1.0)), 2.1, c)
+			env.adjustment_brightness = lerpf(float(env_antes.get("bri", 1.0)), 1.2, c)
+
+
+func _ganha_vida() -> void:
+	vida = true
+	pintor.model.mset["v"] = String(pintor.get_meta("v0", "flex"))
+	pintor.set_state("victory")
+	Sfx.play("thunder", 1.4, 0.5); Sfx.play("special", 1.2, 0.9)
+	f._screen_flash(0.9)
+	f.shake = 0.3
+	f._announce(String(d.fim), "", UI.ORANGE)
+	festa.tocando = true; festa.relogio = 0.0
+	Sfx.music(Festa.MUSICA)
+	var env: Environment = f.arena.env_ref
+	if env:
+		env_antes = {"adj": env.adjustment_enabled, "sat": env.adjustment_saturation, "bri": env.adjustment_brightness}
+		env.adjustment_enabled = true
+	for k in 4:
+		var l := _luz(Vector3(-4.5 + k * 3.0, 5.4, 2.0), Vector3(-60, 0, 0), CORES[k], 36.0)
+		l.light_energy = 3.5
+	for p in plateia:
+		p.sp.visible = true
+		f._power_burst(Vector3(float(p.x), 1.0, float(p.z)), CORES[int(p.pessoa) % CORES.size()], "paint", 1.0, 1)
+	var flor: Texture2D = load("res://assets/img/figurantes/flor.png")
+	var n := 10 if _leve() else 22
+	for k in n:
+		var sp := Sprite3D.new()
+		sp.texture = flor
+		sp.pixel_size = 0.35 / float(maxi(flor.get_height(), 1))
+		sp.shaded = false; sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.modulate = CORES[k % CORES.size()].lightened(0.2)
+		sp.position = Vector3(randf_range(-6.0, 6.0), randf_range(1.5, 5.5), randf_range(-3.0, 2.0))
+		raiz.add_child(sp)
+		petalas.append({"sp": sp, "v": randf_range(0.5, 1.1), "gira": randf_range(-2.0, 2.0)})
+	for k in 3:
+		f._power_burst(Vector3(randf_range(-3, 3), 1.6, 0.5), CORES[k], "ring", 2.4, 1)
+
+
+# ================================================================ cada quadro
+## devolve true quando a cena acabou
+func tick(dt: float) -> bool:
+	if acabou: return true
+	t += dt
+	match tipo:
+		"show": _tick_show(dt)
+		"quadro": _tick_quadro(dt)
+		_: _tick_roda(dt)
+	# falas e cantos marcados no tempo (gravações já aprovadas do lutador)
+	for v in d.get("vozes", []):
+		var quando := float(v[0])
+		if t >= quando and not falou.has(quando):
+			falou.append(quando)
+			Sfx.voice(id, String(v[1]), 1.0, true)
 	if not aplaudiu and t >= dur - APLAUSO:
 		_aplausos()
 	# pular: um toque novo depois de 1,5 s
@@ -209,6 +511,8 @@ func tick(dt: float) -> bool:
 	if t > 1.5 and solto and toque and not pulou:
 		pulou = true
 		Sfx.para_canto(id)
+		var p: AudioStreamPlayer = Sfx.voice_players.get(id)
+		if p: p.stop()
 		if not aplaudiu: _aplausos()
 		t = maxf(t, dur - 0.9)
 	if t >= dur:
@@ -220,22 +524,47 @@ func _aplausos() -> void:
 	aplaudiu = true
 	Sfx.play("crowd", 1.1, 1.0)
 	f.arena.excite(1.0)
-	f._announce(String(d.fim), "", UI.ORANGE)
+	if tipo != "quadro" or f.announcer.text == "":
+		f._announce(String(d.fim), "", UI.ORANGE)
+	var centro := CANTOR
+	if tipo == "show" and festa: centro = Vector3(float(PALCO_SHOW[id]), Festa.PALCO_Y + 0.6, Festa.PALCO_Z + 1.0)
 	for k in 3:
-		f._power_burst(CANTOR + Vector3(randf_range(-0.6, 0.6), 1.3 + randf_range(0.0, 0.5), 0.3), Color(1.0, 0.85, 0.2), "star", 1.4, 1)
+		f._power_burst(centro + Vector3(randf_range(-0.6, 0.6), 1.3 + randf_range(0.0, 0.5), 0.3), Color(1.0, 0.85, 0.2), "star", 1.4, 1)
 
 
 ## tira a cena e devolve os lutadores (o painel de resultado vem logo depois)
 func limpa() -> void:
 	if f.cfg.get("autoplay", false) or f.sim_mode:
-		print("FINAL_RESULT id=%s plateia=%d dur=%.1f cantou=%s aplaudiu=%s pulou=%s" % [id, plateia.size(), dur, cantou, aplaudiu, pulou])
+		print("FINAL_RESULT id=%s tipo=%s plateia=%d dur=%.1f cantou=%s aplaudiu=%s pulou=%s vida=%s" % [id, tipo, plateia.size(), dur, cantou, aplaudiu, pulou, vida])
+	var env: Environment = f.arena.env_ref
+	if env and not env_antes.is_empty():
+		env.adjustment_enabled = bool(env_antes.adj)
+		env.adjustment_saturation = float(env_antes.sat)
+		env.adjustment_brightness = float(env_antes.bri)
+	if festa:
+		festa.tocando = false
+		festa.luz_baixa = 0.0
 	if dica: dica.queue_free()
 	if raiz: raiz.queue_free()
 	f.announcer.text = ""; f.sub_announcer.text = ""
 	f.p1.visible = true
 
 
-## câmera: de frente para o cantor, fechando devagar
+## câmera de cada final
 func camera() -> Array:
 	var k := clampf(t / maxf(dur, 1.0), 0.0, 1.0)
+	match tipo:
+		"show":
+			var px := 0.3
+			var pz := -4.2
+			if festa: px = Festa.PALCO_X; pz = Festa.PALCO_Z
+			return [Vector3(px, 2.0 - 0.1 * k, 3.6 - 0.8 * k), Vector3(px, 1.35, pz), 2.2]
+		"quadro":
+			if festa == null: return []
+			var q: Vector3 = Festa.QUADRO
+			if t < 4.8:
+				return [q + Vector3(1.0, 1.0, 3.0 - 0.6 * k), q + Vector3(-0.3, 1.15, 0.0), 2.5]
+			if t < 7.4:
+				return [Vector3(-0.6, 2.2, 5.6), (q + PORTAL) * 0.5 + Vector3(0, 0.2, 0), 2.0]
+			return [Vector3(0.0, 1.9, 6.4 - 0.6 * k), Vector3(0.0, 1.1, -1.0), 1.8]
 	return [Vector3(0.0, 1.8 - 0.15 * k, 7.6 - 1.6 * k), Vector3(0.0, 0.95, -0.6), 2.2]

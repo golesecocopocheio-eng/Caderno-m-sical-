@@ -740,6 +740,9 @@ OVERRIDE["kelvin"]["preencher"] = [{"poly": [(28, 47), (74, 47), (69, 55), (60, 
 # (no chute baixo e no chute alto abria uma fresta do fundo entre a camisa e a coxa que subia)
 OVERRIDE["alexandre"]["preencher"] = [{"poly": [(20, 47.5), (70, 47.5), (70, 54), (62, 57.5), (50, 59.5), (43, 60), (36, 59), (26, 56), (20, 53)], "desenho": True}]
 OVERRIDE["fabio"]["preencher"] = [{"poly": [(17, 46), (64, 46), (64, 54), (56, 57.5), (47, 59.5), (42, 60.5), (36, 59), (26, 56), (18, 53)], "desenho": True}]
+# 28/12/2026: peito escondido atrás da mão do "hang loose" (braço de trás). No chute baixo o braço sai do
+# lugar e aparecia um buraco no peito: agora o corpo guarda a camisa ali (a roupa do próprio desenho, da barriga)
+OVERRIDE["fabio"]["fundo_corpo"] = [{"poly": [(26.7, 19.7), (36.4, 19.7), (36.4, 31.6), (18.2, 31.6), (23.5, 25.3), (26.7, 20.8)], "de": (37, 30.5, 45, 37)}]
 OVERRIDE["fujango"]["joints"].update({"fsh": (0.40, 0.27), "fel": (0.25, 0.335)})
 OVERRIDE["fujango"]["arm_polys"] = {
     # o antebraço começa na faixa do punho; as franjas do colete ficam no ombro

@@ -1,9 +1,23 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.62 (código 135), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.63 (código 136), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.58-torneio-teste (código 140, Torneio contra todos com prêmio), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Versão 5.10.63 (2027-01-01) — abertura dos superpoderes (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.62`. Testada como 5.10.57-abertura-teste; o Sanka disse "Mandar para a main" (28/12).
+Pedido do Sanka em 27/12 (a luta da abertura parecia turbo e robótica): em vez de lutar, cada lutador carrega e solta o
+próprio poder. Feita antes como 5.10.40 na branch `fudjango-abertura-poderes` (nunca foi à main); trazida sem mudanças por
+cima da 5.10.62 (a `splash.gd` da main não mudou desde a 5.10.36). Teste na branch `fudjango-abertura-poderes-5.10.57`.
+- `screens/splash.gd` refeito: cada lutador entra em destaque com a arte original (sem esqueleto), carrega a energia, vira a
+  forma de poder (`kit.tr`: nome, cor e arte) e solta o poder na direção da tela. 4,6 s cada, 8 por vez, 40 s no total; a vez
+  seguinte mostra os próximos (guardado em `user://abertura.cfg`, separado do progresso). Um toque pula.
+- O que voa de cada um: `scripts/poderes_abertura.gd`. Símbolos: `tools/make_poderes_abertura.py` (`assets/img/poder/`).
+- Shaders `aura_lutador` e `energia_fundo`. A abertura não usa mais o mundo 3D: só 1 a 2 artes por lutador na memória.
+- Teste `_abertura`: 3 voltas, os 24 aparecem com o nome do poder (138/0). `_menu` 80/0, `_toque_inicio` ok, `_telas` 208/0,
+  `_combate` 150/0, `_historia` 232/0, `_correcoes` 139/0.
+- APK de teste foi o 5.10.57-abertura-teste (código 140, pacote `.teste`).
 
 ## Versão 5.10.62 (2027-01-01) — Chuva de Cocos na praia, um bônus novo (na main, a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.61`. Pedido do Sanka (28/12): "Criar mais bônus, luta 8, outro

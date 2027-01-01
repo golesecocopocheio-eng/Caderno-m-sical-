@@ -1,35 +1,35 @@
 extends Node
-## Abertura em batalha (5.10.36, pedido do Sanka em 27/12/2026): os 24 lutadores aparecem brigando de
-## verdade, em 12 duplas sorteadas (os bonecos, golpes e cenários do próprio jogo), cada um com o nome
-## na tela, e no fim o logo de luta chega com impacto. O Fudjango não aparece: ele é o chefão surpresa.
-## Depois fica "TOQUE PARA COMEÇAR", com lutadores dos dois lados; parada, a abertura volta a passar.
+## Abertura dos superpoderes (pedido do Sanka em 27/12/2026; na main 5.10.63): cada lutador entra em destaque,
+## carrega a energia na cor do poder dele, explode na forma de poder e solta o poder na direção da tela.
+## Usa as artes originais grandes, sem esqueleto: o corpo fica na pose do desenho e quem se mexe é a
+## câmera, a aura e a energia. São 8 lutadores por vez; a vez seguinte (parado na tela do título ou
+## abrindo o jogo de novo) mostra os próximos, até passarem os 24. O Fudjango não aparece: é o chefão.
 ## Um toque em qualquer momento pula tudo (vale depois de meio segundo de relógio de verdade).
 
-## cenários da abertura: um a cada 3 duplas, 4 por volta
-const CENARIOS := ["telhados_luar", "vulcao", "templo_mata", "arena_terra", "porto_carga", "canion", "mosteiro_nuvens", "campo_lava"]
-const POR_CENARIO := 3
-## segundos de cada dupla (vai acelerando)
-const RITMO := [2.1, 1.95, 1.85, 1.75, 1.7, 1.65, 1.6, 1.6, 1.55, 1.55, 1.55, 1.8]
-## o que acontece em cada luta: [segundo, quem bate (0 esquerda, 1 direita), golpe]; os dois sempre batem
-const COREOS := [
-	[[0.30, 0, "p1"], [0.58, 0, "p2"], [0.98, 1, "k2"]],
-	[[0.30, 1, "k1"], [0.68, 0, "p1"], [0.98, 0, "hp"]],
-	[[0.30, 0, "k1"], [0.66, 1, "p1"], [0.96, 1, "k2"]],
-	[[0.30, 1, "p1"], [0.58, 1, "p2"], [0.96, 0, "k2"]],
-]
+const POR_VEZ := 8
+const T_LUTADOR := 4.6     # segundos de cada um
+const T_CARGA := 0.45      # começa a carregar
+const T_EXPLODE := 2.0     # vira a forma de poder e solta
+const CORTINA := 0.24
+const ARQ_VEZ := "user://abertura.cfg"   # só guarda de quem é a vez (não é o progresso do jogo)
 ## segundos na tela do título antes da abertura passar de novo, e troca dos lutadores do lado do logo
 const TITULO_ESPERA := 16.0
-const TROCA_TITULO := 5.2
-const CORTINA := 0.13      # tempo da cortina fechar (a troca de lutadores acontece debaixo dela)
+const TROCA_TITULO := 5.0
+## cenário de fundo (escurecido na cor do poder)
+const CENARIOS := ["templo_mata", "vulcao", "telhados_luar", "cachoeira", "ponte_abismo", "farol_ventania", "geleira_azul", "cume_tempestade"]
+
+## a fila dos 24, com cores de poder bem diferentes de um para o outro
+const ORDEM := ["mathias", "jurema", "roqueiro", "carneiro", "alexandre", "touro", "leo", "sanka",
+	"milly", "kelvin", "nikoloco", "puma", "fabio", "evilasio", "pantera", "jacare",
+	"barolo", "lucas", "jaguar", "mamacadela", "gaston", "raposa", "macaco", "ze"]
 
 var args := {}
 var t := 0.0
 var saiu := false
 var t0_ms := 0
-var volta := 0
 var root: Control
 var tinta: Tinta
-var cortina: Tinta        # a mesma tinta, por cima dos nomes: só a cortina da troca
+var cortina: Tinta        # por cima de tudo: só a cortina da troca
 var palco: Control
 var flash: ColorRect
 var pular: Label
@@ -37,51 +37,32 @@ var blink: Label
 var faixa: Control
 var faixa_w := 0.0
 var cena_t0 := 0.0
-var roteiro := []       # [segundo, Callable]
+var roteiro := []         # [segundo, Callable]
 var ev_i := 0
 var shake := 0.0
 var no_titulo := false
-var tex := {}           # imagens já carregadas
+var tex := {}             # imagens da tela do título, já carregadas
+var ordem: Array = []     # a fila (ORDEM), conferida com o elenco
+var vez := 0              # posição de quem abre esta volta
+var vistos := {}          # quem já apareceu (testes)
 
-# luta em 3D
-var mundo: Node3D
-var arena: Arena
-var cam: Camera3D
-var dupla: Array[Fighter] = []
-var luta_t := 0.0
-var luta_i := 0
-var coreo: Array = []
-var co_i := 0
-var parada := 0.0       # congela um instante na pancada
-var lento := 0.0        # câmera lenta depois do golpe final
-var ordem: Array = []   # os 24 em ordem sorteada: a dupla n é [2n, 2n+1]
-var cen_atual := ""
-var pedidos := {}       # caminho -> true: imagens sendo lidas em segundo plano
-var guardadas := {}     # id -> imagens prontas (seguras na memória só enquanto precisa)
-var vistos := {}        # quem já apareceu (testes)
-var acertos := 0        # pancadas que pegaram (testes)
-var titulo_i := 0
-var telao: MeshInstance3D   # fundo da tela de título: a mesma paisagem do menu
-var telao_vp: SubViewport
-var env_titulo: Environment
+# cena do lutador
+var id_atual := ""
+var fundo: ColorRect
+var fundo_mat: ShaderMaterial
+var heroi: TextureRect
+var heroi_mat: ShaderMaterial
+var enxame: Enxame
+var barra: Barra
+var lado := 1             # 1 = lutador na esquerda, -1 = na direita
+var luta_t := -1.0
+var explodiu := false
+var tique := 0.0
+var pedidos := {}         # caminho -> true: imagens sendo lidas em segundo plano
+var guardadas := {}       # caminho -> imagem pronta
 
 
 func _ready() -> void:
-	mundo = Node3D.new(); add_child(mundo)
-	cam = Camera3D.new(); cam.fov = 36; mundo.add_child(cam); cam.current = true
-	# título: a paisagem é desenhada à parte e vai num telão bem atrás dos lutadores
-	telao_vp = SubViewport.new(); telao_vp.size = Vector2i(1280, int(1280.0 * _tela().y / _tela().x))
-	telao_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(telao_vp)
-	telao_vp.add_child(Paisagem.new(false))
-	telao = MeshInstance3D.new(); telao.mesh = QuadMesh.new(); telao.position = Vector3(0, 0, -30); telao.visible = false
-	var tm := StandardMaterial3D.new(); tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tm.albedo_texture = telao_vp.get_texture(); tm.disable_fog = true
-	telao.material_override = tm; telao.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	cam.add_child(telao)
-	env_titulo = Environment.new(); env_titulo.background_mode = Environment.BG_COLOR
-	env_titulo.background_color = Color(0.2, 0.08, 0.4)
-	env_titulo.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env_titulo.ambient_light_color = Color(1.0, 0.9, 0.95); env_titulo.ambient_light_energy = 0.9
 	var layer := CanvasLayer.new(); add_child(layer)
 	root = Control.new(); UI.full_rect(root); root.mouse_filter = Control.MOUSE_FILTER_IGNORE; layer.add_child(root)
 	tinta = Tinta.new(); UI.full_rect(tinta); tinta.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(tinta)
@@ -93,6 +74,11 @@ func _ready() -> void:
 	flash = ColorRect.new(); flash.color = Color(1, 0.95, 0.85, 0.0); UI.full_rect(flash)
 	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(flash)
 	Sfx.music("music_title")
+	var cfg := ConfigFile.new(); cfg.load(ARQ_VEZ)
+	vez = int(cfg.get_value("abertura", "vez", 0))
+	ordem = ORDEM.filter(func(x): return Elenco.OPPONENTS.has(x))
+	for x in Elenco.OPPONENTS:
+		if not ordem.has(x): ordem.append(x)   # lutador novo entra no fim da fila
 	_monta_roteiro()
 	UI.tap_catcher(root, _comecar)
 	t0_ms = Time.get_ticks_msec()
@@ -114,60 +100,39 @@ func _monta_roteiro() -> void:
 	roteiro.clear(); ev_i = 0; t = 0.0
 	no_titulo = false
 	pular.visible = true
-	ordem = Elenco.OPPONENTS.duplicate(); ordem.shuffle()
-	_pede_dupla(0); _pede_cenario(_cenario(0))
+	_pede(_quem(0))
 	var s := 0.0
-	roteiro.append([s, _frase.bind("%d GUERREIROS" % ordem.size(), UI.CREAM, 0)]); s += 0.9
-	roteiro.append([s, _frase.bind("UM SÓ CAMPEÃO", UI.ORANGE, 1)]); s += 1.0
-	for i in ordem.size() / 2:
-		roteiro.append([s, _luta.bind(i, true)])
-		s += float(RITMO[i % RITMO.size()])
+	roteiro.append([s, _frase.bind("%d GUERREIROS" % ordem.size(), UI.CREAM, 0)]); s += 1.4
+	roteiro.append([s, _frase.bind("CADA UM COM O SEU PODER", UI.ORANGE, 1)]); s += 1.7
+	for i in POR_VEZ:
+		roteiro.append([s, _entra.bind(i)])
+		s += T_LUTADOR
 		roteiro.append([s - CORTINA, _fecha_cortina])
 	roteiro.append([s, _titulo])
-	var k := TROCA_TITULO
-	while k < TITULO_ESPERA - 2.0:
-		roteiro.append([s + k - CORTINA, _apaga_luta])
-		roteiro.append([s + k, _luta_do_titulo])
-		k += TROCA_TITULO
 	s += TITULO_ESPERA
-	roteiro.append([s, _de_novo])
-	volta += 1
+	roteiro.append([s, _monta_roteiro])
 
 
-func _de_novo() -> void:
-	_solta_dupla()
-	_mostra_paisagem(false)
-	_monta_roteiro()
+func _quem(i: int) -> String:
+	return String(ordem[(vez + i) % ordem.size()])
 
 
-func _mostra_paisagem(sim: bool) -> void:
-	telao.visible = sim
-	telao_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if sim else SubViewport.UPDATE_DISABLED
-	var alt := 2.0 * 30.0 * tan(deg_to_rad(cam.fov * 0.5)) * 1.03
-	(telao.mesh as QuadMesh).size = Vector2(alt * _tela().x / _tela().y, alt)
-	cam.environment = env_titulo if sim else null
-	if arena:
-		for c in arena.get_children():
-			if c is VisualInstance3D and not c is Light3D:
-				c.visible = not sim
-		arena.set_process(not sim)
-
-
-func _cenario(i: int) -> String:
-	var por_volta := ceili(ordem.size() / 2.0 / POR_CENARIO)
-	return String(CENARIOS[(maxi(volta - 1, 0) * por_volta + i / POR_CENARIO) % CENARIOS.size()])
+func _passa_a_vez() -> void:
+	vez = (vez + POR_VEZ) % ordem.size()
+	var cfg := ConfigFile.new(); cfg.set_value("abertura", "vez", vez); cfg.save(ARQ_VEZ)
 
 
 ## começa uma cena nova: limpa a anterior (e os tweens dela) e zera o relógio da tinta
 func _cena(modo: String, cor := UI.ORANGE, cor2 := UI.RED) -> Control:
 	for c in palco.get_children():
 		c.queue_free()
+	luta_t = -1.0
 	var cena := Control.new(); UI.full_rect(cena); cena.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	palco.add_child(cena)
 	cena_t0 = t
 	tinta.modo = modo; tinta.cor = cor; tinta.cor2 = cor2
-	cortina.cor = cor; cortina.cor2 = cor2
-	tinta.anel = -1.0; tinta.semente = randi(); cortina.fecha = -1.0; tinta.impactos.clear()
+	cortina.cor = cor; cortina.cor2 = cor2; cortina.fecha = -1.0
+	tinta.semente = randi(); cortina.anel = -1.0
 	return cena
 
 
@@ -175,58 +140,46 @@ func _cena(modo: String, cor := UI.ORANGE, cor2 := UI.RED) -> Control:
 func _frase(texto: String, cor: Color, n: int) -> void:
 	var cena := _cena("frase", cor)
 	var sz := _tela()
-	var l := _texto(texto, 96, cor, false, Vector2(sz.x * 0.5, sz.y * 0.5), sz.x * 0.95)
+	var l := _forte(texto, mini(110, int(sz.x * 0.92 / (texto.length() * 0.46))), cor, Vector2(sz.x * 0.5, sz.y * 0.5), sz.x * 0.98)
 	cena.add_child(l)
-	_bate(cena, l, 2.6, 0.13)
+	_bate(cena, l, 2.2, 0.16)
 	Sfx.play("punch" if n == 0 else "kick", 0.85 + 0.1 * n, 0.9)
-	_pancada(0.5, 0.22)
+	_pancada(0.4, 0.22)
 
 
 # ---------------------------------------------------------------- imagens lidas antes da hora
 
-## tudo que o boneco usa em pé e lutando (as artes das transformações ficam de fora)
 func _arquivos(id: String) -> Array:
-	var l := ["res://assets/sprites/%s.png" % id]
-	for i in 5:
-		l.append("res://assets/rigs/%s_w%d.png" % [id, i])
-	for pc in ["body", "fua", "ffa", "bua", "bfa", "fleg", "bleg"]:
-		l.append("res://assets/rigs/%s_L%s.png" % [id, pc])
-		l.append("res://assets/rigs/%s_L%s_w.png" % [id, pc])
+	var l := ["res://assets/sprites/%s.png" % id, "res://assets/mundos/%s_far.jpg" % _cenario(id)]
+	var fo := PoderesAbertura.forma(id)
+	if fo != id: l.append("res://assets/sprites/%s.png" % fo)
+	for p in PoderesAbertura.imagens(id):
+		if not l.has(p): l.append(p)
 	return l
 
 
-func _pede(lista: Array) -> void:
-	for p in lista:
-		if not pedidos.has(p) and ResourceLoader.exists(p):
+func _cenario(id: String) -> String:
+	return String(CENARIOS[ordem.find(id) % CENARIOS.size()])
+
+
+func _pede(id: String) -> void:
+	for p in _arquivos(id):
+		if not pedidos.has(p) and not guardadas.has(p) and ResourceLoader.exists(p):
 			ResourceLoader.load_threaded_request(p)
 			pedidos[p] = true
 
 
-func _pega(chave: String, lista: Array) -> void:
-	var prontas := []
-	for p in lista:
-		if pedidos.has(p):
-			prontas.append(ResourceLoader.load_threaded_get(p))
-			pedidos.erase(p)
-	if not prontas.is_empty():
-		guardadas[chave] = prontas
-
-
-func _pede_dupla(i: int) -> void:
-	for k in 2:
-		_pede(_arquivos(String(ordem[(i * 2 + k) % ordem.size()])))
-
-
-func _arq_cenario(c: String) -> Array:
-	var l := []
-	for f in ["far.jpg", "mid.png", "chao_cor.png", "chao_normal.png", "chao_brilho.png"]:
-		l.append(Arena.REAL_DIR + c + "_" + f)
-	return l
-
-
-func _pede_cenario(c: String) -> void:
-	if c != cen_atual:
-		_pede(_arq_cenario(c))
+## imagens de um lutador; as dos anteriores saem da memória
+func _pega(id: String) -> void:
+	var novas := {}
+	for p in _arquivos(id):
+		if guardadas.has(p):
+			novas[p] = guardadas[p]
+		elif pedidos.has(p):
+			novas[p] = ResourceLoader.load_threaded_get(p); pedidos.erase(p)
+		elif ResourceLoader.exists(p):
+			novas[p] = load(p)
+	guardadas = novas
 
 
 func _exit_tree() -> void:
@@ -236,235 +189,188 @@ func _exit_tree() -> void:
 	pedidos.clear()
 
 
-# ---------------------------------------------------------------- lutas
+# ---------------------------------------------------------------- um lutador e o poder dele
 
-func _solta_dupla() -> void:
-	for f in dupla:
-		guardadas.erase(f.char_id)
-		f.queue_free()
-	dupla.clear()
-
-
-func _monta_cenario(c: String) -> void:
-	if c == cen_atual:
-		return
-	_pega("cenario", _arq_cenario(c))
-	if arena: arena.queue_free()
-	arena = Arena.new(); mundo.add_child(arena)
-	arena.build(false, c)
-	cen_atual = c
-	guardadas.erase("cenario")
-
-
-## uma dupla nova brigando; com_nome = placas com o nome dos dois
-func _luta(i: int, com_nome: bool) -> void:
-	_solta_dupla()
-	if not no_titulo: _monta_cenario(_cenario(i))
-	luta_t = 0.0; luta_i = i; co_i = 0; parada = 0.0; lento = 0.0
-	coreo = COREOS[(i + volta) % COREOS.size()]
-	for k in 2:
-		var id := String(ordem[(i * 2 + k) % ordem.size()])
-		_pega(id, _arquivos(id))
-		var f := Fighter.new(); mundo.add_child(f); f.setup(id)
-		f.is_cpu = k == 1
-		f.reset_round(-3.4 if k == 0 else 3.4)
-		f.set_state("idle")
-		f.struck.connect(_pegou)
-		dupla.append(f)
-		vistos[id] = true
-	dupla[0].opponent = dupla[1]; dupla[1].opponent = dupla[0]
-	for f in dupla:
-		f.step(0.0)
-	_camera(0.0)
-	# já pede a próxima dupla (e o próximo cenário), lidos em segundo plano enquanto esta briga
-	_pede_dupla(i + 1)
-	if not no_titulo and (i + 1) % POR_CENARIO == 0 and i + 1 < ordem.size() / 2:
-		_pede_cenario(_cenario(i + 1))
-	if com_nome:
-		_placas()
-
-
-## placas inclinadas com o nome e o apelido, na cor de cada um
-func _placas() -> void:
-	var a: Dictionary = dupla[0].data
-	var b: Dictionary = dupla[1].data
-	var cena := _cena("luta", a.get("color", UI.ORANGE), b.get("color", UI.RED))
-	var sz := _tela()
+func _entra(i: int) -> void:
+	var id := _quem(i)
+	_pega(id)
+	id_atual = id; vistos[id] = true
+	var ci: Dictionary = CharDB.get_char(id)
+	var cor := PoderesAbertura.cor(id)
+	var cena := _cena("poder", cor, cor.lightened(0.4))
 	cortina.abre = 0.0
+	luta_t = 0.0; explodiu = false; tique = 0.0
+	# o lutador fica do lado que deixa ele olhando para o meio da tela (a arte nunca é espelhada)
+	lado = int(ci.get("face", 1))
+	var sz := _tela()
+	fundo = ColorRect.new(); UI.full_rect(fundo); fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fundo.anchor_left = -0.03; fundo.anchor_right = 1.03; fundo.anchor_top = -0.05; fundo.anchor_bottom = 1.05
+	fundo_mat = ShaderMaterial.new(); fundo_mat.shader = preload("res://shaders/energia_fundo.gdshader")
+	fundo_mat.set_shader_parameter("cena", guardadas.get("res://assets/mundos/%s_far.jpg" % _cenario(id)))
+	fundo_mat.set_shader_parameter("ruido", preload("res://assets/img/poder/ruido.png"))
+	fundo_mat.set_shader_parameter("cor", cor); fundo_mat.set_shader_parameter("prop", sz.x / sz.y)
+	fundo.material = fundo_mat; cena.add_child(fundo)
+	enxame = Enxame.new(); UI.full_rect(enxame); enxame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	enxame.cor = cor
+	for p in PoderesAbertura.imagens(id):
+		if guardadas.has(p): enxame.figuras.append(guardadas[p])
+	cena.add_child(enxame)
+	heroi = _figura("res://assets/sprites/%s.png" % id, cor)
+	heroi_mat = heroi.material
+	cena.add_child(heroi)
+	var frente := Frente.new(); UI.full_rect(frente); frente.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frente.dono = enxame; enxame.frente = frente; cena.add_child(frente)
+	# nome, apelido e a barra do poder, do lado livre
+	var larg := sz.x * 0.46
+	var cx := sz.x * (0.5 + 0.23 * lado)
+	var nome := String(ci.get("name", id)).to_upper()
+	var tn := clampi(int(larg / (nome.length() * 0.47)), 54, 112)
+	var nl := _forte(nome, tn, Color.WHITE, Vector2(cx, sz.y * 0.40), larg * 1.1)
+	var ap := _texto(String(ci.get("title", "")).to_upper(), 30, cor.lightened(0.55), false, Vector2(cx, sz.y * 0.40 + tn * 0.80), larg, 10)
+	cena.add_child(nl); cena.add_child(ap)
+	barra = Barra.new(); barra.cor = cor; barra.size = Vector2(larg * 0.86, 30)
+	barra.position = Vector2(cx - larg * 0.43, sz.y * 0.70); barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	barra.modulate.a = 0.0; cena.add_child(barra)
+	var pod := PoderesAbertura.nome(id)
+	var tp := clampi(int(larg / (maxf(pod.length(), 1.0) * 0.47)), 40, 84)
+	var pl := _forte(pod, tp, cor.lightened(0.35), Vector2(cx, sz.y * 0.70), larg * 1.1)
+	pl.name = "Poder"; pl.modulate.a = 0.0; cena.add_child(pl)
 	for k in 2:
-		var ci: Dictionary = [a, b][k]
-		var lado := -1.0 if k == 0 else 1.0
-		var g := Control.new(); g.mouse_filter = Control.MOUSE_FILTER_IGNORE; cena.add_child(g)
-		var larg := sz.x * 0.44
-		var x0 := 0.0 if k == 0 else sz.x - larg
-		var y0 := sz.y * 0.79
-		var h := sz.y * 0.165
-		var inc := h * 0.45
-		var cor: Color = ci.get("color", UI.ORANGE)
-		for q in [[8.0, Color(0, 0, 0, 0.9)], [0.0, cor.darkened(0.45)]]:
-			var pl := Polygon2D.new(); var m: float = q[0]
-			pl.color = q[1]
-			if k == 0:
-				pl.polygon = PackedVector2Array([Vector2(x0 - 60, y0 - m), Vector2(x0 + larg + inc + m, y0 - m), Vector2(x0 + larg + m, y0 + h + m), Vector2(x0 - 60, y0 + h + m)])
-			else:
-				pl.polygon = PackedVector2Array([Vector2(x0 - m, y0 - m), Vector2(sz.x + 60, y0 - m), Vector2(sz.x + 60, y0 + h + m), Vector2(x0 - inc - m, y0 + h + m)])
-			g.add_child(pl)
-		var fio := Line2D.new(); fio.width = 6.0; fio.default_color = cor.lightened(0.45)
-		fio.points = PackedVector2Array([Vector2(x0 - 60, y0), Vector2(x0 + larg + inc, y0)]) if k == 0 else PackedVector2Array([Vector2(x0, y0), Vector2(sz.x + 60, y0)])
-		g.add_child(fio)
-		var nome := String(ci.get("name", "")).to_upper()
-		var cx := x0 + larg * 0.5
-		g.add_child(_texto(nome, _tam(nome, larg * 0.92, 64), Color.WHITE, false, Vector2(cx, y0 + h * 0.38), larg, 12))
-		var ap := String(ci.get("title", "")).to_upper()
-		g.add_child(_texto(ap, clampi(int(larg / (maxf(ap.length(), 1.0) * 0.56)), UI.MIN_LETRA, 28), cor.lerp(Color(1, 0.95, 0.8), 0.7), false, Vector2(cx, y0 + h * 0.79), larg, 8))
-		g.position.x = lado * larg * 1.3
-		var tw := g.create_tween()
-		tw.tween_interval(0.06 + 0.07 * k)
-		tw.tween_property(g, "position:x", 0.0, 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	Sfx.play("whoosh", 0.8, 0.6)
+		var l: Control = [nl, ap][k]
+		var x := l.position.x
+		l.position.x += 380.0 * lado; l.modulate.a = 0.0
+		var tw := l.create_tween()
+		tw.tween_interval(0.18 + 0.12 * k)
+		tw.tween_property(l, "position:x", x, 0.35).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(l, "modulate:a", 1.0, 0.2)
+	_heroi_lugar()
+	Sfx.play("whoosh", 0.7, 0.6)
+	if i + 1 < POR_VEZ: _pede(_quem(i + 1))
+
+
+## arte do lutador com o material da aura
+func _figura(path: String, cor: Color) -> TextureRect:
+	var sp := TextureRect.new()
+	sp.texture = guardadas[path] if guardadas.has(path) else _img(path)
+	sp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; sp.stretch_mode = TextureRect.STRETCH_SCALE
+	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/aura_lutador.gdshader")
+	m.set_shader_parameter("ruido", preload("res://assets/img/poder/ruido.png"))
+	m.set_shader_parameter("cor", cor)
+	var r := float(sp.texture.get_height()) / float(sp.texture.get_width())
+	m.set_shader_parameter("px", Vector2(0.016 * r, 0.016))
+	sp.material = m
+	return sp
+
+
+## enquadra a arte: h = altura do corpo na tela, pe = onde ficam os pés, cx = meio do corpo
+func _enquadra(sp: TextureRect, h: float, pe: float, cx: float) -> void:
+	var w := h * float(sp.texture.get_width()) / float(sp.texture.get_height())
+	sp.size = Vector2(w, h) * 1.5
+	sp.position = Vector2(cx - w * 0.75, pe - h * 1.25)
+
+
+## movimento de câmera: chega perto durante a carga, abre com tranco na explosão e segue devagar
+func _heroi_lugar() -> void:
+	var sz := _tela()
+	var h: float; var pe: float
+	if not explodiu:
+		var u := clampf(luta_t / T_EXPLODE, 0.0, 1.0); u = u * u * (3.0 - 2.0 * u)
+		h = lerpf(1.16, 1.46, u); pe = h + 0.05
+	else:
+		var v := luta_t - T_EXPLODE
+		var k := exp(-v * 5.0)
+		h = lerpf(0.92, 1.70, k) + v * 0.012; pe = lerpf(0.985, 1.76, k)
+	var cx := 0.5 - 0.245 * lado
+	# artes largas (capa, rabo, kite) não saem da tela
+	var w := h * sz.y * float(heroi.texture.get_width()) / float(heroi.texture.get_height())
+	if explodiu and w > sz.x * 0.56:
+		h *= sz.x * 0.56 / w
+	var tr := Vector2.ZERO
+	var carga := clampf((luta_t - T_CARGA) / (T_EXPLODE - T_CARGA), 0.0, 1.0) if not explodiu else 0.0
+	tr = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 3.0 * carga * carga
+	_enquadra(heroi, h * sz.y, pe * sz.y + tr.y, cx * sz.x + tr.x)
+	var meio := Vector2(cx, clampf(pe - h * 0.58, 0.3, 0.75))
+	fundo_mat.set_shader_parameter("centro", meio)
+	enxame.origem = meio * sz
+
+
+func _anda_lutador(delta: float) -> void:
+	luta_t += delta
+	var carga := clampf((luta_t - T_CARGA) / (T_EXPLODE - T_CARGA), 0.0, 1.0)
+	if not explodiu:
+		if luta_t >= T_CARGA:
+			barra.modulate.a = minf(barra.modulate.a + delta * 6.0, 1.0)
+			enxame.sugando = 0.35 + 0.65 * carga
+			tique -= delta
+			if tique <= 0.0:
+				tique = 0.42 - 0.22 * carga
+				Sfx.play("special", 0.55 + 0.75 * carga, 0.16 + 0.24 * carga)
+				shake = maxf(shake, 0.05 + 0.10 * carga)
+		barra.valor = carga
+		if luta_t >= T_EXPLODE: _explode()
+	var v := luta_t - T_EXPLODE
+	var f := carga if not explodiu else 1.0 + 0.6 * exp(-v * 1.6)
+	fundo_mat.set_shader_parameter("forca", f if explodiu else f * 0.95)
+	fundo_mat.set_shader_parameter("tt", luta_t)
+	heroi_mat.set_shader_parameter("tt", luta_t)
+	heroi_mat.set_shader_parameter("forca", (0.15 + 0.85 * carga) if luta_t > T_CARGA else 0.0)
+	heroi_mat.set_shader_parameter("clarao", maxf(0.0, 1.0 - v * 4.0) if explodiu else 0.18 * carga * (0.5 + 0.5 * sin(luta_t * 26.0)))
+	_heroi_lugar()
+	enxame.anda(delta)
+
+
+## a energia estoura: entra a forma de poder e o poder voa para a tela
+func _explode() -> void:
+	explodiu = true
+	var fo := PoderesAbertura.forma(id_atual)
+	var cor := PoderesAbertura.cor(id_atual)
+	if fo != id_atual:
+		var p := "res://assets/sprites/%s.png" % fo
+		if guardadas.has(p):
+			heroi.texture = guardadas[p]
+			var r := float(heroi.texture.get_height()) / float(heroi.texture.get_width())
+			heroi_mat.set_shader_parameter("px", Vector2(0.016 * r, 0.016))
+	enxame.sugando = 0.0
+	enxame.solta(46)
+	cortina.anel = 0.0; cortina.anel_p = enxame.origem; cortina.cor = cor
+	flash.color = Color(cor.lightened(0.7), 0.0)
+	_pancada(1.0, 0.55)
+	Sfx.play("thunder", 1.0, 0.8); Sfx.play("special", 0.75, 0.7)
+	Sfx.voice(id_atual, "transforma", 1.0)
+	var pl: Label = barra.get_parent().get_node("Poder")
+	var tw := pl.create_tween()
+	tw.tween_property(barra, "modulate:a", 0.0, 0.08)
+	pl.scale = Vector2.ONE * 2.4
+	tw.parallel().tween_property(pl, "modulate:a", 1.0, 0.10)
+	tw.parallel().tween_property(pl, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(pl, "scale", Vector2.ONE * 1.07, 2.4)
 
 
 func _fecha_cortina() -> void:
 	cortina.fecha = 0.0
-	Sfx.play("whoosh", 1.2, 0.5)
-
-
-func _apaga_luta() -> void:
-	flash.color.a = maxf(flash.color.a, 0.45)
-
-
-func _luta_do_titulo() -> void:
-	titulo_i += 1
-	flash.color.a = 0.6
-	_luta(titulo_i % (ordem.size() / 2), false)
-	_poe_titulo()
-
-
-## o golpe pegou: congela um instante, estouro na cor de quem bateu e tremida
-func _pegou(quem: Fighter, alvo: Fighter, res: String, a: Dictionary, ponto: Vector3) -> void:
-	acertos += 1
-	var final := co_i >= coreo.size()
-	Sfx.play(String(a.get("sound", "punch")), 0.8 if final else 1.0)
-	if res != "hit" and res != "block":
-		return
-	alvo.flash_t = 0.0   # sem virar silhueta branca: aqui o que conta é ver quem é
-	alvo.model.set_flash(0.3, Color(1, 0.9, 0.7))
-	parada = 0.11 if final else 0.05
-	if final: lento = 0.45
-	var p2 := cam.unproject_position(ponto)
-	tinta.impactos.append({"p": p2, "t": 0.0, "g": 1.5 if final else 0.85, "cor": Color(quem.data.get("color", UI.ORANGE)), "s": randi()})
-	_pancada(0.45 if final else 0.14, 0.38 if final else 0.16)
-	if final:
-		Sfx.play("thunder", 1.1, 0.45)
-		Sfx.voice(quem.char_id, "golpe", 0.8)
-
-
-func _anda_luta(delta: float) -> void:
-	if dupla.is_empty():
-		return
-	if parada > 0.0:
-		parada -= delta
-		_camera(delta)
-		return
-	var dt := minf(delta, 0.04)
-	if lento > 0.0:
-		lento -= delta
-		dt *= 0.35
-	luta_t += dt
-	if no_titulo:
-		_anda_titulo(dt)
-		return
-	var a := dupla[0]; var b := dupla[1]
-	var perto := (a.model.body_radius() + b.model.body_radius()) + 0.42
-	while co_i < coreo.size() and luta_t >= float(coreo[co_i][0]):
-		var f: Fighter = dupla[int(coreo[co_i][1])]
-		co_i += 1
-		f.vel = Vector2.ZERO; f.pos.y = 0.0
-		f._start_attack(String(coreo[co_i - 1][2]))
-	# entram correndo um contra o outro; depois quem está batendo encosta no adversário
-	var dist := b.pos.x - a.pos.x
-	if dist > perto:
-		if co_i == 0:
-			var passo := minf(24.0 * dt, (dist - perto) * 0.5)
-			a.pos.x += passo; b.pos.x -= passo
-		else:
-			for f in dupla:
-				if f.state == "attack" and f.hits_done == 0:
-					f.pos.x += f.facing * minf(16.0 * dt, dist - perto)
-	for f in dupla:
-		f.hp = Fighter.MAX_HP   # ninguém é nocauteado na abertura
-		f.inp.clear_presses()
-		f.step(dt)
-	_camera(delta)
-
-
-## no título, um de cada lado do logo, soltando golpes no ar
-func _anda_titulo(dt: float) -> void:
-	if luta_t > 2.6:
-		luta_t = 0.05; co_i = 0
-	while co_i < 2 and luta_t >= 0.7 + 1.1 * co_i:
-		var f: Fighter = dupla[co_i]
-		co_i += 1
-		if f.state == "idle":
-			f._start_attack(["p1", "k1", "hp", "k2"][randi() % 4])
-	for k in 2:
-		var f: Fighter = dupla[k]
-		f.inp.clear_presses()
-		f.step(dt)
-		f.vel = Vector2.ZERO
-		f.pos = Vector2(_x_titulo() * (-1.0 if k == 0 else 1.0), 0.0)
-		f.position.x = f.pos.x
-
-
-## onde ficar para aparecer no espaço livre ao lado do logo, em tela larga ou estreita
-func _x_titulo() -> float:
-	var sz := _tela()
-	var meia := 5.6 * tan(deg_to_rad(cam.fov * 0.5)) * sz.x / sz.y   # metade da largura vista
-	return meia * (1.0 - 0.21 * (16.0 / 9.0) / (sz.x / sz.y) * 0.98)
-
-
-func _poe_titulo() -> void:
-	for k in 2:
-		dupla[k].reset_round(_x_titulo() * (-1.0 if k == 0 else 1.0))
-		dupla[k].set_state("idle"); dupla[k].hp = Fighter.MAX_HP
-	luta_t = 0.05; co_i = 0; lento = 0.0; parada = 0.0
-	cam.position = Vector3(0, 0.62, 5.6)
-	cam.look_at(Vector3(0, 0.62, 0), Vector3.UP)
-
-
-## câmera baixa e perto, que acompanha os dois, com um ângulo diferente em cada luta
-func _camera(delta: float) -> void:
-	if dupla.is_empty():
-		return
-	var a := dupla[0].pos; var b := dupla[1].pos
-	var meio := clampf((a.x + b.x) * 0.5, -3.0, 3.0)
-	var lado := 1.0 if luta_i % 2 == 0 else -1.0
-	var ang := lado * (0.20 - 0.10 * minf(luta_t, 2.0))
-	var alvo := Vector3(meio, 0.86, 0.0)
-	var d := 4.15 + 1.0 * maxf(0.0, 1.0 - luta_t * 3.0) - (0.5 if lento > 0.0 else 0.0)
-	d += clampf((absf(b.x - a.x) - 2.4) * 0.5, 0.0, 1.2)
-	# quem voa no golpe final continua inteiro na tela
-	var alto := maxf(a.y, b.y)
-	alvo.y += alto * 0.32; d += alto * 1.15
-	var pos := alvo + Vector3(sin(ang) * d, -0.12, cos(ang) * d)
-	cam.position = pos if luta_t < 0.05 else cam.position.lerp(pos, clampf(delta * 9.0, 0.0, 1.0))
-	cam.look_at(alvo if luta_t < 0.05 else Vector3(cam.position.x - sin(ang) * d, cam.position.y + 0.12, 0.0), Vector3.UP)
+	Sfx.play("whoosh", 1.1, 0.5)
 
 
 # ---------------------------------------------------------------- título
 
 ## o logo chega em pedaços (FUDJANGO, FIGHT 3D e o estouro), com um lutador de cada lado
 func _titulo() -> void:
+	_passa_a_vez()
 	var cena := _cena("titulo")
 	no_titulo = true
-	_mostra_paisagem(true)
 	pular.visible = false
-	titulo_i = randi() % (ordem.size() / 2)
-	# a última dupla fica ao lado do logo, sem buscar imagem nova nesta hora
-	if dupla.is_empty(): _luta(titulo_i, false)
-	_poe_titulo()
-	_pede_dupla(titulo_i + 1)
+	cena.add_child(Paisagem.new(false))
 	var sz := _tela()
+	var base := ColorRect.new(); base.color = Color(0.14, 0.04, 0.34, 0.55); base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	base.position = Vector2(-60, sz.y * 0.69); base.size = Vector2(sz.x + 120, sz.y * 0.4); cena.add_child(base)
+	var lados := Control.new(); lados.mouse_filter = Control.MOUSE_FILTER_IGNORE; cena.add_child(lados)
+	_lados(lados, 0)
+	var troca := lados.create_tween().set_loops()
+	troca.tween_interval(TROCA_TITULO)
+	troca.tween_property(lados, "modulate:a", 0.0, 0.25)
+	troca.tween_callback(func(): _lados(lados, int(lados.get_meta("n", 0)) + 1))
+	troca.tween_property(lados, "modulate:a", 1.0, 0.25)
 	var lh := sz.y * 0.70
 	var lw := lh * 2.0
 	var pecas := []
@@ -513,6 +419,26 @@ func _titulo() -> void:
 		r.tween_property(im, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE))
 
 
+## dois lutadores com a aura acesa, um de cada lado do logo, olhando para o meio
+func _lados(dono: Control, n: int) -> void:
+	dono.set_meta("n", n)
+	for c in dono.get_children(): c.queue_free()
+	var sz := _tela()
+	var esq := ordem.filter(func(x): return int(CharDB.get_char(x).get("face", 1)) == 1 and _estreito(x))
+	var dir := ordem.filter(func(x): return int(CharDB.get_char(x).get("face", 1)) == -1 and _estreito(x))
+	for k in 2:
+		var l: Array = esq if k == 0 else dir
+		var id := String(l[(vez + n) % l.size()])
+		var sp := _figura("res://assets/sprites/%s.png" % id, PoderesAbertura.cor(id))
+		(sp.material as ShaderMaterial).set_shader_parameter("forca", 0.6)
+		_enquadra(sp, sz.y * 0.56, sz.y * 0.685, sz.x * (0.105 if k == 0 else 0.895))
+		dono.add_child(sp)
+
+
+func _estreito(id: String) -> bool:
+	return id not in ["ze", "jaguar", "touro", "evilasio", "barolo", "mathias", "roqueiro"]
+
+
 ## faixa com os lutadores passando (duas cópias seguidas para não ter emenda)
 func _faixa(sz: Vector2) -> Control:
 	var f := Control.new(); f.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -540,6 +466,16 @@ func _faixa(sz: Vector2) -> Control:
 
 
 # ---------------------------------------------------------------- ajudantes
+
+## letra forte e inclinada, a mesma dos botões do menu
+func _forte(texto: String, tam: int, cor: Color, centro: Vector2, largura: float) -> Label:
+	var l := _texto(texto, tam, cor, false, centro, largura, maxi(14, int(tam * 0.18)))
+	var fv := FontVariation.new(); fv.base_font = BotaoNeon.FONTE
+	fv.variation_transform = Transform2D(Vector2(1, 0.17), Vector2(0, 1), Vector2.ZERO)
+	l.add_theme_font_override("font", fv)
+	l.add_theme_color_override("font_outline_color", Color(0.05, 0.0, 0.12))
+	return l
+
 
 func _texto(texto: String, tam: int, cor: Color, titulo: bool, centro: Vector2, largura: float, contorno := 14) -> Label:
 	var l := UI.label(texto, tam, cor, titulo, contorno)
@@ -572,31 +508,28 @@ func _pancada(clarao: float, tremor: float) -> void:
 
 
 func _process(delta: float) -> void:
-	# celular lento carregando imagem: o roteiro não dá um salto por cima das lutas
+	# celular lento carregando imagem: o roteiro não dá um salto por cima de ninguém
 	delta = minf(delta, 0.1)
 	t += delta
 	if ev_i < roteiro.size() and t >= float(roteiro[ev_i][0]):
 		var cb: Callable = roteiro[ev_i][1]
 		ev_i += 1
 		cb.call()
-	_anda_luta(delta)
+	if luta_t >= 0.0: _anda_lutador(delta)
 	tinta.tt = t - cena_t0
-	if tinta.anel >= 0.0:
-		tinta.anel += delta * 2600.0
-		if tinta.anel > _tela().x * 1.2:
-			tinta.anel = -1.0
+	cortina.tt = tinta.tt
+	if cortina.anel >= 0.0:
+		cortina.anel += delta * 2000.0
+		if cortina.anel > _tela().x * 1.2:
+			cortina.anel = -1.0
 	if cortina.abre >= 0.0:
-		cortina.abre += delta / 0.16
+		cortina.abre += delta / 0.30
 		if cortina.abre > 1.0: cortina.abre = -1.0
 	if cortina.fecha >= 0.0:
 		cortina.fecha = minf(cortina.fecha + delta / CORTINA, 1.0)
-	cortina.queue_redraw()
-	for e in tinta.impactos:
-		e.t += delta
-	tinta.impactos = tinta.impactos.filter(func(e): return e.t < 0.32)
-	tinta.queue_redraw()
+	cortina.queue_redraw(); tinta.queue_redraw()
 	if flash.color.a > 0.0:
-		flash.color.a = maxf(flash.color.a - delta * 3.0, 0.0)
+		flash.color.a = maxf(flash.color.a - delta * 2.6, 0.0)
 	if no_titulo:
 		if is_instance_valid(faixa) and faixa_w > 0.0:
 			faixa.position.x = -fposmod(tinta.tt * 70.0, faixa_w)
@@ -605,10 +538,8 @@ func _process(delta: float) -> void:
 	if shake > 0.0:
 		shake = maxf(shake - delta, 0.0)
 		root.position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 22.0 * shake
-		cam.h_offset = randf_range(-1, 1) * 0.12 * shake; cam.v_offset = randf_range(-1, 1) * 0.12 * shake
 	else:
 		root.position = Vector2.ZERO
-		cam.h_offset = 0.0; cam.v_offset = 0.0
 
 
 func _input(e: InputEvent) -> void:
@@ -626,40 +557,27 @@ func _comecar() -> void:
 	Game.goto("menu")   # o trailer antigo (com o gato) não passa mais sozinho: fica só no menu
 
 
-## Desenhos por cima da luta: tarjas, linhas de velocidade, estouro das pancadas, cortina e onda de
-## choque. Tudo em código, sem imagem nova.
+## Desenhos simples por cima e por trás: frases, onda de choque e a cortina da troca.
 class Tinta extends Control:
 	var modo := ""
 	var cor := Color.ORANGE
 	var cor2 := Color.RED
 	var tt := 0.0
 	var anel := -1.0
+	var anel_p := Vector2.ZERO
 	var abre := -1.0        # cortina abrindo (0 a 1)
 	var fecha := -1.0       # cortina fechando (0 a 1)
-	var impactos: Array = []
 	var semente := 0
 
 	func _draw() -> void:
 		var s := size
-		match modo:
-			"frase":
-				draw_rect(Rect2(Vector2(-60, -60), s + Vector2(120, 120)), Color(0.03, 0.005, 0.015))
-				_linhas(s, 26, cor, -1.0, 1100.0, 0.08, 0.35)
-			"luta":
-				_linhas(s, 12, Color(1, 0.95, 0.85), 1.0, 1500.0, 0.05, 0.16)
-				# tarjas inclinadas de cinema, com fio na cor de cada lutador
-				var h := s.y * 0.075
-				draw_colored_polygon(PackedVector2Array([Vector2(-60, -60), Vector2(s.x + 60, -60), Vector2(s.x + 60, h * 0.55), Vector2(-60, h * 1.35)]), Color(0.02, 0.005, 0.015, 0.96))
-				draw_line(Vector2(-60, h * 1.35), Vector2(s.x * 0.5, h * 0.95), cor, 5.0)
-				draw_line(Vector2(s.x * 0.5, h * 0.95), Vector2(s.x + 60, h * 0.55), cor2, 5.0)
-			"titulo":
-				draw_rect(Rect2(Vector2(-60, s.y * 0.69), Vector2(s.x + 120, s.y * 0.4)), Color(0.14, 0.04, 0.34, 0.55))
-				_linhas(Vector2(s.x, s.y * 0.68), 14, Color(1.0, 0.8, 0.9), 1.0, 500.0, 0.03, 0.10)
-		for e in impactos:
-			_impacto(e)
+		if modo == "frase":
+			draw_rect(Rect2(Vector2(-60, -60), s + Vector2(120, 120)), Color(0.04, 0.01, 0.09))
+			_linhas(s, 18, cor, -1.0, 420.0, 0.08, 0.30)
 		if anel >= 0.0:
-			var al := clampf(1.0 - anel / (s.x * 1.1), 0.0, 1.0)
-			draw_arc(Vector2(s.x * 0.5, s.y * 0.32), anel, 0.0, TAU, 72, Color(1, 0.9, 0.6, al), 4.0 + 22.0 * al)
+			var al := clampf(1.0 - anel / (s.x * 0.9), 0.0, 1.0)
+			draw_arc(anel_p, anel, 0.0, TAU, 80, Color(1, 1, 1, al * 0.9), 6.0 + 30.0 * al)
+			draw_arc(anel_p, anel * 0.86, 0.0, TAU, 80, Color(cor, al * 0.8), 10.0 + 50.0 * al)
 		if fecha >= 0.0:
 			_cortina(s, -1.0 + fecha * fecha)
 		elif abre >= 0.0:
@@ -674,30 +592,6 @@ class Tinta extends Control:
 			var m: float = f[1]
 			draw_colored_polygon(PackedVector2Array([Vector2(x + inc - m, -60), Vector2(x + w + inc + m, -60), Vector2(x + w - inc + m, s.y + 60), Vector2(x - inc - m, s.y + 60)]), f[0])
 
-	## estouro de pancada: estrela de pontas, anel e riscos na cor de quem bateu
-	func _impacto(e: Dictionary) -> void:
-		var u: float = e.t / 0.32
-		var r := RandomNumberGenerator.new(); r.seed = int(e.s)
-		var g: float = 120.0 * float(e.g) * (0.55 + 0.6 * sqrt(u))
-		var a := 1.0 - u * u
-		var p: Vector2 = e.p
-		var c: Color = e.cor
-		for cam_ in [[1.0, Color(c.lightened(0.15), a * 0.95)], [0.66, Color(1.0, 0.85, 0.3, a)], [0.36, Color(1, 1, 0.95, a)]]:
-			var pts := PackedVector2Array()
-			r.seed = int(e.s)
-			var n := 11
-			for i in n * 2:
-				var rr: float = g * float(cam_[0]) * (r.randf_range(0.8, 1.35) if i % 2 == 0 else 0.42)
-				pts.append(p + Vector2.from_angle(TAU * i / (n * 2) + float(e.s % 7)) * rr)
-			if Geometry2D.triangulate_polygon(pts).size() > 0:
-				draw_colored_polygon(pts, cam_[1])
-		draw_arc(p, g * (1.2 + u * 1.3), 0.0, TAU, 48, Color(1, 0.95, 0.8, a * 0.8), 3.0 + 9.0 * a)
-		for i in 14:
-			var d := Vector2.from_angle(r.randf() * TAU)
-			var d0: float = g * (0.9 + 2.0 * u) * r.randf_range(0.8, 1.3)
-			draw_line(p + d * d0, p + d * (d0 + g * r.randf_range(0.3, 0.9) * a), Color(c.lightened(0.5), a), r.randf_range(2.0, 6.0))
-
-	## linhas de velocidade (sempre as mesmas dentro de uma cena, andando com o tempo)
 	func _linhas(s: Vector2, n: int, c: Color, dir: float, vel: float, a_min: float, a_max: float) -> void:
 		var r := RandomNumberGenerator.new(); r.seed = semente
 		for i in n:
@@ -706,3 +600,90 @@ class Tinta extends Control:
 			var base := r.randf() * (s.x + comp)
 			var x := fposmod(base + dir * vel * r.randf_range(0.7, 1.3) * tt, s.x + comp) - comp
 			draw_line(Vector2(x, y), Vector2(x + comp, y), Color(c, r.randf_range(a_min, a_max)), r.randf_range(2.0, 7.0))
+
+
+## O poder: antes da explosão, faíscas são sugadas para o lutador; depois, as figuras do poder dele
+## (garras, corações, pizza...) saem dele em todas as direções e crescem na direção da tela.
+class Enxame extends Control:
+	var figuras: Array = []
+	var cor := Color.ORANGE
+	var origem := Vector2.ZERO
+	var sugando := 0.0
+	var faiscas: Array = []
+	var voo: Array = []
+	var frente: Control        # as que já passaram do lutador são desenhadas na frente dele
+	var resto := 0.0
+
+	func solta(n: int) -> void:
+		if figuras.is_empty(): return
+		for i in n:
+			var a := TAU * i / n * 5.0 + randf() * 0.7
+			voo.append({"d": Vector2(cos(a) * 1.5, sin(a)) * randf_range(0.35, 1.15), "z": randf_range(1.0, 1.25), "esp": randf() * 1.5 if i > 14 else randf() * 0.12,
+				"v": randf_range(0.42, 0.62), "g": randf() * TAU * 0.12 - 0.35, "vg": randf_range(-1.6, 1.6), "f": figuras[i % figuras.size()], "t": randf_range(0.75, 1.25)})
+
+	func anda(dt: float) -> void:
+		if sugando > 0.0:
+			resto += dt * 110.0 * sugando
+			while resto > 1.0:
+				resto -= 1.0
+				faiscas.append({"a": randf() * TAU, "r": randf_range(0.55, 1.0) * size.y, "v": randf_range(0.7, 1.3), "l": randf_range(2.0, 5.5)})
+		for f in faiscas: f.r -= dt * f.v * (260.0 + (size.y - f.r) * 1.5)
+		faiscas = faiscas.filter(func(f): return f.r > size.y * 0.10 and sugando > 0.0)
+		for p in voo:
+			if p.esp > 0.0: p.esp -= dt; continue
+			p.z -= dt * p.v * (0.55 + 0.75 * (1.25 - p.z)); p.g += p.vg * dt
+		voo = voo.filter(func(p): return p.z > 0.10)
+		queue_redraw()
+		if frente: frente.queue_redraw()
+
+	func _draw() -> void:
+		for f in faiscas:
+			var d := Vector2.from_angle(f.a)
+			var k: float = clampf(1.0 - f.r / size.y, 0.1, 1.0)
+			draw_line(origem + d * f.r, origem + d * (f.r + 26.0 + 90.0 * k * k), Color(cor.lightened(0.45), k), f.l)
+		_figuras(self, false)
+
+	func _figuras(em: Control, na_frente: bool) -> void:
+		var h := size.y
+		voo.sort_custom(func(a, b): return a.z > b.z)
+		for p in voo:
+			if p.esp > 0.0 or (p.z < 0.62) != na_frente: continue
+			var z: float = p.z
+			var pos: Vector2 = origem + p.d * h * 0.52 * (1.25 / z - 0.92)
+			var tam: float = h * 0.105 * float(p.t) / z
+			var tx: Texture2D = p.f
+			var ts := tx.get_size(); ts *= tam / maxf(ts.x, ts.y)
+			var al: float = clampf((1.27 - z) * 9.0, 0.0, 1.0) * clampf((z - 0.10) * 7.0, 0.0, 1.0)
+			em.draw_set_transform(pos, p.g, Vector2.ONE)
+			em.draw_texture_rect(tx, Rect2(-ts * 0.5, ts), false, Color(1, 1, 1, al))
+			em.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+class Frente extends Control:
+	var dono: Enxame
+
+	func _draw() -> void:
+		dono._figuras(self, true)
+
+
+## barra de energia inclinada, enchendo
+class Barra extends Control:
+	var valor := 0.0
+	var cor := Color.ORANGE
+
+	func _p(x0: float, x1: float, m: float) -> PackedVector2Array:
+		var i := size.y * 0.5
+		return PackedVector2Array([Vector2(x0 + i - m, -m), Vector2(x1 + i + m, -m), Vector2(x1 - m * 0.0 + m, size.y + m), Vector2(x0 - m, size.y + m)])
+
+	func _process(_d: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		draw_colored_polygon(_p(0, size.x, 5.0), Color(0.05, 0.0, 0.12, 0.9))
+		if valor > 0.01:
+			draw_polygon(_p(0, size.x * valor, 0.0), PackedColorArray([cor, cor.lightened(0.7), cor.lightened(0.5), cor.darkened(0.25)]))
+		var b := _p(0, size.x, 5.0); b.append(b[0])
+		draw_polyline(b, Color(1, 1, 1, 0.9), 2.5, true)
+		var f := BotaoNeon.FONTE
+		draw_string_outline(f, Vector2(6, -14), "CARREGANDO PODER", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 8, Color(0.05, 0.0, 0.12))
+		draw_string(f, Vector2(6, -14), "CARREGANDO PODER", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)

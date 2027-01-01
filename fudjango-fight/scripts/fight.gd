@@ -8,6 +8,12 @@ var chefe_gato := false
 var chefe_kelvin := false
 var gole_cd := 4.0        # tempo até o Kelvin chefão poder tomar outro gole
 var bonus := false        # fase bônus (história e arcade, a cada 4 lutas): Festa da Banda (festa.gd) e Chuva de Cocos (cocos.gd), alternando
+## Torneio: a cada 5 vitórias o jogador escolhe um prêmio para a luta seguinte (pedido do Sanka, 28/12/2026)
+const TORNEIO_PREMIO_A_CADA := 5
+const PREMIO_VIDA := 0.75     # vida extra: leva 25% menos dano (aguenta 1/3 a mais)
+const PREMIO_FORCA := 1.25    # golpes 25% mais fortes
+const PREMIOS := {"vida": "Vida extra", "poder": "Barra de poder cheia", "forca": "Golpes mais fortes"}
+var premio := ""              # prêmio desta luta ("" = nenhum)
 var festa: Festa          # 28/12/2026: a festa entrou no lugar do carro; o carro continua com "bonus_tipo": "carro"
 var cocos: Cocos          # 28/12/2026: Chuva de Cocos na praia, um bônus sim, outro não ("bonus_tipo": "cocos")
 var vidas_lbl: Label
@@ -110,6 +116,9 @@ func _ready() -> void:
 	p1.opponent = p2; p2.opponent = p1
 	p2.is_cpu = true
 	_monta_duplas()
+	premio = String(cfg.get("premio", "")) if String(cfg.get("mode", "")) == "tournament" else ""
+	if premio == "vida": p1.premio_vida = PREMIO_VIDA
+	if premio == "forca": p1.premio_forca = PREMIO_FORCA
 	# chefão final do Arcade: o Fudjango (sempre na forma Gato Negro), uma vida só e mais forte (Fighter.chefe)
 	chefe_gato = String(cfg.get("mode", "")) == "arcade" and String(cfg.opponent) == "fujango" \
 		and cfg.has("ladder") and int(cfg.get("arcade_stage", 0)) == (cfg.ladder as Array).size() - 1
@@ -408,6 +417,8 @@ func _start_round() -> void:
 		if not sim_mode and not bonus: _parceiros_carrega()
 	if training:
 		p1.energy = 100
+	if premio == "poder":
+		p1.energy = 100   # prêmio do Torneio: barra de poder cheia em cada round
 	if bonus and not festa and not cocos:
 		p2.reset_round(BONUS_CAR_X); bonus_last_hp = p2.hp
 	for pr in projectiles:
@@ -873,7 +884,7 @@ func _phase_logic(dt: float) -> void:
 				Sfx.play("bell")
 		"intro":
 			if phase_t > 0.3 and announcer.text == "":
-				_announce("ROUND %d" % round_n if round_n < 3 else "ROUND FINAL")
+				_announce("ROUND %d" % round_n if round_n < 3 else "ROUND FINAL", ("Prêmio: " + String(PREMIOS[premio]).to_lower()) if PREMIOS.has(premio) else "")
 			if phase_t > 1.6 and announcer.text.begins_with("ROUND"):
 				_announce("LUTEM!", "", UI.RED)
 				Sfx.play("crowd", 1.0, 0.5)
@@ -2255,6 +2266,7 @@ func _show_result() -> void:
 	msg = "\"%s\"" % quotes[randi() % quotes.size()]
 	var next_label := ""
 	var next_action := Callable()
+	var premio_botoes: Array = []   # Torneio: [texto, ação] de cada prêmio
 	var skip_label := ""
 	var skip_action := Callable()
 	if mode == "story":
@@ -2291,7 +2303,7 @@ func _show_result() -> void:
 				if mode == "arcade" and st == ladder.size() - 1 and String(ladder[st]) == "fujango":
 					stage_name = "Chefão final: FUDJANGO"
 				if mode == "tournament":
-					stage_name = ["Quartas de final", "Semifinal", "Final"][mini(st, 2)]
+					stage_name = _torneio_fase(st, ladder.size())
 				next_label = stage_name
 				next_action = func(): _arcade_next(st)
 				if mode == "arcade" and st % StoryDB.BONUS_A_CADA == 0:
@@ -2301,6 +2313,13 @@ func _show_result() -> void:
 					next_action = func(): _go_bonus({"mode": "arcade", "st": st}, false, btipo)
 					skip_label = "Pular o bônus"
 					skip_action = func(): _arcade_next(st)
+				if mode == "tournament" and st % TORNEIO_PREMIO_A_CADA == 0:
+					# Torneio: a cada 5 lutas vencidas, um prêmio para a luta seguinte
+					title = "PRÊMIO!"
+					msg += "\n\n%d lutas vencidas! Escolha um prêmio para a próxima luta (%s):" % [st, stage_name]
+					next_label = ""
+					for k in PREMIOS:
+						premio_botoes.append([String(PREMIOS[k]), func(): _arcade_next(st, k)])
 			else:
 				if mode == "tournament":
 					Game.progress.tournaments_won = int(Game.progress.get("tournaments_won", 0)) + 1
@@ -2326,11 +2345,13 @@ func _show_result() -> void:
 	v.add_child(ml)
 	if next_label != "":
 		var bn := UI.button(next_label); bn.pressed.connect(next_action); v.add_child(bn)
+	for pb in premio_botoes:
+		var bp := UI.button(pb[0]); bp.pressed.connect(pb[1]); v.add_child(bp)
 	if skip_label != "":
 		var bs := UI.button(skip_label); bs.pressed.connect(skip_action); v.add_child(bs)
 	if mode != "story" or not mission_ok:
 		var br := UI.button("Revanche" if mode != "story" else "Revanche"); br.pressed.connect(func(): Game.goto("fight"))
-		if mode != "story": v.add_child(br)
+		if mode != "story" and premio_botoes.is_empty(): v.add_child(br)
 	var bm := UI.button("Menu principal"); bm.pressed.connect(func(): Game.goto("menu")); v.add_child(bm)
 	layer.add_child(result_panel)
 	announcer.text = ""; sub_announcer.text = ""
@@ -2370,10 +2391,19 @@ func _go_bonus(ret: Dictionary, com_cena := false, tipo := "festa") -> void:
 	else: Game.goto("fight")
 
 
-## próxima luta do arcade (usada pelo resultado e pela volta do bônus)
-func _arcade_next(st: int) -> void:
+## nome da próxima luta do Torneio: "Luta 6 de 22", depois Semifinal e Final
+static func _torneio_fase(st: int, total: int) -> String:
+	if st >= total - 1: return "Final"
+	if st == total - 2: return "Semifinal"
+	return "Luta %d de %d" % [st + 1, total]
+
+
+## próxima luta do arcade (usada pelo resultado e pela volta do bônus); no Torneio leva o prêmio escolhido
+func _arcade_next(st: int, prox_premio := "") -> void:
 	var c := Game.match_cfg
 	var ladder: Array = c.ladder
+	c.erase("premio")   # o prêmio vale só para uma luta
+	if prox_premio != "": c.premio = prox_premio
 	if String(c.mode) != "tournament":   # o Torneio continua Torneio até a final
 		c.mode = "arcade"
 	c.arcade_stage = st

@@ -1,22 +1,43 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.59 (código 132), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.53-historia-teste (código 131, modo história RPG), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão oficial: 5.10.61 (código 134), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão de teste: 5.10.58-torneio-teste (código 140, Torneio contra todos com prêmio), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-## Versão 5.10.59 (2026-12-28) — Chuva de Cocos na praia, um bônus novo (a pedido do Sanka)
-A versão anterior está guardada na branch `backup-fudjango-5.10.58`. Pedido do Sanka: "Criar mais bônus, luta 8, outro
-conceito"; ele escolheu "Chuva de cocos na praia", testou o APK 5.10.56-cocos-teste (branch `fudjango-cocos`) e disse "Mandar para a main".
+## Versão 5.10.61 (2027-01-01) — Chuva de Cocos na praia, um bônus novo (na main, a pedido do Sanka)
+A versão anterior está guardada na branch `backup-fudjango-5.10.60`. Pedido do Sanka (28/12): "Criar mais bônus, luta 8, outro
+conceito"; ele escolheu "Chuva de cocos na praia", viu o APK 5.10.56-cocos-teste (branch `fudjango-cocos`) e disse "Mandar para a main".
 - Os bônus se alternam. No caminho dos 36 mundos o bônus vem depois da 4ª fase de cada mundo: Festa da Banda depois das
   fases 4, 16 e 28, Chuva de Cocos depois das 10, 22 e 34 (`StoryDB.bonus_tipo`). No arcade: festa na 4ª, 12ª e 20ª luta,
-  cocos na 8ª e 16ª (`bonus_tipo_arcade`). O mapa e o botão do fim da luta dizem qual bônus vem.
+  cocos na 8ª e 16ª (`bonus_tipo_arcade`). O mapa e o botão do fim da luta dizem qual bônus vem. O Torneio não mudou.
 - `scripts/cocos.gd`: quatro coqueiros na praia (`recife_mare`); os cocos balançam no cacho e caem com um aviso amarelo no
   chão. Soco e chute quebram no ar (pulando pega os altos). Coco de ouro: 500 pontos e um pouco de energia. Coco podre
   (escuro, com moscas): deixar cair; quebrar tira 150. Coco na cabeça: TOINC (tonto meio segundo). 40 segundos, cada vez
   mais rápido. Nenhum lutador novo: o escolhido joga sozinho.
 - Progresso novo: `bonus_cocos` e `cocos_recorde` (começam em 0; saves antigos carregam normal). Festas e carros salvos não mudam.
 - Teste novo: `tools/testes/_cocos.tscn` (`COCOS_TESTE`, `CHARS=` escolhe lutadores). Vídeo: `tools/testes/_cocos_video.tscn -- --quem=leo --seg=50`.
+
+## Versão 5.10.60 (2027-01-01) — sem tela branca ao abrir no Android (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.59`. Testada antes como APK 5.10.56-sem-tela-branca-teste (branch `fudjango-sem-tela-branca`);
+o Sanka testou no celular: "Sumiu, mandar para a main". Nenhum lutador, arte, voz, música ou golpe mudou; o código do jogo não mudou.
+- Causa: com o celular no modo claro, a tela de abertura do próprio Android (ícone no meio, antes do logo do Godot) ficava BRANCA,
+  porque o modelo Android do Godot 4.5.1 não dá cor a ela (Android 12+: aponta para uma imagem, que o sistema não aceita como cor;
+  Android 7 a 11: usa o fundo do tema).
+- Conserto: `tools/splash_escuro.py` troca esses 3 valores dentro do `resources.arsc` do APK exportado pela cor escura do boot splash
+  (`boot_splash/bg_color`, #1A0A03). Só valores no lugar: pacote, versão, arquivos e alinhamento iguais; instala por cima sem perder nada.
+  Roda no `fudjango-apk.yml` logo depois de exportar e antes de assinar.
+
+## Versão 5.10.59 (2027-01-01) — Torneio contra todos, prêmio a cada 5 lutas (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.58`. Testada antes como 5.10.53 a 5.10.58-torneio-teste (branch `claude/project-thread-aktogj`).
+- TORNEIO: agora é contra TODOS os lutadores selecionáveis (menos você e o seu auxiliar), em ordem sorteada,
+  até a Semifinal e a Final (22 lutas com o elenco de hoje). Antes eram só 3 lutas. Sem o chefão Fudjango.
+- A cada 5 vitórias (`TORNEIO_PREMIO_A_CADA` em fight.gd) a tela "PRÊMIO!" deixa escolher um prêmio só para a luta seguinte:
+  "Vida extra" (leva 25% menos dano, `PREMIO_VIDA`), "Barra de poder cheia" (energia 100 no começo de cada round) ou
+  "Golpes mais fortes" (+25% de dano, `PREMIO_FORCA`). O prêmio aparece no anúncio do round. Fighter: `premio_vida`, `premio_forca`.
+  O Sanka recusou como bônus do Torneio o carro e depois os barris (código dos barris retirado).
+- História e Arcade não mudaram (Festa da Banda a cada 4 lutas). Lutadores, golpes, vozes, músicas e o Fudjango não mudaram.
+- Teste novo: `tools/testes/_torneio.tscn` (`TORNEIO_RESULT`).
 
 ## Versão 5.10.58 (2026-12-28) — Modo História RPG: "O Caminho dos 36 Mundos" (a pedido do Sanka)
 A versão anterior está guardada na branch `backup-fudjango-5.10.57`. Junta por cima da 5.10.57 (fatality em cena de cinema, tela Personagens nova e Festa da Banda). O Sanka testou o APK 5.10.53-historia-teste (branch

@@ -870,5 +870,4 @@
    0.0,
    2
   ]
- ]
-}
+ ], "encaixes": [{"name": "fua", "tex": "nikoloco_Efua.png", "crop": [0.719512, 0.152778, 0.317073, 0.177778], "lim": 32}, {"name": "ffa", "tex": "nikoloco_Effa.png", "crop": [0.737805, 0.202778, 0.29878, 0.220833]}]}

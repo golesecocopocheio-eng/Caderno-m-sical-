@@ -31,7 +31,7 @@ const ESTILO := "pesado"
 const PODER := {"shape": "fire", "color": Color(1.0, 0.25, 0.05), "motion": "ground"}
 
 ## postura e personalidade da animação (FighterModel)
-const POSTURA := {"alcance": 0.775, "stance": 0.08, "lean": 11.0, "guard": 0.6, "bounce": 0.2, "swag": 0.3, "v": "chest_beat", "d": "slump",
+const POSTURA := {"bracos_desenho": ["b"], "alcance": 0.775, "stance": 0.08, "lean": 11.0, "guard": 0.6, "bounce": 0.2, "swag": 0.3, "v": "chest_beat", "d": "slump",
 	"deitado_desenho": ["b"]}   # 5.10.30: caído, o braço de trás fica dobrado como no desenho (sem mancha rosa)
 
 ## superpoderes: golpes, especiais, defesa, transformação, Ultimate, combo e vitória

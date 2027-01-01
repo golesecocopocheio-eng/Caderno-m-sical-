@@ -900,5 +900,4 @@
    0.25,
    1
   ]
- ]
-}
+ ], "encaixes": [{"name": "fleg", "tex": "lucas_Efleg.png", "crop": [0.44802, 0.539474, 0.257426, 0.463158]}, {"name": "bleg", "tex": "lucas_Ebleg.png", "crop": [-0.00495, 0.561842, 0.423267, 0.439474]}]}

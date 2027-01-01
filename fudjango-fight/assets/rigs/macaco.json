@@ -785,5 +785,4 @@
    0.0085,
    2
   ]
- ]
-}
+ ], "encaixes": [{"name": "fleg", "tex": "macaco_Efleg.png", "crop": [0.008969, 0.513742, 0.515695, 0.48203]}, {"name": "bleg", "tex": "macaco_Ebleg.png", "crop": [0.479821, 0.513742, 0.511211, 0.450317]}]}

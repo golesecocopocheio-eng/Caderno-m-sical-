@@ -1060,5 +1060,4 @@
    0.0,
    2
   ]
- ]
-}
+ ], "encaixes": [{"name": "bua", "tex": "evilasio_Ebua.png", "crop": [0.212418, 0.226389, 0.142157, 0.184722], "cima_de": "bfa"}, {"name": "bfa", "tex": "evilasio_Ebfa.png", "crop": [0.23366, 0.379167, 0.187908, 0.152778]}]}

@@ -630,5 +630,4 @@
    0.0,
    1
   ]
- ]
-}
+ ], "encaixes": [{"name": "fleg", "tex": "barolo_Efleg.png", "crop": [0.259317, 0.511111, 0.309006, 0.491667]}, {"name": "bleg", "tex": "barolo_Ebleg.png", "crop": [0.586957, 0.511111, 0.315217, 0.479167]}]}

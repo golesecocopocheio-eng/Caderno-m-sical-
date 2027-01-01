@@ -116,6 +116,7 @@ func _build_sprite(rig: Node3D, path: String, id: String) -> void:
 	smat = ShaderMaterial.new(); smat.shader = SPRITE_SHADER
 	smat.set_shader_parameter("tex", tex)
 	smat.set_shader_parameter("size", Vector2(sprite_w, sprite_h))
+	_poe_vol(art_id, [smat])
 	_load_rig(art_id)
 	quad.material_override = smat
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -195,6 +196,7 @@ func _load_rig(id: String) -> void:
 	cauda_off = 0.0; cauda_lado = 0.0
 	if data.has("layers"):
 		_build_layers(data["layers"], id)
+		_build_encaixes(data.get("encaixes", []), data["layers"])
 	rig_style = CombatData.style_id(char_id)
 	sings = Powers.get_for(char_id).get("sing", false)
 	mset = Elenco.postura(char_id).duplicate()
@@ -366,6 +368,69 @@ func _build_layers(layers: Array, id: String) -> void:
 		i += 1
 	if layer_mats.is_empty():
 		quad.visible = true
+
+
+## Contorno borrado do desenho inteiro, para a luz e sombra (5.10.68). Sem o arquivo, a luz fica desligada.
+func _poe_vol(arte: String, mats: Array) -> void:
+	var vp := "res://assets/rigs/%s_vol.png" % arte
+	var tem := ResourceLoader.exists(vp)
+	for m in mats:
+		if tem: m.set_shader_parameter("vol_tex", load(vp))
+		m.set_shader_parameter("tem_vol", 1.0 if tem else 0.0)
+
+
+## Encaixes (5.10.68): peça com a junta redonda e completa (tools/make_encaixes.py), que entra no lugar da peça
+## do desenho quando o membro gira bastante (chute, soco, pulo). Parado, o desenho original não muda.
+const ENCAIXE_PERNA := 26.0   # graus de giro da coxa para trocar
+const ENCAIXE_BRACO := 24.0
+var encaixes := {}            # nome da peça -> MeshInstance3D
+func _build_encaixes(lista: Array, layers: Array) -> void:
+	encaixes.clear()
+	for E in lista:
+		var nm := String(E["name"])
+		var tp := "res://assets/rigs/%s" % String(E["tex"])
+		if not layer_nodes.has(nm) or not ResourceLoader.exists(tp): continue
+		var orig: MeshInstance3D = layer_nodes[nm]
+		var mat: ShaderMaterial = orig.material_override.duplicate()
+		var cr: Array = E["crop"]
+		mat.set_shader_parameter("tex", load(tp))
+		mat.set_shader_parameter("crop", Vector4(float(cr[0]), float(cr[1]), float(cr[2]), float(cr[3])))
+		var qm := PlaneMesh.new(); qm.orientation = PlaneMesh.FACE_Z
+		qm.size = Vector2(sprite_w * float(cr[2]), sprite_h * float(cr[3]))
+		qm.center_offset = Vector3(0, sprite_h * float(cr[3]) * 0.5, 0)
+		qm.subdivide_width = maxi(3, int(round(40.0 * float(cr[2]))))
+		qm.subdivide_depth = maxi(4, int(round(72.0 * float(cr[3]))))
+		var mi := MeshInstance3D.new(); mi.name = "encaixe_" + nm
+		mi.mesh = qm; mi.material_override = mat; mi.custom_aabb = orig.custom_aabb
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position.z = orig.position.z; mi.visible = false
+		body.add_child(mi)
+		if layer_nodes.has(String(E.get("cima_de", ""))):   # esta peça passa para cima de outra (logo atrás dela)
+			mi.position.z = layer_nodes[String(E["cima_de"])].position.z - 0.001; mi.set_meta("cima_de", String(E["cima_de"]))
+		if E.has("lim"): mi.set_meta("lim", float(E["lim"]))
+		encaixes[nm] = mi; layer_mats.append(mat)
+
+
+func _troca_encaixes(bones: Array) -> void:
+	if encaixes.is_empty(): return
+	var giro := func(a: int, b: int) -> float: return absf(rad_to_deg(wrapf((bones[a] as Transform2D).get_rotation() - (bones[b] as Transform2D).get_rotation(), -PI, PI)))
+	var qt := {"f": [7, 3, 4], "b": [9, 5, 6]}
+	# as duas pernas trocam juntas (chutando, a perna de apoio também mostrava o corte reto na virilha)
+	var gp := maxf(giro.call(7, 0), giro.call(9, 0))
+	for nm in encaixes:
+		var braco: bool = String(nm).ends_with("a")
+		var g: float = gp
+		if braco:
+			var q: Array = qt[String(nm).left(1)]
+			g = giro.call(q[1], 1) if String(nm).ends_with("ua") else maxf(giro.call(q[1], 1), giro.call(q[2], q[1]))
+		var mi: MeshInstance3D = encaixes[nm]; var orig: MeshInstance3D = layer_nodes[nm]
+		var lim: float = mi.get_meta("lim", ENCAIXE_BRACO if braco else ENCAIXE_PERNA)
+		var on: bool = g > (lim - 5.0 if mi.visible else lim)
+		if on != mi.visible:
+			mi.visible = on; orig.visible = not on
+		if on:
+			var de: MeshInstance3D = layer_nodes[mi.get_meta("cima_de")] if mi.has_meta("cima_de") else orig
+			mi.material_override.render_priority = de.material_override.render_priority
 
 
 ## Deitado ou levantando, o desenho gira em volta dos pés e parte dele iria para baixo
@@ -562,6 +627,7 @@ func _update_visual(st: String, dt: float) -> void:
 		return
 	var tx: Texture2D = load(tp)
 	smat.set_shader_parameter("tex", tx)
+	_poe_vol(alvo, [smat] + layer_mats)
 	for i in 5:
 		smat.set_shader_parameter("wtex%d" % i, load("res://assets/rigs/%s_w%d.png" % [alvo, i]))
 	# lutador montado em peças (braços, pernas, corpo): cada peça troca a textura dela
@@ -1368,6 +1434,7 @@ func _apply_rig(f = null) -> void:
 	var sec := root * _rot_about(rpiv.sec, -(sec_a + cauda_off) * fs) if rpiv.has("sec") else root
 	var bones := [root, torso, head, arms[0], arms[1], arms[2], arms[3], legs[0], legs[1], legs[3], legs[4], legs[2], legs[5], sec]
 	last_bones = bones
+	_troca_encaixes(bones)
 	# pontos do corpo desenhado (caixas de dano e ponto de impacto dos golpes)
 	var hu := Vector2(0, sprite_h * 0.07)
 	pts = {"hips": root * rpiv.hip, "neck": torso * rpiv.neck, "head": head * (rpiv.neck + hu),

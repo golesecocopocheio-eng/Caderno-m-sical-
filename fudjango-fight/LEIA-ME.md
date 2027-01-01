@@ -1,9 +1,21 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.65 (código 138), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.58-torneio-teste (código 140, Torneio contra todos com prêmio), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.68-encaixes-teste (código 142, braços, pernas e luz), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Teste 5.10.68-encaixes (2027-01-01) — braços e pernas inteiros e luz sem manchas (branch `fudjango-encaixes`, ainda NÃO está na main)
+Versão de segurança: branch `backup-fudjango-5.10.66`. Pedido do Sanka (01/01): análise dos corpos tortos e "Sim" para corrigir as
+partes soltas e as manchas da luz numa versão de teste.
+- Encaixes (`tools/make_encaixes.py` -> `assets/rigs/<id>_E<peça>.png` e a lista "encaixes" em `<id>.json`): peça com a junta redonda e
+  completa, pintada com o tecido/pele do próprio desenho. Entra quando o membro gira (`_troca_encaixes`: coxa 26 graus, braço 24) e sai
+  quando volta; parado, as pernas são o desenho original. Pernas: Fudjango, Barolo, Jaguar, Porco Aranha, Zé, Puma, Jurema, Lucas, Gaston,
+  Macaco. Braços: Fábio, Nikoloco, Zé, Evilásio.
+- Touro: o braço de trás quase não sai do lugar nos golpes (`bracos_desenho`), não tampa mais o rosto.
+- Luz e sombra: as manchas vinham do contorno de cada peça (emendas dentro do corpo, e sem mipmap). Agora a luz usa o contorno borrado do
+  desenho inteiro (`<arte>_vol.png`, `vol_tex` em sprite.gdshader) e acompanha o giro do membro. Vale para os 25.
+- Rostos, vozes, dano, alcance e tempo dos golpes não mudaram. Teste novo: `tools/testes/_encaixes.tscn`.
 
 ## Versão 5.10.66 (2027-01-01) — corpo mais humano e realista: peso no movimento e luz e sombra (na main, a pedido do Sanka)
 

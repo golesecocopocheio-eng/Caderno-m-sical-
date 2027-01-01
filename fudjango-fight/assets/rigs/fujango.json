@@ -1165,5 +1165,4 @@
    0.1724,
    6
   ]
- ]
-}
+ ], "encaixes": [{"name": "fleg", "tex": "fujango_Efleg.png", "crop": [0.107527, 0.505263, 0.422427, 0.496053]}, {"name": "bleg", "tex": "fujango_Ebleg.png", "crop": [0.565284, 0.505263, 0.436252, 0.473684]}, {"name": "body", "tex": "fujango_Ebody.png", "crop": [0.254992, -0.002632, 0.625192, 0.765789]}]}

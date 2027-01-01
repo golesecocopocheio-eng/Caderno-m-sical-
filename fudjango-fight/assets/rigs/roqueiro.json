@@ -1025,5 +1025,4 @@
    0.0052,
    2
   ]
- ]
-}
+ ], "encaixes": [{"name": "fleg", "tex": "roqueiro_Efleg.png", "crop": [0.00419, 0.522135, 0.47905, 0.44401]}, {"name": "bleg", "tex": "roqueiro_Ebleg.png", "crop": [0.50838, 0.522135, 0.48743, 0.467448]}]}

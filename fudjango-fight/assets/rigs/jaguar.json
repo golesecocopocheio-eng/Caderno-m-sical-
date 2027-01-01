@@ -1135,5 +1135,4 @@
    0.0,
    2
   ]
- ]
-}
+ ], "encaixes": [{"name": "fleg", "tex": "jaguar_Efleg.png", "crop": [0.51664, 0.477778, 0.484945, 0.508333]}, {"name": "bleg", "tex": "jaguar_Ebleg.png", "crop": [-0.001585, 0.477778, 0.505547, 0.522222]}]}

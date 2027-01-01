@@ -52,7 +52,12 @@ uniform float volume = 0.0;
 uniform vec2 luz_dir = vec2(-0.55, 0.83);   // de onde vem a luz, na tela (esquerda e de cima)
 uniform vec3 luz_cor : source_color = vec3(1.0, 0.95, 0.86);
 uniform vec3 sombra_cor : source_color = vec3(0.5, 0.54, 0.7);
+// contorno borrado do desenho inteiro (tools/make_encaixes.py): xy = para fora do corpo, 0 no meio. Um só por lutador;
+// usando o contorno de cada peça, as emendas de dentro do corpo viravam manchas na roupa (5.10.68)
+uniform sampler2D vol_tex : hint_default_black, filter_linear, repeat_disable;
+uniform float tem_vol = 0.0;
 varying float peso_cabeca;
+varying vec2 giro_osso;
 
 vec2 dq_apply(vec4 d, vec2 q) {
 	// d já normalizado: rotação (c, s) da metade do ângulo + parte dupla (dx, dy)
@@ -64,6 +69,7 @@ vec2 dq_apply(vec4 d, vec2 q) {
 
 void vertex() {
 	// coordenada da imagem mostrada neste vértice (já espelhada)
+	giro_osso = vec2(1.0, 0.0);
 	vec2 uv = UV;
 	if (flip > 0.5) { uv.x = 1.0 - uv.x; }
 	// a malha de uma peça cobre só o retângulo dela; uf = ponto no desenho inteiro
@@ -101,6 +107,7 @@ void vertex() {
 			float n = length(acc.xy);
 			d = acc / max(n, 1e-5);
 		}
+		giro_osso = vec2(d.x * d.x - d.y * d.y, 2.0 * d.x * d.y);   // a luz vem sempre do mesmo lado, com o membro girado
 		vec2 p = dq_apply(d, q);
 		VERTEX.x = (flip > 0.5) ? -p.x : p.x;
 		VERTEX.y = p.y;
@@ -150,15 +157,12 @@ void fragment() {
 		vec3 escuro = vec3(ln * ln * 0.22 + ln * 0.1) + vec3(0.015, 0.01, 0.035);
 		base = mix(base, escuro, semcor * negro);
 	}
-	if (volume > 0.001) {
-		// "normal" da peça pelo contorno borrado (mipmap): perto da borda ela aponta para fora
-		vec2 d = 40.0 / vec2(textureSize(tex, 0));
-		float lod = 5.0;
-		float ax = textureLod(tex, UV + vec2(d.x, 0.0), lod).a - textureLod(tex, UV - vec2(d.x, 0.0), lod).a;
-		float ay = textureLod(tex, UV - vec2(0.0, d.y), lod).a - textureLod(tex, UV + vec2(0.0, d.y), lod).a;
-		vec2 nrm = -vec2(ax, ay);
+	if (volume > 0.001 && tem_vol > 0.5) {
+		vec2 nv = texture(vol_tex, clamp(crop.xy + UV * crop.zw, 0.0, 1.0)).rg * 2.0 - 1.0;
+		vec2 gi = normalize(giro_osso);
+		vec2 nrm = vec2(gi.x * nv.x - gi.y * nv.y, gi.y * nv.x + gi.x * nv.y);
 		if (flip > 0.5) { nrm.x = -nrm.x; }
-		float borda = clamp(length(nrm) * 2.2, 0.0, 1.0);
+		float borda = clamp(length(nrm) * 1.15 - 0.06, 0.0, 1.0);
 		vec2 n2 = nrm / max(length(nrm), 1e-4);
 		float ndl = dot(n2, normalize(luz_dir)) * borda;   // -1 sombra .. 1 luz, só perto da borda
 		float k = volume * (1.0 - 0.85 * clamp(peso_cabeca, 0.0, 1.0));

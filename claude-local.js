@@ -981,7 +981,11 @@
     else { let local = {}; try { local = JSON.parse(localStorage.getItem('app-bar-db:portaria.html')) || {}; } catch (e) {} ents = Object.values(local.entradas || {}).filter((e) => e.noite === noite); }
     const t = { dinheiro: 0, pix: 0, cartao: 0 }; let cort = 0;
     ents.forEach((e) => { const v = Math.round((Number(e.valor) || 0) * 100); if (e.pg in t) t[e.pg] += v; else if (e.pg === 'cortesia') cort++; });
-    return { n: ents.length, pd: t.dinheiro / 100, pp: t.pix / 100, pc: t.cartao / 100, cort, mp: ents.filter((e) => e.mp).length, mpIds: ents.filter((e) => e.mp).map((e) => String(e.mp)) };
+    // 📝 lista "já pagou em dinheiro": o dinheiro foi recebido antes, fora da gaveta do caixa
+    const pa = ents.filter((e) => e.prePago && e.pg === 'dinheiro').reduce((a, e) => a + Math.round((Number(e.valor) || 0) * 100), 0);
+    // lançadas no app sem ligação com a maquininha: servem para não contar 2 vezes a mesma venda lida do Mercado Pago
+    const its = ents.filter((e) => !e.mp && !e.prePago && (e.pg === 'pix' || e.pg === 'cartao')).map((e) => ({ v: Math.round((Number(e.valor) || 0) * 100) / 100, pix: e.pg === 'pix', ts: Number(e.ts) || 0 }));
+    return { n: ents.length, pd: t.dinheiro / 100, pp: t.pix / 100, pc: t.cartao / 100, pa: pa / 100, its, cort, mp: ents.filter((e) => e.mp).length, mpIds: ents.filter((e) => e.mp).map((e) => String(e.mp)) };
   };
   // Totais das vendas do bar (aba Cardápio) de uma noite: dinheiro, pix e cartão (crédito + débito)
   window.__barVendasNoite = async function (noite) {
@@ -991,7 +995,8 @@
     else { let local = {}; try { local = JSON.parse(localStorage.getItem('app-bar-db:cardapio.html')) || {}; } catch (e) {} vs = Object.values(local.vendas || {}).filter((v) => v.noite === noite); }
     const t = { dinheiro: 0, pix: 0, cartao: 0 };
     vs.forEach((v) => { const x = Math.round((Number(v.total) || 0) * 100); if (v.pg === 'dinheiro') t.dinheiro += x; else if (v.pg === 'pix') t.pix += x; else if (v.pg === 'credito' || v.pg === 'debito') t.cartao += x; });
-    return { n: vs.length, bd: t.dinheiro / 100, bp: t.pix / 100, bc: t.cartao / 100, mp: vs.filter((v) => v.mp).length, mpIds: vs.filter((v) => v.mp).map((v) => String(v.mp)) };
+    const its = vs.filter((v) => !v.mp && (v.pg === 'pix' || v.pg === 'credito' || v.pg === 'debito')).map((v) => ({ v: Math.round((Number(v.total) || 0) * 100) / 100, pix: v.pg === 'pix', ts: Number(v.t) || 0 }));
+    return { n: vs.length, bd: t.dinheiro / 100, bp: t.pix / 100, bc: t.cartao / 100, its, mp: vs.filter((v) => v.mp).length, mpIds: vs.filter((v) => v.mp).map((v) => String(v.mp)) };
   };
   /* Vendas aprovadas da noite na conta Mercado Pago (feitas pelo app ou direto na maquininha).
      Usa a chave (Access Token) guardada neste celular. Separa por maquininha pelo número de série
@@ -1040,7 +1045,7 @@
       if (!onde) onde = 'fora';
       if (onde === 'fora') { out.fora++; return; }
       const pix = p.payment_method_id === 'pix' || p.payment_type_id === 'bank_transfer' || p.payment_type_id === 'account_money';
-      out[onde].lista.push({ id, v: Math.round((Number(p.transaction_amount) || 0) * 100) / 100, pix, hora: new Date(p.date_created || p.date_approved || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), tipo: pix ? 'Pix' : p.payment_type_id === 'debit_card' ? 'Débito' : 'Crédito', f });
+      out[onde].lista.push({ id, v: Math.round((Number(p.transaction_amount) || 0) * 100) / 100, pix, ts: Date.parse(p.date_created || p.date_approved || '') || 0, hora: new Date(p.date_created || p.date_approved || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), tipo: pix ? 'Pix' : p.payment_type_id === 'debit_card' ? 'Débito' : 'Crédito', f });
     });
     out.temBar = maq.bar.length > 0; out.temPortaria = maq.portaria.length > 0;
     return out;

@@ -1,9 +1,19 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.59 (código 132), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.60 (código 133), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.58-torneio-teste (código 140, Torneio contra todos com prêmio), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Versão 5.10.60 (2027-01-01) — sem tela branca ao abrir no Android (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.59`. Testada antes como APK 5.10.56-sem-tela-branca-teste (branch `fudjango-sem-tela-branca`);
+o Sanka testou no celular: "Sumiu, mandar para a main". Nenhum lutador, arte, voz, música ou golpe mudou; o código do jogo não mudou.
+- Causa: com o celular no modo claro, a tela de abertura do próprio Android (ícone no meio, antes do logo do Godot) ficava BRANCA,
+  porque o modelo Android do Godot 4.5.1 não dá cor a ela (Android 12+: aponta para uma imagem, que o sistema não aceita como cor;
+  Android 7 a 11: usa o fundo do tema).
+- Conserto: `tools/splash_escuro.py` troca esses 3 valores dentro do `resources.arsc` do APK exportado pela cor escura do boot splash
+  (`boot_splash/bg_color`, #1A0A03). Só valores no lugar: pacote, versão, arquivos e alinhamento iguais; instala por cima sem perder nada.
+  Roda no `fudjango-apk.yml` logo depois de exportar e antes de assinar.
 
 ## Versão 5.10.59 (2027-01-01) — Torneio contra todos, prêmio a cada 5 lutas (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.58`. Testada antes como 5.10.53 a 5.10.58-torneio-teste (branch `claude/project-thread-aktogj`).

@@ -1038,16 +1038,16 @@ const PERNA_DEITA := 1.02    # caído: perna quase esticada
 const PERNA_HYMIN := 0.06    # o quadril desce no máximo 6% da altura para o pé alcançar
 const PERNA_MOLA := 7.0     # mola do quadril (sem tranco a cada passo)
 const PERNA_RETA := 0.995    # perna até 99,5% do comprimento (joelho até ~11 graus)
-const GOLPE_RETO := true      # 5.10.52: perna de apoio quase reta nos socos e chutes de pé (false = volta a dobrar)
+const GOLPE_RETO := true      # 5.10.64: perna de apoio quase reta nos socos e chutes de pé (false = volta a dobrar)
 const GOLPES_RETOS := ["p1", "p2", "hp", "k1", "k2", "el"]
 const PASSO_GOLPE := {"f": 1.0, "b": 0.6}   # quanto cada pé acompanha o corpo que avança no golpe (o pé da frente entra junto)
-const BASE_ABERTA := true    # 5.10.52: agachado/rasteira: pés abrem em vez do joelho dobrar de lado (false = como antes)
+const BASE_ABERTA := true    # 5.10.64: agachado/rasteira: pés abrem em vez do joelho dobrar de lado (false = como antes)
 const ABERTA_MIN := 0.95
 var aberta_k := 0.0
 func _agachado(f) -> bool:
 	return BASE_ABERTA and natural and f.on_ground() and not mset.get("frontal", false) and not mset.has("flutua") \
 		and (f.state == "crouch" or (f.state == "blockstun" and f.low_guard) or (f.state == "attack" and f.cur_name in ["lk", "cp"]))
-const CHUTE_ARCO := true      # 5.10.52: a perna que chuta sobe esticada, em arco (em linha reta o joelho dobrava no meio)
+const CHUTE_ARCO := true      # 5.10.64: a perna que chuta sobe esticada, em arco (em linha reta o joelho dobrava no meio)
 const LEVANTA_RETO := true   # 5.10.25: levantando, pernas quase retas como de pé (false = volta a ajoelhar)
 var hy_pe := 0.0
 var hy_pe_v := 0.0
@@ -1151,7 +1151,7 @@ func _apply_rig(f = null) -> void:
 			if mset.get("frontal", false):
 				hy_ef = lerpf(rp.hy, _hy_pernas(f), pe_k)
 			elif f.state == "attack":
-				# 5.10.52: socando e chutando, o quadril fica na altura em que a perna de apoio alcança o chão
+				# 5.10.64: socando e chutando, o quadril fica na altura em que a perna de apoio alcança o chão
 				# quase reta (antes ele descia e o joelho dobrava de lado: perna em "K" ou em "O")
 				hy_ef = lerpf(rp.hy, hy_pe if PERNA_MOLA > 0.0 else _hy_pernas(f), pe_k)
 			else:

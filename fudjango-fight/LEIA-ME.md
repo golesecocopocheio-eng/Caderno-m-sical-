@@ -1,9 +1,28 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.63 (código 136), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.64 (código 137), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.58-torneio-teste (código 140, Torneio contra todos com prêmio), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Versão 5.10.64 (2027-01-01) — braços e pernas retos nos golpes e gestos do corpo todo (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.63`. Testada como 5.10.53-bracos-teste e 5.10.61-gestos-teste; o Sanka
+disse "Mandar para a main" (01/01). Pedidos dele de 28/12: "Corrija as partes tortas dos personagens, braço e pernas",
+"Trabalhar nos chutes, rasteiras e socos" e "Todos personagens ter expressão, gesticulação no corpo todo".
+Tudo em `scripts/fighter_model.gd`; rostos, artes, golpes, dano, alcance e tempo dos golpes não mudaram.
+- Braços e pernas retos (`GOLPE_RETO`, `GOLPES_RETOS`): socando e chutando de pé, o quadril fica na altura em que a perna de
+  apoio alcança o chão quase reta; o giro da pelve passa para o tronco em volta do mesmo ponto (a mão que bate fica no mesmo
+  lugar; no chute a perna gira o mesmo tanto a mais); os pés acompanham o corpo que avança (`PASSO_GOLPE`).
+- `CHUTE_ARCO`: a perna do chute sobe esticada, em arco (antes dobrava no meio do caminho).
+- `BASE_ABERTA` / `ABERTA_MIN` 0,95: agachado, defesa baixa, rasteira e gancho de baixo abrem os pés em vez de dobrar o joelho de lado.
+- Medida (teste novo `_bracos_mede`, `BRACOS_RESULT`: graus que o joelho dobra a mais que o desenho): socos 45 -> 16,
+  perna que chuta 84 -> 21, rasteira 87 -> 27.
+- Gestos (`GESTOS`, `SEM_GESTOS`, `_gestos`): andando braços/ombros/cabeça no passo; socos com a cabeça junto e a mão de trás
+  no peito; chutes com os braços equilibrando; apanhando os braços abrem; pulo os braços sobem. Parado continua firme (corpo
+  e cabeça parados): de vez em quando só as mãos fazem um gesto. A mão que segura objeto (cerveja, rolo, paleta, violão) e a
+  Mama Condessa (de frente) não gesticulam com os braços. Vídeo: `tools/testes/_gestos_ver.tscn`.
+- Testes iguais à 5.10.61 (etapa1 1323/0, parado 25/0, pescoço 25/0, combate, controles, iguais, duplas...). Lutas
+  automáticas (96 por lutador): 28-66% -> 39-62%, desvio 0,073 -> 0,068.
 
 ## Versão 5.10.63 (2027-01-01) — abertura dos superpoderes (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.62`. Testada como 5.10.57-abertura-teste; o Sanka disse "Mandar para a main" (28/12).

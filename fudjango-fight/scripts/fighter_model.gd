@@ -2266,8 +2266,9 @@ func _gestos(g: Dictionary, f, st: String, t: float) -> void:
 					g.nod = float(g.nod) + 4.0 * sin(t * 6.0) * u
 				else:
 					# fecha os punhos e sobe um pouco os ombros, olhando o adversário
-					_gesto_mao(g, "f", 0.02 * hs * u, 0.05 * hs * u); _gesto_mao(g, "b", 0.0, 0.05 * hs * u)
-					g.nod = float(g.nod) + 5.0 * u
+					# (sobe a mão sem ir para a frente: o corpo não chega mais perto do adversário)
+					_gesto_mao(g, "f", 0.0, 0.05 * hs * u); _gesto_mao(g, "b", 0.0, 0.05 * hs * u)
+					g.nod = float(g.nod) - 3.0 * u
 		"walk":
 			if not f.running:
 				var gp := _fase_passo()

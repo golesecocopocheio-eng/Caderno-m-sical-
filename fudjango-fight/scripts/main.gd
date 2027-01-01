@@ -13,7 +13,6 @@ const SCREENS := {
 	"fight": "res://scripts/fight.gd",
 	"portrait": "res://scripts/screens/portrait.gd",
 	"mobtest": "res://scripts/screens/mobtest.gd",
-	"trailer": "res://scripts/screens/trailer.gd",
 	"online": "res://scripts/screens/online.gd",
 	"netauto": "res://scripts/screens/netauto.gd",
 }

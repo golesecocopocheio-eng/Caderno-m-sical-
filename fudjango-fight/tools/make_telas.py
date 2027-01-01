@@ -112,7 +112,6 @@ IC = {
  "torneio": f'<path {L} style="stroke:#4a2410;stroke-width:9" d="M18 14 H8 C8 27 13 31 21 32 M46 14 H56 C56 27 51 31 43 32"/><path fill="none" stroke="#ffe9bd" stroke-width="4" d="M18 14 H8 C8 27 13 31 21 32 M46 14 H56 C56 27 51 31 43 32"/><path {C} d="M17 7 H47 C47 27 43 36 35 39 V47 H45 V57 H19 V47 H29 V39 C21 36 17 27 17 7 Z"/>',
  "treino": f'<g transform="rotate(-38 32 32)"><rect {C} x="16" y="28" width="32" height="8"/><rect {C} x="9" y="16" width="10" height="32" rx="3"/><rect {C} x="45" y="16" width="10" height="32" rx="3"/><rect {C} x="2" y="23" width="7" height="18" rx="3"/><rect {C} x="55" y="23" width="7" height="18" rx="3"/></g>',
  "personagens": f'<path {C} d="M8 58 C8 38 56 38 56 58 Z"/><circle {C} cx="32" cy="26" r="13"/><path {C} d="M8 21 C16 23 20 7 32 7 C44 7 48 23 56 21 C52 29 12 29 8 21 Z"/><circle {C} cx="12" cy="45" r="8"/><circle {C} cx="52" cy="45" r="8"/>',
- "trailer": f'<rect {C} x="5" y="13" width="54" height="38" rx="9"/><path fill="#4a2410" d="M26 22 L43 32 L26 42 Z"/>',
  "config": f'<polygon {C} points="{eng}"/><circle fill="#6b3419" stroke="#4a2410" stroke-width="3" cx="32" cy="32" r="9"/>',
 }
 for n, s in IC.items():

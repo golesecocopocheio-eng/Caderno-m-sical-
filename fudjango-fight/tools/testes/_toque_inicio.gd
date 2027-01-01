@@ -1,6 +1,6 @@
 extends Node
 ## Teste: abre o jogo pela tela inicial e toca na tela como um dedo de celular.
-## Confere se sai da tela inicial (e do trailer) e chega no menu.  Saída: TOQUE_RESULT.
+## Confere se sai da tela inicial e chega no menu.  Saída: TOQUE_RESULT.
 
 var main: Node
 var t := 0.0
@@ -8,7 +8,6 @@ var passo := 0
 var log := []
 
 func _ready() -> void:
-	Game.progress["trailer_seen"] = "--trailer" not in OS.get_cmdline_user_args()
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 
@@ -24,13 +23,7 @@ func _process(dt: float) -> void:
 	if passo == 0 and t > 2.0:
 		log.append("antes do toque: " + nome); _toque(); passo = 1; t = 0.0
 	elif passo == 1 and t > 1.5:
-		log.append("depois do 1o toque: " + nome)
-		if nome == "trailer":
-			_toque(); passo = 2; t = 0.0
-		else:
-			passo = 3
-	elif passo == 2 and t > 1.5:
-		log.append("depois do 2o toque: " + nome + " t_trailer=" + str(main.current.get("t")) + " fps=" + str(Engine.get_frames_per_second())); passo = 3
+		log.append("depois do 1o toque: " + nome); passo = 3
 	elif passo == 3:
 		for l in log: print(l)
 		print("TOQUE_RESULT tela_final=", nome, " ok=", nome == "menu")

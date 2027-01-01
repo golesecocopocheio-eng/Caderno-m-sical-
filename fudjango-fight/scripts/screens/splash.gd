@@ -554,7 +554,7 @@ func _comecar() -> void:
 		return
 	saiu = true
 	Sfx.play("click")
-	Game.goto("menu")   # o trailer antigo (com o gato) não passa mais sozinho: fica só no menu
+	Game.goto("menu")
 
 
 ## Desenhos simples por cima e por trás: frases, onda de choque e a cortina da troca.

@@ -5,6 +5,14 @@ Versão de teste: 5.10.58-torneio-teste (código 140, Torneio contra todos com p
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
+## Versão 5.10.67 (2027-01-01) — sem o trailer antigo (a pedido do Sanka)
+Pedido do Sanka em 01/01: "Tirar trailer antigo". Nenhum lutador, arte, voz, música ou golpe mudou.
+- Saiu o trailer antigo do gato (`screens/trailer.gd`) e o botão TRAILER do menu: o menu fica com 8 opções (7 no navegador).
+- Saíram também o registro da tela em `main.gd`, a claquete em `botao_neon.gd`, o ícone `assets/telas/ic_trailer.svg`
+  e a entrada dele em `tools/make_telas.py`. A abertura dos superpoderes (`splash.gd`, 5.10.63) continua.
+- A chave `trailer_seen` do progresso fica (não é mais usada), para o progresso salvo abrir igual.
+- Testes: `_menu` agora confere 8 opções; `_toque_inicio` e `_memoria` não passam mais pelo trailer.
+
 ## Versão 5.10.66 (2027-01-01) — corpo mais humano e realista: peso no movimento e luz e sombra (na main, a pedido do Sanka)
 
 - Peso no movimento (`REALISTA`, `_peso` em scripts/fighter_model.gd): quando o corpo arranca, para ou gira, a cabeça e a mão livre vêm com um pouco de atraso e assentam (molas). Parado, o corpo continua firme. A mão que segura objeto (violão, rolo, cerveja, paleta) e a Mama não mudam.
@@ -1191,14 +1199,14 @@ turbo, bonecos, vozes naturais, figurantes nos 27 cenários e abertura nova. As 
 - `tools/testes/_chao.tscn`: lutas IA x IA medindo se alguma parte do corpo passa para baixo do chão (`CHAO_RESULT`).
 - `tools/testes/_corpo.tscn` (com tela, `--write-movie`): cada lutador em 7 poses lado a lado (parado, andando,
   soco forte, chute alto, chute baixo, combo, defesa) para conferir braços, pernas e corpo. `CHARS=a,b` escolhe quem.
-- `tools/testes/_toque_inicio.tscn` e `_toque_historia.tscn` (com tela): tocam na tela inicial, no trailer e na
+- `tools/testes/_toque_inicio.tscn` e `_toque_historia.tscn` (com tela): tocam na tela inicial e na
   narração da história e conferem se avança (`TOQUE_RESULT`, `HIST_RESULT`).
 - `tools/testes/_fatal.tscn` (com tela): luta computador x computador até o fim, conferindo TERMINE -> FATALITY ->
   vitória (`FATAL_RESULT`). `P1=ze P2=gorila` escolhe quem.
 - Vozes: `python3 tools/make_voices.py` (espeak-ng + vozes brasileiras MBROLA) gera `assets/audio/voz/`.
   Fatalities de cada lutador: `scripts/fatalities.gd`.
 - `tools/testes/_revisao.tscn` (com tela): uma luta completa com cada um dos 27 lutadores (`REV_RESULT`).
-- `tools/testes/_memoria.tscn` (com tela): memória de vídeo e RAM na tela inicial, trailer, menu e lutas (`MEM_RESULT`).
+- `tools/testes/_memoria.tscn` (com tela): memória de vídeo e RAM na tela inicial, personagens, menu e lutas (`MEM_RESULT`).
 - Outras cenas de conferência visual: `_animsheet`, `_queda`, `_andar`, `_linha`, `_demo_poderes`, `_vitrine_poderes`.
 
 ## Elenco novo (dez/2026, versão 5.2.0)

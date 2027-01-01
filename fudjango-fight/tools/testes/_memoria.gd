@@ -1,5 +1,5 @@
 extends Node
-## Mede memória (RAM e vídeo) passando pela tela inicial, trailer, menu e algumas lutas.
+## Mede memória (RAM e vídeo) passando pela tela inicial, personagens, menu e algumas lutas.
 ## Saída: MEM linhas e MEM_RESULT com o pico.
 var main: Node
 var t := 0.0
@@ -24,7 +24,7 @@ func _process(dt: float) -> void:
 	_mede(str(main.current.name) if main.current else "-")
 	passo += 1
 	if passo == 2:
-		main.show_screen("trailer")
+		main.show_screen("characters")
 	elif passo == 4:
 		main.show_screen("menu")
 	elif passo >= 5 and passo - 5 < lutas.size():

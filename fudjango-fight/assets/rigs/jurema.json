@@ -1000,4 +1000,4 @@
    0.0052,
    2
   ]
- ], "encaixes": [{"name": "fleg", "tex": "jurema_Efleg.png", "crop": [0.539924, 0.535156, 0.456274, 0.450521], "lim": 55}]}
+ ], "bracos": [{"name": "f", "tex": "jurema_Bf.png", "crop": [0.641445, 0.272135, 0.153992, 0.334635], "S": [0.723194, 0.298177], "atras": true}], "encaixes": [{"name": "fleg", "tex": "jurema_Efleg.png", "crop": [0.539924, 0.535156, 0.456274, 0.450521], "lim": 55}]}

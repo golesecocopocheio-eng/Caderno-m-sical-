@@ -1025,4 +1025,4 @@
    0.0052,
    2
   ]
- ], "encaixes": [{"name": "fleg", "tex": "roqueiro_Efleg.png", "crop": [0.00419, 0.522135, 0.47905, 0.44401]}, {"name": "bleg", "tex": "roqueiro_Ebleg.png", "crop": [0.50838, 0.522135, 0.48743, 0.467448]}]}
+ ], "bracos": [{"name": "b", "tex": "roqueiro_Bb.png", "crop": [0.536592, 0.280859, 0.217877, 0.522135], "S": [0.669274, 0.334245]}, {"name": "f", "tex": "roqueiro_Bf.png", "crop": [0.225698, 0.346875, 0.209497, 0.376302], "S": [0.372346, 0.38724], "so_soco": true}], "corpo": {"tex": "roqueiro_Bcorpo.png", "crop": [0.27933, 0.002604, 0.509777, 0.592448]}, "encaixes": [{"name": "fleg", "tex": "roqueiro_Efleg.png", "crop": [0.00419, 0.522135, 0.47905, 0.44401]}, {"name": "bleg", "tex": "roqueiro_Ebleg.png", "crop": [0.518156, 0.522135, 0.477654, 0.467448]}, {"name": "body", "tex": "roqueiro_Ebody.png", "crop": [0.27933, 0.002604, 0.509777, 0.630208]}]}

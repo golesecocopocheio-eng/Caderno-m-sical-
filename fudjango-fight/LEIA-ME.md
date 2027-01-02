@@ -1,9 +1,16 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.65 (código 138), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.68-encaixes-teste (código 142, braços, pernas e luz), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.69-bracos-teste (código 143, braços retos, pernas e luz), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Teste 5.10.69-bracos (2027-01-01) — nenhum braço torto, em nenhum movimento (branch `fudjango-encaixes`, ainda NÃO está na main)
+- Cada braço é uma peça só, reta, que gira no ombro (`tools/make_bracos.py`, medidas em `tools/bracos_dados.py`); não existe mais cotovelo para entortar. Mãos, objetos e tecidos são os do desenho.
+- Parado, andando, agachado, defendendo, pulando e apanhando: os dois braços ao lado do corpo. Soco: braço da frente esticado. Sanka segura o violão e Evilásio, o copo, como no desenho.
+- Roupas: o tecido do desenho não é mais refeito (bermuda do Lucas inteira); só o canto da junta e o fundilho são completados no chute.
+- Coluna reta em todos (limite `RETO_TRONCO`) e pulo com as pernas perto do desenho.
+- Força igual; alcance dos socos e chutes igual, com o soco fraco de alguns um pouco mais longo (braço esticado).
 
 ## Teste 5.10.68-encaixes (2027-01-01) — braços e pernas inteiros e luz sem manchas (branch `fudjango-encaixes`, ainda NÃO está na main)
 Versão de segurança: branch `backup-fudjango-5.10.66`. Pedido do Sanka (01/01): análise dos corpos tortos e "Sim" para corrigir as

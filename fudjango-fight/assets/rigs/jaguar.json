@@ -1135,4 +1135,4 @@
    0.0,
    2
   ]
- ], "encaixes": [{"name": "fleg", "tex": "jaguar_Efleg.png", "crop": [0.51664, 0.477778, 0.484945, 0.508333]}, {"name": "bleg", "tex": "jaguar_Ebleg.png", "crop": [-0.001585, 0.477778, 0.505547, 0.522222]}]}
+ ], "bracos": [{"name": "f", "tex": "jaguar_Bf.png", "crop": [0.625515, 0.2575, 0.164818, 0.448611], "S": [0.7, 0.306111]}, {"name": "b", "tex": "jaguar_Bb.png", "crop": [0.245008, 0.145278, 0.187005, 0.4625], "S": [0.33851, 0.202222]}], "encaixes": [{"name": "fleg", "tex": "jaguar_Efleg.png", "crop": [0.51664, 0.477778, 0.484945, 0.508333]}, {"name": "bleg", "tex": "jaguar_Ebleg.png", "crop": [-0.001585, 0.477778, 0.505547, 0.522222]}, {"name": "body", "tex": "jaguar_Ebody.png", "crop": [0.242472, -0.002778, 0.561014, 0.619444]}]}

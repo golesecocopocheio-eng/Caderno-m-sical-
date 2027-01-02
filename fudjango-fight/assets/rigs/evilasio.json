@@ -1060,4 +1060,4 @@
    0.0,
    2
   ]
- ], "encaixes": [{"name": "bua", "tex": "evilasio_Ebua.png", "crop": [0.212418, 0.226389, 0.142157, 0.184722], "cima_de": "bfa"}, {"name": "bfa", "tex": "evilasio_Ebfa.png", "crop": [0.23366, 0.379167, 0.187908, 0.152778]}]}
+ ], "bracos": [{"name": "b", "tex": "evilasio_Bb.png", "crop": [0.248856, 0.209028, 0.120915, 0.388889], "S": [0.30768, 0.257639]}], "corpo": {"tex": "evilasio_Bcorpo.png", "crop": [0.245098, 0.0, 0.504902, 0.613889]}}

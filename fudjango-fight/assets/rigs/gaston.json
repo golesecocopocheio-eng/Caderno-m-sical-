@@ -960,4 +960,4 @@
    0.5819,
    7
   ]
- ], "encaixes": [{"name": "fleg", "tex": "gaston_Efleg.png", "crop": [0.647577, 0.486111, 0.330396, 0.477778]}, {"name": "bleg", "tex": "gaston_Ebleg.png", "crop": [0.30837, 0.465278, 0.363436, 0.5375]}]}
+ ], "encaixes": [{"name": "fleg", "tex": "gaston_Efleg.png", "crop": [0.647577, 0.486111, 0.330396, 0.477778]}, {"name": "bleg", "tex": "gaston_Ebleg.png", "crop": [0.30837, 0.465278, 0.356828, 0.5375]}, {"name": "body", "tex": "gaston_Ebody.png", "crop": [0.389868, -0.002778, 0.495595, 0.626389]}]}

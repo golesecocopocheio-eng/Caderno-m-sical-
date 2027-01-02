@@ -900,4 +900,4 @@
    0.25,
    1
   ]
- ], "encaixes": [{"name": "fleg", "tex": "lucas_Efleg.png", "crop": [0.44802, 0.539474, 0.257426, 0.463158]}, {"name": "bleg", "tex": "lucas_Ebleg.png", "crop": [-0.00495, 0.561842, 0.423267, 0.439474]}]}
+ ], "bracos": [{"name": "f", "tex": "lucas_Bf.png", "crop": [0.616337, 0.197368, 0.155941, 0.361842], "S": [0.695545, 0.226316], "atras": false}], "encaixes": [{"name": "fleg", "tex": "lucas_Efleg.png", "crop": [0.443069, 0.531579, 0.262376, 0.471053], "lim": 48}, {"name": "bleg", "tex": "lucas_Ebleg.png", "crop": [-0.00495, 0.555263, 0.435644, 0.446053], "lim": 48}, {"name": "body", "tex": "lucas_Ebody.png", "crop": [0.121287, -0.002632, 0.883663, 0.65], "lim": 48}]}

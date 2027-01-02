@@ -195,8 +195,12 @@ func _load_rig(id: String) -> void:
 			tem_cauda = true
 	cauda_off = 0.0; cauda_lado = 0.0
 	if data.has("layers"):
+		if data.get("corpo", {}) is Dictionary and not data.get("corpo", {}).is_empty():
+			for ly in data["layers"]:   # corpo sem os restos dos braços dobrados (tools/make_bracos.py)
+				if String(ly.get("name", "")) == "body": ly["tex"] = data.corpo.tex; ly["crop"] = data.corpo.crop
 		_build_layers(data["layers"], id)
 		_build_encaixes(data.get("encaixes", []), data["layers"])
+		_build_bracos(data.get("bracos", []))
 	rig_style = CombatData.style_id(char_id)
 	sings = Powers.get_for(char_id).get("sing", false)
 	mset = Elenco.postura(char_id).duplicate()
@@ -409,6 +413,108 @@ func _build_encaixes(lista: Array, layers: Array) -> void:
 			mi.position.z = layer_nodes[String(E["cima_de"])].position.z - 0.001; mi.set_meta("cima_de", String(E["cima_de"]))
 		if E.has("lim"): mi.set_meta("lim", float(E["lim"]))
 		encaixes[nm] = mi; layer_mats.append(mat)
+
+
+## Braços inteiros (5.10.69, pedido do Sanka: nenhum braço torto em nenhum momento). Cada braço é UMA peça reta que só
+## gira no ombro; não existe cotovelo para entortar. Peças em tools/make_bracos.py; quem já foi desenhado com o braço
+## reto usa o próprio desenho. Parado, os dois braços ficam ao lado do corpo; no soco, o da frente sobe esticado.
+const BRACOS_RETOS := true
+var bracos := {}              # "f"/"b" -> {"mi": peça, "S": ombro, "so_soco": só aparece com o braço levantado}
+var braco_mao := {}           # "f"/"b" -> [cotovelo, mão] no espaço do tronco (ponto de impacto)
+var braco_desenho := {}       # "f"/"b" -> true: neste quadro o braço é o do desenho (Lucas cantando)
+func _build_bracos(lista: Array) -> void:
+	bracos.clear()
+	for B in lista:
+		var k := String(B["name"]); var tp := "res://assets/rigs/%s" % String(B["tex"])
+		if not ResourceLoader.exists(tp) or not layer_nodes.has(k + "fa"): continue
+		var orig: MeshInstance3D = layer_nodes["body" if B.get("atras", false) else k + "fa"]
+		var mat: ShaderMaterial = layer_nodes[k + "fa"].material_override.duplicate()
+		var cr: Array = B["crop"]
+		mat.set_shader_parameter("tex", load(tp)); mat.set_shader_parameter("use_lw", 0.0)
+		mat.set_shader_parameter("crop", Vector4(float(cr[0]), float(cr[1]), float(cr[2]), float(cr[3])))
+		for q in ["bmask0", "bmask1", "bmask2"]: mat.set_shader_parameter(q, Vector4.ZERO)
+		mat.set_shader_parameter("bmask3", Vector2.ZERO); mat.set_shader_parameter("main_bone", 3 if k == "f" else 5)
+		mat.set_shader_parameter("tem_vol", 0.0)   # a peça já tem a sombra do desenho
+		mat.render_priority = orig.material_override.render_priority
+		var qm := PlaneMesh.new(); qm.orientation = PlaneMesh.FACE_Z
+		qm.size = Vector2(sprite_w * float(cr[2]), sprite_h * float(cr[3])); qm.center_offset = Vector3(0, qm.size.y * 0.5, 0)
+		var mi := MeshInstance3D.new(); mi.name = "braco_" + k
+		mi.mesh = qm; mi.material_override = mat; mi.custom_aabb = orig.custom_aabb
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position.z = orig.position.z + (-0.002 if B.get("atras", false) else 0.0)
+		body.add_child(mi); layer_mats.append(mat)
+		bracos[k] = {"mi": mi, "S": Vector2((float(B.S[0]) - 0.5) * sprite_w, (1.0 - float(B.S[1])) * sprite_h), "abre": deg_to_rad(float(B.get("abre", 6.0))), "so_soco": bool(B.get("so_soco", false)), "ordem": orig}
+		_mostra_braco(k, not bracos[k].so_soco)
+
+
+func _mostra_braco(k: String, on: bool) -> void:
+	bracos[k].mi.visible = on
+	for n in [k + "ua", k + "fa"]:
+		if layer_nodes.has(n): layer_nodes[n].visible = not on
+	bracos[k].mi.material_override.render_priority = bracos[k].ordem.material_override.render_priority
+
+
+func _usa_reto() -> bool:
+	return BRACOS_RETOS and not mset.has("violao") and art_id in [char_id, "gaston_rato"] and not (rp.abr > 0.001 and bracos.is_empty())
+
+
+## teste: o braço de cima e o antebraço giram sempre juntos (sem cotovelo), ou é o desenho/violão
+func bracos_certos() -> bool:
+	if last_bones.is_empty() or mset.has("violao"): return true
+	for i in [3, 5]:
+		if absf(wrapf((last_bones[i] as Transform2D).get_rotation() - (last_bones[i + 1] as Transform2D).get_rotation(), -PI, PI)) > 0.01: return false
+	return true
+
+
+const BRACO_LIVRE := ["victory", "defeat", "special", "super", "transform", "transform_out", "captured"]
+func _braco_reto(k: String, torso: Transform2D, f) -> Array:
+	var fs := float(art_face); var fora := fs if k == "f" else -fs
+	var S: Vector2 = rpiv[k + "sh"]; var E: Vector2 = rpiv[k + "el"]; var Hd: Vector2 = rpiv[k + "hand"]
+	var full := S.distance_to(E) + E.distance_to(Hd)
+	var tem: bool = bracos.has(k)
+	var des := (Hd - S).angle()                      # direção do braço no desenho
+	var desc := -PI / 2.0 + float(bracos[k].abre) * fora if tem else des
+	if tem and bracos[k].so_soco: desc = -PI / 2.0 + 0.5 * fora
+	var fixa := String(mset.get("mao_fixa", ""))
+	var pw: float = rp.fpunch if k == "f" else rp.bpunch
+	if fixa != "": pw = 0.0 if k == fixa else maxf(rp.fpunch, rp.bpunch)
+	elif k == "b" and layer_nodes.has("bfa") and layer_nodes.has("body") and layer_nodes["bfa"].position.z > layer_nodes["body"].position.z: pw = 0.0   # este braço passaria por cima do peito
+	else: pw = maxf(rp.fpunch, rp.bpunch) if k == "f" else minf(rp.fpunch, rp.bpunch)   # soco sempre com o braço da frente (o de trás cruzava o peito)
+	pw = clampf(pw, 0.0, 1.0) * (1.0 - clampf(rp.flat, 0.0, 1.0))
+	var st: String = f.state if f != null else "idle"
+	# levantar o braço pela pose (vitória, poder): o quanto a mão sobe e abre vira giro no ombro
+	var sobe: float = (float(rp[k + "hy"]) * 1.3 + float(rp[k + "hx"]) * (1.0 if k == "f" else -1.0)) / maxf(full, 0.01)
+	if st in BRACO_LIVRE: sobe = clampf(sobe, -0.2, 2.6)
+	elif st == "walk": sobe = clampf(float(rp[k + "hx"]) * (1.0 if k == "f" else -1.0) / maxf(full, 0.01), -0.1, 0.14)
+	elif st in ["hitstun", "superhit", "stagger"]: sobe = clampf(sobe, 0.0, 0.3)
+	elif st == "jump": sobe = clampf(sobe, 0.0, 0.2)
+	else: sobe = 0.0
+	if k == fixa: sobe = clampf(sobe, -0.05, 0.1)
+	sobe *= 1.0 - clampf(rp.flat, 0.0, 1.0)
+	var ang := lerp_angle(desc + sobe * fora, -PI / 2.0, 0.9 * clampf(rp.flat, 0.0, 1.0))   # caído: braços junto do corpo
+	if pw > 0.001:
+		var a := deg_to_rad(rp.fpang if k == "f" or fixa == "f" else 0.0)
+		if fixa == "f" and tem: ang = lerpf(ang, desc + 2.5 * fora, pw)   # Evilásio (copo na outra mão): levanta o braço de trás, sem cruzar o peito
+		else: ang = lerp_angle(ang, Vector2(cos(a) * fs, sin(a)).angle(), pw)
+	if rp.abr > 0.001:
+		var sg := 1.0 if k == "f" else -1.0
+		ang = lerp_angle(ang, ((rpiv.neck as Vector2) + Vector2((rp.abx + sg * rp.abw) * fs, rp.aby + sg * rp.abh) - S).angle(), clampf(rp.abr, 0.0, 1.0))
+	var canta: bool = k == "f" and rp.canta > 0.12
+	var giro := wrapf(ang - desc, -PI, PI)
+	var peca: bool = tem and not canta and not (bracos[k].so_soco and absf(giro) < 0.4 and pw < 0.35)
+	if tem and bracos[k].mi.visible != peca: _mostra_braco(k, peca)
+	var d := Vector2.from_angle(ang)
+	braco_mao[k] = [S + d * S.distance_to(E), S + d * full * (float(mset.get("alcance", 1.0)) if pw > 0.5 else 1.0) * 0.98, pw,
+		Hd.lerp(S + Vector2(cos(deg_to_rad(rp.fpang)) * fs, sin(deg_to_rad(rp.fpang))) * full * float(mset.get("alcance", 1.0)) * 0.98, pw)]
+	# silhueta (aura e rastro), que usa o desenho inteiro: braço de cima e antebraço levados para a mesma linha
+	var g1 := torso * _rot_about(S, ang - (E - S).angle())
+	var g2 := g1 * _rot_about(E, wrapf((E - S).angle() - (Hd - E).angle(), -PI, PI))
+	if tem and peca:
+		var p := torso * _rot_about(bracos[k].S, ang + PI / 2.0)
+		return [p, p, g1, g2]
+	if canta or (tem and bracos[k].so_soco): return [torso, torso, torso, torso]   # como no desenho
+	var q := torso * _rot_about(S, ang - des)
+	return [q, q, q, q]
 
 
 func _troca_encaixes(bones: Array) -> void:
@@ -1232,7 +1338,7 @@ func _apply_rig(f = null) -> void:
 	# contrapposto: o tronco gira ao contrário da pelve (rp.chest)
 	var tronco: float = rp.lean + rp.chest + giro_pelve
 	var cabeca: float = rp.nod
-	if mset.get("pescoco_reto", false) and f != null:
+	if (mset.get("pescoco_reto", false) or (BRACOS_RETOS and art_id == char_id)) and f != null:
 		# 5.10.35: coluna e pescoço retos (Léo, pedido do Sanka em 27/12): de pé, o tronco inclina no máximo
 		# RETO_TRONCO e a cabeça fica em pé, como no desenho. Caído, levantando ou apanhando não muda.
 		pescoco_k = move_toward(pescoco_k, 1.0 if f.state in PESCOCO_ESTADOS else 0.0, 0.12)
@@ -1241,11 +1347,21 @@ func _apply_rig(f = null) -> void:
 		cabeca = lerpf(cabeca, clampf(tot + rp.nod, -RETO_CABECA, RETO_CABECA) - lim, pescoco_k)
 		tronco = lerpf(tronco, tronco + lim - tot, pescoco_k)
 	var torso := root * _rot_about(rpiv.hip, -deg_to_rad(tronco) * fs)
+	# o desenho fica reto, mas o alcance do soco continua o de sempre (força e distância não mudam)
+	var torso_soco := torso if mset.get("pescoco_reto", false) else root * _rot_about(rpiv.hip, -deg_to_rad(rp.lean + rp.chest + giro_pelve) * fs)
 	var head := torso * _rot_about(rpiv.neck, -deg_to_rad(cabeca) * fs)
 	# braços (alvo da mão no espaço do tronco)
 	var arms := []
 	var cot0: Dictionary = mset.get("cotovelo", {})
+	var arms_g := []   # braços da silhueta
+	var retos := _usa_reto()
+	braco_mao.clear()
 	for k in ["f", "b"]:
+		if retos:
+			var br := _braco_reto(k, torso, f)
+			arms.append_array([br[0], br[1]]); arms_g.append_array([br[2], br[3]])
+			continue
+		if bracos.has(k) and bracos[k].mi.visible: _mostra_braco(k, false)
 		var S: Vector2 = rpiv[k + "sh"]; var E: Vector2 = rpiv[k + "el"]; var Hd: Vector2 = rpiv[k + "hand"]
 		var full := (S.distance_to(E) + E.distance_to(Hd)) * 0.98
 		# mão de descanso: quem foi desenhado com um braço num gesto (hang loose, pincel esticado)
@@ -1442,6 +1558,8 @@ func _apply_rig(f = null) -> void:
 		"sh_b": torso * rpiv.bsh, "el_b": arms[2] * rpiv.bel, "hand_b": arms[3] * rpiv.bhand,
 		"hip_f": root * rpiv.fhip, "kn_f": legs[0] * rpiv.fknee, "foot_f": legs[1] * rpiv.fankle,
 		"hip_b": root * rpiv.bhip, "kn_b": legs[3] * rpiv.bknee, "foot_b": legs[4] * rpiv.bankle}
+	for k in braco_mao:   # braço inteiro: cotovelo e mão na linha reta do ombro
+		pts["el_" + k] = torso * (braco_mao[k][0] as Vector2); pts["hand_" + k] = torso * (braco_mao[k][1] as Vector2)
 	if rpiv.has("cauda"):
 		pts["cauda"] = sec * (rpiv.cauda as Vector2)
 	if mset.has("violao"):
@@ -1452,7 +1570,16 @@ func _apply_rig(f = null) -> void:
 	for k in ["f", "b"]:
 		var hd: Vector2 = pts["hand_" + k]; var el: Vector2 = pts["el_" + k]
 		pts["tip_" + k] = hd + (hd - el).normalized() * float(wr.get(k, 0.0)) * (sprite_h / 1.9)
+		if braco_mao.has(k) and braco_mao[k][2] > 0.05:   # ponto de impacto do soco: o mesmo de antes do braço inteiro
+			var tp: Vector2 = torso_soco * (braco_mao[k][3] as Vector2)
+			pts["tip_" + k] = tp + Vector2(art_face, 0.0) * float(wr.get(k, 0.0)) * (sprite_h / 1.9)
 	_sp("bone_q", _dual_quats(bones))
+	if arms_g.size() == 4 and not bracos.is_empty():
+		var bg := bones.duplicate()
+		for i in 4: bg[3 + i] = arms_g[i]
+		var qg := _dual_quats(bg)
+		smat.set_shader_parameter("bone_q", qg)
+		if glow_mat: glow_mat.set_shader_parameter("bone_q", qg)
 
 
 ## Cada osso (giro + deslocamento) vira um "quatérnio duplo" 2D para o shader:
@@ -1927,7 +2054,7 @@ func _rig_targets_base(f, st: String, t: float) -> Dictionary:
 			elif up > -0.35:
 				# 3/4. no ar: joelhos recolhidos, braços abertos para equilibrar, quadril gira conforme a direção
 				var apex := 1.0 - absf(up) / 0.55
-				g.tuck = 0.55 + 0.4 * apex
+				g.tuck = 0.28 + 0.2 * apex   # 5.10.69: no ar o corpo fica quase como no desenho (encolhendo muito, a perna entortava)
 				g.fhy = 0.1 * hs; g.bhy = 0.14 * hs; g.fhx = 0.06 * hs; g.bhx = -0.08 * hs
 				g.lean = 8.0 * dirj + 4.0; g.hip = 14.0 * dirj * apex
 			else:

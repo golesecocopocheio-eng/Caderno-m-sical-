@@ -785,4 +785,4 @@
    0.0085,
    2
   ]
- ], "encaixes": [{"name": "fleg", "tex": "macaco_Efleg.png", "crop": [0.008969, 0.513742, 0.515695, 0.48203]}, {"name": "bleg", "tex": "macaco_Ebleg.png", "crop": [0.479821, 0.513742, 0.511211, 0.450317]}]}
+ ], "bracos": [{"name": "b", "tex": "macaco_Bb.png", "crop": [0.636323, 0.220085, 0.264574, 0.312896], "S": [0.761883, 0.25814]}, {"name": "f", "tex": "macaco_Bf.png", "crop": [0.073543, 0.181818, 0.264574, 0.315011], "S": [0.208072, 0.221987]}], "corpo": {"tex": "macaco_Bcorpo.png", "crop": [0.174888, 0.004228, 0.67713, 0.59408]}, "encaixes": [{"name": "fleg", "tex": "macaco_Efleg.png", "crop": [0.008969, 0.509514, 0.524664, 0.486258]}, {"name": "bleg", "tex": "macaco_Ebleg.png", "crop": [0.470852, 0.511628, 0.520179, 0.452431]}, {"name": "body", "tex": "macaco_Ebody.png", "crop": [0.174888, 0.004228, 0.67713, 0.640592]}]}

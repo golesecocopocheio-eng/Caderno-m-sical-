@@ -1165,4 +1165,4 @@
    0.1724,
    6
   ]
- ], "encaixes": [{"name": "fleg", "tex": "fujango_Efleg.png", "crop": [0.107527, 0.505263, 0.422427, 0.496053]}, {"name": "bleg", "tex": "fujango_Ebleg.png", "crop": [0.565284, 0.505263, 0.436252, 0.473684]}, {"name": "body", "tex": "fujango_Ebody.png", "crop": [0.254992, -0.002632, 0.625192, 0.765789]}]}
+ ], "bracos": [{"name": "f", "tex": "fujango_Bf.png", "crop": [0.282642, 0.226316, 0.268817, 0.369737], "S": [0.402458, 0.275]}, {"name": "b", "tex": "fujango_Bb.png", "crop": [0.596006, 0.309211, 0.230415, 0.393421], "S": [0.703533, 0.346053]}], "corpo": {"tex": "fujango_Bcorpo.png", "crop": [0.254992, 0.0, 0.625192, 0.763158]}, "encaixes": [{"name": "fleg", "tex": "fujango_Efleg.png", "crop": [0.107527, 0.505263, 0.399386, 0.496053]}, {"name": "bleg", "tex": "fujango_Ebleg.png", "crop": [0.565284, 0.505263, 0.436252, 0.473684]}, {"name": "tail", "tex": "fujango_Etail.png", "crop": [0.0, 0.526316, 0.456221, 0.243421]}, {"name": "body", "tex": "fujango_Ebody.png", "crop": [0.254992, -0.002632, 0.625192, 0.765789]}]}

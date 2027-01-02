@@ -870,5 +870,4 @@
    0.0,
    2
   ]
- ]
-}
+ ], "bracos": [{"name": "f", "tex": "alexandre_Bf.png", "crop": [0.542056, 0.158194, 0.245327, 0.341667], "S": [0.642523, 0.20125]}], "encaixes": [{"name": "fleg", "tex": "alexandre_Efleg.png", "crop": [0.485981, 0.4375, 0.446262, 0.565278]}, {"name": "bleg", "tex": "alexandre_Ebleg.png", "crop": [0.058411, 0.4375, 0.429907, 0.55]}, {"name": "body", "tex": "alexandre_Ebody.png", "crop": [0.128505, -0.002778, 0.621495, 0.618056]}]}

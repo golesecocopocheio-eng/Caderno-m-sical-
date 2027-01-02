@@ -1191,8 +1191,9 @@ func _baile_fim() -> void:
 	var col := ClanSuperPowerSystem.color(w.char_id)
 	var mid := Vector3(l.pos.x, 1.0, 0.3)
 	_baile_canta()   # adiantaram a cena no meio da fala: o canto segue na comemoração
-	Sfx.play("ko", 0.8, 0.7); shake = 0.5; _screen_flash(0.6)
-	for i in 3:
+	Sfx.play("ko", 0.8, 0.7); Sfx.play("em_grave", 1.0, 1.0); shake = 0.5; _screen_flash(0.25); hitstop = 0.12
+	emo_tela.impacto(0.09); m.sente("dor", 1.0)   # 5.10.70: o último acorde também tem peso
+	for i in 2:
 		_power_burst(mid + Vector3(randf_range(-0.4, 0.4), randf_range(-0.5, 0.6), 0), col, "note", 2.2, w.facing)
 	_power_burst(mid, Color(1, 1, 1), "ring", 2.6, w.facing)
 	_fatal_dupla_bate(mid)

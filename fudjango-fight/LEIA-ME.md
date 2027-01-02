@@ -1,9 +1,18 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
 Versão oficial: 5.10.69 (código 141), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
-Versão de teste: 5.10.69-bracos-teste (código 143, braços retos, pernas e luz), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
+Versão de teste: 5.10.70-emocao-teste (código 144, supers e fatalities com emoção, corpo sem torcer), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
+
+## Teste 5.10.70-emocao (2027-01-02) — supers e fatalities com emoção e corpo sem torcer (branch `fudjango-emocao`, ainda NÃO está na main)
+Base: 5.10.69 (main d7851d7). Pedido do Sanka (02/01): arrumar partes e posturas tortas, também nos chutes e socos, e supers e fatalities com mais emoção realista.
+- Pés (`PE_LONGE` em `_update_feet`): quando o corpo muda de lugar de repente, o pé acompanha (a perna saía esticada para o lado).
+- Giros (`_gira`): o corpo vira de lado sem virar uma tira fina. Derrotado: de pé, cabeça baixa, respirando (antes tombado).
+- Emoção pelo corpo (`sente`/`_emocao`): medo, raiva, dor, fôlego e grito. Os rostos não mudam.
+- Fatality (`fatality_fx.gd`): olhar do adversário com o coração batendo, carga, avanço, quadro de impacto, fôlego e grito; letreiros não tapam o rosto.
+- Supremos: quadro de impacto (`emocao_fx.gd`), coração, câmera lenta na última pancada, menos efeito tapando os corpos. Dano igual.
+- Sons novos feitos por código: `em_coracao`, `em_grave`, `em_ar`.
 
 ## Versão 5.10.69 (2027-01-01) — nenhum braço torto, em nenhum movimento (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.67`. Testada como 5.10.69-bracos-teste (branch `fudjango-encaixes`); o Sanka disse "Sim" para a main.

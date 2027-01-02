@@ -334,8 +334,11 @@ func _final(alvo: Sprite3D) -> void:
 					tb.tween_property(alvo, "scale", Vector3(0.94, 1.08, 1.0), 0.1)
 					tb.tween_property(alvo, "scale", Vector3.ONE, 0.12))
 			else:
-				tw.tween_property(m, "scale", Vector3(0.05, 1.6, 0.05), 0.6)
-				tw.parallel().tween_property(m, "rotation_degrees:y", 900.0, 0.6)
+				# sobe girando e vai sumindo inteiro na luz (antes esticava e virava um risco fino)
+				tw.tween_property(m, "scale", Vector3(0.05, 0.05, 0.05), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+				tw.parallel().tween_property(m, "rotation_degrees:z", -540.0 * w.facing, 0.6)
+				var ys := l.pos.y
+				tw.parallel().tween_method(func(v: float): l.pos.y = lerpf(ys, 1.3, v), 0.0, 1.0, 0.6)
 				tw.parallel().tween_callback(func(): fight._power_burst(Vector3(l.pos.x, 0.1, 0.3), col, "ring", 2.4, 1))
 				tw.tween_callback(func():
 					m.visible = false

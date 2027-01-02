@@ -304,6 +304,7 @@ const PIADO_VOL := {"passaros": 0.32, "gaivotas": 0.26}
 var passaros_som := ""
 var piado_t := 2.0
 var piados := 0
+var piado_rng := RandomNumberGenerator.new()   # sorteio próprio: o piado não mexe no sorteio da luta
 var chao_fx := ""
 var queda_mat: ShaderMaterial
 var n_marca := 0
@@ -1874,9 +1875,10 @@ func _piar(dt: float) -> void:
 	if piado_t > 0.0:
 		return
 	var lst: Array = SONS_BICHOS[passaros_som]
-	Sfx.ambiente(lst[randi() % lst.size()], randf_range(0.9, 1.12), float(PIADO_VOL[passaros_som]) * randf_range(0.75, 1.0))
+	var r := piado_rng
+	Sfx.ambiente(lst[r.randi() % lst.size()], r.randf_range(0.9, 1.12), float(PIADO_VOL[passaros_som]) * r.randf_range(0.75, 1.0))
 	piados += 1
-	piado_t = randf_range(1.4, 3.6) if passaros_som == "passaros" else randf_range(2.4, 5.5)
+	piado_t = r.randf_range(1.4, 3.6) if passaros_som == "passaros" else r.randf_range(2.4, 5.5)
 
 
 func _update_real(dt: float) -> void:

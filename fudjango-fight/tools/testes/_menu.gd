@@ -40,7 +40,7 @@ func _ready() -> void:
 	main.show_screen("menu", {}); await espera(4.0)
 	check(main.current.find_children("*", "Fighter", true, false).is_empty(), "nenhum lutador no menu")
 	var bs := botoes()
-	check(bs.size() == 9, "9 opções (%d)" % bs.size())
+	check(bs.size() == 8, "8 opções (%d)" % bs.size())
 	var tela := get_viewport().get_visible_rect()
 	var todos: Array = bs.duplicate()
 	todos.append(main.current.find_child("Sair", true, false))
@@ -52,8 +52,8 @@ func _ready() -> void:
 			check(not r.intersects(todos[j].get_global_rect()), "%s não cobre %s" % [todos[i].text, todos[j].text])
 	if OS.get_environment("FOTO") != "":
 		get_viewport().get_texture().get_image().save_png(OS.get_environment("FOTO"))
-	var destino := ["select", "select", "select", "online", "select", "select", "characters", "trailer", "settings"]
-	var modo := ["quick", "story", "arcade", "", "tournament", "training", "", "", ""]
+	var destino := ["select", "select", "select", "online", "select", "select", "characters", "settings"]
+	var modo := ["quick", "story", "arcade", "", "tournament", "training", "", ""]
 	for i in destino.size():
 		main.show_screen("menu", {}); await espera(1.0)
 		var b: Button = botoes()[i]

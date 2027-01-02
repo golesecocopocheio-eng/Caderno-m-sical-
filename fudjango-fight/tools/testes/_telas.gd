@@ -86,27 +86,6 @@ func _ready() -> void:
 	await espera(0.5)
 	check(not ProjectSettings.get_setting("application/config/quit_on_go_back", true), "voltar do celular não fecha o jogo")
 
-	# narração: toque na tela, botão CONTINUAR e Voltar
-	await abrir("story_text", {"lines": ["linha um", "linha dois", "linha três"], "chars": ["lucas"], "next": "story_map"})
-	var st = main.current
-	await espera(0.6)
-	await toque(Vector2(640, 300))
-	await espera(0.3)
-	check(st.idx == 1, "toque na tela avança a narração (idx %d)" % st.idx)
-	var cont := achar_botao(st, "CONTINUAR ▶")
-	check(cont != null, "botão CONTINUAR na narração")
-	if cont:
-		await espera(0.4)
-		await toque_no(cont)
-		await espera(0.3)
-		check(st.idx == 2, "botão CONTINUAR avança pelo toque (idx %d)" % st.idx)
-	check(menor_letra(st) >= UI.MIN_LETRA, "letras da narração >= %d (menor %d)" % [UI.MIN_LETRA, menor_letra(st)])
-	var vb := achar_botao(st, "◀ Voltar")
-	check(vb != null, "botão Voltar na narração")
-	if vb:
-		await toque_no(vb); await espera(0.9)
-		check(tela() == "story_map", "Voltar da narração vai ao mapa (%s)" % tela())
-
 	# mapa: letras e voltar do celular
 	if tela() != "story_map": await abrir("story_map")
 	check(menor_letra(main.current) >= UI.MIN_LETRA, "letras do mapa >= %d (menor %d)" % [UI.MIN_LETRA, menor_letra(main.current)])

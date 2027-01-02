@@ -31,7 +31,6 @@ func _ready() -> void:
 		["TORNEIO", "torneio", Color(1.0, 0.80, 0.20), Color(0.80, 0.16, 0.85), false, func(): _tournament()],
 		["TREINAMENTO", "treino", Color(1.0, 0.45, 0.45), rosa, false, func(): _quick("training")],
 		["PERSONAGENS", "lutadores", rosa, roxo, false, func(): Game.goto("characters")],
-		["TRAILER", "trailer", Color(0.72, 0.45, 1.0), azul, false, func(): Game.goto("trailer")],
 		["CONFIGURAÇÕES", "config", ciano, azul, false, func(): Game.goto("settings")],
 	]
 	if OS.has_feature("web"):

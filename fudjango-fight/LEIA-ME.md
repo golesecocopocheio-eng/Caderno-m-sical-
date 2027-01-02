@@ -1,18 +1,19 @@
 # FUDJANGO FIGHT: O Desafio dos Guerreiros
-Versão oficial: 5.10.65 (código 138), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
+Versão oficial: 5.10.69 (código 141), pacote Android `com.clandestino.fujangofight`, 25 lutadores (Curumim, Javali, Tatu Bala e Onça Negra estão guardados fora do jogo).
 Versão de teste: 5.10.69-bracos-teste (código 143, braços retos, pernas e luz), pacote `com.clandestino.fujangofight.teste`, nome na tela "Fudjango TESTE".
 
 Jogo de luta para Android, 100% offline. O jogo em 2 celulares usa o mesmo Wi-Fi (rede local), sem internet,
 por isso o APK tem a permissão de rede além da de vibração.
 
-## Teste 5.10.69-bracos (2027-01-01) — nenhum braço torto, em nenhum movimento (branch `fudjango-encaixes`, ainda NÃO está na main)
+## Versão 5.10.69 (2027-01-01) — nenhum braço torto, em nenhum movimento (na main, a pedido do Sanka)
+Versão de segurança: branch `backup-fudjango-5.10.67`. Testada como 5.10.69-bracos-teste (branch `fudjango-encaixes`); o Sanka disse "Sim" para a main.
 - Cada braço é uma peça só, reta, que gira no ombro (`tools/make_bracos.py`, medidas em `tools/bracos_dados.py`); não existe mais cotovelo para entortar. Mãos, objetos e tecidos são os do desenho.
 - Parado, andando, agachado, defendendo, pulando e apanhando: os dois braços ao lado do corpo. Soco: braço da frente esticado. Sanka segura o violão e Evilásio, o copo, como no desenho.
 - Roupas: o tecido do desenho não é mais refeito (bermuda do Lucas inteira); só o canto da junta e o fundilho são completados no chute.
 - Coluna reta em todos (limite `RETO_TRONCO`) e pulo com as pernas perto do desenho.
 - Força igual; alcance dos socos e chutes igual, com o soco fraco de alguns um pouco mais longo (braço esticado).
 
-## Teste 5.10.68-encaixes (2027-01-01) — braços e pernas inteiros e luz sem manchas (branch `fudjango-encaixes`, ainda NÃO está na main)
+### Base: teste 5.10.68-encaixes (2027-01-01) — braços e pernas inteiros e luz sem manchas (na main, a pedido do Sanka)
 Versão de segurança: branch `backup-fudjango-5.10.66`. Pedido do Sanka (01/01): análise dos corpos tortos e "Sim" para corrigir as
 partes soltas e as manchas da luz numa versão de teste.
 - Encaixes (`tools/make_encaixes.py` -> `assets/rigs/<id>_E<peça>.png` e a lista "encaixes" em `<id>.json`): peça com a junta redonda e
@@ -23,6 +24,18 @@ partes soltas e as manchas da luz numa versão de teste.
 - Luz e sombra: as manchas vinham do contorno de cada peça (emendas dentro do corpo, e sem mipmap). Agora a luz usa o contorno borrado do
   desenho inteiro (`<arte>_vol.png`, `vol_tex` em sprite.gdshader) e acompanha o giro do membro. Vale para os 25.
 - Rostos, vozes, dano, alcance e tempo dos golpes não mudaram. Teste novo: `tools/testes/_encaixes.tscn`.
+
+## Versão 5.10.67 (2027-01-01) — sem o trailer antigo e sem os restos da apresentação antiga (a pedido do Sanka)
+Pedido do Sanka em 01/01: "Tirar trailer antigo e apresentação antiga"; depois "Deixar apresentação nova" e
+"Tirar os restos escondidos". Nenhum lutador, arte de lutador, voz, música ou golpe mudou.
+- Saiu o trailer antigo do gato (`screens/trailer.gd`) e o botão TRAILER do menu: o menu fica com 8 opções (7 no navegador).
+- Saíram também o registro da tela em `main.gd`, a claquete em `botao_neon.gd`, o ícone `assets/telas/ic_trailer.svg`
+  e a entrada dele em `tools/make_telas.py`. A abertura dos superpoderes (`splash.gd`, 5.10.63) continua.
+- A chave `trailer_seen` do progresso fica (não é mais usada), para o progresso salvo abrir igual.
+- Restos escondidos que ninguém via mais, também tirados: a narração antiga da história (`screens/story_text.gd`, trocada
+  pelas cenas de anime de `cena.gd`) com o teste `_toque_historia`, e a arte do menu antigo sem uso (`assets/telas/menu_fundo.jpg`
+  e os 8 ícones `ic_*.svg`); `tools/make_telas.py` não gera mais esses arquivos.
+- Testes: `_menu` agora confere 8 opções; `_toque_inicio` e `_memoria` não passam mais pelo trailer; `_telas` sem a narração.
 
 ## Versão 5.10.66 (2027-01-01) — corpo mais humano e realista: peso no movimento e luz e sombra (na main, a pedido do Sanka)
 
@@ -1210,14 +1223,13 @@ turbo, bonecos, vozes naturais, figurantes nos 27 cenários e abertura nova. As 
 - `tools/testes/_chao.tscn`: lutas IA x IA medindo se alguma parte do corpo passa para baixo do chão (`CHAO_RESULT`).
 - `tools/testes/_corpo.tscn` (com tela, `--write-movie`): cada lutador em 7 poses lado a lado (parado, andando,
   soco forte, chute alto, chute baixo, combo, defesa) para conferir braços, pernas e corpo. `CHARS=a,b` escolhe quem.
-- `tools/testes/_toque_inicio.tscn` e `_toque_historia.tscn` (com tela): tocam na tela inicial, no trailer e na
-  narração da história e conferem se avança (`TOQUE_RESULT`, `HIST_RESULT`).
+- `tools/testes/_toque_inicio.tscn` (com tela): toca na tela inicial e confere se chega no menu (`TOQUE_RESULT`).
 - `tools/testes/_fatal.tscn` (com tela): luta computador x computador até o fim, conferindo TERMINE -> FATALITY ->
   vitória (`FATAL_RESULT`). `P1=ze P2=gorila` escolhe quem.
 - Vozes: `python3 tools/make_voices.py` (espeak-ng + vozes brasileiras MBROLA) gera `assets/audio/voz/`.
   Fatalities de cada lutador: `scripts/fatalities.gd`.
 - `tools/testes/_revisao.tscn` (com tela): uma luta completa com cada um dos 27 lutadores (`REV_RESULT`).
-- `tools/testes/_memoria.tscn` (com tela): memória de vídeo e RAM na tela inicial, trailer, menu e lutas (`MEM_RESULT`).
+- `tools/testes/_memoria.tscn` (com tela): memória de vídeo e RAM na tela inicial, personagens, menu e lutas (`MEM_RESULT`).
 - Outras cenas de conferência visual: `_animsheet`, `_queda`, `_andar`, `_linha`, `_demo_poderes`, `_vitrine_poderes`.
 
 ## Elenco novo (dez/2026, versão 5.2.0)

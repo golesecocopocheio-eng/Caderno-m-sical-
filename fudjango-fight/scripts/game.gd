@@ -17,7 +17,7 @@ var settings := {
 }
 var progress := {
 	"story_chapter_cleared": 0,
-	"trailer_seen": false,
+	"trailer_seen": false,   # não é mais usado (o trailer antigo saiu na 5.10.67); fica para não mexer no progresso salvo
 	"arcade_best": 0,
 	"total_wins": 0,
 	"total_losses": 0,

@@ -129,11 +129,6 @@ func _icone(c: Vector2, r: float) -> void:
 				var o := PackedVector2Array()
 				for j in 13: o.append(c + Vector2(k, 0.6) * r + Vector2.from_angle(PI + PI * j / 12.0) * Vector2(0.4, 0.6) * r)
 				d.draw_colored_polygon(o, w)
-		"trailer":    # claquete
-			d.draw_rect(Rect2(c + Vector2(-0.78, -0.2) * r, Vector2(1.56, 0.88) * r), w)
-			for k in 4:
-				var x := -0.78 + k * 0.42
-				d.draw_colored_polygon(PackedVector2Array([c + Vector2(x, -0.32) * r, c + Vector2(x + 0.12, -0.62) * r, c + Vector2(x + 0.38, -0.62) * r, c + Vector2(x + 0.26, -0.32) * r]), w)
 		"config":     # engrenagem
 			for k in 8:
 				var v := Vector2.from_angle(TAU * k / 8.0)

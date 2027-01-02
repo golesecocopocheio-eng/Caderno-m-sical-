@@ -1667,7 +1667,7 @@ func _super_update(dt: float) -> void:
 		if opponent.training_dummy:
 			dmg = minf(dmg, opponent.hp - 1.0)
 		opponent.hp -= dmg
-		opponent.model.set_flash(1.0, Color(1, 0.6, 0.1)); opponent.flash_t = 0.1
+		opponent.model.set_flash(0.45, Color(1, 0.75, 0.35)); opponent.flash_t = 0.1   # mais leve: o rosto e o corpo continuam aparecendo
 		gain(0)
 		var pt := Vector3(opponent.pos.x, opponent.pos.y + 1.1 + randf_range(-0.3, 0.3), 0.3)
 		emit_signal("super_hit", self, n, pt)

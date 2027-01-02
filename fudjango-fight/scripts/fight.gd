@@ -283,6 +283,7 @@ func _build_hud() -> void:
 	darken = ColorRect.new(); darken.color = Color(0.1, 0.02, 0.0, 0.0)
 	UI.full_rect(darken); darken.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(darken)
+	emo_tela = EmocaoFX.new(); UI.full_rect(emo_tela); layer.add_child(emo_tela); layer.move_child(emo_tela, 0)   # só o cenário e os lutadores: barras e letreiros ficam normais
 	layer.add_child(flash_rect)
 	touch = TouchControls.new()
 	if versus:
@@ -331,7 +332,16 @@ func _build_hud() -> void:
 		_build_training_panel()
 
 
-func _announce(text: String, sub := "", col := UI.ORANGE) -> void:
+## onde fica o letreiro grande (altura do meio dele na tela): no fatality ele não tapa o rosto de ninguém (5.10.70)
+func _letreiro_em(y: float) -> void:
+	var h := get_viewport().get_visible_rect().size.y
+	announcer.offset_top = 2.0 * y - h if y > h * 0.5 else 0.0
+	announcer.offset_bottom = 0.0 if y > h * 0.5 else 2.0 * y - h
+	sub_announcer.offset_top = y + 30.0
+
+
+func _announce(text: String, sub := "", col := UI.ORANGE, y := -1.0) -> void:
+	_letreiro_em(y if y > 0.0 else (get_viewport().get_visible_rect().size.y - 120.0) * 0.5)
 	announcer.text = text
 	announcer.add_theme_color_override("font_color", col)
 	sub_announcer.text = sub
@@ -547,6 +557,7 @@ func _tick(dt: float) -> void:
 	else:
 		_phase_logic(dt)
 	_baile_tick(dt)
+	_emocao_super(dt)
 	_fatal_dupla_tick(dt)
 	_update_camera(dt)
 	_update_hud(dt)
@@ -966,7 +977,7 @@ func _end_round() -> void:
 		loser.set_state("defeat")
 		winner.set_state("idle")
 		var humano := (w == 0 and p1_ai == null) or (w == 1 and versus)
-		_announce("TERMINE!", "aperte ESPECIAL para o FATALITY" if humano else "", Color(0.95, 0.15, 0.1))
+		_announce("TERMINE!", "aperte ESPECIAL para o FATALITY" if humano else "", Color(0.95, 0.15, 0.1), get_viewport().get_visible_rect().size.y * 0.78)
 		Sfx.play("thunder", 0.8, 0.8); Sfx.play("crowd", 0.9, 0.8)
 		return
 	_finish_round(w)
@@ -1040,7 +1051,9 @@ func _do_fatality() -> void:
 	# o vencedor chega perto e prepara o golpe (longe da parede: a cena precisa de espaço dos dois lados)
 	var dx := clampf(loser.pos.x, -4.8, 4.8) - loser.pos.x
 	loser.pos.x += dx
-	winner.pos.x = loser.pos.x - winner.facing * 1.25
+	# 5.10.70: fica a um passo de distância (os corpos não se amontoam) e avança na hora do golpe
+	var xv := loser.pos.x - winner.facing * FatalityFX.LONGE
+	create_tween().tween_method(func(v: float): winner.pos.x = v, winner.pos.x, xv, 0.35).set_trans(Tween.TRANS_SINE)
 	if _fatal_dupla_entra(winner, loser, "golpe"):
 		winner.set_state("idle")
 		await get_tree().create_timer(DUPLA_PREPARO).timeout   # o auxiliar entra, bate e segura o adversário
@@ -2009,8 +2022,43 @@ func _update_effects(dt: float) -> void:
 	# no Farol do Lucas o céu de pôr do sol faz esse papel (a tela escura apagaria a luz)
 	for q in caps:
 		if caps[q].kind in ["farol", "drinque", "udrink", "chumana"] or PoderesFX.captura(caps[q].kind) != null: cine = false
-	var escuro := 0.55 if cine else (0.32 if fatal_cena and is_instance_valid(fatal_cena) and fatal_cena.etapa != "fim" else 0.0)
+	var escuro := 0.38 if cine else (0.2 if fatal_cena and is_instance_valid(fatal_cena) and fatal_cena.etapa != "fim" else 0.0)
 	darken.color.a = lerpf(darken.color.a, escuro, 1.0 - exp(-8.0 * dt))
+
+
+# ================================================================ emoção no supremo (5.10.70)
+var emo_tela: EmocaoFX
+var emo_sup := {}      # lutador -> true enquanto a cena do supremo dele está acontecendo
+var emo_bate := 0.0
+## Supremo com emoção: quem ataca junta a força antes de ir; na cena o coração bate e as bordas escurecem; a última
+## pancada tem quadro de impacto e câmera lenta; depois ele recupera o fôlego. Só visual e som: dano e tempos iguais.
+func _emocao_super(dt: float) -> void:
+	if sim_mode or emo_tela == null or phase != "fight" and emo_sup.is_empty(): return
+	var em_cena := false
+	for a in [p1, p2]:
+		var d: Fighter = a.opponent
+		if a.state == "super" and a.super_step == 0 and not a.cinematic:
+			a.model.sente("raiva", 0.12)
+		if a.cinematic:
+			em_cena = true
+			if not emo_sup.has(a):
+				emo_sup[a] = true; emo_bate = 0.0
+				Sfx.play("em_grave", 1.0, 0.8); emo_tela.impacto(0.05)
+		elif emo_sup.has(a):
+			emo_sup.erase(a)
+			if a.state == "idle": a.model.sente("folego", 1.0)
+		if emo_sup.has(a) and d and d.state == "knockdown" and not emo_sup.get("fim", false):
+			emo_sup["fim"] = true   # a pancada decisiva
+			emo_tela.impacto(0.08); shake = maxf(shake, 0.5); cam_punch = maxf(cam_punch, 0.3)
+			Sfx.play("em_grave", 0.85, 1.0)
+			if not online and slow_t <= 0.0: slow = 0.35; slow_t = 0.4
+	if em_cena:
+		emo_tela.clima(0.22, 0.45)
+		emo_bate -= dt
+		if emo_bate <= 0.0 and not emo_sup.has("fim"): emo_bate = 0.75; emo_tela.bate_coracao(0.6)
+	else:
+		emo_sup.clear(); emo_bate = 0.0
+		if fatal_cena == null: emo_tela.clima(0.0, 0.0)
 
 
 # ================================================================ câmera
@@ -3572,9 +3620,9 @@ func _fatal_dupla_bate(mid: Vector3) -> void:
 
 func _fatal_anuncia(w: Fighter, nome: String) -> void:
 	if dupla_fim.is_empty():
-		_announce("FATALITY!", nome.to_upper(), Color(0.95, 0.1, 0.1))
+		_announce("FATALITY!", nome.to_upper(), Color(0.95, 0.1, 0.1), get_viewport().get_visible_rect().size.y * 0.72)
 	else:
-		_announce("FATALITY EM DUPLA!", "%s + %s\n%s" % [String(w.data.name).to_upper(), String(dupla_fim.ap.data.name).to_upper(), nome.to_upper()], Color(0.95, 0.1, 0.1))
+		_announce("FATALITY EM DUPLA!", "%s + %s\n%s" % [String(w.data.name).to_upper(), String(dupla_fim.ap.data.name).to_upper(), nome.to_upper()], Color(0.95, 0.1, 0.1), get_viewport().get_visible_rect().size.y * 0.72)
 
 
 func _fatal_dupla_tick(dt: float) -> void:
@@ -3599,7 +3647,7 @@ func _fatal_dupla_tick(dt: float) -> void:
 					d.fase = "danca"; ap.model.mset["v"] = "dance"; ap.set_state("victory")
 				else:
 					d.fase = "pega"; d.t = 0.0; _junto_bate(ap, "hp", 0.1)
-					ap.cur_atk.active = DUPLA_PREPARO + 0.2   # fica com o braço esticado, segurando o adversário
+					ap.cur_atk.active = DUPLA_PREPARO + 0.2 + FatalityFX.OLHAR + FatalityFX.PREPARO   # fica com o braço esticado, segurando o adversário
 		"pega":
 			if t >= 0.12 and not d.has("bateu"):
 				d.bateu = true

@@ -1,14 +1,19 @@
 extends Node
 class_name FatalityFX
-## Cena do FATALITY (5.10.54): o golpe final virou uma cena de cinema, igual para todos em tempo
+## Cena do FATALITY (5.10.54; com emoção na 5.10.70): o golpe final é uma cena de cinema, igual para todos em tempo
 ## e força, cada um com o seu objeto, som e efeito (Fatalities.LISTA).
-##   1. faixas pretas de cinema entram, a tela escurece e a câmera fecha no vencedor;
-##   2. o vencedor carrega a energia (anéis, partículas na cor dele) e diz a frase do fatality;
-##   3. pancada em câmera lenta, com o objeto do lutador (cai do céu, entra voando, aparece atrás
-##      ou puxa o adversário para dentro);
-##   4. final do tipo dele (explode / launch / crush / vanish), estrelinha no céu, "FATALITY!".
-## Nada de sangue: efeitos mágicos e de desenho animado. O Sanka (baile) segue com a cena dele.
+##   1. OLHAR: corte para o adversário, sem forças: ele vê o que vem, treme e respira curto; o coração acelera;
+##   2. CARGA: corte para o vencedor: enche o peito, abaixa e prende a força até tremer, e diz a frase dele;
+##   3. GOLPE: avança com tudo; quadro de impacto em preto e branco, pausa e câmera lenta; o corpo sente a pancada;
+##   4. FINAL do tipo dele (explode / launch / crush / vanish), com o objeto do lutador;
+##   5. FÔLEGO e GRITO: silêncio, ele respira cansado, olha, e solta o grito da vitória: "FATALITY!".
+## Nada de sangue: efeitos mágicos e de desenho animado. O rosto não muda: a emoção é do corpo, da câmera e do som.
+## O Sanka (baile) segue com a cena dele.
 
+const OLHAR := 1.25        # o adversário vê o golpe chegando (s)
+const LONGE := 1.75        # distância entre os dois antes do golpe
+const REACAO := 0.34       # a pancada sentida, antes do fim próprio de cada um (s de jogo, parte em câmera lenta)
+const BATIDAS := [0.05, 0.62, 1.12, 1.55, 1.92, 2.2]   # coração acelerando
 const PREPARO := 1.05      # carga de energia antes do golpe (s)
 const ATE_PANCADA := 0.32  # do começo do golpe até a pancada (s)
 const LENTA := 0.3         # velocidade da câmera lenta na pancada
@@ -35,12 +40,15 @@ var l: Fighter             # adversário
 var F: Dictionary          # ficha do fatality
 var col := Color.WHITE
 var t := 0.0               # tempo da cena (s de jogo)
-var etapa := "carga"       # carga -> golpe -> final -> fim
+var etapa := "olhar"       # olhar -> carga -> golpe -> final -> folego -> grito -> fim
 var prop: Sprite3D
 var portal: MeshInstance3D
 var faixas: Array[ColorRect] = []
 var acabou := false
 var w_idx := 0
+var t_carga := 0.0
+var t_golpe := 0.0
+var alto := 0.0            # até onde a câmera já subiu acompanhando o voo
 
 
 static func tem_cena(id: String) -> bool:
@@ -57,11 +65,33 @@ func comeca(fi: Node, vencedor: Fighter, perdedor: Fighter, idx: int) -> void:
 	fight.hud.visible = false      # barras de vida e contador saem durante a cena (voltam no fim)
 	fight.combo_label.visible = false   # o contador de golpes não aparece por cima da cena
 	fight._announce("", "", UI.ORANGE)
+	w.set_state("idle"); l.set_state("idle")
+	Sfx.play("em_grave", 0.8, 0.9); Sfx.play("em_ar", 1.25, 0.8)
+	_tela(0.55, 0.75)
+	for b in BATIDAS:
+		_depois(b, func(): if fight.emo_tela: fight.emo_tela.bate_coracao(1.0))
+	_corta()
+	_depois(OLHAR, _carga)
+
+
+func _tela(cinza: float, bordas: float) -> void:
+	if fight.emo_tela: fight.emo_tela.clima(cinza, bordas)
+
+
+## corte seco de cinema: a câmera já começa no lugar novo
+func _corta() -> void:
+	var c := camera()
+	if not c.is_empty(): fight.cam_pos = c[0]; fight.cam_look = c[1]
+
+
+func _carga() -> void:
+	if not is_instance_valid(w) or not is_instance_valid(l): return
+	etapa = "carga"; t_carga = t
+	_corta(); _tela(0.15, 0.6)
 	# o nome do golpe final aparece já na carga
-	fight._popup(String(F.name).to_upper(), col.lightened(0.35), PREPARO + 0.4)
+	fight._popup(String(F.name).to_upper(), col.lightened(0.35), PREPARO + 0.3)
 	Sfx.voice(w.char_id, "fatal")
 	Sfx.play("special", 0.55, 0.9); Sfx.play("thunder", 0.6, 0.7)
-	w.set_state("idle")
 	if F.get("uso", "") == "fundo":
 		_prop_fundo()
 	# anéis de energia sobem do chão, na cor do lutador
@@ -69,8 +99,8 @@ func comeca(fi: Node, vencedor: Fighter, perdedor: Fighter, idx: int) -> void:
 		_depois(i * 0.26, func():
 			if not is_instance_valid(w): return
 			fight._power_burst(Vector3(w.pos.x, 0.08 + i * 0.35, 0.3), col, "ring", 1.4 + i * 0.25, w.facing)
-			fight._power_burst(Vector3(w.pos.x, 0.9, 0.3), col, String(F.fx), 0.9, w.facing)
-			if w.model: w.model.set_flash(0.35, col.lightened(0.4))
+			if i % 2 == 0: fight._power_burst(Vector3(w.pos.x, 0.5, -0.3), col, String(F.fx), 0.7, w.facing)
+			if w.model: w.model.set_flash(0.18, col.lightened(0.4))
 			Sfx.play("whoosh", 0.7 + i * 0.12, 0.6))
 	if F.get("uso", "") == "cai":
 		_depois(PREPARO + ATE_PANCADA - 0.42, _prop_cai)
@@ -87,6 +117,16 @@ func _depois(seg: float, fn: Callable) -> void:
 
 func _process(dt: float) -> void:
 	t += dt
+	if acabou or not is_instance_valid(w) or not is_instance_valid(l) or w.model == null or l.model == null: return
+	match etapa:
+		"olhar": l.model.sente("medo")
+		"carga": l.model.sente("medo"); w.model.sente("raiva")
+		"golpe": l.model.sente("medo")
+		"final": l.model.sente("dor")
+		"folego": w.model.sente("folego")
+		"grito":
+			w.model.sente("grito")
+			if not fight.dupla_fim.is_empty() and is_instance_valid(fight.dupla_fim.ap): fight.dupla_fim.ap.model.sente("grito")
 
 
 # ---------------------------------------------------------------- faixas de cinema
@@ -195,10 +235,14 @@ func _prop_dentro() -> Sprite3D:
 # ---------------------------------------------------------------- o golpe
 func _golpe() -> void:
 	if not is_instance_valid(w) or not is_instance_valid(l): return
-	etapa = "golpe"
+	etapa = "golpe"; t_golpe = t
+	_corta(); _tela(0.0, 0.45)
 	w._start_attack("hp")
 	Sfx.play("special", 0.6); Sfx.play("whoosh", 0.8)
-	if w.model: w.model.set_flash(0.4, col.lightened(0.3))
+	# avança com o corpo todo, deixando rastro, e chega na hora da pancada
+	create_tween().tween_method(func(v: float): if is_instance_valid(w): w.pos.x = v, w.pos.x, l.pos.x - w.facing * 1.0, ATE_PANCADA * 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for i in 4:
+		_depois(0.05 + i * 0.055, func(): if is_instance_valid(w) and w.model: w.model._spawn_ghost(col, 0.25))
 	_depois(ATE_PANCADA, _pancada)
 
 
@@ -210,11 +254,15 @@ func _pancada() -> void:
 	Engine.time_scale = LENTA
 	get_tree().create_timer(LENTA_DURA, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
 	Sfx.play("ko", 0.8); Sfx.play(String(F.get("som", "punch")), 1.0, 1.0)
-	fight.shake = 0.6; fight._screen_flash(0.7); fight.hitstop = 0.1
-	for i in 3:
-		fight._power_burst(mid + Vector3(randf_range(-0.4, 0.4), randf_range(-0.5, 0.6), 0), col, String(F.fx), 2.2, w.facing)
-	fight._power_burst(mid, Color(1, 1, 1), "ring", 2.8, w.facing)
-	fight._power_burst(mid, col, "ring", 2.0, w.facing)
+	Sfx.play("em_grave", 1.0, 1.0)
+	fight.shake = 0.6; fight._screen_flash(0.25); fight.hitstop = 0.14
+	if fight.emo_tela: fight.emo_tela.impacto(0.1)
+	_tela(0.0, 0.3)
+	# 5.10.70: menos efeito na frente, para ver os dois corpos na hora da pancada
+	fight._power_burst(mid, col, String(F.fx), 1.7, w.facing)
+	fight._power_burst(mid, Color(1, 1, 1), "ring", 2.4, w.facing)
+	l.model._dust_puff(20, 1.1)
+	create_tween().tween_method(func(v: float): if is_instance_valid(l): l.pos.x = v, l.pos.x, l.pos.x + w.facing * 0.22, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	fight._spark(mid, col.lightened(0.4), 2.2)
 	if F.has("fx2"):
 		fight._power_burst(mid, col, String(F.fx2), 1.8, w.facing)
@@ -230,7 +278,7 @@ func _pancada() -> void:
 		tp.tween_property(prop, "modulate:a", 0.0, 0.4)
 		fight._power_burst(Vector3(l.pos.x, 0.1, 0.3), col, "rock", 1.6, 1)
 	var alvo: Sprite3D = _prop_dentro() if uso == "dentro" else null
-	_final(alvo)
+	_depois(REACAO, func(): if is_instance_valid(l) and is_instance_valid(w): _final(alvo))
 
 
 func _final(alvo: Sprite3D) -> void:
@@ -244,7 +292,7 @@ func _final(alvo: Sprite3D) -> void:
 			tw.parallel().tween_property(m, "scale", Vector3(1.15, 1.15, 1.15), 0.25)
 			tw.tween_callback(func():
 				Sfx.play("kv_explode", 1.0, 0.9); fight.shake = 0.5; fight._screen_flash(0.5)
-				for i in 7:
+				for i in 4:
 					fight._power_burst(mid + Vector3(randf_range(-0.6, 0.6), randf_range(-0.8, 0.8), 0), col, String(F.fx), 1.8, -w.facing)
 				fight._power_burst(mid, Color(1, 0.95, 0.7), "ring", 3.2, w.facing)
 				fight._power_burst(mid, Color(1, 1, 1), "star", 2.2, w.facing)
@@ -253,11 +301,12 @@ func _final(alvo: Sprite3D) -> void:
 		"launch":
 			# sai girando para o céu e vira uma estrelinha que pisca lá em cima
 			Sfx.play("g4_foguete", 1.1, 0.7)
+			var xl := l.pos.x
 			tw.tween_property(m, "rotation_degrees:z", -900.0 * w.facing, 1.1)
-			tw.parallel().tween_method(func(v: float): l.pos = Vector2(l.pos.x + w.facing * 0.1, v), 0.0, 10.0, 1.1)
+			tw.parallel().tween_method(func(v: float): l.pos = Vector2(xl + w.facing * 1.6 * v / 10.0, v), 0.0, 10.0, 1.1)
 			tw.tween_callback(func():
 				m.visible = false
-				_estrelinha(Vector3(l.pos.x, 6.5, -1.0)))
+				_estrelinha(Vector3(w.pos.x + w.facing * 2.6, 4.2, -1.0)))
 		"crush":
 			tw.tween_property(m, "scale:y", 0.12, 0.18)
 			tw.parallel().tween_property(m, "scale:x", 1.6, 0.18)
@@ -291,8 +340,10 @@ func _final(alvo: Sprite3D) -> void:
 				tw.tween_callback(func():
 					m.visible = false
 					fight._power_burst(mid, col, String(F.fx), 1.6, w.facing))
+	tw.tween_callback(func(): etapa = "folego"; _tela(0.25, 0.5); Sfx.play("em_ar", 0.9, 1.0))
+	tw.tween_interval(0.9)
 	tw.tween_callback(_anuncia)
-	tw.tween_interval(1.7)
+	tw.tween_interval(2.1)
 	tw.tween_callback(_termina)
 
 
@@ -312,6 +363,10 @@ func _estrelinha(p: Vector3) -> void:
 
 
 func _anuncia() -> void:
+	if not is_instance_valid(w): return
+	etapa = "grito"; _tela(0.0, 0.3)
+	w.set_state("idle")
+	Sfx.play("em_grave", 1.1, 0.8)
 	fight._fatal_anuncia(w, String(F.name))
 	Sfx.play("crowd", 1.0, 1.2)
 	if w.model: w.model.set_flash(0.5, col.lightened(0.4))
@@ -324,7 +379,7 @@ func _termina() -> void:
 	acabou = true
 	etapa = "fim"
 	Engine.time_scale = 1.0
-	_faixas_saem()
+	_faixas_saem(); _tela(0.0, 0.0)
 	fight.hud.visible = true
 	fight.combo_label.visible = true
 	for n in [prop, portal]:
@@ -351,19 +406,34 @@ func camera() -> Array:
 	if not is_instance_valid(w) or not is_instance_valid(l):
 		return []
 	var hw: float = (w.model.sprite_h * 0.78 if w.model and w.model.is_sprite else 1.55)
+	var hl: float = (l.model.sprite_h * 0.78 if l.model and l.model.is_sprite else 1.55)
 	var meio := (w.pos.x + l.pos.x) * 0.5
+	var mao := Vector3(sin(t * 2.1) * 0.02, sin(t * 2.9 + 1.0) * 0.015, 0)   # câmera na mão, bem de leve
 	match etapa:
+		"olhar":
+			# rosto e ombros do adversário, fechando devagar
+			var ko := clampf(t / OLHAR, 0.0, 1.0)
+			var cl := Vector3(l.pos.x, hl * 0.93, 0)
+			return [cl + Vector3(w.facing * -0.25, -0.02, 2.15 - 0.45 * ko) + mao, cl, 9.0]
 		"carga":
-			# perto do vencedor, um pouco de baixo, chegando devagar
-			var k := clampf(t / PREPARO, 0.0, 1.0)
-			var ce := Vector3(w.pos.x, hw * 0.85, 0)
-			return [ce + Vector3(-w.facing * (0.9 - 0.25 * k), -0.25, 2.5 - 0.5 * k), ce, 4.5]
+			# perto do vencedor, um pouco de baixo, chegando
+			var k := clampf((t - t_carga) / PREPARO, 0.0, 1.0)
+			var ce := Vector3(w.pos.x, hw * 0.86, 0)
+			return [ce + Vector3(w.facing * 0.3, -0.25, 2.7 - 0.55 * k) + mao, ce + Vector3(0, 0.2, 0), 9.0]
 		"golpe":
-			return [Vector3(meio - w.facing * 0.4, 1.1, 3.4), Vector3(meio, 1.1, 0), 6.0]
+			return [Vector3(meio - w.facing * 0.3, 1.1, 3.9), Vector3(meio, 1.05, 0), 6.0]
+		"folego":
+			var cf := Vector3(w.pos.x + w.facing * 0.25, hw * 0.72, 0)
+			return [cf + Vector3(0, 0.0, 2.9) + mao, cf, 5.0]
+		"grito":
+			# de baixo para cima: ele fica grande na tela
+			var cg := Vector3(w.pos.x + w.facing * 0.45, hw * 0.82, 0)
+			return [Vector3(cg.x, 0.6, 3.9) + mao, cg, 4.5]
 		_:
 			# os dois na tela (o vencedor não fica cortado); sobe junto quando o adversário voa
-			var alto := clampf(l.pos.y, 0.0, 5.0)
-			var foco := Vector3(lerpf(meio, l.pos.x, 0.35), (0.75 if String(F.kind) == "crush" else 1.0) + alto * 0.6, 0)
+			alto = maxf(alto, clampf(l.pos.y, 0.0, 5.0))   # abre e sobe, sem perder o vencedor de vista; fica assim até a estrelinha piscar
+			if alto > 0.1: meio = w.pos.x + w.facing * 1.3
+			var foco := Vector3(lerpf(meio, l.pos.x, 0.25) if alto < 0.1 else meio, (0.8 if String(F.kind) == "crush" else 1.0) + alto * 0.24, 0)
 			if prop and is_instance_valid(prop) and String(F.get("uso", "")) == "dentro":
 				foco.x = lerpf(meio, prop.position.x, 0.4)
-			return [Vector3(foco.x + w.facing * 0.4, 1.2 + alto * 0.25, 4.9), foco, 3.5]
+			return [Vector3(foco.x + w.facing * 0.2, 1.2 + alto * 0.2, 4.6 + alto * 0.5), foco, 4.5]

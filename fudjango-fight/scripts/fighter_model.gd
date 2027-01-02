@@ -484,7 +484,7 @@ func _braco_reto(k: String, torso: Transform2D, f) -> Array:
 	var st: String = f.state if f != null else "idle"
 	# levantar o braço pela pose (vitória, poder): o quanto a mão sobe e abre vira giro no ombro
 	var sobe: float = (float(rp[k + "hy"]) * 1.3 + float(rp[k + "hx"]) * (1.0 if k == "f" else -1.0)) / maxf(full, 0.01)
-	if st in BRACO_LIVRE: sobe = clampf(sobe, -0.2, 2.6)
+	if st in BRACO_LIVRE or (emo_k > 0.05 and st in ["idle", "super", "superhit"]): sobe = clampf(sobe, -0.2, 2.6)
 	elif st == "walk": sobe = clampf(float(rp[k + "hx"]) * (1.0 if k == "f" else -1.0) / maxf(full, 0.01), -0.1, 0.14)
 	elif st in ["hitstun", "superhit", "stagger"]: sobe = clampf(sobe, 0.0, 0.3)
 	elif st == "jump": sobe = clampf(sobe, 0.0, 0.2)
@@ -651,7 +651,7 @@ func reset_visual() -> void:
 	kd_landed = false; kd_bounce_t = -1.0; land_t = 0.0; kd_rot = -88.0
 	for k in rp.keys():
 		rp[k] = 0.0; rv[k] = 0.0
-	trail_prev.clear()
+	trail_prev.clear(); emo = ""; emo_resta = 0.0; emo_k = 0.0
 	hy_pe = 0.0; hy_pe_v = 0.0; pe_k = 0.0; aberta_k = 0.0
 	peso = {"nod": 0.0, "nod_v": 0.0, "arm": 0.0, "arm_v": 0.0, "tr_prev": 0.0, "vx_prev": 0.0, "x_prev": NAN}
 	for k in feet.keys():
@@ -1123,6 +1123,13 @@ func _update_feet(f, st: String, dt: float) -> void:
 	for k in ["f", "b"]:
 		var ft: Dictionary = feet[k]
 		var rest_w: float = f.pos.x + _rest_x(k) * img2w
+		if on_ground and not levanta and not is_nan(float(ft.planted)):
+			# 5.10.70: o corpo mudou de lugar de repente (arranque, puxão, começo do supremo, fatality): o pé vem
+			# junto. Antes ele ficava preso no lugar antigo e a perna saía esticada para o lado
+			var solta: float = (PE_LONGE_ANDA if absf(f.vel.x) > 0.3 else PE_LONGE) * sprite_h
+			ft.planted = clampf(float(ft.planted), rest_w - solta, rest_w + solta)
+			if ft.stepping:
+				ft.from = clampf(float(ft.from), rest_w - solta, rest_w + solta); ft.to = clampf(float(ft.to), rest_w - solta, rest_w + solta)
 		if not on_ground or levanta or is_nan(float(ft.planted)):
 			ft.planted = rest_w; ft.stepping = false
 			continue
@@ -1179,6 +1186,8 @@ func _update_feet(f, st: String, dt: float) -> void:
 
 
 const ESCORREGA := 0.45
+const PE_LONGE := 0.13        # o mais longe que o pé fica do lugar dele, em alturas do lutador
+const PE_LONGE_ANDA := 0.26
 var pe_ultimo := ""   # movimento natural: qual pé deu o último passo andando
 ## Onde o pé pousa no passo de lutador: na base dele, adiantado o quanto o corpo anda durante o
 ## passo; o pé que vem atrás para antes do pé da frente (as pernas não se cruzam).
@@ -2783,6 +2792,65 @@ const MOVE_HEIGHT := {"p1": 0.66, "p2": 0.66, "hp": 0.62, "k1": 0.42, "k2": 0.62
 
 
 ## Anima o desenho conforme o estado do lutador (respirar, avançar no golpe, cair...).
+## giro do corpo: o desenho é plano, então de lado ele virava uma tira fina. Agora passa direto de um lado para o
+## outro, estreitando só um pouco (5.10.70)
+static func _gira(graus: float) -> float:
+	var c := cos(deg_to_rad(graus))
+	return (1.0 if c >= 0.0 else -1.0) * lerpf(0.72, 1.0, absf(c))
+
+
+# ---------------------------------------------------------------- emoção (5.10.70)
+## Emoção pelo corpo, sem mexer no rosto aprovado: respiração, tremor, ombros, cabeça e braços (retos).
+## medo, raiva (juntando força), dor, folego (cansado depois do esforço) e grito (vitória).
+var emo := ""
+var emo_resta := 0.0
+var emo_k := 0.0
+var emo_t := 0.0
+func sente(nome: String, dur := 0.15) -> void:
+	if nome != emo and emo_k < 0.05 or nome != emo and emo_resta > 0.0: emo_t = 0.0
+	emo = nome; emo_resta = dur
+
+
+func _emocao(g: Dictionary, f, st: String, dt: float) -> void:
+	emo_resta = maxf(emo_resta - dt, 0.0); emo_t += dt
+	emo_k = move_toward(emo_k, 1.0 if emo_resta > 0.0 else 0.0, dt * 5.0)
+	var hs := sprite_h / 1.9; var t := emo_t
+	if st == "defeat":
+		# exausto, mas inteiro: de pé, cabeça baixa, ombros pesados e a respiração aparecendo
+		var ar := sin(f.state_t * 5.2)
+		g.lean = clampf(float(g.lean), -6.0, 7.0) + 1.6 * ar; g.nod = clampf(float(g.nod), -4.0, 13.0) - 2.0 * ar; g.hip = clampf(float(g.hip), -3.0, 3.0)
+		g.chest = 0.0; g.hx = 0.0; g.tuck = 0.0; g.kick = 0.0; g.hy = -0.035 * hs + 0.01 * hs * ar
+	elif st == "captured" and f.on_ground():
+		# preso no supremo do outro: treme e prende a respiração
+		g.hx = float(g.hx) + 0.008 * hs * sin(f.state_t * 47.0); g.nod = float(g.nod) + 1.2 * sin(f.state_t * 39.0)
+	if emo_k <= 0.001: return
+	var e := {}
+	match emo:
+		"medo":
+			var fol := sin(t * 9.5)
+			e = {"lean": -6.0 + 1.0 * fol, "nod": -7.0 + 1.5 * fol + 1.3 * sin(t * 41.0), "hx": -0.03 * hs + 0.009 * hs * sin(t * 53.0), "hy": -0.02 * hs + 0.008 * hs * fol,
+				"fhy": 0.05 * hs, "bhy": 0.05 * hs}
+		"raiva":
+			# enche o peito, abaixa e prende a força: o tremor cresce até soltar
+			var u := clampf(t / 0.9, 0.0, 1.0); var tr := sin(t * 60.0) * u
+			e = {"lean": lerpf(-7.0, 6.0, smoothstep(0.35, 1.0, u)) + 0.8 * tr, "nod": lerpf(-9.0, 9.0, smoothstep(0.35, 1.0, u)), "hx": 0.008 * hs * tr,
+				"hy": -0.055 * hs * u, "chest": -3.0 * u, "fhy": (0.06 + 0.16 * u) * hs + 0.01 * hs * tr, "bhy": (0.06 + 0.16 * u) * hs - 0.01 * hs * tr}
+		"dor":
+			var d := exp(-t * 2.2); var tr2 := sin(t * 55.0) * d
+			e = {"lean": -13.0 * d - 2.0, "nod": -17.0 * d + 3.0 * tr2, "hx": -0.05 * hs * d + 0.012 * hs * tr2, "hy": -0.03 * hs, "fhy": 0.34 * hs * d, "bhy": 0.4 * hs * d}
+		"folego":
+			var ar2 := sin(t * 6.0)
+			e = {"lean": 3.0 + 1.5 * ar2, "nod": 7.0 - 2.5 * ar2, "hy": -0.015 * hs + 0.009 * hs * ar2, "fhy": 0.02 * hs * (1.0 + ar2), "bhy": 0.02 * hs * (1.0 + ar2)}
+		"grito":
+			# pega ar, e solta: braços para o alto, peito aberto e a cabeça para trás
+			var p := clampf(t / 0.28, 0.0, 1.0); var s := smoothstep(0.28, 0.55, t); var tr3 := sin(t * 58.0) * s * exp(-maxf(t - 0.55, 0.0) * 1.3)
+			e = {"lean": lerpf(5.0 * p, -7.0, s) + 0.7 * tr3, "nod": lerpf(9.0 * p, -13.0, s) + 1.2 * tr3, "hy": lerpf(-0.05 * p, 0.0, s) * hs, "chest": -3.0 * s,
+				"fhy": lerpf(0.04, 1.75, s) * hs, "bhy": lerpf(0.04, 1.75, s) * hs}
+			if mset.get("frontal", false) or mset.has("violao"): e.lean *= 0.5
+	for c in ["lean", "nod", "hip", "chest", "hx", "hy", "fhx", "fhy", "bhx", "bhy", "tuck", "guard"]:
+		g[c] = lerpf(float(g[c]), float(e.get(c, 0.0)), emo_k)
+
+
 func sprite_update(f, dt: float) -> void:
 	_update_boca()
 	var t: float = f.anim_t
@@ -2869,18 +2937,18 @@ func sprite_update(f, dt: float) -> void:
 						if ghost_t <= 0: ghost_t = 0.05; _spawn_ghost(f.data.get("color", Color.WHITE), 0.2)
 				"sk_cordas", "sk_loop", "sk_fora", "ml_agulha", "ml_scratch", "ml_grave", "ml_faixa": pass
 				"kv_tornado":
-					tg.sx = cos(deg_to_rad(f.spin_angle)); speed = 60.0
+					tg.sx = _gira(f.spin_angle); speed = 60.0
 				"kv_escorrega":
 					if f.spin_angle <= 0.0:
 						ghost_t -= dt
 						if ghost_t <= 0: ghost_t = 0.05; _spawn_ghost(f.data.get("color", Color.WHITE), 0.2)
 				"spin":
-					tg.sx = cos(deg_to_rad(f.spin_angle)); tg.oy = 0.12
+					tg.sx = _gira(f.spin_angle); tg.oy = 0.12
 					speed = 60.0
 				"sweep":
 					# uma volta completa rente ao chão durante o golpe (o desenho gira como um pião)
 					var ph_s: float = clampf(f.state_t / maxf(float(f.cur_atk.get("startup", 0.16)) + float(f.cur_atk.get("active", 0.16)), 0.05), 0, 1)
-					tg.sx = cos(ph_s * TAU); tg.sy = 0.86; tg.shear = 0.0
+					tg.sx = _gira(ph_s * 360.0); tg.sy = 0.86; tg.shear = 0.0
 					speed = 80.0
 					ghost_t -= dt
 					if ghost_t <= 0:
@@ -2888,11 +2956,6 @@ func sprite_update(f, dt: float) -> void:
 			speed = maxf(speed, 24.0)
 		"super":
 			tg.tint = 1.2 + 0.3 * sin(t * 40.0)
-			if _ult_estilo(f) == "giro" and f.super_step in [2, 4, 6]:
-				tg.sx = cos(clampf(fmod(f.state_t, 0.25) / 0.25, 0.0, 1.0) * TAU)
-			if _ult_estilo(f) == "capoeira" and f.super_step in [2, 6]:
-				# armada: gira o corpo inteiro no chute
-				tg.sx = cos(clampf(fmod(f.state_t, 0.25) / 0.25, 0.0, 1.0) * TAU)
 			tg.shear = 0.18 if (f.super_step % 2 == 0) else 0.05
 			tg.ox = 0.1; tg.sx = 1.06
 			if f.super_step == Fighter.SUPER_APOIO and String(Apoio.de(f.char_id, "super", f.super_var).get("cena", "")) in ["ultimo_drink", "coqueteleira_humana"] or PoderesFX.cena(String(Apoio.de(f.char_id, "super", f.super_var).get("cena", ""))) != null:
@@ -2942,12 +3005,14 @@ func sprite_update(f, dt: float) -> void:
 		"victory":
 			tg.oy = absf(sin(t * 5.0)) * 0.14; tg.sy = 1.0 + 0.03 * sin(t * 10.0); tg.sx = 1.0 - 0.02 * sin(t * 10.0)
 		"defeat":
-			tg.sy = 0.86; tg.rot = 10.0; tg.tint = 0.6
+			tg.sy = 0.96; tg.tint = 0.72   # 5.10.70: derrotado de pé, sem o corpo tombado para o lado
 			speed = 4.0
 	if rigged:
 		# com esqueleto, o corpo dobra de verdade: menos achatamento/inclinação artificial
 		var keep := 0.6 if st == "crouch" or (st == "attack" and f.cur_name in ["lk", "cp"]) else 0.35
-		tg.sy = lerpf(1.0, tg.sy, keep); tg.sx = lerpf(1.0, tg.sx, keep)
+		tg.sy = lerpf(1.0, tg.sy, keep)
+		var girando: bool = st == "special" and String(f.cur_atk.get("kind", "")) in ["spin", "sweep", "kv_tornado"]
+		if not girando: tg.sx = lerpf(1.0, tg.sx, keep)
 		tg.shear *= 0.35
 		if st in ["idle", "intro", "walk"]:
 			tg.shear = 0.0; tg.rot = 0.0   # postura reta: o desenho não inclina inteiro
@@ -3003,7 +3068,7 @@ func sprite_update(f, dt: float) -> void:
 	var k2 := clampf(1.0 - exp(-speed * dt), 0, 1)
 	for key in tg.keys():
 		spv[key] = lerpf(spv[key], tg[key], k2)
-	if st == "special" and f.cur_atk.get("kind", "") == "spin":
+	if st == "special" and String(f.cur_atk.get("kind", "")) in ["spin", "sweep", "kv_tornado"]:
 		spv.sx = tg.sx
 	_update_hypno(f, t)
 	if rigged:
@@ -3036,7 +3101,8 @@ func sprite_update(f, dt: float) -> void:
 			var hs_ := sprite_h / 1.9
 			var onda := 0.0 if (PARADO_FIRME and st in ["idle", "intro"]) else sin(t * 2.3) * 0.025 * hs_
 			rg.hy = float(rg.hy) * 0.35 + float(mset.flutua) * hs_ + onda
-		var ez: float = float(pers.ease) * (3.0 if st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty() else 1.35)   # golpe seco e rápido
+		_emocao(rg, f, st, dt)
+		var ez: float = float(pers.ease) * (3.0 if emo_k > 0.3 or st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty() else 1.35)   # golpe seco e rápido
 		var rk := clampf(1.0 - exp(-ez * dt), 0, 1)
 		var golpe: bool = st in ["attack", "special", "super", "hitstun", "superhit"] or not dj.is_empty()
 		# molas só onde não muda a luta: agachar, defender, pular e esquivar continuam com a resposta

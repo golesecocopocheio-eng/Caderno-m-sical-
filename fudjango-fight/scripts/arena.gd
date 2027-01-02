@@ -297,6 +297,13 @@ var chao_real: ShaderMaterial
 var passo := [{"t": 0.0, "y": 0.0, "lado": 1.0}, {"t": 0.0, "y": 0.0, "lado": 1.0}]
 var respingos: Array[CPUParticles3D] = []
 var passaros: Array = []
+## 5.10.70: som dos pássaros (pedido do Sanka, 26/12). Piam enquanto o bando está no céu; golpe forte assusta e eles piam na hora.
+## Sons em assets/audio/passaro_*.wav e gaivota_*.wav (tools/make_passaros.py). Morcegos não piam.
+const SONS_BICHOS := {"passaros": ["passaro_a", "passaro_b", "passaro_c"], "gaivotas": ["gaivota_a", "gaivota_b"]}
+const PIADO_VOL := {"passaros": 0.32, "gaivotas": 0.26}
+var passaros_som := ""
+var piado_t := 2.0
+var piados := 0
 var chao_fx := ""
 var queda_mat: ShaderMaterial
 var n_marca := 0
@@ -749,6 +756,8 @@ func excite(v: float) -> void:
 		for m in macacos:
 			if m.st != "pula" and randf() < 0.7:
 				_macaco_pula(m)
+		if passaros_som != "":
+			piado_t = minf(piado_t, 0.2)   # o bando se assusta e pia
 
 
 # ================================================================ bichos dos países (interagem com a luta)
@@ -1609,6 +1618,7 @@ func _mundo_real() -> void:
 				add_child(flash_light)
 	if T.has("queda"):
 		_queda_animada(T.queda)
+	passaros_som = String(T.get("bichos", "")) if SONS_BICHOS.has(String(T.get("bichos", ""))) else ""
 	match String(T.get("bichos", "")):
 		"passaros":
 			_passaros(7, Color(0.75, 0.78, 0.8), 5.0)
@@ -1851,6 +1861,24 @@ func _passaros(n: int, cor := Color(0.75, 0.78, 0.8), vel := 5.0) -> void:
 			"z": -44.0 - randf() * 4.0, "v": vel * randf_range(0.85, 1.15), "ph": randf() * 4.0, "dy": randf() * 1.5})
 
 
+## toca um piado de tempos em tempos enquanto algum pássaro do bando aparece no céu (não toca com a luta pausada)
+func _piar(dt: float) -> void:
+	if passaros_som == "" or passaros.is_empty():
+		return
+	var f := get_parent()
+	if f and "paused" in f and f.paused:
+		return
+	if not passaros.any(func(b): return b.s.visible):
+		return
+	piado_t -= dt
+	if piado_t > 0.0:
+		return
+	var lst: Array = SONS_BICHOS[passaros_som]
+	Sfx.ambiente(lst[randi() % lst.size()], randf_range(0.9, 1.12), float(PIADO_VOL[passaros_som]) * randf_range(0.75, 1.0))
+	piados += 1
+	piado_t = randf_range(1.4, 3.6) if passaros_som == "passaros" else randf_range(2.4, 5.5)
+
+
 func _update_real(dt: float) -> void:
 	_update_macacos(dt)
 	# contra-luz que mexe devagar (sol passando entre as folhas)
@@ -1867,6 +1895,7 @@ func _update_real(dt: float) -> void:
 		s.visible = b.x > -72.0 and b.x < 72.0
 		s.position = Vector3(b.x, b.y + sin(t * 0.8 + b.ph) * 0.6 + b.dy, b.z)
 		s.frame = int((t + b.ph) * 9.0) % 4
+	_piar(dt)
 	if queda_mat:
 		queda_mat.set_shader_parameter("t_now", t)
 	if not chao_real:

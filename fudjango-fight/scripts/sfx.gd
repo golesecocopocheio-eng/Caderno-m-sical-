@@ -12,7 +12,8 @@ const SOUNDS := ["punch", "kick", "block", "whoosh", "special", "ko", "bell", "c
 	"g4_uivo", "g4_martelo", "g4_sanfona", "g4_foguete",
 	"g5_rugido", "g5_flash", "g5_avalanche",
 	"g6_macaco", "g6_carta", "g6_domino",
-	"g7_guitarra", "g7_ovelha", "g7_mugido", "g7_prato"]
+	"g7_guitarra", "g7_ovelha", "g7_mugido", "g7_prato",
+	"passaro_a", "passaro_b", "passaro_c", "gaivota_a", "gaivota_b"]
 const MUSIC := ["music_title", "music_menu", "music_fight", "music_china", "music_japao", "music_brasil", "music_eua", "music_canada", "music_alemanha", "music_capoeira",
 	"music_egito", "music_india", "music_mexico", "music_jamaica",
 	"music_maldivas", "music_grecia", "music_tailandia", "music_bali", "music_taiti", "music_fiji", "music_seychelles", "music_cuba", "music_marrocos", "music_peru", "music_australia", "music_africa_sul", "music_italia", "music_portugal", "music_filipinas", "music_vietna", "music_costa_rica"]
@@ -70,6 +71,9 @@ func _ready() -> void:
 	music_player = AudioStreamPlayer.new()
 	music_player.bus = "Musica"
 	add_child(music_player)
+	ambiente_player = AudioStreamPlayer.new()
+	ambiente_player.bus = "Efeitos"
+	add_child(ambiente_player)
 
 
 func _process(dt: float) -> void:
@@ -115,6 +119,18 @@ func play(name: String, pitch := 1.0, vol := 1.0) -> void:
 	p.play()
 	if FALA_DB.has(name):
 		falando[p] = "fala"
+
+
+## Som do cenário (pássaros, gaivotas): tocador próprio, para não tomar a vaga dos golpes.
+## Um por vez; se ainda estiver tocando, este fica de fora.
+var ambiente_player: AudioStreamPlayer
+func ambiente(name: String, pitch := 1.0, vol := 0.3) -> void:
+	if not streams.has(name) or sfx_vol <= 0.01 or not ambiente_player or ambiente_player.playing:
+		return
+	ambiente_player.stream = streams[name]
+	ambiente_player.pitch_scale = pitch
+	ambiente_player.volume_db = linear_to_db(max(sfx_vol * vol, 0.0001))
+	ambiente_player.play()
 
 
 ## Voz do lutador (assets/audio/voz/<id>_<tipo>.ogg): especial, ult, golpe, vitoria, fatal.
